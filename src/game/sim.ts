@@ -1,43 +1,78 @@
-// Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, argent.
+// Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
+// saison, météo, événements, progression.
 import {
-  BUILDINGS, CLOSE_MIN, ELEMENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, OFFLINE_EFFICIENCY,
-  OFFLINE_MAX_SECONDS, OPEN_MIN, PISTES, ROAD, ROAD_LEN, SPOTS, DAY_REAL_SECONDS,
-  elementById, pathLength, pointAt, type BuildingId, type Pt,
+  BUILDINGS, CLOSE_MIN, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
+  OFFLINE_EFFICIENCY, OFFLINE_MAX_SECONDS, OPEN_MIN, PISTES, ROAD, ROAD_LEN, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
+  DAY_REAL_SECONDS, LIFTS, WEATHER, elementById, levelOf, pathLength, pointAt, pointDirAt, smooth,
+  type BuildingId, type LiftId, type Need, type Pt, type Weather,
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
 
-const JERSEYS = [0xe63946, 0xf4a261, 0x2a9d8f, 0x264653, 0xe9c46a, 0x8338ec, 0xff006e, 0x3a86ff, 0xfb5607, 0x06d6a0]
 const WALK = 55
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
-const CAFE_TIME = 9
 const NAVETTE_SPEED = 160
 const NAVETTE_MAX_WAIT = 7
+const HALF_DAY_MIN = 13 * 60
 
 // ---------- Lectures ----------
 export const upgradeValue = (s: GameState, b: BuildingId, up: string): number => {
-  const def = BUILDINGS[b].upgrades.find((u) => u.id === up)!
+  const def = BUILDINGS[b].upgrades.find((u) => u.id === up)
+  if (!def) return 0
   return def.values[s.buildings[b].levels[up] ?? 0]
 }
 
+/** Emplacement où ce bâtiment est posé (chantier compris), sinon undefined. */
+export function lotOf(s: GameState, b: BuildingId) {
+  return LOTS.find((l) => s.lots[l.id]?.building === b)
+}
+export const isBuilt = (s: GameState, b: BuildingId) => {
+  const l = lotOf(s, b)
+  return !!l && s.lots[l.id].buildLeft <= 0
+}
+const frontOf = (s: GameState, b: BuildingId): Pt => {
+  const l = lotOf(s, b)!
+  return { x: l.x - 38, y: l.y + 22 }
+}
+
+export const parkLevel = (s: GameState) => levelOf(s.xp)
+export const capOf = (s: GameState, b: BuildingId) => (b === 'caisse' ? upgradeValue(s, 'caisse', 'coffre') : upgradeValue(s, b, 'caisse'))
+
 export function pisteFun(s: GameState, id: string): number {
   const def = PISTES.find((p) => p.id === id)!
-  return def.baseFun + s.pistes[id].slots.reduce((a, e) => a + (e ? elementById(e).fun : 0), 0)
+  const st = s.pistes[id]
+  const raw = def.baseFun + st.slots.reduce((a, e) => a + (e ? elementById(e).fun : 0), 0)
+  // une piste abîmée est moins amusante
+  const wear = st.cond >= 60 ? 1 : 0.4 + (st.cond / 60) * 0.6
+  return Math.round(raw * wear * 10) / 10
 }
 
 export function attractiveness(s: GameState): number {
-  return PISTES.filter((p) => s.pistes[p.id].open).reduce((a, p) => a + pisteFun(s, p.id), 0)
+  const pistes = PISTES.filter((p) => s.pistes[p.id].open).reduce((a, p) => a + pisteFun(s, p.id), 0)
+  const services = (['cafe', 'snack', 'toilettes', 'atelier', 'boutique', 'location', 'secours', 'hebergement'] as BuildingId[]).filter((b) => isBuilt(s, b)).length * 1.5
+  return Math.round((pistes + services) * 10) / 10
 }
 
 /** Prix que les riders trouvent juste, selon l'intérêt du parc. */
-export const fairPrice = (s: GameState) => Math.round(8 + attractiveness(s) * 0.6)
+export const fairPrice = (s: GameState) => Math.round(8 + attractiveness(s) * 0.55)
+export const fairHalf = (s: GameState) => Math.round(fairPrice(s) * 0.65)
 
 export function priceFactor(s: GameState): number {
   return Math.max(0.15, Math.min(1.3, 1.6 - (0.6 * s.price) / fairPrice(s)))
 }
 
+export const monthIndex = (s: GameState) => Math.min(6, Math.floor(((s.day - 1) / SEASON_DAYS) * 7))
+export const eventDef = (s: GameState) => EVENTS.find((e) => e.id === s.event)
+
 /** Riders attendus sur une journée complète. */
 export function expectedRiders(s: GameState): number {
-  return Math.round((20 + attractiveness(s) * 3) * (0.4 + s.reputation / 100) * priceFactor(s))
+  const bikes = (isBuilt(s, 'location') ? 1.15 : 1) * (isBuilt(s, 'hebergement') ? 1.12 : 1)
+  const season = MONTH_DEMAND[monthIndex(s)]
+  const weather = WEATHER[s.weather].demand
+  const ev = eventDef(s)?.demand ?? 1
+  const boost = s.boost > 0 ? 1.5 : 1
+  return Math.round(
+    (20 + attractiveness(s) * 3) * (0.4 + s.reputation / 100) * priceFactor(s) * bikes * season * weather * ev * boost,
+  )
 }
 
 // ---------- Actions du joueur ----------
@@ -60,9 +95,29 @@ export function buyElement(s: GameState, pisteId: string, slot: number, elementI
 export function unlockPiste(s: GameState, pisteId: string): Result {
   const piste = PISTES.find((p) => p.id === pisteId)!
   if (s.pistes[pisteId].open) return fail('Déjà ouverte')
+  if (parkLevel(s) < piste.parkLevel) return fail(`Niveau ${piste.parkLevel} du parc requis`)
   if (s.money < piste.unlockCost) return fail('Pas assez d’argent')
   s.money -= piste.unlockCost
   s.pistes[pisteId].open = true
+  return { ok: true }
+}
+
+export const repairCost = (s: GameState, pisteId: string) => Math.ceil((100 - s.pistes[pisteId].cond) * 6)
+export function repairPiste(s: GameState, pisteId: string): Result {
+  const cost = repairCost(s, pisteId)
+  if (cost <= 0) return fail('Piste en parfait état')
+  if (s.money < cost) return fail('Pas assez d’argent')
+  s.money -= cost
+  s.pistes[pisteId].cond = 100
+  return { ok: true }
+}
+export const CREW_COST = 2500
+export const CREW_DAILY = 120
+export function hireCrew(s: GameState): Result {
+  if (s.crew) return fail('Déjà engagée')
+  if (s.money < CREW_COST) return fail('Pas assez d’argent')
+  s.money -= CREW_COST
+  s.crew = true
   return { ok: true }
 }
 
@@ -84,6 +139,62 @@ export function hireManager(s: GameState, b: BuildingId): Result {
   if (s.money < cost) return fail('Pas assez d’argent')
   s.money -= cost
   s.buildings[b].manager = true
+  // le gérant encaisse aussi ce qui attendait
+  s.money += Math.floor(s.buildings[b].pending)
+  s.buildings[b].pending = 0
+  return { ok: true }
+}
+
+export function buyLot(s: GameState, lotId: string): Result {
+  const def = LOTS.find((l) => l.id === lotId)
+  if (!def) return fail('Inconnu')
+  if (s.lots[lotId].owned) return fail('Déjà acheté')
+  if (parkLevel(s) < def.level) return fail(`Niveau ${def.level} du parc requis`)
+  if (s.money < def.price) return fail('Pas assez d’argent')
+  s.money -= def.price
+  s.lots[lotId].owned = true
+  return { ok: true }
+}
+
+export function construct(s: GameState, lotId: string, b: BuildingId): Result {
+  const lot = s.lots[lotId]
+  const def = BUILDINGS[b].build
+  if (!lot || !def) return fail('Inconnu')
+  if (!lot.owned) return fail('Achète d’abord l’emplacement')
+  if (lot.building) return fail('Emplacement occupé')
+  if (lotOf(s, b)) return fail('Déjà construit ailleurs')
+  if (parkLevel(s) < def.level) return fail(`Niveau ${def.level} du parc requis`)
+  if (s.money < def.cost) return fail('Pas assez d’argent')
+  s.money -= def.cost
+  lot.building = b
+  lot.buildLeft = def.time
+  return { ok: true }
+}
+
+export const rushCost = (s: GameState, lotId: string) => Math.max(1, Math.ceil(s.lots[lotId].buildLeft / 8))
+export function rushBuild(s: GameState, lotId: string): Result {
+  const lot = s.lots[lotId]
+  if (!lot || lot.buildLeft <= 0) return fail('Rien à accélérer')
+  const cost = rushCost(s, lotId)
+  if (s.gems < cost) return fail('Pas assez de gemmes')
+  s.gems -= cost
+  lot.buildLeft = 0
+  return { ok: true }
+}
+
+export const BOOST_GEMS = 15
+export function buyBoost(s: GameState): Result {
+  if (s.gems < BOOST_GEMS) return fail('Pas assez de gemmes')
+  s.gems -= BOOST_GEMS
+  s.boost += 2
+  return { ok: true }
+}
+export const cashForGems = (s: GameState) =>
+  Math.max(500, Math.round(((s.lastDay ? s.lastDay.forfaits + s.lastDay.services : 1000) * 0.8) / 50) * 50)
+export function exchangeGems(s: GameState): Result {
+  if (s.gems < 10) return fail('Pas assez de gemmes')
+  s.gems -= 10
+  s.money += cashForGems(s)
   return { ok: true }
 }
 
@@ -95,7 +206,10 @@ export function collect(s: GameState, b: BuildingId): number {
 }
 
 export function setPrice(s: GameState, price: number) {
-  s.price = Math.max(5, Math.min(60, Math.round(price)))
+  s.price = Math.max(5, Math.min(80, Math.round(price)))
+}
+export function setPriceHalf(s: GameState, price: number) {
+  s.priceHalf = Math.max(3, Math.min(60, Math.round(price)))
 }
 
 /** Gains pendant l'absence : seulement les bâtiments qui ont un gérant, 8 h maximum. */
@@ -109,49 +223,63 @@ export function offlineGains(s: GameState, elapsedSec: number): number {
   return Math.floor(total)
 }
 
-// ---------- Simulation ----------
-const cafeCap = (s: GameState) => upgradeValue(s, 'cafe', 'caisse')
-const caisseCap = (s: GameState) => upgradeValue(s, 'caisse', 'coffre')
+const def = (id: string) => PISTES.find((p) => p.id === id)!
 
-function earn(s: GameState, b: BuildingId, amount: number, cap: number) {
+// ---------- Simulation ----------
+function earn(s: GameState, b: BuildingId, amount: number) {
+  if (amount <= 0) return
   const bs = s.buildings[b]
   bs.todayRevenue += amount
   if (bs.manager) {
     s.money += amount
     return
   }
-  const room = Math.max(0, cap - bs.pending)
+  const room = Math.max(0, capOf(s, b) - bs.pending)
   bs.pending += Math.min(room, amount)
   s.today.lost += Math.max(0, amount - room)
 }
 
 function walkTo(r: Rider, target: Pt, via?: Pt) {
-  r.path = via ? [{ x: r.x, y: r.y }, via, target] : [{ x: r.x, y: r.y }, target]
+  const raw = via ? [{ x: r.x, y: r.y }, via, target] : [{ x: r.x, y: r.y }, target]
+  r.path = smooth(raw, 3)
   r.pathLen = pathLength(r.path)
   r.dist = 0
   r.speed = WALK * (0.85 + Math.random() * 0.3)
 }
 
-function spawnRider(s: GameState) {
+function spawnRider(s: GameState, kind?: 'debutant' | 'confirme') {
+  const half = s.time >= HALF_DAY_MIN
+  const k = kind ?? (Math.random() < 0.5 ? 'debutant' : 'confirme')
+  const needs: Need[] = []
+  // besoins de la visite (ordre au hasard, la boutique en dernier)
+  if (Math.random() < 0.4) needs.push('toilettes')
+  if (!half && s.time < 12.5 * 60 && Math.random() < 0.45) needs.push('faim')
+  if (Math.random() < 0.5) needs.push('pause')
+  needs.sort(() => Math.random() - 0.5)
+  if (Math.random() < 0.3) needs.push('shopping')
   const r: Rider = {
     id: s.nextId++,
-    kind: Math.random() < 0.5 ? 'debutant' : 'confirme',
-    color: JERSEYS[Math.floor(Math.random() * JERSEYS.length)],
+    kind: k,
     phase: 'toCaisse',
     x: SPOTS.parking.x + (Math.random() - 0.5) * 120,
     y: SPOTS.parking.y + (Math.random() - 0.5) * 50,
     path: [], pathLen: 0, dist: 0, speed: WALK, timer: 0,
-    runsLeft: 1 + Math.floor(Math.random() * 3),
-    wantsCafe: Math.random() < 0.55,
-    visitedCafe: false,
+    runsLeft: half ? 1 + Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 3) + (k === 'confirme' ? 1 : 0),
+    needs,
+    rents: k === 'debutant' && Math.random() < 0.6,
+    half,
     sat: 70,
+    lane: (Math.random() - 0.5) * 10,
+    cur: 0,
+    tx: 0,
+    ty: 0,
   }
   walkTo(r, { x: SPOTS.caisseFront.x - 30, y: SPOTS.caisseFront.y + 30 })
   s.riders.push(r)
   s.today.riders++
 }
 
-function leave(s: GameState, r: Rider) {
+function leave(_s: GameState, r: Rider) {
   r.phase = 'toParking'
   walkTo(r, { x: SPOTS.parking.x + (Math.random() - 0.5) * 120, y: SPOTS.parking.y + (Math.random() - 0.5) * 40 }, SPOTS.plaza)
 }
@@ -159,15 +287,23 @@ function leave(s: GameState, r: Rider) {
 function finishVisit(s: GameState, r: Rider) {
   r.phase = 'gone'
   const sat = Math.max(0, Math.min(100, r.sat))
-  s.reputation = s.reputation * 0.94 + sat * 0.06
+  s.reputation = s.reputation * 0.95 + sat * 0.05
   s.today.satisfaction += sat
+  const xp = Math.round(sat / 10)
+  s.xp += xp
+  s.today.xp += xp
+  s.stats.riders++
 }
 
-function choosePiste(s: GameState, r: Rider): string {
-  const open = PISTES.filter((p) => s.pistes[p.id].open)
-  const allowed = r.kind === 'debutant' ? open.filter((p) => p.level === 'verte') : open
+function choosePisteNavette(s: GameState, r: Rider): string {
+  return choosePiste(s, r, true)
+}
+
+function choosePiste(s: GameState, r: Rider, navetteOnly = false): string {
+  const open = PISTES.filter((p) => s.pistes[p.id].open && (!navetteOnly || !p.lift))
+  const allowed = r.kind === 'debutant' ? open.filter((p) => p.level === 'verte' || (p.level === 'bleue' && r.runsLeft < 2 && Math.random() < 0.3)) : open
   const list = allowed.length ? allowed : open
-  const weights = list.map((p) => pisteFun(s, p.id) + (r.kind === 'confirme' && p.level === 'bleue' ? 4 : 0))
+  const weights = list.map((p) => pisteFun(s, p.id) + (r.kind === 'confirme' && p.level !== 'verte' ? 4 : 0))
   let k = Math.random() * weights.reduce((a, b) => a + b, 0)
   for (let i = 0; i < list.length; i++) {
     k -= weights[i]
@@ -176,27 +312,71 @@ function choosePiste(s: GameState, r: Rider): string {
   return list[list.length - 1].id
 }
 
-function afterRun(s: GameState, r: Rider) {
-  r.runsLeft--
-  if (r.runsLeft > 0) {
-    // parfois une pause café entre deux descentes
-    if (r.wantsCafe && !r.visitedCafe && Math.random() < 0.5) goCafe(s, r)
-    else goNavette(r)
-  } else if (r.wantsCafe && !r.visitedCafe) goCafe(s, r)
+/** Étape suivante : un besoin à satisfaire, une autre descente, ou le retour au parking. */
+function next(s: GameState, r: Rider) {
+  r.service = undefined
+  const urgent = r.needs[0] === 'reparation'
+  if (r.needs.length && (urgent || r.runsLeft <= 0 || Math.random() < 0.45)) goService(s, r, r.needs[0])
+  else if (r.runsLeft > 0) goRide(s, r)
   else leave(s, r)
 }
 
-function goCafe(_s: GameState, r: Rider) {
-  r.phase = 'toCafe'
-  walkTo(r, SPOTS.cafeFront, SPOTS.plaza)
+function goService(s: GameState, r: Rider, need: Need) {
+  const b = SERVICE_BY_NEED[need]
+  if (!isBuilt(s, b)) {
+    r.needs.shift()
+    r.sat -= BUILDINGS[b].service!.missing
+    if (need === 'reparation') r.runsLeft = 0 // vélo cassé et pas d'atelier : il rentre
+    next(s, r)
+    return
+  }
+  r.phase = 'toService'
+  r.service = b
+  walkTo(r, frontOf(s, b), SPOTS.plaza)
 }
-function goNavette(r: Rider) {
-  r.phase = 'toNavette'
-  walkTo(r, SPOTS.navetteBoard)
+
+/** Choisit la prochaine piste et se dirige vers la navette ou la remontée qui la dessert. */
+function goRide(s: GameState, r: Rider) {
+  r.pisteId = choosePiste(s, r)
+  const lift = def(r.pisteId).lift
+  if (lift) {
+    r.phase = 'toLift'
+    walkTo(r, LIFTS[lift].bottom, SPOTS.plaza)
+  } else {
+    r.phase = 'toNavette'
+    walkTo(r, SPOTS.navetteBoard)
+  }
+}
+
+function startRun(r: Rider, pisteId: string, from: Pt) {
+  const d = def(pisteId)
+  r.phase = 'riding'
+  r.pisteId = pisteId
+  r.path = [from, ...d.path]
+  r.pathLen = pathLength(r.path)
+  r.dist = -Math.random() * 40 // petit étalement au départ
+  r.cur = 0
+  r.speed = d.speed * (r.kind === 'confirme' ? 1.15 : 0.9) * (0.9 + Math.random() * 0.2)
+}
+
+function afterRun(s: GameState, r: Rider) {
+  r.runsLeft--
+  const st = s.pistes[r.pisteId!]
+  st.cond = Math.max(0, st.cond - 0.35)
+  const fun = pisteFun(s, r.pisteId!)
+  const secours = isBuilt(s, 'secours')
+  r.sat += fun * 1.2 - 3 + WEATHER[s.weather].sat + (secours ? 0.5 + upgradeValue(s, 'secours', 'quad') * 0.3 : 0)
+  // chute : plus fréquente sur piste abîmée et pour les débutants sur piste difficile
+  const crash = (st.cond < 30 ? 0.15 : 0.03) + (r.kind === 'debutant' && def(r.pisteId!).level !== 'verte' ? 0.05 : 0)
+  if (Math.random() < crash) r.sat -= secours ? 8 / (1 + upgradeValue(s, 'secours', 'equipe')) : 10
+  if (Math.random() < (st.cond < 40 ? 0.14 : 0.07)) r.needs.unshift('reparation')
+  next(s, r)
 }
 
 /** Avance la simulation de dt secondes réelles (déjà multipliées par la vitesse de jeu). */
 export function tick(s: GameState, dt: number) {
+  for (const lot of Object.values(s.lots)) if (lot.buildLeft > 0) lot.buildLeft = Math.max(0, lot.buildLeft - dt)
+
   if (s.dayOver > 0) {
     s.dayOver -= dt
     if (s.dayOver <= 0) startDay(s)
@@ -207,13 +387,17 @@ export function tick(s: GameState, dt: number) {
   // --- arrivées ---
   if (s.time < LAST_ARRIVAL_MIN) {
     const perSec = expectedRiders(s) / ((LAST_ARRIVAL_MIN - OPEN_MIN) / GAME_MIN_PER_SEC)
-    // pic d'arrivées le matin
     const h = (s.time - OPEN_MIN) / 60
-    const curve = h < 3 ? 1.5 : h < 5 ? 0.9 : 0.5
+    const curve = h < 3 ? 1.5 : h < 5 ? 0.9 : 0.5 // pic d'arrivées le matin
     s.spawnAcc += perSec * curve * dt
-    while (s.spawnAcc >= 1 && s.riders.length < 220) {
+    while (s.spawnAcc >= 1 && s.riders.length < 240) {
       s.spawnAcc -= 1
       spawnRider(s)
+    }
+    const g = eventDef(s)?.group
+    if (g && !s.groupDone && s.time >= g.at) {
+      s.groupDone = true
+      for (let i = 0; i < g.size; i++) spawnRider(s, g.kind)
     }
   }
 
@@ -221,18 +405,42 @@ export function tick(s: GameState, dt: number) {
   const byId = new Map(s.riders.map((r) => [r.id, r]))
   for (const r of s.riders) {
     switch (r.phase) {
-      case 'toCaisse': case 'toCafe': case 'toNavette': case 'toParking': case 'riding': {
-        r.dist += r.speed * dt
-        const p = pointAt(r.path, r.dist)
-        r.x = p.x; r.y = p.y
+      case 'toCaisse': case 'toService': case 'toLocation': case 'toNavette': case 'toLift': case 'inLift': case 'toParking': case 'riding': {
+        let target = r.speed
+        if (r.phase === 'riding' && r.dist > 0) {
+          // ralentit dans les virages serrés, accélère dans les lignes droites
+          const a = pointDirAt(r.path, r.dist), b = pointDirAt(r.path, r.dist + 22)
+          const turn = 1 - (a.dx * b.dx + a.dy * b.dy)
+          target *= Math.max(0.5, Math.min(1.2, 1.2 - turn * 3))
+        }
+        r.cur += (target - r.cur) * Math.min(1, dt * (r.phase === 'riding' ? 2.5 : 4))
+        r.dist += r.cur * dt
+        const p = pointDirAt(r.path, r.dist)
+        const edge = Math.min(1, Math.max(0, r.dist) / 30, Math.max(0, r.pathLen - r.dist) / 30)
+        r.x = p.x - p.dy * r.lane * edge
+        r.y = p.y + p.dx * r.lane * edge
         if (r.dist >= r.pathLen) arrive(s, r)
         break
       }
+      case 'atService':
+        approach(r, dt)
+        break
+      case 'atLocation':
+        r.timer -= dt
+        if (r.timer <= 0) goRide(s, r)
+        break
       case 'queueCaisse':
+        approach(r, dt)
         r.timer += dt
         if (r.timer > 10) r.sat -= 0.25 * dt
         break
+      case 'queueLift':
+        approach(r, dt)
+        r.timer += dt
+        if (r.timer > 15) r.sat -= 0.2 * dt
+        break
       case 'queueNavette':
+        approach(r, dt)
         r.timer += dt
         if (r.timer > 15) r.sat -= 0.2 * dt
         break
@@ -245,11 +453,15 @@ export function tick(s: GameState, dt: number) {
   for (const sv of s.caisseServing.filter((x) => x.t <= 0)) {
     const r = byId.get(sv.id)
     if (!r) continue
-    const fair = fairPrice(s)
-    r.sat += Math.max(-30, Math.min(10, ((fair - s.price) / fair) * 40)) + upgradeValue(s, 'caisse', 'accueil')
-    earn(s, 'caisse', s.price, caisseCap(s))
-    s.today.forfaits += s.price
-    goNavette(r)
+    const price = r.half ? s.priceHalf : s.price
+    const fair = r.half ? fairHalf(s) : fairPrice(s)
+    r.sat += Math.max(-30, Math.min(10, ((fair - price) / fair) * 40)) + upgradeValue(s, 'caisse', 'accueil')
+    earn(s, 'caisse', price)
+    s.today.forfaits += price
+    if (r.rents && isBuilt(s, 'location') && s.rentalsToday < upgradeValue(s, 'location', 'flotte')) {
+      r.phase = 'toLocation'
+      walkTo(r, frontOf(s, 'location'), SPOTS.plaza)
+    } else goRide(s, r)
   }
   s.caisseServing = s.caisseServing.filter((x) => x.t > 0)
   while (s.caisseServing.length < guichets && s.caisseQueue.length) {
@@ -261,16 +473,41 @@ export function tick(s: GameState, dt: number) {
   }
   layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 7, y: 8 }, 16)
 
-  // --- café ---
-  for (const seat of s.cafeSeats) seat.t -= dt
-  for (const seat of s.cafeSeats.filter((x) => x.t <= 0)) {
-    const r = byId.get(seat.id)
-    if (!r) continue
-    r.sat += 4 + upgradeValue(s, 'cafe', 'qualite') * 0.4
-    if (r.runsLeft > 0) goNavette(r)
-    else leave(s, r)
+  // --- services ---
+  for (const [b, slots] of Object.entries(s.serviceSlots) as [BuildingId, { id: number; t: number }[]][]) {
+    for (const slot of slots) slot.t -= dt
+    for (const slot of slots.filter((x) => x.t <= 0)) {
+      const r = byId.get(slot.id)
+      if (!r) continue
+      const def = BUILDINGS[b].service!
+      r.sat += def.gain + (def.bonus ? upgradeValue(s, b, def.bonus) : 0) + (def.price ? upgradeValue(s, b, def.price) * 0.15 : 0)
+      r.needs.shift()
+      next(s, r)
+    }
+    s.serviceSlots[b] = slots.filter((x) => x.t > 0)
   }
-  s.cafeSeats = s.cafeSeats.filter((x) => x.t > 0)
+
+  // --- remontées ---
+  for (const id of Object.keys(LIFTS) as LiftId[]) {
+    const q = s.liftQueues[id]
+    if (!q) continue
+    const L = LIFTS[id]
+    s.liftTimers[id] = (s.liftTimers[id] ?? 0) - dt
+    if (s.liftTimers[id] <= 0 && q.length) {
+      s.liftTimers[id] = upgradeValue(s, id, 'debit')
+      for (let i = 0; i < L.seat && q.length; i++) {
+        const r = byId.get(q.shift()!)
+        if (!r) continue
+        r.phase = 'inLift'
+        r.path = [L.bottom, L.top]
+        r.pathLen = pathLength(r.path)
+        r.dist = 0
+        r.lane = (i - (L.seat - 1) / 2) * 3
+        r.speed = r.cur = upgradeValue(s, id, 'vitesse') * 0.6
+      }
+    }
+    layoutQueue(q, byId, { x: L.bottom.x + 10, y: L.bottom.y + 18 }, { x: 6, y: 7 }, 18)
+  }
 
   // --- navette ---
   const nav = s.navette
@@ -294,14 +531,8 @@ export function tick(s: GameState, dt: number) {
       for (const id of nav.passengers) {
         const r = byId.get(id)
         if (!r) continue
-        const pid = choosePiste(s, r)
-        const def = PISTES.find((p) => p.id === pid)!
-        r.phase = 'riding'
-        r.pisteId = pid
-        r.path = [SPOTS.navetteTop, ...def.path]
-        r.pathLen = pathLength(r.path)
-        r.dist = -Math.random() * 40 // petit étalement au départ
-        r.speed = def.speed * (r.kind === 'confirme' ? 1.15 : 0.9) * (0.9 + Math.random() * 0.2)
+        const pid = r.pisteId && !def(r.pisteId).lift && s.pistes[r.pisteId].open ? r.pisteId : choosePisteNavette(s, r)
+        startRun(r, pid, SPOTS.navetteTop)
       }
       nav.passengers = []
       nav.phase = 'down'
@@ -316,9 +547,7 @@ export function tick(s: GameState, dt: number) {
   }
   layoutQueue(s.navetteQueue, byId, SPOTS.navetteBoard, { x: -6, y: 9 }, 22)
 
-  // --- récolte automatique par les gérants : déjà directe dans earn() ---
   s.riders = s.riders.filter((r) => r.phase !== 'gone')
-
   if (s.time >= CLOSE_MIN) endDay(s)
 }
 
@@ -327,72 +556,142 @@ function layoutQueue(queue: number[], byId: Map<number, Rider>, front: Pt, step:
     const r = byId.get(id)
     if (!r) return
     const row = Math.floor(i / perRow), col = i % perRow
-    r.x = front.x + step.x * col + row * 9
-    r.y = front.y + step.y * col + row * 4
+    r.tx = front.x + step.x * col + row * 9
+    r.ty = front.y + step.y * col + row * 4
   })
+}
+
+/** Avance doucement vers la place cible (file d'attente, terrasse) au lieu de s'y téléporter. */
+function approach(r: Rider, dt: number) {
+  const dx = r.tx - r.x, dy = r.ty - r.y
+  const d = Math.hypot(dx, dy)
+  if (d < 0.3) { r.x = r.tx; r.y = r.ty; return }
+  const step = Math.min(d, WALK * 0.8 * dt)
+  r.x += (dx / d) * step
+  r.y += (dy / d) * step
 }
 
 function arrive(s: GameState, r: Rider) {
   switch (r.phase) {
     case 'toCaisse':
       r.phase = 'queueCaisse'; r.timer = 0
+      r.tx = r.x; r.ty = r.y
       s.caisseQueue.push(r.id)
       break
+    case 'toLocation': {
+      r.phase = 'atLocation'
+      r.timer = 2.5
+      s.rentalsToday++
+      const price = upgradeValue(s, 'location', 'tarif')
+      earn(s, 'location', price)
+      s.today.services += price
+      r.sat += 3
+      break
+    }
     case 'toNavette':
       r.phase = 'queueNavette'; r.timer = 0
+      r.tx = r.x; r.ty = r.y
       s.navetteQueue.push(r.id)
       break
-    case 'toCafe': {
-      r.visitedCafe = true
-      if (s.cafeSeats.length < upgradeValue(s, 'cafe', 'places')) {
-        r.phase = 'inCafe'
-        s.cafeSeats.push({ id: r.id, t: CAFE_TIME * (0.8 + Math.random() * 0.4) })
-        const price = upgradeValue(s, 'cafe', 'qualite')
-        earn(s, 'cafe', price, cafeCap(s))
-        s.today.cafe += price
-        r.x = SPOTS.cafe.x + (Math.random() - 0.5) * 70
-        r.y = SPOTS.cafe.y + 28 + Math.random() * 16
+    case 'toService': {
+      const b = r.service!
+      const def = BUILDINGS[b].service!
+      const slots = (s.serviceSlots[b] ??= [])
+      if (slots.length < upgradeValue(s, b, 'places')) {
+        r.phase = 'atService'
+        slots.push({ id: r.id, t: def.duration * (0.8 + Math.random() * 0.4) })
+        const price = def.price ? upgradeValue(s, b, def.price) : 0
+        earn(s, b, price)
+        s.today.services += price
+        const l = lotOf(s, b)!
+        r.tx = l.x + 18 + (Math.random() - 0.5) * 56
+        r.ty = l.y + 6 + Math.random() * 14
       } else {
-        r.sat -= 6 // café complet
-        if (r.runsLeft > 0) goNavette(r)
-        else leave(s, r)
+        r.sat -= 4 // complet
+        r.needs.shift()
+        next(s, r)
       }
       break
     }
-    case 'riding': {
-      const fun = pisteFun(s, r.pisteId!)
-      r.sat += fun * 1.2 - 3
-      r.x = SPOTS.pisteArrival.x; r.y = SPOTS.pisteArrival.y
-      afterRun(s, r)
+    case 'toLift': {
+      const lift = def(r.pisteId!).lift!
+      r.phase = 'queueLift'; r.timer = 0
+      r.tx = r.x; r.ty = r.y
+      ;(s.liftQueues[lift] ??= []).push(r.id)
       break
     }
+    case 'inLift':
+      r.lane = (Math.random() - 0.5) * 10
+      startRun(r, r.pisteId!, LIFTS[def(r.pisteId!).lift!].top)
+      break
+    case 'riding':
+      afterRun(s, r)
+      break
     case 'toParking':
       finishVisit(s, r)
       break
   }
 }
 
+function rollWeather(s: GameState): Weather {
+  const m = monthIndex(s)
+  const summer = m >= 2 && m <= 4
+  const x = Math.random()
+  if (x < (summer ? 0.5 : 0.35)) return 'soleil'
+  if (x < (summer ? 0.78 : 0.65)) return 'nuageux'
+  if (x < (summer ? 0.92 : 0.9)) return 'pluie'
+  return 'orage'
+}
+
 function endDay(s: GameState) {
-  // tout le monde rentre
   for (const r of s.riders) if (r.phase !== 'gone') finishVisit(s, r)
   const n = s.today.riders
   s.today.satisfaction = n ? Math.round(s.today.satisfaction / n) : Math.round(s.reputation)
   s.lastDay = s.today
+  if (isBuilt(s, 'hebergement')) {
+    const nights = Math.round(upgradeValue(s, 'hebergement', 'chambres') * Math.min(1, 0.3 + s.reputation / 120) * MONTH_DEMAND[monthIndex(s)] / 1.1)
+    const amount = nights * upgradeValue(s, 'hebergement', 'nuit')
+    earn(s, 'hebergement', amount)
+    s.today.services += amount
+  }
+  const revenue = s.today.forfaits + s.today.services
+  s.history = [...s.history, { day: s.totalDays, revenue, riders: n, sat: s.today.satisfaction }].slice(-28)
+  s.stats.revenue += revenue
+  s.stats.bestDay = Math.max(s.stats.bestDay, revenue)
   for (const b of Object.values(s.buildings)) {
     b.lastDayRevenue = b.todayRevenue
     b.todayRevenue = 0
   }
+  // équipe d'entretien : remet les pistes en état la nuit
+  if (s.crew) {
+    s.money -= CREW_DAILY
+    for (const p of Object.values(s.pistes)) p.cond = Math.min(100, p.cond + 35)
+  }
+  if (s.boost > 0) s.boost--
   s.riders = []
-  s.caisseQueue = []; s.caisseServing = []; s.navetteQueue = []; s.cafeSeats = []
+  s.caisseQueue = []; s.caisseServing = []; s.navetteQueue = []; s.serviceSlots = {}; s.liftQueues = {}; s.liftTimers = {}
   s.navette = { phase: 'loading', dist: 0, wait: 0, passengers: [] }
   s.time = CLOSE_MIN
-  s.dayOver = 4
+  s.dayOver = 5
 }
 
 function startDay(s: GameState) {
   s.dayOver = 0
   s.day++
+  s.totalDays++
+  if (s.day > SEASON_DAYS) {
+    // nouvelle saison : bonus de gemmes, les pistes sont refaites pendant l'hiver
+    s.day = 1
+    s.year++
+    s.gems += 20
+    for (const p of Object.values(s.pistes)) p.cond = 100
+  }
   s.time = OPEN_MIN
   s.spawnAcc = 0
+  s.rentalsToday = 0
+  s.groupDone = false
+  s.weather = s.forecast
+  s.forecast = rollWeather(s)
+  s.event = Math.random() < 0.22 ? EVENTS[Math.floor(Math.random() * EVENTS.length)].id : null
   s.today = emptyDay(s.day)
 }

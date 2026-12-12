@@ -1,18 +1,29 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { BUILDINGS, CLOSE_MIN, ELEMENTS, PISTES, type BuildingId } from '../game/data'
+import {
+  BUILDINGS, CLOSE_MIN, CONSTRUCTIBLES, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, SEASON_DAYS, WEATHER,
+  levelOf, type BuildingId, type Level, type Weather,
+} from '../game/data'
 import { Engine } from '../game/engine'
 import { createScene } from '../game/render'
-import { attractiveness, expectedRiders, fairPrice, pisteFun, upgradeValue } from '../game/sim'
+import * as sim from '../game/sim'
+import { activeObjectives, claimable, isDone } from '../game/objectives'
 
 const engine = new Engine()
-// accès debug depuis la console
 ;(window as unknown as { bikeland: Engine }).bikeland = engine
+
+const ART = import.meta.env.BASE_URL + 'art/'
+const icon = (k: string) => `${ART}ui/ico-${k}.png`
+const SPRITE_OF: Partial<Record<BuildingId, string>> = { telesiege: 'telesiege-bas', teleski: 'teleski-bas' }
+const sprite = (b: BuildingId) => `${ART}${SPRITE_OF[b] ?? b}.png`
 
 const eur = (n: number) => `${Math.floor(n).toLocaleString('fr-FR')} €`
 const clock = (min: number) => {
   const m = Math.min(min, CLOSE_MIN)
   return `${Math.floor(m / 60)}h${String(Math.floor(m % 60)).padStart(2, '0')}`
 }
+const LEVEL_NAME: Record<Level, string> = { verte: 'Verte', bleue: 'Bleue', rouge: 'Rouge', noire: 'Noire' }
+const WEATHER_ICON: Record<Weather, string> = { soleil: 'soleil', nuageux: 'nuage', pluie: 'pluie', orage: 'orage' }
+const satIcon = (r: number) => icon(r >= 70 ? 'sat-bon' : r >= 45 ? 'sat-moyen' : 'sat-mauvais')
 
 function useEngine() {
   useSyncExternalStore(engine.subscribe, engine.getVersion)
@@ -45,6 +56,7 @@ function GameCanvas() {
       {progress < 1 && (
         <div className="loading">
           <b>BikeLand</b>
+          <span>Le parc se prépare…</span>
           <div className="loadbar"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>
         </div>
       )}
@@ -52,64 +64,97 @@ function GameCanvas() {
   )
 }
 
+type Panel = null | 'construire' | 'pistes' | 'forfaits' | 'bilan' | 'objectifs' | 'menu'
+
 export default function App() {
   const e = useEngine()
   const s = e.state
-  const [panel, setPanel] = useState<null | 'forfait' | 'bilan' | 'menu'>(null)
+  const [panel, setPanel] = useState<Panel>(null)
   const sel = e.selection
-  const open = (p: typeof panel) => { e.select(null); setPanel(p) }
+  const open = (p: Panel) => { e.select(null); setPanel(panel === p ? null : p) }
+  const close = () => setPanel(null)
+  const lvl = levelOf(s.xp)
+  const lo = LEVEL_XP[lvl - 1] ?? 0
+  const hi = LEVEL_XP[lvl] ?? lo + 1
+  const pct = Math.min(1, (s.xp - lo) / (hi - lo))
+  const ev = sim.eventDef(s)
+  const nObj = claimable(s)
 
   return (
     <div className="app">
       <GameCanvas />
 
       <header className="hud">
-        <div className="pill money">{eur(s.money)}</div>
-        <div className="pill" title="Satisfaction">
-          <span className={'face ' + (s.reputation >= 70 ? 'good' : s.reputation >= 45 ? 'mid' : 'bad')} />
-          {Math.round(s.reputation)} %
+        <div className="hud-row">
+          <div className="chip money"><img src={icon('argent')} alt="" />{eur(s.money)}</div>
+          <button className="chip gems" onClick={() => open('forfaits')}><img src={icon('gemme')} alt="" />{s.gems}</button>
+          <button className="level" onClick={() => open('objectifs')} aria-label={`Niveau ${lvl}`}
+            style={{ background: `conic-gradient(var(--accent) ${pct * 360}deg, rgba(255,255,255,.35) 0)` }}>
+            <span>{lvl}</span>
+          </button>
         </div>
-        <div className="pill">J{s.day} · {clock(s.time)}</div>
-        <button className="pill speed" onClick={() => e.setSpeed(e.speed === 1 ? 2 : e.speed === 2 ? 4 : 1)}>
-          ×{e.speed}
-        </button>
+        <div className="hud-row small">
+          <div className="chip"><img src={icon(WEATHER_ICON[s.weather])} alt={WEATHER[s.weather].name} />{MONTHS[sim.monthIndex(s)]} · J{s.day}</div>
+          <div className="chip"><img src={icon('horloge')} alt="" />{clock(s.time)}</div>
+          <div className="chip"><img src={satIcon(s.reputation)} alt="Satisfaction" />{Math.round(s.reputation)} %</div>
+          <div className="chip"><img src={icon('riders')} alt="Riders" />{s.riders.length}</div>
+          <button className="chip speed" onClick={() => e.setSpeed(e.speed === 1 ? 2 : e.speed === 2 ? 4 : 1)}>×{e.speed}</button>
+        </div>
+        {(ev || s.boost > 0) && (
+          <div className="hud-row small">
+            {ev && <div className="tagchip event">{ev.name}</div>}
+            {s.boost > 0 && <div className="tagchip boost">Campagne pub · {s.boost} j</div>}
+          </div>
+        )}
       </header>
 
       <nav className="bar">
-        <button onClick={() => open('forfait')}><b>Forfait</b><span>{eur(s.price)}</span></button>
-        <button onClick={() => open('bilan')}><b>Bilan</b><span>{s.riders.length} sur place</span></button>
-        <button onClick={() => open('menu')}><b>Menu</b><span>BikeLand</span></button>
+        <NavBtn ic="construire" label="Construire" on={panel === 'construire'} onClick={() => open('construire')} />
+        <NavBtn ic="pistes" label="Pistes" on={panel === 'pistes'} onClick={() => open('pistes')} />
+        <NavBtn ic="forfait" label="Forfaits" on={panel === 'forfaits'} onClick={() => open('forfaits')} />
+        <NavBtn ic="bilan" label="Bilan" on={panel === 'bilan'} onClick={() => open('bilan')} />
+        <NavBtn ic="objectifs" label="Objectifs" on={panel === 'objectifs'} onClick={() => open('objectifs')} badge={nObj} />
+        <NavBtn ic="menu" label="Menu" on={panel === 'menu'} onClick={() => open('menu')} />
       </nav>
 
       {sel?.type === 'slot' && <ElementWheel sel={sel} />}
       {sel?.type === 'building' && <BuildingSheet id={sel.id} />}
       {sel?.type === 'piste' && <PisteSheet id={sel.pisteId} />}
-      {!sel && panel === 'forfait' && <ForfaitSheet onClose={() => setPanel(null)} />}
-      {!sel && panel === 'bilan' && <BilanSheet onClose={() => setPanel(null)} />}
-      {!sel && panel === 'menu' && <MenuSheet onClose={() => setPanel(null)} />}
+      {sel?.type === 'lot' && <LotSheet id={sel.lotId} />}
+      {!sel && panel === 'construire' && <ConstruireSheet onClose={close} />}
+      {!sel && panel === 'pistes' && <PistesSheet onClose={close} />}
+      {!sel && panel === 'forfaits' && <ForfaitsSheet onClose={close} />}
+      {!sel && panel === 'bilan' && <BilanSheet onClose={close} />}
+      {!sel && panel === 'objectifs' && <ObjectifsSheet onClose={close} />}
+      {!sel && panel === 'menu' && <MenuSheet onClose={close} />}
 
-      {s.dayOver > 0 && s.lastDay && (
-        <div className="dayend">
-          <h2>Fin du jour {s.lastDay.day}</h2>
-          <p>{s.lastDay.riders} riders · {eur(s.lastDay.forfaits + s.lastDay.cafe)} de recette</p>
-          <p>Satisfaction du jour : {s.lastDay.satisfaction} %</p>
-          {s.lastDay.lost > 0 && <p className="warn">{eur(s.lastDay.lost)} perdus : coffre plein. Récolte plus souvent ou engage un gérant.</p>}
-        </div>
-      )}
+      {s.dayOver > 0 && s.lastDay && <DayEnd />}
 
       {e.welcome && (
         <div className="modal">
           <div className="card">
+            <img className="card-ico" src={icon('gerant')} alt="" />
             <h2>Bon retour !</h2>
             <p>Pendant ton absence ({Math.round(e.welcome.seconds / 60)} min), tes gérants ont encaissé</p>
             <p className="big">{eur(e.welcome.gain)}</p>
-            <button className="primary" onClick={() => e.dismissWelcome()}>Récupérer</button>
+            <button className="btn gold wide" onClick={() => e.dismissWelcome()}>Récupérer</button>
           </div>
         </div>
       )}
 
+      <Banner />
       <Toast />
     </div>
+  )
+}
+
+function NavBtn({ ic, label, on, onClick, badge }: { ic: string; label: string; on: boolean; onClick: () => void; badge?: number }) {
+  return (
+    <button className={on ? 'on' : ''} onClick={onClick}>
+      <img src={icon(ic)} alt="" />
+      <span>{label}</span>
+      {!!badge && <i className="badge">{badge}</i>}
+    </button>
   )
 }
 
@@ -125,11 +170,48 @@ function Toast() {
   return visible ? <div className="toast" key={visible.id}>{visible.text}</div> : null
 }
 
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+function Banner() {
+  const e = useEngine()
+  const [visible, setVisible] = useState<{ title: string; text: string; id: number } | null>(null)
+  useEffect(() => {
+    if (!e.banner) return
+    setVisible(e.banner)
+    const t = setTimeout(() => setVisible(null), 4200)
+    return () => clearTimeout(t)
+  }, [e.banner?.id])
+  return visible ? (
+    <div className="banner" key={visible.id} onClick={() => setVisible(null)}>
+      <img src={icon('trophee')} alt="" onError={(ev) => ((ev.target as HTMLImageElement).src = icon('objectifs'))} />
+      <div><b>{visible.title}</b><p>{visible.text}</p></div>
+    </div>
+  ) : null
+}
+
+function DayEnd() {
+  const s = useEngine().state
+  const d = s.lastDay!
+  return (
+    <div className="dayend">
+      <h2>Fin du jour {d.day}</h2>
+      <div className="dayend-grid">
+        <div><img src={icon('riders')} alt="" /><b>{d.riders}</b><span>riders</span></div>
+        <div><img src={icon('argent')} alt="" /><b>{eur(d.forfaits + d.services)}</b><span>recette</span></div>
+        <div><img src={satIcon(d.satisfaction)} alt="" /><b>{d.satisfaction} %</b><span>satisfaction</span></div>
+        <div><img src={icon('objectifs')} alt="" /><b>+{d.xp}</b><span>XP</span></div>
+      </div>
+      {d.lost > 0 && <p className="warn">{eur(d.lost)} perdus : coffres pleins. Récolte plus souvent ou engage des gérants.</p>}
+      <p className="muted">Demain : {WEATHER[s.forecast].name}</p>
+    </div>
+  )
+}
+
+function Sheet({ title, sub, img, onClose, children }: { title: string; sub?: string; img?: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <div className="sheet" role="dialog" aria-label={title}>
+      <div className="sheet-grip" />
       <div className="sheet-head">
-        <h2>{title}</h2>
+        {img && <img className="sheet-img" src={img} alt="" />}
+        <div className="sheet-title"><h2>{title}</h2>{sub && <span className="muted">{sub}</span>}</div>
         <button className="close" onClick={onClose} aria-label="Fermer">✕</button>
       </div>
       {children}
@@ -137,31 +219,33 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   )
 }
 
+const PBar = ({ v, color }: { v: number; color?: string }) => (
+  <div className="pbar"><i style={{ width: `${Math.max(0, Math.min(1, v)) * 100}%`, background: color }} /></div>
+)
+
+// ---------- Roue d'aménagement ----------
 function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx: number; sy: number } }) {
   const e = useEngine()
   const piste = PISTES.find((p) => p.id === sel.pisteId)!
-  const R = 88
-  // garde la roue dans l'écran
-  const x = Math.max(R + 54, Math.min(window.innerWidth - R - 54, sel.sx))
-  const y = Math.max(R + 90, Math.min(window.innerHeight - R - 110, sel.sy))
+  const els = ELEMENTS.filter((el) => el.levels.includes(piste.level))
+  const R = els.length > 6 ? 104 : 92
+  const x = Math.max(R + 50, Math.min(window.innerWidth - R - 50, sel.sx))
+  const y = Math.max(R + 120, Math.min(window.innerHeight - R - 120, sel.sy))
   return (
     <>
       <div className="wheel-backdrop" onClick={() => e.select(null)} />
       <div className="wheel" style={{ left: x, top: y }}>
-        <div className="wheel-center" aria-label={piste.name} />
-        {ELEMENTS.map((el, i) => {
-          const a = (-90 + (i * 360) / ELEMENTS.length) * (Math.PI / 180)
-          const allowed = el.levels.includes(piste.level)
+        <div className="wheel-center"><span>{piste.name}</span></div>
+        {els.map((el, i) => {
+          const a = (-90 + (i * 360) / els.length) * (Math.PI / 180)
           const afford = e.state.money >= el.cost
           return (
-            <button
-              key={el.id}
-              className={'wheel-item' + (!allowed ? ' locked' : !afford ? ' poor' : '')}
-              style={{ transform: `translate(${Math.cos(a) * R}px, ${Math.sin(a) * R}px)` }}
-              onClick={() => (allowed ? e.buyElement(sel.pisteId, sel.slot, el.id) : e.showToast('Réservé aux pistes bleues'))}
-            >
+            <button key={el.id} className={'wheel-item' + (!afford ? ' poor' : '')}
+              style={{ transform: `translate(${Math.cos(a) * R}px, ${Math.sin(a) * R}px)`, animationDelay: `${i * 18}ms` }}
+              onClick={() => e.buyElement(sel.pisteId, sel.slot, el.id)}>
+              <img src={`${ART}${el.id}.png`} alt="" />
               <b>{el.name}</b>
-              <span>{allowed ? `${eur(el.cost)} · +${el.fun}` : 'Bleue'}</span>
+              <span>{eur(el.cost)} · +{el.fun}</span>
             </button>
           )
         })}
@@ -170,18 +254,29 @@ function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx: numbe
   )
 }
 
+// ---------- Bâtiment ----------
 function BuildingSheet({ id }: { id: BuildingId }) {
   const e = useEngine()
   const s = e.state
   const def = BUILDINGS[id]
   const bs = s.buildings[id]
+  const lot = sim.lotOf(s, id)
+  const cap = def.managerCost ? sim.capOf(s, id) : 0
+  const queue = id === 'caisse' ? s.caisseQueue.length : id === 'navette' ? s.navetteQueue.length
+    : s.liftQueues[id]?.length ?? (s.serviceSlots[id]?.length ?? 0)
   return (
-    <Sheet title={def.name} onClose={() => e.select(null)}>
-      <p className="muted">{def.desc}</p>
-      {id === 'navette' && (
-        <p className="muted">File d’attente : {s.navetteQueue.length} riders</p>
+    <Sheet title={def.name} sub={def.desc} img={sprite(id)} onClose={() => e.select(null)}>
+      <div className="stats-row">
+        <div><b>{eur(bs.todayRevenue)}</b><span>aujourd’hui</span></div>
+        <div><b>{eur(bs.lastDayRevenue)}</b><span>hier</span></div>
+        <div><b>{queue}</b><span>{id === 'caisse' || id === 'navette' || id === 'telesiege' || id === 'teleski' ? 'en file' : 'clients'}</span></div>
+      </div>
+      {def.managerCost && !bs.manager && (
+        <div className="pending">
+          <div><b>Coffre : {eur(bs.pending)}</b> <span className="muted">/ {eur(cap)}</span><PBar v={bs.pending / cap} color={bs.pending >= cap ? '#e5533d' : undefined} /></div>
+          <button className="btn gold" disabled={bs.pending < 1} onClick={() => e.collect(id)}>Récolter</button>
+        </div>
       )}
-      {id === 'caisse' && <p className="muted">File d’attente : {s.caisseQueue.length} riders</p>}
       <ul className="upgrades">
         {def.upgrades.map((u) => {
           const lvl = bs.levels[u.id]
@@ -189,126 +284,312 @@ function BuildingSheet({ id }: { id: BuildingId }) {
           const cost = u.costs[lvl]
           return (
             <li key={u.id}>
-              <div>
+              <img src={icon('upgrade')} alt="" />
+              <div className="grow">
                 <b>{u.name}</b>
-                <span className="muted">
-                  {u.values[lvl]}{u.unit}
-                  {!max && <> → {u.values[lvl + 1]}{u.unit}</>}
-                </span>
+                <span className="muted">{u.values[lvl]}{u.unit}{!max && <> → <b className="up">{u.values[lvl + 1]}{u.unit}</b></>}</span>
                 <span className="dots">{u.costs.map((_, i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</span>
               </div>
-              <button className="buy" disabled={max || s.money < cost} onClick={() => e.buyUpgrade(id, u.id)}>
-                {max ? 'Max' : eur(cost)}
-              </button>
+              <button className="btn green" disabled={max || s.money < cost} onClick={() => e.buyUpgrade(id, u.id)}>{max ? 'Max' : eur(cost)}</button>
             </li>
           )
         })}
       </ul>
       {def.managerCost && (
         <div className="manager">
+          <img src={icon('gerant')} alt="" />
           {bs.manager ? (
-            <p>✓ {def.managerName} engagé : la recette est encaissée automatiquement, même quand tu n’es pas là (8 h max).</p>
+            <p className="grow"><b>{def.managerName}</b><br /><span className="muted">Encaisse automatiquement, même hors ligne (8 h max).</span></p>
           ) : (
             <>
-              <p><b>{def.managerName}</b><br /><span className="muted">Récolte à ta place et continue de gagner hors ligne.</span></p>
-              <button className="buy" disabled={s.money < def.managerCost} onClick={() => e.hireManager(id)}>
-                {eur(def.managerCost)}
-              </button>
+              <p className="grow"><b>{def.managerName}</b><br /><span className="muted">Récolte à ta place et gagne hors ligne.</span></p>
+              <button className="btn green" disabled={s.money < def.managerCost} onClick={() => e.hireManager(id)}>{eur(def.managerCost)}</button>
             </>
           )}
         </div>
       )}
-      {def.managerCost && !bs.manager && bs.pending >= 1 && (
-        <button className="primary wide" onClick={() => e.collect(id)}>Récolter {eur(bs.pending)}</button>
+      {lot && (
+        <button className="btn ghost wide" onClick={() => { e.focusOn(lot.x, lot.y); e.select(null) }}>
+          Voir sur la carte
+        </button>
       )}
     </Sheet>
+  )
+}
+
+// ---------- Emplacement ----------
+function LotSheet({ id }: { id: string }) {
+  const e = useEngine()
+  const s = e.state
+  const def = LOTS.find((l) => l.id === id)!
+  const st = s.lots[id]
+  const lvl = sim.parkLevel(s)
+  if (st.building && st.buildLeft > 0) {
+    const b = BUILDINGS[st.building as BuildingId]
+    const total = b.build?.time ?? 1
+    const gems = sim.rushCost(s, id)
+    return (
+      <Sheet title={`Chantier : ${b.name}`} sub={`Encore ${Math.ceil(st.buildLeft)} s`} img={`${ART}chantier.png`} onClose={() => e.select(null)}>
+        <PBar v={1 - st.buildLeft / total} />
+        <button className="btn gem wide" disabled={s.gems < gems} onClick={() => e.rushBuild(id)}>
+          <img src={icon('gemme')} alt="" /> Terminer maintenant · {gems}
+        </button>
+      </Sheet>
+    )
+  }
+  if (!st.owned) {
+    const locked = lvl < def.level
+    return (
+      <Sheet title="Emplacement à vendre" sub={locked ? `Se débloque au niveau ${def.level}` : 'Achète-le, puis choisis quoi y construire.'} img={`${ART}panneau.png`} onClose={() => e.select(null)}>
+        <button className="btn gold wide" disabled={locked || s.money < def.price} onClick={() => e.buyLot(id)}>
+          {locked ? <><img src={icon('cadenas')} alt="" /> Niveau {def.level}</> : `Acheter · ${eur(def.price)}`}
+        </button>
+      </Sheet>
+    )
+  }
+  return (
+    <Sheet title="Que construire ici ?" sub="Chaque bâtiment ne se construit qu’une fois." img={`${ART}panneau.png`} onClose={() => e.select(null)}>
+      <div className="build-grid">
+        {CONSTRUCTIBLES.map((b) => {
+          const done = !!sim.lotOf(s, b.id)
+          const locked = lvl < b.build.level
+          return (
+            <button key={b.id} className={'build-card' + (done ? ' done' : locked ? ' locked' : '')}
+              disabled={done || locked || s.money < b.build.cost} onClick={() => e.construct(id, b.id)}>
+              <img src={sprite(b.id)} alt="" />
+              <b>{b.name}</b>
+              <span>{done ? 'Déjà construit' : locked ? `Niveau ${b.build.level}` : `${eur(b.build.cost)} · ${b.build.time} s`}</span>
+            </button>
+          )
+        })}
+      </div>
+    </Sheet>
+  )
+}
+
+function ConstruireSheet({ onClose }: { onClose: () => void }) {
+  const e = useEngine()
+  const s = e.state
+  const lvl = sim.parkLevel(s)
+  return (
+    <Sheet title="Construire" sub="Touche un emplacement pour le voir sur la carte." img={icon('construire')} onClose={onClose}>
+      <ul className="list">
+        {LOTS.filter((l) => !l.initial).map((l, i) => {
+          const st = s.lots[l.id]
+          const b = st.building && st.building !== 'parking' ? BUILDINGS[st.building] : null
+          const status = b ? (st.buildLeft > 0 ? `Chantier : ${b.name}` : b.name)
+            : st.owned ? 'Libre : à construire' : lvl < l.level ? `Niveau ${l.level} requis` : `À vendre · ${eur(l.price)}`
+          return (
+            <li key={l.id} onClick={() => { e.focusOn(l.x, l.y); e.select({ type: 'lot', lotId: l.id }); if (b && st.buildLeft <= 0) e.select({ type: 'building', id: st.building as BuildingId }) }}>
+              <img src={b ? sprite(st.building as BuildingId) : `${ART}panneau.png`} alt="" />
+              <div className="grow"><b>Emplacement {i + 1}</b><span className="muted">{status}</span></div>
+              {!st.owned && lvl < l.level && <img className="lock" src={icon('cadenas')} alt="" />}
+            </li>
+          )
+        })}
+      </ul>
+    </Sheet>
+  )
+}
+
+// ---------- Pistes ----------
+function PisteCard({ id }: { id: string }) {
+  const e = useEngine()
+  const s = e.state
+  const def = PISTES.find((p) => p.id === id)!
+  const st = s.pistes[id]
+  const lvl = sim.parkLevel(s)
+  const rc = sim.repairCost(s, id)
+  return (
+    <div className="piste-card">
+      <div className="piste-head">
+        <span className={'tag ' + def.level}>{LEVEL_NAME[def.level]}</span>
+        <b className="grow">{def.name}</b>
+        {st.open && <span className="fun">Fun {sim.pisteFun(s, id)}</span>}
+      </div>
+      {st.open ? (
+        <>
+          <div className="cond"><span className="muted">État {Math.round(st.cond)} %</span><PBar v={st.cond / 100} color={st.cond < 40 ? '#e5533d' : st.cond < 70 ? '#f0b429' : undefined} /></div>
+          <p className="muted">{st.slots.filter(Boolean).length}/{st.slots.length} aménagements · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</p>
+          <div className="row">
+            <button className="btn ghost" onClick={() => { const p = def.path[Math.floor(def.path.length / 2)]; e.focusOn(p.x, p.y); e.select({ type: 'piste', pisteId: id }) }}>Voir</button>
+            <button className="btn green" disabled={st.cond >= 99 || s.money < rc} onClick={() => e.repairPiste(id)}>Réparer · {eur(rc)}</button>
+          </div>
+        </>
+      ) : lvl < def.parkLevel ? (
+        <p className="muted"><img className="inline" src={icon('cadenas')} alt="" /> Niveau {def.parkLevel} requis · {eur(def.unlockCost)}</p>
+      ) : (
+        <button className="btn gold wide" disabled={s.money < def.unlockCost} onClick={() => e.unlockPiste(id)}>Ouvrir · {eur(def.unlockCost)}</button>
+      )}
+    </div>
   )
 }
 
 function PisteSheet({ id }: { id: string }) {
   const e = useEngine()
-  const s = e.state
   const def = PISTES.find((p) => p.id === id)!
-  const st = s.pistes[id]
   return (
-    <Sheet title={def.name} onClose={() => e.select(null)}>
-      <p><span className={'tag ' + def.level}>{def.level === 'verte' ? 'Verte' : 'Bleue'}</span></p>
-      {st.open ? (
-        <>
-          <p>Fun : <b>{pisteFun(s, id)}</b> · {st.slots.filter(Boolean).length}/{st.slots.length} emplacements aménagés</p>
-          <p className="muted">Touche une pastille + sur la piste pour ajouter un élément.</p>
-        </>
-      ) : (
-        <>
-          <p>Tracé prêt, il ne reste qu’à l’ouvrir. Une nouvelle piste attire plus de riders confirmés.</p>
-          <button className="primary wide" disabled={s.money < def.unlockCost} onClick={() => e.unlockPiste(id)}>
-            Ouvrir pour {eur(def.unlockCost)}
-          </button>
-        </>
-      )}
+    <Sheet title={def.name} sub="Touche une pastille + sur la piste pour l’aménager." img={icon('pistes')} onClose={() => e.select(null)}>
+      <PisteCard id={id} />
     </Sheet>
   )
 }
 
-function ForfaitSheet({ onClose }: { onClose: () => void }) {
+function PistesSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
-  const fair = fairPrice(s)
   return (
-    <Sheet title="Forfait journée" onClose={onClose}>
-      <div className="price">
-        <button onClick={() => e.setPrice(s.price - 1)} aria-label="Baisser">−</button>
-        <b>{eur(s.price)}</b>
-        <button onClick={() => e.setPrice(s.price + 1)} aria-label="Augmenter">+</button>
+    <Sheet title="Pistes" sub="L’usure baisse le fun : répare ou engage une équipe." img={icon('pistes')} onClose={onClose}>
+      {PISTES.map((p) => <PisteCard key={p.id} id={p.id} />)}
+      <div className="manager">
+        <img src={icon('upgrade-outils')} alt="" />
+        {s.crew ? (
+          <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">Répare chaque nuit · {eur(sim.CREW_DAILY)} par jour</span></p>
+        ) : (
+          <>
+            <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">Répare toutes les pistes chaque nuit ({eur(sim.CREW_DAILY)}/jour)</span></p>
+            <button className="btn green" disabled={s.money < sim.CREW_COST} onClick={() => e.hireCrew()}>{eur(sim.CREW_COST)}</button>
+          </>
+        )}
       </div>
-      <input type="range" min={5} max={60} value={s.price} onChange={(ev) => e.setPrice(Number(ev.target.value))} />
-      <p>Prix jugé correct par les riders : <b>{eur(fair)}</b></p>
-      <p className="muted">
-        Plus cher que ça, tu gagnes plus par rider mais il en vient moins et ils sont moins contents.
-        Affluence prévue : environ {expectedRiders(s)} riders par jour.
-      </p>
     </Sheet>
   )
 }
 
+// ---------- Forfaits ----------
+function PriceControl({ label, value, fair, set }: { label: string; value: number; fair: number; set: (n: number) => void }) {
+  const diff = value - fair
+  return (
+    <div className="price-box">
+      <div className="price-label"><b>{label}</b><span className={'muted ' + (diff > 3 ? 'bad' : diff < -3 ? 'cheap' : 'ok')}>Prix juste : {eur(fair)}</span></div>
+      <div className="price">
+        <button onClick={() => set(value - 1)} aria-label="Baisser">−</button>
+        <b>{eur(value)}</b>
+        <button onClick={() => set(value + 1)} aria-label="Augmenter">+</button>
+      </div>
+    </div>
+  )
+}
+
+function ForfaitsSheet({ onClose }: { onClose: () => void }) {
+  const e = useEngine()
+  const s = e.state
+  return (
+    <Sheet title="Forfaits et marketing" img={icon('forfait')} onClose={onClose}>
+      <PriceControl label="Journée" value={s.price} fair={sim.fairPrice(s)} set={(n) => e.setPrice(n)} />
+      <PriceControl label="Demi-journée (après 13 h)" value={s.priceHalf} fair={sim.fairHalf(s)} set={(n) => e.setPriceHalf(n)} />
+      <p className="muted">Affluence prévue aujourd’hui : environ <b>{sim.expectedRiders(s)}</b> riders. Plus cher que le prix juste : moins de monde et moins de satisfaction.</p>
+      <div className="manager">
+        <img src={icon('reputation')} alt="" />
+        <p className="grow"><b>Campagne de pub</b><br /><span className="muted">+50 % d’affluence pendant 2 jours</span></p>
+        <button className="btn gem" disabled={s.gems < sim.BOOST_GEMS} onClick={() => e.buyBoost()}><img src={icon('gemme')} alt="" />{sim.BOOST_GEMS}</button>
+      </div>
+      <div className="manager">
+        <img src={icon('argent')} alt="" />
+        <p className="grow"><b>Échanger des gemmes</b><br /><span className="muted">10 gemmes → {eur(sim.cashForGems(s))}</span></p>
+        <button className="btn gem" disabled={s.gems < 10} onClick={() => e.exchangeGems()}><img src={icon('gemme')} alt="" />10</button>
+      </div>
+    </Sheet>
+  )
+}
+
+// ---------- Bilan ----------
 function BilanSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const d = s.lastDay
+  const hist = s.history.slice(-14)
+  const max = Math.max(1, ...hist.map((h) => h.revenue))
+  const ev = sim.eventDef(s)
   return (
-    <Sheet title="Bilan" onClose={onClose}>
+    <Sheet title="Bilan" sub={`Saison ${s.year} · ${MONTHS[sim.monthIndex(s)]}`} img={icon('bilan')} onClose={onClose}>
+      <div className="season"><span className="muted">Jour {s.day}/{SEASON_DAYS}</span><PBar v={s.day / SEASON_DAYS} /></div>
+      <div className="weather-row">
+        <div><img src={icon(WEATHER_ICON[s.weather])} alt="" /><span>Aujourd’hui<br /><b>{WEATHER[s.weather].name}</b></span></div>
+        <div><img src={icon(WEATHER_ICON[s.forecast])} alt="" /><span>Demain<br /><b>{WEATHER[s.forecast].name}</b></span></div>
+      </div>
+      {ev && <p className="event-box"><b>{ev.name}</b> · {ev.desc}</p>}
       <table className="stats">
         <tbody>
           <tr><th></th><th>Aujourd’hui</th><th>Hier</th></tr>
           <tr><td>Riders</td><td>{s.today.riders}</td><td>{d?.riders ?? '–'}</td></tr>
           <tr><td>Forfaits</td><td>{eur(s.today.forfaits)}</td><td>{d ? eur(d.forfaits) : '–'}</td></tr>
-          <tr><td>Café</td><td>{eur(s.today.cafe)}</td><td>{d ? eur(d.cafe) : '–'}</td></tr>
-          <tr><td>Perdu (coffre plein)</td><td>{eur(s.today.lost)}</td><td>{d ? eur(d.lost) : '–'}</td></tr>
+          <tr><td>Services</td><td>{eur(s.today.services)}</td><td>{d ? eur(d.services) : '–'}</td></tr>
+          <tr><td>Perdu (coffres pleins)</td><td>{eur(s.today.lost)}</td><td>{d ? eur(d.lost) : '–'}</td></tr>
         </tbody>
       </table>
-      <p>Attractivité du parc : <b>{attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b></p>
-      <p className="muted">
-        En ce moment : {s.caisseQueue.length} à la caisse, {s.navetteQueue.length} à la navette,
-        café {s.cafeSeats.length}/{upgradeValue(s, 'cafe', 'places')}.
-      </p>
+      {hist.length > 0 && (
+        <div className="chart" aria-label="Recette des derniers jours">
+          {hist.map((h) => (
+            <div key={h.day} title={`J${h.day} : ${eur(h.revenue)}`}><i style={{ height: `${(h.revenue / max) * 100}%` }} /><span>{h.day}</span></div>
+          ))}
+        </div>
+      )}
+      <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
+    </Sheet>
+  )
+}
+
+// ---------- Objectifs ----------
+function ObjectifsSheet({ onClose }: { onClose: () => void }) {
+  const e = useEngine()
+  const s = e.state
+  const lvl = levelOf(s.xp)
+  const lo = LEVEL_XP[lvl - 1] ?? 0
+  const hi = LEVEL_XP[lvl]
+  const objs = activeObjectives(s)
+  return (
+    <Sheet title="Objectifs" img={icon('objectifs-liste')} onClose={onClose}>
+      <div className="level-box">
+        <div className="level big-level"><span>{lvl}</span></div>
+        <div className="grow">
+          <b>Niveau {lvl} du parc</b>
+          {hi ? <><PBar v={(s.xp - lo) / (hi - lo)} /><span className="muted">{Math.floor(s.xp - lo)} / {hi - lo} XP · chaque rider content rapporte de l’XP</span></> : <span className="muted">Niveau maximum</span>}
+        </div>
+      </div>
+      {objs.length === 0 && <p className="muted">Tous les objectifs sont faits. Bravo !</p>}
+      <ul className="objectives">
+        {objs.map((o) => {
+          const [a, b] = o.progress(s)
+          const done = isDone(s, o)
+          return (
+            <li key={o.id} className={done ? 'done' : ''}>
+              <div className="grow">
+                <b>{o.title}</b>
+                <PBar v={a / b} />
+                <span className="muted">{Math.floor(a)}/{b} · {eur(o.money)} + {o.gems} gemmes</span>
+              </div>
+              <button className="btn gold" disabled={!done} onClick={() => e.claim(o.id)}>Prendre</button>
+            </li>
+          )
+        })}
+      </ul>
     </Sheet>
   )
 }
 
 function MenuSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
+  const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title="BikeLand" onClose={onClose}>
-      <p className="muted">Version 0.1 · prototype. Partie sauvegardée automatiquement sur cet appareil.</p>
-      <p className="muted">Astuce iPhone : Partager → « Sur l’écran d’accueil » pour l’installer comme une appli.</p>
+    <Sheet title="BikeLand" sub="Version 0.3 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
+      <div className="stats-row">
+        <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
+        <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
+        <div><b>{s.totalDays}</b><span>jours</span></div>
+      </div>
+      <details className="help">
+        <summary>Comment jouer</summary>
+        <p>Fais glisser pour te déplacer, pince pour zoomer. Touche les bulles jaunes pour récolter. Achète des emplacements (panneaux « À vendre ») et construis-y les bâtiments de ton choix. Aménage les pistes avec les pastilles +. Les riders ont faim, soif, besoin de pause ou de réparer : chaque service qui manque fait baisser la satisfaction. Surveille la météo, l’usure des pistes et le prix des forfaits.</p>
+        <p>Sur iPhone : Partager → « Sur l’écran d’accueil » pour l’installer comme une appli.</p>
+      </details>
       {!confirm ? (
-        <button className="wide" onClick={() => setConfirm(true)}>Recommencer une partie</button>
+        <button className="btn ghost wide" onClick={() => setConfirm(true)}>Recommencer une partie</button>
       ) : (
-        <button className="danger wide" onClick={() => { e.reset(); setConfirm(false); onClose() }}>
-          Confirmer : tout effacer
-        </button>
+        <button className="btn danger wide" onClick={() => { e.reset(); setConfirm(false); onClose() }}>Confirmer : tout effacer</button>
       )}
+      <p className="muted small-print">Événements possibles : {EVENTS.map((x) => x.name).join(', ')}.</p>
     </Sheet>
   )
 }

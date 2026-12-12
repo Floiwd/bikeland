@@ -53,9 +53,9 @@ describe('simulation', () => {
     const s = newGame()
     const log: string[] = []
     runDays(s, 10, (st) => {
-      sim.collect(st, 'caisse'); sim.collect(st, 'cafe')
+      sim.collect(st, 'caisse')
       const d = st.lastDay!
-      log.push(`J${d.day} riders=${d.riders} forfaits=${d.forfaits} cafe=${d.cafe} perdu=${Math.round(d.lost)} sat=${d.satisfaction} rep=${Math.round(st.reputation)} argent=${Math.round(st.money)}`)
+      log.push(`J${d.day} riders=${d.riders} forfaits=${d.forfaits} services=${d.services} perdu=${Math.round(d.lost)} sat=${d.satisfaction} rep=${Math.round(st.reputation)} argent=${Math.round(st.money)}`)
     })
     console.log(log.join('\n'))
     expect(s.money).toBeGreaterThan(1500)

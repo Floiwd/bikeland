@@ -1,0 +1,67 @@
+// Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
+import { BUILDINGS, PISTES, type BuildingId } from './data'
+import type { GameState } from './state'
+import { isBuilt, parkLevel } from './sim'
+
+export interface Objective {
+  id: string
+  title: string
+  progress: (s: GameState) => [number, number]
+  money: number
+  gems: number
+}
+
+const built = (b: BuildingId) => (s: GameState): [number, number] => [isBuilt(s, b) ? 1 : 0, 1]
+const elements = (s: GameState) => Object.values(s.pistes).reduce((a, p) => a + p.slots.filter(Boolean).length, 0)
+const upgrades = (s: GameState) =>
+  Object.values(s.buildings).reduce((a, b) => a + Object.values(b.levels).reduce((x, y) => x + y, 0), 0)
+const managers = (s: GameState) => Object.values(s.buildings).filter((b) => b.manager).length
+const dayRevenue = (s: GameState) => Math.max(s.stats.bestDay, s.today.forfaits + s.today.services)
+const openPistes = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open).length
+
+export const OBJECTIVES: Objective[] = [
+  { id: 'amenager1', title: 'Aménage une piste (touche une pastille +)', progress: (s) => [Math.min(1, elements(s)), 1], money: 200, gems: 3 },
+  { id: 'recolte', title: 'Récolte la caisse (bulle jaune)', progress: (s) => [s.money > 1500 || s.stats.revenue > 0 ? 1 : 0, 1], money: 100, gems: 2 },
+  { id: 'cafe', title: 'Achète un emplacement et construis un café', progress: built('cafe'), money: 300, gems: 5 },
+  { id: 'toilettes', title: 'Construis des toilettes', progress: built('toilettes'), money: 300, gems: 5 },
+  { id: 'amenager4', title: 'Aménage 4 emplacements de piste', progress: (s) => [Math.min(4, elements(s)), 4], money: 500, gems: 5 },
+  { id: 'upgrade3', title: 'Fais 3 améliorations de bâtiments', progress: (s) => [Math.min(3, upgrades(s)), 3], money: 600, gems: 5 },
+  { id: 'riders80', title: 'Accueille 80 riders en une journée', progress: (s) => [Math.min(80, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 80], money: 800, gems: 8 },
+  { id: 'gerant', title: 'Engage un premier gérant', progress: (s) => [Math.min(1, managers(s)), 1], money: 500, gems: 8 },
+  { id: 'niveau2', title: 'Atteins le niveau 2 du parc', progress: (s) => [Math.min(2, parkLevel(s)), 2], money: 500, gems: 10 },
+  { id: 'foret', title: 'Ouvre La Forestière', progress: (s) => [s.pistes.foret.open ? 1 : 0, 1], money: 1000, gems: 10 },
+  { id: 'location', title: 'Construis la location de vélos', progress: built('location'), money: 800, gems: 8 },
+  { id: 'snack', title: 'Construis le snack', progress: built('snack'), money: 800, gems: 8 },
+  { id: 'atelier', title: 'Construis l’atelier', progress: built('atelier'), money: 900, gems: 8 },
+  { id: 'sat80', title: 'Termine une journée à 80 % de satisfaction', progress: (s) => [Math.min(80, s.lastDay?.satisfaction ?? 0), 80], money: 1200, gems: 10 },
+  { id: 'ca3000', title: 'Encaisse 3 000 € en une journée', progress: (s) => [Math.min(3000, dayRevenue(s)), 3000], money: 1500, gems: 12 },
+  { id: 'boutique', title: 'Ouvre la boutique', progress: built('boutique'), money: 1500, gems: 10 },
+  { id: 'secours', title: 'Construis le poste de secours', progress: built('secours'), money: 1500, gems: 10 },
+  { id: 'managers3', title: 'Aie 3 gérants', progress: (s) => [Math.min(3, managers(s)), 3], money: 2000, gems: 12 },
+  { id: 'rouge', title: 'Ouvre la piste rouge et son télésiège', progress: (s) => [s.pistes.rouge.open ? 1 : 0, 1], money: 4000, gems: 20 },
+  { id: 'hotel', title: 'Construis le chalet-hôtel', progress: built('hebergement'), money: 4000, gems: 15 },
+  { id: 'riders200', title: 'Accueille 200 riders en une journée', progress: (s) => [Math.min(200, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 200], money: 5000, gems: 20 },
+  { id: 'noire', title: 'Ouvre la piste noire et son téléski', progress: (s) => [s.pistes.noire.open ? 1 : 0, 1], money: 8000, gems: 30 },
+  { id: 'pistes5', title: 'Fais tourner les 5 pistes', progress: (s) => [openPistes(s), 5], money: 5000, gems: 20 },
+  { id: 'ca15000', title: 'Encaisse 15 000 € en une journée', progress: (s) => [Math.min(15000, dayRevenue(s)), 15000], money: 10000, gems: 40 },
+  { id: 'niveau10', title: 'Atteins le niveau 10 : bike park de référence', progress: (s) => [Math.min(10, parkLevel(s)), 10], money: 20000, gems: 60 },
+]
+
+/** Les 3 prochains objectifs non réclamés. */
+export const activeObjectives = (s: GameState) => OBJECTIVES.filter((o) => s.objectives[o.id] !== 'claimed').slice(0, 3)
+export const isDone = (s: GameState, o: Objective) => {
+  const [a, b] = o.progress(s)
+  return a >= b
+}
+export const claimable = (s: GameState) => activeObjectives(s).filter((o) => isDone(s, o)).length
+
+export function claim(s: GameState, id: string): boolean {
+  const o = OBJECTIVES.find((x) => x.id === id)
+  if (!o || s.objectives[id] === 'claimed' || !isDone(s, o)) return false
+  s.objectives[id] = 'claimed'
+  s.money += o.money
+  s.gems += o.gems
+  return true
+}
+
+export { BUILDINGS }

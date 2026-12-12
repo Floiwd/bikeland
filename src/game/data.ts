@@ -12,6 +12,26 @@ import art from './art.json'
 // Coordonnées du fond peint (1500×2668) ramenées au monde (÷2)
 const H = (pts: number[][]): Pt[] => pts.map(([x, y]) => ({ x: x / 2, y: y / 2 }))
 const BG = art.background
+const OFF = BG.large.offset
+const NT = BG.newTrails
+/** Coordonnées de la grande carte (3000×4000) vers le monde du parc. */
+export const L = (pts: number[][]): Pt[] => pts.map(([x, y]) => ({ x: (x - OFF[0]) / 2, y: (y - OFF[1]) / 2 }))
+
+/** Lissage de Chaikin : arrondit les angles d'une polyligne (extrémités conservées). */
+export function smooth(pts: Pt[], iterations = 2): Pt[] {
+  let out = pts
+  for (let k = 0; k < iterations; k++) {
+    const next: Pt[] = [out[0]]
+    for (let i = 0; i < out.length - 1; i++) {
+      const a = out[i], b = out[i + 1]
+      next.push({ x: a.x * 0.75 + b.x * 0.25, y: a.y * 0.75 + b.y * 0.25 })
+      next.push({ x: a.x * 0.25 + b.x * 0.75, y: a.y * 0.25 + b.y * 0.75 })
+    }
+    next.push(out[out.length - 1])
+    out = next
+  }
+  return out
+}
 
 // ---------- Lieux du village ----------
 export const SPOTS = {
@@ -19,9 +39,6 @@ export const SPOTS = {
   plaza: P(395, 1062),
   caisse: P(150, 984),
   caisseFront: P(196, 1004),
-  location: P(410, 1118),
-  cafe: P(585, 1174),
-  cafeFront: P(530, 1150),
   navetteBase: P(604, 1004),
   navetteBoard: P(568, 1030),
   navetteTop: P(BG.summit[0] / 2, BG.summit[1] / 2 + 6),
@@ -29,10 +46,10 @@ export const SPOTS = {
 }
 
 // Route de la navette (de la gare du bas jusqu'au sommet)
-export const ROAD: Pt[] = [P(646, 990), ...H(BG.shuttleRoad.dense)]
+export const ROAD: Pt[] = smooth([P(646, 990), ...H(BG.shuttleRoad.dense)])
 
 // ---------- Pistes ----------
-export type Level = 'verte' | 'bleue'
+export type Level = 'verte' | 'bleue' | 'rouge' | 'noire'
 export interface PisteDef {
   id: string
   name: string
@@ -42,6 +59,9 @@ export interface PisteDef {
   baseFun: number
   speed: number // px/s de descente
   unlockCost: number // 0 = ouverte au départ
+  parkLevel: number // niveau du parc requis pour l'ouvrir
+  lift?: 'telesiege' | 'teleski' // remontée qui dessert la piste (sinon la navette)
+  overlay?: { file: string; x: number; y: number; w: number; h: number } // calque peint de la piste
 }
 
 export const PISTES: PisteDef[] = [
@@ -49,31 +69,60 @@ export const PISTES: PisteDef[] = [
     id: 'myrtilles',
     name: 'Les Myrtilles',
     level: 'verte',
-    path: [...H(BG.trails.myrtilles.dense), SPOTS.pisteArrival],
+    path: smooth([...H(BG.trails.myrtilles.dense), SPOTS.pisteArrival]),
     slots: [0.2, 0.45, 0.7, 0.88],
     baseFun: 5,
     speed: 62,
     unlockCost: 0,
+    parkLevel: 1,
   },
   {
     id: 'lac',
     name: 'Le Sentier du Lac',
     level: 'bleue',
-    path: [...H(BG.trails.lac.dense), SPOTS.pisteArrival],
+    path: smooth([...H(BG.trails.lac.dense), SPOTS.pisteArrival]),
     slots: [0.22, 0.45, 0.68, 0.86],
     baseFun: 7,
     speed: 78,
     unlockCost: 0,
+    parkLevel: 1,
   },
   {
     id: 'foret',
     name: 'La Forestière',
     level: 'bleue',
-    path: [...H(BG.trails.forestiere.dense), SPOTS.pisteArrival],
+    path: smooth([...H(BG.trails.forestiere.dense), SPOTS.pisteArrival]),
     slots: [0.2, 0.42, 0.62, 0.82],
     baseFun: 9,
     speed: 80,
     unlockCost: 3000,
+    parkLevel: 2,
+  },
+  {
+    id: 'rouge',
+    name: NT.rouge.name,
+    level: 'rouge',
+    path: smooth([...L(NT.rouge.points)]),
+    slots: [0.18, 0.36, 0.54, 0.72, 0.88],
+    baseFun: 13,
+    speed: 88,
+    unlockCost: 12000,
+    parkLevel: 4,
+    lift: 'telesiege',
+    overlay: { file: NT.rouge.file, x: (NT.rouge.offset[0] - OFF[0]) / 2, y: (NT.rouge.offset[1] - OFF[1]) / 2, w: NT.rouge.w / 2, h: NT.rouge.h / 2 },
+  },
+  {
+    id: 'noire',
+    name: NT.noire.name,
+    level: 'noire',
+    path: smooth([...L(NT.noire.points)]),
+    slots: [0.16, 0.33, 0.5, 0.67, 0.84],
+    baseFun: 18,
+    speed: 96,
+    unlockCost: 25000,
+    parkLevel: 6,
+    lift: 'teleski',
+    overlay: { file: NT.noire.file, x: (NT.noire.offset[0] - OFF[0]) / 2, y: (NT.noire.offset[1] - OFF[1]) / 2, w: NT.noire.w / 2, h: NT.noire.h / 2 },
   },
 ]
 
@@ -89,18 +138,33 @@ export const ELEMENTS: ElementDef[] = [
   { id: 'virage', name: 'Virage relevé', cost: 250, fun: 2, levels: ['verte', 'bleue'] },
   { id: 'bosses', name: 'Bosses', cost: 400, fun: 3, levels: ['verte', 'bleue'] },
   { id: 'passerelle', name: 'Passerelle', cost: 700, fun: 4, levels: ['bleue'] },
-  { id: 'table', name: 'Table de saut', cost: 900, fun: 5, levels: ['bleue'] },
+  { id: 'table', name: 'Table de saut', cost: 900, fun: 5, levels: ['bleue', 'rouge'] },
+  { id: 'rockgarden', name: 'Jardin de rochers', cost: 1100, fun: 5, levels: ['bleue', 'rouge', 'noire'] },
+  { id: 'stepdown', name: 'Step-down', cost: 1300, fun: 6, levels: ['bleue', 'rouge', 'noire'] },
+  { id: 'northshore', name: 'Northshore', cost: 1800, fun: 7, levels: ['bleue', 'rouge', 'noire'] },
+  { id: 'wallride', name: 'Wallride', cost: 2200, fun: 8, levels: ['rouge', 'noire'] },
+  { id: 'drop', name: 'Drop', cost: 2600, fun: 9, levels: ['rouge', 'noire'] },
+  { id: 'gap', name: 'Gap', cost: 3200, fun: 11, levels: ['noire'] },
 ]
 export const elementById = (id: string) => ELEMENTS.find((e) => e.id === id)!
 
 // ---------- Bâtiments et améliorations (3 axes max) ----------
-export type BuildingId = 'caisse' | 'navette' | 'cafe'
+export type BuildingId = 'caisse' | 'navette' | 'cafe' | 'location' | 'snack' | 'toilettes' | 'atelier' | 'boutique' | 'secours' | 'hebergement' | 'telesiege' | 'teleski'
+export type Need = 'pause' | 'faim' | 'toilettes' | 'reparation' | 'shopping'
 export interface UpgradeDef {
   id: string
   name: string
   values: number[] // valeur par niveau (niveau 0 = départ)
   costs: number[] // coût pour passer au niveau suivant
   unit: string
+}
+export interface ServiceDef {
+  need: Need
+  duration: number // secondes passées sur place
+  gain: number // satisfaction gagnée
+  missing: number // satisfaction perdue si le bâtiment n'existe pas
+  price?: string // amélioration qui fixe le prix (absent = gratuit)
+  bonus?: string // amélioration qui ajoute de la satisfaction
 }
 export interface BuildingDef {
   id: BuildingId
@@ -109,12 +173,15 @@ export interface BuildingDef {
   upgrades: UpgradeDef[]
   managerCost?: number
   managerName?: string
+  service?: ServiceDef
+  build?: { cost: number; time: number; level: number } // constructible sur un emplacement
 }
+const TIROIR = (v: number[]): UpgradeDef => ({ id: 'caisse', name: 'Tiroir-caisse', values: v, costs: [300, 1000, 3000], unit: ' €' })
 export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   caisse: {
     id: 'caisse',
     name: 'Caisse',
-    desc: 'Vend les forfaits journée. La recette s’accumule dans le coffre.',
+    desc: 'Vend les forfaits. La recette s’accumule dans le coffre.',
     upgrades: [
       { id: 'guichets', name: 'Guichets', values: [1, 2, 3, 4], costs: [400, 1200, 3000], unit: '' },
       { id: 'coffre', name: 'Coffre', values: [1200, 3000, 7000, 16000], costs: [500, 1500, 4000], unit: ' €' },
@@ -122,6 +189,24 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     ],
     managerCost: 2000,
     managerName: 'Gérant de caisse',
+  },
+  telesiege: {
+    id: 'telesiege',
+    name: 'Télésiège des Crêtes',
+    desc: 'Monte les riders et leurs vélos jusqu’au départ de la piste rouge. Sièges de 4 places.',
+    upgrades: [
+      { id: 'debit', name: 'Débit', values: [6, 4.5, 3.5, 2.5], costs: [3000, 8000, 18000], unit: ' s entre deux sièges' },
+      { id: 'vitesse', name: 'Vitesse', values: [45, 55, 65, 80], costs: [2500, 7000, 15000], unit: ' m/s' },
+    ],
+  },
+  teleski: {
+    id: 'teleski',
+    name: 'Téléski du Ravin',
+    desc: 'Tire les riders un par un jusqu’au départ de la piste noire.',
+    upgrades: [
+      { id: 'debit', name: 'Débit', values: [2.6, 2, 1.5, 1.1], costs: [4000, 10000, 22000], unit: ' s entre deux perches' },
+      { id: 'vitesse', name: 'Vitesse', values: [40, 50, 60, 72], costs: [3000, 8000, 18000], unit: ' m/s' },
+    ],
   },
   navette: {
     id: 'navette',
@@ -135,16 +220,163 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   cafe: {
     id: 'cafe',
     name: 'Café',
-    desc: 'Les riders y font une pause. Recette récoltée à la main ou par un gérant.',
+    desc: 'Une pause entre deux descentes. Les riders reviennent contents.',
     upgrades: [
       { id: 'places', name: 'Places assises', values: [4, 8, 12, 20], costs: [400, 1200, 3500], unit: ' places' },
       { id: 'qualite', name: 'Qualité', values: [5, 7, 9, 12], costs: [500, 1500, 4000], unit: ' € par client' },
-      { id: 'caisse', name: 'Tiroir-caisse', values: [500, 1200, 3000, 8000], costs: [300, 1000, 3000], unit: ' €' },
+      TIROIR([500, 1200, 3000, 8000]),
     ],
     managerCost: 1500,
     managerName: 'Gérant du café',
+    service: { need: 'pause', duration: 9, gain: 5, missing: 2, price: 'qualite' },
+    build: { cost: 900, time: 20, level: 1 },
+  },
+  location: {
+    id: 'location',
+    name: 'Location de vélos',
+    desc: 'Loue des VTT aux riders qui n’ont pas le leur. Attire plus de débutants.',
+    upgrades: [
+      { id: 'flotte', name: 'Flotte de VTT', values: [15, 30, 50, 80], costs: [600, 1800, 4500], unit: ' vélos par jour' },
+      { id: 'tarif', name: 'Tarif location', values: [10, 13, 16, 20], costs: [500, 1500, 4000], unit: ' € par location' },
+      TIROIR([500, 1200, 3000, 8000]),
+    ],
+    managerCost: 1800,
+    managerName: 'Gérant de la location',
+    build: { cost: 1500, time: 30, level: 1 },
+  },
+  snack: {
+    id: 'snack',
+    name: 'Snack',
+    desc: 'Burgers et frites : les riders affamés y déjeunent.',
+    upgrades: [
+      { id: 'places', name: 'Tables', values: [6, 10, 16, 24], costs: [500, 1500, 4000], unit: ' places' },
+      { id: 'menu', name: 'Menu', values: [9, 12, 15, 19], costs: [600, 1800, 4500], unit: ' € par repas' },
+      TIROIR([800, 2000, 5000, 12000]),
+    ],
+    managerCost: 2200,
+    managerName: 'Gérant du snack',
+    service: { need: 'faim', duration: 12, gain: 6, missing: 5, price: 'menu' },
+    build: { cost: 1400, time: 30, level: 2 },
+  },
+  toilettes: {
+    id: 'toilettes',
+    name: 'Toilettes',
+    desc: 'Indispensables : sans elles, les riders repartent mécontents.',
+    upgrades: [
+      { id: 'places', name: 'Cabines', values: [2, 4, 6, 10], costs: [300, 900, 2500], unit: ' cabines' },
+      { id: 'proprete', name: 'Propreté', values: [0, 2, 4, 6], costs: [400, 1200, 3000], unit: ' pts' },
+    ],
+    service: { need: 'toilettes', duration: 4, gain: 1, missing: 6, bonus: 'proprete' },
+    build: { cost: 500, time: 15, level: 1 },
+  },
+  atelier: {
+    id: 'atelier',
+    name: 'Atelier',
+    desc: 'Répare les crevaisons et les dérailleurs tordus. Sans atelier, un rider en panne rentre chez lui.',
+    upgrades: [
+      { id: 'places', name: 'Mécaniciens', values: [1, 2, 3, 5], costs: [700, 2000, 5000], unit: '' },
+      { id: 'tarif', name: 'Tarif', values: [15, 20, 25, 30], costs: [500, 1500, 4000], unit: ' € par réparation' },
+      TIROIR([600, 1500, 4000, 10000]),
+    ],
+    managerCost: 2500,
+    managerName: 'Chef d’atelier',
+    service: { need: 'reparation', duration: 10, gain: 4, missing: 10, price: 'tarif' },
+    build: { cost: 1800, time: 40, level: 2 },
+  },
+  boutique: {
+    id: 'boutique',
+    name: 'Boutique',
+    desc: 'Maillots, gants, pièces : un souvenir avant de partir.',
+    upgrades: [
+      { id: 'places', name: 'Cabines d’essayage', values: [3, 6, 10, 15], costs: [600, 1800, 4500], unit: ' clients' },
+      { id: 'gamme', name: 'Gamme', values: [20, 28, 36, 45], costs: [800, 2400, 6000], unit: ' € par achat' },
+      TIROIR([1000, 2500, 6000, 15000]),
+    ],
+    managerCost: 3000,
+    managerName: 'Responsable boutique',
+    service: { need: 'shopping', duration: 6, gain: 2, missing: 0, price: 'gamme' },
+    build: { cost: 2500, time: 45, level: 3 },
+  },
+  secours: {
+    id: 'secours',
+    name: 'Poste de secours',
+    desc: 'Les chutes sont vite prises en charge : moins de riders mécontents, et les familles ont confiance.',
+    upgrades: [
+      { id: 'equipe', name: 'Secouristes', values: [1, 2, 3, 4], costs: [800, 2400, 6000], unit: '' },
+      { id: 'quad', name: 'Matériel', values: [0, 1, 2, 3], costs: [700, 2000, 5000], unit: ' pts' },
+    ],
+    build: { cost: 2000, time: 35, level: 3 },
+  },
+  hebergement: {
+    id: 'hebergement',
+    name: 'Chalet-hôtel',
+    desc: 'Des riders restent dormir : la recette des nuits tombe chaque soir, et le parc attire de plus loin.',
+    upgrades: [
+      { id: 'chambres', name: 'Chambres', values: [8, 16, 28, 45], costs: [2000, 6000, 15000], unit: ' chambres' },
+      { id: 'nuit', name: 'Prix de la nuit', values: [45, 60, 75, 95], costs: [1500, 4500, 11000], unit: ' €' },
+      TIROIR([2000, 5000, 12000, 30000]),
+    ],
+    managerCost: 4000,
+    managerName: 'Directeur de l’hôtel',
+    build: { cost: 6000, time: 60, level: 4 },
   },
 }
+export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement']
+export const SERVICE_BY_NEED: Record<Need, BuildingId> = {
+  pause: 'cafe', faim: 'snack', toilettes: 'toilettes', reparation: 'atelier', shopping: 'boutique',
+}
+export const CONSTRUCTIBLES = (Object.values(BUILDINGS).filter((b) => b.build) as (BuildingDef & { build: NonNullable<BuildingDef['build']> })[])
+export type Constructible = BuildingId
+
+// ---------- Emplacements de bâtiments ----------
+export interface LotDef {
+  id: string
+  x: number
+  y: number
+  price: number
+  level: number // niveau du parc requis pour l'acheter
+  initial?: BuildingId | 'parking' // bâtiment déjà construit au départ
+}
+export const LOTS: LotDef[] = [
+  { id: 'l-caisse', x: 150, y: 984, price: 0, level: 1, initial: 'caisse' },
+  { id: 'l-parking', x: 262, y: 1200, price: 0, level: 1, initial: 'parking' },
+  { id: 'l-navette', x: 604, y: 1004, price: 0, level: 1, initial: 'navette' },
+  { id: 'l-sud-est', x: 585, y: 1174, price: 300, level: 1 },
+  { id: 'l-centre', x: 410, y: 1118, price: 700, level: 1 },
+  { id: 'l-ouest', x: 70, y: 1110, price: 1500, level: 2 },
+  { id: 'l-est', x: 684, y: 1112, price: 2200, level: 3 },
+  { id: 'l-sud', x: 470, y: 1265, price: 3000, level: 4 },
+  { id: 'l-sud-ouest', x: 110, y: 1270, price: 4000, level: 5 },
+]
+
+// ---------- Progression : niveaux du parc ----------
+export const LEVEL_XP = [0, 250, 800, 1800, 3500, 6000, 9500, 14000, 20000, 28000, 40000]
+export const levelOf = (xp: number) => {
+  let l = 1
+  while (l < LEVEL_XP.length && xp >= LEVEL_XP[l]) l++
+  return l
+}
+
+// ---------- Saison et météo ----------
+export const SEASON_DAYS = 28 // une journée de jeu ≈ une semaine, d'avril à octobre
+export const MONTHS = ['Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre']
+export const MONTH_DEMAND = [0.65, 0.85, 1.0, 1.3, 1.35, 0.9, 0.65]
+export type Weather = 'soleil' | 'nuageux' | 'pluie' | 'orage'
+export const WEATHER: Record<Weather, { name: string; demand: number; sat: number }> = {
+  soleil: { name: 'Soleil', demand: 1.15, sat: 1 },
+  nuageux: { name: 'Nuageux', demand: 1, sat: 0 },
+  pluie: { name: 'Pluie', demand: 0.6, sat: -2 },
+  orage: { name: 'Orage', demand: 0.35, sat: -3 },
+}
+
+// ---------- Événements du jour ----------
+export interface EventDef { id: string; name: string; desc: string; demand: number; group?: { size: number; kind: 'debutant' | 'confirme'; at: number } }
+export const EVENTS: EventDef[] = [
+  { id: 'compet', name: 'Compétition locale', desc: 'Des riders confirmés viennent s’entraîner : +40 % d’affluence.', demand: 1.4 },
+  { id: 'ecole', name: 'Sortie scolaire', desc: 'Un groupe de 15 jeunes débutants arrive à 10 h.', demand: 1, group: { size: 15, kind: 'debutant', at: 10 * 60 } },
+  { id: 'club', name: 'Club VTT en visite', desc: 'Un club de 12 riders confirmés arrive à 11 h.', demand: 1, group: { size: 12, kind: 'confirme', at: 11 * 60 } },
+  { id: 'influence', name: 'Vidéo virale', desc: 'Une vidéo de ton parc tourne sur les réseaux : +25 % d’affluence.', demand: 1.25 },
+]
 
 // ---------- Temps ----------
 export const DAY_REAL_SECONDS = 240 // une journée = 4 min réelles
@@ -175,3 +407,32 @@ export function pointAt(path: Pt[], dist: number): Pt {
   return path[path.length - 1]
 }
 export const ROAD_LEN = pathLength(ROAD)
+
+/** Point et direction unitaire à une distance donnée le long du tracé. */
+export function pointDirAt(path: Pt[], dist: number): { x: number; y: number; dx: number; dy: number } {
+  let d = Math.max(0, dist)
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i]
+    const seg = Math.hypot(b.x - a.x, b.y - a.y)
+    if (d <= seg || i === path.length - 1) {
+      const k = seg === 0 ? 0 : Math.min(1, d / seg)
+      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, dx: seg ? (b.x - a.x) / seg : 0, dy: seg ? (b.y - a.y) / seg : 1 }
+    }
+    d -= seg
+  }
+  const a = path[0]
+  return { x: a.x, y: a.y, dx: 0, dy: 1 }
+}
+
+// ---------- Carte (limites de la caméra) ----------
+// Grande carte 3000×4000 autour du parc ; le parc (750×1334 en monde) est placé à l'offset ÷2.
+const LARGE = art.background.large
+export const MAP = { x: -LARGE.offset[0] / 2, y: -LARGE.offset[1] / 2, w: LARGE.w / 2, h: LARGE.h / 2 }
+
+// ---------- Remontées mécaniques ----------
+export const LIFTS = {
+  telesiege: { seat: 4, bottom: L([NT.rouge.lift.bas])[0], top: L([NT.rouge.lift.haut])[0], sprBas: 'telesiege-bas', sprHaut: 'telesiege-haut' },
+  teleski: { seat: 1, bottom: L([NT.noire.lift.bas])[0], top: L([NT.noire.lift.haut])[0], sprBas: 'teleski-bas', sprHaut: 'teleski-haut' },
+} as const
+export type LiftId = keyof typeof LIFTS
+export const ACCESS_ROAD = L(BG.large.accessRoad.points)

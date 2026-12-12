@@ -197,6 +197,275 @@
     0.5,
     1.0
    ]
+  },
+  "atelier": {
+   "file": "atelier.png",
+   "hd": "hd/atelier.png",
+   "w": 220,
+   "h": 174,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.684
+   ]
+  },
+  "toilettes": {
+   "file": "toilettes.png",
+   "hd": "hd/toilettes.png",
+   "w": 170,
+   "h": 136,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.688
+   ]
+  },
+  "snack": {
+   "file": "snack.png",
+   "hd": "hd/snack.png",
+   "w": 240,
+   "h": 192,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.688
+   ]
+  },
+  "boutique": {
+   "file": "boutique.png",
+   "hd": "hd/boutique.png",
+   "w": 250,
+   "h": 210,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.702
+   ]
+  },
+  "chantier": {
+   "file": "chantier.png",
+   "hd": "hd/chantier.png",
+   "w": 250,
+   "h": 200,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.688
+   ]
+  },
+  "panneau": {
+   "file": "panneau.png",
+   "hd": "hd/panneau.png",
+   "w": 50,
+   "h": 68,
+   "anchor": [
+    0.5,
+    1.0
+   ]
+  },
+  "telesiege-bas": {
+   "file": "telesiege-bas.png",
+   "hd": "hd/telesiege-bas.png",
+   "w": 240,
+   "h": 173,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.653
+   ]
+  },
+  "pylone": {
+   "file": "pylone.png",
+   "hd": "hd/pylone.png",
+   "w": 98,
+   "h": 150,
+   "anchor": [
+    0.5,
+    1.0
+   ]
+  },
+  "secours": {
+   "file": "secours.png",
+   "hd": "hd/secours.png",
+   "w": 230,
+   "h": 173,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.668
+   ]
+  },
+  "hebergement": {
+   "file": "hebergement.png",
+   "hd": "hd/hebergement.png",
+   "w": 260,
+   "h": 215,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.698
+   ]
+  },
+  "teleski-bas": {
+   "file": "teleski-bas.png",
+   "hd": "hd/teleski-bas.png",
+   "w": 200,
+   "h": 134,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.627
+   ]
+  },
+  "teleski-haut": {
+   "file": "teleski-haut.png",
+   "hd": "hd/teleski-haut.png",
+   "w": 160,
+   "h": 114,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.649
+   ]
+  },
+  "telesiege-haut": {
+   "file": "telesiege-haut.png",
+   "hd": "hd/telesiege-haut.png",
+   "w": 200,
+   "h": 158,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.684
+   ]
+  },
+  "siege": {
+   "file": "siege.png",
+   "hd": "hd/siege.png",
+   "w": 29,
+   "h": 40,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "note": "ancre en haut (pince sur le câble)"
+  },
+  "stepdown": {
+   "file": "stepdown.png",
+   "hd": "hd/stepdown.png",
+   "w": 76,
+   "h": 72,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.736
+   ]
+  },
+  "rockgarden": {
+   "file": "rockgarden.png",
+   "hd": "hd/rockgarden.png",
+   "w": 76,
+   "h": 61,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.689
+   ]
+  },
+  "drop": {
+   "file": "drop.png",
+   "hd": "hd/drop.png",
+   "w": 76,
+   "h": 69,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.725
+   ]
+  },
+  "wallride": {
+   "file": "wallride.png",
+   "hd": "hd/wallride.png",
+   "w": 76,
+   "h": 73,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.74
+   ]
+  },
+  "gap": {
+   "file": "gap.png",
+   "hd": "hd/gap.png",
+   "w": 76,
+   "h": 56,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.661
+   ]
+  },
+  "northshore": {
+   "file": "northshore.png",
+   "hd": "hd/northshore.png",
+   "w": 76,
+   "h": 69,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.725
+   ]
   }
  },
  "background": {
@@ -1264,6 +1533,569 @@
      96
     ]
    ]
+  },
+  "large": {
+   "file": "background-large.webp",
+   "png": "background-large.png",
+   "w": 3000,
+   "h": 4000,
+   "offset": [
+    750,
+    900
+   ],
+   "note": "background.png recopié à l offset (750,900) : toutes les coordonnées du fond + offset. Intérieur du parc identique au pixel ; seuls le ciel derrière le sommet et une bande fondue de 70 px sur les bords gauche, droit et bas du parc sont mélangés avec le paysage.",
+   "accessRoad": {
+    "points": [
+     [
+      1285,
+      3850
+     ],
+     [
+      1292,
+      3809
+     ],
+     [
+      1296,
+      3768
+     ],
+     [
+      1298,
+      3727
+     ],
+     [
+      1301,
+      3686
+     ],
+     [
+      1306,
+      3645
+     ],
+     [
+      1313,
+      3605
+     ],
+     [
+      1324,
+      3565
+     ],
+     [
+      1337,
+      3526
+     ],
+     [
+      1355,
+      3489
+     ],
+     [
+      1376,
+      3453
+     ],
+     [
+      1400,
+      3420
+     ]
+    ],
+    "note": "route d'accès peinte dans background-large : du hameau (bas) jusqu'au village du parc"
+   }
+  },
+  "newTrails": {
+   "rouge": {
+    "name": "La Rouge des Crêtes",
+    "color": "rouge",
+    "file": "piste-rouge.png",
+    "offset": [
+     202,
+     1215
+    ],
+    "w": 611,
+    "h": 1649,
+    "coords": "grande carte (background-large)",
+    "points": [
+     [
+      560,
+      1240
+     ],
+     [
+      535,
+      1297
+     ],
+     [
+      488,
+      1338
+     ],
+     [
+      434,
+      1372
+     ],
+     [
+      379,
+      1403
+     ],
+     [
+      325,
+      1435
+     ],
+     [
+      276,
+      1474
+     ],
+     [
+      249,
+      1529
+     ],
+     [
+      266,
+      1589
+     ],
+     [
+      304,
+      1639
+     ],
+     [
+      351,
+      1680
+     ],
+     [
+      404,
+      1714
+     ],
+     [
+      460,
+      1743
+     ],
+     [
+      516,
+      1772
+     ],
+     [
+      559,
+      1817
+     ],
+     [
+      548,
+      1877
+     ],
+     [
+      509,
+      1926
+     ],
+     [
+      463,
+      1969
+     ],
+     [
+      412,
+      2006
+     ],
+     [
+      358,
+      2038
+     ],
+     [
+      303,
+      2070
+     ],
+     [
+      254,
+      2108
+     ],
+     [
+      228,
+      2164
+     ],
+     [
+      239,
+      2226
+     ],
+     [
+      272,
+      2279
+     ],
+     [
+      318,
+      2322
+     ],
+     [
+      373,
+      2352
+     ],
+     [
+      432,
+      2374
+     ],
+     [
+      492,
+      2394
+     ],
+     [
+      548,
+      2422
+     ],
+     [
+      548,
+      2478
+     ],
+     [
+      511,
+      2529
+     ],
+     [
+      477,
+      2582
+     ],
+     [
+      474,
+      2642
+     ],
+     [
+      515,
+      2690
+     ],
+     [
+      567,
+      2724
+     ],
+     [
+      624,
+      2752
+     ],
+     [
+      681,
+      2778
+     ],
+     [
+      738,
+      2805
+     ],
+     [
+      790,
+      2840
+     ]
+    ],
+    "lift": {
+     "type": "telesiege",
+     "bas": [
+      700,
+      2790
+     ],
+     "haut": [
+      600,
+      1190
+     ]
+    }
+   },
+   "noire": {
+    "name": "La Noire du Ravin",
+    "color": "noire",
+    "file": "piste-noire.png",
+    "offset": [
+     2234,
+     1205
+    ],
+    "w": 592,
+    "h": 1647,
+    "coords": "grande carte (background-large)",
+    "points": [
+     [
+      2560,
+      1230
+     ],
+     [
+      2621,
+      1252
+     ],
+     [
+      2671,
+      1290
+     ],
+     [
+      2659,
+      1349
+     ],
+     [
+      2614,
+      1395
+     ],
+     [
+      2569,
+      1441
+     ],
+     [
+      2579,
+      1496
+     ],
+     [
+      2635,
+      1530
+     ],
+     [
+      2690,
+      1562
+     ],
+     [
+      2719,
+      1615
+     ],
+     [
+      2682,
+      1667
+     ],
+     [
+      2639,
+      1715
+     ],
+     [
+      2624,
+      1774
+     ],
+     [
+      2673,
+      1815
+     ],
+     [
+      2730,
+      1845
+     ],
+     [
+      2785,
+      1878
+     ],
+     [
+      2782,
+      1931
+     ],
+     [
+      2730,
+      1969
+     ],
+     [
+      2678,
+      2007
+     ],
+     [
+      2640,
+      2057
+     ],
+     [
+      2668,
+      2113
+     ],
+     [
+      2717,
+      2155
+     ],
+     [
+      2765,
+      2199
+     ],
+     [
+      2767,
+      2255
+     ],
+     [
+      2712,
+      2288
+     ],
+     [
+      2653,
+      2313
+     ],
+     [
+      2595,
+      2342
+     ],
+     [
+      2562,
+      2391
+     ],
+     [
+      2604,
+      2438
+     ],
+     [
+      2655,
+      2477
+     ],
+     [
+      2701,
+      2522
+     ],
+     [
+      2690,
+      2579
+     ],
+     [
+      2637,
+      2614
+     ],
+     [
+      2578,
+      2640
+     ],
+     [
+      2517,
+      2663
+     ],
+     [
+      2457,
+      2686
+     ],
+     [
+      2397,
+      2709
+     ],
+     [
+      2339,
+      2737
+     ],
+     [
+      2286,
+      2774
+     ],
+     [
+      2260,
+      2830
+     ]
+    ],
+    "lift": {
+     "type": "teleski",
+     "bas": [
+      2330,
+      2800
+     ],
+     "haut": [
+      2470,
+      1200
+     ]
+    }
+   }
+  }
+ },
+ "ui": {
+  "ico-argent": {
+   "file": "ui/ico-argent.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-gemme": {
+   "file": "ui/ico-gemme.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-reputation": {
+   "file": "ui/ico-reputation.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-sat-bon": {
+   "file": "ui/ico-sat-bon.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-soleil": {
+   "file": "ui/ico-soleil.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-nuage": {
+   "file": "ui/ico-nuage.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-pluie": {
+   "file": "ui/ico-pluie.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-orage": {
+   "file": "ui/ico-orage.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-construire": {
+   "file": "ui/ico-construire.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-upgrade-outils": {
+   "file": "ui/ico-upgrade-outils.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-objectifs-liste": {
+   "file": "ui/ico-objectifs-liste.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-bilan": {
+   "file": "ui/ico-bilan.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-menu": {
+   "file": "ui/ico-menu.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-riders": {
+   "file": "ui/ico-riders.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-forfait": {
+   "file": "ui/ico-forfait.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-horloge": {
+   "file": "ui/ico-horloge.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-sat-moyen": {
+   "file": "ui/ico-sat-moyen.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-sat-mauvais": {
+   "file": "ui/ico-sat-mauvais.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-calendrier": {
+   "file": "ui/ico-calendrier.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-pistes": {
+   "file": "ui/ico-pistes.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-objectifs": {
+   "file": "ui/ico-objectifs.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-gerant": {
+   "file": "ui/ico-gerant.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-upgrade": {
+   "file": "ui/ico-upgrade.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-cadenas": {
+   "file": "ui/ico-cadenas.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-chrono": {
+   "file": "ui/ico-chrono.png",
+   "w": 128,
+   "h": 128
   }
  }
 }

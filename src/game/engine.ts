@@ -1,12 +1,15 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
-import type { BuildingId } from './data'
+import type { BuildingId, Constructible } from './data'
 import { clearLocal, loadLocal, newGame, saveLocal, type GameState } from './state'
 import * as sim from './sim'
+import { claim } from './objectives'
+import { BUILDINGS, EVENTS, levelOf } from './data'
 
 export type Selection =
   | { type: 'building'; id: BuildingId }
   | { type: 'slot'; pisteId: string; slot: number; sx: number; sy: number }
   | { type: 'piste'; pisteId: string }
+  | { type: 'lot'; lotId: string }
   | null
 
 type Listener = () => void
@@ -23,6 +26,13 @@ export class Engine {
   private uiVersion = 0
   private listeners = new Set<Listener>()
   private saveTimer = 0
+  private lastLevel = 1
+  private lastDay = 0
+  private building = new Set<string>()
+  /** grande annonce (niveau, événement du jour) */
+  banner: { title: string; text: string; id: number } | null = null
+  /** demande à la caméra de se centrer sur un point du monde */
+  focus: { x: number; y: number; id: number } | null = null
   private uiTimer = 0
 
   constructor() {
@@ -35,6 +45,7 @@ export class Engine {
         this.welcome = { seconds: Math.min(elapsed, 8 * 3600), gain }
       }
       this.state = loaded
+      this.lastLevel = levelOf(loaded.xp)
     } else {
       this.state = newGame()
     }
@@ -58,6 +69,7 @@ export class Engine {
       const steps = this.speed
       for (let i = 0; i < steps; i++) sim.tick(this.state, dt)
     }
+    this.watch()
     this.saveTimer += realDt
     if (this.saveTimer > 5) { this.saveTimer = 0; this.save() }
     this.uiTimer += realDt
@@ -65,6 +77,37 @@ export class Engine {
   }
 
   save() { saveLocal(this.state) }
+
+  /** Détecte les moments à annoncer : niveau gagné, chantier fini, nouvelle journée. */
+  private watch() {
+    const s = this.state
+    const lvl = levelOf(s.xp)
+    if (lvl > this.lastLevel && this.lastLevel > 0) {
+      s.gems += 5 * (lvl - this.lastLevel)
+      this.showBanner(`Niveau ${lvl} !`, `Ton parc grandit : +${5 * (lvl - this.lastLevel)} gemmes, de nouveaux emplacements et bâtiments se débloquent.`)
+      this.structVersion++
+    }
+    this.lastLevel = lvl
+    for (const [id, lot] of Object.entries(s.lots)) {
+      if (lot.buildLeft > 0) this.building.add(id)
+      else if (this.building.has(id)) {
+        this.building.delete(id)
+        this.structVersion++
+        if (lot.building && lot.building !== 'parking') this.showToast(`${BUILDINGS[lot.building].name} : construction terminée !`)
+      }
+    }
+    if (s.totalDays !== this.lastDay) {
+      if (this.lastDay && s.event) {
+        const ev = EVENTS.find((e) => e.id === s.event)
+        if (ev) this.showBanner(ev.name, ev.desc)
+      }
+      this.lastDay = s.totalDays
+    }
+  }
+  showBanner(title: string, text: string) {
+    this.banner = { title, text, id: Date.now() }
+    this.notify()
+  }
 
   // --- actions ---
   private apply(r: sim.Result, okText?: string) {
@@ -81,6 +124,7 @@ export class Engine {
     this.notify()
   }
   select(sel: Selection) { this.selection = sel; this.notify() }
+  focusOn(x: number, y: number) { this.focus = { x, y, id: Date.now() } }
 
   buyElement(pisteId: string, slot: number, elementId: string) {
     const ok = this.apply(sim.buyElement(this.state, pisteId, slot, elementId), 'Aménagement construit')
@@ -90,6 +134,21 @@ export class Engine {
     const ok = this.apply(sim.unlockPiste(this.state, id), 'Nouvelle piste ouverte !')
     if (ok) this.select(null)
   }
+  buyLot(id: string) { this.apply(sim.buyLot(this.state, id), 'Emplacement acheté : choisis quoi y construire') }
+  construct(id: string, b: Constructible) {
+    const ok = this.apply(sim.construct(this.state, id, b), 'Chantier lancé !')
+    if (ok) this.select({ type: 'building', id: b })
+  }
+  rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }
+  repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), 'Piste remise en état') }
+  hireCrew() { this.apply(sim.hireCrew(this.state), 'Équipe d’entretien engagée') }
+  buyBoost() { this.apply(sim.buyBoost(this.state), 'Campagne lancée : +50 % d’affluence pendant 2 jours') }
+  exchangeGems() { this.apply(sim.exchangeGems(this.state), 'Gemmes échangées') }
+  claim(id: string) {
+    if (claim(this.state, id)) { this.showToast('Récompense obtenue !'); this.save() }
+    this.notify()
+  }
+  setPriceHalf(p: number) { sim.setPriceHalf(this.state, p); this.notify() }
   buyUpgrade(b: BuildingId, up: string) { this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite') }
   hireManager(b: BuildingId) { this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi') }
   collect(b: BuildingId) {
@@ -103,6 +162,7 @@ export class Engine {
   reset() {
     clearLocal()
     this.state = newGame()
+    this.lastLevel = 1
     this.selection = null
     this.structVersion++
     this.notify()

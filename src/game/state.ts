@@ -1,15 +1,16 @@
-import { BUILDINGS, OPEN_MIN, PISTES, type BuildingId, type Pt } from './data'
+import { BUILDINGS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
 
 export type Phase =
   | 'toCaisse' | 'queueCaisse' | 'atCaisse'
-  | 'toCafe' | 'inCafe'
+  | 'toService' | 'atService'
+  | 'toLocation' | 'atLocation'
   | 'toNavette' | 'queueNavette' | 'inNavette'
+  | 'toLift' | 'queueLift' | 'inLift'
   | 'riding' | 'toParking' | 'gone'
 
 export interface Rider {
   id: number
   kind: 'debutant' | 'confirme'
-  color: number
   phase: Phase
   x: number
   y: number
@@ -19,10 +20,16 @@ export interface Rider {
   speed: number
   timer: number
   runsLeft: number
-  wantsCafe: boolean
-  visitedCafe: boolean
+  needs: Need[] // besoins à satisfaire pendant la visite, dans l'ordre
+  service?: BuildingId // service en cours
+  rents: boolean
+  half: boolean // forfait demi-journée
   sat: number
   pisteId?: string
+  lane: number // décalage latéral sur le tracé
+  cur: number // vitesse actuelle (lissée)
+  tx: number // cible quand le rider se place (file, terrasse)
+  ty: number
 }
 
 export interface BuildingState {
@@ -36,30 +43,54 @@ export interface BuildingState {
 export interface PisteState {
   open: boolean
   slots: (string | null)[]
+  cond: number // état de la piste 0..100 (usure)
+}
+
+export interface LotState {
+  owned: boolean
+  building: BuildingId | 'parking' | null
+  buildLeft: number // secondes de chantier restantes
 }
 
 export interface DayStats {
   day: number
   riders: number
   forfaits: number
-  cafe: number
+  services: number
   lost: number // recette perdue (coffre plein)
   satisfaction: number
+  xp: number
 }
 
 export interface GameState {
-  version: 1
+  version: 2
   money: number
-  day: number
+  gems: number
+  xp: number
+  year: number
+  day: number // jour de la saison, 1..SEASON_DAYS
+  totalDays: number
   time: number // minutes de la journée
   dayOver: number // > 0 : pause de fin de journée (secondes restantes)
   reputation: number // satisfaction du parc 0..100
   price: number // forfait journée
+  priceHalf: number // forfait demi-journée (après 13 h)
+  weather: Weather
+  forecast: Weather
+  event: string | null
+  boost: number // jours restants de boost d'affluence (gemmes)
+  crew: boolean // équipe d'entretien des pistes
   buildings: Record<BuildingId, BuildingState>
   pistes: Record<string, PisteState>
+  lots: Record<string, LotState>
+  rentalsToday: number
   spawnAcc: number
+  groupDone: boolean
   today: DayStats
   lastDay: DayStats | null
+  history: { day: number; revenue: number; riders: number; sat: number }[]
+  objectives: Record<string, 'claimed'>
+  stats: { riders: number; revenue: number; bestDay: number }
   savedAt: number
   // runtime (non sauvegardé)
   riders: Rider[]
@@ -68,7 +99,9 @@ export interface GameState {
   caisseServing: { id: number; t: number }[]
   navetteQueue: number[]
   navette: { phase: 'loading' | 'up' | 'down'; dist: number; wait: number; passengers: number[] }
-  cafeSeats: { id: number; t: number }[]
+  serviceSlots: Partial<Record<BuildingId, { id: number; t: number }[]>>
+  liftQueues: Record<string, number[]>
+  liftTimers: Record<string, number>
 }
 
 const building = (id: BuildingId): BuildingState => ({
@@ -79,22 +112,38 @@ const building = (id: BuildingId): BuildingState => ({
   todayRevenue: 0,
 })
 
-export const emptyDay = (day: number): DayStats => ({ day, riders: 0, forfaits: 0, cafe: 0, lost: 0, satisfaction: 0 })
+export const emptyDay = (day: number): DayStats => ({ day, riders: 0, forfaits: 0, services: 0, lost: 0, satisfaction: 0, xp: 0 })
 
 export function newGame(): GameState {
   return {
-    version: 1,
+    version: 2,
     money: 1500,
+    gems: 25,
+    xp: 0,
+    year: 1,
     day: 1,
+    totalDays: 1,
     time: OPEN_MIN,
     dayOver: 0,
     reputation: 70,
     price: 15,
-    buildings: { caisse: building('caisse'), navette: building('navette'), cafe: building('cafe') },
-    pistes: Object.fromEntries(PISTES.map((p) => [p.id, { open: p.unlockCost === 0, slots: p.slots.map(() => null) }])),
+    priceHalf: 10,
+    weather: 'soleil',
+    forecast: 'nuageux',
+    event: null,
+    boost: 0,
+    crew: false,
+    buildings: Object.fromEntries((Object.keys(BUILDINGS) as BuildingId[]).map((id) => [id, building(id)])) as Record<BuildingId, BuildingState>,
+    pistes: Object.fromEntries(PISTES.map((p) => [p.id, { open: p.unlockCost === 0, slots: p.slots.map(() => null), cond: 100 }])),
+    lots: Object.fromEntries(LOTS.map((l) => [l.id, { owned: !!l.initial, building: l.initial ?? null, buildLeft: 0 }])),
+    rentalsToday: 0,
     spawnAcc: 0,
+    groupDone: false,
     today: emptyDay(1),
     lastDay: null,
+    history: [],
+    objectives: {},
+    stats: { riders: 0, revenue: 0, bestDay: 0 },
     savedAt: Date.now(),
     riders: [],
     nextId: 1,
@@ -102,13 +151,15 @@ export function newGame(): GameState {
     caisseServing: [],
     navetteQueue: [],
     navette: { phase: 'loading', dist: 0, wait: 0, passengers: [] },
-    cafeSeats: [],
+    serviceSlots: {},
+    liftQueues: {},
+    liftTimers: {},
   }
 }
 
 // ---------- Sauvegarde locale ----------
 const KEY = 'bikeland-save-v1'
-const RUNTIME_KEYS = ['riders', 'nextId', 'caisseQueue', 'caisseServing', 'navetteQueue', 'navette', 'cafeSeats'] as const
+const RUNTIME_KEYS = ['riders', 'nextId', 'caisseQueue', 'caisseServing', 'navetteQueue', 'navette', 'serviceSlots', 'liftQueues', 'liftTimers'] as const
 
 export function serialize(s: GameState): string {
   const copy: Record<string, unknown> = { ...s, savedAt: Date.now() }
@@ -119,22 +170,35 @@ export function serialize(s: GameState): string {
 export function deserialize(json: string): GameState | null {
   try {
     const data = JSON.parse(json)
-    if (!data || data.version !== 1) return null
+    if (!data || (data.version !== 1 && data.version !== 2)) return null
     const base = newGame()
-    const s: GameState = { ...base, ...data }
-    // fusion prudente pour les champs ajoutés plus tard
+    const s: GameState = { ...base, ...data, version: 2 }
+    // fusion prudente : les champs ajoutés depuis gardent leur valeur par défaut
+    s.buildings = { ...base.buildings }
     for (const id of Object.keys(base.buildings) as BuildingId[]) {
       s.buildings[id] = { ...base.buildings[id], ...(data.buildings?.[id] ?? {}) }
       s.buildings[id].levels = { ...base.buildings[id].levels, ...(data.buildings?.[id]?.levels ?? {}) }
     }
+    s.pistes = { ...base.pistes }
     for (const id of Object.keys(base.pistes)) s.pistes[id] = { ...base.pistes[id], ...(data.pistes?.[id] ?? {}) }
-    // la journée en cours reprend à l'ouverture, sans riders
+    s.lots = { ...base.lots }
+    if (data.lots) for (const id of Object.keys(data.lots)) if (base.lots[id]) s.lots[id] = { ...base.lots[id], ...data.lots[id] }
+    if (data.version === 1) {
+      s.lots['l-sud-est'] = { owned: true, building: 'cafe', buildLeft: 0 } // le café existait déjà
+      s.day = ((data.day - 1) % 28) + 1
+      s.totalDays = data.day
+    }
+    s.today = { ...emptyDay(s.day), ...(data.today ?? {}) }
+    s.stats = { ...base.stats, ...(data.stats ?? {}) }
+    s.lastDay = data.lastDay ? { ...emptyDay(0), ...data.lastDay } : null
     s.riders = []
     s.caisseQueue = []
     s.caisseServing = []
     s.navetteQueue = []
     s.navette = { phase: 'loading', dist: 0, wait: 0, passengers: [] }
-    s.cafeSeats = []
+    s.serviceSlots = {}
+    s.liftQueues = {}
+    s.liftTimers = {}
     return s
   } catch {
     return null
