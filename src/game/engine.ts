@@ -1,6 +1,7 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
 import type { BuildingId, Constructible } from './data'
-import { clearLocal, loadLocal, newGame, saveLocal, type GameState } from './state'
+import { newGame, type GameState } from './state'
+import { clearSave, snapshotNow, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
 import { claim } from './objectives'
 import { claimDaily } from './daily'
@@ -40,7 +41,8 @@ export class Engine {
   private uiTimer = 0
 
   constructor() {
-    const loaded = loadLocal()
+    const { state: loaded, note } = takePreloaded()
+    if (note) setTimeout(() => this.showToast(note), 1500)
     if (loaded) {
       const elapsed = (Date.now() - loaded.savedAt) / 1000
       const gain = sim.offlineGains(loaded, elapsed)
@@ -81,7 +83,7 @@ export class Engine {
     if (this.uiTimer > 0.2) { this.uiTimer = 0; this.notify() }
   }
 
-  save() { saveLocal(this.state) }
+  save() { writeSave(this.state) }
 
   /** Détecte les moments à annoncer : niveau gagné, chantier fini, nouvelle journée. */
   private watch() {
@@ -203,8 +205,9 @@ export class Engine {
   setAutoPrice(on: boolean) { this.state.autoPrice = on; sim.applyAutoPrice(this.state); this.save(); this.notify() }
   setSpeed(s: number) { this.speed = s; this.notify() }
   dismissWelcome() { this.welcome = null; this.notify() }
-  /** Remplace la partie par une partie restaurée (code de sauvegarde). */
-  load(st: GameState) {
+  /** Remplace la partie par une partie restaurée (copie automatique). */
+  async load(st: GameState) {
+    await snapshotNow(this.state, 'Avant restauration')
     this.state = st
     this.lastLevel = levelOf(st.xp)
     this.selection = null
@@ -212,8 +215,8 @@ export class Engine {
     this.save()
     this.showToast('Partie restaurée !')
   }
-  reset() {
-    clearLocal()
+  async reset() {
+    await clearSave(this.state)
     this.state = newGame()
     this.lastLevel = 1
     this.selection = null
