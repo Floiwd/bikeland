@@ -181,7 +181,7 @@ function Banner() {
   }, [e.banner?.id])
   return visible ? (
     <div className="banner" key={visible.id} onClick={() => setVisible(null)}>
-      <img src={icon('trophee')} alt="" onError={(ev) => ((ev.target as HTMLImageElement).src = icon('objectifs'))} />
+      <img src={icon('trophee-or')} alt="" onError={(ev) => ((ev.target as HTMLImageElement).src = icon('objectifs'))} />
       <div><b>{visible.title}</b><p>{visible.text}</p></div>
     </div>
   ) : null
@@ -442,7 +442,7 @@ function PistesSheet({ onClose }: { onClose: () => void }) {
     <Sheet title="Pistes" sub="L’usure baisse le fun : répare ou engage une équipe." img={icon('pistes')} onClose={onClose}>
       {PISTES.map((p) => <PisteCard key={p.id} id={p.id} />)}
       <div className="manager">
-        <img src={icon('upgrade-outils')} alt="" />
+        <img src={icon('personnel')} alt="" />
         {s.crew ? (
           <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">Répare chaque nuit · {eur(sim.CREW_DAILY)} par jour</span></p>
         ) : (
@@ -480,7 +480,7 @@ function ForfaitsSheet({ onClose }: { onClose: () => void }) {
       <PriceControl label="Demi-journée (après 13 h)" value={s.priceHalf} fair={sim.fairHalf(s)} set={(n) => e.setPriceHalf(n)} />
       <p className="muted">Affluence prévue aujourd’hui : environ <b>{sim.expectedRiders(s)}</b> riders. Plus cher que le prix juste : moins de monde et moins de satisfaction.</p>
       <div className="manager">
-        <img src={icon('reputation')} alt="" />
+        <img src={icon('marketing')} alt="" />
         <p className="grow"><b>Campagne de pub</b><br /><span className="muted">+50 % d’affluence pendant 2 jours</span></p>
         <button className="btn gem" disabled={s.gems < sim.BOOST_GEMS} onClick={() => e.buyBoost()}><img src={icon('gemme')} alt="" />{sim.BOOST_GEMS}</button>
       </div>
@@ -573,7 +573,7 @@ function MenuSheet({ onClose }: { onClose: () => void }) {
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title="BikeLand" sub="Version 0.3 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
+    <Sheet title="BikeLand" sub="Version 0.4 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>

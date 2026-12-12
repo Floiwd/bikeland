@@ -150,6 +150,7 @@ export const elementById = (id: string) => ELEMENTS.find((e) => e.id === id)!
 
 // ---------- Bâtiments et améliorations (3 axes max) ----------
 export type BuildingId = 'caisse' | 'navette' | 'cafe' | 'location' | 'snack' | 'toilettes' | 'atelier' | 'boutique' | 'secours' | 'hebergement' | 'telesiege' | 'teleski'
+  | 'ecole' | 'pumptrack' | 'lavage' | 'camping' | 'bureau' | 'solaire' | 'parking2' | 'piquenique' | 'ebike' | 'parcenfants'
 export type Need = 'pause' | 'faim' | 'toilettes' | 'reparation' | 'shopping'
 export interface UpgradeDef {
   id: string
@@ -175,8 +176,17 @@ export interface BuildingDef {
   managerName?: string
   service?: ServiceDef
   build?: { cost: number; time: number; level: number } // constructible sur un emplacement
+  perk?: PerkDef
 }
-const TIROIR = (v: number[]): UpgradeDef => ({ id: 'caisse', name: 'Tiroir-caisse', values: v, costs: [300, 1000, 3000], unit: ' €' })
+/** Effets passifs des bâtiments de la v0.4 (valeur = id d'amélioration ou nombre fixe). */
+export interface PerkDef {
+  demand?: string | number // % d'affluence en plus
+  sat?: string | number // points de satisfaction à l'arrivée
+  sale?: { chance: string; price: string } // % des riders qui achètent, et prix
+  nightly?: { count: string; price: string } // nuitées vendues chaque soir
+  daily?: string // € gagnés chaque soir
+}
+const TIROIR = (v: number[]): UpgradeDef => ({ id: 'caisse', name: 'Tiroir-caisse', values: v, costs: v.slice(1).map((x) => Math.round((x * 0.3) / 50) * 50), unit: ' €' })
 export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   caisse: {
     id: 'caisse',
@@ -320,8 +330,128 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     managerName: 'Directeur de l’hôtel',
     build: { cost: 6000, time: 60, level: 4 },
   },
+
+  ecole: {
+    id: 'ecole',
+    name: 'École VTT',
+    desc: 'Des moniteurs donnent des cours aux débutants. Plus de monde, et des cours payants.',
+    upgrades: [
+      { id: 'eleves', name: 'Moniteurs', values: [8, 12, 16, 22], costs: [2500, 7000, 16000], unit: ' % des riders' },
+      { id: 'cours', name: 'Prix du cours', values: [25, 32, 40, 50], costs: [2000, 6000, 14000], unit: ' €' },
+      TIROIR([1500, 4000, 10000, 25000]),
+    ],
+    managerCost: 5000,
+    managerName: 'Chef moniteur',
+    build: { cost: 3500, time: 45, level: 3 },
+    perk: { demand: 6, sale: { chance: 'eleves', price: 'cours' } },
+  },
+  pumptrack: {
+    id: 'pumptrack',
+    name: 'Pumptrack',
+    desc: 'Une boucle de bosses pour s’amuser en attendant la navette. Les riders arrivent de meilleure humeur.',
+    upgrades: [
+      { id: 'piste', name: 'Tracé', values: [4, 6, 8, 11], costs: [1500, 4500, 11000], unit: ' pts de satisfaction' },
+      { id: 'eclairage', name: 'Éclairage et gradins', values: [4, 6, 9, 12], costs: [2000, 6000, 14000], unit: ' % d’affluence' },
+    ],
+    build: { cost: 1800, time: 30, level: 2 },
+    perk: { sat: 'piste', demand: 'eclairage' },
+  },
+  lavage: {
+    id: 'lavage',
+    name: 'Station de lavage',
+    desc: 'Les riders nettoient leur vélo avant de repartir. Petit prix, beaucoup de clients.',
+    upgrades: [
+      { id: 'postes', name: 'Postes de lavage', values: [20, 30, 40, 55], costs: [800, 2500, 6000], unit: ' % des riders' },
+      { id: 'tarif', name: 'Tarif', values: [3, 4, 5, 7], costs: [700, 2000, 5000], unit: ' €' },
+      TIROIR([300, 800, 2000, 5000]),
+    ],
+    managerCost: 1800,
+    managerName: 'Responsable lavage',
+    build: { cost: 1200, time: 20, level: 2 },
+    perk: { sale: { chance: 'postes', price: 'tarif' } },
+  },
+  camping: {
+    id: 'camping',
+    name: 'Camping',
+    desc: 'Des tentes et des vans au pied des pistes. Des nuitées chaque soir, et des riders qui viennent de loin.',
+    upgrades: [
+      { id: 'emplacements', name: 'Emplacements', values: [12, 24, 40, 60], costs: [3000, 8000, 18000], unit: ' tentes' },
+      { id: 'nuitee', name: 'Prix de la nuitée', values: [14, 18, 22, 28], costs: [2500, 7000, 15000], unit: ' €' },
+      TIROIR([1500, 4000, 9000, 20000]),
+    ],
+    managerCost: 5000,
+    managerName: 'Gardien du camping',
+    build: { cost: 5000, time: 50, level: 5 },
+    perk: { demand: 8, nightly: { count: 'emplacements', price: 'nuitee' } },
+  },
+  bureau: {
+    id: 'bureau',
+    name: 'Bureau marketing',
+    desc: 'Pub, réseaux sociaux et partenaires : le parc se fait connaître et les sponsors paient chaque soir.',
+    upgrades: [
+      { id: 'campagnes', name: 'Campagnes', values: [8, 14, 20, 28], costs: [4000, 10000, 24000], unit: ' % d’affluence' },
+      { id: 'sponsors', name: 'Sponsors', values: [100, 250, 450, 800], costs: [5000, 12000, 28000], unit: ' € par jour' },
+    ],
+    build: { cost: 4000, time: 40, level: 4 },
+    perk: { demand: 'campagnes', daily: 'sponsors' },
+  },
+  solaire: {
+    id: 'solaire',
+    name: 'Centrale solaire',
+    desc: 'Des panneaux sur la colline : l’électricité revendue rapporte chaque soir, surtout quand il fait beau.',
+    upgrades: [
+      { id: 'panneaux', name: 'Panneaux', values: [150, 300, 500, 800], costs: [6000, 15000, 32000], unit: ' € par jour' },
+    ],
+    build: { cost: 7000, time: 45, level: 6 },
+    perk: { daily: 'panneaux' },
+  },
+  parking2: {
+    id: 'parking2',
+    name: 'Grand parking',
+    desc: 'Plus de places pour les voitures et les vans : plus de riders peuvent venir.',
+    upgrades: [
+      { id: 'places', name: 'Places', values: [10, 15, 20, 28], costs: [2500, 7000, 16000], unit: ' % d’affluence' },
+    ],
+    build: { cost: 2500, time: 25, level: 3 },
+    perk: { demand: 'places' },
+  },
+  piquenique: {
+    id: 'piquenique',
+    name: 'Aire de pique-nique',
+    desc: 'Des tables à l’ombre pour souffler. Gratuit et apprécié.',
+    upgrades: [
+      { id: 'tables', name: 'Tables', values: [3, 4, 6, 8], costs: [500, 1500, 4000], unit: ' pts de satisfaction' },
+    ],
+    build: { cost: 600, time: 12, level: 2 },
+    perk: { sat: 'tables' },
+  },
+  ebike: {
+    id: 'ebike',
+    name: 'Location e-bike',
+    desc: 'Des VTT électriques haut de gamme. Cher, mais les riders adorent.',
+    upgrades: [
+      { id: 'flotte', name: 'Flotte', values: [10, 15, 20, 28], costs: [6000, 15000, 32000], unit: ' % des riders' },
+      { id: 'tarif', name: 'Tarif', values: [30, 38, 46, 58], costs: [5000, 12000, 26000], unit: ' €' },
+      TIROIR([3000, 8000, 18000, 40000]),
+    ],
+    managerCost: 8000,
+    managerName: 'Chef d’atelier e-bike',
+    build: { cost: 9000, time: 55, level: 7 },
+    perk: { demand: 6, sale: { chance: 'flotte', price: 'tarif' } },
+  },
+  parcenfants: {
+    id: 'parcenfants',
+    name: 'Parc enfants',
+    desc: 'Draisiennes et mini-pistes pour les enfants : les familles viennent en nombre.',
+    upgrades: [
+      { id: 'jeux', name: 'Modules', values: [6, 10, 14, 20], costs: [4000, 10000, 22000], unit: ' % d’affluence' },
+      { id: 'animateurs', name: 'Animateurs', values: [3, 5, 7, 10], costs: [3500, 9000, 20000], unit: ' pts de satisfaction' },
+    ],
+    build: { cost: 6000, time: 40, level: 8 },
+    perk: { demand: 'jeux', sat: 'animateurs' },
+  },
 }
-export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement']
+export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement', 'ecole', 'lavage', 'camping', 'ebike']
 export const SERVICE_BY_NEED: Record<Need, BuildingId> = {
   pause: 'cafe', faim: 'snack', toilettes: 'toilettes', reparation: 'atelier', shopping: 'boutique',
 }
@@ -337,6 +467,7 @@ export interface LotDef {
   level: number // niveau du parc requis pour l'acheter
   initial?: BuildingId | 'parking' // bâtiment déjà construit au départ
 }
+const LP = (x: number, y: number) => ({ x: Math.round((x - OFF[0]) / 2), y: Math.round((y - OFF[1]) / 2) })
 export const LOTS: LotDef[] = [
   { id: 'l-caisse', x: 150, y: 984, price: 0, level: 1, initial: 'caisse' },
   { id: 'l-parking', x: 262, y: 1200, price: 0, level: 1, initial: 'parking' },
@@ -347,10 +478,18 @@ export const LOTS: LotDef[] = [
   { id: 'l-est', x: 684, y: 1112, price: 2200, level: 3 },
   { id: 'l-sud', x: 470, y: 1265, price: 3000, level: 4 },
   { id: 'l-sud-ouest', x: 110, y: 1270, price: 4000, level: 5 },
+  // agrandissement v0.4 : terrains autour du parc (grande carte)
+  { id: 'l-x1', ...LP(1426, 3641), price: 3500, level: 3 },
+  { id: 'l-x2', ...LP(721, 3126), price: 5000, level: 4 },
+  { id: 'l-x3', ...LP(1686, 3821), price: 7000, level: 5 },
+  { id: 'l-x4', ...LP(1975, 3703), price: 9000, level: 6 },
+  { id: 'l-x5', ...LP(302, 3404), price: 12000, level: 7 },
+  { id: 'l-x6', ...LP(312, 3792), price: 16000, level: 8 },
+  { id: 'l-x7', ...LP(394, 2685), price: 22000, level: 9 },
 ]
 
 // ---------- Progression : niveaux du parc ----------
-export const LEVEL_XP = [0, 250, 800, 1800, 3500, 6000, 9500, 14000, 20000, 28000, 40000]
+export const LEVEL_XP = [0, 250, 800, 1800, 3500, 6000, 9500, 14000, 20000, 28000, 40000, 55000, 75000, 100000, 130000, 170000, 220000]
 export const levelOf = (xp: number) => {
   let l = 1
   while (l < LEVEL_XP.length && xp >= LEVEL_XP[l]) l++

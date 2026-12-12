@@ -466,6 +466,146 @@
     0.5,
     0.725
    ]
+  },
+  "ecole": {
+   "file": "ecole.png",
+   "hd": "hd/ecole.png",
+   "w": 240,
+   "h": 182,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.67
+   ]
+  },
+  "pumptrack": {
+   "file": "pumptrack.png",
+   "hd": "hd/pumptrack.png",
+   "w": 300,
+   "h": 191,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.607
+   ]
+  },
+  "parking2": {
+   "file": "parking2.png",
+   "hd": "hd/parking2.png",
+   "w": 280,
+   "h": 232,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.698
+   ]
+  },
+  "camping": {
+   "file": "camping.png",
+   "hd": "hd/camping.png",
+   "w": 260,
+   "h": 199,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.673
+   ]
+  },
+  "bureau": {
+   "file": "bureau.png",
+   "hd": "hd/bureau.png",
+   "w": 250,
+   "h": 233,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.732
+   ]
+  },
+  "solaire": {
+   "file": "solaire.png",
+   "hd": "hd/solaire.png",
+   "w": 220,
+   "h": 230,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.761
+   ]
+  },
+  "lavage": {
+   "file": "lavage.png",
+   "hd": "hd/lavage.png",
+   "w": 220,
+   "h": 168,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.673
+   ]
+  },
+  "piquenique": {
+   "file": "piquenique.png",
+   "hd": "hd/piquenique.png",
+   "w": 230,
+   "h": 186,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.691
+   ]
+  },
+  "ebike": {
+   "file": "ebike.png",
+   "hd": "hd/ebike.png",
+   "w": 240,
+   "h": 194,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.691
+   ]
+  },
+  "parcenfants": {
+   "file": "parcenfants.png",
+   "hd": "hd/parcenfants.png",
+   "w": 260,
+   "h": 207,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.686
+   ]
   }
  },
  "background": {
@@ -1596,7 +1736,37 @@
      ]
     ],
     "note": "route d'accès peinte dans background-large : du hameau (bas) jusqu'au village du parc"
-   }
+   },
+   "extraLots": [
+    [
+     1426,
+     3641
+    ],
+    [
+     394,
+     2685
+    ],
+    [
+     1686,
+     3821
+    ],
+    [
+     302,
+     3404
+    ],
+    [
+     721,
+     3126
+    ],
+    [
+     312,
+     3792
+    ],
+    [
+     1975,
+     3703
+    ]
+   ]
   },
   "newTrails": {
    "rouge": {
@@ -2094,6 +2264,26 @@
   },
   "ico-chrono": {
    "file": "ui/ico-chrono.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-marketing": {
+   "file": "ui/ico-marketing.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-personnel": {
+   "file": "ui/ico-personnel.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-meteo": {
+   "file": "ui/ico-meteo.png",
+   "w": 128,
+   "h": 128
+  },
+  "ico-trophee-or": {
+   "file": "ui/ico-trophee-or.png",
    "w": 128,
    "h": 128
   }

@@ -483,7 +483,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       const amount = Math.floor(bs.pending)
       if (lot) {
         b.c.x = lot.x
-        b.y = lot.y - BUBBLE_H[b.id]
+        b.y = lot.y - (BUBBLE_H[b.id] ?? 122)
         managerBadges[b.id].position.set(lot.x, b.y + 6)
       }
       b.c.visible = !!lot && isBuilt(s, b.id) && !bs.manager && amount > 0

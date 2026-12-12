@@ -49,7 +49,8 @@ export function pisteFun(s: GameState, id: string): number {
 export function attractiveness(s: GameState): number {
   const pistes = PISTES.filter((p) => s.pistes[p.id].open).reduce((a, p) => a + pisteFun(s, p.id), 0)
   const services = (['cafe', 'snack', 'toilettes', 'atelier', 'boutique', 'location', 'secours', 'hebergement'] as BuildingId[]).filter((b) => isBuilt(s, b)).length * 1.5
-  return Math.round((pistes + services) * 10) / 10
+  const extras = Object.values(BUILDINGS).filter((b) => b.perk && isBuilt(s, b.id)).length
+  return Math.round((pistes + services + extras) * 10) / 10
 }
 
 /** Prix que les riders trouvent juste, selon l'intérêt du parc. */
@@ -63,6 +64,20 @@ export function priceFactor(s: GameState): number {
 export const monthIndex = (s: GameState) => Math.min(6, Math.floor(((s.day - 1) / SEASON_DAYS) * 7))
 export const eventDef = (s: GameState) => EVENTS.find((e) => e.id === s.event)
 
+// ---------- Effets passifs (bâtiments v0.4) ----------
+const PERK_BUILDINGS = (Object.values(BUILDINGS)).filter((b) => b.perk)
+const perkVal = (s: GameState, b: BuildingId, v: string | number) => (typeof v === 'number' ? v : upgradeValue(s, b, v))
+export function demandPerk(s: GameState): number {
+  let m = 1
+  for (const b of PERK_BUILDINGS) if (b.perk!.demand !== undefined && isBuilt(s, b.id)) m *= 1 + perkVal(s, b.id, b.perk!.demand) / 100
+  return m
+}
+export function satPerk(s: GameState): number {
+  let n = 0
+  for (const b of PERK_BUILDINGS) if (b.perk!.sat !== undefined && isBuilt(s, b.id)) n += perkVal(s, b.id, b.perk!.sat)
+  return n
+}
+
 /** Riders attendus sur une journée complète. */
 export function expectedRiders(s: GameState): number {
   const bikes = (isBuilt(s, 'location') ? 1.15 : 1) * (isBuilt(s, 'hebergement') ? 1.12 : 1)
@@ -71,7 +86,7 @@ export function expectedRiders(s: GameState): number {
   const ev = eventDef(s)?.demand ?? 1
   const boost = s.boost > 0 ? 1.5 : 1
   return Math.round(
-    (20 + attractiveness(s) * 3) * (0.4 + s.reputation / 100) * priceFactor(s) * bikes * season * weather * ev * boost,
+    (20 + attractiveness(s) * 3) * (0.4 + s.reputation / 100) * priceFactor(s) * bikes * season * weather * ev * boost * demandPerk(s),
   )
 }
 
@@ -268,13 +283,23 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme') {
     needs,
     rents: k === 'debutant' && Math.random() < 0.6,
     half,
-    sat: 70,
+    sat: Math.min(100, 70 + satPerk(s)),
     lane: (Math.random() - 0.5) * 10,
     cur: 0,
     tx: 0,
     ty: 0,
   }
   walkTo(r, { x: SPOTS.caisseFront.x - 30, y: SPOTS.caisseFront.y + 30 })
+  // ventes des bâtiments à effet (école, lavage, e-bike…)
+  for (const b of PERK_BUILDINGS) {
+    const sale = b.perk!.sale
+    if (!sale || !isBuilt(s, b.id)) continue
+    if (Math.random() * 100 < upgradeValue(s, b.id, sale.chance)) {
+      const price = upgradeValue(s, b.id, sale.price)
+      earn(s, b.id, price)
+      s.today.services += price
+    }
+  }
   s.riders.push(r)
   s.today.riders++
 }
@@ -653,6 +678,22 @@ function endDay(s: GameState) {
     const amount = nights * upgradeValue(s, 'hebergement', 'nuit')
     earn(s, 'hebergement', amount)
     s.today.services += amount
+  }
+  for (const b of PERK_BUILDINGS) {
+    if (!isBuilt(s, b.id)) continue
+    const { nightly, daily } = b.perk!
+    if (nightly) {
+      const count = Math.round(upgradeValue(s, b.id, nightly.count) * Math.min(1, 0.3 + s.reputation / 120) * MONTH_DEMAND[monthIndex(s)] / 1.1)
+      const amount = count * upgradeValue(s, b.id, nightly.price)
+      earn(s, b.id, amount)
+      s.today.services += amount
+    }
+    if (daily) {
+      const amount = upgradeValue(s, b.id, daily) * (b.id === 'solaire' ? (s.weather === 'soleil' ? 1.2 : s.weather === 'nuageux' ? 0.9 : 0.6) : 1)
+      s.money += Math.round(amount)
+      s.buildings[b.id].todayRevenue += Math.round(amount)
+      s.today.services += Math.round(amount)
+    }
   }
   const revenue = s.today.forfaits + s.today.services
   s.history = [...s.history, { day: s.totalDays, revenue, riders: n, sat: s.today.satisfaction }].slice(-28)

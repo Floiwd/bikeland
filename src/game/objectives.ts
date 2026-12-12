@@ -44,7 +44,22 @@ export const OBJECTIVES: Objective[] = [
   { id: 'noire', title: 'Ouvre la piste noire et son téléski', progress: (s) => [s.pistes.noire.open ? 1 : 0, 1], money: 8000, gems: 30 },
   { id: 'pistes5', title: 'Fais tourner les 5 pistes', progress: (s) => [openPistes(s), 5], money: 5000, gems: 20 },
   { id: 'ca15000', title: 'Encaisse 15 000 € en une journée', progress: (s) => [Math.min(15000, dayRevenue(s)), 15000], money: 10000, gems: 40 },
+  { id: 'pique', title: 'Installe une aire de pique-nique', progress: built('piquenique'), money: 800, gems: 6 },
+  { id: 'pump', title: 'Construis un pumptrack', progress: built('pumptrack'), money: 2000, gems: 10 },
+  { id: 'ecole', title: 'Ouvre une école VTT', progress: built('ecole'), money: 4000, gems: 15 },
+  { id: 'agrandir', title: 'Achète un terrain hors du parc', progress: (s) => [['l-x1','l-x2','l-x3','l-x4','l-x5','l-x6','l-x7'].filter((l) => s.lots[l]?.owned).length ? 1 : 0, 1], money: 3000, gems: 15 },
+  { id: 'camping', title: 'Ouvre le camping', progress: built('camping'), money: 6000, gems: 20 },
+  { id: 'saison2', title: 'Termine ta première saison', progress: (s) => [Math.min(2, s.year), 2], money: 8000, gems: 25 },
+  { id: 'solaire', title: 'Construis la centrale solaire', progress: built('solaire'), money: 8000, gems: 25 },
+  { id: 'ebike', title: 'Lance la location d’e-bikes', progress: built('ebike'), money: 12000, gems: 30 },
+  { id: 'managers6', title: 'Aie 6 gérants', progress: (s) => [Math.min(6, managers(s)), 6], money: 12000, gems: 30 },
+  { id: 'ca30000', title: 'Encaisse 30 000 € en une journée', progress: (s) => [Math.min(30000, dayRevenue(s)), 30000], money: 20000, gems: 50 },
   { id: 'niveau10', title: 'Atteins le niveau 10 : bike park de référence', progress: (s) => [Math.min(10, parkLevel(s)), 10], money: 20000, gems: 60 },
+  { id: 'enfants', title: 'Ouvre le parc enfants', progress: built('parcenfants'), money: 15000, gems: 40 },
+  { id: 'terrains7', title: 'Achète les 7 terrains autour du parc', progress: (s) => [['l-x1','l-x2','l-x3','l-x4','l-x5','l-x6','l-x7'].filter((l) => s.lots[l]?.owned).length, 7], money: 40000, gems: 80 },
+  { id: 'upgrades60', title: 'Fais 60 améliorations de bâtiments', progress: (s) => [Math.min(60, upgrades(s)), 60], money: 40000, gems: 80 },
+  { id: 'saison5', title: 'Tiens 5 saisons', progress: (s) => [Math.min(6, s.year), 6], money: 60000, gems: 100 },
+  { id: 'niveau16', title: 'Atteins le niveau 16 : légende du VTT', progress: (s) => [Math.min(16, parkLevel(s)), 16], money: 100000, gems: 200 },
 ]
 
 /** Les 3 prochains objectifs non réclamés. */

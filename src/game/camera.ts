@@ -41,7 +41,7 @@ export class Camera {
   resize(W: number, H: number, reset: boolean, focus?: { x: number; y: number; zoom: number }) {
     this.W = W; this.H = H
     const b = this.bounds
-    const contain = Math.min(W / b.w, H / b.h)
+    const contain = Math.max(W / b.w, H / b.h) // on remplit toujours l’écran : pas de bandes vides
     this.minZoom = contain
     this.maxZoom = Math.max(contain * 4, 2.2)
     if (reset && focus) {
