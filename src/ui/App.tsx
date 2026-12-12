@@ -202,7 +202,7 @@ function MoneyChip({ money }: { money: number }) {
   return (
     <div className="chip money">
       <img key={bump} className={bump ? 'bump' : ''} src={icon('argent')} alt="" />
-      <span className="num">{eur(money)}<small>{eur(sim.moneyPerHour(engine.state))}/h</small></span>
+      <span className="num">{eur(money)}<small>{eur(sim.moneyPerMinute(engine.state) * engine.speed)}/min</small></span>
     </div>
   )
 }
@@ -352,7 +352,7 @@ function BuildingSheet({ id }: { id: BuildingId }) {
     <Sheet title={def.name} sub={def.desc} img={sprite(id)} onClose={() => e.select(null)}>
       <div className="level-line">
         <span className="lvl-pill">Niveau {1 + Object.values(bs.levels).reduce((a, v) => a + v, 0)} / {1 + def.upgrades.reduce((a, u) => a + u.costs.length, 0)}</span>
-        {bs.lastDayRevenue > 0 && <span className="muted">≈ {eur((bs.lastDayRevenue * 3600) / 245)}/h</span>}
+        {bs.lastDayRevenue > 0 && <span className="muted">≈ {eur((bs.lastDayRevenue * 60) / 245)}/min</span>}
       </div>
       <div className="stats-row">
         <div><b>{eur(bs.todayRevenue)}</b><span>aujourd’hui</span></div>

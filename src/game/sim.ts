@@ -98,11 +98,11 @@ export function priceFactor(s: GameState): number {
 export const monthIndex = (s: GameState) => Math.min(6, Math.floor(((s.day - 1) / SEASON_DAYS) * 7))
 export const eventDef = (s: GameState) => EVENTS.find((e) => e.id === s.event)
 
-/** Argent gagné par heure réelle de jeu (vitesse ×1), d'après la dernière journée complète. */
-export function moneyPerHour(s: GameState): number {
+/** Argent gagné par minute réelle de jeu (vitesse ×1), d'après la dernière journée complète. */
+export function moneyPerMinute(s: GameState): number {
   const d = s.lastDay
   const rev = d ? d.forfaits + d.services : (s.today.forfaits + s.today.services) / Math.max(0.05, (s.time - OPEN_MIN) / (CLOSE_MIN - OPEN_MIN))
-  return Math.round((rev * 3600) / (DAY_REAL_SECONDS + 5))
+  return Math.round((rev * 60) / (DAY_REAL_SECONDS + 5))
 }
 
 // ---------- Effets passifs (bâtiments v0.4) ----------
