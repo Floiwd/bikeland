@@ -80,6 +80,7 @@ export interface GameState {
   event: string | null
   boost: number // jours restants de boost d'affluence (gemmes)
   crew: boolean // équipe d'entretien des pistes
+  autoPrice: boolean // tarif automatique (suit le prix juste)
   buildings: Record<BuildingId, BuildingState>
   pistes: Record<string, PisteState>
   lots: Record<string, LotState>
@@ -133,6 +134,7 @@ export function newGame(): GameState {
     event: null,
     boost: 0,
     crew: false,
+    autoPrice: true,
     buildings: Object.fromEntries((Object.keys(BUILDINGS) as BuildingId[]).map((id) => [id, building(id)])) as Record<BuildingId, BuildingState>,
     pistes: Object.fromEntries(PISTES.map((p) => [p.id, { open: p.unlockCost === 0, slots: p.slots.map(() => null), cond: 100 }])),
     lots: Object.fromEntries(LOTS.map((l) => [l.id, { owned: !!l.initial, building: l.initial ?? null, buildLeft: 0 }])),

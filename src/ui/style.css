@@ -351,3 +351,7 @@ button:active:not(:disabled), .list li:active, .build-card:active:not(:disabled)
 .loading { background: radial-gradient(circle at 50% 40%, #3f7a3a, #1f3a1c); font-family: 'Fredoka', system-ui; }
 .toast { font-weight: 600; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 @media (prefers-reduced-motion: reduce) { .combo-pop { animation: none; } }
+.chip.money .num { display: flex; flex-direction: column; line-height: 1.05; }
+.chip.money .num small { font-size: 11px; font-weight: 600; color: #7a5a10; }
+.level-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.lvl-pill { background: #2f7d3c; color: #fff; font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 999px; }

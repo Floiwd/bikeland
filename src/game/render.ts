@@ -121,6 +121,25 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           t.anchor.set(0.5, 0)
           t.position.set(0, 8)
           c.addChild(t)
+          // pastille de niveau, visible sans toucher le bâtiment
+          const bs = s.buildings[st.building as BuildingId]
+          const lvl = 1 + Object.values(bs.levels).reduce((a, v) => a + v, 0)
+          const max = 1 + BUILDINGS[st.building as BuildingId].upgrades.reduce((a, u) => a + u.costs.length, 0)
+          const badge = new Container()
+          const bg = new Graphics()
+          bg.circle(0, 0, 12).fill(lvl >= max ? 0xffbf1f : 0x2f7d3c).stroke({ color: 0xffffff, width: 2.5 })
+          badge.addChild(bg)
+          const n = txt(lvl >= max ? 'M' : String(lvl), { fontSize: 14, fontWeight: '700', fill: lvl >= max ? 0x4a3209 : 0xffffff })
+          n.anchor.set(0.5)
+          badge.addChild(n)
+          badge.position.set(-t.width / 2 - 14, 8 + t.height / 2)
+          c.addChild(badge)
+          if (bs.manager) {
+            const m = new Graphics()
+            m.star(0, 0, 5, 9, 4).fill(0xffd23f).stroke({ color: 0x6b3d00, width: 2 })
+            m.position.set(t.width / 2 + 13, 8 + t.height / 2)
+            c.addChild(m)
+          }
         }
         const b = st.building
         onTap(c, () => (b === 'parking' ? engine.showToast('Parking : les riders arrivent ici') : engine.select({ type: 'building', id: b })))

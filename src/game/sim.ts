@@ -97,6 +97,13 @@ export function priceFactor(s: GameState): number {
 export const monthIndex = (s: GameState) => Math.min(6, Math.floor(((s.day - 1) / SEASON_DAYS) * 7))
 export const eventDef = (s: GameState) => EVENTS.find((e) => e.id === s.event)
 
+/** Argent gagné par heure réelle de jeu (vitesse ×1), d'après la dernière journée complète. */
+export function moneyPerHour(s: GameState): number {
+  const d = s.lastDay
+  const rev = d ? d.forfaits + d.services : (s.today.forfaits + s.today.services) / Math.max(0.05, (s.time - OPEN_MIN) / (CLOSE_MIN - OPEN_MIN))
+  return Math.round((rev * 3600) / (DAY_REAL_SECONDS + 5))
+}
+
 // ---------- Effets passifs (bâtiments v0.4) ----------
 const PERK_BUILDINGS = (Object.values(BUILDINGS)).filter((b) => b.perk)
 const perkVal = (s: GameState, b: BuildingId, v: string | number) => (typeof v === 'number' ? v : upgradeValue(s, b, v))
@@ -254,10 +261,10 @@ export function collect(s: GameState, b: BuildingId): number {
 }
 
 export function setPrice(s: GameState, price: number) {
-  s.price = Math.max(5, Math.min(80, Math.round(price)))
+  s.price = Math.max(5, Math.min(400, Math.round(price)))
 }
 export function setPriceHalf(s: GameState, price: number) {
-  s.priceHalf = Math.max(3, Math.min(60, Math.round(price)))
+  s.priceHalf = Math.max(3, Math.min(300, Math.round(price)))
 }
 
 /** Gains pendant l'absence : seulement les bâtiments qui ont un gérant, 8 h maximum. */
@@ -432,7 +439,15 @@ function afterRun(s: GameState, r: Rider) {
 }
 
 /** Avance la simulation de dt secondes réelles (déjà multipliées par la vitesse de jeu). */
+/** Tarif automatique : un peu au-dessus du prix juste, le meilleur compromis recette / satisfaction. */
+export function applyAutoPrice(s: GameState) {
+  if (!s.autoPrice) return
+  s.price = Math.max(5, Math.round(fairPrice(s) * 1.05))
+  s.priceHalf = Math.max(3, Math.round(fairHalf(s) * 1.05))
+}
+
 export function tick(s: GameState, dt: number) {
+  applyAutoPrice(s)
   for (const lot of Object.values(s.lots)) if (lot.buildLeft > 0) lot.buildLeft = Math.max(0, lot.buildLeft - dt)
 
   if (s.dayOver > 0) {

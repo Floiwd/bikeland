@@ -200,7 +200,7 @@ function MoneyChip({ money }: { money: number }) {
   return (
     <div className="chip money">
       <img key={bump} className={bump ? 'bump' : ''} src={icon('argent')} alt="" />
-      <span className="num">{eur(money)}</span>
+      <span className="num">{eur(money)}<small>{eur(sim.moneyPerHour(engine.state))}/h</small></span>
     </div>
   )
 }
@@ -348,6 +348,10 @@ function BuildingSheet({ id }: { id: BuildingId }) {
     : s.liftQueues[id]?.length ?? (s.serviceSlots[id]?.length ?? 0)
   return (
     <Sheet title={def.name} sub={def.desc} img={sprite(id)} onClose={() => e.select(null)}>
+      <div className="level-line">
+        <span className="lvl-pill">Niveau {1 + Object.values(bs.levels).reduce((a, v) => a + v, 0)} / {1 + def.upgrades.reduce((a, u) => a + u.costs.length, 0)}</span>
+        {bs.lastDayRevenue > 0 && <span className="muted">≈ {eur((bs.lastDayRevenue * 3600) / 245)}/h</span>}
+      </div>
       <div className="stats-row">
         <div><b>{eur(bs.todayRevenue)}</b><span>aujourd’hui</span></div>
         <div><b>{eur(bs.lastDayRevenue)}</b><span>hier</span></div>
@@ -572,6 +576,10 @@ function ForfaitsSheet({ onClose }: { onClose: () => void }) {
   const s = e.state
   return (
     <Sheet title="Forfaits et marketing" img={icon('forfait')} onClose={onClose}>
+      <label className="toggle-row">
+        <span><b>Tarif automatique</b><br /><span className="muted">Suit tout seul le prix juste, au meilleur compromis entre recette et satisfaction. Touche − ou + pour reprendre la main.</span></span>
+        <input type="checkbox" role="switch" checked={s.autoPrice} onChange={(ev) => { e.setAutoPrice(ev.target.checked); haptic('success') }} />
+      </label>
       <PriceControl label="Journée" value={s.price} fair={sim.fairPrice(s)} set={(n) => e.setPrice(n)} />
       <PriceControl label="Demi-journée (après 13 h)" value={s.priceHalf} fair={sim.fairHalf(s)} set={(n) => e.setPriceHalf(n)} />
       <p className="muted">Affluence prévue aujourd’hui : environ <b>{sim.expectedRiders(s)}</b> riders. Plus cher que le prix juste : moins de monde et moins de satisfaction.</p>
