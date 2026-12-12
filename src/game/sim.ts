@@ -3,7 +3,7 @@
 import {
   BUILDINGS, CLOSE_MIN, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
   OFFLINE_EFFICIENCY, OFFLINE_MAX_SECONDS, OPEN_MIN, PISTES, ROAD, ROAD_LEN, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
-  DAY_REAL_SECONDS, LIFTS, WEATHER, elementById, levelOf, pathLength, pointAt, pointDirAt, smooth,
+  DAY_REAL_SECONDS, LIFTS, WEATHER, COMBOS, STYLE, STYLE_NAME, elementById, levelOf, pathLength, pointAt, pointDirAt, smooth,
   type BuildingId, type LiftId, type Need, type Pt, type Weather,
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
@@ -37,10 +37,41 @@ const frontOf = (s: GameState, b: BuildingId): Pt => {
 export const parkLevel = (s: GameState) => levelOf(s.xp)
 export const capOf = (s: GameState, b: BuildingId) => (b === 'caisse' ? upgradeValue(s, 'caisse', 'coffre') : upgradeValue(s, b, 'caisse'))
 
+export interface ComboHit { name: string; bonus: number; at?: number }
+/** Tous les bonus d'enchaînement d'une piste (combos nommés, rythme, variété, piste complète). */
+export function pisteCombos(s: GameState, id: string): ComboHit[] {
+  const slots = s.pistes[id].slots
+  const hits: ComboHit[] = []
+  for (let i = 0; i < slots.length - 1; i++) {
+    const a = slots[i], b = slots[i + 1]
+    if (!a || !b) continue
+    const c = COMBOS.find((x) => x.a.includes(a) && x.b.includes(b))
+    if (c) hits.push({ name: c.name, bonus: c.bonus, at: i })
+    else if (STYLE[a] === STYLE[b] && a !== b) hits.push({ name: `Rythme ${STYLE_NAME[STYLE[a]].toLowerCase()}`, bonus: 3, at: i })
+  }
+  const placed = slots.filter(Boolean) as string[]
+  // chaînes : 3 combos d'affilée ou plus = ligne de rêve
+  let run = 0, best = 0
+  for (let i = 0; i < slots.length - 1; i++) {
+    run = hits.some((h) => h.at === i) ? run + 1 : 0
+    best = Math.max(best, run)
+  }
+  if (best >= 3) hits.push({ name: 'Ligne de rêve', bonus: 12 })
+  else if (best === 2) hits.push({ name: 'Double enchaînement', bonus: 5 })
+  const styles = new Set(placed.map((e) => STYLE[e]))
+  if (styles.size === 3) hits.push({ name: 'Variété', bonus: 5 })
+  if (placed.length >= 3 && new Set(placed).size === placed.length) hits.push({ name: 'Aucun doublon', bonus: 3 })
+  return hits
+}
+/** Multiplicateur quand toute la piste est aménagée. */
+export const fullBonus = (s: GameState, id: string) => (s.pistes[id].slots.every(Boolean) ? 1.2 : 1)
+
 export function pisteFun(s: GameState, id: string): number {
   const def = PISTES.find((p) => p.id === id)!
   const st = s.pistes[id]
-  const raw = def.baseFun + st.slots.reduce((a, e) => a + (e ? elementById(e).fun : 0), 0)
+  const base = def.baseFun + st.slots.reduce((a, e) => a + (e ? elementById(e).fun : 0), 0)
+  const combos = pisteCombos(s, id).reduce((a, c) => a + c.bonus, 0)
+  const raw = (base + combos) * fullBonus(s, id)
   // une piste abîmée est moins amusante
   const wear = st.cond >= 60 ? 1 : 0.4 + (st.cond / 60) * 0.6
   return Math.round(raw * wear * 10) / 10
@@ -50,7 +81,9 @@ export function attractiveness(s: GameState): number {
   const pistes = PISTES.filter((p) => s.pistes[p.id].open).reduce((a, p) => a + pisteFun(s, p.id), 0)
   const services = (['cafe', 'snack', 'toilettes', 'atelier', 'boutique', 'location', 'secours', 'hebergement'] as BuildingId[]).filter((b) => isBuilt(s, b)).length * 1.5
   const extras = Object.values(BUILDINGS).filter((b) => b.perk && isBuilt(s, b.id)).length
-  return Math.round((pistes + services + extras) * 10) / 10
+  // au-delà de 80 points de fun, chaque point compte moitié moins (garde l'économie sous contrôle)
+  const p = pistes <= 80 ? pistes : 80 + (pistes - 80) * 0.5
+  return Math.round((p + services + extras) * 10) / 10
 }
 
 /** Prix que les riders trouvent juste, selon l'intérêt du parc. */

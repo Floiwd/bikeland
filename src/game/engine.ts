@@ -4,6 +4,7 @@ import { clearLocal, loadLocal, newGame, saveLocal, type GameState } from './sta
 import * as sim from './sim'
 import { claim } from './objectives'
 import { BUILDINGS, EVENTS, levelOf } from './data'
+import { haptic } from '../ui/haptics'
 
 export type Selection =
   | { type: 'building'; id: BuildingId }
@@ -84,6 +85,7 @@ export class Engine {
     const lvl = levelOf(s.xp)
     if (lvl > this.lastLevel && this.lastLevel > 0) {
       s.gems += 5 * (lvl - this.lastLevel)
+      haptic('heavy')
       this.showBanner(`Niveau ${lvl} !`, `Ton parc grandit : +${5 * (lvl - this.lastLevel)} gemmes, de nouveaux emplacements et bâtiments se débloquent.`)
       this.structVersion++
     }
@@ -113,9 +115,10 @@ export class Engine {
   private apply(r: sim.Result, okText?: string) {
     if (r.ok) {
       this.structVersion++
+      haptic('success')
       if (okText) this.showToast(okText)
       this.save()
-    } else this.showToast(r.reason)
+    } else { haptic('light'); this.showToast(r.reason) }
     this.notify()
     return r.ok
   }
@@ -123,12 +126,28 @@ export class Engine {
     this.toast = { text, id: Date.now() }
     this.notify()
   }
-  select(sel: Selection) { this.selection = sel; this.notify() }
+  select(sel: Selection) {
+    if (sel) haptic('light')
+    this.selection = sel
+    this.notify()
+  }
   focusOn(x: number, y: number) { this.focus = { x, y, id: Date.now() } }
 
+  /** dernier combo réalisé, affiché en grand */
+  combo: { names: string[]; gain: number; id: number } | null = null
   buyElement(pisteId: string, slot: number, elementId: string) {
+    const key = (c: sim.ComboHit) => c.name + ':' + (c.at ?? '')
+    const before = new Set(sim.pisteCombos(this.state, pisteId).map(key))
+    const funBefore = sim.pisteFun(this.state, pisteId)
     const ok = this.apply(sim.buyElement(this.state, pisteId, slot, elementId), 'Aménagement construit')
-    if (ok) this.select(null)
+    if (ok) {
+      const fresh = sim.pisteCombos(this.state, pisteId).filter((c) => !before.has(key(c)))
+      if (fresh.length) {
+        this.combo = { names: fresh.map((c) => c.name), gain: Math.round((sim.pisteFun(this.state, pisteId) - funBefore) * 10) / 10, id: Date.now() }
+        haptic('heavy')
+      }
+      this.select(null)
+    }
   }
   unlockPiste(id: string) {
     const ok = this.apply(sim.unlockPiste(this.state, id), 'Nouvelle piste ouverte !')
@@ -153,7 +172,7 @@ export class Engine {
   hireManager(b: BuildingId) { this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi') }
   collect(b: BuildingId) {
     const n = sim.collect(this.state, b)
-    if (n > 0) this.notify()
+    if (n > 0) { haptic('light'); this.notify() }
     return n
   }
   setPrice(p: number) { sim.setPrice(this.state, p); this.notify() }

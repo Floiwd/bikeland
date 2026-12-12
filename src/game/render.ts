@@ -7,8 +7,8 @@ import type { Engine } from './engine'
 import { capOf, isBuilt, lotOf, parkLevel, upgradeValue } from './sim'
 
 const LEVEL_COLOR = { verte: 0x2e9e4f, bleue: 0x2f6fd6, rouge: 0xd8342c, noire: 0x1b1b1b }
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-const txt = (text: string, style: TextStyleOptions) => new Text({ text, style: { fontFamily: FONT, ...style } })
+const FONT = 'Fredoka, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+const txt = (text: string, style: TextStyleOptions) => new Text({ text, resolution: 3, style: { fontFamily: FONT, ...style } })
 const flat = (pts: { x: number; y: number }[]) => pts.flatMap((p) => [p.x, p.y])
 
 type SpriteKey = keyof typeof art.sprites
@@ -18,6 +18,8 @@ const BUILDING_SCALE = 0.72 // bâtiments un peu agrandis : le village a de la p
 const RIDER_KEYS: SpriteKey[] = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
 
 export async function createScene(engine: Engine, parent: HTMLElement, onProgress?: (p: number) => void): Promise<() => void> {
+  // la police doit être prête avant de dessiner les textes du canvas
+  try { await Promise.race([document.fonts.load('700 12px Fredoka'), new Promise((r) => setTimeout(r, 1500))]) } catch { /* police système */ }
   const app = new Application()
   await app.init({
     resizeTo: parent,

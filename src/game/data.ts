@@ -148,6 +148,26 @@ export const ELEMENTS: ElementDef[] = [
 ]
 export const elementById = (id: string) => ELEMENTS.find((e) => e.id === id)!
 
+// ---------- Combos : les bons enchaînements rapportent beaucoup plus ----------
+export type Style = 'flow' | 'saut' | 'technique'
+export const STYLE: Record<string, Style> = {
+  virage: 'flow', bosses: 'flow', wallride: 'flow',
+  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut',
+  passerelle: 'technique', rockgarden: 'technique', northshore: 'technique',
+}
+export const STYLE_NAME: Record<Style, string> = { flow: 'Flow', saut: 'Sauts', technique: 'Technique' }
+/** Enchaînements nommés (élément puis élément suivant sur la piste). */
+export const COMBOS: { a: string[]; b: string[]; name: string; bonus: number }[] = [
+  { a: ['virage'], b: ['bosses'], name: 'Flow parfait', bonus: 4 },
+  { a: ['bosses'], b: ['table', 'stepdown'], name: 'Pump & jump', bonus: 6 },
+  { a: ['table', 'stepdown', 'drop'], b: ['virage', 'wallride'], name: 'Réception relevée', bonus: 5 },
+  { a: ['passerelle', 'northshore'], b: ['northshore', 'rockgarden', 'passerelle'], name: 'Ligne technique', bonus: 7 },
+  { a: ['rockgarden'], b: ['drop', 'stepdown'], name: 'Ligne engagée', bonus: 8 },
+  { a: ['wallride'], b: ['drop', 'gap'], name: 'Wall & drop', bonus: 10 },
+  { a: ['stepdown', 'table'], b: ['drop', 'gap'], name: 'Big line', bonus: 10 },
+  { a: ['drop'], b: ['gap'], name: 'Ligne pro', bonus: 14 },
+]
+
 // ---------- Bâtiments et améliorations (3 axes max) ----------
 export type BuildingId = 'caisse' | 'navette' | 'cafe' | 'location' | 'snack' | 'toilettes' | 'atelier' | 'boutique' | 'secours' | 'hebergement' | 'telesiege' | 'teleski'
   | 'ecole' | 'pumptrack' | 'lavage' | 'camping' | 'bureau' | 'solaire' | 'parking2' | 'piquenique' | 'ebike' | 'parcenfants'

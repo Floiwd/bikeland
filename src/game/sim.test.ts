@@ -60,4 +60,16 @@ describe('simulation', () => {
     console.log(log.join('\n'))
     expect(s.money).toBeGreaterThan(1500)
   })
+  it('combos : un bon enchaînement rapporte beaucoup plus', () => {
+    const s = newGame()
+    s.pistes.lac.slots = ['virage', 'virage', null, null]
+    const plain = sim.pisteFun(s, 'lac')
+    s.pistes.lac.slots = ['virage', 'bosses', 'table', 'virage']
+    const combo = sim.pisteFun(s, 'lac')
+    const names = sim.pisteCombos(s, 'lac').map((c) => c.name)
+    expect(names).toContain('Flow parfait')
+    expect(names).toContain('Pump & jump')
+    expect(names).toContain('Ligne de rêve')
+    expect(combo).toBeGreaterThan(plain + 30)
+  })
 })

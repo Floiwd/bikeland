@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   BUILDINGS, CLOSE_MIN, CONSTRUCTIBLES, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, SEASON_DAYS, WEATHER,
-  levelOf, type BuildingId, type Level, type Weather,
+  STYLE, STYLE_NAME, levelOf, type BuildingId, type Level, type Weather,
 } from '../game/data'
 import { Engine } from '../game/engine'
 import { createScene } from '../game/render'
 import * as sim from '../game/sim'
 import { activeObjectives, claimable, isDone } from '../game/objectives'
+import { haptic, hapticsOn, setHaptics } from './haptics'
 
 const engine = new Engine()
 ;(window as unknown as { bikeland: Engine }).bikeland = engine
@@ -86,7 +87,7 @@ export default function App() {
 
       <header className="hud">
         <div className="hud-row">
-          <div className="chip money"><img src={icon('argent')} alt="" />{eur(s.money)}</div>
+          <MoneyChip money={s.money} />
           <button className="chip gems" onClick={() => open('forfaits')}><img src={icon('gemme')} alt="" />{s.gems}</button>
           <button className="level" onClick={() => open('objectifs')} aria-label={`Niveau ${lvl}`}
             style={{ background: `conic-gradient(var(--accent) ${pct * 360}deg, rgba(255,255,255,.35) 0)` }}>
@@ -142,6 +143,7 @@ export default function App() {
         </div>
       )}
 
+      <ComboPop />
       <Banner />
       <Toast />
     </div>
@@ -150,7 +152,7 @@ export default function App() {
 
 function NavBtn({ ic, label, on, onClick, badge }: { ic: string; label: string; on: boolean; onClick: () => void; badge?: number }) {
   return (
-    <button className={on ? 'on' : ''} onClick={onClick}>
+    <button className={on ? 'on' : ''} onClick={() => { haptic('light'); onClick() }}>
       <img src={icon(ic)} alt="" />
       <span>{label}</span>
       {!!badge && <i className="badge">{badge}</i>}
@@ -168,6 +170,39 @@ function Toast() {
     return () => clearTimeout(t)
   }, [e.toast?.id])
   return visible ? <div className="toast" key={visible.id}>{visible.text}</div> : null
+}
+
+function ComboPop() {
+  const e = useEngine()
+  const [v, setV] = useState<{ names: string[]; gain: number; id: number } | null>(null)
+  useEffect(() => {
+    if (!e.combo) return
+    setV(e.combo)
+    const t = setTimeout(() => setV(null), 2600)
+    return () => clearTimeout(t)
+  }, [e.combo?.id])
+  return v ? (
+    <div className="combo-pop" key={v.id}>
+      <b>COMBO !</b>
+      <span>{v.names.join(' · ')}</span>
+      <em>+{v.gain} fun</em>
+    </div>
+  ) : null
+}
+
+function MoneyChip({ money }: { money: number }) {
+  const prev = useRef(money)
+  const [bump, setBump] = useState(0)
+  useEffect(() => {
+    if (money > prev.current + 0.5) setBump((b) => b + 1)
+    prev.current = money
+  }, [Math.floor(money)])
+  return (
+    <div className="chip money">
+      <img key={bump} className={bump ? 'bump' : ''} src={icon('argent')} alt="" />
+      <span className="num">{eur(money)}</span>
+    </div>
+  )
 }
 
 function Banner() {
@@ -206,16 +241,49 @@ function DayEnd() {
 }
 
 function Sheet({ title, sub, img, onClose, children }: { title: string; sub?: string; img?: string; onClose: () => void; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ y: number; dy: number } | null>(null)
+  const [closing, setClosing] = useState(false)
+  const close = () => {
+    if (closing) return
+    setClosing(true)
+    setTimeout(onClose, 180)
+  }
+  // glisser vers le bas depuis l'en-tête pour fermer, comme une feuille iOS
+  const down = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    drag.current = { y: e.clientY, dy: 0 }
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  }
+  const move = (e: React.PointerEvent) => {
+    if (!drag.current || !ref.current) return
+    drag.current.dy = Math.max(0, e.clientY - drag.current.y)
+    ref.current.style.transform = `translateY(${drag.current.dy}px)`
+    ref.current.style.transition = 'none'
+  }
+  const up = () => {
+    if (!drag.current || !ref.current) return
+    const dy = drag.current.dy
+    drag.current = null
+    ref.current.style.transition = ''
+    ref.current.style.transform = ''
+    if (dy > 70) close()
+  }
   return (
-    <div className="sheet" role="dialog" aria-label={title}>
-      <div className="sheet-grip" />
-      <div className="sheet-head">
-        {img && <img className="sheet-img" src={img} alt="" />}
-        <div className="sheet-title"><h2>{title}</h2>{sub && <span className="muted">{sub}</span>}</div>
-        <button className="close" onClick={onClose} aria-label="Fermer">✕</button>
+    <>
+      <div className={'sheet-backdrop' + (closing ? ' out' : '')} onClick={close} />
+      <div ref={ref} className={'sheet' + (closing ? ' out' : '')} role="dialog" aria-label={title}>
+        <div className="sheet-drag" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <div className="sheet-grip" />
+          <div className="sheet-head">
+            {img && <img className="sheet-img" src={img} alt="" />}
+            <div className="sheet-title"><h2>{title}</h2>{sub && <span className="muted">{sub}</span>}</div>
+            <button className="close" onClick={close} aria-label="Fermer">✕</button>
+          </div>
+        </div>
+        <div className="sheet-body">{children}</div>
       </div>
-      {children}
-    </div>
+    </>
   )
 }
 
@@ -228,7 +296,19 @@ function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx: numbe
   const e = useEngine()
   const piste = PISTES.find((p) => p.id === sel.pisteId)!
   const els = ELEMENTS.filter((el) => el.levels.includes(piste.level))
-  const R = els.length > 6 ? 104 : 92
+  const R = els.length > 6 ? 108 : 96
+  // aperçu : fun gagné si on pose cet élément ici, et s'il crée un combo
+  const preview = (elId: string) => {
+    const st = e.state.pistes[sel.pisteId]
+    const old = st.slots[sel.slot]
+    const before = sim.pisteFun(e.state, sel.pisteId)
+    const nb = sim.pisteCombos(e.state, sel.pisteId).length
+    st.slots[sel.slot] = elId
+    const after = sim.pisteFun(e.state, sel.pisteId)
+    const combos = sim.pisteCombos(e.state, sel.pisteId).length
+    st.slots[sel.slot] = old
+    return { gain: Math.round((after - before) * 10) / 10, combo: combos > nb }
+  }
   const x = Math.max(R + 50, Math.min(window.innerWidth - R - 50, sel.sx))
   const y = Math.max(R + 120, Math.min(window.innerHeight - R - 120, sel.sy))
   return (
@@ -239,13 +319,15 @@ function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx: numbe
         {els.map((el, i) => {
           const a = (-90 + (i * 360) / els.length) * (Math.PI / 180)
           const afford = e.state.money >= el.cost
+          const pv = preview(el.id)
           return (
-            <button key={el.id} className={'wheel-item' + (!afford ? ' poor' : '')}
+            <button key={el.id} className={'wheel-item' + (!afford ? ' poor' : '') + (pv.combo ? ' combo' : '')}
               style={{ transform: `translate(${Math.cos(a) * R}px, ${Math.sin(a) * R}px)`, animationDelay: `${i * 18}ms` }}
               onClick={() => e.buyElement(sel.pisteId, sel.slot, el.id)}>
+              {pv.combo && <i className="combo-tag">COMBO</i>}
               <img src={`${ART}${el.id}.png`} alt="" />
               <b>{el.name}</b>
-              <span>{eur(el.cost)} · +{el.fun}</span>
+              <span>{eur(el.cost)} · <strong>+{pv.gain}</strong></span>
             </button>
           )
         })}
@@ -400,6 +482,7 @@ function PisteCard({ id }: { id: string }) {
   const st = s.pistes[id]
   const lvl = sim.parkLevel(s)
   const rc = sim.repairCost(s, id)
+  const combos = st.open ? sim.pisteCombos(s, id) : []
   return (
     <div className="piste-card">
       <div className="piste-head">
@@ -410,6 +493,19 @@ function PisteCard({ id }: { id: string }) {
       {st.open ? (
         <>
           <div className="cond"><span className="muted">État {Math.round(st.cond)} %</span><PBar v={st.cond / 100} color={st.cond < 40 ? '#e5533d' : st.cond < 70 ? '#f0b429' : undefined} /></div>
+          <div className="line">
+            {st.slots.map((el, i) => (
+              <div key={i} className={'line-slot' + (el ? ' ' + STYLE[el] : '') + (combos.some((c) => c.at === i) ? ' linked' : '')}>
+                {el ? <img src={`${ART}${el}.png`} alt={el} /> : <span>+</span>}
+              </div>
+            ))}
+          </div>
+          {combos.length > 0 ? (
+            <div className="combos">{combos.map((c, i) => <span key={i} className="combo-chip">{c.name} <b>+{c.bonus}</b></span>)}
+              {sim.fullBonus(s, id) > 1 && <span className="combo-chip gold">Piste complète <b>×1,2</b></span>}</div>
+          ) : (
+            <p className="muted small">Astuce : enchaîne les éléments du même style ({STYLE_NAME.flow}, {STYLE_NAME.saut}, {STYLE_NAME.technique}) ou des combos comme bosses puis table pour gagner beaucoup plus de fun.</p>
+          )}
           <p className="muted">{st.slots.filter(Boolean).length}/{st.slots.length} aménagements · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</p>
           <div className="row">
             <button className="btn ghost" onClick={() => { const p = def.path[Math.floor(def.path.length / 2)]; e.focusOn(p.x, p.y); e.select({ type: 'piste', pisteId: id }) }}>Voir</button>
@@ -568,17 +664,28 @@ function ObjectifsSheet({ onClose }: { onClose: () => void }) {
   )
 }
 
+function HapticsToggle() {
+  const [on, setOn] = useState(hapticsOn())
+  return (
+    <label className="toggle-row">
+      <span><b>Vibrations</b><br /><span className="muted">Petits retours tactiles sur iPhone</span></span>
+      <input type="checkbox" role="switch" checked={on} onChange={(ev) => { setHaptics(ev.target.checked); setOn(ev.target.checked); haptic('success') }} />
+    </label>
+  )
+}
+
 function MenuSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title="BikeLand" sub="Version 0.4 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
+    <Sheet title="BikeLand" sub="Version 0.5 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
         <div><b>{s.totalDays}</b><span>jours</span></div>
       </div>
+      <HapticsToggle />
       <details className="help">
         <summary>Comment jouer</summary>
         <p>Fais glisser pour te déplacer, pince pour zoomer. Touche les bulles jaunes pour récolter. Achète des emplacements (panneaux « À vendre ») et construis-y les bâtiments de ton choix. Aménage les pistes avec les pastilles +. Les riders ont faim, soif, besoin de pause ou de réparer : chaque service qui manque fait baisser la satisfaction. Surveille la météo, l’usure des pistes et le prix des forfaits.</p>
