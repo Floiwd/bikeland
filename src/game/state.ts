@@ -1,4 +1,4 @@
-import { BUILDINGS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather, WORLD_ID } from './data'
+import { BUILDINGS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
 
 export type Phase =
   | 'toCaisse' | 'queueCaisse' | 'atCaisse'
@@ -176,8 +176,7 @@ export function newGame(): GameState {
   }
 }
 
-// ---------- Sauvegarde locale ----------
-const KEY = WORLD_ID === 'alpes' ? 'bikeland-save-v1' : `bikeland-save-${WORLD_ID}`
+// ---------- Sérialisation (le stockage lui-même est dans save.ts) ----------
 const RUNTIME_KEYS = ['riders', 'nextId', 'caisseQueue', 'caisseServing', 'navetteQueue', 'navette', 'serviceSlots', 'liftQueues', 'liftTimers'] as const
 
 export function serialize(s: GameState): string {
@@ -192,6 +191,14 @@ export function deserialize(json: string): GameState | null {
     if (!data || (data.version !== 1 && data.version !== 2)) return null
     const base = newGame()
     const s: GameState = { ...base, ...data, version: 2 }
+    // un champ du mauvais type (copie abîmée, ancienne version) reprend sa valeur par défaut
+    for (const k of Object.keys(base) as (keyof GameState)[]) {
+      const b = base[k], v = data[k]
+      if (v === undefined) continue
+      if (typeof b === 'number' && !(typeof v === 'number' && Number.isFinite(v))) (s as unknown as Record<string, unknown>)[k] = b
+      else if (typeof b === 'boolean' && typeof v !== 'boolean') (s as unknown as Record<string, unknown>)[k] = b
+      else if (b !== null && typeof b === 'object' && (v === null || typeof v !== 'object')) (s as unknown as Record<string, unknown>)[k] = b
+    }
     // fusion prudente : les champs ajoutés depuis gardent leur valeur par défaut
     s.buildings = { ...base.buildings }
     for (const id of Object.keys(base.buildings) as BuildingId[]) {
@@ -221,28 +228,5 @@ export function deserialize(json: string): GameState | null {
     return s
   } catch {
     return null
-  }
-}
-
-export function saveLocal(s: GameState) {
-  try {
-    localStorage.setItem(KEY, serialize(s))
-  } catch {
-    /* stockage indisponible : on continue sans sauvegarde */
-  }
-}
-export function loadLocal(): GameState | null {
-  try {
-    const raw = localStorage.getItem(KEY)
-    return raw ? deserialize(raw) : null
-  } catch {
-    return null
-  }
-}
-export function clearLocal() {
-  try {
-    localStorage.removeItem(KEY)
-  } catch {
-    /* rien */
   }
 }
