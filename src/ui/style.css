@@ -355,3 +355,12 @@ button:active:not(:disabled), .list li:active, .build-card:active:not(:disabled)
 .chip.money .num small { font-size: 11px; font-weight: 600; color: #7a5a10; }
 .level-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .lvl-pill { background: #2f7d3c; color: #fff; font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 999px; }
+.daily { background: linear-gradient(#efe6ff, #e2d4ff); border: 2px solid #a582ff; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+.daily.done { background: linear-gradient(#e2f5d6, #cfeec0); border-color: #6cc04a; }
+.daily-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #5b3cc4; text-transform: uppercase; letter-spacing: .4px; }
+.daily-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.savebox { background: #f3e6cc; border-radius: 12px; padding: 10px 12px; margin: 8px 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.savebox-head { display: flex; gap: 10px; align-items: center; }
+.savebox-head img { width: 36px; height: 36px; object-fit: contain; }
+textarea.code { width: 100%; font: 12px ui-monospace, Menlo, monospace; border-radius: 10px; border: 2px solid #d6b67c; padding: 8px; background: #fff; resize: none; word-break: break-all; -webkit-user-select: text; user-select: text; font-size: 16px; }
+.daily-head .muted { text-transform: none; letter-spacing: 0; font-weight: 600; }

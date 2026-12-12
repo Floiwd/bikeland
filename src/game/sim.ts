@@ -7,6 +7,7 @@ import {
   type BuildingId, type LiftId, type Need, type Pt, type Weather,
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
+import { checkDaily, rollDaily } from './daily'
 
 const WALK = 55
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
@@ -448,6 +449,8 @@ export function applyAutoPrice(s: GameState) {
 
 export function tick(s: GameState, dt: number) {
   applyAutoPrice(s)
+  if (!s.daily) rollDaily(s)
+  else checkDaily(s)
   for (const lot of Object.values(s.lots)) if (lot.buildLeft > 0) lot.buildLeft = Math.max(0, lot.buildLeft - dt)
 
   if (s.dayOver > 0) {
@@ -718,6 +721,7 @@ function rollWeather(s: GameState): Weather {
 
 function endDay(s: GameState) {
   for (const r of s.riders) if (r.phase !== 'gone') finishVisit(s, r)
+  checkDaily(s, true)
   const n = s.today.riders
   s.today.satisfaction = n ? Math.round(s.today.satisfaction / n) : Math.round(s.reputation)
   s.lastDay = s.today
@@ -783,4 +787,5 @@ function startDay(s: GameState) {
   s.forecast = rollWeather(s)
   s.event = Math.random() < 0.22 ? EVENTS[Math.floor(Math.random() * EVENTS.length)].id : null
   s.today = emptyDay(s.day)
+  rollDaily(s)
 }

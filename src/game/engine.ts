@@ -3,6 +3,7 @@ import type { BuildingId, Constructible } from './data'
 import { clearLocal, loadLocal, newGame, saveLocal, type GameState } from './state'
 import * as sim from './sim'
 import { claim } from './objectives'
+import { claimDaily } from './daily'
 import { BUILDINGS, EVENTS, levelOf } from './data'
 import { haptic } from '../ui/haptics'
 
@@ -163,6 +164,10 @@ export class Engine {
   hireCrew() { this.apply(sim.hireCrew(this.state), 'Équipe d’entretien engagée') }
   buyBoost() { this.apply(sim.buyBoost(this.state), 'Campagne lancée : +50 % d’affluence pendant 2 jours') }
   exchangeGems() { this.apply(sim.exchangeGems(this.state), 'Gemmes échangées') }
+  claimDaily() {
+    if (claimDaily(this.state)) { haptic('success'); this.showToast('Défi du jour réussi !'); this.save() }
+    this.notify()
+  }
   claim(id: string) {
     if (claim(this.state, id)) { this.showToast('Récompense obtenue !'); this.save() }
     this.notify()
@@ -179,6 +184,15 @@ export class Engine {
   setAutoPrice(on: boolean) { this.state.autoPrice = on; sim.applyAutoPrice(this.state); this.save(); this.notify() }
   setSpeed(s: number) { this.speed = s; this.notify() }
   dismissWelcome() { this.welcome = null; this.notify() }
+  /** Remplace la partie par une partie restaurée (code de sauvegarde). */
+  load(st: GameState) {
+    this.state = st
+    this.lastLevel = levelOf(st.xp)
+    this.selection = null
+    this.structVersion++
+    this.save()
+    this.showToast('Partie restaurée !')
+  }
   reset() {
     clearLocal()
     this.state = newGame()

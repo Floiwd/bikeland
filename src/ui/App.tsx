@@ -8,6 +8,8 @@ import { createScene } from '../game/render'
 import * as sim from '../game/sim'
 import { activeObjectives, claimable, isDone } from '../game/objectives'
 import { haptic, hapticsOn, setHaptics } from './haptics'
+import { dailyDef, dailyGems, dailyMoney } from '../game/daily'
+import { exportCode, importCode } from '../game/savecode'
 
 const engine = new Engine()
 ;(window as unknown as { bikeland: Engine }).bikeland = engine
@@ -79,7 +81,7 @@ export default function App() {
   const hi = LEVEL_XP[lvl] ?? lo + 1
   const pct = Math.min(1, (s.xp - lo) / (hi - lo))
   const ev = sim.eventDef(s)
-  const nObj = claimable(s)
+  const nObj = claimable(s) + (s.daily?.done && !s.daily.claimed ? 1 : 0)
 
   return (
     <div className="app">
@@ -651,6 +653,7 @@ function ObjectifsSheet({ onClose }: { onClose: () => void }) {
           {hi ? <><PBar v={(s.xp - lo) / (hi - lo)} /><span className="muted">{Math.floor(s.xp - lo)} / {hi - lo} XP · chaque rider content rapporte de l’XP</span></> : <span className="muted">Niveau maximum</span>}
         </div>
       </div>
+      <DailyCard />
       {objs.length === 0 && <p className="muted">Tous les objectifs sont faits. Bravo !</p>}
       <ul className="objectives">
         {objs.map((o) => {
@@ -672,6 +675,53 @@ function ObjectifsSheet({ onClose }: { onClose: () => void }) {
   )
 }
 
+function SaveCode() {
+  const e = useEngine()
+  const [code, setCode] = useState('')
+  const [mode, setMode] = useState<'idle' | 'show' | 'restore'>('idle')
+  const [input, setInput] = useState('')
+  const [msg, setMsg] = useState('')
+  const make = async () => {
+    e.save()
+    const c = await exportCode(e.state)
+    setCode(c); setMode('show'); setMsg('')
+    try { await navigator.clipboard.writeText(c); setMsg('Code copié : colle-le dans tes notes ou envoie-le-toi.') } catch { setMsg('Sélectionne le code et copie-le.') }
+  }
+  const share = async () => {
+    try { await navigator.share({ title: 'Sauvegarde BikeLand', text: code }) } catch { /* annulé */ }
+  }
+  const restore = async () => {
+    const st = await importCode(input)
+    if (!st) { setMsg('Code invalide : vérifie qu’il est complet (il commence par BKL1-).'); haptic('light'); return }
+    e.load(st); haptic('success'); setMode('idle'); setInput(''); setMsg('')
+  }
+  return (
+    <div className="savebox">
+      <div className="savebox-head">
+        <img src={icon('cloud')} alt="" onError={(ev) => ((ev.target as HTMLImageElement).style.display = 'none')} />
+        <span><b>Code de sauvegarde</b><br /><span className="muted">Garde ta partie à l’abri, ou continue-la sur un autre appareil.</span></span>
+      </div>
+      <div className="row">
+        <button className="btn green" onClick={make}>Créer mon code</button>
+        <button className="btn ghost" onClick={() => { setMode(mode === 'restore' ? 'idle' : 'restore'); setMsg('') }}>Restaurer</button>
+      </div>
+      {mode === 'show' && (
+        <>
+          <textarea className="code" readOnly value={code} onFocus={(ev) => ev.target.select()} rows={3} />
+          {'share' in navigator && <button className="btn ghost wide" onClick={share}>Partager le code</button>}
+        </>
+      )}
+      {mode === 'restore' && (
+        <>
+          <textarea className="code" value={input} onChange={(ev) => setInput(ev.target.value)} placeholder="Colle ton code ici (BKL1-…)" rows={3} />
+          <button className="btn danger wide" disabled={!input.trim()} onClick={restore}>Remplacer ma partie par ce code</button>
+        </>
+      )}
+      {msg && <p className="muted small">{msg}</p>}
+    </div>
+  )
+}
+
 function HapticsToggle() {
   const [on, setOn] = useState(hapticsOn())
   return (
@@ -682,18 +732,39 @@ function HapticsToggle() {
   )
 }
 
+function DailyCard() {
+  const e = useEngine()
+  const s = e.state
+  const d = dailyDef(s)
+  const st = s.daily
+  if (!d || !st) return null
+  const v = d.value(s)
+  return (
+    <div className={'daily' + (st.done ? ' done' : '')}>
+      <div className="daily-head"><span>Défi du jour</span><span className="muted">{st.claimed ? 'Réussi ✓' : st.done ? 'Réussi !' : 'Nouveau défi chaque matin'}</span></div>
+      <b>{d.title(st.target)}</b>
+      <PBar v={v / st.target} color={st.done ? undefined : '#ffbf1f'} />
+      <div className="daily-foot">
+        <span className="muted">{Math.min(v, st.target).toLocaleString('fr-FR')} / {st.target.toLocaleString('fr-FR')} · {dailyGems(s)} gemmes + {eur(dailyMoney(s))}</span>
+        {!st.claimed && <button className="btn gem" disabled={!st.done} onClick={() => e.claimDaily()}><img src={icon('gemme')} alt="" />Prendre</button>}
+      </div>
+    </div>
+  )
+}
+
 function MenuSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title="BikeLand" sub="Version 0.5 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
+    <Sheet title="BikeLand" sub="Version 0.7 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
         <div><b>{s.totalDays}</b><span>jours</span></div>
       </div>
       <HapticsToggle />
+      <SaveCode />
       <details className="help">
         <summary>Comment jouer</summary>
         <p>Fais glisser pour te déplacer, pince pour zoomer. Touche les bulles jaunes pour récolter. Achète des emplacements (panneaux « À vendre ») et construis-y les bâtiments de ton choix. Aménage les pistes avec les pastilles +. Les riders ont faim, soif, besoin de pause ou de réparer : chaque service qui manque fait baisser la satisfaction. Surveille la météo, l’usure des pistes et le prix des forfaits.</p>
