@@ -367,3 +367,22 @@ textarea.code { width: 100%; font: 12px ui-monospace, Menlo, monospace; border-r
 .btn.night { background: linear-gradient(#3b4f8f, #1c2650); color: #ffe9a8; }
 .night-tag { display: flex; align-items: center; gap: 6px; font-size: 13px; background: #1c2650; color: #ffe9a8; border-radius: 10px; padding: 6px 10px; }
 .night-tag img { width: 22px; height: 22px; }
+.bar { grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.bar button span { font-size: 9.5px; }
+.bar button img { width: 28px; height: 28px; }
+.tagchip.compet { background: #e8a10d; color: #3a2600; } .tagchip.star { background: #c2185b; }
+.banner img.portrait { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; }
+h3.section { font-size: 15px; margin: 12px 0 6px; color: #6b4a2b; text-transform: uppercase; letter-spacing: .5px; }
+.compet-card { background: #fff0c2; border: 2px solid #f0cf6e; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.pick { background: #fff; border: 2px solid #e2c48f; border-radius: 999px; padding: 6px 10px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.pick.on { background: #ffe07a; border-color: #c99a1d; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot.bleue { background: #2f6fd6; } .dot.rouge { background: #d63c2f; } .dot.noire { background: #222; } .dot.verte { background: #2e9e4f; }
+.stars { display: grid; gap: 8px; }
+.star-card { display: flex; gap: 10px; align-items: center; background: #f3e6cc; border-radius: 12px; padding: 8px 10px; position: relative; }
+.star-card > img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.star-card.unknown > img { filter: grayscale(1) brightness(.5); }
+.star-card i { font-size: 13px; color: #4a3209; }
+.star-card.here { border: 2px solid #c2185b; background: #fde4ee; }
+.here-tag { position: absolute; top: 6px; right: 8px; background: #c2185b; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }

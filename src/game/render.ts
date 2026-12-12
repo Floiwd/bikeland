@@ -176,7 +176,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   type RiderView = { c: Container; body: Sprite; shadow: Sprite; x: number; y: number; vx: number; vy: number; dir: number; tilt: number; alpha: number; id: number; dust: number }
   const views = new Map<number, RiderView>()
   const free: RiderView[] = []
-  function getView(id: number, x: number, y: number): RiderView {
+  function getView(id: number, x: number, y: number, skin?: string): RiderView {
     let v = views.get(id)
     if (v) return v
     v = free.pop()
@@ -192,7 +192,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       v = { c, body, shadow, x, y, vx: 0, vy: 0, dir: 1, tilt: 0, alpha: 0, id, dust: 0 }
     }
     Object.assign(v, { x, y, vx: 0, vy: 0, alpha: 0, id, tilt: 0, dust: 0 })
-    v.body.texture = tex[RIDER_KEYS[id % RIDER_KEYS.length]]
+    v.body.texture = tex[skin && tex[skin] ? skin : RIDER_KEYS[id % RIDER_KEYS.length]]
+    v.body.tint = skin === 'star5' ? 0xffb347 : skin === 'star6' ? 0x7fd3ff : 0xffffff
     v.c.visible = true
     views.set(id, v)
     return v
@@ -275,10 +276,15 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   night.alpha = 0
   night.eventMode = 'none'
   world.addChild(night)
+  const drone = placed('drone' as SpriteKey, 0, 0, ART_SCALE * 0.8, false)
+  drone.visible = false
+  drone.eventMode = 'none'
+  let droneT = 0
   // halos des lampadaires, par-dessus la nuit, en mode additif
   const glowLayer = new Container()
   glowLayer.eventMode = 'none'
   world.addChild(glowLayer)
+  world.addChild(drone)
   const glowTex = (() => {
     const cv = document.createElement('canvas')
     cv.width = cv.height = 128
@@ -307,6 +313,27 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     for (const sp of overlaySprites.splice(0)) sp.destroy()
     for (const sp of lampSprites.splice(0)) sp.destroy()
     glowLayer.removeChildren()
+    // décor de course le jour d'une compétition
+    if (s.competition && !s.competition.done && s.competition.day === s.totalDays) {
+      const def = PISTES.find((p) => p.id === s.competition!.pisteId)!
+      const a = def.path[0], z = def.path[def.path.length - 1]
+      const len = pathLength(def.path)
+      const add = (k: string, x: number, y: number, sc = ART_SCALE * 0.7) => {
+        const sp = placed(k as SpriteKey, x, y, sc)
+        sp.zIndex = y
+        depth.addChild(sp)
+        lampSprites.push(sp)
+      }
+      add('depart', a.x, a.y + 6)
+      const near = pointAt(def.path, len - 40)
+      add('arrivee', near.x, near.y + 4)
+      add('tribune', near.x + 70, near.y + 20, ART_SCALE * 0.6)
+      add('podium', near.x - 75, near.y + 26, ART_SCALE * 0.55)
+      const mid = pointAt(def.path, len * 0.5)
+      add('banderole', mid.x + 26, mid.y, ART_SCALE * 0.7)
+      const mid2 = pointAt(def.path, len * 0.3)
+      add('banderole', mid2.x - 26, mid2.y, ART_SCALE * 0.7)
+    }
     for (const def of PISTES) {
       if (s.pistes[def.id].open && s.pistes[def.id].lit) {
         const len = pathLength(def.path)
@@ -471,7 +498,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     for (const r of s.riders) {
       if (r.phase === 'inNavette') continue
       seen.add(r.id)
-      const v = getView(r.id, r.x, r.y)
+      const v = getView(r.id, r.x, r.y, r.skin)
       // gros saut (embarquement, changement de lieu) : on recale sans glisser à travers la carte
       if (Math.hypot(r.x - v.x, r.y - v.y) > 60) { v.x = r.x; v.y = r.y }
       const nx = v.x + (r.x - v.x) * k, ny = v.y + (r.y - v.y) * k
@@ -577,6 +604,14 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       if (f.life <= 0) { f.t.destroy(); floatList.splice(i, 1) }
     }
 
+    // drone de la star vidéaste : suit son rider en vol
+    const filmer = s.riders.find((r) => r.star === 'star5' && r.phase !== 'gone')
+    drone.visible = !!filmer
+    if (filmer) {
+      droneT += dt
+      drone.x += (filmer.x + 18 - drone.x) * Math.min(1, dt * 2)
+      drone.y += (filmer.y - 46 + Math.sin(droneT * 3) * 4 - drone.y) * Math.min(1, dt * 2)
+    }
     // la nuit tombe vers 18 h ; pendant les nocturnes le parc reste éclairé
     const dusk = Math.max(0, Math.min(1, (s.time - 17.5 * 60) / 75))
     const targetNight = s.dayOver > 0 ? 0.5 : dusk * 0.58

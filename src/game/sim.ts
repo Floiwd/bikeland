@@ -8,6 +8,7 @@ import {
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
 import { checkDaily, rollDaily } from './daily'
+import { COMPET_COOLDOWN, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, pickPodium, starDef, starReview } from './events'
 
 const WALK = 55
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
@@ -115,6 +116,42 @@ export function lightPiste(s: GameState, pisteId: string): Result {
   return { ok: true }
 }
 
+// ---------- Compétitions ----------
+export const competToday = (s: GameState) => !!s.competition && s.competition.day === s.totalDays && !s.competition.done
+export const competCooldown = (s: GameState) => Math.max(0, s.lastCompetition + COMPET_COOLDOWN - s.totalDays)
+export function organizeCompetition(s: GameState, pisteId: string, tier: number): Result {
+  const t = COMPET_TIERS[tier]
+  const d = def(pisteId)
+  if (!t) return fail('Inconnu')
+  if (s.competition && !s.competition.done) return fail('Une course est déjà prévue')
+  if (parkLevel(s) < t.level) return fail(`Niveau ${t.level} du parc requis`)
+  if (competCooldown(s) > 0) return fail(`Prochaine course possible dans ${competCooldown(s)} jour(s)`)
+  if (!s.pistes[pisteId].open || !COMPET_PISTE_OK.includes(d.level)) return fail('Choisis une piste bleue, rouge ou noire ouverte')
+  if (s.money < t.cost) return fail('Pas assez d’argent')
+  s.money -= t.cost
+  s.competition = { pisteId, day: s.totalDays + 1, tier }
+  return { ok: true }
+}
+export const competPrize = (s: GameState) => {
+  const c = s.competition
+  if (!c) return 0
+  return Math.round(((2500 + pisteFun(s, c.pisteId) * 60) * COMPET_TIERS[c.tier].prize) / 50) * 50
+}
+function finishCompetition(s: GameState) {
+  const c = s.competition!
+  const t = COMPET_TIERS[c.tier]
+  const prize = competPrize(s)
+  const gems = 5 * (c.tier + 1)
+  s.money += prize
+  s.gems += gems
+  s.reputation = Math.min(100, s.reputation + 5 * (c.tier + 1))
+  s.today.services += prize
+  c.done = true
+  s.lastCompetition = s.totalDays
+  const [a, b, d] = pickPodium()
+  s.news.push({ title: `${t.name} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.`, img: 'competition' })
+}
+
 /** Argent gagné par minute réelle de jeu (vitesse ×1), d'après la dernière journée complète. */
 export function moneyPerMinute(s: GameState): number {
   const d = s.lastDay
@@ -144,7 +181,7 @@ export function expectedRiders(s: GameState): number {
   const ev = eventDef(s)?.demand ?? 1
   const boost = s.boost > 0 ? 1.5 : 1
   return Math.round(
-    (20 + attractiveness(s) * 3) * (0.4 + s.reputation / 100) * priceFactor(s) * bikes * season * weather * ev * boost * demandPerk(s),
+    (20 + attractiveness(s) * 3) * (0.4 + s.reputation / 100) * priceFactor(s) * bikes * season * weather * ev * boost * demandPerk(s) * (competToday(s) ? 1.4 + 0.5 * s.competition!.tier : 1),
   )
 }
 
@@ -348,6 +385,12 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme') {
     ty: 0,
   }
   walkTo(r, { x: SPOTS.caisseFront.x - 30, y: SPOTS.caisseFront.y + 30 })
+  // jour de course : chaque visiteur achète aussi un billet spectateur
+  if (competToday(s)) {
+    const ticket = 4 + 4 * s.competition!.tier
+    earn(s, 'caisse', ticket)
+    s.today.forfaits += ticket
+  }
   // ventes des bâtiments à effet (école, lavage, e-bike…)
   for (const b of PERK_BUILDINGS) {
     const sale = b.perk!.sale
@@ -370,6 +413,20 @@ function leave(_s: GameState, r: Rider) {
 
 function finishVisit(s: GameState, r: Rider) {
   r.phase = 'gone'
+  if (r.pro) return
+  if (r.star) {
+    const rev = starReview(s, (id) => pisteFun(s, id))
+    const perk = STAR_PERK[r.star]
+    const st = s.stars[r.star] ?? { visits: 0 }
+    s.stars[r.star] = { visits: st.visits + 1, review: rev.text, day: s.totalDays }
+    if (rev.good) {
+      s.reputation = Math.min(100, s.reputation + perk.rep)
+      s.boost += perk.boost ?? 0
+      s.gems += perk.gems ?? 0
+    } else s.reputation = Math.max(0, s.reputation - 2)
+    const extra = rev.good ? [perk.boost ? `+${perk.boost} j d’affluence` : '', perk.gems ? `+${perk.gems} gemmes` : '', `+${perk.rep} réputation`].filter(Boolean).join(', ') : 'Réputation −2'
+    s.news.push({ title: `Avis de ${starDef(r.star).name}`, text: `« ${rev.text} » ${extra}.`, img: 'portraits/' + r.star })
+  }
   const sat = Math.max(0, Math.min(100, r.sat))
   s.reputation = s.reputation * 0.95 + sat * 0.05
   s.today.satisfaction += sat
@@ -384,6 +441,7 @@ function choosePisteNavette(s: GameState, r: Rider): string {
 }
 
 function choosePiste(s: GameState, r: Rider, navetteOnly = false): string {
+  if (r.pro && s.competition) return s.competition.pisteId
   const open = PISTES.filter((p) => s.pistes[p.id].open && (!navetteOnly || !p.lift) && (!isNight(s) || s.pistes[p.id].lit))
   if (!open.length) return ''
   const allowed = r.kind === 'debutant' ? open.filter((p) => p.level === 'verte' || (p.level === 'bleue' && r.runsLeft < 2 && Math.random() < 0.3)) : open
@@ -496,6 +554,36 @@ export function tick(s: GameState, dt: number) {
       s.groupDone = true
       for (let i = 0; i < g.size; i++) spawnRider(s, g.kind)
     }
+  }
+
+  // --- coureurs de la compétition (10 h) ---
+  if (competToday(s) && s.time >= 10 * 60 && !s.riders.some((x) => x.pro) && s.time < 15 * 60) {
+    const t = COMPET_TIERS[s.competition!.tier]
+    for (let i = 0; i < t.pros; i++) {
+      const r = spawnRider(s, 'confirme')
+      s.today.riders--
+      r.pro = true
+      r.skin = 'pro' + (1 + (i % 3))
+      r.needs = []
+      r.runsLeft = 99
+      r.x += (Math.random() - 0.5) * 60
+      goRide(s, r)
+    }
+  }
+  if (competToday(s) && s.time >= 16 * 60) {
+    for (const r of s.riders) if (r.pro && r.phase !== 'gone') r.runsLeft = 0
+    finishCompetition(s)
+  }
+  // --- rider star du jour (11 h) ---
+  if (s.starToday && s.time >= 11 * 60 && s.stars[s.starToday]?.day !== s.totalDays) {
+    const id = s.starToday
+    s.stars[id] = { ...(s.stars[id] ?? { visits: 0 }), day: s.totalDays }
+    const r = spawnRider(s, 'confirme')
+    r.star = id
+    r.skin = starDef(id).sprite ?? id
+    r.runsLeft = 4
+    r.needs = ['pause']
+    s.news.push({ title: `${starDef(id).name} est au parc !`, text: `${starDef(id).bio}. Spécialité : ${STAR_PERK[id].text}. Son avis compte !`, img: 'portraits/' + id })
   }
 
   // --- arrivées des nocturnes ---
@@ -825,4 +913,8 @@ function startDay(s: GameState) {
   s.event = Math.random() < 0.22 ? EVENTS[Math.floor(Math.random() * EVENTS.length)].id : null
   s.today = emptyDay(s.day)
   rollDaily(s)
+  s.starToday = null
+  if (parkLevel(s) >= STAR_LEVEL && Math.random() < 0.1 + s.reputation / 800 + Math.min(0.15, attractiveness(s) / 1500)) {
+    s.starToday = STARS[Math.floor(Math.random() * STARS.length)].id
+  }
 }

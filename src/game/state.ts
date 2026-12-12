@@ -25,6 +25,9 @@ export interface Rider {
   rents: boolean
   half: boolean // forfait demi-journée
   night?: boolean // forfait nocturne
+  skin?: string // sprite particulier (pro, star)
+  pro?: boolean // coureur d'une compétition
+  star?: string // rider star
   sat: number
   pisteId?: string
   lane: number // décalage latéral sur le tracé
@@ -83,6 +86,11 @@ export interface GameState {
   boost: number // jours restants de boost d'affluence (gemmes)
   crew: boolean // équipe d'entretien des pistes
   autoPrice: boolean // tarif automatique (suit le prix juste)
+  competition: { pisteId: string; day: number; tier: number; done?: boolean } | null // course prévue
+  lastCompetition: number // jour de la dernière course
+  stars: Record<string, { visits: number; review?: string; day?: number }> // riders stars venus au parc
+  starToday: string | null // star présente aujourd'hui
+  news: { title: string; text: string; img?: string }[] // annonces à afficher (vidées par le moteur)
   daily: { id: string; target: number; claimed: boolean; done: boolean; day: number } | null // défi du jour
   buildings: Record<BuildingId, BuildingState>
   pistes: Record<string, PisteState>
@@ -139,6 +147,11 @@ export function newGame(): GameState {
     crew: false,
     autoPrice: true,
     daily: null,
+    competition: null,
+    lastCompetition: -99,
+    stars: {},
+    starToday: null,
+    news: [],
     buildings: Object.fromEntries((Object.keys(BUILDINGS) as BuildingId[]).map((id) => [id, building(id)])) as Record<BuildingId, BuildingState>,
     pistes: Object.fromEntries(PISTES.map((p) => [p.id, { open: p.unlockCost === 0, slots: p.slots.map(() => null), cond: 100 }])),
     lots: Object.fromEntries(LOTS.map((l) => [l.id, { owned: !!l.initial, building: l.initial ?? null, buildLeft: 0 }])),

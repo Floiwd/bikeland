@@ -10,6 +10,7 @@ import { activeObjectives, claimable, isDone } from '../game/objectives'
 import { haptic, hapticsOn, setHaptics } from './haptics'
 import { dailyDef, dailyGems, dailyMoney } from '../game/daily'
 import { exportCode, importCode } from '../game/savecode'
+import { COMPET_LEVEL, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK } from '../game/events'
 
 const engine = new Engine()
 ;(window as unknown as { bikeland: Engine }).bikeland = engine
@@ -67,7 +68,7 @@ function GameCanvas() {
   )
 }
 
-type Panel = null | 'construire' | 'pistes' | 'forfaits' | 'bilan' | 'objectifs' | 'menu'
+type Panel = null | 'construire' | 'pistes' | 'forfaits' | 'bilan' | 'objectifs' | 'menu' | 'events'
 
 export default function App() {
   const e = useEngine()
@@ -103,8 +104,10 @@ export default function App() {
           <div className="chip"><img src={icon('riders')} alt="Riders" />{s.riders.length}</div>
           <button className="chip speed" onClick={() => e.setSpeed(e.speed === 1 ? 2 : e.speed === 2 ? 4 : 1)}>×{e.speed}</button>
         </div>
-        {(ev || s.boost > 0) && (
+        {(ev || s.boost > 0 || sim.competToday(s) || s.starToday) && (
           <div className="hud-row small">
+            {sim.competToday(s) && <div className="tagchip compet">Jour de course !</div>}
+            {s.starToday && <div className="tagchip star">Star : {STARS.find((x) => x.id === s.starToday)?.name}</div>}
             {ev && <div className="tagchip event">{ev.name}</div>}
             {s.boost > 0 && <div className="tagchip boost">Campagne pub · {s.boost} j</div>}
           </div>
@@ -115,6 +118,7 @@ export default function App() {
         <NavBtn ic="construire" label="Construire" on={panel === 'construire'} onClick={() => open('construire')} />
         <NavBtn ic="pistes" label="Pistes" on={panel === 'pistes'} onClick={() => open('pistes')} />
         <NavBtn ic="forfait" label="Forfaits" on={panel === 'forfaits'} onClick={() => open('forfaits')} />
+        <NavBtn ic="competition" label="Courses" on={panel === 'events'} onClick={() => open('events')} badge={s.starToday && s.stars[s.starToday]?.day === s.totalDays ? 1 : 0} />
         <NavBtn ic="bilan" label="Bilan" on={panel === 'bilan'} onClick={() => open('bilan')} />
         <NavBtn ic="objectifs" label="Objectifs" on={panel === 'objectifs'} onClick={() => open('objectifs')} badge={nObj} />
         <NavBtn ic="menu" label="Menu" on={panel === 'menu'} onClick={() => open('menu')} />
@@ -128,6 +132,7 @@ export default function App() {
       {!sel && panel === 'pistes' && <PistesSheet onClose={close} />}
       {!sel && panel === 'forfaits' && <ForfaitsSheet onClose={close} />}
       {!sel && panel === 'bilan' && <BilanSheet onClose={close} />}
+      {!sel && panel === 'events' && <EventsSheet onClose={close} />}
       {!sel && panel === 'objectifs' && <ObjectifsSheet onClose={close} />}
       {!sel && panel === 'menu' && <MenuSheet onClose={close} />}
 
@@ -209,16 +214,16 @@ function MoneyChip({ money }: { money: number }) {
 
 function Banner() {
   const e = useEngine()
-  const [visible, setVisible] = useState<{ title: string; text: string; id: number } | null>(null)
+  const [visible, setVisible] = useState<{ title: string; text: string; id: number; img?: string } | null>(null)
   useEffect(() => {
     if (!e.banner) return
     setVisible(e.banner)
-    const t = setTimeout(() => setVisible(null), 4200)
+    const t = setTimeout(() => setVisible(null), 4400)
     return () => clearTimeout(t)
   }, [e.banner?.id])
   return visible ? (
     <div className="banner" key={visible.id} onClick={() => setVisible(null)}>
-      <img src={icon('trophee-or')} alt="" onError={(ev) => ((ev.target as HTMLImageElement).src = icon('objectifs'))} />
+      <img className={visible.img?.startsWith('portraits') ? 'portrait' : ''} src={visible.img ? (visible.img.startsWith('portraits') ? `${ART}${visible.img}.png` : icon(visible.img)) : icon('trophee-or')} alt="" />
       <div><b>{visible.title}</b><p>{visible.text}</p></div>
     </div>
   ) : null
@@ -759,12 +764,75 @@ function DailyCard() {
   )
 }
 
+function EventsSheet({ onClose }: { onClose: () => void }) {
+  const e = useEngine()
+  const s = e.state
+  const lvl = sim.parkLevel(s)
+  const eligible = PISTES.filter((p) => s.pistes[p.id].open && COMPET_PISTE_OK.includes(p.level))
+  const [pick, setPick] = useState(eligible[eligible.length - 1]?.id ?? '')
+  const c = s.competition && !s.competition.done ? s.competition : null
+  const cd = sim.competCooldown(s)
+  return (
+    <Sheet title="Courses et stars" sub="Organise des compétitions, accueille les riders stars." img={icon('competition')} onClose={onClose}>
+      <h3 className="section">Compétitions</h3>
+      {lvl < COMPET_LEVEL ? (
+        <p className="muted"><img className="inline" src={icon('cadenas')} alt="" /> Se débloque au niveau {COMPET_LEVEL}.</p>
+      ) : c ? (
+        <div className="compet-card on">
+          <b>{COMPET_TIERS[c.tier].name} sur {PISTES.find((p) => p.id === c.pisteId)?.name}</b>
+          <span className="muted">{sim.competToday(s) ? 'C’est aujourd’hui ! Départ des pros à 10 h, podium à 16 h.' : 'Prévue demain.'} Gains des sponsors estimés : {eur(sim.competPrize(s))}.</span>
+        </div>
+      ) : (
+        <>
+          <p className="muted">Une course attire du monde (billets spectateurs en plus), et les sponsors paient selon le fun de la piste : soigne tes combos !{cd > 0 && ` Prochaine course possible dans ${cd} jour(s).`}</p>
+          {eligible.length === 0 ? <p className="muted">Ouvre une piste bleue, rouge ou noire.</p> : (
+            <div className="chips">
+              {eligible.map((p) => (
+                <button key={p.id} className={'pick' + (pick === p.id ? ' on' : '')} onClick={() => setPick(p.id)}>
+                  <span className={'dot ' + p.level} />{p.name} · fun {sim.pisteFun(s, p.id)}
+                </button>
+              ))}
+            </div>
+          )}
+          {COMPET_TIERS.map((t, i) => (
+            <div className="manager" key={t.name}>
+              <img src={icon('competition')} alt="" />
+              <p className="grow"><b>{t.name}</b><br /><span className="muted">{t.pros} pros · gains ×{String(t.prize).replace('.', ',')} · {lvl < t.level ? `niveau ${t.level}` : 'disponible'}</span></p>
+              <button className="btn gold" disabled={!pick || lvl < t.level || cd > 0 || s.money < t.cost} onClick={() => e.organizeCompetition(pick, i)}>{eur(t.cost)}</button>
+            </div>
+          ))}
+        </>
+      )}
+      <h3 className="section">Riders stars</h3>
+      {lvl < STAR_LEVEL && <p className="muted"><img className="inline" src={icon('cadenas')} alt="" /> Les stars commencent à venir au niveau {STAR_LEVEL}. Une bonne réputation et des pistes amusantes les attirent.</p>}
+      <div className="stars">
+        {STARS.map((st) => {
+          const info = s.stars[st.id]
+          const here = s.starToday === st.id
+          return (
+            <div key={st.id} className={'star-card' + (info ? '' : ' unknown') + (here ? ' here' : '')}>
+              <img src={`${ART}${st.file}`} alt="" />
+              <div className="grow">
+                <b>{info || here ? st.name : '???'}</b>
+                <span className="muted">{info || here ? `${st.bio} · ${STAR_PERK[st.id].text}` : 'Pas encore venue au parc'}</span>
+                {info?.review && <i>« {info.review} »</i>}
+                {info && <span className="muted small">{info.visits} visite{info.visits > 1 ? 's' : ''}</span>}
+              </div>
+              {here && <span className="here-tag">Au parc</span>}
+            </div>
+          )
+        })}
+      </div>
+    </Sheet>
+  )
+}
+
 function MenuSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title="BikeLand" sub="Version 0.8 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
+    <Sheet title="BikeLand" sub="Version 0.9 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>

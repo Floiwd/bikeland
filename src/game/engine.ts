@@ -32,7 +32,8 @@ export class Engine {
   private lastDay = 0
   private building = new Set<string>()
   /** grande annonce (niveau, événement du jour) */
-  banner: { title: string; text: string; id: number } | null = null
+  banner: { title: string; text: string; id: number; img?: string } | null = null
+  private newsTimer = 0
   /** demande à la caméra de se centrer sur un point du monde */
   focus: { x: number; y: number; id: number } | null = null
   private uiTimer = 0
@@ -99,7 +100,17 @@ export class Engine {
         if (lot.building && lot.building !== 'parking') this.showToast(`${BUILDINGS[lot.building].name} : construction terminée !`)
       }
     }
+    // annonces de la simulation (compétitions, stars), une à la fois
+    this.newsTimer -= 1 / 60
+    if (s.news.length && this.newsTimer <= 0) {
+      const n = s.news.shift()!
+      this.banner = { ...n, id: Date.now() }
+      this.newsTimer = 4.5
+      haptic('heavy')
+      this.notify()
+    }
     if (s.totalDays !== this.lastDay) {
+      this.structVersion++
       if (this.lastDay && s.event) {
         const ev = EVENTS.find((e) => e.id === s.event)
         if (ev) this.showBanner(ev.name, ev.desc)
@@ -160,6 +171,7 @@ export class Engine {
     if (ok) this.select({ type: 'building', id: b })
   }
   rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }
+  organizeCompetition(pisteId: string, tier: number) { this.apply(sim.organizeCompetition(this.state, pisteId, tier), 'Course prévue demain ! Les riders vont affluer.') }
   lightPiste(id: string) { this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') }
   repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), 'Piste remise en état') }
   hireCrew() { this.apply(sim.hireCrew(this.state), 'Équipe d’entretien engagée') }
