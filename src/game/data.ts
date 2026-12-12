@@ -1,5 +1,5 @@
 // Données fixes du jeu : géométrie de la montagne, pistes, bâtiments, catalogue.
-// Monde en coordonnées logiques 750 × 1334 (portrait iPhone).
+// Monde en coordonnées logiques 750 × 1334 (portrait iPhone), fond peint en ×2.
 
 export type Pt = { x: number; y: number }
 export const WORLD_W = 750
@@ -7,36 +7,29 @@ export const WORLD_H = 1334
 
 const P = (x: number, y: number): Pt => ({ x, y })
 
+import art from './art.json'
+
+// Coordonnées du fond peint (1500×2668) ramenées au monde (÷2)
+const H = (pts: number[][]): Pt[] => pts.map(([x, y]) => ({ x: x / 2, y: y / 2 }))
+const BG = art.background
+
 // ---------- Lieux du village ----------
 export const SPOTS = {
-  parking: P(130, 1262),
-  plaza: P(370, 1160),
-  caisse: P(255, 1150), // centre du bâtiment
-  caisseFront: P(255, 1192), // guichet
-  cafe: P(480, 1235),
-  cafeFront: P(430, 1250),
-  navetteBase: P(592, 1088),
-  navetteBoard: P(560, 1112),
-  navetteTop: P(452, 214),
-  pisteArrival: P(372, 1052),
+  parking: P(262, 1200), // pied du sprite parking
+  plaza: P(395, 1062),
+  caisse: P(150, 984),
+  caisseFront: P(196, 1004),
+  location: P(410, 1118),
+  cafe: P(585, 1174),
+  cafeFront: P(530, 1150),
+  navetteBase: P(604, 1004),
+  navetteBoard: P(568, 1030),
+  navetteTop: P(BG.summit[0] / 2, BG.summit[1] / 2 + 6),
+  pisteArrival: P(BG.trailsMeet[0] / 2, BG.trailsMeet[1] / 2),
 }
 
-// Route de la navette (de la base jusqu'au sommet)
-export const ROAD: Pt[] = [
-  P(592, 1088), P(702, 985), P(632, 905), P(716, 795), P(642, 693),
-  P(706, 575), P(602, 462), P(655, 352), P(560, 268), P(452, 214),
-]
-
-// ---------- Montagne ----------
-export const MOUNTAIN: Pt[] = [
-  P(-20, 1070), P(40, 900), P(120, 700), P(200, 540), P(270, 410), P(335, 260),
-  P(392, 165), P(450, 250), P(530, 395), P(640, 600), P(720, 820), P(770, 930), P(770, 1070),
-]
-export const MOUNTAIN_SHADE: Pt[] = [
-  P(392, 165), P(450, 250), P(530, 395), P(640, 600), P(720, 820), P(770, 930), P(770, 1070),
-  P(480, 1070), P(455, 760), P(420, 420),
-]
-export const ROCKS: Pt[] = [P(392, 165), P(430, 222), P(405, 240), P(372, 232), P(352, 225)]
+// Route de la navette (de la gare du bas jusqu'au sommet)
+export const ROAD: Pt[] = [P(646, 990), ...H(BG.shuttleRoad.dense)]
 
 // ---------- Pistes ----------
 export type Level = 'verte' | 'bleue'
@@ -56,10 +49,7 @@ export const PISTES: PisteDef[] = [
     id: 'myrtilles',
     name: 'Les Myrtilles',
     level: 'verte',
-    path: [
-      P(420, 240), P(300, 330), P(360, 430), P(215, 545), P(300, 660), P(165, 790),
-      P(255, 905), P(215, 985), P(372, 1052),
-    ],
+    path: [...H(BG.trails.myrtilles.dense), SPOTS.pisteArrival],
     slots: [0.2, 0.45, 0.7, 0.88],
     baseFun: 5,
     speed: 62,
@@ -69,10 +59,7 @@ export const PISTES: PisteDef[] = [
     id: 'lac',
     name: 'Le Sentier du Lac',
     level: 'bleue',
-    path: [
-      P(432, 244), P(455, 360), P(375, 480), P(470, 600), P(390, 740), P(455, 880),
-      P(392, 980), P(372, 1052),
-    ],
+    path: [...H(BG.trails.lac.dense), SPOTS.pisteArrival],
     slots: [0.22, 0.45, 0.68, 0.86],
     baseFun: 7,
     speed: 78,
@@ -82,10 +69,7 @@ export const PISTES: PisteDef[] = [
     id: 'foret',
     name: 'La Forestière',
     level: 'bleue',
-    path: [
-      P(444, 248), P(560, 345), P(505, 450), P(600, 560), P(540, 660), P(612, 760),
-      P(530, 850), P(565, 960), P(372, 1052),
-    ],
+    path: [...H(BG.trails.forestiere.dense), SPOTS.pisteArrival],
     slots: [0.2, 0.42, 0.62, 0.82],
     baseFun: 9,
     speed: 80,

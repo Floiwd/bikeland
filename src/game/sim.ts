@@ -10,7 +10,7 @@ const JERSEYS = [0xe63946, 0xf4a261, 0x2a9d8f, 0x264653, 0xe9c46a, 0x8338ec, 0xf
 const WALK = 55
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
 const CAFE_TIME = 9
-const NAVETTE_SPEED = 120
+const NAVETTE_SPEED = 160
 const NAVETTE_MAX_WAIT = 7
 
 // ---------- Lectures ----------
@@ -259,7 +259,7 @@ export function tick(s: GameState, dt: number) {
     r.phase = 'atCaisse'
     s.caisseServing.push({ id, t: CAISSE_SERVICE })
   }
-  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: -11, y: 7 }, 18)
+  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 7, y: 8 }, 16)
 
   // --- café ---
   for (const seat of s.cafeSeats) seat.t -= dt

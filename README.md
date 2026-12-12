@@ -17,7 +17,7 @@ Transforme une colline vide en bike park de référence, piste après piste.
 - Journée de 4 min réelles, vitesse ×1 / ×2 / ×4.
 - Gains hors ligne des bâtiments avec gérant (8 h max), sauvegarde locale automatique.
 
-Graphismes provisoires en formes simples, en attendant la direction artistique.
+Graphismes : fond peint et sprites isométriques générés par IA (dossier `public/art`, coordonnées dans `src/game/art.json`). Glisse le doigt pour faire défiler la vue.
 
 ## Développement
 

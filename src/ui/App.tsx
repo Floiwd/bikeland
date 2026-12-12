@@ -21,10 +21,11 @@ function useEngine() {
 
 function GameCanvas() {
   const ref = useRef<HTMLDivElement>(null)
+  const [progress, setProgress] = useState(0)
   useEffect(() => {
     let destroy: (() => void) | null = null
     let cancelled = false
-    createScene(engine, ref.current!).then((d) => {
+    createScene(engine, ref.current!, setProgress).then((d) => {
       if (cancelled) d()
       else destroy = d
     })
@@ -38,7 +39,17 @@ function GameCanvas() {
       window.removeEventListener('pagehide', save)
     }
   }, [])
-  return <div className="canvas" ref={ref} />
+  return (
+    <>
+      <div className="canvas" ref={ref} />
+      {progress < 1 && (
+        <div className="loading">
+          <b>BikeLand</b>
+          <div className="loadbar"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>
+        </div>
+      )}
+    </>
+  )
 }
 
 export default function App() {
@@ -131,7 +142,7 @@ function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx: numbe
   const piste = PISTES.find((p) => p.id === sel.pisteId)!
   const R = 88
   // garde la roue dans l'écran
-  const x = Math.max(R + 40, Math.min(window.innerWidth - R - 40, sel.sx))
+  const x = Math.max(R + 54, Math.min(window.innerWidth - R - 54, sel.sx))
   const y = Math.max(R + 90, Math.min(window.innerHeight - R - 110, sel.sy))
   return (
     <>
