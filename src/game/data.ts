@@ -33,6 +33,21 @@ export function smooth(pts: Pt[], iterations = 2): Pt[] {
   return out
 }
 
+// ---------- Montagnes ----------
+export type WorldId = 'alpes' | 'canyon' | 'ile'
+const storedWorld = typeof localStorage !== 'undefined' ? localStorage.getItem('bikeland-world') : null
+export const WORLD_ID: WorldId = storedWorld === 'canyon' || storedWorld === 'ile' ? storedWorld : 'alpes'
+export const WORLDS: { id: WorldId; name: string; desc: string; demand: number; unlock: string }[] = [
+  { id: 'alpes', name: 'Les Alpes', desc: 'La montagne de départ : forêts, lac et sommets enneigés.', demand: 1, unlock: '' },
+  { id: 'canyon', name: 'Canyon Rouge', desc: 'Roche rouge et désert : beaucoup de soleil, des riders venus de loin.', demand: 1.15, unlock: 'Niveau 10 dans les Alpes' },
+  { id: 'ile', name: 'Île Volcanique', desc: 'Jungle, cascade et coulée de lave : le paradis du VTT, mais gare aux orages.', demand: 1.3, unlock: 'Niveau 8 au Canyon Rouge, ou niveau 14 dans les Alpes' },
+]
+export const WORLD = WORLDS.find((w) => w.id === WORLD_ID)!
+type WorldArt = { file: string; summit: number[]; trailsMeet: number[]; trails: Record<string, { name: string; color: Level; dense: number[][] }>; shuttleRoad: { points: number[][] } }
+const WART = WORLD_ID === 'alpes' ? null : (art as unknown as { worlds: Record<string, WorldArt> }).worlds[WORLD_ID]
+/** Fond de la grande carte de la montagne en cours. */
+export const BG_FILE: string = WART ? WART.file : art.background.large.file
+
 // ---------- Lieux du village ----------
 export const SPOTS = {
   parking: P(262, 1200), // pied du sprite parking
@@ -570,6 +585,29 @@ export function pointAt(path: Pt[], dist: number): Pt {
     dist -= seg
   }
   return path[path.length - 1]
+}
+// autres montagnes : on remplace tracés, route de navette et sommet
+if (WART) {
+  const LW = (pts: number[][]): Pt[] => pts.map(([x, y]) => ({ x: (x - OFF[0]) / 2, y: (y - OFF[1]) / 2 }))
+  SPOTS.navetteTop = LW([WART.summit])[0]
+  SPOTS.navetteTop.y += 6
+  SPOTS.pisteArrival = LW([WART.trailsMeet])[0]
+  // la route peinte s'arrête à mi-pente : on la prolonge jusqu'à la gare du village
+  const painted = [...WART.shuttleRoad.points].reverse() // du bas vers le sommet
+  const bottom = painted[0]
+  const station = [646 * 2 + OFF[0], 990 * 2 + OFF[1]]
+  const link = [station, [station[0] + 140, station[1] - 260], [bottom[0] + 30, (station[1] + bottom[1]) / 2], [bottom[0], bottom[1] + 120]]
+  ROAD.length = 0
+  ROAD.push(...smooth([P(646, 990), ...LW([...link.slice(1), ...painted])], 3))
+  const lv: Record<string, Partial<PisteDef>> = {
+    t1: { slots: [0.18, 0.38, 0.58, 0.78], baseFun: 6, speed: 64, unlockCost: 0, parkLevel: 1 },
+    t2: { slots: [0.16, 0.33, 0.5, 0.67, 0.84], baseFun: 9, speed: 74, unlockCost: 4000, parkLevel: 2 },
+    t3: { slots: [0.15, 0.3, 0.45, 0.6, 0.75, 0.9], baseFun: 14, speed: 86, unlockCost: 15000, parkLevel: 4 },
+  }
+  PISTES.length = 0
+  for (const [id, t] of Object.entries(WART.trails)) {
+    PISTES.push({ id, name: t.name, level: t.color, path: smooth([...LW(t.dense), SPOTS.pisteArrival]), ...(lv[id] as Omit<PisteDef, 'id' | 'name' | 'level' | 'path'>) })
+  }
 }
 export const ROAD_LEN = pathLength(ROAD)
 

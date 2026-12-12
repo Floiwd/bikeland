@@ -1,7 +1,7 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
 import {
-  BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
+  WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
   OFFLINE_EFFICIENCY, OFFLINE_MAX_SECONDS, OPEN_MIN, PISTES, ROAD, ROAD_LEN, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
   DAY_REAL_SECONDS, LIFTS, WEATHER, COMBOS, STYLE, STYLE_NAME, elementById, levelOf, pathLength, pointAt, pointDirAt, smooth,
   type BuildingId, type LiftId, type Need, type Pt, type Weather,
@@ -99,6 +99,33 @@ export function priceFactor(s: GameState): number {
 export const monthIndex = (s: GameState) => Math.min(6, Math.floor(((s.day - 1) / SEASON_DAYS) * 7))
 export const eventDef = (s: GameState) => EVENTS.find((e) => e.id === s.event)
 
+// ---------- Montagnes ----------
+/** Niveau atteint sur chaque montagne (lu dans les sauvegardes de l'appareil). */
+export function worldLevels(): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (typeof localStorage === 'undefined') return out
+  for (const w of WORLDS) {
+    try {
+      const raw = localStorage.getItem(w.id === 'alpes' ? 'bikeland-save-v1' : `bikeland-save-${w.id}`)
+      out[w.id] = raw ? levelOf(JSON.parse(raw).xp ?? 0) : 0
+    } catch { out[w.id] = 0 }
+  }
+  return out
+}
+export function worldUnlocked(id: string, lv = worldLevels()): boolean {
+  if (id === 'alpes') return true
+  if (id === 'canyon') return (lv.alpes ?? 0) >= 10
+  return (lv.canyon ?? 0) >= 8 || (lv.alpes ?? 0) >= 14
+}
+let bonusCache: number | null = null
+/** Renommée : +15 % d'affluence pour chaque autre montagne au niveau 10 ou plus. */
+export function worldBonus(): number {
+  if (bonusCache !== null) return bonusCache
+  const lv = worldLevels()
+  bonusCache = 1 + 0.15 * WORLDS.filter((w) => w.id !== WORLD_ID && (lv[w.id] ?? 0) >= 10).length
+  return bonusCache
+}
+
 // ---------- Nocturnes ----------
 export const hasNight = (s: GameState) => PISTES.some((p) => s.pistes[p.id].open && s.pistes[p.id].lit)
 export const closeMin = (s: GameState) => (hasNight(s) ? NIGHT_CLOSE : CLOSE_MIN)
@@ -181,7 +208,7 @@ export function expectedRiders(s: GameState): number {
   const ev = eventDef(s)?.demand ?? 1
   const boost = s.boost > 0 ? 1.5 : 1
   return Math.round(
-    (20 + attractiveness(s) * 3) * (0.4 + s.reputation / 100) * priceFactor(s) * bikes * season * weather * ev * boost * demandPerk(s) * (competToday(s) ? 1.4 + 0.5 * s.competition!.tier : 1),
+    (20 + attractiveness(s) * 3) * (0.4 + s.reputation / 100) * priceFactor(s) * bikes * season * weather * ev * boost * demandPerk(s) * (competToday(s) ? 1.4 + 0.5 * s.competition!.tier : 1) * WORLD.demand * worldBonus(),
   )
 }
 
@@ -837,7 +864,8 @@ function arrive(s: GameState, r: Rider) {
 function rollWeather(s: GameState): Weather {
   const m = monthIndex(s)
   const summer = m >= 2 && m <= 4
-  const x = Math.random()
+  // le canyon est sec, l'île plus orageuse
+  const x = WORLD_ID === 'canyon' ? Math.random() * 0.75 : WORLD_ID === 'ile' ? Math.min(0.999, Math.random() * 1.1) : Math.random()
   if (x < (summer ? 0.5 : 0.35)) return 'soleil'
   if (x < (summer ? 0.78 : 0.65)) return 'nuageux'
   if (x < (summer ? 0.92 : 0.9)) return 'pluie'

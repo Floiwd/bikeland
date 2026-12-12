@@ -1,5 +1,5 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
-import { BUILDINGS, PISTES, type BuildingId } from './data'
+import { BUILDINGS, PISTES, WORLD_ID, type BuildingId } from './data'
 import type { GameState } from './state'
 import { isBuilt, parkLevel } from './sim'
 
@@ -19,7 +19,7 @@ const managers = (s: GameState) => Object.values(s.buildings).filter((b) => b.ma
 const dayRevenue = (s: GameState) => Math.max(s.stats.bestDay, s.today.forfaits + s.today.services)
 const openPistes = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open).length
 
-export const OBJECTIVES: Objective[] = [
+const ALL_OBJECTIVES: Objective[] = [
   { id: 'amenager1', title: 'Aménage une piste (touche une pastille +)', progress: (s) => [Math.min(1, elements(s)), 1], money: 200, gems: 3 },
   { id: 'recolte', title: 'Récolte la caisse (bulle jaune)', progress: (s) => [s.money > 1500 || s.stats.revenue > 0 ? 1 : 0, 1], money: 100, gems: 2 },
   { id: 'cafe', title: 'Achète un emplacement et construis un café', progress: built('cafe'), money: 300, gems: 5 },
@@ -29,7 +29,7 @@ export const OBJECTIVES: Objective[] = [
   { id: 'riders80', title: 'Accueille 80 riders en une journée', progress: (s) => [Math.min(80, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 80], money: 800, gems: 8 },
   { id: 'gerant', title: 'Engage un premier gérant', progress: (s) => [Math.min(1, managers(s)), 1], money: 500, gems: 8 },
   { id: 'niveau2', title: 'Atteins le niveau 2 du parc', progress: (s) => [Math.min(2, parkLevel(s)), 2], money: 500, gems: 10 },
-  { id: 'foret', title: 'Ouvre La Forestière', progress: (s) => [s.pistes.foret.open ? 1 : 0, 1], money: 1000, gems: 10 },
+  { id: 'foret', title: 'Ouvre La Forestière', progress: (s) => [s.pistes.foret?.open ? 1 : 0, 1], money: 1000, gems: 10 },
   { id: 'location', title: 'Construis la location de vélos', progress: built('location'), money: 800, gems: 8 },
   { id: 'snack', title: 'Construis le snack', progress: built('snack'), money: 800, gems: 8 },
   { id: 'atelier', title: 'Construis l’atelier', progress: built('atelier'), money: 900, gems: 8 },
@@ -38,10 +38,10 @@ export const OBJECTIVES: Objective[] = [
   { id: 'boutique', title: 'Ouvre la boutique', progress: built('boutique'), money: 1500, gems: 10 },
   { id: 'secours', title: 'Construis le poste de secours', progress: built('secours'), money: 1500, gems: 10 },
   { id: 'managers3', title: 'Aie 3 gérants', progress: (s) => [Math.min(3, managers(s)), 3], money: 2000, gems: 12 },
-  { id: 'rouge', title: 'Ouvre la piste rouge et son télésiège', progress: (s) => [s.pistes.rouge.open ? 1 : 0, 1], money: 4000, gems: 20 },
+  { id: 'rouge', title: 'Ouvre la piste rouge et son télésiège', progress: (s) => [s.pistes.rouge?.open ? 1 : 0, 1], money: 4000, gems: 20 },
   { id: 'hotel', title: 'Construis le chalet-hôtel', progress: built('hebergement'), money: 4000, gems: 15 },
   { id: 'riders200', title: 'Accueille 200 riders en une journée', progress: (s) => [Math.min(200, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 200], money: 5000, gems: 20 },
-  { id: 'noire', title: 'Ouvre la piste noire et son téléski', progress: (s) => [s.pistes.noire.open ? 1 : 0, 1], money: 8000, gems: 30 },
+  { id: 'noire', title: 'Ouvre la piste noire et son téléski', progress: (s) => [s.pistes.noire?.open ? 1 : 0, 1], money: 8000, gems: 30 },
   { id: 'pistes5', title: 'Fais tourner les 5 pistes', progress: (s) => [openPistes(s), 5], money: 5000, gems: 20 },
   { id: 'ca15000', title: 'Encaisse 15 000 € en une journée', progress: (s) => [Math.min(15000, dayRevenue(s)), 15000], money: 10000, gems: 40 },
   { id: 'pique', title: 'Installe une aire de pique-nique', progress: built('piquenique'), money: 800, gems: 6 },
@@ -61,6 +61,14 @@ export const OBJECTIVES: Objective[] = [
   { id: 'saison5', title: 'Tiens 5 saisons', progress: (s) => [Math.min(6, s.year), 6], money: 60000, gems: 100 },
   { id: 'niveau16', title: 'Atteins le niveau 16 : légende du VTT', progress: (s) => [Math.min(16, parkLevel(s)), 16], money: 100000, gems: 200 },
 ]
+
+const ALPES_ONLY = ['foret', 'rouge', 'noire', 'pistes5']
+const open = (id: string) => (s: GameState): [number, number] => [s.pistes[id]?.open ? 1 : 0, 1]
+export const OBJECTIVES: Objective[] = WORLD_ID === 'alpes' ? ALL_OBJECTIVES : ALL_OBJECTIVES.flatMap((o) => {
+  if (o.id === 'foret') return [{ id: 'w-t2', title: `Ouvre ${PISTES[1].name}`, progress: open('t2'), money: 1500, gems: 10 }]
+  if (o.id === 'rouge') return [{ id: 'w-t3', title: `Ouvre ${PISTES[2].name}`, progress: open('t3'), money: 6000, gems: 25 }]
+  return ALPES_ONLY.includes(o.id) ? [] : [o]
+})
 
 /** Les 3 prochains objectifs non réclamés. */
 export const activeObjectives = (s: GameState) => OBJECTIVES.filter((o) => s.objectives[o.id] !== 'claimed').slice(0, 3)

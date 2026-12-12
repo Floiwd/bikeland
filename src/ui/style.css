@@ -386,3 +386,11 @@ h3.section { font-size: 15px; margin: 12px 0 6px; color: #6b4a2b; text-transform
 .star-card i { font-size: 13px; color: #4a3209; }
 .star-card.here { border: 2px solid #c2185b; background: #fde4ee; }
 .here-tag { position: absolute; top: 6px; right: 8px; background: #c2185b; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.worlds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
+.world-card { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; background-size: cover; background-position: center; border: 3px solid #e2c48f; overflow: hidden; display: flex; align-items: flex-end; padding: 0; box-shadow: 0 3px 0 #d6b67c; }
+.world-card.here { border-color: #2f7d3c; box-shadow: 0 0 0 3px rgba(47,125,60,.35); }
+.world-card.locked { filter: grayscale(.8) brightness(.7); }
+.world-card:disabled { opacity: 1; }
+.world-info { width: 100%; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #fff; padding: 18px 6px 6px; display: flex; flex-direction: column; text-align: left; }
+.world-info b { font-size: 13px; } .world-info span { font-size: 10.5px; opacity: .9; line-height: 1.2; }
+.world-lock { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; }

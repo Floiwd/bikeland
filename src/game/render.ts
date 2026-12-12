@@ -1,7 +1,7 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
 import { Application, Assets, Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
-import { BUILDINGS, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
+import { BG_FILE, BUILDINGS, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
 import { Camera } from './camera'
 import type { Engine } from './engine'
 import { capOf, isBuilt, lotOf, parkLevel, upgradeValue } from './sim'
@@ -31,7 +31,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
   // ---------- Chargement des images ----------
   const base = import.meta.env.BASE_URL + 'art/'
-  const files: Record<string, string> = { background: base + art.background.large.file }
+  const files: Record<string, string> = { background: base + BG_FILE }
   for (const [k, v] of Object.entries(art.sprites)) files[k] = base + v.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
   const tex: Record<string, Texture> = {}
@@ -434,7 +434,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     const s = engine.state
     for (const id of Object.keys(LIFTS) as LiftId[]) {
       const L = LIFTS[id]
-      const piste = PISTES.find((p) => p.lift === id)!
+      const piste = PISTES.find((p) => p.lift === id)
+      if (!piste) continue
       const open = s.pistes[piste.id].open
       const a = open ? 1 : 0.45
       const cable = new Graphics()

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
-  BUILDINGS, CONSTRUCTIBLES, LIGHT_COST, LIGHT_LEVEL, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, SEASON_DAYS, WEATHER,
+  BUILDINGS, CONSTRUCTIBLES, LIGHT_COST, LIGHT_LEVEL, WORLD, WORLDS, WORLD_ID, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, SEASON_DAYS, WEATHER,
   STYLE, STYLE_NAME, levelOf, type BuildingId, type Level, type Weather,
 } from '../game/data'
 import { Engine } from '../game/engine'
@@ -735,6 +735,40 @@ function SaveCode() {
   )
 }
 
+function Mountains() {
+  const e = useEngine()
+  const lv = sim.worldLevels()
+  lv[WORLD_ID] = sim.parkLevel(e.state)
+  const go = (id: string) => {
+    e.save()
+    localStorage.setItem('bikeland-world', id)
+    location.reload()
+  }
+  return (
+    <>
+      <h3 className="section">Montagnes</h3>
+      <p className="muted small">Chaque montagne est un parc à part, avec sa propre partie. Chaque autre montagne au niveau 10 donne +15 % d’affluence partout (bonus actuel : +{Math.round((sim.worldBonus() - 1) * 100)} %).</p>
+      <div className="worlds">
+        {WORLDS.map((w) => {
+          const unlocked = sim.worldUnlocked(w.id, lv)
+          const here = w.id === WORLD_ID
+          return (
+            <button key={w.id} className={'world-card' + (here ? ' here' : '') + (!unlocked ? ' locked' : '')} disabled={!unlocked || here} onClick={() => go(w.id)}
+              style={{ backgroundImage: `url(${ART}thumb-${w.id}.webp)` }}>
+              <span className="world-info">
+                <b>{w.name}</b>
+                <span>{here ? 'Tu es ici' : unlocked ? (lv[w.id] ? `Niveau ${lv[w.id]} · y aller` : 'Ouvrir ce parc') : w.unlock}</span>
+              </span>
+              {!unlocked && <img className="world-lock" src={icon('cadenas')} alt="" />}
+            </button>
+          )
+        })}
+      </div>
+      <p className="muted small">{WORLD.desc}</p>
+    </>
+  )
+}
+
 function SoundToggles() {
   const [snd, setSnd] = useState(isSoundOn())
   const [mus, setMus] = useState(isMusicOn())
@@ -850,12 +884,13 @@ function MenuSheet({ onClose }: { onClose: () => void }) {
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title="BikeLand" sub="Version 0.10 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
+    <Sheet title={`BikeLand · ${WORLD.name}`} sub="Version 0.11 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
         <div><b>{s.totalDays}</b><span>jours</span></div>
       </div>
+      <Mountains />
       <SoundToggles />
       <HapticsToggle />
       <SaveCode />

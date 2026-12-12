@@ -1,4 +1,4 @@
-import { BUILDINGS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
+import { BUILDINGS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather, WORLD_ID } from './data'
 
 export type Phase =
   | 'toCaisse' | 'queueCaisse' | 'atCaisse'
@@ -177,7 +177,7 @@ export function newGame(): GameState {
 }
 
 // ---------- Sauvegarde locale ----------
-const KEY = 'bikeland-save-v1'
+const KEY = WORLD_ID === 'alpes' ? 'bikeland-save-v1' : `bikeland-save-${WORLD_ID}`
 const RUNTIME_KEYS = ['riders', 'nextId', 'caisseQueue', 'caisseServing', 'navetteQueue', 'navette', 'serviceSlots', 'liftQueues', 'liftTimers'] as const
 
 export function serialize(s: GameState): string {
