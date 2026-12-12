@@ -6,6 +6,7 @@ import { claim } from './objectives'
 import { claimDaily } from './daily'
 import { BUILDINGS, EVENTS, levelOf } from './data'
 import { haptic } from '../ui/haptics'
+import { setNight, sfx } from '../ui/audio'
 
 export type Selection =
   | { type: 'building'; id: BuildingId }
@@ -73,6 +74,7 @@ export class Engine {
       for (let i = 0; i < steps; i++) sim.tick(this.state, dt)
     }
     this.watch()
+    setNight(this.state.time >= 18 * 60 || this.state.dayOver > 0)
     this.saveTimer += realDt
     if (this.saveTimer > 5) { this.saveTimer = 0; this.save() }
     this.uiTimer += realDt
@@ -88,6 +90,7 @@ export class Engine {
     if (lvl > this.lastLevel && this.lastLevel > 0) {
       s.gems += 5 * (lvl - this.lastLevel)
       haptic('heavy')
+      sfx('level')
       this.showBanner(`Niveau ${lvl} !`, `Ton parc grandit : +${5 * (lvl - this.lastLevel)} gemmes, de nouveaux emplacements et bâtiments se débloquent.`)
       this.structVersion++
     }
@@ -107,6 +110,7 @@ export class Engine {
       this.banner = { ...n, id: Date.now() }
       this.newsTimer = 4.5
       haptic('heavy')
+      sfx(n.img === 'competition' ? 'cheer' : 'level')
       this.notify()
     }
     if (s.totalDays !== this.lastDay) {
@@ -128,9 +132,10 @@ export class Engine {
     if (r.ok) {
       this.structVersion++
       haptic('success')
+      sfx('buy')
       if (okText) this.showToast(okText)
       this.save()
-    } else { haptic('light'); this.showToast(r.reason) }
+    } else { haptic('light'); sfx('error'); this.showToast(r.reason) }
     this.notify()
     return r.ok
   }
@@ -139,7 +144,7 @@ export class Engine {
     this.notify()
   }
   select(sel: Selection) {
-    if (sel) haptic('light')
+    if (sel) { haptic('light'); sfx('tap') }
     this.selection = sel
     this.notify()
   }
@@ -157,6 +162,7 @@ export class Engine {
       if (fresh.length) {
         this.combo = { names: fresh.map((c) => c.name), gain: Math.round((sim.pisteFun(this.state, pisteId) - funBefore) * 10) / 10, id: Date.now() }
         haptic('heavy')
+        sfx('combo')
       }
       this.select(null)
     }
@@ -190,7 +196,7 @@ export class Engine {
   hireManager(b: BuildingId) { this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi') }
   collect(b: BuildingId) {
     const n = sim.collect(this.state, b)
-    if (n > 0) { haptic('light'); this.notify() }
+    if (n > 0) { haptic('light'); sfx('coin'); this.notify() }
     return n
   }
   setPrice(p: number) { this.state.autoPrice = false; sim.setPrice(this.state, p); this.notify() }

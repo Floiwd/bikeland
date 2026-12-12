@@ -8,6 +8,7 @@ import { createScene } from '../game/render'
 import * as sim from '../game/sim'
 import { activeObjectives, claimable, isDone } from '../game/objectives'
 import { haptic, hapticsOn, setHaptics } from './haptics'
+import { isMusicOn, isSoundOn, setMusic, setSound } from './audio'
 import { dailyDef, dailyGems, dailyMoney } from '../game/daily'
 import { exportCode, importCode } from '../game/savecode'
 import { COMPET_LEVEL, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK } from '../game/events'
@@ -734,6 +735,23 @@ function SaveCode() {
   )
 }
 
+function SoundToggles() {
+  const [snd, setSnd] = useState(isSoundOn())
+  const [mus, setMus] = useState(isMusicOn())
+  return (
+    <>
+      <label className="toggle-row">
+        <span><b>Sons</b><br /><span className="muted">Ambiance de montagne, pièces, foule</span></span>
+        <input type="checkbox" role="switch" checked={snd} onChange={(ev) => { setSound(ev.target.checked); setSnd(ev.target.checked) }} />
+      </label>
+      <label className="toggle-row">
+        <span><b>Musique</b><br /><span className="muted">Musique douce</span></span>
+        <input type="checkbox" role="switch" checked={mus} onChange={(ev) => { setMusic(ev.target.checked); setMus(ev.target.checked) }} />
+      </label>
+    </>
+  )
+}
+
 function HapticsToggle() {
   const [on, setOn] = useState(hapticsOn())
   return (
@@ -832,12 +850,13 @@ function MenuSheet({ onClose }: { onClose: () => void }) {
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title="BikeLand" sub="Version 0.9 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
+    <Sheet title="BikeLand" sub="Version 0.10 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
         <div><b>{s.totalDays}</b><span>jours</span></div>
       </div>
+      <SoundToggles />
       <HapticsToggle />
       <SaveCode />
       <details className="help">
