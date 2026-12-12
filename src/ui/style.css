@@ -364,3 +364,6 @@ button:active:not(:disabled), .list li:active, .build-card:active:not(:disabled)
 .savebox-head img { width: 36px; height: 36px; object-fit: contain; }
 textarea.code { width: 100%; font: 12px ui-monospace, Menlo, monospace; border-radius: 10px; border: 2px solid #d6b67c; padding: 8px; background: #fff; resize: none; word-break: break-all; -webkit-user-select: text; user-select: text; font-size: 16px; }
 .daily-head .muted { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.btn.night { background: linear-gradient(#3b4f8f, #1c2650); color: #ffe9a8; }
+.night-tag { display: flex; align-items: center; gap: 6px; font-size: 13px; background: #1c2650; color: #ffe9a8; border-radius: 10px; padding: 6px 10px; }
+.night-tag img { width: 22px; height: 22px; }

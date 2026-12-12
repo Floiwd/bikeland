@@ -1,7 +1,7 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
 import {
-  BUILDINGS, CLOSE_MIN, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
+  BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
   OFFLINE_EFFICIENCY, OFFLINE_MAX_SECONDS, OPEN_MIN, PISTES, ROAD, ROAD_LEN, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
   DAY_REAL_SECONDS, LIFTS, WEATHER, COMBOS, STYLE, STYLE_NAME, elementById, levelOf, pathLength, pointAt, pointDirAt, smooth,
   type BuildingId, type LiftId, type Need, type Pt, type Weather,
@@ -97,6 +97,23 @@ export function priceFactor(s: GameState): number {
 
 export const monthIndex = (s: GameState) => Math.min(6, Math.floor(((s.day - 1) / SEASON_DAYS) * 7))
 export const eventDef = (s: GameState) => EVENTS.find((e) => e.id === s.event)
+
+// ---------- Nocturnes ----------
+export const hasNight = (s: GameState) => PISTES.some((p) => s.pistes[p.id].open && s.pistes[p.id].lit)
+export const closeMin = (s: GameState) => (hasNight(s) ? NIGHT_CLOSE : CLOSE_MIN)
+export const isNight = (s: GameState) => s.time >= NIGHT_START
+export const nightPrice = (s: GameState) => Math.round(s.priceHalf * 1.4)
+export function lightPiste(s: GameState, pisteId: string): Result {
+  const d = def(pisteId)
+  const st = s.pistes[pisteId]
+  if (!st.open) return fail('Ouvre d’abord la piste')
+  if (st.lit) return fail('Déjà éclairée')
+  if (parkLevel(s) < LIGHT_LEVEL) return fail(`Niveau ${LIGHT_LEVEL} du parc requis`)
+  if (s.money < LIGHT_COST[d.level]) return fail('Pas assez d’argent')
+  s.money -= LIGHT_COST[d.level]
+  st.lit = true
+  return { ok: true }
+}
 
 /** Argent gagné par minute réelle de jeu (vitesse ×1), d'après la dernière journée complète. */
 export function moneyPerMinute(s: GameState): number {
@@ -343,6 +360,7 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme') {
   }
   s.riders.push(r)
   s.today.riders++
+  return r
 }
 
 function leave(_s: GameState, r: Rider) {
@@ -366,7 +384,8 @@ function choosePisteNavette(s: GameState, r: Rider): string {
 }
 
 function choosePiste(s: GameState, r: Rider, navetteOnly = false): string {
-  const open = PISTES.filter((p) => s.pistes[p.id].open && (!navetteOnly || !p.lift))
+  const open = PISTES.filter((p) => s.pistes[p.id].open && (!navetteOnly || !p.lift) && (!isNight(s) || s.pistes[p.id].lit))
+  if (!open.length) return ''
   const allowed = r.kind === 'debutant' ? open.filter((p) => p.level === 'verte' || (p.level === 'bleue' && r.runsLeft < 2 && Math.random() < 0.3)) : open
   const list = allowed.length ? allowed : open
   const weights = list.map((p) => pisteFun(s, p.id) + (r.kind === 'confirme' && p.level !== 'verte' ? 4 : 0))
@@ -403,7 +422,9 @@ function goService(s: GameState, r: Rider, need: Need) {
 
 /** Choisit la prochaine piste et se dirige vers la navette ou la remontée qui la dessert. */
 function goRide(s: GameState, r: Rider) {
-  r.pisteId = choosePiste(s, r)
+  const pid = choosePiste(s, r)
+  if (!pid) { leave(s, r); return } // la nuit, seules les pistes éclairées restent ouvertes
+  r.pisteId = pid
   const lift = def(r.pisteId).lift
   if (lift) {
     r.phase = 'toLift'
@@ -431,7 +452,7 @@ function afterRun(s: GameState, r: Rider) {
   st.cond = Math.max(0, st.cond - 0.35)
   const fun = pisteFun(s, r.pisteId!)
   const secours = isBuilt(s, 'secours')
-  r.sat += fun * 1.2 - 3 + WEATHER[s.weather].sat + (secours ? 0.5 + upgradeValue(s, 'secours', 'quad') * 0.3 : 0)
+  r.sat += fun * 1.2 - 3 + (r.night ? 4 : 0) + WEATHER[s.weather].sat + (secours ? 0.5 + upgradeValue(s, 'secours', 'quad') * 0.3 : 0)
   // chute : plus fréquente sur piste abîmée et pour les débutants sur piste difficile
   const crash = (st.cond < 30 ? 0.15 : 0.03) + (r.kind === 'debutant' && def(r.pisteId!).level !== 'verte' ? 0.05 : 0)
   if (Math.random() < crash) r.sat -= secours ? 8 / (1 + upgradeValue(s, 'secours', 'equipe')) : 10
@@ -474,6 +495,22 @@ export function tick(s: GameState, dt: number) {
     if (g && !s.groupDone && s.time >= g.at) {
       s.groupDone = true
       for (let i = 0; i < g.size; i++) spawnRider(s, g.kind)
+    }
+  }
+
+  // --- arrivées des nocturnes ---
+  if (isNight(s) && s.time < NIGHT_LAST_ARRIVAL && hasNight(s)) {
+    const lit = PISTES.filter((p) => s.pistes[p.id].open && s.pistes[p.id].lit).reduce((a, p) => a + pisteFun(s, p.id), 0)
+    const all = PISTES.filter((p) => s.pistes[p.id].open).reduce((a, p) => a + pisteFun(s, p.id), 0) || 1
+    const perSec = (expectedRiders(s) * 0.35 * (lit / all)) / ((NIGHT_LAST_ARRIVAL - NIGHT_START) / GAME_MIN_PER_SEC)
+    s.spawnAcc += perSec * dt
+    while (s.spawnAcc >= 1 && s.riders.length < 240) {
+      s.spawnAcc -= 1
+      const r = spawnRider(s, 'confirme')
+      r.night = true
+      r.half = true
+      r.runsLeft = 2 + Math.floor(Math.random() * 2)
+      r.needs = r.needs.filter((n) => n !== 'faim')
     }
   }
 
@@ -529,8 +566,8 @@ export function tick(s: GameState, dt: number) {
   for (const sv of s.caisseServing.filter((x) => x.t <= 0)) {
     const r = byId.get(sv.id)
     if (!r) continue
-    const price = r.half ? s.priceHalf : s.price
-    const fair = r.half ? fairHalf(s) : fairPrice(s)
+    const price = r.night ? nightPrice(s) : r.half ? s.priceHalf : s.price
+    const fair = r.night ? Math.round(fairHalf(s) * 1.4) : r.half ? fairHalf(s) : fairPrice(s)
     r.sat += Math.max(-30, Math.min(10, ((fair - price) / fair) * 40)) + upgradeValue(s, 'caisse', 'accueil')
     earn(s, 'caisse', price)
     s.today.forfaits += price
@@ -607,7 +644,7 @@ export function tick(s: GameState, dt: number) {
       for (const id of nav.passengers) {
         const r = byId.get(id)
         if (!r) continue
-        const pid = r.pisteId && !def(r.pisteId).lift && s.pistes[r.pisteId].open ? r.pisteId : choosePisteNavette(s, r)
+        const pid = (r.pisteId && !def(r.pisteId).lift && s.pistes[r.pisteId].open && (!isNight(s) || s.pistes[r.pisteId].lit) ? r.pisteId : choosePisteNavette(s, r)) || choosePiste(s, { ...r, kind: 'confirme' }, false) || r.pisteId!
         startRun(r, pid, SPOTS.navetteTop)
       }
       nav.passengers = []
@@ -624,7 +661,7 @@ export function tick(s: GameState, dt: number) {
   layoutQueue(s.navetteQueue, byId, SPOTS.navetteBoard, { x: -6, y: 9 }, 22)
 
   s.riders = s.riders.filter((r) => r.phase !== 'gone')
-  if (s.time >= CLOSE_MIN) endDay(s)
+  if (s.time >= closeMin(s)) endDay(s)
 }
 
 function layoutQueue(queue: number[], byId: Map<number, Rider>, front: Pt, step: Pt, perRow: number) {
@@ -764,7 +801,7 @@ function endDay(s: GameState) {
   s.riders = []
   s.caisseQueue = []; s.caisseServing = []; s.navetteQueue = []; s.serviceSlots = {}; s.liftQueues = {}; s.liftTimers = {}
   s.navette = { phase: 'loading', dist: 0, wait: 0, passengers: [] }
-  s.time = CLOSE_MIN
+  s.time = closeMin(s)
   s.dayOver = 5
 }
 

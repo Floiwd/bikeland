@@ -1,7 +1,7 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
 import { Application, Assets, Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
-import { BUILDINGS, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, type BuildingId } from './data'
+import { BUILDINGS, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
 import { Camera } from './camera'
 import type { Engine } from './engine'
 import { capOf, isBuilt, lotOf, parkLevel, upgradeValue } from './sim'
@@ -275,6 +275,23 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   night.alpha = 0
   night.eventMode = 'none'
   world.addChild(night)
+  // halos des lampadaires, par-dessus la nuit, en mode additif
+  const glowLayer = new Container()
+  glowLayer.eventMode = 'none'
+  world.addChild(glowLayer)
+  const glowTex = (() => {
+    const cv = document.createElement('canvas')
+    cv.width = cv.height = 128
+    const g = cv.getContext('2d')!
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+    gr.addColorStop(0, 'rgba(255,230,160,0.95)')
+    gr.addColorStop(0.35, 'rgba(255,200,110,0.45)')
+    gr.addColorStop(1, 'rgba(255,180,80,0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, 128, 128)
+    return Texture.from(cv)
+  })()
+  const lampSprites: Sprite[] = []
 
   // ---------- Pistes : voiles, panneaux, pastilles, éléments ----------
   const elementSprites: Sprite[] = []
@@ -288,6 +305,37 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     for (const sp of elementSprites.splice(0)) sp.destroy()
 
     for (const sp of overlaySprites.splice(0)) sp.destroy()
+    for (const sp of lampSprites.splice(0)) sp.destroy()
+    glowLayer.removeChildren()
+    for (const def of PISTES) {
+      if (s.pistes[def.id].open && s.pistes[def.id].lit) {
+        const len = pathLength(def.path)
+        let side = 1
+        for (let d = 50; d < len - 30; d += 95) {
+          const p = pointDirAt(def.path, d)
+          const nx = -p.dy, ny = p.dx
+          const x = p.x + nx * 18 * side, y = p.y + ny * 18 * side
+          side = -side
+          const lamp = placed('lampadaire' as SpriteKey, x, y, ART_SCALE * 0.9, false)
+          lamp.zIndex = y
+          depth.addChild(lamp)
+          lampSprites.push(lamp)
+          const glow = new Sprite(glowTex)
+          glow.anchor.set(0.5)
+          glow.position.set(x, y - 22)
+          glow.width = glow.height = 46
+          glow.blendMode = 'add'
+          glowLayer.addChild(glow)
+          const pool = new Sprite(glowTex)
+          pool.anchor.set(0.5)
+          pool.position.set(x - nx * 10 * -side, y + 4)
+          pool.width = 64
+          pool.height = 30
+          pool.blendMode = 'add'
+          glowLayer.addChild(pool)
+        }
+      }
+    }
     for (const def of PISTES) {
       const st = s.pistes[def.id]
       if (def.overlay) {
@@ -529,8 +577,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       if (f.life <= 0) { f.t.destroy(); floatList.splice(i, 1) }
     }
 
-    const targetNight = s.dayOver > 0 ? 0.45 : 0
+    // la nuit tombe vers 18 h ; pendant les nocturnes le parc reste éclairé
+    const dusk = Math.max(0, Math.min(1, (s.time - 17.5 * 60) / 75))
+    const targetNight = s.dayOver > 0 ? 0.5 : dusk * 0.58
     night.alpha += (targetNight - night.alpha) * Math.min(1, dt * 3)
+    glowLayer.alpha = Math.min(0.85, night.alpha * 1.3)
   })
 
   return () => {

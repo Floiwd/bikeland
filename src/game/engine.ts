@@ -160,6 +160,7 @@ export class Engine {
     if (ok) this.select({ type: 'building', id: b })
   }
   rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }
+  lightPiste(id: string) { this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') }
   repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), 'Piste remise en état') }
   hireCrew() { this.apply(sim.hireCrew(this.state), 'Équipe d’entretien engagée') }
   buyBoost() { this.apply(sim.buyBoost(this.state), 'Campagne lancée : +50 % d’affluence pendant 2 jours') }

@@ -542,6 +542,12 @@ export const DAY_REAL_SECONDS = 240 // une journée = 4 min réelles
 export const OPEN_MIN = 9 * 60
 export const CLOSE_MIN = 18 * 60
 export const LAST_ARRIVAL_MIN = 16 * 60
+// nocturnes : avec au moins une piste éclairée, le parc rouvre de 18 h à 21 h
+export const NIGHT_START = 18 * 60
+export const NIGHT_CLOSE = 21 * 60
+export const NIGHT_LAST_ARRIVAL = 19 * 60 + 30
+export const LIGHT_LEVEL = 5
+export const LIGHT_COST: Record<Level, number> = { verte: 4000, bleue: 6000, rouge: 10000, noire: 15000 }
 export const GAME_MIN_PER_SEC = (CLOSE_MIN - OPEN_MIN) / DAY_REAL_SECONDS
 export const OFFLINE_MAX_SECONDS = 8 * 3600
 export const OFFLINE_EFFICIENCY = 0.05 // part d'une journée gagnée par tranche de 4 min hors ligne

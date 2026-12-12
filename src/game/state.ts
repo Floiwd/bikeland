@@ -24,6 +24,7 @@ export interface Rider {
   service?: BuildingId // service en cours
   rents: boolean
   half: boolean // forfait demi-journée
+  night?: boolean // forfait nocturne
   sat: number
   pisteId?: string
   lane: number // décalage latéral sur le tracé
@@ -44,6 +45,7 @@ export interface PisteState {
   open: boolean
   slots: (string | null)[]
   cond: number // état de la piste 0..100 (usure)
+  lit?: boolean // éclairage installé : ouverte en nocturne
 }
 
 export interface LotState {

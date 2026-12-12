@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
-  BUILDINGS, CLOSE_MIN, CONSTRUCTIBLES, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, SEASON_DAYS, WEATHER,
+  BUILDINGS, CONSTRUCTIBLES, LIGHT_COST, LIGHT_LEVEL, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, SEASON_DAYS, WEATHER,
   STYLE, STYLE_NAME, levelOf, type BuildingId, type Level, type Weather,
 } from '../game/data'
 import { Engine } from '../game/engine'
@@ -21,7 +21,7 @@ const sprite = (b: BuildingId) => `${ART}${SPRITE_OF[b] ?? b}.png`
 
 const eur = (n: number) => `${Math.floor(n).toLocaleString('fr-FR')} €`
 const clock = (min: number) => {
-  const m = Math.min(min, CLOSE_MIN)
+  const m = Math.min(min, sim.closeMin(engine.state))
   return `${Math.floor(m / 60)}h${String(Math.floor(m % 60)).padStart(2, '0')}`
 }
 const LEVEL_NAME: Record<Level, string> = { verte: 'Verte', bleue: 'Bleue', rouge: 'Rouge', noire: 'Noire' }
@@ -517,6 +517,13 @@ function PisteCard({ id }: { id: string }) {
             <button className="btn ghost" onClick={() => { const p = def.path[Math.floor(def.path.length / 2)]; e.focusOn(p.x, p.y); e.select({ type: 'piste', pisteId: id }) }}>Voir</button>
             <button className="btn green" disabled={st.cond >= 99 || s.money < rc} onClick={() => e.repairPiste(id)}>Réparer · {eur(rc)}</button>
           </div>
+          {st.lit ? (
+            <p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p>
+          ) : (
+            <button className="btn night wide" disabled={lvl < LIGHT_LEVEL || s.money < LIGHT_COST[def.level]} onClick={() => e.lightPiste(id)}>
+              <img src={icon('nuit')} alt="" /> {lvl < LIGHT_LEVEL ? `Éclairage · niveau ${LIGHT_LEVEL}` : `Éclairer pour les nocturnes · ${eur(LIGHT_COST[def.level])}`}
+            </button>
+          )}
         </>
       ) : lvl < def.parkLevel ? (
         <p className="muted"><img className="inline" src={icon('cadenas')} alt="" /> Niveau {def.parkLevel} requis · {eur(def.unlockCost)}</p>
@@ -757,7 +764,7 @@ function MenuSheet({ onClose }: { onClose: () => void }) {
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title="BikeLand" sub="Version 0.7 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
+    <Sheet title="BikeLand" sub="Version 0.8 · sauvegarde automatique sur cet appareil" img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
