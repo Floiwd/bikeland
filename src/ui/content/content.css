@@ -283,3 +283,5 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 /* le petit guide, dans le menu */
 .help.guide { padding: 2px 12px; } .guide summary { gap: 10px; min-height: 48px; } .guide summary img { width: 30px; height: 30px; object-fit: contain; flex: none; }
 .guide dl { margin: 0 0 10px; } .guide dt { font-weight: 600; font-size: 14.5px; } .guide dd { margin: 0 0 8px; font-size: 14px; line-height: 1.35; }
+.project { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: #fffaf0; border: 2px solid #e2c48f; font-size: 14px; }
+.project .grow > * { display: block; margin-bottom: 3px; } .project.paid { opacity: .85; }

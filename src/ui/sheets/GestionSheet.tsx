@@ -1,3 +1,4 @@
+import { monthGoalReady } from '../../game/content/monthGoals'
 import { roundsReady } from '../../game/content/rounds'
 import { ployOf } from '../../game/content/ploys'
 import { useEffect, useRef } from 'react'
@@ -34,7 +35,7 @@ export function GestionSheet() {
   useEffect(() => { top.current?.parentElement?.scrollTo(0, 0) }, [tab])
   return (
     <Sheet title="Gestion du parc" sub={`Saison ${s.year} · ${MONTHS[sim.monthIndex(s)]} · jour ${s.day}`} img={icon('gerant')} onClose={closePanel}
-      tabs={<Tabs items={TABS.map((t) => (t.id === 'vie' && waiting ? { ...t, badge: waiting } : t))} value={tab} onChange={setTab} />}>
+      tabs={<Tabs items={TABS.map((t) => (t.id === 'vie' && waiting ? { ...t, badge: waiting } : t.id === 'bilan' && monthGoalReady(s) ? { ...t, badge: 1 } : t))} value={tab} onChange={setTab} />}>
       <div ref={top} />
       <Pane />
     </Sheet>

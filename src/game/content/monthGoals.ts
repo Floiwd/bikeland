@@ -1,0 +1,97 @@
+// Le projet du mois : un but à moyen terme, tiré au début de chaque mois d'après ce que le parc sait déjà faire.
+// Tout tient dans quatre compteurs : le mois en cours, le projet choisi, le point de départ et le but.
+import { BUILDINGS, SEASON_DAYS, type BuildingId } from '../data'
+import { ELEMENT_MAX } from '../progress'
+import { expectedRiders, isBuilt, monthIndex } from '../sim'
+import type { GameState } from '../state'
+import { wellTold } from './askers'
+import { toursDone } from './memoirs'
+
+export const MONTH_GEMS = 5
+/** Une journée réussie, pour le projet « bonne humeur ». */
+export const GOOD_DAY = 80
+const MONTH = 'projet-mois', KIND = 'projet-genre', FROM = 'projet-depart', GOAL = 'projet-but', PAID = 'projet-paye'
+
+interface Kind {
+  id: string; name: string; ask: (n: number) => string
+  /** pourquoi on s'y met, puis ce qu'on en dit une fois fait */
+  why: string; done: string
+  when?: (s: GameState) => boolean
+  goal: (s: GameState, days: number) => number
+  /** une valeur qui ne fait que monter ; `from` : la valeur au départ */
+  value: (s: GameState, from: number) => number
+  start?: (s: GameState) => number
+}
+const sum = (l: number[]) => l.reduce((a, b) => a + b, 0)
+const upgrades = (s: GameState) => sum(Object.values(s.buildings).flatMap((b) => Object.values(b.levels)))
+const elements = (s: GameState) => sum(Object.values(s.pistes).flatMap((p) => p.slots.map((e, i) => (e ? 1 + (p.lv[i] ?? 0) : 0))))
+/** Ce qu'il reste à améliorer ou à renforcer : un parc presque fini ne reçoit pas un projet impossible. */
+const upgradesLeft = (s: GameState) => sum((Object.keys(BUILDINGS) as BuildingId[]).filter((b) => isBuilt(s, b))
+  .flatMap((b) => BUILDINGS[b].upgrades.map((u) => u.costs.length - s.buildings[b].levels[u.id])))
+const elementsLeft = (s: GameState) => sum(Object.values(s.pistes).filter((p) => p.open).map((p) => p.slots.length * (1 + ELEMENT_MAX))) - elements(s)
+/** L'ordre compte, la sauvegarde garde un rang : tout nouveau projet va à la fin. */
+export const MONTH_KINDS: Kind[] = [
+  { id: 'visiteurs', name: 'Remplir le parc', ask: (n) => `Accueille ${n.toLocaleString('fr-FR')} riders avant la fin du mois`,
+    why: 'Maurice a préparé un carnet neuf. Il voudrait le finir.', done: 'Le carnet est plein. Maurice a écrit les derniers dans la marge.',
+    goal: (s, days) => Math.max(20, Math.round((expectedRiders(s) * days * 0.9) / 10) * 10), value: (s) => s.stats.riders },
+  { id: 'travaux', name: 'Le mois des travaux', ask: (n) => `Fais ${n} améliorations de bâtiments`,
+    why: 'Il y a une liste sur le frigo. Elle date de l’ouverture.', done: 'La liste est barrée jusqu’en bas. Quelqu’un en a déjà commencé une autre.',
+    when: (s) => upgradesLeft(s) >= 20, goal: () => 10, value: upgrades },
+  { id: 'terre', name: 'Les mains dans la terre', ask: (n) => `Pose ou renforce ${n} éléments de piste`,
+    why: 'Les pelles s’ennuient, et cela s’entend.', done: 'Les pelles sont usées, les pistes sont neuves. C’est le bon sens.',
+    when: (s) => elementsLeft(s) >= 8, goal: () => 4, value: elements },
+  { id: 'humeur', name: 'Le mois des sourires', ask: (n) => `Termine ${n} journées à ${GOOD_DAY} % de satisfaction`,
+    why: 'Un visiteur a dit « pas mal ». On vise mieux que pas mal.', done: 'Même les gens qui râlent toujours ont cherché leurs mots.',
+    when: (s) => s.reputation >= 65, goal: () => 3, start: (s) => s.totalDays, value: (s, from) => from + s.history.filter((h) => h.day >= from && h.sat >= GOOD_DAY).length },
+  { id: 'tours', name: 'Faire le tour, et le refaire', ask: (n) => `Termine ${n} tours du parc`,
+    why: 'Papi Roger dit qu’on ne connaît un endroit qu’à la deuxième visite.', done: 'Papi Roger demande maintenant s’il y a un troisième tour.',
+    when: (s) => toursDone(s) > 0, goal: () => 2, value: toursDone },
+  { id: 'course', name: 'Sortir les dossards', ask: (n) => `Organise ${n} course${n > 1 ? 's' : ''}`,
+    why: 'Les dossards sont repassés. Il serait dommage de les froisser pour rien.', done: 'Les dossards sont froissés, boueux et signés. Mission accomplie.',
+    when: (s) => s.stats.races > 0, goal: () => 1, value: (s) => s.stats.races },
+  { id: 'groupes', name: 'La table est mise', ask: (n) => `Rends ${n} groupes heureux`,
+    why: 'On a ressorti la grande nappe. Il faut du monde autour.', done: 'La grande nappe est au lavage. C’est le signe d’un bon mois.',
+    when: (s) => s.stats.groups >= 2, goal: () => 2, value: (s) => s.stats.groups },
+  { id: 'reponses', name: 'Bien renseigner', ask: (n) => `Renseigne bien ${n} visiteurs`,
+    why: 'Quelqu’un cherche les toilettes depuis mardi.', done: 'Tout le monde sait où aller. Le panneau se sent un peu inutile.',
+    when: (s) => wellTold(s) > 0, goal: () => 2, value: wellTold },
+]
+
+const read = (s: GameState, k: string) => { const v = s.content.counters[k]; return Number.isFinite(v) ? v : -1 }
+const monthKey = (s: GameState) => s.prestige.count * 10_000 + s.year * 7 + monthIndex(s)
+/** Les jours qui restent dans le mois, aujourd'hui compris. */
+export function daysLeft(s: GameState): number {
+  let n = 1
+  while (s.day + n <= SEASON_DAYS && monthIndex({ ...s, day: s.day + n }) === monthIndex(s)) n++
+  return n
+}
+
+export function monthGoal(s: GameState) {
+  const k = MONTH_KINDS[read(s, KIND)], goal = read(s, GOAL), from = read(s, FROM)
+  if (!k || goal <= 0 || from < 0) return null
+  const value = Math.min(goal, Math.max(0, k.value(s, from) - from))
+  return { id: k.id, name: k.name, ask: k.ask(goal), why: k.why, done: k.done, goal, value, reached: value >= goal, paid: read(s, PAID) === read(s, MONTH) }
+}
+export const monthGoalReady = (s: GameState) => { const g = monthGoal(s); return !!g && g.reached && !g.paid }
+export function claimMonthGoal(s: GameState): number {
+  if (!monthGoalReady(s)) return 0
+  s.content.counters[PAID] = read(s, MONTH)
+  s.gems += MONTH_GEMS
+  return MONTH_GEMS
+}
+
+/** Chaque matin : au changement de mois, on règle un projet fini mais oublié, puis on en choisit un autre. */
+export function startMonthGoal(s: GameState) {
+  const key = monthKey(s), c = s.content.counters
+  if (read(s, MONTH) === key) return
+  const old = monthGoal(s)
+  if (old && claimMonthGoal(s)) s.news.push({ title: `Projet réussi : ${old.name}`, text: `${old.done} +${MONTH_GEMS} gemmes.`, img: 'ico-objectifs' })
+  const last = read(s, KIND)
+  // remplir le parc reste toujours possible : la liste peut donc être vide, jamais le projet
+  const list = MONTH_KINDS.map((k, i) => ({ k, i })).filter(({ k, i }) => i !== last && (!k.when || k.when(s)))
+  const { k, i } = list[(key * 3) % list.length] ?? { k: MONTH_KINDS[0], i: 0 }
+  c[MONTH] = key
+  c[KIND] = i
+  c[FROM] = k.start ? k.start(s) : k.value(s, 0)
+  c[GOAL] = k.goal(s, daysLeft(s))
+}
