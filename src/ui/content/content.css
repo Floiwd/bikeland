@@ -388,3 +388,4 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .wheel-lines { flex-wrap: nowrap; overflow-x: auto; margin-inline: -8px; padding: 2px 8px 6px; scrollbar-width: none; } .wheel-lines button { flex: 0 0 auto; }
 .pump-say.wheel-say { top: 50px; right: auto; left: 10px; }
 .pump .tidy-ask { min-height: 64px; }
+.note-to .choice { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; text-align: left; } .note-to .choice img { width: 46px; height: 46px; object-fit: contain; flex: none; } .note-to .choice span { min-width: 0; } .note-to .choice b, .note-to .choice small { display: block; } .note-to .choice small { margin-top: 2px; font-size: 13px; line-height: 1.25; }

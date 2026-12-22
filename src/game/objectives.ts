@@ -18,6 +18,7 @@ import { epiloguesRead } from './content/epilogues'
 import { plaquesTotal } from './content/plaques'
 import { REGULARS, storiesDone } from './content/regulars'
 import { nightsSeen } from './content/nights'
+import { NOTES, notesSent } from './content/littleNotes'
 import { autographs } from './content/autographs'
 import { learned } from './content/dog'
 import { posters } from './content/festival'
@@ -170,6 +171,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'croisements6', title: 'Vois les 6 habitués se croiser', progress: (s) => [REGULARS.filter((x) => duoSeen(s, x.id)).length, 6], money: 60000, gems: 20 },
   { id: 'habitues6', title: 'Écoute les 6 histoires des habitués', progress: (s) => [storiesDone(s), 6], money: 80000, gems: 30 },
   { id: 'lettres6', title: 'Reçois une lettre à propos de chaque habitué', progress: (s) => [epiloguesRead(s).length, 6], money: 90000, gems: 30 },
+  { id: 'mots12', title: 'Remets les 12 petits mots des habitués', progress: (s) => [notesSent(s), NOTES.length], money: 90000, gems: 25 },
   { id: 'nuits10', title: 'Vis 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsSeen(s)), 10], money: 70000, gems: 25 },
   { id: 'lumiere5', title: 'Éclaire toutes les pistes', progress: (s) => [PISTES.filter((p) => s.pistes[p.id].lit).length, PISTES.length], money: 120000, gems: 30 },
   { id: 'eleves5', title: 'Mène tes 5 élèves jusqu’au diplôme', progress: (s) => [graduates(s).length, PUPILS.length], money: 150000, gems: 35 },

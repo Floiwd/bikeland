@@ -54,7 +54,8 @@ import { eventText } from './content/eventEffects'
 import { rememberTalk } from './content/goodnights'
 import { DUO_GEMS, crossPaths } from './content/duos'
 import { claimRounds } from './content/rounds'
-import { talkRegular } from './content/regulars'
+import { isRegular, talkRegular } from './content/regulars'
+import { NOTES, deliver, noteToday } from './content/littleNotes'
 import { RACER_GEMS, meetRacer, racerOf, racersMet } from './content/racerTalk'
 import { STAR_GEMS, meetStar } from './content/starTalk'
 import { riderAt, riderName, riderThought } from './content/thoughts'
@@ -312,6 +313,16 @@ export class Engine {
     return r
   }
   closeQuestion() { this.question = null; this.notify() }
+  note = -1 // le petit mot d'un habitué, affiché en grand : son rang, ou -1
+  deliverNote(id: string) {
+    const r = deliver(this.state, this.note, id)
+    if (!r) return null
+    rememberTalk(this.state, NOTES[this.note].from)
+    haptic(r.ok ? 'success' : 'light'); sfx('coin')
+    this.notify(); this.save()
+    return r
+  }
+  closeNote() { this.note = -1; this.notify() }
   descending: { id: string; run: Passage[]; rival: RivalToday | null; picks: number[]; fast: boolean } | null = null // la descente du patron, figée au départ : minuit peut passer
   openDescent(id: string, fast = false) { this.descending = { id, run: descent(this.state, id), rival: rivalToday(this.state), picks: [], fast }; this.notify() }
   /** Un choix d'allure de plus. */
@@ -591,6 +602,13 @@ export class Engine {
       haptic('success'); sfx('coin')
       this.state.news.unshift({ title: `Photo de groupe : ${photo.name}`, text: `${photo.text} +${GROUP_PHOTO_GEMS} gemmes, photo ${photo.n} sur 3.`, img: photo.img })
       this.notify(); this.save()
+      return true
+    }
+    const note = isRegular(this.state, r) ? noteToday(this.state) : -1
+    if (note >= 0) {
+      haptic('light'); sfx('tap')
+      this.note = note
+      this.notify()
       return true
     }
     const story = talkRegular(this.state, r)

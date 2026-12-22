@@ -39,6 +39,7 @@ import { GROUPS } from '../bookings'
 import { GROUP_PHOTOS, groupPhotos } from './groupPhoto'
 import { letterImg } from './letters'
 import { REGULARS, storyDone } from './regulars'
+import { NOTES, noteSent, who } from './littleNotes'
 import { HERE, found } from './surprises'
 import { PODIUM_NOTES, podiumImg, podiums } from './podiums'
 import { FORMATS } from './races'
@@ -136,6 +137,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'duos', name: 'Quand ils se croisent', found: (s, k) => duoSeen(s, k),
     note: 'À partir de leur troisième chapitre, les habitués se rencontrent entre eux. Continue de leur parler.',
     items: REGULARS.map((x) => ({ key: x.id, name: `${x.name} et ${duoWith(x.id).name}`, img: duoWith(x.id).img, hint: 'Parle souvent aux deux', back: `${DUOS[x.id].title}. ${DUOS[x.id].text}` })),
+  },
+  {
+    id: 'mots', name: 'Petits mots', found: (s, k) => noteSent(s, Number(k)),
+    note: 'Une fois leurs six histoires finies, les habitués s’écrivent. La pluie efface le nom : devine à qui remettre chaque mot.',
+    items: NOTES.map((x, i) => ({ key: String(i), name: `De ${who(x.from).name} à ${who(x.to).name}`, img: who(x.to).img, hint: `Un mot de ${who(x.from).name}`, back: `« ${x.text} » Réponse : « ${x.back} »` })),
   },
   {
     id: 'groupes', name: 'Photos de groupe', found: (s, id) => groupPhotos(s, id) > 0,
