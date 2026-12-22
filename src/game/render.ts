@@ -17,6 +17,7 @@ import { Seasons } from './scene/seasons'
 import { Quality } from './scene/quality'
 import { Sky } from './scene/sky'
 import { Traffic } from './scene/traffic'
+import { HolidayTree } from './scene/noel'
 import { Sighting } from './scene/sighting'
 import { SurpriseView } from './scene/surprise'
 import { Wildlife } from './scene/wildlife'
@@ -125,6 +126,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     // 22 px d'écran autour du doigt : assez pour attraper un rider qui roule, sans gêner la carte
     if (!engine.selection && engine.snapAnimal(at.x, at.y, 26 / world.scale.x)) return
     if (!engine.selection && engine.pickSurprise(at.x, at.y, 26 / world.scale.x)) return
+    if (!engine.selection && tree.hit(at.x, at.y)) { engine.openGift(); return }
     if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
     engine.select(null)
   })
@@ -258,6 +260,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const sky = new Sky(frames, fx)
   const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
   const animal = new Sighting(depth, shadowTex, fx)
+  const tree = new HolidayTree(depth, shadowTex, fx)
   const surprise = new SurpriseView(depth, shadowTex, fx)
   const traffic = new Traffic(depth, frames, shadowTex)
   const seasons = new Seasons(depth, frames, fx)
@@ -627,6 +630,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     wildlife.update(dt, now, s, view, sky.night)
     animal.update(dt, now, s)
     surprise.update(dt, s)
+    tree.update(dt, s)
     crowd.update(now, s.dayOver <= 0)
     ceremony.update(dt, now, s.dayOver <= 0)
     life.wind = sky.wind

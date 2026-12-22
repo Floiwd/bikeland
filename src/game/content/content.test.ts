@@ -22,6 +22,7 @@ import { FIRST_DAYS, FIRST_MOMENTS, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
+import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { AHEAD, PLACE, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
@@ -50,6 +51,8 @@ import { MILESTONES, checkMilestones } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
 import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES_4 } from './chronicles4'
+import { ANIMALS } from './animals'
+import { CHRONICLES_5 } from './chronicles5'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
@@ -327,15 +330,15 @@ describe('livre d’or et chroniques', () => {
     expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
   })
   it('chaque montagne a sa chronique complète, avec image', () => {
-    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3), ...Object.values(CHRONICLES_4)]) {
+    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3), ...Object.values(CHRONICLES_4), ...Object.values(CHRONICLES_5)]) {
       expect(c.chapters).toHaveLength(CHRONICLE_LENGTH)
       expect(exists(c.img)).toBe(true)
       for (const ch of c.chapters) expect(ch.progress(newGame())[1]).toBeGreaterThan(0)
     }
   })
-  it('les buts du dernier tome sont tous atteignables dans un parc au maximum', () => {
+  it('les buts des deux derniers tomes sont tous atteignables dans un parc au maximum', () => {
     const slotsOf = { verte: ['tunnel', 'baleine', 'virage', 'gue', 'bosses'], bleue: ['northshore', 'hip', 'bascule', 'stepdown', 'table', 'passerelle'], rouge: ['northshore', 'spirale', 'wallride', 'drop', 'hip', 'stepdown'], noire: ['rampe', 'gap', 'drop', 'northshore', 'spirale', 'wallride'] }
-    for (const c of Object.values(CHRONICLES_4)) for (const ch of c.chapters) {
+    for (const c of [...Object.values(CHRONICLES_4), ...Object.values(CHRONICLES_5)]) for (const ch of c.chapters) {
       // un aménagement varié, tout dans un seul style, ou le plus de combos possible
       const best = Math.max(...[null, 'flow', 'saut', 'technique', 'combos'].map((style) => {
         const s = newGame()
@@ -357,12 +360,13 @@ describe('livre d’or et chroniques', () => {
           st.lv = st.lv.map(() => ELEMENT_MAX)
         }
         const lots = Object.values(s.lots).filter((l) => !l.building)
-        ;(['snack', 'atelier', 'secours', 'ecole', 'parcenfants', 'resto'] as const).forEach((b, i) => {
+        ;(['snack', 'atelier', 'secours', 'ecole', 'parcenfants', 'resto', 'boutique', 'scene', 'camping'] as const).forEach((b, i) => {
           lots[i].building = b
           for (const u of BUILDINGS[b].upgrades) s.buildings[b].levels[u.id] = u.costs.length
         })
-        s.content.counters.races = 20
-        s.lastDay = { ...s.today, riders: 1600, satisfaction: 90 }
+        s.content.counters.races = 30
+        for (const [k, list] of [['animal:', ANIMALS], ['surprise:', SURPRISES], ['excuse:', EXCUSES], ['nuit:', NIGHTS], ['farfelu:fait-', FEATS]] as const) for (const x of list) s.content.counters[k + x.id] = 1
+        s.lastDay = { ...s.today, riders: 2000, satisfaction: 92 }
         return ch.progress(s)[0]
       }))
       const goal = ch.progress(newGame())[1]
@@ -392,6 +396,9 @@ describe('livre d’or et chroniques', () => {
     expect(chronicleOf(again)).toBe(CHRONICLES_4.alpes)
     again.content.counters.chronique = CHRONICLE_LENGTH * 4
     expect(contentDemand(again)).toBeCloseTo(1.24)
+    expect(chronicleOf(again)).toBe(CHRONICLES_5.alpes)
+    again.content.counters.chronique = CHRONICLE_LENGTH * 5
+    expect(contentDemand(again)).toBeCloseTo(1.3)
     expect(chronicleReady(again)).toBe(false)
     expect(finishChronicleChapter(again)).toBeNull()
   })
@@ -1970,5 +1977,36 @@ describe('objets posés au bord des pistes', () => {
     }
     expect(surprisesFound(s)).toBe(SURPRISES.length)
     for (const x of SURPRISES) expect(files.has(`/public/art/surprises/${x.id}.png`), x.id).toBe(true)
+  })
+})
+
+describe('fêtes du vrai calendrier', () => {
+  it('un cadeau par jour réel du 15 décembre au 3 janvier, même en changeant d’année', () => {
+    expect(giftIndex(new Date(2026, 11, 14, 23))).toBe(-1)
+    expect(giftIndex(new Date(2026, 11, 15, 0, 5))).toBe(0)
+    expect(GIFTS[giftIndex(new Date(2026, 11, 25))]).toMatch(/^Joyeux Noël/)
+    expect(GIFTS[giftIndex(new Date(2027, 0, 1))]).toMatch(/^Bonne année/)
+    expect(giftIndex(new Date(2027, 0, 3, 23))).toBe(GIFTS.length - 1)
+    expect(giftIndex(new Date(2027, 0, 4))).toBe(-1)
+    const s = newGame(), gems = s.gems, noel = new Date(2026, 11, 25, 9)
+    expect(openGift(s, noel)!.gems).toBe(giftGems(10))
+    expect(openGift(s, new Date(2026, 11, 25, 22))).toBeNull()
+    expect(openGift(s, new Date(2026, 11, 26))).toBeTruthy()
+    expect(s.gems).toBe(gems + giftGems(10) + giftGems(11))
+  })
+  it('chaque date se fête une seule fois, jamais pendant les premiers jours, et a son image', () => {
+    const s = newGame(), day = new Date(2027, 5, 21, 12)
+    expect(greetDate(s, day)).toBe(false)
+    s.totalDays = 5
+    expect(greetDate(s, day)).toBe(true)
+    expect(greetDate(s, day)).toBe(false)
+    expect(greetDate(s, new Date(2027, 5, 22))).toBe(false)
+    expect(greetDate(s, new Date(2028, 5, 21))).toBe(true)
+    for (const h of HOLIDAYS) {
+      expect(files.has(`/public/art/${h.img}.png`), h.name).toBe(true)
+      expect(holidayOf(new Date(2027, h.month - 1, h.day))).toBe(h)
+      expect(giftIndex(new Date(2027, h.month - 1, h.day))).toBe(-1)
+    }
+    for (const w of WORLDS) expect(files.has(`/public/art/noel/${w.id}.png`), w.id).toBe(true)
   })
 })
