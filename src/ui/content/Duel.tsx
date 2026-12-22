@@ -1,5 +1,5 @@
 // Le duel de la semaine contre Mega Ride : les deux scores, et les victoires qui restent à prendre.
-import { DUEL_DAYS, DUEL_KINDS, DUEL_WINS, duel, duelLosses, duelWins } from '../../game/content/duel'
+import { DUEL_DAYS, DUEL_KINDS, DUEL_WINS, boast, duel, duelLosses, duelWins } from '../../game/content/duel'
 import { PLOY_CUT, ployOf } from '../../game/content/ploys'
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
@@ -23,7 +23,7 @@ export function Duel({ engine: e }: { engine: Engine }) {
       <img src={contentImg('histoires/directeur')} alt="" loading="lazy" />
       <div>
         <h3>{fr(`Duel contre Mega Ride : ${k.name}`)}</h3>
-        <p>{fr(`« ${k.boast} »`)}</p>
+        <p>{fr(`« ${boast(s, d.kind)} »`)}</p>
       </div>
       {ploy && (
         <div className="ploy">

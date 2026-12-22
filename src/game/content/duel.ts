@@ -3,6 +3,7 @@
 import type { GameState } from '../state'
 import { parkLevel } from '../sim'
 import { PLOY_CUT, foiled } from './ploys'
+import { MORE_BOASTS, MORE_LOST, inTurn } from './returning'
 import { addJournal, count } from './state'
 
 export const DUEL_DAYS = 7
@@ -34,6 +35,7 @@ export const DUEL_LOST = [
   'Gagné. Entre nous, j’étais inquiet jusqu’à jeudi.',
   'Je gagne, et mon équipe a applaudi poliment. Reviens plus fort, c’est moins drôle sinon.',
   'Victoire serrée. J’ai mal dormi toute la semaine. Toi aussi, j’espère.',
+  ...MORE_LOST,
 ]
 
 export interface Duel { kind: number; from: number; day: number; score: number; rival: number }
@@ -46,6 +48,12 @@ const set = (s: GameState, key: string, v: number) => { s.content.counters['duel
 
 export const duelWins = (s: GameState) => num(s, 'gagnes')
 export const duelLosses = (s: GameState) => num(s, 'perdus')
+
+/** Sa provocation de la semaine : elle change à chaque retour sur le même terrain. */
+export function boast(s: GameState, kind: number) {
+  const k = DUEL_KINDS[kind]
+  return inTurn([k.boast, ...MORE_BOASTS[k.id]], (duelWins(s) + duelLosses(s)) / DUEL_KINDS.length)
+}
 
 type Day = GameState['history'][number]
 const value = (kind: number, h: Day) => (kind === 0 ? h.riders : kind === 1 ? h.sat : h.revenue)
@@ -76,7 +84,7 @@ function start(s: GameState) {
   const kind = (duelWins(s) + duelLosses(s)) % DUEL_KINDS.length
   set(s, 'debut', s.totalDays); set(s, 'terrain', kind); set(s, 'riposte', 0)
   const k = DUEL_KINDS[kind]
-  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `Mega Ride te défie. ${k.rule} Une rumeur court sur son plan : elle t’attend dans Gestion, onglet Vie.`, img: IMG })
+  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `« ${boast(s, kind)} » ${k.rule} Une rumeur court sur son plan : elle t’attend dans Gestion, onglet Vie.`, img: IMG })
 }
 
 function finish(s: GameState, d: Duel) {

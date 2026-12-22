@@ -2,6 +2,7 @@
 // Lu par contracts.ts, donc par state.ts : ce fichier ne doit rien importer de la simulation.
 import type { ContractKind } from '../contracts'
 import type { GameState } from '../state'
+import { MORE_MISS, inTurn } from './returning'
 
 export interface Partner {
   who: string
@@ -137,6 +138,12 @@ export const offerLine = (s: GameState, k: ContractKind) => {
 }
 /** Le mot du partenaire en cours de contrat, selon l'avance prise sur le calendrier. */
 export const midwayLine = (s: GameState, k: ContractKind, done: number, elapsed: number) => (elapsed < 0.2 ? offerLine(s, k) : done >= elapsed ? PARTNERS[k].ahead : PARTNERS[k].behind)
+/** Compte le contrat manqué et rend sa réaction. */
+export function consolation(s: GameState, k: ContractKind) {
+  const n = num(s.content.counters['contrat-manque:' + k])
+  s.content.counters['contrat-manque:' + k] = n + 1
+  return inTurn([PARTNERS[k].miss, ...MORE_MISS[k]], n)
+}
 /** Compte la réussite et rend son récit. */
 export function celebrate(s: GameState, k: ContractKind) {
   const n = dealsWith(s, k)
