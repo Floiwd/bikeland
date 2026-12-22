@@ -31,7 +31,8 @@ import type { GameState } from '../state'
 import { isBuilt, pisteCombos } from '../sim'
 import { DILEMMAS, dilemmaById, type Dilemma } from './dilemmas'
 import { SEASON_THEMES } from './seasons'
-import { ANIMALS, PHOTO_GEMS, photos } from './animals'
+import { ANIMALS, PHOTO_GEMS, caption, photos } from './animals'
+import { TALE_PHOTOS } from './animalTales'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
 import { FEATS, featRank } from './feats'
@@ -102,8 +103,8 @@ export const ALBUM: AlbumPage[] = [
   },
   {
     id: 'animaux', name: 'Carnet nature', found: (s, k) => photos(s, k) > 0,
-    note: `Un animal sauvage se montre chaque jour quelque part sur la carte. L’onglet Vie dit où chercher. Une nouvelle espèce rapporte ${PHOTO_GEMS} gemmes.`,
-    items: ANIMALS.map((a) => ({ key: a.id, name: a.name, img: 'animaux/' + a.id, hint: a.rain ? 'Un jour de pluie' : 'Quelque part sur la carte', back: a.photo })),
+    note: `Un animal sauvage se montre chaque jour quelque part sur la carte. L’onglet Vie dit où chercher. Une nouvelle espèce rapporte ${PHOTO_GEMS} gemmes, et son histoire se raconte en quatre photos.`,
+    items: ANIMALS.map((a) => ({ key: a.id, name: a.name, img: 'animaux/' + a.id, hint: a.rain ? 'Un jour de pluie' : 'Quelque part sur la carte', back: (s) => Array.from({ length: Math.max(1, Math.min(TALE_PHOTOS, photos(s, a.id))) }, (_, i) => caption(a, i + 1)).join(' ') })),
   },
   {
     id: 'excuses', name: 'Le livre des excuses', found: (s, k) => hasExcuse(s, k),
