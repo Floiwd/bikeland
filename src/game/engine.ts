@@ -5,6 +5,7 @@ import { clearSave, savedElsewhere, snapshotNow, suspendSaves, takePreloaded, wr
 import * as sim from './sim'
 import { claim } from './objectives'
 import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
+import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { claimDaily } from './daily'
 import { claimAlbum, noteAlbum } from './content/album'
@@ -285,6 +286,7 @@ export class Engine {
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
   buyUpgrade(b: BuildingId, up: string) { this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite') }
   hireManager(b: BuildingId) { this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi') }
+  signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), 'Contrat signé : tu as 10 jours') }
   acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), 'Réservation acceptée : le groupe arrive demain') }
   storeBuilding(b: BuildingId) { if (this.apply(sim.storeBuilding(this.state, b), 'Bâtiment rangé : reconstruis-le où tu veux, ses améliorations sont gardées')) this.select(null) }
   trainManager(b: BuildingId) { this.apply(sim.trainManager(this.state, b), 'Gérant formé') }

@@ -1,6 +1,6 @@
 import { STARS, STAR_LEVEL, STAR_PERK } from '../../game/events'
 import * as sim from '../../game/sim'
-import { Bookings } from './Progression'
+import { Bookings, Contracts } from './Progression'
 import { useEngine } from '../context'
 import { ART, icon } from '../format'
 import { Races } from '../content/Races'
@@ -13,6 +13,7 @@ export function EventsPane() {
   const lvl = sim.parkLevel(s)
   return (
     <>
+      <Contracts />
       <Bookings />
       <Races engine={e} />
       <h3 className="section">Riders stars</h3>
