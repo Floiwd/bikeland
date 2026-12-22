@@ -179,15 +179,21 @@ export const ELEMENTS: ElementDef[] = [
   { id: 'escalier', name: 'Escalier de granit', cost: 2400, fun: 8, levels: ['rouge', 'noire'], parkLevel: 5 },
   { id: 'spirale', name: 'Spirale en bois', cost: 3000, fun: 10, levels: ['rouge', 'noire'], parkLevel: 6 },
   { id: 'rampe', name: 'Grande rampe', cost: 3800, fun: 12, levels: ['noire'], parkLevel: 7 },
+  { id: 'rondin', name: 'Rondin raboté', cost: 1200, fun: 5, levels: ['verte', 'bleue', 'rouge'], parkLevel: 4 },
+  { id: 'bol', name: 'Bol de terre', cost: 2000, fun: 6, levels: ['verte', 'bleue', 'rouge'], parkLevel: 6 },
+  { id: 'quarter', name: 'Quarter en bois', cost: 3200, fun: 8, levels: ['bleue', 'rouge'], parkLevel: 8 },
+  { id: 'dalle', name: 'Grande dalle', cost: 3600, fun: 10, levels: ['rouge', 'noire'], parkLevel: 9 },
+  { id: 'pont', name: 'Pont suspendu', cost: 4200, fun: 9, levels: ['bleue', 'rouge', 'noire'], parkLevel: 10 },
+  { id: 'arete', name: 'Arête de terre', cost: 5000, fun: 13, levels: ['rouge', 'noire'], parkLevel: 12 },
 ]
 export const elementById = (id: string) => ELEMENTS.find((e) => e.id === id)!
 
 // ---------- Combos : les bons enchaînements rapportent beaucoup plus ----------
 export type Style = 'flow' | 'saut' | 'technique'
 export const STYLE: Record<string, Style> = {
-  virage: 'flow', bosses: 'flow', wallride: 'flow', baleine: 'flow', tunnel: 'flow', spirale: 'flow',
-  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut', hip: 'saut', rampe: 'saut',
-  passerelle: 'technique', rockgarden: 'technique', northshore: 'technique', gue: 'technique', racines: 'technique', bascule: 'technique', escalier: 'technique',
+  virage: 'flow', bosses: 'flow', wallride: 'flow', baleine: 'flow', tunnel: 'flow', spirale: 'flow', bol: 'flow',
+  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut', hip: 'saut', rampe: 'saut', quarter: 'saut', arete: 'saut',
+  passerelle: 'technique', rockgarden: 'technique', northshore: 'technique', gue: 'technique', racines: 'technique', bascule: 'technique', escalier: 'technique', rondin: 'technique', dalle: 'technique', pont: 'technique',
 }
 export const STYLE_NAME: Record<Style, string> = { flow: 'Flow', saut: 'Sauts', technique: 'Technique' }
 /** Enchaînements nommés (élément puis élément suivant sur la piste). */
@@ -216,6 +222,12 @@ export const COMBOS: { a: string[]; b: string[]; name: string; bonus: number }[]
   { a: ['hip'], b: ['rockgarden', 'escalier'], name: 'Atterrissage forcé', bonus: 9 },
   { a: ['wallride'], b: ['rampe', 'hip'], name: 'Du mur au ciel', bonus: 12 },
   { a: ['spirale'], b: ['rampe', 'gap'], name: 'Grand vertige', bonus: 14 },
+  { a: ['rondin'], b: ['bol', 'racines'], name: 'Clairière', bonus: 6 },
+  { a: ['bol'], b: ['quarter', 'wallride'], name: 'Machine à laver', bonus: 10 },
+  { a: ['quarter'], b: ['table', 'arete'], name: 'Ligne de skatepark', bonus: 12 },
+  { a: ['pont'], b: ['rondin', 'dalle'], name: 'Traversée du ravin', bonus: 12 },
+  { a: ['dalle'], b: ['drop', 'gap'], name: 'Pierre qui roule', bonus: 13 },
+  { a: ['arete'], b: ['spirale', 'bol'], name: 'Fil du rasoir', bonus: 15 },
 ]
 
 // ---------- Bâtiments et améliorations (3 axes max) ----------

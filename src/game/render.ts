@@ -32,7 +32,7 @@ const ELEMENT_SCALE = 0.23
 /** aménagements dessinés vers la gauche, à retourner quand la piste part à droite */
 const LEFTWARD = new Set(['gap', 'northshore', 'baleine', 'bascule', 'escalier', 'rampe'])
 /** bois et eau : pas de teinte du sol */
-const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe'])
+const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe', 'rondin', 'quarter', 'dalle', 'pont'])
 const BUILDING_SCALE = 0.72 // bâtiments un peu agrandis : le village a de la place
 
 /** Ombre douce au sol, étirée vers le bas à droite comme sur la planche de style. */
