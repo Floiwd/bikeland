@@ -76,7 +76,7 @@ await Promise.all(['alpes', 'canyon', 'ile'].map(async (world) => {
     await redraw(80)
     const grown = (await heap()) - before
     console.log(`mémoire après 80 redessins : +${grown.toFixed(1)} Mo`)
-    if (grown > 8) problems.push(`fuite de mémoire : +${grown.toFixed(1)} Mo après 80 redessins de la carte`)
+    if (grown > 4) problems.push(`fuite de mémoire : +${grown.toFixed(1)} Mo après 80 redessins de la carte`)
   }
   if (world === 'alpes') {
     await page.waitForFunction(async () => (await caches.keys()).includes('bikeland-pages-v2'), null, { timeout: 20_000, polling: 500 })
