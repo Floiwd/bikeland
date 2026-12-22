@@ -19,6 +19,7 @@ import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractPro
 import { complaint, nothingWrong } from '../../game/content/complaints'
 import { courseWord, nextCourse } from '../../game/content/courses'
 import { extraFun, workName } from '../../game/content/reinforce'
+import { PERK_TALES, TALENT_TALES, tale } from '../../game/content/perkTales'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
@@ -128,6 +129,7 @@ export function LabelSection() {
               <li key={t.id}>
                 <div className="grow">
                   <b>{t.name} · {l}/{t.max}</b>
+                  <span className="small">{fr(tale(TALENT_TALES[t.id], l, t.max))}</span>
                   {l > 0 && <span className="muted">{t.effect(l)}</span>}
                   {!max && <span className="up small">{l > 0 ? 'Ensuite : ' : ''}{t.effect(l + 1)}</span>}
                 </div>
@@ -270,6 +272,7 @@ export function GemPerks() {
             <li key={p.id}>
               <div className="grow">
                 <b>{p.name} · {l}/{p.max}</b>
+                <span className="small">{fr(tale(PERK_TALES[p.id], l, p.max))}</span>
                 <span className="muted">{p.effect(l)}</span>
                 {!max && <span className="up small">{p.effect(l + 1)}</span>}
               </div>
