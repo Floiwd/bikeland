@@ -18,6 +18,7 @@ import { PisteSheet, PistesSheet } from './sheets/PistesSheet'
 import { GestionSheet } from './sheets/GestionSheet'
 import { ObjectifsSheet } from './sheets/ObjectifsSheet'
 import { MenuSheet } from './sheets/MenuSheet'
+import { HuntBar } from './content/Treasure'
 import { Decision } from './content/Decision'
 
 export default function App() {
@@ -32,7 +33,7 @@ export default function App() {
     <div className="app">
       <GameCanvas />
       <Hud />
-      {free && !teaching && s.dayOver <= 0 && <Tracker />}
+      {free && !teaching && s.dayOver <= 0 && (e.hunting ? <HuntBar engine={e} /> : <Tracker />)}
       <NavBar />
 
       {sel?.type === 'slot' && <ElementWheel sel={sel} />}

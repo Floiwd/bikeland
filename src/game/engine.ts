@@ -19,12 +19,13 @@ import { UNMASKED, isInspector, unmask } from './content/guide'
 import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
 import { planParty, type Slot } from './content/festival'
+import { dig, hunt, riddle } from './content/treasure'
 import { teach } from './content/pupils'
 import { setProno } from './content/pronos'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
 import { resolveDilemma, type Resolution } from './content/dilemmas'
-import { BUILDINGS, EVENTS, levelOf } from './data'
+import { BUILDINGS, EVENTS, WORLD_ID, levelOf } from './data'
 import { fr } from '../ui/content/text'
 import { haptic } from '../ui/haptics'
 import { setNight, sfx } from '../ui/audio'
@@ -214,6 +215,30 @@ export class Engine {
   private greeted = { id: 0, turn: 0 }
   /** Un tap sur un rider : il dit ce qu'il pense. Renvoie faux si personne n'est sous le doigt. */
   /** Touche l'animal du jour sur la carte : une photo dans le carnet. */
+  /** Recherche du trésor : tant qu'elle est ouverte, toucher la carte creuse au lieu de saluer. */
+  hunting = false
+  huntSay: string | null = null
+  private huntDist: number | null = null
+  setHunting(on: boolean) {
+    this.hunting = on && !!riddle(this.state)
+    this.huntSay = null; this.huntDist = null
+    this.notify()
+  }
+  digAt(x: number, y: number): boolean {
+    if (!this.hunting) return false
+    const r = dig(this.state, x, y, this.huntDist)
+    if (!r) { this.setHunting(false); return false }
+    if (!r.found) {
+      haptic('light')
+      this.huntSay = r.say; this.huntDist = r.dist
+      this.notify()
+      return true
+    }
+    haptic('success'); sfx(r.chest ? 'level' : 'coin')
+    this.state.news.unshift({ title: r.chest ? 'Le trésor !' : `Trouvé : ${r.riddle.place.charAt(0).toLowerCase()}${r.riddle.place.slice(1)}`, text: `${r.chest ? hunt.end : r.riddle.page} +${r.gems} gemmes.`, img: r.chest ? 'tresor/coffre-' + WORLD_ID : 'tresor/boite' })
+    this.setHunting(false); this.save()
+    return true
+  }
   snapAnimal(x: number, y: number, reach: number): boolean {
     const p = snapAnimal(this.state, x, y, reach)
     if (!p) return false

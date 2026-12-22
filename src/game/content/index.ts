@@ -10,6 +10,7 @@ import { staffVisits } from './staffDilemmas'
 import { tellLegends } from './legends'
 import { announceAnimal } from './animals'
 import { tickParty } from './festival'
+import { announceTreasure } from './treasure'
 import { announcePupil } from './pupils'
 import { announceGuide, publishGuide } from './guide'
 import { scheduleDeeds } from './deeds'
@@ -53,6 +54,7 @@ export function contentStartDay(s: GameState) {
   returnItem(s)
   announceAnimal(s)
   announcePupil(s)
+  announceTreasure(s)
   tickParty(s)
   scheduleDeeds(s)
   announceGuide(s)
