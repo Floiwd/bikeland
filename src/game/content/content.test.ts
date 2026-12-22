@@ -3154,7 +3154,7 @@ describe('ce que le parc retient', () => {
     CRAVINGS.forEach((_, i) => { s.content.counters['parfum-carte:' + i] = 1 })
     for (const x of STARS) s.content.counters['table-soir:' + x.id] = 1
     s.content.counters['camp-nb'] = VERSES.length
-    for (const k of ['coffre-nb', 'casier-nb', 'panneau-nb', 'bancale-nb', 'dossier-nb', 'morceau:tout']) s.content.counters[k] = 12
+    for (const k of ['coffre-nb', 'casier-nb', 'panneau-nb', 'bancale-nb', 'dossier-nb', 'morceau:tout', 'resolution:reussies']) s.content.counters[k] = 12
     const all: string[] = []
     for (let i = 0; i < 12 * 36; i++, s.totalDays++) for (const l of echoes2(s)) { seen.add(l[0]); all.push(...l) }
     for (const x of [...CRAVINGS.map((c) => c.cone), ...Object.values(DINNERS).map((d) => d.title), ...VERSES.map((v) => v.lines[0]), ...SAFES.map((v) => v.item.slice(1)), ...STORED.map((v) => v.title.slice(1)), LOCKER_TALK[0], ...CARVED.map((v) => v.words), ...WORDS.map((v) => v.word.toLowerCase())]) expect(all.some((t) => t.includes(x)), x).toBe(true)
@@ -4019,6 +4019,8 @@ describe('les riders connaissent la vraie date', () => {
     expect(at(2026, 12, 31, 12)).toBe(REAL_LINES.fin)
     expect(at(2027, 1, 1, 9)).toBe(REAL_LINES.nouvelan)
     expect(at(2027, 7, 14, 15)[0]).toContain(holidayOf(new Date(2027, 6, 14))!.name)
+    expect(at(2027, 1, 12, 9)).toBe(REAL_LINES.janvier)
+    expect(at(2027, 1, 6, 9)).toHaveLength(REAL_LINES.fete.length)
     expect(at(2027, 3, 9, 2)).toBe(REAL_LINES.nuit)
     expect(at(2027, 3, 9, 6)).toBe(REAL_LINES.matin)
     expect(at(2027, 3, 8, 10)).toBe(REAL_LINES.lundi)

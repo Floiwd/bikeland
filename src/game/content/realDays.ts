@@ -12,7 +12,7 @@ export const REAL_LINES = {
   midi: [
     'C’est l’heure de manger, chez toi. Pose le parc deux minutes, il ne va pas refroidir. Ton assiette, si.',
     'Tu nous regardes en mangeant ? Fais voir. Oh, ça a l’air bon.',
-    'La pause de midi, au parc, c’est la meilleure. Je dis ça à tous les patrons.',
+    'La pause de midi, au parc, c’est la meilleure. Je dis ça à tout le monde, la bouche pleine.',
   ],
   soir: [
     'Tu passes nous voir après ta journée ? C’est gentil. Assieds-toi, on s’occupe de rouler.',
@@ -53,12 +53,27 @@ export const REAL_LINES = {
     'Ma résolution : moins freiner. Ma résolution de secours : moins tomber.',
     'On compte à rebours, en haut. À zéro, on lâche les freins. On s’entraîne depuis ce matin.',
     'Cette année, j’ai roulé, j’ai ri, j’ai perdu deux gants. Une bonne année.',
+    'Il paraît que vous avez fait un film de l’année. Si on me voit tomber, c’était une cascade.',
+    'J’ai fait le bilan : douze mois, quarante descentes, un seul regret. Il était en bois, et je l’ai pris de face.',
+    'L’année finit, et je n’ai toujours pas appris à tourner à gauche. J’aurai fait beaucoup de tours.',
+    'Je garde la dernière descente pour minuit. Enfin, pour seize heures. À minuit, je dors.',
   ],
   nouvelan: [
     'Bonne année ! Et bonne santé, surtout aux coudes.',
     'Première descente de l’année, première chute de l’année. C’est fait, on n’en parle plus.',
     'J’ai tenu ma résolution jusqu’au deuxième virage. C’est mieux que l’an dernier.',
     'Je te souhaite du soleil, des files courtes et des pneus qui tiennent.',
+    'J’ai embrassé tout le monde dans la file. Je ne connaissais personne. Maintenant, si.',
+    'On m’a souhaité « tout de bon ». J’ai pris la rouge pour vérifier.',
+  ],
+  janvier: [
+    'J’avais promis d’arrêter les raccourcis. J’ai pris un raccourci pour y arriver plus vite.',
+    'Ma résolution tient toujours. C’est moi qui suis tombé.',
+    'Le parc a pris des résolutions aussi ? Alors on se surveille. Tu commences.',
+    'Nouvelle année, nouveau casque, même tête dedans.',
+    'J’ai promis de sourire en montant. Ça tire un peu, mais les gens répondent.',
+    'Cette année, je note mes chutes. J’ai pris un petit carnet. J’aurais dû prendre un grand.',
+    'J’ai jusqu’au dix-sept pour abandonner ma résolution. Après, il paraît que ça devient une habitude.',
   ],
   fete: [
     'Tu as vu le calendrier ? « {x} ». J’ai mis ma belle chambre à air.',
@@ -74,6 +89,7 @@ export function realTalk(now: Date): string[] {
   if (m === 12 && d >= 27) return REAL_LINES.fin
   if (m === 1 && d <= 3) return REAL_LINES.nouvelan
   if (feast) return REAL_LINES.fete.map((t) => t.replace('{x}', feast.name))
+  if (m === 1 && d <= 17) return REAL_LINES.janvier
   if (h >= 23 || h < 5) return REAL_LINES.nuit
   if (h < 8) return REAL_LINES.matin
   if (w === 1) return REAL_LINES.lundi
