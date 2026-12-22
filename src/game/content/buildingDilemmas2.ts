@@ -66,7 +66,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     id: 'telesiege-demande', title: 'Une demande en l’air', img: 'histoires/panne', needs: 'telesiege', once: true,
     text: 'Un rider voudrait que le télésiège s’arrête deux minutes, à mi-hauteur, à 16 h précises. Il a une bague dans son gant, et les mains qui tremblent.',
     choices: [
-      { label: 'Arrêter le télésiège', text: 'Deux minutes de silence, puis un « oui » que l’on entend jusqu’au parking. Tous les sièges applaudissent.', out: { rep: 5, sat: [5, 3] }, risk: { chance: 0.25, text: 'La bague tombe. Quarante riders la cherchent jusqu’au soir, et c’est elle qui la retrouve. Elle dit oui.', out: { rep: 6, sat: [3, 3] } } },
+      { label: 'Arrêter le télésiège', text: 'Deux minutes de silence, puis un « oui » que l’on entend jusqu’au parking. Tous les sièges applaudissent.', out: { rep: 5, sat: [5, 3], then: ['fiances2', 32] }, risk: { chance: 0.25, text: 'La bague tombe. Quarante riders la cherchent jusqu’au soir, et c’est elle qui la retrouve. Elle dit oui.', out: { rep: 6, sat: [3, 3], then: ['fiances2', 32] } } },
       { label: 'Lui proposer plutôt l’arrivée', text: 'Il fait sa demande casque sur la tête, à bout de souffle. Elle dit oui avant la fin de la phrase.', out: { rep: 3, sat: [2, 2] } },
     ],
   },
@@ -109,7 +109,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     id: 'parking-peinture', title: 'Un dessin sur le parking', img: 'histoires/parkingvide', needs: 'parking2', once: true,
     text: 'Les lignes du nouveau parking sont à peindre. Le peintre propose autre chose : un immense vélo, dont les rayons seraient les places.',
     choices: [
-      { label: 'Peindre le vélo géant', cost: 0.12, text: 'Vu d’en haut, c’est magnifique. Vu d’en bas, personne ne sait où se garer, mais tout le monde trouve cela beau.', out: { rep: 4, demand: [12, 5] }, risk: { chance: 0.25, text: 'Le vélo a trois roues. Le peintre assure que c’est voulu. Les gens viennent les compter.', out: { rep: 2, demand: [9, 4] } } },
+      { label: 'Peindre le vélo géant', cost: 0.12, text: 'Vu d’en haut, c’est magnifique. Vu d’en bas, personne ne sait où se garer, mais tout le monde trouve cela beau.', out: { rep: 4, demand: [12, 5], then: ['velo-geant2', 25] }, risk: { chance: 0.25, text: 'Le vélo a trois roues. Le peintre assure que c’est voulu. Les gens viennent les compter.', out: { rep: 2, demand: [9, 4], then: ['velo-geant2', 25] } } },
       { label: 'Des lignes droites, comme partout', cost: 0.03, text: 'Tout le monde se gare du premier coup. C’est moins beau, et très reposant.', out: { sat: [2, 5] } },
     ],
   },

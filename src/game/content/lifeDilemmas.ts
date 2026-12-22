@@ -67,7 +67,7 @@ const LIFE: Dilemma[] = [
     id: 'record-monde', title: 'Le plus long train de vélos', img: 'histoires/train', level: 6, once: true, months: [2, 3, 4, 5],
     text: 'Un club propose de battre un record : le plus long train de vélos en descente. Il faut trois cents personnes et aucun freinage brusque.',
     choices: [
-      { label: 'Tenter le record', cost: 0.25, text: 'Trois cent douze ! L’officielle a levé le pouce avant de signer le certificat.', out: { demand: [30, 4], gems: 10, rep: 4 }, risk: { chance: 0.4, text: 'Le numéro 84 a voulu saluer sa mère. Pas de record, mais la photo du tas est splendide.', out: { demand: [15, 3], sat: [3, 2] } } },
+      { label: 'Tenter le record', cost: 0.25, text: 'Trois cent douze ! L’officielle a levé le pouce avant de signer le certificat.', out: { demand: [30, 4], gems: 10, rep: 4, then: ['train2', 40] }, risk: { chance: 0.4, text: 'Le numéro 84 a voulu saluer sa mère. Pas de record, mais la photo du tas est splendide.', out: { demand: [15, 3], sat: [3, 2] } } },
       { label: 'Préférer un train d’enfants', text: 'Quarante petits en file indienne, une sonnette chacun. On les entendait depuis le sommet.', out: { sat: [5, 3], rep: 3 } },
     ],
   },
