@@ -1,6 +1,7 @@
 // Onglet « Vie » : tout ce qui se raconte au parc, à part des chiffres du bilan.
 import { useEngine } from '../context'
 import { contentImg } from '../content/img'
+import { Crew } from '../content/Crew'
 import { Dog } from '../content/Dog'
 import { Duel } from '../content/Duel'
 import { FormerParks } from '../content/FormerParks'
@@ -20,6 +21,7 @@ export function ViePane() {
       <Duel s={s} />
       <Dog engine={e} />
       {empty && <div className="event-box with-scene calm"><img src={contentImg('histoires/carnet')} alt="" /><p><b>Une page blanche</b> · Les premières histoires du parc s’écriront ici : avis des visiteurs, gazette, rencontres.</p></div>}
+      <Crew engine={e} />
       <Gazette s={s} />
       <FormerParks s={s} />
       <Guestbook s={s} />

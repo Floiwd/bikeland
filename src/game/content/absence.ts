@@ -92,10 +92,10 @@ export const NOTES: Partial<Record<BuildingId, [string, string, string]>> = {
   ],
 }
 /** `seed` : la durée d'absence, pour garder le même mot tant que la fenêtre est ouverte. */
-export function absenceNote(s: GameState, seed: number): { from: string; text: string } | null {
+export function absenceNote(s: GameState, seed: number): { id: BuildingId; from: string; text: string } | null {
   const ids = (Object.keys(NOTES) as BuildingId[]).filter((b) => s.buildings[b].manager && isBuilt(s, b))
   if (!ids.length) return null
   const n = Math.abs(Math.floor(seed))
   const id = ids[n % ids.length]
-  return { from: STAFF[id]!.name, text: NOTES[id]![Math.floor(n / ids.length) % 3] }
+  return { id, from: STAFF[id]!.name, text: NOTES[id]![Math.floor(n / ids.length) % 3] }
 }
