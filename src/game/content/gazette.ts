@@ -1,4 +1,5 @@
 // La gazette locale : une édition par semaine, écrite d'après ce qui s'est vraiment passé au parc.
+import { descents, freshWin } from './descent'
 import { LOCALS, chaptersOf } from './regulars'
 import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
@@ -119,6 +120,8 @@ export const ANGLES: Angle[] = [
   { id: 'perle', img: 'objets/carte', weight: 5, when: (s) => chaptersOf(s, 'perle') >= 5, title: () => 'La carte des endroits où il ne se passe rien', lead: () => 'Perle y a mis des cailloux, un banc et un silence. La mairie voulait y ajouter la mairie. Perle a répondu qu’elle passerait écouter.' },
   { id: 'kevin', img: 'objets/chaussette', weight: 5, when: (s) => chaptersOf(s, 'kevin') >= 5, title: () => 'La chaussette rayée est retrouvée, fin des recherches', lead: () => 'Elle était dans l’autre. Les neuf chaussettes confiées à Kévin cherchent toujours leur propriétaire. Se présenter au bureau, avec le pied.' },
   ...LOCALS.map((x): Angle => ({ id: x.id, img: x.img, weight: 5, when: (s) => chaptersOf(s, x.id) >= 5, title: () => x.une.title, lead: () => x.une.lead })),
+  { id: 'patron-champion', img: 'histoires/victoire', weight: 6, when: (s) => !!freshWin(s), title: (s) => `Le patron du parc bat ${freshWin(s)} au chrono`, lead: () => 'Le chronomètre a été vérifié, puis pesé, puis vérifié. « Je connaissais un peu la piste », a déclaré le vainqueur, qui en est propriétaire.' },
+  { id: 'patron-roule', img: 'histoires/virage', weight: 3, when: (s) => descents(s) >= 3 && lately(s, 'descente-jour'), title: () => 'Mais qui est ce rider qui a les clés du portail ?', lead: () => 'On le voit chaque jour ou presque, seul, à lire le terrain comme un journal. Notre journal, justement, l’a reconnu : c’est le patron. Il roule. Et il range derrière lui.' },
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },
   { id: 'dictionnaire', img: 'histoires/carnet', weight: 1, when: () => true, title: () => 'Parlez-vous le rider ?', lead: () => '« Ça passe » signifie « je n’ai pas regardé ». « Petite montée » signifie « prends à manger ». Notre lexique complet, à découper.' },
   { id: 'sondage', img: 'histoires/randonneurs', weight: 1, when: () => true, title: () => 'Sondage : 100 % des riders ont mal quelque part', lead: () => 'Parmi eux, 94 % reviennent le lendemain. Les 6 % restants sont revenus le soir même.' },
