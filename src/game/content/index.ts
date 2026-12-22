@@ -11,6 +11,7 @@ import { staffVisits } from './staffDilemmas'
 import { tellLegends } from './legends'
 import { overhear } from './banter'
 import { announceAnimal } from './animals'
+import { tickTrips } from './trips'
 import { tickParty } from './festival'
 import { announceTreasure } from './treasure'
 import { announcePupil } from './pupils'
@@ -59,6 +60,7 @@ export function contentStartDay(s: GameState) {
   announcePupil(s)
   announceTreasure(s)
   tickParty(s)
+  tickTrips(s)
   scheduleDeeds(s)
   announceGuide(s)
   const issue = writeGazette(s)

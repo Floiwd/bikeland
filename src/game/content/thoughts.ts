@@ -1,5 +1,6 @@
 // Ce que pense un rider quand on le touche sur la carte : son prénom, et une phrase selon ce qu'il est en train de vivre.
 import { surprise } from './surprises'
+import { away } from './trips'
 import { attempt } from './feats'
 import { BUILDINGS, NIGHT_START, PISTES, WORLD_ID, type BuildingId } from '../data'
 import { groupDef } from '../bookings'
@@ -142,6 +143,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   if (!isBuilt(s, 'toilettes') && r.phase !== 'riding') out.push('Où sont les toilettes ? Pardon ? Comment ça, dans la forêt ?')
   if (s.content.flags.mascotte) out.push('J’ai caressé le chien. J’ai donc réussi ma journée.')
   if (preparing(s)) out.push('Il paraît qu’il y a une fête au parc. J’ai mis mon maillot propre. Enfin, le moins sale.')
+  if (away(s)) out.push(`Le club est parti rouler ailleurs. Destination : ${away(s)!.trip.name}. Moi, j’ai la même chose en plus près.`)
   if (surprise(s)) out.push('Il y a quelque chose au bord de la piste. J’ai dit bonjour, dans le doute.')
   if (attempt(s)?.today) out.push('On m’a dit de sourire au notaire. Lequel est le notaire ? Dans le doute, je souris à tout le monde.')
   if (freshParty(s)) out.push('J’ai encore la musique de la fête dans la tête. Je pédale en rythme.')

@@ -2,6 +2,7 @@
 import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
 import { featRank, featsDone } from './feats'
 import { found } from './surprises'
+import { tripsSeen } from './trips'
 import { nightsSeen } from './nights'
 import { excusesHeard } from './excuses'
 import type { GameState } from '../state'
@@ -142,6 +143,7 @@ const T: Template[] = [
   { id: 'v-annonce', stars: 5, text: 'J’avais passé une petite annonce. C’est le patron du parc qui a répondu. Je n’ai rien vendu, mais j’ai ri.', when: (s) => (s.content.counters.annonces ?? 0) >= 2, weight: 2 },
   { id: 'v-pose', stars: 5, text: 'Il y avait un piano au bord de la piste. Personne n’a su m’expliquer. J’ai joué, puis je suis redescendu.', when: (s) => found(s, 'piano'), weight: 2 },
   { id: 'v-brebis', stars: 4, text: 'Une brebis m’a refusé la priorité. Elle avait raison.', when: (s) => found(s, 'brebis'), weight: 2 },
+  { id: 'v-voyage', stars: 5, text: 'Le club nous a raconté son voyage pendant toute la montée. On a raté l’arrêt. Deux fois.', when: (s) => tripsSeen(s) >= 1, weight: 2 },
   { id: 'v-nuit', stars: 5, text: 'Venu pour une descente de nuit, reparti avec un club, un thermos et trois accords de guitare.', when: (s) => nightsSeen(s) >= 2, weight: 2 },
   { id: 'v-parrain', stars: 5, text: 'J’ai regardé l’entraînement du coureur du parc. J’ai mal aux jambes, et je n’ai pas quitté mon banc.', when: (s) => !!s.content.championship.sponsored, weight: 2 },
   // météo et événements
