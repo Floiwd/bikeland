@@ -17,6 +17,7 @@ import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
 import { STAR_DILEMMAS } from './starDilemmas'
 import { GROUP_DILEMMAS } from './groupDilemmas'
+import { NAME_DILEMMA, setParkName } from './parkname'
 import { STAFF_DILEMMAS } from './staffDilemmas'
 import { seasonTheme } from './seasons'
 
@@ -29,6 +30,7 @@ export interface Outcome {
   sat?: [pts: number, days: number]
   cond?: number // état de toutes les pistes ouvertes
   flag?: string
+  name?: string // nouveau nom du parc
   then?: [id: string, days: number] // suite de l'histoire
 }
 export interface Choice {
@@ -319,7 +321,7 @@ export const DILEMMAS: Dilemma[] = [
   ...BUILDING_DILEMMAS,
   ...LONG_DILEMMAS,
   ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS,
-  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS,
+  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, NAME_DILEMMA,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
@@ -394,6 +396,7 @@ export function applyOutcome(s: GameState, o: Outcome, label: string) {
   // un effet d'un jour compte aussi pour le reste de la journée en cours
   if (o.demand) s.content.effects.push({ label, demand: o.demand[0], until: s.totalDays + o.demand[1] })
   if (o.sat) s.content.effects.push({ label, sat: o.sat[0], until: s.totalDays + o.sat[1] })
+  if (o.name) setParkName(s, o.name)
   if (o.flag) s.content.flags[o.flag] = true
   if (o.then) s.content.followUps.push({ id: o.then[0], day: s.totalDays + o.then[1] })
 }
@@ -423,6 +426,7 @@ export function outcomeChips(s: GameState, o: Outcome): { text: string; good: bo
   const sign = (n: number) => (n > 0 ? '+' : '−') + Math.abs(n).toLocaleString('fr-FR')
   const days = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
   const out: { text: string; good: boolean }[] = []
+  if (o.name) out.push({ text: `Nouveau nom : ${o.name}`, good: true })
   if (o.money) out.push({ text: `${sign(amount(s, o.money))} €`, good: o.money > 0 })
   if (o.gems) out.push({ text: `${sign(o.gems)} gemmes`, good: true })
   if (o.demand) out.push({ text: `${sign(o.demand[0])} % d’affluence, ${days(o.demand[1])}`, good: o.demand[0] > 0 })

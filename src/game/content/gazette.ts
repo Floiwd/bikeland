@@ -41,6 +41,7 @@ interface Angle { id: string; img: string; weight: number; when: (s: GameState, 
 
 /** Les unes possibles : la plus parlante passe d'abord, et on évite de répéter une une récente. */
 export const ANGLES: Angle[] = [
+  { id: 'nom', img: 'histoires/panneau', weight: 14, when: (s) => !!s.content.parkName && s.totalDays - (s.content.counters['nom-jour'] ?? -99) <= 7, title: (s) => `Il s’appelle « ${s.content.parkName} »`, lead: () => 'Le panneau est peint, le village en parle. Le facteur cherche encore le bon casier, et trois voisins assurent que l’idée venait d’eux.' },
   { id: 'boom', img: 'histoires/brocante', weight: 9, when: (_s, w) => !!w.before && w.riders > w.before.riders * 1.5, title: () => 'Mais d’où viennent tous ces gens ?', lead: (_s, w) => `${n(w.riders)} visiteurs cette semaine, contre ${n(w.before!.riders)} la précédente. Le boulanger a fermé à dix heures, faute de pain, et de force.` },
   { id: 'hausse', img: 'histoires/vacanciers', weight: 5, when: (_s, w) => !!w.before && w.riders > w.before.riders * 1.15, title: () => 'Le parc grandit, le parking transpire', lead: (_s, w) => `Avec ${n(w.riders)} visiteurs en sept jours, la fréquentation monte encore. Notre envoyé spécial cherche toujours sa voiture.` },
   { id: 'baisse', img: 'histoires/parkingvide', weight: 7, when: (_s, w) => !!w.before && w.riders < w.before.riders * 0.8, title: () => 'Semaine calme : on a entendu un oiseau', lead: (_s, w) => `Seulement ${n(w.riders)} visiteurs, contre ${n(w.before!.riders)} la semaine d’avant. L’oiseau, interrogé, se dit satisfait.` },

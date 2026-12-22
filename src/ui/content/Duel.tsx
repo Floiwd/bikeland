@@ -22,7 +22,7 @@ export function Duel({ s }: { s: GameState }) {
         <p>{fr(`« ${k.boast} »`)}</p>
       </div>
       <div className="scores">
-        <p><span>Toi</span><b>{d.day ? show(d.score) : '–'}</b></p>
+        <p><span>{s.content.parkName ?? 'Toi'}</span><b>{d.day ? show(d.score) : '–'}</b></p>
         <PBar v={d.score / top} />
         <p><span>Mega Ride</span><b>{d.day ? show(d.rival) : '–'}</b></p>
         <PBar v={d.rival / top} color="#8b5fc7" />
