@@ -62,6 +62,7 @@ export const HANDBOOK: HelpPage[] = [
     ['Les panneaux', 'Tous les trois jours, à la centrale solaire : mets les neuf panneaux au soleil, chaque geste entraîne les voisins.'],
     ['La table bancale', 'Tous les trois jours, à l’aire de pique-nique : partage les objets pour avoir le même poids des deux côtés.'],
     ['Les dossiers', 'Tous les trois jours, sur la fiche du bureau : remets dans l’ordre les lettres de trois mots du métier.'],
+    ['Les casse-tête', 'Huit bâtiments ont le leur. Gestion, onglet Vie, dit lesquels attendent et t’y emmène.'],
     ['Le parfum du mois', 'Tous les quatre jours, sur la fiche du glacier : réunis les trois goûts demandés, sans celui qui fâche.'],
     ['Le grand jeu', 'Au dos de chaque gazette, onglet Vie : cinq questions sur ton propre parc.'],
     ['La capsule', 'Enterre un objet et un mot dans l’onglet Vie. Une saison plus tard, déterre-les et mesure le chemin.'],

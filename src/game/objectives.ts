@@ -19,6 +19,7 @@ import { WHISPERS, lockersDone } from './content/lockers'
 import { STORED, panelsDone } from './content/panels'
 import { CARVED, tablesSet } from './content/tilt'
 import { WORDS, wordsKnown } from './content/lexicon'
+import { PUZZLES, puzzlesFull } from './content/puzzles'
 import { CRAVINGS, menuCount } from './content/flavors'
 import { notebook } from './content/notebooks'
 import { placesVisited } from './content/placesAgain'
@@ -206,6 +207,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'panneaux12', title: 'Règle 12 fois les panneaux de Nestor', progress: (s) => [panelsDone(s), STORED.length], money: 100000, gems: 25 },
   { id: 'bancales12', title: 'Lis les 12 inscriptions sous la table', progress: (s) => [tablesSet(s), CARVED.length], money: 70000, gems: 20 },
   { id: 'mots36', title: 'Complète le lexique d’Eugénie', progress: (s) => [wordsKnown(s), WORDS.length], money: 80000, gems: 25 },
+  { id: 'casse-tete8', title: 'Termine les 8 collections de casse-tête', progress: (s) => [puzzlesFull(s), PUZZLES.length], money: 400000, gems: 60 },
   { id: 'parfums12', title: 'Compose les 12 parfums de la carte de Luigi', progress: (s) => [menuCount(s), CRAVINGS.length], money: 90000, gems: 25 },
   { id: 'serviettes24', title: 'Accroche les 24 serviettes au mur du snack', progress: (s) => [napkinsUp(s), EATERS.length], money: 60000, gems: 20 },
   { id: 'surmesure6', title: 'Souffle une excuse parfaite à 6 personnes', progress: (s) => [Math.min(6, convincedCount(s)), 6], money: 90000, gems: 25 },
