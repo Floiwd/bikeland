@@ -6,7 +6,7 @@ import { addJournal } from './state'
 export interface Surprise { id: string; name: string; size?: number; found: string; after: string; world?: WorldId } // world : seulement sur cette montagne
 /** Une nouvelle surprise va à la fin, avec son image dans art/surprises/. */
 export const SURPRISES: Surprise[] = [
-  { id: 'tronc', name: 'Un sapin couché', found: 'Il est tombé cette nuit, sans prévenir et sans bruit. Le chef d’équipe le regarde comme un collègue parti trop tôt.', after: 'Il est devenu trois bancs, un porte-vélos et une cuillère en bois.' },
+  { id: 'tronc', name: 'Un tronc couché', found: 'Il est tombé cette nuit, sans prévenir et sans bruit. Le chef d’équipe le regarde comme un collègue parti trop tôt.', after: 'Il est devenu trois bancs, un porte-vélos et une cuillère en bois.' },
   { id: 'brebis', name: 'Une brebis décidée', found: 'Elle ne s’est pas perdue. Elle a choisi ce virage, elle le trouve bien, et elle attend tes arguments.', after: 'Il a fallu une carotte, une chanson et des excuses. Elle revient jeudi.' },
   { id: 'piano', name: 'Un piano droit', size: 1.15, found: 'Un piano. Debout, accordé, avec son tabouret. À douze cents mètres d’altitude.', after: 'Josiane en jouait très bien. Personne n’a pensé à lui demander pourquoi « jouait ».' },
   { id: 'nain', name: 'Un nain de jardin', size: 0.8, found: 'Il tient une petite carte et il a l’air de savoir où il va. C’est plus que la moitié des visiteurs.', after: 'M. Bouvier est venu le reconnaître. Le nain, lui, n’a rien dit.' },

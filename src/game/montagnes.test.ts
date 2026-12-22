@@ -73,5 +73,14 @@ describe('autres montagnes : tout est faisable', () => {
         .filter((p) => !inside(p) || under(p).length).map((p) => [p.name, p.x, p.y, under(p)])
       expect(wrong).toEqual([])
     })
+    it(`${world} : aucun texte de montagne enneigée`, async () => {
+      const { data } = await load(world)
+      const { DILEMMAS } = await import('./content/dilemmas'), { HOLIDAYS } = await import('./content/holidays')
+      const { NIGHTS } = await import('./content/nights'), { RACER_TALK } = await import('./content/racerTalk')
+      const here = <T extends object>(l: T[]) => l.filter((x) => { const w = (x as { world?: string | string[] }).world; return !w || w.includes(world) })
+      const texts = [...here(data.EVENTS), ...here(DILEMMAS), ...HOLIDAYS, ...NIGHTS, RACER_TALK].map((x) => JSON.stringify(x))
+      const alpine = /(^|[^a-zà-ÿ])(vaches?|marmottes?|chamois|mélèzes?|raclette|alpages?)(?![a-zà-ÿ])/i
+      expect(texts.filter((t) => alpine.test(t)).map((t) => t.slice(0, 90))).toEqual([])
+    })
   }
 })

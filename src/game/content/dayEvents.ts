@@ -57,7 +57,7 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'colonie', scene: 'scolaire', name: 'Colonie de vacances', desc: 'Vingt enfants en gilet jaune arrivent à 10 h. Courage aux moniteurs.', demand: 1, group: { size: 20, kind: 'debutant', at: H(10) }, icon: 'riders', months: [3, 4] },
   { id: 'chasse-croise', scene: 'travaux', name: 'Chassé-croisé des vacanciers', desc: 'Bouchons sur l’autoroute le matin, parking plein l’après-midi : +20 % d’affluence.', demand: 1.2, icon: 'chrono', months: [3, 4] },
   { id: 'etrangers', scene: 'car', name: 'Bus de riders étrangers', desc: 'Seize riders venus d’Allemagne et d’Italie arrivent à 11 h avec leurs vélos de descente.', demand: 1.05, group: { size: 16, kind: 'confirme', at: H(11) }, icon: 'riders', months: [2, 3, 4], level: 5 },
-  { id: 'aout', scene: 'concert', name: 'Fête du village', desc: 'Fanfare, tombola et tartes aux myrtilles : +25 % d’affluence.', demand: 1.25, sat: 3, icon: 'sat-bon', months: [4], weight: 1.5 },
+  { id: 'aout', scene: 'concert', name: 'Fête du village', desc: 'Fanfare, tombola et tartes géantes : +25 % d’affluence.', demand: 1.25, sat: 3, icon: 'sat-bon', months: [4], weight: 1.5 },
   // --- automne ---
   { id: 'rentree', scene: 'scolaire', name: 'Jour de rentrée', desc: 'Les enfants sont en classe : 20 % de monde en moins, mais des pistes tranquilles.', demand: 0.8, sat: 3, icon: 'calendrier', months: [5], weight: 1.5 },
   { id: 'terre-parfaite', scene: 'terre', name: 'Terre parfaite', desc: 'Une petite pluie cette nuit, du grip partout. Les connaisseurs appellent ça « hero dirt ».', demand: 1.15, sat: 6, wear: 0.6, icon: 'star', months: [0, 1, 5, 6], weather: ['soleil', 'nuageux'] },
@@ -66,7 +66,8 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'brouillard', scene: 'brouillard', name: 'Brouillard givrant', desc: 'On ne voit pas à vingt mètres : 25 % de riders en moins.', demand: 0.75, sat: -2, icon: 'nuage', months: [0, 6], weather: ['nuageux', 'pluie'] },
   // --- météo ---
   { id: 'boue', scene: 'boue', name: 'Concours de boue', desc: 'Il pleut, et alors ? Les irréductibles se mesurent au plus sale : +25 % d’affluence.', demand: 1.25, sat: 5, wear: 1.8, icon: 'pluie', weather: ['pluie'] },
-  { id: 'arbre-tombe', scene: 'sapin', name: 'Arbre couché par l’orage', desc: 'Un sapin barre un virage. L’équipe tronçonne, les riders patientent.', demand: 0.9, sat: -2, icon: 'orage', weather: ['orage'], world: ['alpes', 'ile'] },
+  { id: 'arbre-tombe', scene: 'sapin', name: 'Arbre couché par l’orage', desc: 'Un sapin barre un virage. L’équipe tronçonne, les riders patientent.', demand: 0.9, sat: -2, icon: 'orage', weather: ['orage'], world: ['alpes'] },
+  { id: 'cocotier-tombe', scene: 'cocotier', name: 'Un cocotier en travers', desc: 'L’orage en a couché un sur un virage. L’équipe tronçonne, les riders boivent les noix.', demand: 0.9, sat: -2, icon: 'orage', weather: ['orage'], world: ['ile'] },
   // --- Canyon Rouge ---
   { id: 'tournage', scene: 'tournage', name: 'Tournage de western', desc: 'Une équipe de cinéma s’installe dans le canyon. Les curieux affluent : +30 %.', demand: 1.3, sat: 2, icon: 'star', world: ['canyon'] },
   { id: 'vent-sable', scene: 'sable', name: 'Vent de sable', desc: 'Lunettes obligatoires : 25 % de riders en moins et des pistes qui s’ensablent.', demand: 0.75, sat: -3, wear: 1.7, icon: 'nuage', world: ['canyon'] },

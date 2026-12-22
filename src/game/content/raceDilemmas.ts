@@ -54,7 +54,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     id: 'course-trophee', title: 'Le trophée a disparu', img: 'histoires/trophee', once: true, when: afterRace,
     text: 'La coupe a été oubliée sur le toit de la navette. La navette, elle, a fait onze allers-retours depuis.',
     choices: [
-      { label: 'Lancer une chasse au trésor', text: 'Un enfant la retrouve dans un buisson de myrtilles. Il l’a gardée le temps d’un selfie.', out: { sat: [4, 3], demand: [8, 3] } },
+      { label: 'Lancer une chasse au trésor', text: 'Un enfant la retrouve sous les gradins. Il l’a gardé le temps d’un selfie.', out: { sat: [4, 3], demand: [8, 3] } },
       { label: 'En commander une autre', cost: 0.1, text: 'La nouvelle est plus grande. L’ancienne réapparaît le lendemain, évidemment. Elle sert de vase.', out: { rep: 2 } },
     ],
   },

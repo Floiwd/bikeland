@@ -43,7 +43,7 @@ export const SOUVENIR_LORE: Record<string, string> = {
   'tresor-canyon': 'Cuir de 1884, ressorts d’origine. Walt garantissait ses selles cent ans. Il avait vu petit.',
   'tresor-ile': 'Quarante maillons et une perle. Elle va à tout le monde, sauf au perroquet, qui insiste.',
   'exploit-moustache': 'Crin de cheval, colle d’acteur, trente ans de service. Elle a plus d’expérience que l’inspecteur.',
-  'exploit-reserve': 'La garde l’a laissé en partant. La dernière photo de la pellicule, c’est elle, prise par une marmotte.',
+  'exploit-reserve': 'La garde l’a laissé en partant. La dernière photo de la pellicule, c’est elle, prise par un animal très curieux.',
   'exploit-encheres': 'Adjugé, vendu, puis racheté le lendemain par le parc. Il n’avait jamais été aussi cher.',
   bague2: 'Dessus, deux mains boueuses et une alliance propre. Le photographe pleurait. Il dit que non.',
   retro2: 'Rose, turquoise, et deux tailles trop petit. Pascal affirme qu’il lui va encore.',
