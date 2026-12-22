@@ -71,7 +71,7 @@ const HELLO: Record<string, string> = {
   suzon: 'Si je vise mon frère, ça compte ?',
   bastien: 'Un fil, un vélo, cinq livraisons. C’est exactement mon lundi.',
   fanny: 'Ne me dis pas de regarder en bas. Ah. C’est le principe.',
-  aldebert: 'Nous avions un pigeon. Il était plus lent, mais il saluait.',
+  aldebert: 'D’habitude, j’envoie en recommandé. Ici, c’est la gravité qui signe.',
   honorine: 'J’ai lancé des crêpes toute ma vie. Un colis, c’est une crêpe pliée.',
 }
 export const courier = (s: GameState) => { const p = PUMPERS[(num(s, 'tournees') + 3) % PUMPERS.length]; return { id: p.id, name: p.name, hello: HELLO[p.id] } }

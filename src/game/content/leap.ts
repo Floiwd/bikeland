@@ -40,7 +40,7 @@ const HELLO: Record<string, string> = {
   suzon: 'Je veux tourner deux fois. Mon frère a dit une. Donc deux.',
   bastien: 'J’ai prévenu le bureau que je serais injoignable quelques secondes.',
   fanny: 'Si je crie, c’est de joie. Si je ne crie plus, viens voir.',
-  aldebert: 'Aucun membre de ma famille n’a quitté le sol depuis la montgolfière.',
+  aldebert: 'J’ai préparé un acte de décollage, en trois exemplaires. Signez là.',
   honorine: 'À mon âge, on ne saute plus. On décolle.',
 }
 /** L'élève de la séance : chacun son tour, d'une séance à l'autre. */
@@ -55,10 +55,10 @@ export const LEAP_BOOK: { id: string; name: string; at: number; title: string; i
   ['bastien', 10, 'Bastien, injoignable', 'Dix. Il a rappelé le bureau, toujours assis sur le coussin. Il a dit : « Je vais avoir du retard. Longtemps. »'],
   ['fanny', 6, 'Fanny crie de joie', 'Je suis allée voir quand même. C’était bien de la joie. Il y en avait partout.'],
   ['fanny', 10, 'Fanny, les yeux ouverts', 'Dix. Elle m’a avoué que d’habitude elle les ferme. Cette fois, elle a tout vu, et elle veut revoir.'],
-  ['aldebert', 6, 'Aldebert quitte le sol', 'Un cri à particule. Il s’est excusé auprès du coussin, puis il lui a serré un coin.'],
-  ['aldebert', 10, 'Aldebert, plus haut que la montgolfière', 'Dix. Il va faire ajouter un cadre dans l’escalier du manoir, entre l’ancêtre à la montgolfière et celui qui l’avait lâchée.'],
+  ['aldebert', 6, 'Aldebert quitte le sol', 'Un cri certifié conforme. Il s’est excusé auprès du coussin, puis il lui a serré un coin.'],
+  ['aldebert', 10, 'Aldebert, plus haut que prévu au contrat', 'Dix. Il a dressé le procès-verbal en l’air et l’a signé à l’arrivée. Le coussin a signé aussi, comme témoin.'],
   ['honorine', 6, 'Honorine décolle', 'Très beau cri. Elle ne l’a pas entendu, c’était sa mauvaise oreille. Je le lui ai refait.'],
-  ['honorine', 10, 'Honorine en orbite', 'Dix. Son club de tricot l’attendait en bas avec une banderole. La banderole était tricotée.'],
+  ['honorine', 10, 'Honorine en orbite', 'Dix. Son club de jardinage l’attendait en bas avec une banderole. Il y avait encore des racines au bout.'],
 ] as const).map(([id, at, title, text]) => ({ id, at, title, text, name: PUMPERS.find((p) => p.id === id)!.name, img: `eleves/${id}-${at === 10 ? 'diplome' : 'roule'}` }))
 
 /** Ce que Yolande dit du plus beau cri de la séance : raté, timide, franc, énorme, parfait. */

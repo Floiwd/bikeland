@@ -48,6 +48,7 @@ export const HANDBOOK: HelpPage[] = [
     ['Le rappel', 'Tous les trois jours, à la scène de concert : écoute les notes et rejoue-les dans l’ordre.'],
     ['Le grand rangement', 'Tous les trois jours, au parc enfants : retrouve huit objets dans l’herbe avant le goûter.'],
     ['Le colis volant', 'Tous les trois jours, à la tyrolienne : lâche cinq colis sur le bon toit, un peu en avance.'],
+    ['Le Grand Numéro', 'Un rendez-vous réussi en beauté vaut un billet. Tous les billets : une scène de plus du spectacle.'],
     ['En rythme', 'Une fois par jour, sur la fiche du pumptrack : crie « Pousse ! » quand l’élève passe dans un creux.'],
     ['La frise', 'Une fois par jour, sur la fiche du musée : range trois vraies dates de l’histoire du vélo.'],
     ['La descente à fond', 'Après trois sans-faute : neuf secondes par passage, et un sans-faute compte double pour la piste.'],
