@@ -64,7 +64,7 @@ export const PARTY_NEAR = [
   'Tu reçois {x}.',
   'On a retrouvé les guirlandes. Il faut maintenant les démêler. Au programme : {x}.',
   'Sur la liste des invités, une seule ligne : {x}.',
-  'L’équipe sort les tables. Trois sont bancales, comme d’habitude. Cette fois, place à {x}.',
+  'L’équipe sort les tables. Trois sont bancales, comme d’habitude. Cette fois, c’est pour {x}.',
   'Les lampions sont dépoussiérés, les voisins sont prévenus. On attend {x}.',
   'Tout le monde a une idée pour la soirée, et aucune ne va avec les autres. Les invités : {x}.',
 ]

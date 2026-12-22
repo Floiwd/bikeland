@@ -1,5 +1,6 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
+import { pickStar } from './content/starInvite'
 import { starArrives } from './content/starReturns'
 import { DARE_WON, RACE_ENDS, STAR_BACK, STAR_SAYS } from './content/headlines'
 import { inTurn } from './content/returning'
@@ -38,7 +39,7 @@ import { announceFormat, closeSeason, courseFit, fitPrize, formatOf, raceAllowed
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
 import { themeDemand, themeSat, themeWear } from './content/seasons'
-import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef } from './events'
+import { COMPET_COOLDOWN, COMPET_TIERS, STAR_LEVEL, STAR_PERK, starDef } from './events'
 import { starReview } from './content/starReviews'
 
 const WALK = 55
@@ -1179,9 +1180,6 @@ function startDay(s: GameState) {
   rollDaily(s)
   s.starToday = null
   if (parkLevel(s) >= STAR_LEVEL && Math.random() < 0.1 + s.reputation / 800 + Math.min(0.15, attractiveness(s) / 1500)) {
-    // une fois sur deux, la place est gardée pour quelqu'un qui n'est jamais venu
-    const fresh = STARS.filter((x) => !s.stars[x.id]?.visits)
-    const from = fresh.length && Math.random() < 0.5 ? fresh : STARS
-    s.starToday = from[Math.floor(Math.random() * from.length)].id
+    s.starToday = pickStar(s)
   }
 }

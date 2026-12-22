@@ -34,7 +34,7 @@ export function BilanPane() {
       </div>
       <div className="event-box calm with-scene">
         <img src={contentImg(sky.img)} alt="" />
-        <p><b>{sky.name}</b>, {sky.about}<br />« {sky.line} »</p>
+        <p><b>{sky.name}</b>, {sky.about}<br />{fr(`« ${sky.line} »`)}</p>
       </div>
       <div className="event-box calm with-scene">
         <img src={contentImg(month.img)} alt="" />

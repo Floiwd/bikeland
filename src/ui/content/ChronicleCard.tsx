@@ -1,4 +1,5 @@
 // Chronique de la montagne, dans les objectifs.
+import { fr } from './text'
 import type { Engine } from '../../game/engine'
 import { CHRONICLE_LEVEL, chronicleChapter, chronicleOf, chronicleStep, finishedTomes, previousEnd } from '../../game/content/chronicles'
 import { CHRONICLE_DEMAND } from '../../game/content/state'
@@ -27,7 +28,7 @@ export function ChronicleCard({ engine }: { engine: Engine }) {
           {past.map(({ tome: t, chapters, over }) => (
             <div key={t.title} className="past-tome">
               <b>{t.title}</b>
-              {chapters.map((c) => <p key={c.title}><b>{c.title}.</b> « {c.thanks} »</p>)}
+              {chapters.map((c) => <p key={c.title}><b>{c.title}.</b> {fr(`« ${c.thanks} »`)}</p>)}
               {over && <p className="muted">{t.end}</p>}
             </div>
           ))}

@@ -94,6 +94,8 @@ import { LAST_DILEMMAS } from './lastDilemmas'
 import { HOLE_DILEMMAS } from './holeDilemmas'
 import { recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
+import { STAR_REST, pickStar } from './starInvite'
+import { polish } from './polish'
 import { RESTARTS, RESTART_DILEMMAS } from './restartDilemmas'
 import { FIRSTS, FIRST_DAY, FIRST_DILEMMA, FIRST_DILEMMAS } from './firstDilemmas'
 import { TALES, taleDone, talePages, talePathsLeft } from './storybook'
@@ -422,6 +424,20 @@ describe('décisions', () => {
       if (w !== 'alpes') expect(d.world).toEqual([w])
     }
     for (const d of FIRST_DILEMMAS) for (const x of d.choices) expect(x.cost, x.label).toBeUndefined()
+  })
+  it('la relecture élide devant un prénom et emboîte les guillemets', () => {
+    expect(polish('Avis de Iñaki Etxeberria')).toBe('Avis d’Iñaki Etxeberria')
+    expect(polish('Il paraît que Océane suit le chien de Hippolyte.')).toBe('Il paraît qu’Océane suit le chien d’Hippolyte.')
+    for (const t of ['La canne à pêche de Hina', 'Le monde Idéal', 'Une borne de UCI', '« Un » et « deux »', '« pas fermé', 'Il dit « oui » « ']) expect(polish(t)).toBe(t)
+    expect(polish('« Il m’a dit « bonjour ». » +3 gemmes.')).toBe('« Il m’a dit “bonjour”. » +3 gemmes.')
+  })
+  it('une star ne revient pas avant une semaine', () => {
+    const s = newGame()
+    s.totalDays = 100
+    STARS.forEach((x, i) => { s.stars[x.id] = { visits: 1, day: i < 2 ? 100 - STAR_REST : 98 } })
+    for (let i = 0; i < 40; i++) expect(STARS.slice(0, 2).map((x) => x.id)).toContain(pickStar(s))
+    for (const x of STARS) s.stars[x.id].day = 99
+    expect(STARS.map((x) => x.id)).toContain(pickStar(s)) // toutes venues : la place reste prise
   })
   it('les trois parcs suivants commencent chacun par leur décision, une seule fois', () => {
     RESTARTS.forEach((id, i) => {
