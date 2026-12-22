@@ -3,6 +3,7 @@ import { useEngine } from '../context'
 import { contentImg } from '../content/img'
 import { Dog } from '../content/Dog'
 import { Duel } from '../content/Duel'
+import { FormerParks } from '../content/FormerParks'
 import { Gazette } from '../content/Gazette'
 import { Guestbook } from '../content/Guestbook'
 import { Journal } from '../content/Journal'
@@ -20,6 +21,7 @@ export function ViePane() {
       <Dog engine={e} />
       {empty && <div className="event-box with-scene calm"><img src={contentImg('histoires/carnet')} alt="" /><p><b>Une page blanche</b> · Les premières histoires du parc s’écriront ici : avis des visiteurs, gazette, rencontres.</p></div>}
       <Gazette s={s} />
+      <FormerParks s={s} />
       <Guestbook s={s} />
       <Journal s={s} />
     </>

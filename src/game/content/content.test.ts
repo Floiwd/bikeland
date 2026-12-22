@@ -14,6 +14,7 @@ import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
+import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
@@ -1136,5 +1137,37 @@ describe('carnet de Dérailleur', () => {
     s.totalDays = 7
     scheduleDog(s); scheduleDog(s)
     expect(s.content.followUps).toEqual([{ id: 'chien', day: 8 }])
+  })
+})
+
+describe('cartes des anciens parcs', () => {
+  it('chaque parc transmis écrit quatre fois, à son rythme, puis se tait', () => {
+    const s = newGame()
+    for (let d = 0; d < 20; d++) { s.totalDays++; tickCards(s) }
+    expect(s.content.journal).toEqual([]) // aucun parc transmis
+    s.prestige.count = 3
+    const gems = s.gems
+    let last = s.totalDays, seen = 0
+    for (let d = 0; d < 100; d++) {
+      s.totalDays++
+      tickCards(s)
+      const n = formerParks(s).reduce((a, p) => a + p.cards.length, 0)
+      if (n === seen) continue
+      expect(n - seen).toBe(1)
+      expect(s.totalDays - last).toBeGreaterThanOrEqual(CARD_EVERY)
+      last = s.totalDays; seen = n
+    }
+    expect(seen).toBe(12)
+    expect(s.gems - gems).toBe(3 * (3 * CARD_GEMS + LAST_CARD_GEMS))
+  })
+  it('repreneurs : dessins présents, textes tous différents, noms de parc retrouvés', () => {
+    for (const h of HEIRS) expect(files.has(`/public/art/${h.img}.png`), h.img).toBe(true)
+    expect(new Set(HEIRS.flatMap((h) => h.cards)).size).toBe(4 * HEIRS.length)
+    const s = newGame()
+    setParkName(s, 'Pic et Pédale')
+    s.totalDays = 12
+    writePage(s, true)
+    s.prestige.count = 1
+    expect(formerParks(s)[0].name).toBe('Pic et Pédale')
   })
 })
