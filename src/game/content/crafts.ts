@@ -76,13 +76,13 @@ export const CRAFT_TALK: Record<PlayId, [string, string, string]> = {
   pumptrack: ['Tu cries « Pousse ! » et mes jambes obéissent. Elles ne m’ont jamais écouté, moi.', 'J’ai fait un tour sans pédaler. J’ai regardé derrière moi : personne ne poussait.', 'On t’entend du parking. Ma voiture a pris les dos-d’âne en rythme.'],
 }
 export const CRAFT_NEWS: Record<PlayId, { title: string; lead: string }> = {
-  atelier: { title: 'Au parc, le patron écoute les vélos', lead: 'Trois propriétaires jurent que leur vélo va mieux depuis qu’on l’a compris. Le quatrième a repris rendez-vous, pour parler.' },
-  snack: { title: 'Le patron sert de tête, et ne se trompe plus', lead: 'Notre journaliste a commandé onze choses très vite. Tout est arrivé, plus une serviette. Il n’avait pas demandé la serviette. Il en avait besoin.' },
+  atelier: { title: 'Au parc, la direction écoute les vélos', lead: 'Trois propriétaires jurent que leur vélo va mieux depuis qu’on l’a compris. Le quatrième a repris rendez-vous, pour parler.' },
+  snack: { title: 'La direction sert de tête, et ne se trompe plus', lead: 'Notre journaliste a commandé onze choses très vite. Tout est arrivé, plus une serviette. Il n’avait pas demandé la serviette. Il en avait besoin.' },
   secours: { title: 'Une main sûre au poste de secours', lead: 'On y entre en grimaçant, on en sort avec un pansement et une plaisanterie. Certains demandent seulement la plaisanterie.' },
-  photo: { title: 'Le patron expose', lead: 'La vitrine du studio attire du monde. Une dame est restée longtemps devant une image. C’était un miroir, mais elle a beaucoup aimé.' },
-  lavage: { title: 'La boue n’a plus de secrets', lead: 'Un nain, un gâteau, un dentier : tout ce que la terre avait pris, le patron l’a rendu propre. La terre n’a pas souhaité s’exprimer.' },
+  photo: { title: 'La direction expose', lead: 'La vitrine du studio attire du monde. Une dame est restée longtemps devant une image. C’était un miroir, mais elle a beaucoup aimé.' },
+  lavage: { title: 'La boue n’a plus de secrets', lead: 'Un nain, un gâteau, un dentier : tout ce que la terre avait pris, la direction l’a rendu propre. La terre n’a pas souhaité s’exprimer.' },
   pumptrack: { title: 'Ils roulent sans pédaler, et c’est légal', lead: 'Au pumptrack, une voix crie « Pousse ! » et les vélos avancent tout seuls. Notre journaliste a essayé avec sa voiture. Elle est au garage.' },
-  musee: { title: 'Une mémoire d’éléphant au musée', lead: 'Le patron connaît la date de tout ce qui roule. Pour l’anniversaire de mariage, nos sources sont plus réservées.' },
+  musee: { title: 'Une mémoire d’éléphant au musée', lead: 'La direction connaît la date de tout ce qui roule. Pour l’anniversaire de mariage, nos sources sont plus réservées.' },
 }
 export const PLAYS = Object.keys(CRAFTS) as PlayId[]
 export const craftRank = (s: GameState, id: PlayId) => { const n = CRAFT_TOTAL[id](s); return CRAFT_AT.filter((at) => n >= at).length }

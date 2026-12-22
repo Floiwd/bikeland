@@ -48,7 +48,7 @@ export const OUTCOMES: Record<Exclude<Outcome, 'rate'>, string[]> = {
 export const LOST: Record<Outcome, number> = { juste: 0, mou: 1.9, arret: 5.2, chaud: 2.4, chute: 8.7, rate: 3.6 }
 /** Le mot de la fin : sans faute, presque, et à revoir. */
 export const FINISH: [string[], string[], string[]] = [
-  ['Pas une hésitation. {shaper} regarde son chrono, le secoue, puis te serre la main.', '{shaper} demande si tu cherches du travail. Tu en as déjà un : tout ceci.', 'Le bruit court que le patron roule bien. Le patron ne dément pas.', '{shaper} n’a rien dit. Pour qui connaît {shaper}, c’est énorme.', 'Des riders t’attendent en bas pour te demander la ligne.'],
+  ['Pas une hésitation. {shaper} regarde son chrono, le secoue, puis te serre la main.', '{shaper} demande si tu cherches du travail. Tu en as déjà un : tout ceci.', 'Le bruit court que la direction roule bien. La direction ne dément pas.', '{shaper} n’a rien dit. Pour qui connaît {shaper}, c’est énorme.', 'Des riders t’attendent en bas pour te demander la ligne.'],
   ['À une hésitation du temps de {shaper}. Une toute petite. On ne parlera que d’elle.', '{shaper} lève le pouce, presque droit.', 'Très joli. {shaper} a regardé ailleurs au bon moment.', 'Encore une fois et c’est la bonne, dit {shaper}. Demain, donc.'],
   ['Le principal, c’est de finir. {shaper} a prévu une brosse pour la terre.', 'Tu connais maintenant la piste de très près.', '{shaper} rappelle qu’il suffit de lire le terrain. Toi, tu l’as goûté.', 'Un petit t’a dit : « Moi aussi, au début. » Il a six ans.', 'Tu proposes de mettre l’arrivée un peu plus haut. {shaper} refuse.'],
 ]
@@ -158,6 +158,6 @@ export function finishDescent(s: GameState, id: string, choices: number[], run =
   if (rival && won) { beat(s, rival.id); c['champion-battu'] = s.totalDays; c['champion-qui'] = AUTOGRAPHS.findIndex((a) => a.id === rival.id) }
   const gems = DESCENT_GEMS[medal] + (rival && won ? RIVAL_GEMS : 0)
   const words = FINISH[medal], text = rival ? `${rival.name.split(' ')[0]} : « ${won ? rival.beaten : rival.wins} »` : words[Math.abs(s.totalDays) % words.length].replaceAll('{shaper}', name)
-  if (first) addJournal(s, `Première descente sans faute : ${PISTES[t].name}`, `Le patron a battu le temps de ${name}. ${name} demande à voir la vidéo.`, 'shapers/' + WORLD_ID)
+  if (first) addJournal(s, `Première descente sans faute : ${PISTES[t].name}`, `Tu as battu le temps de ${name}. ${name} demande à voir la vidéo.`, 'shapers/' + WORLD_ID)
   return { time: perfect + lost, shaper: perfect + (rival?.margin ?? 1.2), name: rival ? rival.name.split(' ')[0] : name, img: rival ? 'coureurs/' + rival.id : 'shapers/' + WORLD_ID, won, medal, gems, text, first, title: title && title[1] }
 }

@@ -64,7 +64,7 @@ export const REPAIR_GEMS = [0, 0, 1, 3] // selon le nombre de pannes trouvées
 /** Le mot d'Édouard à la fin, selon le nombre de pannes trouvées. */
 export const VERDICTS: string[][] = [
   ['Zéro. Tiens, prends un café. Et ne touche à rien.', 'On va dire que tu as tenu compagnie aux vélos. Ils en avaient besoin.'],
-  ['Une sur trois. Pour un patron, c’est une bonne moyenne.', 'Une bonne réponse. Les deux autres vélos ont préféré ne rien dire.'],
+  ['Une sur trois. Pour la direction, c’est une bonne moyenne.', 'Une bonne réponse. Les deux autres vélos ont préféré ne rien dire.'],
   ['Deux sur trois ! Je te laisse la clé de dix. Cinq minutes.', 'Deux sur trois. Le troisième, je le reprends en cachette.'],
   ['Trois sur trois. J’ai sorti un tablier à ton nom. Il attendait depuis l’ouverture.', 'Sans faute. La clé de dix te regarde autrement.', 'Trois sur trois ! Tu entends ce silence ? C’est un vélo qui va bien.'],
 ]

@@ -38,6 +38,7 @@ import { tickPostcards } from './postbox'
 import { tickDuel } from './duel'
 import { tickMystery } from './mystery'
 import { gazette, writeGazette } from './gazette'
+import { roomForHint } from './tips'
 import { announceTheme } from './seasons'
 import { writeReport } from './margaux'
 
@@ -84,16 +85,14 @@ export function contentStartDay(s: GameState) {
   announcePupil(s)
   announceMonitors(s)
   announceTreasure(s)
-  inviteDescent(s)
-  invitePlay(s)
-  inviteWheel(s)
-  inviteRace(s)
   tickPostcards(s)
   tickParty(s)
   tickTrips(s)
   tickEpilogues(s)
   scheduleDeeds(s)
   announceGuide(s)
+  // les invitations passent en dernier, s'il reste de la place : deux découvertes par matin, le reste attend le lendemain
+  for (const invite of [invitePlay, inviteDescent, inviteWheel, inviteRace]) if (roomForHint(s)) invite(s)
   const issue = writeGazette(s)
   if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title.replace(/« /g, '“').replace(/ »/g, '”')} » À lire dans Gestion, onglet Vie, avec un grand jeu au dos.`, img: issue.img })
   startMonthGoal(s)
