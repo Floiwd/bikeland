@@ -43,6 +43,7 @@ import { gazette, writeGazette } from './gazette'
 import { roomForHint } from './tips'
 import { announceTheme } from './seasons'
 import { writeReport } from './margaux'
+import { checkVow } from './vows'
 
 const EVENT_CHANCE = 0.4
 const EVENT_REST = 6 // jours avant qu'un même événement revienne
@@ -114,6 +115,7 @@ export function contentEndDay(s: GameState) {
   staffVisits(s)
   publishGuide(s)
   writeReport(s)
+  checkVow(s)
 }
 export function contentTick(s: GameState) {
   tickDilemma(s)
