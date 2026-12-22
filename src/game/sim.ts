@@ -434,7 +434,7 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme') {
   for (const b of PERK_BUILDINGS) {
     const sale = b.perk!.sale
     if (!sale || !isBuilt(s, b.id)) continue
-    if (Math.random() * 100 < upgradeValue(s, b.id, sale.chance)) {
+    if (Math.random() * 100 < upgradeValue(s, b.id, sale.chance) * (sale.weather?.[s.weather] ?? 1)) {
       const price = upgradeValue(s, b.id, sale.price)
       earn(s, b.id, price)
       s.today.services += price

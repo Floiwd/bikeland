@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COMBOS, ELEMENTS, EVENTS, LEVEL_XP, MONTHS, PISTES, STYLE, WEATHER } from '../data'
+import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER } from '../data'
 import { deserialize, newGame, serialize } from '../state'
 import * as sim from '../sim'
 import { DILEMMAS, choiceCost, dilemmaById, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
@@ -245,5 +245,24 @@ describe('livre d’or et chroniques', () => {
     s.pistes.lac.slots = ['virage', 'bosses', 'table', 'virage']
     expect(finishChronicleChapter(s)!.title).toBe('On se présente')
     expect(chronicleStep(s)).toBe(1)
+  })
+})
+
+describe('bâtiments et terrains', () => {
+  it('chaque bâtiment a son image, et ceux qui encaissent ont un coffre et un gérant', () => {
+    for (const b of Object.values(BUILDINGS)) {
+      if (b.build) expect(exists(b.id), b.id).toBe(true)
+      for (const u of b.upgrades) expect(u.values.length, `${b.id} ${u.id}`).toBe(u.costs.length + 1)
+      if (b.perk?.sale) { expect(REVENUE_BUILDINGS).toContain(b.id); expect(b.managerCost).toBeGreaterThan(0); expect(sim.capOf(newGame(), b.id)).toBeGreaterThan(0) }
+    }
+    expect(new Set(LOTS.map((l) => l.id)).size).toBe(LOTS.length)
+  })
+  it('un terrain ajouté apparaît dans une ancienne sauvegarde', () => {
+    const old = JSON.parse(serialize(newGame()))
+    delete old.lots['l-x12']
+    delete old.buildings.spa
+    const s = deserialize(JSON.stringify(old))!
+    expect(s.lots['l-x12']).toEqual({ owned: false, building: null, buildLeft: 0 })
+    expect(s.buildings.spa.levels.bains).toBe(0)
   })
 })
