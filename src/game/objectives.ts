@@ -8,6 +8,7 @@ import { pumpLaps } from './content/pumpLaps'
 import { datesPlaced } from './content/datesPlaced'
 import { photosTaken } from './content/photosTaken'
 import { landmarksSeen } from './content/landmarks'
+import { EATERS, napkinsUp } from './content/eaters'
 import { TAGS } from './content/tags'
 import { marcelPages, toursDone } from './content/memoirs'
 import { excusesHeard } from './content/excuses'
@@ -181,6 +182,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'faune12', title: 'Raconte 12 animaux en quatre photos chacun', progress: (s) => [talesDone(s), 12], money: 90000, gems: 30 },
   { id: 'marcel20', title: 'Écoute les corrections de Marcel', progress: (s) => [marcelPages(s), 20], money: 90000, gems: 30 },
   { id: 'nuits2', title: 'Vis la suite de 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsAgain(s)), 10], money: 90000, gems: 25 },
+  { id: 'serviettes24', title: 'Accroche les 24 serviettes au mur du snack', progress: (s) => [napkinsUp(s), EATERS.length], money: 60000, gems: 20 },
   { id: 'surmesure6', title: 'Souffle une excuse parfaite à 6 personnes', progress: (s) => [Math.min(6, convincedCount(s)), 6], money: 90000, gems: 25 },
   { id: 'nuits10', title: 'Vis 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsSeen(s)), 10], money: 70000, gems: 25 },
   { id: 'lumiere5', title: 'Éclaire toutes les pistes', progress: (s) => [PISTES.filter((p) => s.pistes[p.id].lit).length, PISTES.length], money: 120000, gems: 30 },

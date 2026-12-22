@@ -58,6 +58,7 @@ import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { MILESTONES, milestoneImg, milestonesSeen } from './milestones'
 import { ALL_ITEMS, LOST_ITEMS, RETURN_GEMS, isFound, isReturned, isThanked } from './lostfound'
 import { THANKS } from './thanks'
+import { EATERS, napkinUp } from './eaters'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
 export interface AlbumItem { key: string; name: string; img: string; hint: string; back?: string | ((s: GameState) => string | undefined); print?: { shot: Shot; at: (s: GameState) => Point | null }; sky?: string } // sky : une constellation à dessiner ; print : un tirage cadré par le joueur ; back : le verso, lu en touchant une carte trouvée
@@ -147,6 +148,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'duos', name: 'Quand ils se croisent', found: (s, k) => duoSeen(s, k),
     note: 'À partir de leur troisième chapitre, les habitués se rencontrent entre eux. Continue de leur parler.',
     items: REGULARS.map((x) => ({ key: x.id, name: `${x.name} et ${duoWith(x.id).name}`, img: duoWith(x.id).img, hint: 'Parle souvent aux deux', back: `${DUOS[x.id].title}. ${DUOS[x.id].text}` })),
+  },
+  {
+    id: 'serviettes', name: 'Le mur du snack', found: (s, k) => napkinUp(s, Number(k)),
+    note: 'Au coup de feu, chaque client servi sans erreur laisse un mot sur sa serviette. On l’accroche au mur.',
+    items: EATERS.map((x, i) => ({ key: String(i), name: x.who, img: x.img, hint: 'À servir sans erreur au snack', back: x.napkin })),
   },
   {
     id: 'surmesure', name: 'Excuses sur mesure', found: (s, id) => convinced(s, id),

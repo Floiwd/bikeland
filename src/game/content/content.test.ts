@@ -6,7 +6,8 @@ import { CRAFTS, HARD, hardOpen, CRAFT_AT, CRAFT_TALK, PLAYS, craftGoal, craftRa
 import { APART, FACTS, LABELS, dateOf, datesPlaced, facts, finishTimeline, laid, rightGap, timelineDone } from './timeline'
 import { MUD, MUD_WRONG, WASHED, finishMud, lumps, mudDone, mudWashed } from './mud'
 import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
-import { CHANGES, COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
+import { EATERS, napkinUp, napkinsUp } from './eaters'
+import { CHANGES, COUNTER, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
 import { CLOSE_CALLS } from './closeCalls'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
 import { AUTOGRAPHS as RACERS } from './autographs'
@@ -4771,6 +4772,12 @@ describe('ce que les riders disent du parc', () => {
     expect(orderRight(run[0], right[0].map((c) => (c + 1) % 3))).toBe(false)
     expect(finishOrders(s, run, right)).toMatchObject({ good: 3, gems: 3 })
     expect([ordersServed(s), ordersDone(s), finishOrders(s, run, right)]).toEqual([3, true, null])
+    // le mur du snack : une serviette par client bien servi, une seule fois
+    expect([napkinsUp(s), run.every((o) => napkinUp(s, EATERS.indexOf(o.eater)))]).toEqual([3, true])
+    for (const x of EATERS) { expect(x.napkin.length, x.who).toBeLessThanOrEqual(150); expect(x.napkin).not.toMatch(/['"]/); expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true) }
+    for (let d = 2; d <= 1 + EATERS.length / 3; d++) { s.totalDays = d; const r = orders(s); expect(finishOrders(s, r, r.map((o, i) => o.lines.map((l) => i ? l.right : (l.right + 1) % 3)))!.napkins).toBe(d === 1 + EATERS.length / 3 ? 0 : 2) }
+    for (let d = 20; d < 20 + EATERS.length / 3; d++) { s.totalDays = d; const r = orders(s); finishOrders(s, r, r.map((o) => o.lines.map((l) => l.right))) }
+    expect(OBJECTIVES.find((o) => o.id === 'serviettes24')!.progress(s)).toEqual([EATERS.length, EATERS.length])
   })
   it('à toi de jouer : seulement ce qui existe au parc, coché une fois fait, et la piste la moins maîtrisée d’abord', () => {
     const s = newGame(), [a, b] = PISTES
