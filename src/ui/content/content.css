@@ -334,6 +334,14 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .frise .gap button { width: 100%; min-height: 44px; border-radius: 12px; border: 2px dashed #c8901c; background: #ffe9ad; color: inherit; font-weight: 700; font-size: 14px; }
 
 /* l'enquête */
+.sky-dome { position: relative; width: min(100%, 41dvh); aspect-ratio: 1; margin: 0 auto 10px; border-radius: 20px; overflow: hidden; background: #0d1640; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sky-dome > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; filter: brightness(.3) saturate(.75) hue-rotate(15deg); pointer-events: none; }
+.sky-dome::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0a1238 0, rgba(17, 28, 84, .94) 55%, rgba(34, 44, 110, .6) 100%); } .sky-dome svg, .sky-dome .sky-star { z-index: 1; }
+.sky-dome svg, .sky-figure svg { position: absolute; inset: 0; width: 100%; height: 100%; } .sky-dome line { stroke: #ffe39a; stroke-width: .007; stroke-linecap: round; opacity: .85; } .sky-figure line { stroke: #a9bdf5; stroke-width: .018; stroke-linecap: round; opacity: .7; }
+.sky-star { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle, #fff 0 16%, rgba(222, 232, 255, .75) 26%, rgba(150, 178, 255, .22) 52%, transparent 70%); }
+.sky-dome .sky-star { pointer-events: none; opacity: 1; } .sky-dome .sky-star.lit { background: radial-gradient(circle, #fffbe8 0 20%, rgba(255, 219, 120, .95) 32%, rgba(255, 190, 70, .35) 56%, transparent 72%); scale: 1.45; } .sky-dome .sky-star.wrong { opacity: .28; }
+.sky-figure { position: relative; display: block; flex: none; width: 92px; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: linear-gradient(#111c50, #26337a); }
+.sky-ask { display: flex; gap: 12px; align-items: center; text-align: left; margin: 0 0 10px; } .sky-ask p { margin: 0; } .sky-ask small { display: block; margin-top: 4px; font-size: 13px; opacity: .75; }
 .pump-track { position: relative; width: 100%; aspect-ratio: 640 / 420; border-radius: 18px; overflow: hidden; background: #cfe3d4; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .pump-track canvas { display: block; width: 100%; height: 100%; }
 .pump-lap { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 12px; background: #fffaf0; font-size: 13.5px; font-weight: 700; }

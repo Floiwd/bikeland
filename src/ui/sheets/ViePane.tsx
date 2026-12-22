@@ -7,6 +7,7 @@ import { Dog } from '../content/Dog'
 import { Games } from '../content/Games'
 import { Duel } from '../content/Duel'
 import { Hosting } from '../content/Hosting'
+import { SkyCard } from '../content/Sky'
 import { Mystery } from '../content/Mystery'
 import { Trips } from '../content/Trips'
 import { Treasure } from '../content/Treasure'
@@ -31,6 +32,7 @@ import { hasMap, riddle, treasureDone } from '../../game/content/treasure'
 import { attempt, featsOpen } from '../../game/content/feats'
 import { readyToGo, tripsOpen } from '../../game/content/trips'
 import { duel } from '../../game/content/duel'
+import { skyOpen, skyWait } from '../../game/content/sky'
 import { hosting } from '../../game/content/hosting'
 import { casesClosed, openCase } from '../../game/content/mystery'
 
@@ -49,6 +51,7 @@ export function ViePane() {
     <>
       <Rounds engine={e} />
       <Games engine={e} />
+      {skyOpen(s) && !skyWait(s) && <SkyCard engine={e} />}
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
       {empty && <div className="event-box with-scene calm"><img src={contentImg('histoires/carnet')} alt="" /><p><b>Une page blanche</b> · Les premières histoires du parc s’écriront ici : avis des visiteurs, gazette, rencontres.</p></div>}
       <Crew engine={e} />

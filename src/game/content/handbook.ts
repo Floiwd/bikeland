@@ -43,6 +43,7 @@ export const HANDBOOK: HelpPage[] = [
     ['Le bon geste', 'Une fois par jour, sur la fiche du poste de secours : trois blessés, et les vrais premiers gestes.'],
     ['La bonne photo', 'Une fois par jour, sur la fiche du studio photo : trouve le sujet décrit et cadre-le bien au milieu.'],
     ['Sous la boue', 'Une fois par jour, sur la fiche du lavage : frotte du doigt et reconnais l’objet, avec un seul seau.'],
+    ['La séance du ciel', 'Tous les trois jours, à l’observatoire : retrouve une vraie constellation parmi les étoiles.'],
     ['En rythme', 'Une fois par jour, sur la fiche du pumptrack : crie « Pousse ! » quand l’élève passe dans un creux.'],
     ['La frise', 'Une fois par jour, sur la fiche du musée : range trois vraies dates de l’histoire du vélo.'],
     ['La descente à fond', 'Après trois sans-faute : neuf secondes par passage, et un sans-faute compte double pour la piste.'],
