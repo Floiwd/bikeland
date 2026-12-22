@@ -3,7 +3,7 @@ import { WORLD_ID, type WorldId } from '../data'
 import { starDef } from '../events'
 import { eventDef, expectedRiders, monthIndex } from '../sim'
 import type { GameState, Rider } from '../state'
-import { from } from './crowdLines'
+import { from, shuffled } from './crowdLines'
 import { CRAFT_TALK, PLAYS, craftRank } from './crafts'
 import { lastDescent } from './descent'
 import { caseTalk } from './detective'
@@ -35,11 +35,20 @@ export const BUSY = [
   'Il y a tellement de monde que j’ai retrouvé un ancien voisin.',
   'J’ai salué quarante personnes. J’en connaissais deux.',
   'Le parc est plein. On se croise, on se tasse, on se fait des amis.',
+  'J’ai laissé passer quelqu’un. Il en a laissé passer un autre. On est restés là un bon moment.',
+  'Il y a du monde ! J’ai dit « pardon » à un poteau, par habitude.',
+  'Dans la file, on s’est présentés. En haut, on se tutoyait. En bas, on avait un projet.',
+  'Je cherche mon groupe. J’en ai trouvé un autre, très sympathique.',
+  'Autant de casques d’un coup, on dirait un champ de champignons pressés.',
 ]
 export const QUIET = [
   'Presque personne. J’ai la piste pour moi, et je lui parle.',
   'C’est si calme que j’entends mes pneus réfléchir.',
   'Pas un chat aujourd’hui. J’ai donc gagné toutes les courses.',
+  'Personne devant, personne derrière. J’ai mis mon clignotant quand même.',
+  'J’ai crié « piste ! ». L’écho m’a répondu « vas-y ».',
+  'Un jour comme ça, on peut choisir son virage et s’y asseoir.',
+  'Le parc est à moi. Je le rends ce soir, promis, et propre.',
 ]
 export const NOON = [
   'Mon ventre a pris la parole avant moi. Il propose des frites.',
@@ -99,5 +108,5 @@ export function dayTalk(s: GameState, r: Pick<Rider, 'id'>): string[] {
   if (s.time >= 12 * 60 && s.time < 14 * 60) out.push(from(NOON, r)[0])
   if (s.riders.length >= 40) out.push(from(BUSY, r)[0])
   else if (s.time >= 13 * 60 && usual >= 10 && came < usual * 0.4) out.push(from(QUIET, r)[0])
-  return from(out, r)
+  return from(out, shuffled(r))
 }

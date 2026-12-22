@@ -14,7 +14,7 @@ import { graduates } from './pupils'
 import { cluesFound, treasureDone } from './treasure'
 import { isLive } from './raceLive'
 import { dayTalk, monthTalk } from './riderDay'
-import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
+import { AT_SERVICE, GROUP_LINES, WANTS, from, shuffled } from './crowdLines'
 import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
 import { MORE_AHEAD } from './ahead2'
 import { MORE_SEEN, MORE_THEME, say } from './parkTalk'
@@ -135,7 +135,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
   if (g && GROUP_LINES[g.type]) out.push(...from(GROUP_LINES[g.type], r).slice(0, 4))
   if (r.down) return from(DOWN, r)
-  const sky = from(WEATHER[s.weather] ?? [], r).slice(0, 2)
+  const sky = from(WEATHER[s.weather] ?? [], shuffled(r)).slice(0, 2)
   const day = dayTalk(s, r)
   if (r.id % 3 === 2) out.push(...day.slice(0, 2)) // un autre parle d’abord de sa journée
   if (r.id % 3 === 1) out.push(...sky) // sous la pluie, un rider sur trois en parle d’abord
@@ -184,7 +184,7 @@ export const riderName = (r: Rider) => (r.star ? starDef(r.star).name : r.pro ? 
 export function riderThought(s: GameState, r: Rider, turn = 0): string {
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
   const list = r.star ? STAR_TALK[r.star].lines : thoughtsOf(s, r)
-  return `${riderName(r)}${g ? `, ${groupDef(g).name.toLowerCase()}` : ''} : « ${list[turn % list.length]} »`
+  return `${riderName(r)}${g ? `, ${groupDef(g).name.toLowerCase()}` : ''} : « ${list[turn % list.length].replace(/« /g, '“').replace(/ »/g, '”')} »`
 }
 /** Le rider le plus proche d'un point de la carte, s'il est vraiment sous le doigt. */
 export function riderAt(s: GameState, x: number, y: number, reach: number): Rider | null {

@@ -143,3 +143,10 @@ export const WANTS: Record<string, string[]> = {
 
 /** La même liste, commencée à un endroit différent pour chaque rider : deux voisins ne disent pas la même chose. */
 export const from = (list: string[], r: Pick<Rider, 'id'>): string[] => list.map((_, i) => list[(i + r.id) % list.length])
+/** Le même rider, numéro brassé : à utiliser pour choisir quand une autre règle dépend déjà de son numéro.
+    Sinon les deux tombent en cadence, et c'est toujours la même phrase qui sort. */
+export function shuffled(r: Pick<Rider, 'id'>): { id: number } {
+  let h = Math.imul(r.id + 1, 0x9e3779b1)
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b)
+  return { id: (h ^ (h >>> 13)) >>> 0 }
+}
