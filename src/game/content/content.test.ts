@@ -30,6 +30,7 @@ import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, c
 import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, lastCase, nickname } from './detective'
 import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from './hosting'
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
+import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
@@ -1717,6 +1718,16 @@ describe('en rythme, au pumptrack', () => {
     const time = (hard: boolean) => { let x = FROM, t = 0; while (x < TO) { x += speedAt(x, hard) / 60; t += 1 / 60 } return t }
     expect(time(false)).toBeLessThan(30)
     expect(time(true)).toBeLessThan(time(false) * 0.8)
+  })
+  it('la série continue d’un jour à l’autre, un creux raté la coupe, et Capucine relance à chaque défaite', () => {
+    const s = newGame(), gems = s.gems
+    expect(addStreak(s, all, HOLLOWS)).toMatchObject({ now: 18, best: 18, record: true, beaten: CAPUCINE[0] })
+    expect(addStreak(s, all, HOLLOWS)).toMatchObject({ now: 36, best: 36, beaten: CAPUCINE[1] })
+    expect(addStreak(s, all.filter((n) => n !== 4), HOLLOWS)).toMatchObject({ now: 14, best: 39, beaten: CAPUCINE[2] })
+    expect(addStreak(s, [], HOLLOWS)).toMatchObject({ now: 0, best: 39, record: false, beaten: null })
+    expect([streak(s), bestStreak(s), nextDare(s), s.gems - gems]).toEqual([0, 39, CAPUCINE[3], 11])
+    for (let d = 0; d < 12; d++) addStreak(s, all, HOLLOWS)
+    expect(nextDare(s)).toBeNull()
   })
   it('une fois par jour, seulement avec un pumptrack', () => {
     const s = newGame()
