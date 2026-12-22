@@ -8,6 +8,7 @@ import { SEASON_THEMES } from './seasons'
 import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
+import { NIGHTS, hasSeenNight } from './nights'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
@@ -64,6 +65,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'excuses', name: 'Le livre des excuses', found: hasExcuse,
     note: `Un rider qui vient de tomber a un visage au-dessus de la tête. Touche-le avant la fin de sa descente : il t’expliquera tout. ${EXCUSE_DAILY} nouvelles excuses par jour au plus.`,
     items: EXCUSES.map((x) => ({ key: x.id, name: x.name, img: 'histoires/' + x.img, hint: 'Après une chute', back: `« ${x.text} »` })),
+  },
+  {
+    id: 'nuits', name: 'Carnet de nuit', found: hasSeenNight,
+    note: 'Éclaire une piste : certains soirs, vers 19 h, il se passe quelque chose que le jour ne voit pas.',
+    items: NIGHTS.map((n) => ({ key: n.id, name: n.name, img: n.img, hint: n.clear ? 'Un soir de ciel dégagé' : 'Un soir de nocturne', back: n.text })),
   },
   {
     id: 'eleves', name: 'Carnet de pilotage', found: (s, k) => lessonsDone(s) > LESSON_CARDS.findIndex((c) => c.key === k),
