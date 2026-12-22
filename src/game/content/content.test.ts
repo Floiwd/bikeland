@@ -50,6 +50,8 @@ import { MILESTONES, checkMilestones } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
 import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES_4 } from './chronicles4'
+import { ANIMALS } from './animals'
+import { CHRONICLES_5 } from './chronicles5'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
@@ -327,15 +329,15 @@ describe('livre d’or et chroniques', () => {
     expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
   })
   it('chaque montagne a sa chronique complète, avec image', () => {
-    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3), ...Object.values(CHRONICLES_4)]) {
+    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3), ...Object.values(CHRONICLES_4), ...Object.values(CHRONICLES_5)]) {
       expect(c.chapters).toHaveLength(CHRONICLE_LENGTH)
       expect(exists(c.img)).toBe(true)
       for (const ch of c.chapters) expect(ch.progress(newGame())[1]).toBeGreaterThan(0)
     }
   })
-  it('les buts du dernier tome sont tous atteignables dans un parc au maximum', () => {
+  it('les buts des deux derniers tomes sont tous atteignables dans un parc au maximum', () => {
     const slotsOf = { verte: ['tunnel', 'baleine', 'virage', 'gue', 'bosses'], bleue: ['northshore', 'hip', 'bascule', 'stepdown', 'table', 'passerelle'], rouge: ['northshore', 'spirale', 'wallride', 'drop', 'hip', 'stepdown'], noire: ['rampe', 'gap', 'drop', 'northshore', 'spirale', 'wallride'] }
-    for (const c of Object.values(CHRONICLES_4)) for (const ch of c.chapters) {
+    for (const c of [...Object.values(CHRONICLES_4), ...Object.values(CHRONICLES_5)]) for (const ch of c.chapters) {
       // un aménagement varié, tout dans un seul style, ou le plus de combos possible
       const best = Math.max(...[null, 'flow', 'saut', 'technique', 'combos'].map((style) => {
         const s = newGame()
@@ -357,12 +359,13 @@ describe('livre d’or et chroniques', () => {
           st.lv = st.lv.map(() => ELEMENT_MAX)
         }
         const lots = Object.values(s.lots).filter((l) => !l.building)
-        ;(['snack', 'atelier', 'secours', 'ecole', 'parcenfants', 'resto'] as const).forEach((b, i) => {
+        ;(['snack', 'atelier', 'secours', 'ecole', 'parcenfants', 'resto', 'boutique', 'scene', 'camping'] as const).forEach((b, i) => {
           lots[i].building = b
           for (const u of BUILDINGS[b].upgrades) s.buildings[b].levels[u.id] = u.costs.length
         })
-        s.content.counters.races = 20
-        s.lastDay = { ...s.today, riders: 1600, satisfaction: 90 }
+        s.content.counters.races = 30
+        for (const [k, list] of [['animal:', ANIMALS], ['surprise:', SURPRISES], ['excuse:', EXCUSES], ['nuit:', NIGHTS], ['farfelu:fait-', FEATS]] as const) for (const x of list) s.content.counters[k + x.id] = 1
+        s.lastDay = { ...s.today, riders: 2000, satisfaction: 92 }
         return ch.progress(s)[0]
       }))
       const goal = ch.progress(newGame())[1]
@@ -392,6 +395,9 @@ describe('livre d’or et chroniques', () => {
     expect(chronicleOf(again)).toBe(CHRONICLES_4.alpes)
     again.content.counters.chronique = CHRONICLE_LENGTH * 4
     expect(contentDemand(again)).toBeCloseTo(1.24)
+    expect(chronicleOf(again)).toBe(CHRONICLES_5.alpes)
+    again.content.counters.chronique = CHRONICLE_LENGTH * 5
+    expect(contentDemand(again)).toBeCloseTo(1.3)
     expect(chronicleReady(again)).toBe(false)
     expect(finishChronicleChapter(again)).toBeNull()
   })
