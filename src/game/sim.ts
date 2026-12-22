@@ -819,7 +819,7 @@ export function tick(s: GameState, dt: number) {
     r.needs = ['pause']
     const known = starArrives(s, id)
     const care = tip(s, 'accueil') ? ' Soigne son accueil : Gestion, onglet Vie.' : ''
-    s.news.push({ title: known ? inTurn(STAR_BACK, s.totalDays).replace('{x}', starDef(id).name) : `${starDef(id).name} est au parc !`, text: (known ? `${known} Spécialité : ${STAR_PERK[id].text}.` : `${starDef(id).bio}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`) + care, img: 'portraits/' + id })
+    s.news.push({ title: known ? inTurn(STAR_BACK, s.totalDays).replace('{x}', starDef(id).name) : `${starDef(id).name} est au parc !`, text: (known ? `${known} Spécialité : ${STAR_PERK[id].text}.` : `${starDef(id).bio[0].toUpperCase()}${starDef(id).bio.slice(1)}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`) + care, img: 'portraits/' + id })
   }
 
   // --- arrivées des nocturnes ---
