@@ -138,6 +138,7 @@ const T: Template[] = [
   { id: 'v-riposte', stars: 5, text: 'Le directeur d’en face m’a demandé si c’était mieux ici. J’ai répondu la bouche pleine de tarte. Il a pris une part.', when: (s) => (s.content.counters['duel:dejoues'] ?? 0) > 0, weight: 2 },
   { id: 'v-farfelu', stars: 5, text: 'J’ai participé à un record du monde en tutu. Mon fils ne me parle plus, mais il a gardé la photo.', when: (s) => featRank(s, 'tutu') > 0, weight: 2 },
   { id: 'v-notaire', stars: 4, text: 'Un notaire a compté mes virages. Il en manque un, il revient demain.', when: (s) => featsDone(s) >= 2, weight: 2 },
+  { id: 'v-annonce', stars: 5, text: 'J’avais passé une petite annonce. C’est le patron du parc qui a répondu. Je n’ai rien vendu, mais j’ai ri.', when: (s) => (s.content.counters.annonces ?? 0) >= 2, weight: 2 },
   { id: 'v-nuit', stars: 5, text: 'Venu pour une descente de nuit, reparti avec un club, un thermos et trois accords de guitare.', when: (s) => nightsSeen(s) >= 2, weight: 2 },
   { id: 'v-parrain', stars: 5, text: 'J’ai regardé l’entraînement du coureur du parc. J’ai mal aux jambes, et je n’ai pas quitté mon banc.', when: (s) => !!s.content.championship.sponsored, weight: 2 },
   // météo et événements
