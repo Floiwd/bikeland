@@ -2,9 +2,12 @@ import { useState } from 'react'
 import { PISTES } from '../../game/data'
 import { COMPET_LEVEL, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK } from '../../game/events'
 import * as sim from '../../game/sim'
+import { Bookings } from './Progression'
+import { Buy } from '../common/Buy'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
 
+/** Agenda : groupes qui réservent, courses, visites de stars. */
 export function EventsPane() {
   const e = useEngine()
   const s = e.state
@@ -15,6 +18,7 @@ export function EventsPane() {
   const cd = sim.competCooldown(s)
   return (
     <>
+      <Bookings />
       <h3 className="section">Compétitions</h3>
       {lvl < COMPET_LEVEL ? (
         <p className="muted"><img className="inline" src={icon('cadenas')} alt="" /> Se débloque au niveau {COMPET_LEVEL}.</p>
@@ -39,7 +43,7 @@ export function EventsPane() {
             <div className="manager" key={t.name}>
               <img src={icon('competition')} alt="" />
               <p className="grow"><b>{t.name}</b><br /><span className="muted">{t.pros} pros · gains ×{String(t.prize).replace('.', ',')} · {lvl < t.level ? `niveau ${t.level}` : 'disponible'}</span></p>
-              <button className="btn gold" disabled={!pick || lvl < t.level || cd > 0 || s.money < t.cost} onClick={() => e.organizeCompetition(pick, i)}>{eur(t.cost)}</button>
+              {lvl < t.level || cd > 0 || !pick ? <button className="btn gold" disabled>{eur(t.cost)}</button> : <Buy tone="gold" cost={t.cost} onBuy={() => e.organizeCompetition(pick, i)} />}
             </div>
           ))}
         </>
