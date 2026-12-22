@@ -17,6 +17,7 @@ import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
 import { STAR_DILEMMAS } from './starDilemmas'
 import { GROUP_DILEMMAS } from './groupDilemmas'
+import { TRIP_DILEMMAS } from './tripDilemmas'
 import { NAME_DILEMMA, setParkName } from './parkname'
 import { DEED_DILEMMAS } from './deedDilemmas'
 import { STAFF_DILEMMAS } from './staffDilemmas'
@@ -55,6 +56,7 @@ export interface Dilemma {
   star?: string // seulement quand les quatre chapitres de cette star sont finis
   group?: string // proposée par ce groupe quand il devient fidèle (letters.ts)
   staff?: BuildingId // la demande de ce gérant (staffDilemmas.ts)
+  trip?: string // la visite de retour après ce voyage du club réussi (trips.ts)
   deed?: boolean // déclenchée par un exploit (deeds.ts)
   parks?: number // nouveaux parcs déjà lancés : la saga des parcs
   months?: number[]
@@ -323,7 +325,7 @@ export const DILEMMAS: Dilemma[] = [
   ...BUILDING_DILEMMAS,
   ...LONG_DILEMMAS,
   ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS,
-  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, ...DEED_DILEMMAS, NAME_DILEMMA,
+  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, ...DEED_DILEMMAS, ...TRIP_DILEMMAS, NAME_DILEMMA,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
