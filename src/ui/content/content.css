@@ -380,5 +380,7 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .pump-track.parcel-sky { aspect-ratio: 640 / 480; }
 .pump-track.wheel-slope { aspect-ratio: 640 / 740; width: min(100%, calc((84dvh - 130px) * .865)); margin: 0 auto; }
 .pump-lap.wheel-time { left: auto; right: 10px; } .pump-lap.wheel-time.late { color: #a5281a; }
+.wheel-stars { display: flex; justify-content: center; gap: 4px; margin: 6px 0; } .wheel-stars img { width: 34px; height: 34px; object-fit: contain; } .wheel-stars img.off { filter: grayscale(1); opacity: .35; }
+.wheel-lines { justify-content: center; } .wheel-lines button { flex: 0 1 auto; }
 .pump-say.wheel-say { top: 50px; right: auto; left: 10px; }
 .pump .tidy-ask { min-height: 64px; }
