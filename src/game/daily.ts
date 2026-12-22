@@ -29,9 +29,12 @@ export const DAILIES: DailyDef[] = [
   { id: 'pistes', title: () => 'Garde toutes tes pistes ouvertes au-dessus de 70 % d’état', value: (s) => Math.round(Math.min(...Object.values(s.pistes).filter((p) => p.open).map((p) => p.cond))), target: () => 70, gems: 4 },
   { id: 'forfaits', title: (t) => `Vends pour ${eur(t)} de forfaits`, value: (s) => s.today.forfaits, target: (s) => Math.max(100, Math.ceil(((s.lastDay?.forfaits ?? 250) * 1.12) / 10) * 10), gems: 4 },
   { id: 'sourires', title: (t) => `Renvoie tes visiteurs chez eux avec ${t} % de satisfaction en moyenne`, value: (s) => (s.today.visits ? Math.round(s.today.satisfaction / s.today.visits) : 0), target: (s) => Math.max(50, Math.min(88, (s.lastDay?.satisfaction ?? 65) + 2)), gems: 6 },
+  { id: 'coffres', title: () => 'Récolte à temps : aucun coffre plein jusqu’au soir', value: (s) => (s.today.lost > 0 ? 0 : 1), target: () => 1, gems: 5 },
   { id: 'travaux', title: (t) => (t > 1 ? `Fais ${t} travaux aujourd’hui : élément, renfort ou amélioration` : 'Pose un élément ou améliore un bâtiment aujourd’hui'), value: (s) => Math.max(0, works(s) - (s.daily?.from ?? 0)), from: works, target: (s) => (s.totalDays < 4 ? 1 : 3), gems: 5 },
 ]
 
+/** Les défis « jusqu'au soir », jugés à la fermeture. */
+export const EVENING = new Set(['sat', 'pistes', 'sourires', 'coffres'])
 export const dailyDef = (s: GameState) => DAILIES.find((d) => d.id === s.daily?.id)
 
 /** Tire le défi du jour (appelé au début de chaque journée). */
@@ -46,7 +49,7 @@ export function checkDaily(s: GameState, endOfDay = false) {
   const d = dailyDef(s)
   if (!st || !d || st.done) return
   const ok = d.value(s) >= st.target
-  if (d.id === 'sat' || d.id === 'pistes' || d.id === 'sourires') {
+  if (EVENING.has(d.id)) {
     if (endOfDay && ok) st.done = true
   } else if (ok) st.done = true
 }

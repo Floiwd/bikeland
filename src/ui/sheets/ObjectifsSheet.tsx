@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LEVEL_XP, levelOf } from '../../game/data'
 import { activeObjectives, claimable, isDone } from '../../game/objectives'
-import { dailyDef, dailyGems, dailyMoney } from '../../game/daily'
+import { EVENING, dailyDef, dailyGems, dailyMoney } from '../../game/daily'
 import { trophiesReady } from '../../game/progress'
 import { CHRONICLE_LEVEL, chronicleReady } from '../../game/content/chronicles'
 import { useEngine } from '../context'
@@ -81,7 +81,7 @@ export function DailyCard() {
   const v = d.value(s)
   return (
     <div className={'daily' + (st.done ? ' done' : '')}>
-      <div className="daily-head"><span>Défi du jour</span><span className="muted">{st.claimed ? 'Réussi ✓' : st.done ? 'Réussi !' : 'Nouveau défi chaque matin'}</span></div>
+      <div className="daily-head"><span>Défi du jour</span><span className="muted">{st.claimed ? 'Réussi ✓' : st.done ? 'Réussi !' : EVENING.has(d.id) ? 'Se juge à la fermeture' : 'Nouveau défi chaque matin'}</span></div>
       <b>{d.title(st.target)}</b>
       <PBar v={v / st.target} color={st.done ? undefined : '#ffbf1f'} />
       <div className="daily-foot">
