@@ -5,6 +5,7 @@ import { contentImg } from '../content/img'
 import { Crew } from '../content/Crew'
 import { Dog } from '../content/Dog'
 import { Duel } from '../content/Duel'
+import { Trips } from '../content/Trips'
 import { Treasure } from '../content/Treasure'
 import { Feats } from '../content/Feats'
 import { FormerParks } from '../content/FormerParks'
@@ -23,6 +24,7 @@ import { currentPupil, lessonWaiting, lessonsDone } from '../../game/content/pup
 import { freshParty, preparing, programReady } from '../../game/content/festival'
 import { hasMap, riddle, treasureDone } from '../../game/content/treasure'
 import { attempt, featsOpen } from '../../game/content/feats'
+import { readyToGo, tripsOpen } from '../../game/content/trips'
 import { duel } from '../../game/content/duel'
 
 export function ViePane() {
@@ -31,11 +33,11 @@ export function ViePane() {
   const c = s.content
   // ce qui attend un geste aujourd'hui passe devant ; l'ordre ne bouge plus tant que l'onglet reste ouvert
   const [order] = useState(() => {
-    const todo = { fete: (preparing(s) && !programReady(s)) || freshParty(s)?.day === s.totalDays, guide: inspection(s) && !unmasked(s), chien: hasDog(s) && !caredToday(s), eleve: lessonWaiting(s), tresor: !!riddle(s), animal: !!sighting(s), duel: true, record: !!attempt(s) }
-    return [...(['fete', 'guide', 'eleve', 'chien', 'tresor', 'animal', 'duel', 'record'] as const)].sort((a, b) => Number(todo[b]) - Number(todo[a]))
+    const todo = { fete: (preparing(s) && !programReady(s)) || freshParty(s)?.day === s.totalDays, guide: inspection(s) && !unmasked(s), chien: hasDog(s) && !caredToday(s), eleve: lessonWaiting(s), tresor: !!riddle(s), animal: !!sighting(s), duel: true, record: !!attempt(s), voyage: readyToGo(s) }
+    return [...(['fete', 'guide', 'eleve', 'chien', 'tresor', 'animal', 'duel', 'voyage', 'record'] as const)].sort((a, b) => Number(todo[b]) - Number(todo[a]))
   })
-  const empty = !hasDog(s) && parkLevel(s) < FAUNA_LEVEL && !currentPupil(s) && !lessonsDone(s) && !preparing(s) && !freshParty(s) && !hasMap(s) && !duel(s) && !featsOpen(s) && !c.gazette.length && !c.guestbook.length && !c.journal.length && !c.yearbook.length
-  const cards = { fete: <Party engine={e} />, duel: <Duel engine={e} />, chien: <Dog engine={e} />, tresor: <Treasure engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <Pupils engine={e} />, record: <Feats engine={e} /> }
+  const empty = !hasDog(s) && parkLevel(s) < FAUNA_LEVEL && !currentPupil(s) && !lessonsDone(s) && !preparing(s) && !freshParty(s) && !hasMap(s) && !duel(s) && !featsOpen(s) && !tripsOpen(s) && !c.gazette.length && !c.guestbook.length && !c.journal.length && !c.yearbook.length
+  const cards = { fete: <Party engine={e} />, duel: <Duel engine={e} />, chien: <Dog engine={e} />, tresor: <Treasure engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <Pupils engine={e} />, record: <Feats engine={e} />, voyage: <Trips engine={e} /> }
   return (
     <>
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}

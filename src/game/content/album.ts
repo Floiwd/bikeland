@@ -10,6 +10,7 @@ import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
 import { FEATS, featRank } from './feats'
 import { SURPRISES, found } from './surprises'
+import { TRIPS, tripRank } from './trips'
 import { NIGHTS, hasSeenNight } from './nights'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
@@ -77,6 +78,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'surprises', name: 'Posé là', found,
     note: 'Un jour sur deux, vers 10 h, quelque chose attend au bord d’une piste. Cherche sur la carte et touche l’objet.',
     items: SURPRISES.map((x) => ({ key: x.id, name: x.name, img: 'surprises/' + x.id, hint: 'Au bord d’une piste', back: `${x.found} ${x.after}` })),
+  },
+  {
+    id: 'voyages', name: 'Voyages du club', found: (s, id) => tripRank(s, id) > 0,
+    note: 'Dans Gestion, onglet Vie, envoie le minibus rouler ailleurs. Le bon bagage fait les bonnes histoires.',
+    items: TRIPS.map((t) => ({ key: t.id, name: t.name, img: 'voyages/' + t.id, hint: 'Une destination du minibus', back: t.good })),
   },
   {
     id: 'farfelus', name: 'Records farfelus', found: (s, id) => featRank(s, id) > 0,

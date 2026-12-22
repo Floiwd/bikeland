@@ -25,6 +25,7 @@ import { dig, hunt, riddle } from './content/treasure'
 import { condense } from './content/digest'
 import { announce, cancelFeat } from './content/feats'
 import { sendReply } from './content/smallads'
+import { sendBus, type Bag } from './content/trips'
 import { teach } from './content/pupils'
 import { setTraining } from './content/coach'
 import { applyTrailNames, nameTrail } from './content/trailnames'
@@ -364,6 +365,7 @@ export class Engine {
   announceFeat(id: string, dare: number) { if (announce(this.state, id, dare)) { this.notify(); this.save() } }
   cancelFeat() { cancelFeat(this.state); this.notify(); this.save() }
   replyAd(i: number) { if (sendReply(this.state, i)) { this.notify(); this.save() } }
+  sendBus(id: string, bag: Bag) { if (sendBus(this.state, id, bag)) { this.notify(); this.save() } }
   teach(tip: number) { const r = teach(this.state, tip); if (r) { this.notify(); this.save() } return r }
   /** Un coup de cloche au bord de la piste, une fois par passage. */
   ringBell(): boolean {

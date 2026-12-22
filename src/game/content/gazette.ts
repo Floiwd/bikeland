@@ -5,6 +5,7 @@ import { fairPrice, isBuilt, pisteFun } from '../sim'
 import { species } from './animals'
 import { featsDone } from './feats'
 import { surprisesFound } from './surprises'
+import { tripsSeen } from './trips'
 import { nightsSeen } from './nights'
 import { excusesHeard } from './excuses'
 import { partyReport, lower } from './festival'
@@ -88,6 +89,7 @@ export const ANGLES: Angle[] = [
   { id: 'riposte', img: 'histoires/directeur', weight: 6, when: (s) => (s.content.counters['duel:dejoues'] ?? 0) > 0, title: () => 'Mega Ride : un plan génial, encore raté', lead: () => 'Le directeur parle d’une fuite. Son stagiaire a tout raconté à la boulangerie, à la poste, puis à la boulangerie.' },
   { id: 'farfelus', img: 'histoires/critique', weight: 5, when: (s) => featsDone(s) >= 2, title: (s) => `${featsDone(s)} records, et un notaire épuisé`, lead: () => '« J’ai fait dix ans d’études pour compter des tutus », confie l’homme de loi. Il précise que ce sont ses meilleures années.' },
   { id: 'surprises', img: 'surprises/canard', weight: 5, when: (s) => surprisesFound(s) >= 3, title: () => 'Mais qui pose tout ça ?', lead: (s) => `${surprisesFound(s)} objets ramassés au bord des pistes. La gendarmerie n’a pas de piste. Le parc, si, et c’est bien le problème.` },
+  { id: 'voyages', img: 'voyages/ligurie', weight: 5, when: (s) => tripsSeen(s) >= 2, title: () => 'Ils sont partis à trois, ils reviennent avec onze histoires', lead: (s) => `${tripsSeen(s)} destinations au compteur du minibus du club. Le compteur, lui, est resté bloqué quelque part après la première.` },
   { id: 'nuits', img: 'histoires/nuit', weight: 5, when: (s) => nightsSeen(s) >= 2, title: () => 'Que font-ils là-haut, le soir ?', lead: () => 'Des lumières, des rires, un accordéon. Notre journaliste est monté vérifier à dix-neuf heures. Il n’a pas rendu son article.' },
   { id: 'parrain', img: 'histoires/maillots', weight: 7, when: (s) => !!s.content.championship.sponsored && (s.content.counters['coach:place'] ?? 0) > 0, title: (s) => `Dans la roue de ${s.content.championship.sponsored}`, lead: () => 'Notre journaliste a suivi une séance d’entraînement aux couleurs du parc. Il a tenu quatre minutes, dont trois à lacer ses chaussures.' },
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },

@@ -23,6 +23,7 @@ import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
 import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
+import { BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
 import { AHEAD, PLACE, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
@@ -2008,5 +2009,52 @@ describe('fêtes du vrai calendrier', () => {
       expect(giftIndex(new Date(2027, h.month - 1, h.day))).toBe(-1)
     }
     for (const w of WORLDS) expect(files.has(`/public/art/noel/${w.id}.png`), w.id).toBe(true)
+  })
+})
+
+describe('minibus du club', () => {
+  const ready = () => { const s = newGame(); s.xp = 9000; s.totalDays = 10; tickTrips(s); s.news = []; return s }
+  it('part, revient au bon jour, et le bon bagage rapporte plus', () => {
+    const s = ready(), gems = s.gems, trip = offers(s)[0]
+    expect(readyToGo(newGame())).toBe(false)
+    expect(sendBus(s, trip.id, trip.bag)).toBe(true)
+    expect(sendBus(s, offers(s)[1].id, 'pluie')).toBe(false)
+    expect(away(s)).toEqual({ trip, left: trip.days })
+    for (let i = 1; i < trip.days; i++) { s.totalDays++; tickTrips(s); expect(s.news).toHaveLength(0) }
+    s.totalDays++
+    tickTrips(s)
+    expect(s.news).toHaveLength(1)
+    expect(away(s)).toBeNull()
+    expect(readyToGo(s)).toBe(false) // on défait les sacs
+    expect(s.gems - gems).toBe(GOOD_BAG_GEMS + FIRST_TRIP_GEMS)
+    expect(s.content.effects).toHaveLength(1)
+    s.totalDays++
+    const bad = offers(s)[0], before = s.gems
+    expect(bad.id).not.toBe(trip.id)
+    expect(sendBus(s, bad.id, BAGS.find((b) => b.id !== bad.bag)!.id)).toBe(true)
+    s.totalDays += bad.days
+    tickTrips(s)
+    expect(s.gems - before).toBe(BAD_BAG_GEMS + FIRST_TRIP_GEMS)
+    expect(tripRank(s, bad.id)).toBe(1)
+  })
+  it('toutes les destinations se visitent, chacune avec son image ; un numéro abîmé ne bloque rien', () => {
+    const s = ready()
+    for (let n = 0; n < TRIPS.length; n++) {
+      const t = offers(s)[0]
+      expect(sendBus(s, t.id, t.bag)).toBe(true)
+      s.totalDays += t.days
+      tickTrips(s)
+      s.totalDays++
+    }
+    expect(tripsSeen(s)).toBe(TRIPS.length)
+    expect(offers(s)).toHaveLength(3)
+    for (const t of TRIPS) expect(files.has(`/public/art/voyages/${t.id}.png`), t.id).toBe(true)
+    for (const bad of [NaN, -3, 1e9]) {
+      const x = ready()
+      x.content.counters['voyage:no'] = 2
+      x.content.counters['voyage:retour'] = bad
+      tickTrips(x)
+      expect(away(x)).toBeNull()
+    }
   })
 })
