@@ -66,6 +66,7 @@ import { finishChapter, type Chapter } from './content/stories'
 import { findItem } from './content/lostfound'
 import { bury, digUp } from './content/capsule'
 import { serveFlavor } from './content/flavors'
+import { seatDinner } from './content/seating'
 import { finishQuiz } from './content/paperQuiz'
 import { setParkName } from './content/parkname'
 import { closeSeason } from './content/races'
@@ -717,6 +718,7 @@ export class Engine {
   planParty(slot: Slot, choice: number) { if (planParty(this.state, slot, choice)) { this.notify(); this.save() } }
   announceFeat(id: string, dare: number) { if (announce(this.state, id, dare)) { this.notify(); this.save() } }
   cancelFeat() { cancelFeat(this.state); this.notify(); this.save() }
+  seatDinner(plan: number[]) { const r = seatDinner(this.state, plan); if (r) { haptic(r.ok ? 'success' : 'light'); sfx(r.ok ? 'level' : 'tap'); this.notify(); this.save() } return r }
   serveFlavor(picks: number[]) { const r = serveFlavor(this.state, picks); if (r) { haptic(r.yes ? 'success' : 'light'); sfx(r.yes ? 'level' : 'tap'); this.notify(); this.save() } return r }
   buryCapsule(i: number) { const r = bury(this.state, i); if (r) { haptic('success'); sfx('build'); this.notify(); this.save() } return r }
   digCapsule() { const r = digUp(this.state); if (r) { haptic('success'); sfx('level'); this.notify(); this.save() } return r }

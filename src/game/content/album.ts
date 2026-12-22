@@ -58,6 +58,7 @@ import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { MILESTONES, milestoneImg, milestonesSeen } from './milestones'
 import { ALL_ITEMS, LOST_ITEMS, RETURN_GEMS, isFound, isReturned, isThanked } from './lostfound'
 import { THANKS } from './thanks'
+import { DINNERS, dinnerTold } from './seating'
 import { CRAVINGS, onMenu } from './flavors'
 import { KEEPSAKES, unearthed } from './capsule'
 import { EATERS, napkinUp } from './eaters'
@@ -155,6 +156,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'capsule', name: 'Dans la capsule', found: (s, k) => unearthed(s, Number(k)),
     note: 'Enterre un objet et un mot sur le parc, dans l’onglet Vie. Une saison plus tard, on déterre le tout.',
     items: KEEPSAKES.map((x, i) => ({ key: String(i), name: x.name, img: x.img, hint: 'À enterrer, puis à attendre', back: `${x.put} ${x.out}` })),
+  },
+  {
+    id: 'tablees', name: 'Les grandes tablées', found: (s, k) => dinnerTold(s, k),
+    note: 'Au restaurant, tous les trois jours, cinq stars à placer. Chaque table réussie laisse une histoire.',
+    items: STARS.map((x) => ({ key: x.id, name: DINNERS[x.id]?.title ?? x.name, img: 'portraits/' + x.id, hint: 'Une table à réussir au restaurant', back: DINNERS[x.id]?.text ?? x.bio })),
   },
   {
     id: 'parfums', name: 'La carte de Luigi', found: (s, k) => onMenu(s, Number(k)),
