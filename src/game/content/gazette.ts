@@ -51,6 +51,8 @@ interface Angle { id: string; img: string; weight: number; when: (s: GameState, 
 
 /** Ce qui date de moins d'une semaine, d'après un compteur de jour. */
 const lately = (s: GameState, key: string) => { const d = s.content.counters[key]; return Number.isFinite(d) && s.totalDays - d >= 0 && s.totalDays - d <= 7 }
+/** Cette décision s'est présentée dans la semaine. */
+const told = (s: GameState, id: string) => { const d = s.content.seen[id]; return Number.isFinite(d) && s.totalDays - d >= 0 && s.totalDays - d <= 7 }
 const party = (s: GameState) => (lately(s, 'fete:jour') ? partyReport(s) : null)
 const note = (s: GameState) => (lately(s, 'guide:jour') ? guideReport(s) : null)
 
@@ -100,6 +102,12 @@ export const ANGLES: Angle[] = [
   { id: 'formats', img: 'histoires/sprint', weight: 4, when: (s) => (s.content.counters.races ?? 0) >= 3, title: (s) => `${n(s.content.counters.races ?? 0)} courses, et toujours pas de perdant`, lead: () => 'Tous les coureurs battus ont une explication. Nous les publierons dans un numéro spécial, en trois volumes.' },
   { id: 'gadoue', img: 'histoires/boue', weight: 4, when: (s) => (s.content.counters.races ?? 0) >= 15, title: () => 'Gadoue : la teinturière demande une trêve', lead: () => 'Elle a rendu quarante maillots de la même couleur. Leurs propriétaires se les sont échangés sans rien dire.' },
   { id: 'saluts', img: 'histoires/duo', weight: 4, when: (s) => (s.content.counters.saluts ?? 0) >= 30, title: () => 'Ici, on vous dit bonjour, et on le pense', lead: (s) => `Déjà ${n(s.content.counters.saluts ?? 0)} riders salués en personne. Certains redescendent exprès pour l’être une deuxième fois.` },
+  { id: 'fresque', img: 'histoires/fresque', weight: 4, when: (s) => told(s, 'piste-fresque'), title: () => 'Un mur, un oiseau, zéro contravention', lead: () => 'La fresque du wallride attire les curieux. « Je la comprends mieux à trente à l’heure », assure un critique d’art, casque sur la tête.' },
+  { id: 'cadenas', img: 'histoires/cadenas', weight: 4, when: (s) => told(s, 'piste-cadenas'), title: () => 'L’amour pèse deux cents kilos', lead: () => 'Le pont suspendu a été pesé, avec ses cadenas. Un plongeur propose de remonter les clés du ravin. Certains couples ont refusé.' },
+  { id: 'rocher', img: 'histoires/rocher', weight: 4, when: (s) => told(s, 'piste-rocher'), title: () => 'Affaire du rocher : un suspect très bien fleuri', lead: () => 'Il pesait quatre-vingt-dix kilos et répondait au nom de Gérard. Ses proches, une trentaine de cailloux, attendent son retour.' },
+  { id: 'chauves', img: 'histoires/chauves', weight: 4, when: (s) => told(s, 'piste-chauves'), title: () => 'Elles vivent la tête en bas et ne se plaignent pas', lead: () => 'Les chauves-souris du tunnel ont été recensées : onze, toutes de bonne humeur. Notre reporter a crié une fois. Il s’en excuse.' },
+  { id: 'telescope', img: 'histoires/telescope', weight: 3, when: (s) => isBuilt(s, 'observatoire'), title: () => 'La Lune, vue du parc : « Des virages intéressants »', lead: () => 'Depuis l’ouverture de l’observatoire, les shapeurs veulent tous copier le même cratère. Il fait quatre-vingts kilomètres de large.' },
+  { id: 'cascade', img: 'histoires/arcenciel', weight: 3, when: (s) => PISTES.some((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes('cascade')), title: () => 'Propres avant même la station de lavage', lead: () => 'Le passage sous la cascade rend les vélos impeccables pendant onze secondes. Puis vient la terre. Les riders se disent comblés.' },
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },
   { id: 'dictionnaire', img: 'histoires/carnet', weight: 1, when: () => true, title: () => 'Parlez-vous le rider ?', lead: () => '« Ça passe » signifie « je n’ai pas regardé ». « Petite montée » signifie « prends à manger ». Notre lexique complet, à découper.' },
   { id: 'sondage', img: 'histoires/randonneurs', weight: 1, when: () => true, title: () => 'Sondage : 100 % des riders ont mal quelque part', lead: () => 'Parmi eux, 94 % reviennent le lendemain. Les 6 % restants sont revenus le soir même.' },

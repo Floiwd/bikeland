@@ -171,4 +171,84 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
       { label: 'Leur prêter des casques', text: 'Ils voulaient seulement regarder. À quinze heures, ils sont tous sur la piste, en maillot de bain.', out: { sat: [4, 3], rep: 1 } },
     ],
   },
+  {
+    id: 'piste-virage', title: 'Ovale ou pas ovale ?', img: 'histoires/virage', element: 'virage', once: true,
+    text: 'Deux shapeurs se disputent devant le virage relevé. L’un le voudrait plus rond, l’autre plus long. Ils ont apporté chacun leur mètre ruban.',
+    choices: [
+      { label: 'Les faire rouler dedans', text: 'Dix passages chacun. Ils ressortent d’accord sur un point : il faut encore dix passages.', out: { cond: 6, sat: [2, 2] } },
+      { label: 'Suivre les traces des riders', cost: 0.04, text: 'Les pneus ont déjà dessiné la bonne courbe. Les deux shapeurs déclarent l’avoir toujours dit.', out: { sat: [4, 5] } },
+    ],
+  },
+  {
+    id: 'piste-bosses', title: 'Le code secret des bosses', img: 'histoires/pumpages', element: 'bosses', once: true,
+    text: 'Une professeure de musique affirme que les bosses jouent un rythme : court, court, long. Elle voudrait en ajouter une, « pour finir la phrase ».',
+    choices: [
+      { label: 'Ajouter la bosse', cost: 0.05, text: 'Court, court, long, court. Les riders arrivent en bas en fredonnant sans savoir quoi.', out: { sat: [4, 5] } },
+      { label: 'Garder le suspense', text: 'La phrase reste ouverte. La professeure revient chaque semaine l’écouter, avec ses élèves.', out: { demand: [7, 3] } },
+    ],
+  },
+  {
+    id: 'piste-passerelle', title: 'Un troll sous la passerelle', img: 'histoires/scolaire', element: 'passerelle', once: true,
+    text: 'Une classe refuse de traverser : il y aurait un troll dessous. La maîtresse a vérifié. Elle dit qu’elle n’a « presque rien » vu.',
+    choices: [
+      { label: 'Négocier avec le troll', text: 'Il accepte un caillou par passage. Les enfants paient volontiers, et le tas dépasse déjà un mètre.', out: { sat: [4, 4], rep: 1 } },
+      { label: 'Déguiser un moniteur', cost: 0.03, text: 'Le troll sort, salue et demande l’heure. Vingt-six cris, vingt-six inscriptions pour l’an prochain.', out: { demand: [9, 4] } },
+    ],
+  },
+  {
+    id: 'piste-table', title: 'Réservation pour quatre', img: 'histoires/banquet', element: 'table', once: true,
+    text: 'Quelqu’un a pris le nom au sérieux. Une nappe, quatre couverts et un gratin attendent sur la table de saut.',
+    choices: [
+      { label: 'Servir le dessert', cost: 0.02, text: 'Vingt minutes de pause, un gratin partagé en trente. Les sauts de l’après-midi sont plus bas, mais plus heureux.', out: { sat: [5, 3], rep: 1 } },
+      { label: 'Montrer les vraies tables', text: 'Ils déménagent avec dignité. La nappe reste trois jours dans un sapin.', out: { sat: [1, 2] } },
+    ],
+  },
+  {
+    id: 'piste-stepdown', title: 'La marche de trop', img: 'histoires/secours', element: 'stepdown', once: true,
+    text: 'Le step-down fait trébucher les mêmes riders, au même endroit, à la même heure. Les secours ont trouvé : à seize heures, le soleil tape pile en face.',
+    choices: [
+      { label: 'Planter deux arbres', cost: 0.05, text: 'De l’ombre à seize heures. Les secouristes terminent enfin leur partie de cartes.', out: { sat: [4, 5], rep: 1 } },
+      { label: 'Peindre le bord en blanc', cost: 0.01, text: 'On le voit même les yeux plissés. Un rider demande quand arrivera la piscine.', out: { sat: [3, 3] } },
+    ],
+  },
+  {
+    id: 'piste-drop', title: 'La file des hésitants', img: 'histoires/file', element: 'drop', once: true,
+    text: 'En haut du drop, on ne saute plus : on discute. Douze personnes comparent leurs raisons d’attendre. Certaines sont excellentes.',
+    choices: [
+      { label: 'Installer un banc', cost: 0.02, text: 'Le banc des hésitants est toujours plein. On y a fêté deux anniversaires et un premier saut.', out: { sat: [4, 4], rep: 1 } },
+      { label: 'Compter à voix haute jusqu’à trois', text: 'À « deux », il en est parti quatre. À « trois », il ne restait que toi.', out: { demand: [7, 3] }, risk: { chance: 0.3, text: 'Tout le monde a crié « trois », et personne n’a bougé.', out: { sat: [1, 1] } } },
+    ],
+  },
+  {
+    id: 'piste-hip', title: 'La figure sans nom', img: 'histoires/tournage', element: 'hip', once: true,
+    text: 'Sur le hip, une rideuse vient de poser une figure que personne n’a jamais vue. Même la caméra a l’air surprise. Il lui faut un nom.',
+    choices: [
+      { label: 'La laisser choisir', text: 'Elle l’appelle « le Mercredi », parce que c’est mercredi. Samedi, tout le monde essaie un Mercredi.', out: { demand: [12, 4] } },
+      { label: 'Lui donner le nom du parc', text: 'Les commentateurs le prononcent mal dans quatre pays. C’est une forme de gloire.', out: { rep: 4 }, risk: { chance: 0.3, text: 'Un forum prouve que la figure existait en 1998. Le forum est très long.', out: { rep: 1 } } },
+    ],
+  },
+  {
+    id: 'piste-escalier', title: 'Le facteur préfère l’escalier', img: 'histoires/vieuxbanc', element: 'escalier', once: true,
+    text: 'L’escalier de granit était un raccourci bien avant les vélos. Un ancien facteur le remonte à pied tous les jeudis et ne compte pas s’arrêter.',
+    choices: [
+      { label: 'Lui réserver le jeudi matin', text: 'Il monte, un sac vide sur l’épaule, « pour l’équilibre ». Les riders le saluent en attendant leur tour.', out: { rep: 3, sat: [2, 3] } },
+      { label: 'Poser une main courante à côté', cost: 0.05, text: 'Il la trouve très bien. Il ne la tient jamais, mais il la trouve très bien.', out: { rep: 4 } },
+    ],
+  },
+  {
+    id: 'piste-rondin', title: 'Ça pousse sur le rondin', img: 'histoires/champignons', element: 'rondin', world: ['alpes'], once: true,
+    text: 'Trois champignons parfaits ont poussé au milieu du rondin raboté. Les riders les évitent depuis dix jours avec une précision admirable.',
+    choices: [
+      { label: 'Garder l’obstacle', text: 'Le passage s’appelle désormais « l’omelette ». Personne n’a jamais cassé un champignon.', out: { sat: [4, 4] } },
+      { label: 'En faire une omelette', text: 'Elle est excellente. Un silence gêné suit, puis quelqu’un en redemande.', out: { sat: [2, 2], money: 0.05 } },
+    ],
+  },
+  {
+    id: 'piste-quarter', title: 'La bande du skatepark', img: 'histoires/sprint', element: 'quarter', once: true,
+    text: 'Huit skateurs ont fait deux heures de bus pour voir le quarter. Ils n’ont pas de vélo. Ils ont apporté leurs planches, au cas où.',
+    choices: [
+      { label: 'Leur ouvrir à la fermeture', cost: 0.03, text: 'Une heure de roulettes et d’applaudissements. Le lendemain, trois d’entre eux louent un vélo.', out: { rep: 3, demand: [9, 4] } },
+      { label: 'Leur prêter des vélos', cost: 0.05, text: 'Ils tombent beaucoup, et avec style. Leur chauffeur de bus aussi.', out: { sat: [3, 2], demand: [7, 3] } },
+    ],
+  },
 ]
