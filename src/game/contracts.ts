@@ -1,0 +1,63 @@
+// Contrats de saison : un partenaire fixe un but sur 28 jours. On en choisit un parmi trois ; réussi, il paie
+// une prime, des gemmes et une étoile ; manqué, il s'arrête sans pénalité.
+import { SEASON_DAYS, levelOf } from './data'
+import type { GameState } from './state'
+
+export const CONTRACT_LEVEL = 6
+export type ContractKind = 'riders' | 'recette' | 'satisfaction' | 'groupes' | 'courses'
+export interface ContractOffer { kind: ContractKind; target: number; money: number; gems: number }
+export interface ActiveContract extends ContractOffer { from: number; until: number; base: number; days: number }
+
+interface KindDef { name: string; partner: string; title: (n: number) => string; value: (s: GameState) => number; target: (s: GameState) => number; share: number; gems: number }
+const recent = (s: GameState) => s.history.slice(-7)
+const avg = (s: GameState, k: 'revenue' | 'riders') => { const h = recent(s); return h.length ? h.reduce((a, d) => a + d[k], 0) / h.length : 0 }
+const round2 = (n: number) => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1); return Math.ceil(n / p) * p }
+export const SAT_GOAL = 80
+export const CONTRACTS: Record<ContractKind, KindDef> = {
+  riders: { name: 'Objectif affluence', partner: 'Office du tourisme', title: (n) => `Accueille ${n.toLocaleString('fr-FR')} riders`, value: (s) => s.stats.riders, target: (s) => round2(avg(s, 'riders') * SEASON_DAYS * 1.25), share: 3, gems: 30 },
+  recette: { name: 'Objectif recette', partner: 'Banque de la vallée', title: (n) => `Encaisse ${n.toLocaleString('fr-FR')} €`, value: (s) => s.stats.revenue, target: (s) => round2(avg(s, 'revenue') * SEASON_DAYS * 1.4), share: 4, gems: 30 },
+  satisfaction: { name: 'Label qualité', partner: 'Fédération de cyclisme', title: (n) => `Termine ${n} jours à ${SAT_GOAL} % de satisfaction ou plus`, value: (s) => s.contract.active?.days ?? 0, target: () => 18, share: 3.5, gems: 40 },
+  groupes: { name: 'Tourisme de groupe', partner: 'Agences de voyage', title: (n) => `Rends ${n} groupes heureux`, value: (s) => s.stats.groups, target: () => 12, share: 3.5, gems: 40 },
+  courses: { name: 'Saison de courses', partner: 'Marque de vélos', title: (n) => `Organise ${n} courses`, value: (s) => s.stats.races, target: () => 4, share: 3, gems: 35 },
+}
+/** Avancement du contrat en cours, borné au but. */
+export const contractProgress = (s: GameState) => {
+  const c = s.contract.active
+  if (!c) return 0
+  return Math.max(0, Math.min(c.target, CONTRACTS[c.kind].value(s) - c.base))
+}
+export const contractDaysLeft = (s: GameState) => (s.contract.active ? Math.max(0, s.contract.active.until - s.totalDays) : 0)
+
+/** Trois propositions, à la taille du parc. */
+export function rollContracts(s: GameState) {
+  if (levelOf(s.xp) < CONTRACT_LEVEL || s.contract.active || s.contract.offers.length || !s.history.length) return
+  const kinds = (Object.keys(CONTRACTS) as ContractKind[]).sort(() => Math.random() - 0.5).slice(0, 3)
+  s.contract.offers = kinds.map((kind) => {
+    const k = CONTRACTS[kind]
+    return { kind, target: Math.max(1, k.target(s)), money: round2(avg(s, 'revenue') * k.share), gems: k.gems }
+  })
+}
+export function signContract(s: GameState, kind: ContractKind): { ok: true } | { ok: false; reason: string } {
+  const o = s.contract.offers.find((x) => x.kind === kind)
+  if (!o || s.contract.active) return { ok: false, reason: 'Ce contrat n’est plus proposé' }
+  s.contract.active = { ...o, from: s.totalDays, until: s.totalDays + SEASON_DAYS, days: 0, base: kind === 'satisfaction' ? 0 : CONTRACTS[kind].value(s) }
+  s.contract.offers = []
+  return { ok: true }
+}
+/** Bilan du soir : compte la journée, puis paie ou clôt le contrat. */
+export function settleContract(s: GameState) {
+  const c = s.contract.active
+  if (!c) return
+  if ((s.lastDay?.riders ?? 0) > 0 && s.lastDay!.satisfaction >= SAT_GOAL) c.days++
+  const k = CONTRACTS[c.kind]
+  if (contractProgress(s) >= c.target) {
+    s.money += c.money
+    s.gems += c.gems
+    s.prestige.stars++
+    s.prestige.earned++
+    s.stats.contracts++
+    s.news.push({ title: `Contrat réussi : ${k.partner}`, text: `+${c.money.toLocaleString('fr-FR')} €, +${c.gems} gemmes et +1 étoile. De nouveaux contrats t’attendent demain.`, img: 'trophee-or' })
+  } else if (s.totalDays + 1 < c.until) return
+  else s.news.push({ title: `Contrat terminé : ${k.partner}`, text: 'Le but n’est pas atteint, sans pénalité. De nouveaux contrats t’attendent demain.', img: 'calendrier' })
+  s.contract.active = null
+}

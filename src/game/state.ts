@@ -1,3 +1,4 @@
+import { CONTRACTS, type ActiveContract, type ContractOffer } from './contracts'
 import { GROUPS, type Booking } from './bookings'
 import { GEM_PERKS, ELEMENT_MAX, MANAGER_MAX, TALENTS } from './progress'
 import { BUILDINGS, ELEMENTS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
@@ -114,9 +115,10 @@ export interface GameState {
   lastDay: DayStats | null
   history: { day: number; revenue: number; riders: number; sat: number }[]
   objectives: Record<string, 'claimed'>
-  stats: { riders: number; revenue: number; bestDay: number; races: number; groups: number }
+  stats: { riders: number; revenue: number; bestDay: number; races: number; groups: number; contracts: number }
   prestige: { count: number; stars: number; earned: number; runRevenue: number; bestLevel: number; talents: Record<string, number> } // label et talents
   trophies: Record<string, number> // paliers obtenus
+  contract: { offers: ContractOffer[]; active: ActiveContract | null } // contrats de saison
   gemPerks: Record<string, number> // avantages permanents achetés en gemmes
   bookings: { offers: Booking[]; accepted: Booking[] } // réservations de groupes
   savedAt: number
@@ -180,10 +182,11 @@ export function newGame(): GameState {
     lastDay: null,
     history: [],
     objectives: {},
-    stats: { riders: 0, revenue: 0, bestDay: 0, races: 0, groups: 0 },
+    stats: { riders: 0, revenue: 0, bestDay: 0, races: 0, groups: 0, contracts: 0 },
     prestige: { count: 0, stars: 0, earned: 0, runRevenue: 0, bestLevel: 1, talents: {} },
     trophies: {},
     gemPerks: {},
+    contract: { offers: [], active: null },
     bookings: { offers: [], accepted: [] },
     savedAt: Date.now(),
     riders: [],
@@ -232,6 +235,10 @@ function sanitize(s: GameState, base: GameState) {
     if (l.initial) { lot.owned = true; lot.building = l.initial; lot.buildLeft = 0 }
     if (lot.building) seen.add(lot.building)
   }
+  const okContract = (c: ContractOffer | null) => !!c && c.kind in CONTRACTS && Number.isFinite(c.target) && Number.isFinite(c.money) && Number.isFinite(c.gems)
+  s.contract = { offers: Array.isArray(s.contract.offers) ? s.contract.offers.filter(okContract) : [], active: s.contract.active ?? null }
+  const ac = s.contract.active
+  if (ac && !(okContract(ac) && Number.isFinite(ac.until) && Number.isFinite(ac.base) && Number.isFinite(ac.days))) s.contract.active = null
   const pr = s.prestige
   for (const k of ['count', 'stars', 'earned', 'runRevenue'] as const) pr[k] = num(pr[k], 0)
   pr.bestLevel = num(pr.bestLevel, 1, 1)

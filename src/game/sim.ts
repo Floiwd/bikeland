@@ -9,6 +9,7 @@ import {
 import { emptyDay, type GameState, type Rider } from './state'
 import { campaignDays, offlineMaxSeconds, ELEMENT_BONUS, ELEMENT_MAX, MANAGER_MAX, buildTimeTalent, demandTalent, elementUpCost, managerCost, offlineTalent, revenueMult, talent, wearTalent, xpTalent } from './progress'
 import { acceptedFor, bookingBonus, groupDef, rollBookings, type Booking } from './bookings'
+import { rollContracts, settleContract } from './contracts'
 import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './daily'
 import { COMPET_COOLDOWN, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, pickPodium, starDef, starReview } from './events'
 
@@ -1061,6 +1062,7 @@ function endDay(s: GameState) {
   s.history = [...s.history, { day: s.totalDays, revenue, riders: n, sat: s.today.satisfaction }].slice(-28)
   s.stats.revenue += revenue
   s.prestige.runRevenue += revenue
+  settleContract(s)
   s.stats.bestDay = Math.max(s.stats.bestDay, revenue)
   for (const b of Object.values(s.buildings)) {
     b.lastDayRevenue = b.todayRevenue
@@ -1103,6 +1105,7 @@ function startDay(s: GameState) {
   s.event = Math.random() < 0.22 ? EVENTS[Math.floor(Math.random() * EVENTS.length)].id : null
   s.today = emptyDay(s.day)
   s.gems += talent(s, 'mecene')
+  rollContracts(s)
   rollBookings(s, parkLevel(s), Math.max(30, s.lastDay?.riders ?? 0), fairPrice(s))
   rollDaily(s)
   s.starToday = null

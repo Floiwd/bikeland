@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { PISTES } from '../../game/data'
 import { COMPET_LEVEL, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK } from '../../game/events'
 import * as sim from '../../game/sim'
-import { Bookings } from './Progression'
+import { Bookings, Contracts } from './Progression'
 import { Buy } from '../common/Buy'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
@@ -18,6 +18,7 @@ export function EventsPane() {
   const cd = sim.competCooldown(s)
   return (
     <>
+      <Contracts />
       <Bookings />
       <h3 className="section">Compétitions</h3>
       {lvl < COMPET_LEVEL ? (
