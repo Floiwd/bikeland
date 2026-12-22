@@ -5,11 +5,12 @@ import {
   GEM_PERKS, gemPerk, ELEMENT_MAX, MANAGER_BONUS, MANAGER_MAX, PRESTIGE_LEVEL, TALENTS, TROPHIES, TROPHY_BONUS, canPrestige, elementUpCost, managerCost,
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
-import { happyVisits, visitLabel } from '../../game/content/letters'
+import { happyVisits, letterImg, visitLabel } from '../../game/content/letters'
 import { Letters } from '../content/Letters'
 import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
 import { contentImg } from '../content/img'
+import { requestLine } from '../../game/content/requests'
 import { midwayLine, offerLine, PARTNERS, partnerImg } from '../../game/content/partners'
 import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
 import { topWoes } from '../../game/woes'
@@ -167,15 +168,17 @@ export function Bookings() {
       <h3 className="section">Réservations de groupes</h3>
       {s.bookings.offers.length > 0 && <p className="muted small">{bookingMax(s)} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>}
       {[...today, ...next].map((b) => (
-        <p key={b.id} className="event-box"><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</p>
+        <p key={b.id} className="event-box with-scene calm"><img className="group-pic" src={contentImg(letterImg(b.type))} alt="" /><span><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</span></p>
       ))}
-      <ul className="rows">
+      <ul className="rows partners">
         {s.bookings.offers.map((b) => (
           <li key={b.id}>
+            <img className="group-pic" src={contentImg(letterImg(b.type))} alt="" loading="lazy" />
             <div className="grow">
               <b>{groupDef(b).name} · {b.size} personnes</b>
               <span className="muted">{eur(b.size * b.price)} + prime {eur(bookingBonus(b))} si {b.minSat} % de satisfaction</span>
               <span className="muted small">Demain {hour(groupDef(b).hour)} · veut {groupDef(b).wants}</span>
+              <span className="muted small">« {requestLine(s, b.type)} »</span>
               {happyVisits(s, b.type) > 0 && <span className="muted small">{visitLabel(s, b.type)}</span>}
             </div>
             <button className="btn green" disabled={next.length >= bookingMax(s)} onClick={() => e.acceptBooking(b.id)}>Accepter</button>

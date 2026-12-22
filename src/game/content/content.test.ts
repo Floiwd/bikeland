@@ -1,3 +1,4 @@
+import { REQUESTS, requestLine } from './requests'
 import { PODIUM_NOTES, podiumImg } from './podiums'
 import { CONTRACTS } from '../contracts'
 import { describe, expect, it } from 'vitest'
@@ -1271,6 +1272,14 @@ describe('cartes des anciens parcs', () => {
 })
 
 describe('portraits des gérants', () => {
+  it('chaque groupe joint un mot différent selon ses visites', () => {
+    const s = newGame()
+    expect(Object.keys(REQUESTS).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+    for (const g of GROUPS) {
+      const said = [0, 1, 2, 3].map((n) => { s.content.counters['groupe:' + g.id] = n; return requestLine(s, g.id) })
+      expect(new Set(said).size, g.id).toBe(3)
+    }
+  })
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
     for (const f of FORMATS) { expect(files.has(`/public/art/${podiumImg(f.id)}.png`), f.id).toBe(true); expect(PODIUM_NOTES[f.id], f.id).toBeTruthy() }
