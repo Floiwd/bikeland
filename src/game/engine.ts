@@ -11,6 +11,7 @@ import { claimDaily } from './daily'
 import { claimAlbum, noteAlbum } from './content/album'
 import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
+import { writePage } from './content/yearbook'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
 import { resolveDilemma, type Resolution } from './content/dilemmas'
@@ -299,6 +300,7 @@ export class Engine {
     if (!canPrestige(this.state).ok) return
     await snapshotNow(this.state, 'Avant le nouveau parc')
     const gain = prestigeStars(this.state)
+    writePage(this.state, true)
     if (!this.apply(applyPrestige(this.state, newGame()))) return
     this.lastLevel = 1
     this.selection = null

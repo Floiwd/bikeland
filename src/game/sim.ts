@@ -12,6 +12,7 @@ import { acceptedFor, bookingBonus, groupDef, rollBookings, type Booking } from 
 import { rollContracts, settleContract } from './contracts'
 import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './daily'
 import { parkTeam } from './content/team'
+import { writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
 import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
@@ -1111,6 +1112,8 @@ function startDay(s: GameState) {
     // nouvelle saison : bonus de gemmes, les pistes sont refaites pendant l'hiver
     s.day = 1
     closeSeason(s, s.year)
+    const page = writePage(s)
+    if (page) s.news.push({ title: page.title, text: `Saison ${page.year} : ${page.text} Une page de plus dans le livre du parc.`, img: 'calendrier' })
     s.year++
     s.gems += 20
     for (const p of Object.values(s.pistes)) p.cond = 100

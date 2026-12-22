@@ -5,7 +5,7 @@ import * as sim from '../sim'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
 import { contentStartDay, eventPossible, rollEvent } from './index'
-import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
+import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { ELEMENT_MAX } from '../progress'
@@ -18,6 +18,7 @@ import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicle
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
+import { writePage } from './yearbook'
 import { markLabel, noteRecord, recordBoard, winningMark } from './records'
 import { STAR_DILEMMAS } from './starDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
@@ -477,6 +478,29 @@ describe('records des pistes', () => {
     s.content.records['xc:' + p] = { value: NaN, name: 'abîmé', year: 1 }
     const again = deserialize(serialize(s))!
     expect(recordBoard(again)[0].marks.map((m) => m.value)).toEqual([199, 85])
+  })
+})
+
+describe('livre du parc', () => {
+  it('raconte seulement la période écoulée, retient une histoire et survit à la sauvegarde', () => {
+    const s = newGame()
+    s.totalDays = 29 // le matin de la saison 2
+    s.stats.riders = 900
+    s.stats.revenue = 50000.4
+    s.content.counters.decisions = 3
+    addJournal(s, 'Une histoire', 'texte', 'histoires/chien')
+    addJournal(s, 'Un résultat', 'texte', 'ico-star')
+    const first = writePage(s)!
+    expect(first).toMatchObject({ title: 'Là où tout a commencé', days: 28, riders: 900, revenue: 50000, park: 1, img: 'histoires/chien' })
+    expect(first.text).toContain('3 décisions')
+    expect(writePage(s)).toBeNull()
+    s.totalDays = 41
+    s.stats.riders = 1900
+    const next = writePage(s, true)!
+    expect(next).toMatchObject({ days: 12, riders: 1000, title: 'Le jour où tu as transmis les clés' })
+    expect(next.text).not.toContain('Une histoire')
+    s.content.yearbook.push({ title: 'abîmée' } as never)
+    expect(deserialize(serialize(s))!.content.yearbook).toEqual([next, first])
   })
 })
 
