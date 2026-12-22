@@ -3234,7 +3234,7 @@ describe('noms de pistes dans les phrases des stars', () => {
   it('un nom pluriel ou choisi par le joueur ne casse aucun accord', () => {
     for (const v of Object.values(VOICES)) for (const line of [...v.worn, ...v.great, ...v.good, ...v.meh, ...v.combo]) {
       const t = line('LesMyrtilles', 'Ligne')
-      expect(t).not.toMatch(/LesMyrtilles ((a|est|me|se|va|fait|passe|demande|mérite|manque|tourne) |[nms]’)/)
+      expect(t).not.toMatch(/LesMyrtilles ((a|est|me|se|va|fait|passe|demande|mérite|manque|tourne|plaît|grince|y) |[nms]’)/)
       expect(t).not.toMatch(/ (de|à|que) LesMyrtilles/)
     }
   })

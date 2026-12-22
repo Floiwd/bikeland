@@ -51,7 +51,7 @@ export const VOICES: Record<string, Voice> = {
   star6: {
     worn: [(p) => `Deux débutantes du club ont eu peur sur ${p}. Elles reviendront quand ce sera réparé, et moi avec elles.`, () => 'Les pistes sont fatiguées. Nous aussi, le mardi. Mais nous, on s’étire.'],
     great: [(p) => `Tout le club a fini ${p} en souriant, même Bruno, et Bruno ne sourit jamais.`, (p) => `${p}, ça me rappelle les sentiers de chez moi. Je ne pensais pas écrire ça un jour.`],
-    good: [(p) => `${p} plaît à tout le monde, les rapides comme les bavards. Nous revenons mardi !`, (p) => `Du souffle, du rythme et un goûter en bas. ${p} est sur la bonne voie.`],
+    good: [(p) => `${p}, ça plaît à tout le monde, les rapides comme les bavards. Nous revenons mardi !`, (p) => `Du souffle, du rythme et un goûter en bas. ${p}, c’est sur la bonne voie.`],
     meh: [(p) => `${p}, c’est une piste accueillante, mais nous l’avons apprise par cœur en une matinée.`, () => 'Le club voudrait un peu plus de surprises. Nous avons voté à main levée, c’était unanime.'],
     combo: [(p, c) => `Le « ${c} » sur ${p}, nous l’avons passé à huit, à la queue leu leu. Une chenille à seize roues.`],
   },
@@ -83,7 +83,7 @@ export const VOICES: Record<string, Voice> = {
   star10: {
     worn: [(p) => `J’ai roulé sur des routes sans nom, en Laponie, plus lisses que la piste « ${p} ».`, () => 'Onze mille kilomètres sans crevaison, et deux aujourd’hui. Je vous laisse les rustines.'],
     great: [(p) => `J’ai traversé vingt pays. ${p}, c’est le premier endroit où je suis remontée pour redescendre.`, (p) => `${p}, ce n’était pas sur ma carte. Je viens de l’ajouter, au stylo, et en grand.`],
-    good: [(p) => `${p}, ça m’a rappelé une descente en Slovénie. Sans la chèvre, mais aussi bien.`, (p) => `Je devais passer deux heures ici. Il fait nuit. ${p} y est pour quelque chose.`],
+    good: [(p) => `${p}, ça m’a rappelé une descente en Slovénie. Sans la chèvre, mais aussi bien.`, (p) => `Je devais passer deux heures ici. Il fait nuit. La faute à la piste « ${p} ».`],
     meh: [(p) => `${p}, c’est une jolie halte. Il manque une raison de poser le sac.`, () => 'J’ai pris un café, une photo, et j’ai regardé l’heure. Une bonne piste fait oublier l’heure.'],
     combo: [(p, c) => `Le « ${c} » sur ${p} : trois pages dans mon carnet, et un dessin raté.`],
   },
@@ -97,7 +97,7 @@ export const VOICES: Record<string, Voice> = {
   },
   // Iñaki, malvoyant : chaleureux, tout passe par l'oreille
   star12: {
-    worn: [(p) => `${p} grince, claque et tousse. Je n’ai pas besoin de la voir pour savoir qu’elle est fatiguée.`, () => 'J’ai entendu chaque trou. Ma sœur les a entendus aussi : c’est moi qui les disais.'],
+    worn: [(p) => `${p}, ça grince, ça claque et ça tousse. Je n’ai pas besoin de voir la piste pour la savoir fatiguée.`, () => 'J’ai entendu chaque trou. Ma sœur les a entendus aussi : c’est moi qui les disais.'],
     great: [(p) => `${p}, je peux vous la siffler du haut jusqu’en bas. C’est un air qui reste.`, (p) => `Sur ${p}, j’ai entendu les gens sourire. Si, si, ça s’entend.`],
     good: [(p) => `${p}, c’est un beau début et une belle fin. Au milieu, il manque un couplet.`, (p) => `Bon son, ${p}. La terre est ferme, les virages chantent. Ajoutez un instrument.`],
     meh: [(p) => `${p}, c’est très calme. J’ai entendu une mouche réfléchir. Elle aussi attendait quelque chose.`, () => 'Bel endroit, belles voix, bon café. La piste, elle, n’a encore rien dit.'],
