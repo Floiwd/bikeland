@@ -53,6 +53,7 @@ import { eventEffects, eventText } from './eventEffects'
 import { crowdReasons } from './crowdReasons'
 import { COMPLAINTS, NOTHING_WRONG, complaint } from './complaints'
 import { COURSES, COURSE_WORDS, courseDone, courseWord, nextCourse } from './courses'
+import { MATTER, WORKS, workDone, workName } from './reinforce'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3063,5 +3064,16 @@ describe('stages des gérants', () => {
     expect(courseDone(s, 'caisse')).toContain('Maurice')
     expect([courseWord('caisse', 4), nextCourse(MANAGER_MAX)]).toEqual(['', ''])
     expect(courseWord('caisse', MANAGER_MAX)).toBe(COURSE_WORDS.caisse![1])
+  })
+})
+
+describe('renforts', () => {
+  it('chaque élément a sa matière, chaque matière un travail par niveau', () => {
+    expect(Object.keys(MATTER).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    for (const w of Object.values(WORKS)) expect(w.length).toBe(ELEMENT_MAX)
+    const all = Object.values(WORKS).flat(2)
+    expect(new Set(all).size).toBe(all.length)
+    for (const e of ELEMENTS) for (let l = 1; l <= ELEMENT_MAX; l++) expect(workDone(e.id, l).length, e.id + l).toBeLessThanOrEqual(150)
+    expect(workName('virage', ELEMENT_MAX + 1)).toBe('')
   })
 })
