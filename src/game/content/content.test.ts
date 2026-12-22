@@ -18,6 +18,8 @@ import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } 
 import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autographs'
 import places from '../saisons.json'
 import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
+import type { Rider } from '../state'
+import { CHAR_COUNT, CRITERIA, GUIDE_DAYS, disguise, guideReport, isInspector, nextVisit, publishGuide, sapins, unmask, unmasked } from './guide'
 import { DAY_EVENTS } from './dayEvents'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
@@ -1271,5 +1273,45 @@ describe('carnet nature', () => {
     announceAnimal(s)
     announceAnimal(s)
     expect(s.news.length).toBe(1)
+  })
+})
+
+describe('le Guide des Sentiers', () => {
+  const visit = () => { const s = newGame(); s.xp = 8000; s.day = GUIDE_DAYS[0]; s.totalDays = 10; return s }
+  it('chaque critère a ses mots, chaque note son image', () => {
+    for (const c of CRITERIA) for (const w of [...c.words, ...c.tip]) expect(w.length, c.id).toBeGreaterThan(8)
+    for (const f of ['inspecteur', 'demasque', 'livre', 'sapin1', 'sapin2', 'sapin3']) expect(files.has(`/public/art/guide/${f}.png`), f).toBe(true)
+  })
+  it('un parc vide n’a pas de sapin, un parc parfait en a trois', () => {
+    expect(sapins(0)).toBe(0)
+    expect(sapins(CRITERIA.length * 2)).toBe(3)
+    const s = visit()
+    s.today.satisfaction = 20
+    publishGuide(s)
+    publishGuide(s)
+    expect(s.news.length).toBe(1)
+    expect(guideReport(s)!.sapins).toBeLessThan(2)
+    expect(guideReport(s)!.lines.every((l) => l.grade === 2 || l.tip)).toBe(true)
+    s.prestige.count++
+    expect(guideReport(s)).toBeNull()
+  })
+  it('l’inspecteur se cache parmi les riders de la bonne tenue, jusqu’à ce qu’on le trouve', () => {
+    const s = visit()
+    const all = Array.from({ length: 600 }, (_, id) => ({ id }) as Rider)
+    const some = all.filter((r) => isInspector(s, r))
+    expect(some.length).toBeGreaterThan(20)
+    expect(some.length).toBeLessThan(50)
+    expect(some.every((r) => r.id % CHAR_COUNT === disguise(s).char)).toBe(true)
+    unmask(s)
+    expect(unmasked(s)).toBe(true)
+    expect(all.some((r) => isInspector(s, r))).toBe(false)
+    s.day++; s.totalDays++
+    expect(all.some((r) => isInspector(s, r))).toBe(false)
+  })
+  it('deux visites par saison, et le compte à rebours tombe juste', () => {
+    const s = visit()
+    expect(nextVisit(s)).toBe(0)
+    s.day = 25
+    expect(nextVisit(s)).toBe(13)
   })
 })

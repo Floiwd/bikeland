@@ -13,7 +13,7 @@ import type { Particles } from './particles'
 
 const SCALE = 0.25
 const TRICKS = ['whip', 'sansmains', 'superman', 'salto']
-const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
+const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6'] // les tenues de l'inspecteur (content/guide.ts) suivent cet ordre
 /** Places assises, depuis le point au sol du bâtiment (unités du monde). */
 const SEATS: Partial<Record<string, [number, number][]>> = {
   cafe: [[-16, 9], [9, 9], [20, 5], [40, 5], [49, -11], [69, -10]],

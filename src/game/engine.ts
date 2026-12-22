@@ -15,6 +15,7 @@ import { finishChapter, type Chapter } from './content/stories'
 import { findItem } from './content/lostfound'
 import { setParkName } from './content/parkname'
 import { writePage } from './content/yearbook'
+import { UNMASKED, isInspector, unmask } from './content/guide'
 import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
 import { setProno } from './content/pronos'
@@ -223,6 +224,13 @@ export class Engine {
     const r = riderAt(this.state, x, y, reach)
     if (!r) return false
     this.greeted = { id: r.id, turn: this.greeted.id === r.id ? this.greeted.turn + 1 : r.id % 3 }
+    if (isInspector(this.state, r)) {
+      unmask(this.state)
+      haptic('success'); sfx('level')
+      this.state.news.unshift({ title: 'Inspecteur démasqué !', text: UNMASKED, img: 'guide/demasque' })
+      this.notify(); this.save()
+      return true
+    }
     const item = r.star ? null : findItem(this.state)
     if (item) {
       haptic('success'); sfx('coin')
