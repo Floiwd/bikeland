@@ -1,3 +1,4 @@
+import { PLAYED, playedWord } from './playedWords'
 import { AID_WORDS, WOUNDS } from './firstAid'
 import { gamesRest, gamesToday, nextTrail } from './games'
 import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
@@ -3620,5 +3621,27 @@ describe('ce que les riders disent du parc', () => {
     expect(gamesToday(s).find((g) => g.id === 'secours')).toMatchObject({ done: false })
     expect(finishRepairs(s, run, right, 'secours')).toMatchObject({ good: 3, gems: 3 })
     expect([bikesFixed(s, 'secours'), bikesFixed(s), repairsDone(s, 'secours'), repairsDone(s)]).toEqual([3, 0, true, false])
+  })
+  it('le soir reparle de ce que l’on a joué dans la journée, selon le résultat', () => {
+    const all = Object.values(PLAYED).flatMap((m) => Object.values(m).flat())
+    expect(new Set(all).size).toBe(36)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), heard = new Set<string>()
+    s.totalDays = 2
+    expect(playedWord(s)).toBeNull()
+    for (const [i, b] of (['atelier', 'snack', 'secours'] as const).entries()) { Object.values(s.lots)[i].building = b; Object.values(s.lots)[i].buildLeft = 0 }
+    for (let d = 2; d <= 24; d++) {
+      s.totalDays = d
+      finishRepairs(s, bikes(s), bikes(s).map((b) => b.right))
+      finishRepairs(s, bikes(s, 'secours'), bikes(s, 'secours').map((b) => (b.right + 1) % 3), 'secours')
+      finishOrders(s, orders(s), orders(s).map((o) => o.lines.map((l) => l.right)))
+      const w = playedWord(s)
+      expect(!!w).toBe(d % 2 === 0)
+      if (w) { heard.add(w.text); expect(exists(w.img), w.img).toBe(true) }
+    }
+    expect(heard.size).toBe(9)
+    expect([...heard].filter((t) => PLAYED.secours[0].includes(t))).toHaveLength(3)
+    s.totalDays = 26
+    expect(playedWord(s)).toBeNull() // rien joué aujourd'hui
   })
 })

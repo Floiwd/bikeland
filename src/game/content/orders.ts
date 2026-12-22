@@ -2,6 +2,7 @@
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { ordersServed } from './ordersServed'
+import { keepNote } from './played'
 import { count } from './state'
 export { ordersServed }
 
@@ -65,6 +66,7 @@ export function finishOrders(s: GameState, run: Order[], picks: number[][]): { g
   const good = run.filter((o, i) => orderRight(o, picks[i])).length, gems = ORDER_GEMS[good]
   s.content.counters[DAY] = s.totalDays
   s.content.counters.commandes = ordersServed(s) + good
+  keepNote(s, 'snack', good)
   if (good === ORDERS_A_DAY) count(s, 'coup-de-feu-parfait')
   s.gems += gems
   return { good, gems, text: SERVICE[good][today(s) % SERVICE[good].length] }

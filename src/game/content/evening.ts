@@ -1,5 +1,6 @@
 // Le mot du soir : une phrase sur l'écran de fin de journée, dite par un gérant ou inspirée de ce qui vient de se passer.
 // L'écran reste cinq secondes : tout tient en une ou deux lignes.
+import { playedWord } from './playedWords'
 import type { BuildingId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt } from '../sim'
@@ -57,6 +58,9 @@ export function eveningWord(s: GameState): Evening | null {
   // un habitué rencontré aujourd'hui passe avant tout, sauf un soir rare (course, record, orage…)
   const bye = !scene || scene.often ? goodnight(s) : null
   if (bye) return bye
+  // puis ce que le joueur a fait de ses mains aujourd'hui
+  const played = !scene || scene.often ? playedWord(s) : null
+  if (played) return played
   // un soir sur trois au moins reste aux gérants, même par temps de pluie
   if (scene && (!staff.length || n % 3)) {
     // le rang de la soirée parmi celles où une scène peut sortir : sinon des phrases ne viendraient jamais
