@@ -1159,6 +1159,9 @@ function startDay(s: GameState) {
   rollDaily(s)
   s.starToday = null
   if (parkLevel(s) >= STAR_LEVEL && Math.random() < 0.1 + s.reputation / 800 + Math.min(0.15, attractiveness(s) / 1500)) {
-    s.starToday = STARS[Math.floor(Math.random() * STARS.length)].id
+    // une fois sur deux, la place est gardée pour quelqu'un qui n'est jamais venu
+    const fresh = STARS.filter((x) => !s.stars[x.id]?.visits)
+    const from = fresh.length && Math.random() < 0.5 ? fresh : STARS
+    s.starToday = from[Math.floor(Math.random() * from.length)].id
   }
 }
