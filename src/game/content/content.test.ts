@@ -16,6 +16,7 @@ import { BELL_GEMS, BELL_GOAL, LIVE_END, LIVE_START, LIVE_STEPS, PASSAGE, bellTh
 import { STYLES, TRAIN_AGAIN, TRAIN_FULL, VOICES as PRO_VOICES, lastWord, phoneCall, setTraining, startList, training } from './coach'
 import { EXCUSES, EXCUSE_DAILY, excusesHeard, fallenAt, hasStory, hearExcuse } from './excuses'
 import { PLOYS, counterPloy, ployOf } from './ploys'
+import { BANTER, BANTER_EVERY, overhear, overheard } from './banter'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
@@ -1719,5 +1720,37 @@ describe('le coup de Mega Ride', () => {
     }
     expect(plans.size).toBe(3)
     expect(counterPloy(newGame(), 0)).toBe(false)
+  })
+})
+
+describe('surpris à la pause', () => {
+  it('chaque gérant parle avec au moins un collègue, et les conversations tiennent en quelques bulles', () => {
+    expect(new Set(BANTER.map((b) => b.id)).size).toBe(BANTER.length)
+    const who = new Set(BANTER.flatMap((b) => b.who))
+    for (const id of Object.keys(STAFF)) expect(who.has(id as (typeof BANTER)[number]['who'][number]), id).toBe(true)
+    for (const b of BANTER) {
+      expect(b.who[0]).not.toBe(b.who[1])
+      for (const id of b.who) expect(STAFF[id], id).toBeTruthy()
+      expect(b.lines.length).toBeGreaterThanOrEqual(3)
+      expect(b.lines.length).toBeLessThanOrEqual(5)
+    }
+  })
+  it('seulement entre gérants engagés, tous les deux jours, sans répétition', () => {
+    const s = newGame()
+    s.totalDays = 10
+    for (const id of Object.keys(STAFF) as (keyof typeof s.buildings)[]) s.buildings[id].manager = false
+    expect(overhear(s)).toBeNull()
+    for (const l of Object.values(s.lots)) l.building = null as never
+    const ids = Object.keys(STAFF) as (keyof typeof s.buildings)[]
+    Object.keys(s.lots).forEach((l, i) => { if (ids[i]) { s.lots[l].building = ids[i] as never; s.lots[l].buildLeft = 0; s.buildings[ids[i]].manager = true } })
+    const first = overhear(s)
+    expect(first).toBeTruthy()
+    s.totalDays++
+    expect(overhear(s)).toBeNull()
+    for (let i = 0; i < 100; i++) { s.totalDays += BANTER_EVERY; overhear(s) }
+    const heard = overheard(s)
+    expect(heard.length).toBeGreaterThan(5)
+    expect(heard.at(-1)).toBe(first)
+    for (const b of heard) for (const id of b.who) expect(s.buildings[id].manager).toBe(true)
   })
 })
