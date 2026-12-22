@@ -9,6 +9,7 @@ import { LIFE_DILEMMAS } from './lifeDilemmas'
 import { RACE_DILEMMAS } from './raceDilemmas'
 import { WORLD_DILEMMAS } from './worldDilemmas'
 import { TEAM_DILEMMAS } from './teamDilemmas'
+import { SEQUEL_DILEMMAS } from './sequelDilemmas'
 
 /** Conséquences. L'argent est une fraction d'une journée de recette, pour rester juste à tous les niveaux. */
 export interface Outcome {
@@ -62,8 +63,8 @@ export const DILEMMAS: Dilemma[] = [
     id: 'chien2', title: 'Dérailleur fait des siennes', img: 'histoires/chien', followUp: true, once: true,
     text: 'La mascotte a volé trois burgers et un gant. Une photo d’elle avec le gant dans la gueule fait le tour des réseaux.',
     choices: [
-      { label: 'En faire l’affiche du parc', cost: 0.1, text: 'L’affiche est partout dans la vallée. Le propriétaire du gant l’a fait dédicacer.', out: { demand: [15, 4] } },
-      { label: 'Rembourser et passer à autre chose', cost: 0.03, text: 'Tout le monde a bien ri. Le gant est irrécupérable.', out: { sat: [3, 2] } },
+      { label: 'En faire l’affiche du parc', cost: 0.1, text: 'L’affiche est partout dans la vallée. Le propriétaire du gant l’a fait dédicacer.', out: { demand: [15, 4], then: ['chien3', 20] } },
+      { label: 'Rembourser et passer à autre chose', cost: 0.03, text: 'Tout le monde a bien ri. Le gant est irrécupérable.', out: { sat: [3, 2], then: ['chien3', 20] } },
     ],
   },
   {
@@ -303,7 +304,7 @@ export const DILEMMAS: Dilemma[] = [
   },
   ...BUILDING_DILEMMAS,
   ...LONG_DILEMMAS,
-  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS,
+  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 

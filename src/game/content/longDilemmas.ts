@@ -45,8 +45,8 @@ const ALPES: Dilemma[] = [
     id: 'refuge', title: 'La gardienne du refuge', img: 'histoires/refuge', world: ['alpes'], months: [2, 3, 4], level: 4, once: true,
     text: 'La gardienne du refuge d’en haut propose une formule : montée le soir, soupe, nuit là-haut et première descente au lever du soleil.',
     choices: [
-      { label: 'Lancer la formule', cost: 0.2, text: 'Complet pour trois semaines. Personne n’a dormi, à cause des étoiles et de la soupe à l’ail.', out: { demand: [15, 7], sat: [4, 7] } },
-      { label: 'Essayer avec dix personnes', text: 'Dix personnes, dix photos du même lever de soleil, dix avis à cinq étoiles.', out: { rep: 5 } },
+      { label: 'Lancer la formule', cost: 0.2, text: 'Complet pour trois semaines. Personne n’a dormi, à cause des étoiles et de la soupe à l’ail.', out: { demand: [15, 7], sat: [4, 7], then: ['refuge2', 16] } },
+      { label: 'Essayer avec dix personnes', text: 'Dix personnes, dix photos du même lever de soleil, dix avis à cinq étoiles.', out: { rep: 5, then: ['refuge2', 16] } },
     ],
   },
   {
@@ -81,8 +81,8 @@ const CANYON: Dilemma[] = [
     id: 'puits', title: 'Le vieux puits', img: 'histoires/fossile', world: ['canyon'], months: [2, 3, 4, 5], once: true,
     text: 'Derrière les rochers, l’équipe a retrouvé un puits de pionniers. L’eau est claire, et par quarante degrés tout le monde la regarde.',
     choices: [
-      { label: 'Le restaurer', cost: 0.25, text: 'Analyses faites, margelle refaite. C’est devenu le point de rendez-vous du parc.', out: { sat: [6, 10], rep: 3 } },
-      { label: 'Le clôturer proprement', text: 'Un panneau raconte son histoire. Personne n’est tombé dedans, ce qui est un bon début.', out: { rep: 2 } },
+      { label: 'Le restaurer', cost: 0.25, text: 'Analyses faites, margelle refaite. C’est devenu le point de rendez-vous du parc.', out: { sat: [6, 10], rep: 3, then: ['puits2', 18] } },
+      { label: 'Le clôturer proprement', text: 'Un panneau raconte son histoire. Personne n’est tombé dedans, ce qui est un bon début.', out: { rep: 2, then: ['puits2', 18] } },
     ],
   },
   {
@@ -100,16 +100,16 @@ const ILE: Dilemma[] = [
     id: 'cacao', title: 'La plantation de Célestine', img: 'glacier', world: ['ile'], once: true, level: 3,
     text: 'Célestine cultive du cacao au-dessus de la piste. Elle propose que les riders traversent sa plantation, contre un coup de main à la récolte.',
     choices: [
-      { label: 'Envoyer l’équipe récolter', cost: 0.12, text: 'Tout le monde revient plein de feuilles et de chocolat chaud. Le passage sous les cacaoyers est magnifique.', out: { sat: [6, 8], demand: [8, 5] } },
-      { label: 'Proposer la récolte aux riders', text: 'Trente volontaires, deux cents cabosses et une bataille de pulpe. Célestine rit encore.', out: { rep: 5 }, risk: { chance: 0.3, text: 'Trois volontaires, dont deux allergiques au travail. Célestine reste très polie.', out: { rep: -1 } } },
+      { label: 'Envoyer l’équipe récolter', cost: 0.12, text: 'Tout le monde revient plein de feuilles et de chocolat chaud. Le passage sous les cacaoyers est magnifique.', out: { sat: [6, 8], demand: [8, 5], then: ['cacao2', 16] } },
+      { label: 'Proposer la récolte aux riders', text: 'Trente volontaires, deux cents cabosses et une bataille de pulpe. Célestine rit encore.', out: { rep: 5, then: ['cacao2', 16] }, risk: { chance: 0.3, text: 'Trois volontaires, dont deux allergiques au travail. Célestine reste très polie.', out: { rep: -1, then: ['cacao2', 16] } } },
     ],
   },
   {
     id: 'epave', title: 'Un coffre dans les filets', img: 'histoires/gardien', world: ['ile'], once: true, level: 4,
     text: 'Un pêcheur a remonté un coffre. Anselme dit que c’est celui du Capitaine Morel. Anselme dit aussi qu’il ne faut pas l’ouvrir.',
     choices: [
-      { label: 'L’ouvrir devant tout le monde', text: 'Des cartes marines, un sextant et la recette d’un rhum. Le musée du port t’offre une récompense.', out: { gems: 12, demand: [18, 3] }, risk: { chance: 0.35, text: 'Du sable. Beaucoup de sable. Anselme hoche la tête comme s’il l’avait toujours su.', out: { sat: [3, 2] } } },
-      { label: 'Le confier au musée du port', text: 'Ils l’ouvrent en laboratoire et t’envoient une copie de la carte. Un sentier y est dessiné, juste là où passe ta piste.', out: { rep: 6 } },
+      { label: 'L’ouvrir devant tout le monde', text: 'Des cartes marines, un sextant et la recette d’un rhum. Le musée du port t’offre une récompense.', out: { gems: 12, demand: [18, 3], then: ['epave2', 9] }, risk: { chance: 0.35, text: 'Du sable. Beaucoup de sable. Anselme hoche la tête comme s’il l’avait toujours su.', out: { sat: [3, 2], then: ['epave2', 9] } } },
+      { label: 'Le confier au musée du port', text: 'Ils l’ouvrent en laboratoire et t’envoient une copie de la carte. Un sentier y est dessiné, juste là où passe ta piste.', out: { rep: 6, then: ['epave2', 9] } },
     ],
   },
   {
