@@ -357,28 +357,39 @@ export const eligible = (s: GameState, d: Dilemma) =>
   && (!d.when || d.when(s))
 
 const DILEMMA_GAP = 1 // jours de calme entre deux décisions
+/** Une partie croise une trentaine de décisions en 45 jours, sur plus de 200 : celles qui parlent de ce parc-ci sortent plus souvent. */
+const SAGAS = new Set(MOUNTAIN_SAGAS.map((d) => d.id))
+const closeness = (d: Dilemma) => (SAGAS.has(d.id) ? 20 : d.element || d.needs || d.world ? 4 : 1)
+const pick = (from: Dilemma[]): Dilemma | undefined => {
+  let k = Math.random() * from.reduce((a, d) => a + closeness(d), 0)
+  return from.find((d) => (k -= closeness(d)) < 0) ?? from[from.length - 1]
+}
+/** Groupes fidèles, gérants, exploits, voyages, parcs et saisons à thème : rien ne presse, un jour de plus ne change rien. */
+const canWait = (d: Dilemma) => !!(d.group || d.staff || d.deed || d.trip || d.parks || d.theme)
 /** Chaque matin : une décision est-elle prévue aujourd'hui ? */
 export function planDilemma(s: GameState) {
   const c = s.content
   c.dilemmaNext = null
   c.dilemmaAt = 0
   if (c.dilemma) return // une décision attend déjà
+  const list = DILEMMAS.filter((d) => eligible(s, d))
+  // après une demande qui pouvait attendre, une histoire du parc passe d'abord : sinon elles n'arrivent presque jamais
+  const story = c.counters['decision-attente'] === 1 ? pick(list.filter((d) => !d.priority && c.seen[d.id] === undefined)) : undefined
   // après un nouveau parc, la demande d'un gérant attend que son bâtiment soit reconstruit
   const due = c.followUps.find((f) => {
-    const b = dilemmaById(f.id)?.staff
-    return f.day <= s.totalDays && (!b || isBuilt(s, b))
+    const d = dilemmaById(f.id)
+    return f.day <= s.totalDays && (!d?.staff || isBuilt(s, d.staff)) && !(d && story && canWait(d))
   })
   let id = due?.id
   if (due) c.followUps = c.followUps.filter((f) => f !== due)
   else if (s.totalDays >= 3 && s.totalDays - c.lastDilemma > DILEMMA_GAP && Math.random() < 0.75) {
-    const list = DILEMMAS.filter((d) => eligible(s, d))
-    const first = list.filter((d) => d.priority)
+    const first = list.filter((d) => d.priority && !(story && canWait(d)))
     // les histoires jamais vues passent avant celles qui se répètent
-    const fresh = list.filter((d) => s.content.seen[d.id] === undefined)
-    const from = first.length ? first : fresh.length ? fresh : list
-    id = from[Math.floor(Math.random() * from.length)]?.id
+    const fresh = list.filter((d) => c.seen[d.id] === undefined)
+    id = first.length ? pick(first)?.id : (story ?? pick(fresh.length ? fresh : list))?.id
   }
   if (!id || !dilemmaById(id)) return
+  c.counters['decision-attente'] = canWait(dilemmaById(id)!) ? 1 : 0
   c.dilemmaNext = id
   c.dilemmaAt = (10 + Math.random() * 5) * 60
 }

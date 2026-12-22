@@ -1,6 +1,7 @@
 // Événements du jour : ce qui rend chaque journée de la saison différente.
 // Fichiers de données purs (types seulement), importé par data.ts.
 import { MORE_EVENTS } from './dayEvents2'
+import { ECHO_EVENTS } from './dayEvents3'
 import type { BuildingId, Weather, WorldId } from '../data'
 
 export interface EventDef {
@@ -19,6 +20,7 @@ export interface EventDef {
   level?: number // niveau du parc minimum
   world?: WorldId[]
   needs?: BuildingId // bâtiment requis
+  after?: string // décision déjà vécue : l'événement en est l'écho (dayEvents3.ts)
   weight?: number // fréquence relative (1 par défaut)
 }
 
@@ -114,4 +116,5 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'arrivage', scene: 'bateau', name: 'Le bateau des vélos', desc: 'Une cargaison de vélos neufs débarque. Tout le port veut les essayer : +20 %.', demand: 1.2, sat: 2, icon: 'riders', world: ['ile'] },
   { id: 'cascade-pleine', scene: 'cascade', name: 'La cascade déborde', desc: 'Après la pluie, la baignade est magnifique. Les pauses s’allongent, les sourires aussi.', demand: 1.1, sat: 7, icon: 'star', world: ['ile'], weather: ['soleil', 'nuageux'] },
   ...MORE_EVENTS,
+  ...ECHO_EVENTS,
 ]
