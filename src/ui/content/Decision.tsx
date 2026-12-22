@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { Engine } from '../../game/engine'
 import { choiceCost, dilemmaById, outcomeChips, type Outcome, type Resolution } from '../../game/content/dilemmas'
+import { agoLabel, recall, toBeContinued } from '../../game/content/recall'
 import type { GameState } from '../../game/state'
 import { SOUVENIR_DEMAND } from '../../game/content/souvenirs'
 import { Modal } from '../common/Modal'
@@ -37,6 +38,7 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
           <p><b>{done.souvenir.name}</b> rejoint la vitrine du parc : +{SOUVENIR_DEMAND} % d’affluence, pour toujours.</p>
         </div>
       )}
+      {toBeContinued(done.out) && <p className="to-follow">À suivre…</p>}
       <button className="btn gold wide" onClick={finish}>Continuer</button>
     </Modal>
   )
@@ -47,10 +49,18 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
       <span>À toi de décider</span>
     </button>
   )
+  const before = recall(s, d.id)
   return (
     <Modal key="choix" label={d.title} className="story" onClose={() => setOpen(false)}>
       <Pic k={d.img} />
+      {before && <small className="episode">Épisode {before.episode}</small>}
       <h2>{fr(d.title)}</h2>
+      {before && (before.text ? (
+        <details className="recall">
+          <summary><span><small>{agoLabel(before.days)}, tu as choisi</small><b>{fr(before.label ?? before.title)}</b></span></summary>
+          <p>{fr(before.text)}</p>
+        </details>
+      ) : <p className="recall"><small>{agoLabel(before.days)}</small><b>{fr(before.title)}</b></p>)}
       <p>{fr(d.text)}</p>
       <div className="choices">
         {d.choices.map((c, i) => {

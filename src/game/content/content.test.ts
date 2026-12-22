@@ -91,6 +91,7 @@ import { MARTHE_DILEMMAS } from './martheDilemmas'
 import { TRACE_DILEMMAS } from './traceDilemmas'
 import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
+import { recall, toBeContinued } from './recall'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { PENPAL_DILEMMAS } from './penpalDilemmas'
@@ -361,6 +362,22 @@ describe('décisions', () => {
     expect(eligible(s, d)).toBe(true)
     seen.croisee = 41
     expect(eligible(s, d)).toBe(false)
+  })
+  it('une suite rappelle le choix d’avant et compte ses épisodes', () => {
+    const s = newGame(), c = s.content
+    s.money = 1e6; s.totalDays = 10
+    const play = (id: string, choice: number, rnd = 0.99) => { c.dilemma = id; c.seen[id] = s.totalDays; const r = resolveDilemma(s, choice, rnd)!; s.totalDays += 4; return r }
+    expect(recall(s, 'pret1')).toBeNull()
+    expect(toBeContinued(play('pret1', 1).out)).toBe(true)
+    const b = dilemmaById('pret1')!
+    expect(recall(s, 'pret2b')).toEqual({ title: b.title, days: 4, episode: 2, label: b.choices[1].label, text: b.choices[1].text })
+    play('pret2b', 0); play('pret3', 0, 0) // le risque a mal tourné : c'est ce texte-là qu'on rappelle
+    expect(recall(s, 'pret4')).toMatchObject({ episode: 4, text: dilemmaById('pret3')!.choices[0].risk!.text })
+    delete c.counters['choix:pret3'] // une partie commencée avant ce rappel
+    expect(recall(s, 'pret4')).toEqual({ title: dilemmaById('pret3')!.title, days: 4, episode: 4 })
+    play('pret4', 0)
+    expect(toBeContinued(play('pret5a', 0).out)).toBe(false)
+    expect(c.counters['choix:pret5a']).toBeUndefined()
   })
   it('chaque bâtiment qu’on construit amène au moins une décision', () => {
     for (const b of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) if (b !== 'caisse') expect(DILEMMAS.some((d) => d.needs === b && !d.followUp), b).toBe(true)
