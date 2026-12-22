@@ -7,7 +7,8 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
-import { CHRONICLES, chronicleStep, finishChronicleChapter } from './chronicles'
+import { CHRONICLES_2 } from './chronicles2'
+import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { SEASON_THEMES, seasonTheme } from './seasons'
@@ -235,7 +236,7 @@ describe('livre d’or et chroniques', () => {
     expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
   })
   it('chaque montagne a sa chronique complète, avec image', () => {
-    for (const c of Object.values(CHRONICLES)) {
+    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2)]) {
       expect(c.chapters).toHaveLength(CHRONICLE_LENGTH)
       expect(exists(c.img)).toBe(true)
       for (const ch of c.chapters) expect(ch.progress(newGame())[1]).toBeGreaterThan(0)
@@ -247,6 +248,18 @@ describe('livre d’or et chroniques', () => {
     s.pistes.lac.slots = ['virage', 'bosses', 'table', 'virage']
     expect(finishChronicleChapter(s)!.title).toBe('On se présente')
     expect(chronicleStep(s)).toBe(1)
+  })
+  it('le deuxième tome s’ouvre après le premier, et chaque fin compte pour l’affluence', () => {
+    const s = newGame()
+    s.content.counters.chronique = CHRONICLE_LENGTH
+    const again = deserialize(serialize(s))!
+    expect(chronicleOf(again)).toBe(CHRONICLES_2.alpes)
+    expect(chronicleStep(again)).toBe(0)
+    expect(contentDemand(again)).toBeCloseTo(1.06)
+    again.content.counters.chronique = CHRONICLE_LENGTH * 2
+    expect(contentDemand(again)).toBeCloseTo(1.12)
+    expect(chronicleReady(again)).toBe(false)
+    expect(finishChronicleChapter(again)).toBeNull()
   })
 })
 
