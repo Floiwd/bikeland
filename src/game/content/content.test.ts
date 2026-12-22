@@ -135,6 +135,7 @@ import { CREWS, crewNote } from './crewNotes'
 import { MORE_MONTHS } from './monthGoals2'
 import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
 import { BOSS_TALK, BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
+import { MORE_MONTH_TALK, STAR_SIGHTED } from './riderDay2'
 import { LOYAL_WORDS } from './loyalWords'
 import { MORE_LOYAL } from './loyalWords2'
 import { STAR_RETURNS, starAgain, starArrives } from './starReturns'
@@ -5019,6 +5020,14 @@ describe('les riders parlent de leur journée', () => {
     const heard = Array.from({ length: 20 }, (_, id) => dayTalk(s, { id })).flat()
     expect(heard.some((t) => t.includes(ev.name))).toBe(true)
     expect(heard.some((t) => t.includes(STARS[0].name))).toBe(true)
+    expect(Object.keys(STAR_SIGHTED).sort()).toEqual(STARS.map((x) => x.id).sort())
+    for (const x of STARS) for (const t of STAR_SIGHTED[x.id]) expect(t, t).toContain(x.name)
+    for (const w of Object.keys(MONTH_TALK) as (keyof typeof MONTH_TALK)[]) expect(MORE_MONTH_TALK[w], w).toHaveLength(7)
+    const extra = [...Object.values(STAR_SIGHTED).flat(), ...Object.values(MORE_MONTH_TALK).flat(2)]
+    expect(new Set(extra).size).toBe(extra.length)
+    for (const t of extra) { expect(t.length, t).toBeLessThanOrEqual(110); expect(t).not.toMatch(/['"]/) }
+    s.weather = 'soleil'
+    expect(new Set([0, 1, 2].map((id) => monthTalk(s, { id })[0])).size).toBe(3)
     expect(heard.some((t) => NOON.includes(t))).toBe(true)
     expect(heard.join()).not.toMatch(/\{x\}|undefined/)
     for (const m of Object.values(MONTH_TALK)) expect(m).toHaveLength(7)

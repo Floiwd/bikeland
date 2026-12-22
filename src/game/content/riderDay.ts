@@ -11,6 +11,7 @@ import { echoes } from './echoes'
 import { echoes2 } from './echoes2'
 import { EVENT_LINES } from './eventLines'
 import { raceToday } from './raceTalk'
+import { MORE_MONTH_TALK, STAR_SIGHTED } from './riderDay2'
 import { sagaTalk } from './sagaEchoes'
 
 /** `{x}` : le nom de l'événement, toujours entre guillemets. */
@@ -90,8 +91,11 @@ export const MONTH_TALK: Record<WorldId, string[]> = {
   ],
 }
 
-/** La phrase du mois : la même pour tous, elle ne vient donc jamais en premier. */
-export const monthTalk = (s: GameState) => (s.weather === 'soleil' || s.weather === 'nuageux' ? [MONTH_TALK[WORLD_ID][monthIndex(s)]] : [])
+/** La phrase du mois : trois versions seulement, elle ne vient donc jamais en premier. */
+export const monthTalk = (s: GameState, r: Pick<Rider, 'id'> = { id: 0 }) => {
+  const m = monthIndex(s)
+  return s.weather === 'soleil' || s.weather === 'nuageux' ? [from([MONTH_TALK[WORLD_ID][m], ...MORE_MONTH_TALK[WORLD_ID][m]], r)[0]] : []
+}
 /** Les phrases du jour pour ce rider, dans un ordre qui lui est propre. */
 export function dayTalk(s: GameState, r: Pick<Rider, 'id'>): string[] {
   const out: string[] = []
@@ -99,7 +103,7 @@ export function dayTalk(s: GameState, r: Pick<Rider, 'id'>): string[] {
   if (ev) out.push(from([...(EVENT_LINES[ev.id] ?? []), from(EVENT_TALK, r)[0].replace('{x}', ev.name)], r)[0])
   const race = raceToday(s)
   if (race) out.push(from(race.talk, r)[0])
-  if (s.starToday) out.push(from(STAR_SEEN, r)[0].replace('{x}', starDef(s.starToday).name))
+  if (s.starToday) out.push(from([...(STAR_SIGHTED[s.starToday] ?? []), from(STAR_SEEN, r)[0].replace('{x}', starDef(s.starToday).name)], r)[0])
   const boss = lastDescent(s)
   if (boss) out.push(from(BOSS_TALK[boss.medal], r)[0].replace('{x}', boss.piste))
   const gossip = caseTalk(s)
