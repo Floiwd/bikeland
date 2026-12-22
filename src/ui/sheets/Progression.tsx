@@ -9,6 +9,8 @@ import { happyVisits, visitLabel } from '../../game/content/letters'
 import { Letters } from '../content/Letters'
 import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
+import { contentImg } from '../content/img'
+import { midwayLine, offerLine, PARTNERS, partnerImg } from '../../game/content/partners'
 import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
@@ -269,25 +271,29 @@ export function Contracts() {
     <>
       <h3 className="section">Contrat</h3>
       {c ? (
-        <ul className="objectives">
+        <ul className="objectives partners">
           <li>
+            <img className="staff-face" src={contentImg(partnerImg(c.kind))} alt="" />
             <div className="grow">
               <b>{CONTRACTS[c.kind].partner} · {CONTRACTS[c.kind].title(c.target)}</b>
               <PBar v={v / c.target} />
               <span className="muted">{Math.floor(v).toLocaleString('fr-FR')} / {c.target.toLocaleString('fr-FR')} · encore {left} jour{left > 1 ? 's' : ''}</span>
               <span className="muted small">Prime : {eur(c.money)}, {c.gems} gemmes et 1 étoile</span>
+              <span className="muted small"><b>{PARTNERS[c.kind].who}</b> « {midwayLine(s, c.kind, v / c.target, (CONTRACT_DAYS - left) / CONTRACT_DAYS)} »</span>
             </div>
           </li>
         </ul>
       ) : s.contract.offers.length ? (
         <>
           <p className="muted small">Choisis un but pour {CONTRACT_DAYS} jours. Aucune pénalité si tu le manques.</p>
-          <ul className="rows">
+          <ul className="rows partners">
             {s.contract.offers.map((o) => (
               <li key={o.kind}>
+                <img className="staff-face" src={contentImg(partnerImg(o.kind))} alt="" loading="lazy" />
                 <div className="grow">
                   <b>{CONTRACTS[o.kind].title(o.target)}</b>
-                  <span className="muted">{CONTRACTS[o.kind].partner}</span>
+                  <span className="muted">{PARTNERS[o.kind].who}, {CONTRACTS[o.kind].partner}</span>
+                  <span className="muted small">« {offerLine(s, o.kind)} »</span>
                   <span className="up small">{eur(o.money)}, {o.gems} gemmes et 1 étoile</span>
                 </div>
                 <button className="btn gold" onClick={() => e.signContract(o.kind)}>Signer</button>
