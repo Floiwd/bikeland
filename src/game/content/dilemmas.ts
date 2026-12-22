@@ -17,6 +17,7 @@ import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
 import { STAR_DILEMMAS } from './starDilemmas'
 import { GROUP_DILEMMAS } from './groupDilemmas'
+import { STAFF_DILEMMAS } from './staffDilemmas'
 import { seasonTheme } from './seasons'
 
 /** Conséquences. L'argent est une fraction d'une journée de recette, pour rester juste à tous les niveaux. */
@@ -50,6 +51,7 @@ export interface Dilemma {
   theme?: string // seulement pendant cette saison à thème
   star?: string // seulement quand les quatre chapitres de cette star sont finis
   group?: string // proposée par ce groupe quand il devient fidèle (letters.ts)
+  staff?: BuildingId // la demande de ce gérant (staffDilemmas.ts)
   parks?: number // nouveaux parcs déjà lancés : la saga des parcs
   months?: number[]
   weather?: Weather[]
@@ -317,7 +319,7 @@ export const DILEMMAS: Dilemma[] = [
   ...BUILDING_DILEMMAS,
   ...LONG_DILEMMAS,
   ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS,
-  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS,
+  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
@@ -351,7 +353,11 @@ export function planDilemma(s: GameState) {
   c.dilemmaNext = null
   c.dilemmaAt = 0
   if (c.dilemma) return // une décision attend déjà
-  const due = c.followUps.find((f) => f.day <= s.totalDays)
+  // après un nouveau parc, la demande d'un gérant attend que son bâtiment soit reconstruit
+  const due = c.followUps.find((f) => {
+    const b = dilemmaById(f.id)?.staff
+    return f.day <= s.totalDays && (!b || isBuilt(s, b))
+  })
   let id = due?.id
   if (due) c.followUps = c.followUps.filter((f) => f !== due)
   else if (s.totalDays >= 3 && s.totalDays - c.lastDilemma > DILEMMA_GAP && Math.random() < 0.75) {

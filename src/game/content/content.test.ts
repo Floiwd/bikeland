@@ -8,6 +8,7 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
+import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
 import { ELEMENT_MAX, MANAGER_MAX } from '../progress'
 import { VOICES, starReview } from './starReviews'
@@ -74,7 +75,7 @@ describe('décisions', () => {
       for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0]), o.then[0]).toBeTruthy()
     }
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
-    for (const d of DILEMMAS) if (d.followUp && !d.group) expect(linked.has(d.id), d.id).toBe(true)
+    for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff) expect(linked.has(d.id), d.id).toBe(true)
   })
   it('chaque issue s’applique sans casser l’état', () => {
     for (const d of DILEMMAS) d.choices.forEach((c, i) => {
@@ -853,5 +854,23 @@ describe('gérants', () => {
     expect(STAFF_STEPS.at(-1)).toBeLessThanOrEqual(MANAGER_MAX)
     expect([0, 1, 2, 5, 10].map((l) => staffLines('cafe', l).length)).toEqual([1, 1, 2, 3, 4])
     expect([staffNext(0), staffNext(4), staffNext(10)]).toEqual([2, 5, undefined])
+  })
+  it('un gérant formé vient avec sa demande, une seule fois, et jamais deux gérants coup sur coup', () => {
+    for (const d of STAFF_DILEMMAS) expect(d.title + d.text, d.id).toContain(STAFF[d.staff!]!.name)
+    const s = newGame()
+    s.totalDays = 20
+    staffVisits(s)
+    expect(s.content.followUps).toEqual([])
+    s.buildings.caisse.mlv = STAFF_LEVEL
+    s.buildings.cafe.mlv = STAFF_LEVEL
+    s.lots[LOTS.find((l) => !l.initial)!.id].building = 'cafe'
+    for (s.totalDays = 21; s.totalDays < 40; s.totalDays++) staffVisits(s)
+    expect(s.content.followUps).toEqual([{ id: 'gerant-caisse', day: 23 }, { id: 'gerant-cafe', day: 27 }])
+    // sans son café, Gaspard attend
+    s.content.followUps = [{ id: 'gerant-cafe', day: 27 }]
+    for (const l of LOTS) if (s.lots[l.id].building === 'cafe') s.lots[l.id].building = null
+    planDilemma(s)
+    expect(s.content.dilemmaNext).not.toBe('gerant-cafe')
+    expect(s.content.followUps).toHaveLength(1)
   })
 })
