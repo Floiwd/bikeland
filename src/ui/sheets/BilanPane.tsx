@@ -2,6 +2,7 @@ import { MONTHS, SEASON_DAYS, WEATHER } from '../../game/data'
 import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, eur, WEATHER_ICON } from '../format'
+import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
 import { Guestbook } from '../content/Guestbook'
 import { Journal } from '../content/Journal'
@@ -21,6 +22,7 @@ export function BilanPane() {
         <div><img src={icon(WEATHER_ICON[s.forecast])} alt="" /><span>Demain<br /><b>{WEATHER[s.forecast].name}</b></span></div>
       </div>
       {ev && <p className="event-box"><b>{ev.name}</b> · {ev.desc}</p>}
+      <Woes />
       <table className="stats">
         <tbody>
           <tr><th></th><th>Aujourd’hui</th><th>Hier</th></tr>

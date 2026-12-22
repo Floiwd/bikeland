@@ -5,6 +5,7 @@ import { useEngine } from '../context'
 import { icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { ChronicleCard } from '../content/ChronicleCard'
+import { LabelSection, TrophiesSection } from './Progression'
 import { PBar } from '../common/PBar'
 
 export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
@@ -42,6 +43,8 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
           )
         })}
       </ul>
+      <LabelSection />
+      <TrophiesSection />
     </Sheet>
   )
 }

@@ -20,7 +20,7 @@ export function FluxPane() {
   return (
     <>
       <div className="stats-row">
-        <div><img src={icon('riders')} alt="" /><b>{s.riders.length}</b><span>au parc</span></div>
+        <div><img src={icon('riders')} alt="" /><b>{sim.visitors(s)}</b><span>au parc</span></div>
         <div><img src={icon('calendrier')} alt="" /><b>{s.today.riders} / {Math.max(s.today.riders, sim.expectedRiders(s))}</b><span>venus / prévus</span></div>
         <div><img src={satIcon(s.reputation)} alt="" /><b>{Math.round(s.reputation)} %</b><span>satisfaction</span></div>
       </div>
@@ -43,7 +43,7 @@ export function FluxPane() {
       <h3 className="section">Où sont les riders</h3>
       <div className="where">
         <div><b>{at.arrivent}</b><span>arrivent</span></div>
-        <div className={at.attendent > Math.max(6, s.riders.length * 0.35) ? 'hot' : ''}><b>{at.attendent}</b><span>attendent</span></div>
+        <div className={at.attendent > Math.max(6, sim.visitors(s) * 0.35) ? 'hot' : ''}><b>{at.attendent}</b><span>attendent</span></div>
         <div><b>{at.montent}</b><span>montent</span></div>
         <div><b>{at.roulent}</b><span>roulent</span></div>
         <div><b>{at.services}</b><span>services</span></div>

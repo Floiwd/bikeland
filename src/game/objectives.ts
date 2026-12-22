@@ -1,5 +1,5 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
-import { BUILDINGS, PISTES, WORLD_ID, type BuildingId } from './data'
+import { BUILDINGS, PISTES, SEASON_DAYS, WORLD_ID, type BuildingId } from './data'
 import type { GameState } from './state'
 import { isBuilt, parkLevel } from './sim'
 
@@ -17,6 +17,9 @@ const upgrades = (s: GameState) =>
   Object.values(s.buildings).reduce((a, b) => a + Object.values(b.levels).reduce((x, y) => x + y, 0), 0)
 const managers = (s: GameState) => Object.values(s.buildings).filter((b) => b.manager).length
 const dayRevenue = (s: GameState) => Math.max(s.stats.bestDay, s.today.forfaits + s.today.services)
+const reinforced = (s: GameState) => Object.values(s.pistes).reduce((a, p) => a + p.lv.reduce((x, y) => x + y, 0), 0)
+const bestManager = (s: GameState) => Math.max(0, ...Object.values(s.buildings).map((b) => (b.manager ? b.mlv : 0)))
+const talentLevels = (s: GameState) => Object.values(s.prestige.talents).reduce((a, x) => a + x, 0)
 const openPistes = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open).length
 
 const ALL_OBJECTIVES: Objective[] = [
@@ -49,7 +52,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'ecole', title: 'Ouvre une école VTT', progress: built('ecole'), money: 4000, gems: 15 },
   { id: 'agrandir', title: 'Achète un terrain hors du parc', progress: (s) => [['l-x1','l-x2','l-x3','l-x4','l-x5','l-x6','l-x7'].filter((l) => s.lots[l]?.owned).length ? 1 : 0, 1], money: 3000, gems: 15 },
   { id: 'camping', title: 'Ouvre le camping', progress: built('camping'), money: 6000, gems: 20 },
-  { id: 'saison2', title: 'Termine ta première saison', progress: (s) => [Math.min(2, s.year), 2], money: 8000, gems: 25 },
+  { id: 'saison2', title: 'Termine ta première saison', progress: (s) => [Math.min(1, Math.floor((s.totalDays - 1) / SEASON_DAYS)), 1], money: 8000, gems: 25 },
   { id: 'solaire', title: 'Construis la centrale solaire', progress: built('solaire'), money: 8000, gems: 25 },
   { id: 'ebike', title: 'Lance la location d’e-bikes', progress: built('ebike'), money: 12000, gems: 30 },
   { id: 'managers6', title: 'Aie 6 gérants', progress: (s) => [Math.min(6, managers(s)), 6], money: 12000, gems: 30 },
@@ -66,8 +69,26 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'chapitres6', title: 'Termine 6 chapitres avec les riders stars', progress: (s) => [Math.min(6, s.content.counters.chapters ?? 0), 6], money: 15000, gems: 40 },
   { id: 'spa', title: 'Construis le Spa des Cimes', progress: built('spa'), money: 30000, gems: 60 },
   { id: 'telecabine', title: 'Lance la télécabine panoramique', progress: built('telecabine'), money: 50000, gems: 90 },
-  { id: 'saison5', title: 'Tiens 5 saisons', progress: (s) => [Math.min(6, s.year), 6], money: 60000, gems: 100 },
+  { id: 'saison5', title: 'Tiens 5 saisons', progress: (s) => [Math.min(5, Math.floor((s.totalDays - 1) / SEASON_DAYS)), 5], money: 60000, gems: 100 },
   { id: 'niveau16', title: 'Atteins le niveau 16 : légende du VTT', progress: (s) => [Math.min(16, parkLevel(s)), 16], money: 100000, gems: 200 },
+  // suite longue : label, groupes, équipe et records
+  { id: 'groupe1', title: 'Reçois un groupe et rends-le heureux', progress: (s) => [Math.min(1, s.stats.groups), 1], money: 20000, gems: 20 },
+  { id: 'renfort5', title: 'Renforce des éléments de piste 5 fois', progress: (s) => [Math.min(5, reinforced(s)), 5], money: 30000, gems: 25 },
+  { id: 'formation3', title: 'Forme un gérant jusqu’au niveau 3', progress: (s) => [Math.min(3, bestManager(s)), 3], money: 40000, gems: 30 },
+  { id: 'ca100000', title: 'Encaisse 100 000 € en une journée', progress: (s) => [Math.min(1e5, dayRevenue(s)), 1e5], money: 80000, gems: 50 },
+  { id: 'label1', title: 'Lance ton premier nouveau parc', progress: (s) => [Math.min(1, s.prestige.count), 1], money: 50000, gems: 100 },
+  { id: 'talents5', title: 'Apprends 5 niveaux de talents', progress: (s) => [Math.min(5, talentLevels(s)), 5], money: 100000, gems: 50 },
+  { id: 'riders1000', title: 'Accueille 1 000 riders en une journée', progress: (s) => [Math.min(1000, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 1000], money: 150000, gems: 60 },
+  { id: 'upgrades120', title: 'Fais 120 améliorations dans un même parc', progress: (s) => [Math.min(120, upgrades(s)), 120], money: 250000, gems: 80 },
+  { id: 'groupes15', title: 'Rends 15 groupes heureux', progress: (s) => [Math.min(15, s.stats.groups), 15], money: 300000, gems: 80 },
+  { id: 'sat90', title: 'Termine une journée à 90 % avec 1 000 riders', progress: (s) => [(s.lastDay?.riders ?? 0) >= 1000 ? Math.min(90, s.lastDay!.satisfaction) : 0, 90], money: 400000, gems: 100 },
+  { id: 'label3', title: 'Lance 3 nouveaux parcs', progress: (s) => [Math.min(3, s.prestige.count), 3], money: 500000, gems: 150 },
+  { id: 'ca1000000', title: 'Encaisse 1 million d’euros en une journée', progress: (s) => [Math.min(1e6, dayRevenue(s)), 1e6], money: 1000000, gems: 200 },
+  { id: 'niveau25', title: 'Atteins le niveau 25', progress: (s) => [Math.min(25, parkLevel(s)), 25], money: 1500000, gems: 200 },
+  { id: 'gerantmax', title: 'Forme un gérant au maximum', progress: (s) => [Math.min(10, bestManager(s)), 10], money: 3000000, gems: 250 },
+  { id: 'label7', title: 'Lance 7 nouveaux parcs', progress: (s) => [Math.min(7, s.prestige.count), 7], money: 5000000, gems: 300 },
+  { id: 'talents60', title: 'Apprends 60 niveaux de talents', progress: (s) => [Math.min(60, talentLevels(s)), 60], money: 10000000, gems: 400 },
+  { id: 'saison25', title: 'Tiens 25 saisons', progress: (s) => [Math.min(25, Math.floor((s.totalDays - 1) / SEASON_DAYS)), 25], money: 20000000, gems: 500 },
 ]
 
 const ALPES_ONLY = ['foret', 'rouge', 'noire', 'pistes5']
@@ -78,8 +99,13 @@ export const OBJECTIVES: Objective[] = WORLD_ID === 'alpes' ? ALL_OBJECTIVES : A
   return ALPES_ONLY.includes(o.id) ? [] : [o]
 })
 
-/** Les 3 prochains objectifs non réclamés. */
-export const activeObjectives = (s: GameState) => OBJECTIVES.filter((o) => s.objectives[o.id] !== 'claimed').slice(0, 3)
+/** Les 3 prochains objectifs non réclamés ; ceux déjà réussis passent devant, un objectif long ne bloque plus la suite. */
+export function activeObjectives(s: GameState): Objective[] {
+  const todo = OBJECTIVES.filter((o) => s.objectives[o.id] !== 'claimed')
+  const near = todo.slice(0, 8)
+  const done = near.filter((o) => isDone(s, o))
+  return [...done, ...near.filter((o) => !done.includes(o))].slice(0, 3)
+}
 export const isDone = (s: GameState, o: Objective) => {
   const [a, b] = o.progress(s)
   return a >= b
