@@ -22,6 +22,7 @@ import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
 import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, tellLegends } from './legends'
 import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
 import { GROUPS } from '../bookings'
+import { riderAt, riderThought, thoughtsOf } from './thoughts'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { writePage } from './yearbook'
@@ -872,5 +873,35 @@ describe('gérants', () => {
     planDilemma(s)
     expect(s.content.dilemmaNext).not.toBe('gerant-cafe')
     expect(s.content.followUps).toHaveLength(1)
+  })
+})
+
+describe('pensées des riders', () => {
+  it('chaque rider a toujours quelque chose à dire, dans toutes les situations d’une journée', () => {
+    const s = newGame()
+    s.price = 5
+    const said = new Set<string>()
+    for (let i = 0; i < 9000; i++) {
+      sim.tick(s, 0.1)
+      if (i % 20) continue
+      for (const r of s.riders) {
+        const list = thoughtsOf(s, r)
+        expect(list.length, r.phase).toBeGreaterThan(0)
+        const t = riderThought(s, r, i / 20)
+        expect(t).not.toMatch(/undefined|NaN/)
+        said.add(t.split(' : ')[1])
+      }
+    }
+    expect(said.size).toBeGreaterThan(20)
+  })
+  it('on attrape le rider sous le doigt, jamais celui qui est dans la navette', () => {
+    const s = newGame()
+    for (let i = 0; i < 400 && !s.riders.length; i++) sim.tick(s, 0.1)
+    const r = s.riders[0]
+    expect(riderAt(s, r.x, r.y - 10, 20)).toBe(r)
+    expect(riderAt(s, r.x + 500, r.y, 20)).toBeNull()
+    r.phase = 'inNavette'
+    s.riders = [r]
+    expect(riderAt(s, r.x, r.y - 10, 20)).toBeNull()
   })
 })
