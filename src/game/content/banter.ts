@@ -50,6 +50,9 @@ export const BANTER: Banter[] = [
   { id: 'chambre-photo', who: ['hebergement', 'photo'], lines: ['Il me faudrait une photo de la vue, pour la chambre sans fenêtre.', 'Quelle saison ?', 'Les quatre. Je les changerai le matin.', 'Archibald, je vous fais un prix. Et je viendrai voir l’automne.'] },
   { id: 'etiquette', who: ['musee', 'boutique'], lines: ['Un visiteur a pris votre maillot pour une pièce de 1920.', 'Et vous l’avez détrompé ?', 'Il a payé l’entrée une deuxième fois, pour le revoir.', 'Alors laissez-le là. Et relevez un peu la manche gauche.'] },
   { id: 'dernier', who: ['lavage', 'location'], lines: ['Il me reste un vélo à laver. Il n’a pas de propriétaire.', 'Il est de quelle couleur ?', 'Marron. Attends… Rouge. Attends… C’est Brigitte.', 'Elle était partie seule ?', 'Elle a l’air contente, en tout cas.'] },
+  { id: 'lune', who: ['observatoire', 'caisse'], lines: ['Maurice, combien pour aller sur la Lune ?', 'Forfait journée ou demi-journée ?', 'Il faut trois jours.', 'Alors prenez l’abonnement.'] },
+  { id: 'fromage', who: ['observatoire', 'snack'], lines: ['Un enfant m’a dit que la Lune était en fromage.', 'Quel fromage ?', 'Je n’ai pas demandé.', 'C’est pourtant la première question à poser.'] },
+  { id: 'lumiere', who: ['observatoire', 'camping'], lines: ['Votre feu me cache la moitié d’Orion.', 'Laquelle ?', 'Les pieds.', 'On ne fera donc griller que le haut.'] },
 ]
 export const BANTER_EVERY = 2 // jours entre deux conversations
 

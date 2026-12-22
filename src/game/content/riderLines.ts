@@ -46,6 +46,7 @@ export const SEEN: Partial<Record<BuildingId, string>> = {
   musee: 'Au musée, ils ont un vélo sans freins de 1890. J’ai eu le même en location, en 1998.',
   resto: 'Au restaurant, le menu est si bien écrit que j’ai failli l’applaudir.',
   tyrolienne: 'La tyrolienne ! J’ai crié d’un bout à l’autre. Et un peu après l’arrivée.',
+  observatoire: 'J’ai regardé la Lune de près. Aucune trace de pneu. Il reste tout à faire.',
   spa: 'Vingt minutes de bain chaud. Je n’ai plus d’os.',
   telecabine: 'Dans la télécabine, une dame tricotait. Elle ne descend jamais, elle vient pour le trajet.',
 }

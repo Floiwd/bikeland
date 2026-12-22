@@ -119,6 +119,12 @@ const LIFE: Partial<Record<BuildingId, Actor[]>> = {
     { kind: 'stand', frame: 'campeur2', x: -40, y: -22, dir: -1, evening: true },
     { kind: 'fx', fx: 'fumee2', x: -16, y: -34, every: 1.2, size: 0.4, evening: true },
   ],
+  observatoire: [
+    { kind: 'stand', frame: 'public2', x: 30, y: 24, dir: 1, evening: true },
+    { kind: 'stand', frame: 'public4', x: -8, y: 34, dir: -1, evening: true },
+    { kind: 'stand', frame: 'public1', x: 46, y: 16, dir: 1, evening: true },
+    { kind: 'fx', fx: 'eclat', x: 38, y: -84, every: 1.6, size: 0.5, evening: true },
+  ],
   spa: [
     { kind: 'fx', fx: 'fumee1', x: -36, y: -4, every: 1.1, size: 0.55 },
     { kind: 'fx', fx: 'fumee1', x: 13, y: 6, every: 1.3, size: 0.55 },
@@ -132,6 +138,7 @@ const GLOWS: Partial<Record<string, Glow[]>> = {
   parking: [], airbag: [], pumptrack: [], parcenfants: [], piquenique: [],
   camping: [[-16, -20, 150, 100, 0xffa040], [-16, -24, 60, 50, 0xffd080]],
   scene: [[-22, -18, 80, 80, 0xff5fa0], [32, -22, 80, 80, 0x50c8ff], [6, -10, 90, 70, 0xffc860], [20, 44, 150, 60, 0xb070ff]],
+  observatoire: [[4, -52, 90, 80, 0xffb050], [-36, -8, 60, 46], [-8, -8, 50, 40], [16, 8, 110, 54, 0xff7050]],
   spa: [[-34, -4, 66, 44, 0x50e0e0], [11, 7, 66, 44, 0x50e0e0], [-6, -30, 90, 50]],
 }
 export const glowsOf = (b: string): Glow[] => GLOWS[b] ?? WINDOWS
