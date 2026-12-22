@@ -3568,7 +3568,7 @@ describe('ce que les riders disent du parc', () => {
     const lost = finishDescent(s, id, descent(s, id).map((p) => (p.right ? 0 : 2)))!
     expect(lost.won).toBe(false); expect(lost.time).toBeGreaterThan(lost.shaper)
   })
-  it('le diagnostic : trois vélos par jour, trente pannes en dix jours, la bonne réponse change de place', () => {
+  it('le diagnostic : trois vélos par jour, toutes les pannes avant qu’une revienne, la bonne réponse change de place', () => {
     expect(new Set(FAULTS.map((f) => f.id)).size).toBe(FAULTS.length)
     for (const f of FAULTS) {
       expect(new Set(f.fix).size).toBe(3)
