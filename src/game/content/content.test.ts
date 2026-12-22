@@ -36,6 +36,7 @@ import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
 import { GROUP_PHOTOS, GROUP_PHOTO_GEMS, PHOTO_WAIT, groupPhotos, shootGroup, waves } from './groupPhoto'
 import { MEMOIRS, MEMOIR_PAGES, chapterHeard, lastPage } from './memoirs'
 import { HINTS, WARMUP, WARMUP_HERE, warmupLine } from './warmup'
+import { BROCHURES } from './brochure'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
@@ -2732,6 +2733,17 @@ describe('écran de chargement', () => {
       const l = [0, 1, 2].map((t) => warmupLine(seed, t))
       expect(l.map((x) => x.hint)).toEqual([false, false, true])
       expect(l.filter((x) => WARMUP_HERE.alpes.includes(x.text))).toHaveLength(1)
+    }
+  })
+})
+
+describe('dépliant des montagnes', () => {
+  it('chaque montagne a son hôte, trois choses à voir et leurs images', () => {
+    for (const w of WORLDS) {
+      const b = BROCHURES[w.id]
+      expect(b.host).toBe(SHAPERS[w.id].name)
+      expect(b.sights).toHaveLength(3)
+      for (const [k, text] of b.sights) { expect(files, k).toContain(img('histoires/' + k)); expect(text.length, text).toBeLessThanOrEqual(50) }
     }
   })
 })

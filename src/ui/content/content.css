@@ -233,3 +233,10 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .rounds .dog-head img { border-radius: 12px; }
 .overheard { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px 12px; background: #fffaf0; border: 2px solid #e2c48f; border-radius: 12px; }
 .overheard img { width: 34px; height: 34px; flex: none; } .overheard p { margin: 0; flex: 1; font-size: 14.5px; line-height: 1.35; } .overheard .btn { flex: none; }
+
+/* le dépliant de la montagne choisie, sous les trois cartes */
+.world-card.seen { outline: 3px solid var(--gold-deep); outline-offset: 1px; }
+.brochure ul { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.brochure li { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 12.5px; line-height: 1.25; }
+.brochure li img { width: 100%; max-width: 110px; aspect-ratio: 1; object-fit: contain; }
+.brochure .dog-head img { width: 76px; height: 76px; border-radius: 50%; } .brochure .btn { margin-top: 6px; }
