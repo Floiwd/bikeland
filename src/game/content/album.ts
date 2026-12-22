@@ -5,6 +5,7 @@ import type { GameState } from '../state'
 import { isBuilt, pisteCombos } from '../sim'
 import { DILEMMAS, type Dilemma } from './dilemmas'
 import { SEASON_THEMES } from './seasons'
+import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
@@ -50,6 +51,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'objets', name: 'Objets trouvés', found: isFound,
     note: `Touche les riders sur la carte : l’un d’eux a peut-être ramassé quelque chose, une fois par jour au plus. Chaque objet rendu rapporte ${RETURN_GEMS} gemmes.`,
     items: LOST_ITEMS.map((x) => ({ key: x.id, name: x.name, img: 'objets/' + x.id, hint: 'Dans la poche d’un rider', back: (s: GameState) => `${x.found} ${isReturned(s, x.id) ? x.back : 'Personne ne l’a encore réclamé.'}` })),
+  },
+  {
+    id: 'animaux', name: 'Carnet nature', found: (s, k) => photos(s, k) > 0,
+    note: `Un animal sauvage se montre chaque jour quelque part sur la carte. L’onglet Vie dit où chercher. Une nouvelle espèce rapporte ${PHOTO_GEMS} gemmes.`,
+    items: ANIMALS.map((a) => ({ key: a.id, name: a.name, img: 'animaux/' + a.id, hint: a.rain ? 'Un jour de pluie' : 'Quelque part sur la carte', back: a.photo })),
   },
   {
     id: 'elements', name: 'Éléments de piste', found: noted,

@@ -15,6 +15,7 @@ import { finishChapter, type Chapter } from './content/stories'
 import { findItem } from './content/lostfound'
 import { setParkName } from './content/parkname'
 import { writePage } from './content/yearbook'
+import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
 import { setProno } from './content/pronos'
 import { sponsorPro } from './content/races'
@@ -209,6 +210,15 @@ export class Engine {
   nameParc(name: string) { setParkName(this.state, name); this.notify(); this.save() }
   private greeted = { id: 0, turn: 0 }
   /** Un tap sur un rider : il dit ce qu'il pense. Renvoie faux si personne n'est sous le doigt. */
+  /** Touche l'animal du jour sur la carte : une photo dans le carnet. */
+  snapAnimal(x: number, y: number, reach: number): boolean {
+    const p = snapAnimal(this.state, x, y, reach)
+    if (!p) return false
+    haptic('success'); sfx('coin')
+    this.state.news.unshift({ title: `${p.first ? 'Première photo' : 'Encore une photo'} : ${p.animal.name.toLowerCase()}`, text: `${p.animal.photo} +${p.gems} gemme${p.gems > 1 ? 's' : ''}.`, img: 'animaux/' + p.animal.id })
+    this.notify(); this.save()
+    return true
+  }
   greetRider(x: number, y: number, reach: number): boolean {
     const r = riderAt(this.state, x, y, reach)
     if (!r) return false
