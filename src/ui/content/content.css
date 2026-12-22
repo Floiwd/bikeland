@@ -64,6 +64,10 @@
 .rating { display: inline-flex; gap: 1px; } .rating img { width: 16px; height: 16px; } .rating .off { filter: grayscale(1); opacity: .3; }
 
 /* ---------- Album ---------- */
+.shelves { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 2px; }
+.shelves button { flex: 1 0 auto; min-height: 44px; padding: 0 13px; border-radius: 22px; background: #ead9b8; color: inherit; font-size: 14px; font-weight: 600; }
+.shelves button.on { background: #fff; box-shadow: inset 0 0 0 2px #c99a1d; }
+.shelves i { display: inline-block; min-width: 19px; margin-left: 6px; padding: 0 5px; border-radius: 10px; background: #c8372d; color: #fff; font-size: 12px; line-height: 19px; font-style: normal; text-align: center; }
 .album section { background: var(--sand); border-radius: 15px; padding: 10px 11px; margin-top: 9px; }
 .album section.ready { background: #ffe9ad; }
 .album-head { display: flex; align-items: center; gap: 10px; }
