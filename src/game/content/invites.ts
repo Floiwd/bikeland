@@ -17,6 +17,7 @@ export const INVITES: Partial<Record<BuildingId, { day: string; title: string; l
   parcenfants: { day: 'rangement-jour', title: 'Le coffre à jouets a cédé', line: 'Huit objets à retrouver dans l’herbe avant le goûter. Marius compte sur toi.' },
   tyrolienne: { day: 'colis-jour', title: 'Du courrier par les airs', line: 'Cinq colis à lâcher du câble, sur le bon toit. Attention au vent.' },
   resto: { day: 'table-jour', title: 'Gontran a perdu son plan de table', line: 'Cinq stars à asseoir, cinq vœux à respecter, et une seule nappe propre.', here: true },
+  camping: { day: 'camp-jour', title: 'Aristide a un pré vide', line: 'Une tente à côté de chaque lanterne, sans qu’elles se touchent. Tu plantes ?', here: true },
   glacier: { day: 'parfum-jour', title: 'Luigi cherche un parfum', line: 'Quelqu’un a une envie très précise. Trois couches à choisir, un cornet.', here: true },
   observatoire: { day: 'ciel-jour', title: 'Aïssatou ouvre la coupole', line: 'Une vraie constellation à retrouver, étoile par étoile.' },
 }

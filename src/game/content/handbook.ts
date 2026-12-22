@@ -56,6 +56,7 @@ export const HANDBOOK: HelpPage[] = [
     ['Les versions corsées', 'Atelier, snack, studio, lavage, musée : dès ton deuxième titre, plus dur, mais ça compte double.'],
     ['Les carnets', 'Chaque panne ou geste trouvé s’écrit dans un carnet, à relire sur la fiche de l’atelier ou du poste de secours.'],
     ['Le plan de table', 'Tous les trois jours, sur la fiche du restaurant : assieds cinq stars en respectant le vœu de chacune.'],
+    ['Monter le camp', 'Tous les trois jours, sur la fiche du camping : une tente à côté de chaque lanterne, sans qu’elles se touchent.'],
     ['Le parfum du mois', 'Tous les quatre jours, sur la fiche du glacier : réunis les trois goûts demandés, sans celui qui fâche.'],
     ['Le grand jeu', 'Au dos de chaque gazette, onglet Vie : cinq questions sur ton propre parc.'],
     ['La capsule', 'Enterre un objet et un mot dans l’onglet Vie. Une saison plus tard, déterre-les et mesure le chemin.'],

@@ -59,6 +59,7 @@ import { MILESTONES, milestoneImg, milestonesSeen } from './milestones'
 import { ALL_ITEMS, LOST_ITEMS, RETURN_GEMS, isFound, isReturned, isThanked } from './lostfound'
 import { THANKS } from './thanks'
 import { DINNERS, dinnerTold } from './seating'
+import { VERSES, campsDone } from './pitchCamp'
 import { CRAVINGS, onMenu } from './flavors'
 import { KEEPSAKES, unearthed } from './capsule'
 import { EATERS, napkinUp } from './eaters'
@@ -161,6 +162,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'tablees', name: 'Les grandes tablées', found: (s, k) => dinnerTold(s, k),
     note: 'Au restaurant, tous les trois jours, cinq stars à placer. Chaque table réussie laisse une histoire.',
     items: STARS.map((x) => ({ key: x.id, name: DINNERS[x.id]?.title ?? x.name, img: 'portraits/' + x.id, hint: 'Une table à réussir au restaurant', back: DINNERS[x.id]?.text ?? x.bio })),
+  },
+  {
+    id: 'chansons', name: 'Le livre de chansons', found: (s, k) => campsDone(s) > Number(k),
+    note: 'Au camping, tous les trois jours, un camp à monter. Chaque camp réussi ajoute un couplet au livre d’Aristide.',
+    items: VERSES.map((x, i) => ({ key: String(i), name: x.by, img: x.img, hint: 'Un camp à monter au camping', back: `${x.lines.join(' ')} ${x.tale}` })),
   },
   {
     id: 'parfums', name: 'La carte de Luigi', found: (s, k) => onMenu(s, Number(k)),
