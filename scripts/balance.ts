@@ -4,7 +4,7 @@ import { BUILDINGS, CONSTRUCTIBLES, DAY_REAL_SECONDS, ELEMENTS, LIGHT_COST, LIGH
 import { newGame, type GameState } from '../src/game/state'
 import * as sim from '../src/game/sim'
 import { OBJECTIVES, activeObjectives, claim, isDone } from '../src/game/objectives'
-import { ELEMENT_MAX, MANAGER_MAX, TALENTS, TROPHIES, applyPrestige, buyTalent, canPrestige, claimTrophy, elementUpCost, managerCost, prestigeStars, talent } from '../src/game/progress'
+import { GEM_PERKS, buyGemPerk, gemPerk, ELEMENT_MAX, MANAGER_MAX, TALENTS, TROPHIES, applyPrestige, buyTalent, canPrestige, claimTrophy, elementUpCost, managerCost, prestigeStars, talent } from '../src/game/progress'
 import { acceptBooking } from '../src/game/bookings'
 import { topWoes } from '../src/game/woes'
 import { claimDaily } from '../src/game/daily'
@@ -65,6 +65,8 @@ function play(s: GameState) {
   for (const id of Object.keys(s.buildings) as BuildingId[]) sim.collect(s, id)
   for (const o of activeObjectives(s)) if (isDone(s, o)) claim(s, o.id)
   claimDaily(s)
+  const perk = GEM_PERKS.filter((p) => gemPerk(s, p.id) < p.max).sort((a, b) => a.cost(gemPerk(s, a.id)) - b.cost(gemPerk(s, b.id)))[0]
+  if (perk) buyGemPerk(s, perk.id)
   for (const o of [...s.bookings.offers]) if (s.reputation >= o.minSat) acceptBooking(s, o.id)
   for (const t of TROPHIES) while (claimTrophy(s, t.id).ok);
   for (;;) {

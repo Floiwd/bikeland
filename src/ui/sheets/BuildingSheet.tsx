@@ -3,6 +3,7 @@ import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, sprite, eur } from '../format'
 import { Sheet } from '../common/Sheet'
+import { offlineMaxSeconds } from '../../game/progress'
 import { Buy } from '../common/Buy'
 import { ManagerTraining, StoreBuilding } from './Progression'
 import { PBar } from '../common/PBar'
@@ -59,7 +60,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
         <div className="manager">
           <img src={icon('gerant')} alt="" />
           {bs.manager ? (
-            <p className="grow"><b>{def.managerName}</b><br /><span className="muted">Encaisse automatiquement, même hors ligne (8 h max).</span></p>
+            <p className="grow"><b>{def.managerName}</b><br /><span className="muted">Encaisse automatiquement, même hors ligne ({offlineMaxSeconds(s) / 3600} h max).</span></p>
           ) : (
             <>
               <p className="grow"><b>{def.managerName}</b><br /><span className="muted">Récolte à ta place et gagne hors ligne.</span></p>

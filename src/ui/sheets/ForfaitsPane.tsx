@@ -2,6 +2,9 @@ import { haptic } from '../haptics'
 import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, eur } from '../format'
+import { campaignDays } from '../../game/progress'
+import { GemPerks } from './Progression'
+
 import { useRepeat } from '../common/Buy'
 
 export function PriceControl({ label, value, fair, set }: { label: string; value: number; fair: number; set: (n: number) => void }) {
@@ -34,7 +37,7 @@ export function ForfaitsPane() {
       <p className="muted">Affluence prévue aujourd’hui : environ <b>{sim.expectedRiders(s)}</b> riders. Plus cher que le prix juste : moins de monde et moins de satisfaction.</p>
       <div className="manager">
         <img src={icon('marketing')} alt="" />
-        <p className="grow"><b>Campagne de pub</b><br /><span className="muted">+50 % d’affluence pendant 2 jours</span></p>
+        <p className="grow"><b>Campagne de pub</b><br /><span className="muted">+50 % d’affluence pendant {campaignDays(s)} jours</span></p>
         <button className="btn gem" disabled={s.gems < sim.BOOST_GEMS} onClick={() => e.buyBoost()}><img src={icon('gemme')} alt="" />{sim.BOOST_GEMS}</button>
       </div>
       <div className="manager">
@@ -42,6 +45,7 @@ export function ForfaitsPane() {
         <p className="grow"><b>Échanger des gemmes</b><br /><span className="muted">10 gemmes → {eur(sim.cashForGems(s))}</span></p>
         <button className="btn gem" disabled={s.gems < 10} onClick={() => e.exchangeGems()}><img src={icon('gemme')} alt="" />10</button>
       </div>
+      <GemPerks />
     </>
   )
 }

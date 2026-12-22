@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS, LEVEL_XP, levelOf } from './data'
-import { applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, revenueMult, trophyTier } from './progress'
+import { buyGemPerk, offlineMaxSeconds, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, revenueMult, trophyTier } from './progress'
 import { acceptBooking } from './bookings'
 import { topWoes } from './woes'
 import * as sim from './sim'
@@ -156,5 +156,31 @@ describe('progression longue', () => {
     while (s.day === 1) sim.tick(s, 0.1)
     expect(sim.construct(s, 'l-centre', 'cafe').ok).toBe(true)
     expect(s.buildings.cafe.levels.places).toBe(1)
+  })
+
+  it('avantages en gemmes : payés, bornés, gardés dans un nouveau parc et après rechargement', () => {
+    const s = rich()
+    s.gems = 39
+    expect(buyGemPerk(s, 'horsligne').ok).toBe(false)
+    s.gems = 1e5
+    for (let i = 0; i < 8; i++) expect(buyGemPerk(s, 'horsligne').ok).toBe(true)
+    expect(buyGemPerk(s, 'horsligne').ok).toBe(false)
+    expect(s.gems).toBe(1e5 - (8 * 40 + 30 * 28))
+    expect(offlineMaxSeconds(s)).toBe(24 * 3600)
+    buyGemPerk(s, 'sponsor')
+    expect(revenueMult(s)).toBeCloseTo(1.05)
+    applyPrestige(s, newGame())
+    expect(deserialize(serialize(s))!.gemPerks).toEqual({ horsligne: 8, sponsor: 1 })
+  })
+
+  it('gains hors ligne : une ancienne partie part de sa dernière journée, puis la moyenne lisse', () => {
+    const old = JSON.parse(serialize(newGame()))
+    Object.assign(old.buildings.caisse, { manager: true, lastDayRevenue: 1000 })
+    delete old.buildings.caisse.avgRevenue
+    const s = deserialize(JSON.stringify(old))!
+    const before = sim.offlineGains(s, 8 * 3600)
+    expect(before).toBeGreaterThan(0)
+    s.buildings.caisse.lastDayRevenue = 0 // journée d'orage
+    expect(sim.offlineGains(s, 8 * 3600)).toBe(before)
   })
 })

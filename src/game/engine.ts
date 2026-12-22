@@ -4,10 +4,10 @@ import { deserialize, newGame, serialize, type GameState } from './state'
 import { clearSave, savedElsewhere, snapshotNow, suspendSaves, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
 import { claim } from './objectives'
-import { applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
+import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
 import { acceptBooking } from './bookings'
 import { claimDaily } from './daily'
-import { BUILDINGS, EVENTS, OFFLINE_MAX_SECONDS, levelOf } from './data'
+import { BUILDINGS, EVENTS, levelOf } from './data'
 import { haptic } from '../ui/haptics'
 import { setNight, sfx } from '../ui/audio'
 
@@ -59,8 +59,11 @@ export class Engine {
     const gain = sim.offlineGains(this.state, seconds)
     if (gain <= 0) return
     this.state.money += gain
+    // ces recettes comptent aussi pour les trophées et le prochain parc
+    this.state.stats.revenue += gain
+    this.state.prestige.runRevenue += gain
     const seen = this.welcome // absence précédente pas encore lue : on cumule
-    this.welcome = { seconds: Math.min(seconds, OFFLINE_MAX_SECONDS) + (seen?.seconds ?? 0), gain: gain + (seen?.gain ?? 0) }
+    this.welcome = { seconds: Math.min(seconds, offlineMaxSeconds(this.state)) + (seen?.seconds ?? 0), gain: gain + (seen?.gain ?? 0) }
   }
 
   private hiddenAt = 0
@@ -237,7 +240,7 @@ export class Engine {
   lightPiste(id: string) { this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') }
   repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), 'Piste remise en état') }
   hireCrew() { this.apply(sim.hireCrew(this.state), 'Équipe d’entretien engagée') }
-  buyBoost() { this.apply(sim.buyBoost(this.state), 'Campagne lancée : +50 % d’affluence pendant 2 jours') }
+  buyBoost() { this.apply(sim.buyBoost(this.state), `Campagne lancée : +50 % d’affluence pendant ${campaignDays(this.state)} jours`) }
   exchangeGems() { this.apply(sim.exchangeGems(this.state), 'Gemmes échangées') }
   claimDaily() {
     if (claimDaily(this.state)) { haptic('success'); this.showToast('Défi du jour réussi !'); this.save() }
@@ -254,6 +257,7 @@ export class Engine {
   storeBuilding(b: BuildingId) { if (this.apply(sim.storeBuilding(this.state, b), 'Bâtiment rangé : reconstruis-le où tu veux, ses améliorations sont gardées')) this.select(null) }
   trainManager(b: BuildingId) { this.apply(sim.trainManager(this.state, b), 'Gérant formé') }
   upgradeElement(pisteId: string, slot: number) { this.apply(sim.upgradeElement(this.state, pisteId, slot), 'Élément renforcé') }
+  buyGemPerk(id: PerkId) { this.apply(buyGemPerk(this.state, id), 'Avantage permanent acheté') }
   buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), 'Talent amélioré') }
   claimTrophy(id: string) { this.apply(claimTrophy(this.state, id), 'Trophée obtenu : +1 % de recettes') }
   /** Vend le parc et repart de zéro avec des étoiles (une copie de la partie est faite avant). */

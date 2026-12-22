@@ -4,7 +4,8 @@ import type { Need } from './data'
 import type { GameState } from './state'
 
 export const BOOKING_LEVEL = 4
-export const BOOKING_MAX = 2 // groupes acceptés par jour
+/** Groupes acceptés par jour. */
+export const bookingMax = (s: GameState) => 2 + (s.gemPerks.groupes ?? 0)
 export const BOOKING_BONUS = 0.6 // prime, en part du prix total
 export interface Booking {
   id: number
@@ -48,7 +49,7 @@ export const acceptedFor = (s: GameState, day: number) => s.bookings.accepted.fi
 export function acceptBooking(s: GameState, id: number): { ok: true } | { ok: false; reason: string } {
   const b = s.bookings.offers.find((x) => x.id === id)
   if (!b) return { ok: false, reason: 'Cette demande n’est plus disponible' }
-  if (acceptedFor(s, b.day).length >= BOOKING_MAX) return { ok: false, reason: `${BOOKING_MAX} groupes par jour au maximum` }
+  if (acceptedFor(s, b.day).length >= bookingMax(s)) return { ok: false, reason: `${bookingMax(s)} groupes par jour au maximum` }
   s.bookings.offers = s.bookings.offers.filter((x) => x.id !== id)
   s.bookings.accepted.push(b)
   return { ok: true }
