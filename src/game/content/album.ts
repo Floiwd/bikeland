@@ -12,6 +12,9 @@ import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
 import { FEATS, featRank } from './feats'
+import { GROUPS } from '../bookings'
+import { GROUP_PHOTOS, groupPhotos } from './groupPhoto'
+import { letterImg } from './letters'
 import { REGULARS, storyDone } from './regulars'
 import { HERE, found } from './surprises'
 import { PODIUM_NOTES, podiumImg, podiums } from './podiums'
@@ -92,6 +95,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'habitues', name: 'Les habitués', found: (s, id) => storyDone(s, REGULARS.find((x) => x.id === id)!),
     note: 'Chaque jour, vers 10 h, un habitué arrive au parc, un cœur au-dessus de la tête. Touche-le : son histoire avance d’un chapitre.',
     items: REGULARS.map((x) => ({ key: x.id, name: x.name, img: x.img, hint: `${x.who}. Cinq rencontres.`, back: x.chapters[x.chapters.length - 1] })),
+  },
+  {
+    id: 'groupes', name: 'Photos de groupe', found: (s, id) => groupPhotos(s, id) > 0,
+    note: 'Un peu après son arrivée, un groupe réservé fait signe sur la carte, un visage souriant au-dessus de la tête. Touche-le pour prendre la photo. Trois photos par groupe, une par visite.',
+    items: GROUPS.filter((g) => !g.world || g.world === WORLD_ID).map((g) => ({ key: g.id, name: g.name, img: letterImg(g.id), hint: `Réservation dès le niveau ${g.level}`, back: (s: GameState) => GROUP_PHOTOS[g.id][Math.max(0, groupPhotos(s, g.id) - 1)] })),
   },
   {
     id: 'visiteurs', name: 'Visiteurs mémorables', found: (s, id) => milestonesSeen(s) >= Number(id),

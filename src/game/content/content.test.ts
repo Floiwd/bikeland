@@ -33,6 +33,7 @@ import { REGULARS, REGULAR_FROM, REGULAR_HOUR, chaptersOf, regularToday, storyDo
 import { ASKS, ASK_FROM, ASK_GEMS, ASK_HOUR, ASK_IMG, answer, askToday, isAsking, question, welcomeAsker, wellTold } from './askers'
 import { ALL_MORE } from './askers2'
 import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
+import { GROUP_PHOTOS, GROUP_PHOTO_GEMS, PHOTO_WAIT, groupPhotos, shootGroup, waves } from './groupPhoto'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
@@ -2651,5 +2652,30 @@ describe('questions des visiteurs', () => {
     const q = question(s), bad = q.options.findIndex((o) => o !== ASKS.find((a) => a.id === q.id)!.build(s)!.ok)
     expect(answer(s, q, bad)!.good).toBe(false)
     expect(wellTold(s)).toBe(pool)
+  })
+})
+
+describe('photos de groupe', () => {
+  it('trois légendes par groupe, toutes différentes', () => {
+    expect(Object.keys(GROUP_PHOTOS).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+    const all = Object.values(GROUP_PHOTOS).flat()
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(125)
+  })
+  it('une photo par visite, trois en tout, et un seul membre fait signe', () => {
+    const s = newGame(), gems = s.gems, hour = GROUPS.find((g) => g.id === 'club')!.hour * 60
+    const [a, b] = [1, 2].map((id) => ({ id, book: 5, phase: 'riding' }) as unknown as Rider)
+    s.riders = [a, b]
+    for (let d = 1; d <= 4; d++) {
+      s.totalDays = d
+      s.bookings.accepted = [{ id: 5, type: 'club', size: 10, price: 9, minSat: 50, day: d, left: 2, seen: 0, satSum: 0, arrived: true }]
+      s.time = hour + PHOTO_WAIT - 1
+      expect(shootGroup(s, a)).toBeNull()
+      s.time = hour + PHOTO_WAIT
+      expect([waves(s, a), waves(s, b)]).toEqual([d < 4, false])
+      expect(shootGroup(s, b)?.text).toBe(GROUP_PHOTOS.club[d - 1])
+      expect(shootGroup(s, a)).toBeNull()
+    }
+    expect([groupPhotos(s, 'club'), s.gems - gems]).toEqual([3, 3 * GROUP_PHOTO_GEMS])
   })
 })
