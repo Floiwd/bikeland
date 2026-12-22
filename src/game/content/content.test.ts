@@ -1912,6 +1912,28 @@ describe('records farfelus', () => {
     checkFeat(s)
     expect(s.gems - g).toBe(FEAT_GEMS[2])
   })
+  it('la grasse matinée ne compte qu’après 15 h, et les bonjours partent de zéro', () => {
+    const s = ready()
+    s.content.counters.saluts = 500
+    announce(s, 'grasse', 0)
+    s.totalDays++
+    s.time = 10 * 60
+    s.today.riders = 300
+    checkFeat(s)
+    s.time = 15 * 60
+    checkFeat(s)
+    expect(featRank(s, 'grasse')).toBe(0)
+    s.today.riders += attempt(s)!.target
+    checkFeat(s)
+    expect(featRank(s, 'grasse')).toBe(1)
+    announce(s, 'poignee', 0)
+    s.totalDays++
+    checkFeat(s)
+    expect(featRank(s, 'poignee')).toBe(0)
+    s.content.counters.saluts += 8
+    checkFeat(s)
+    expect(featRank(s, 'poignee')).toBe(1)
+  })
   it('le pyjama s’arrête à midi, le sourire se juge le soir, les travaux partent de zéro', () => {
     const s = ready()
     announce(s, 'pyjama', 0)
