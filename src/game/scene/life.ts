@@ -1,0 +1,168 @@
+// Vie des bâtiments : riders au pumptrack, sauts dans l'airbag, concert, cours de l'école, vapeur du spa.
+import { Container, Sprite, type Texture } from 'pixi.js'
+import { LOTS, type BuildingId } from '../data'
+import type { GameState } from '../state'
+import type { Frames } from './atlas'
+import type { Particles } from './particles'
+import type { ViewRect } from './sky'
+
+/** Positions en unités du monde, depuis le point au sol du bâtiment. */
+type Actor =
+  | { kind: 'loop'; char: string; x: number; y: number; rx: number; ry: number; period: number; at: number; bump?: number }
+  | { kind: 'jump'; char: string; from: [number, number]; lip: [number, number]; to: [number, number]; every: number; at: number }
+  | { kind: 'stand'; frame: string; x: number; y: number; dir?: number; dance?: boolean }
+  | { kind: 'fx'; fx: string; x: number; y: number; every: number; size: number }
+
+const LIFE: Partial<Record<BuildingId, Actor[]>> = {
+  pumptrack: [
+    { kind: 'loop', char: 'rider4', x: 0, y: -20, rx: 66, ry: 30, period: 9, at: 0, bump: 4 },
+    { kind: 'loop', char: 'rider3', x: 0, y: -20, rx: 66, ry: 30, period: 9, at: 0.4, bump: 4 },
+    { kind: 'loop', char: 'rider6', x: 0, y: -20, rx: 66, ry: 30, period: 9, at: 0.72, bump: 4 },
+  ],
+  parcenfants: [
+    { kind: 'loop', char: 'rider5', x: 9, y: -34, rx: 50, ry: 25, period: 15, at: 0, bump: 2 },
+    { kind: 'loop', char: 'rider5', x: 9, y: -34, rx: 50, ry: 25, period: 15, at: 0.45, bump: 2 },
+    { kind: 'stand', frame: 'public1', x: -30, y: 8 },
+  ],
+  airbag: [
+    { kind: 'jump', char: 'rider4', from: [66, 42], lip: [18, -4], to: [-14, -14], every: 7, at: 0 },
+    { kind: 'jump', char: 'rider1', from: [66, 42], lip: [18, -4], to: [-10, -20], every: 7, at: 0.5 },
+    { kind: 'stand', frame: 'public2', x: 78, y: 18 },
+  ],
+  scene: [
+    { kind: 'stand', frame: 'public2', x: 2, y: -16, dance: true },
+    { kind: 'stand', frame: 'public1', x: -14, y: 46, dance: true },
+    { kind: 'stand', frame: 'public3', x: 8, y: 52, dir: -1, dance: true },
+    { kind: 'stand', frame: 'public4', x: 30, y: 45, dir: -1, dance: true },
+    { kind: 'stand', frame: 'public2', x: 48, y: 34, dir: -1, dance: true },
+    { kind: 'stand', frame: 'photographe', x: 72, y: 32, dir: 1 },
+    { kind: 'fx', fx: 'eclat', x: 2, y: -40, every: 0.5, size: 0.8 },
+  ],
+  ecole: [
+    { kind: 'loop', char: 'rider5', x: 16, y: 6, rx: 34, ry: 11, period: 10, at: 0 },
+    { kind: 'loop', char: 'rider5', x: 16, y: 6, rx: 34, ry: 11, period: 10, at: 0.35 },
+    { kind: 'stand', frame: 'rider3-debout', x: -28, y: 14, dir: -1 },
+  ],
+  photo: [{ kind: 'stand', frame: 'photographe', x: 46, y: 24 }],
+  glacier: [
+    { kind: 'stand', frame: 'public4', x: -6, y: 16, dir: -1 },
+    { kind: 'stand', frame: 'assis4', x: 40, y: 0 },
+  ],
+  musee: [
+    { kind: 'stand', frame: 'public1', x: 4, y: 40 },
+    { kind: 'stand', frame: 'photographe', x: 24, y: 42, dir: 1 },
+  ],
+  resto: [
+    { kind: 'stand', frame: 'assis1', x: -51, y: -14 },
+    { kind: 'stand', frame: 'assis2', x: -28, y: -14, dir: -1 },
+    { kind: 'stand', frame: 'assis3', x: 3, y: -1, dir: -1 },
+    { kind: 'stand', frame: 'assis2', x: 27, y: 0 },
+    { kind: 'stand', frame: 'assis1', x: 50, y: 0, dir: -1 },
+    { kind: 'stand', frame: 'assis4', x: 78, y: -14, dir: -1 },
+  ],
+  piquenique: [
+    { kind: 'stand', frame: 'assis3', x: -38, y: -17 },
+    { kind: 'stand', frame: 'assis4', x: 1, y: -3 },
+    { kind: 'stand', frame: 'assis2', x: 24, y: -3, dir: -1 },
+    { kind: 'fx', fx: 'fumee1', x: 10, y: -46, every: 0.9, size: 0.45 },
+  ],
+  lavage: [
+    { kind: 'stand', frame: 'rider2-roule1', x: 4, y: -4 },
+    { kind: 'fx', fx: 'eau', x: 8, y: -8, every: 0.3, size: 1 },
+  ],
+  spa: [
+    { kind: 'fx', fx: 'fumee1', x: -36, y: -4, every: 1.1, size: 0.55 },
+    { kind: 'fx', fx: 'fumee1', x: 13, y: 6, every: 1.3, size: 0.55 },
+  ],
+}
+
+interface Live { a: Actor; body: Sprite | null; c: Container | null; x: number; y: number; t: number }
+
+export class BuildingLife {
+  private live: Live[] = []
+  private clock = 0
+  constructor(private depth: Container, private frames: Frames, private shadowTex: Texture, private fx: Particles) {}
+
+  rebuild(s: GameState) {
+    for (const l of this.live.splice(0)) l.c?.destroy({ children: true, context: true })
+    for (const lot of LOTS) {
+      const st = s.lots[lot.id]
+      if (!st.building || st.buildLeft > 0) continue
+      for (const a of LIFE[st.building as BuildingId] ?? []) {
+        let c: Container | null = null, body: Sprite | null = null
+        if (a.kind !== 'fx') {
+          c = new Container()
+          c.eventMode = 'none'
+          const shadow = new Sprite(this.shadowTex)
+          shadow.anchor.set(0.5)
+          shadow.scale.set(a.kind === 'stand' ? 0.18 : 0.28)
+          body = new Sprite()
+          c.addChild(shadow, body)
+          this.depth.addChild(c)
+          this.show(body, a.kind === 'stand' ? a.frame : `${a.char}-roule1`, a.kind === 'stand' ? a.dir ?? 1 : 1)
+          if (a.kind === 'stand') { c.position.set(lot.x + a.x, lot.y + a.y); c.zIndex = lot.y + 1 + Math.max(0, a.y) }
+        }
+        this.live.push({ a, body, c, x: lot.x, y: lot.y, t: Math.random() })
+      }
+    }
+  }
+
+  private show(sp: Sprite, name: string, dir: number) {
+    const f = this.frames[name]
+    if (sp.texture !== f) { sp.texture = f; sp.anchor.copyFrom(f.defaultAnchor!) }
+    sp.scale.set(0.22 * dir, 0.22)
+  }
+
+  /** open : le parc est ouvert ; dehors, il n'y a plus personne. */
+  update(dt: number, open: boolean, view: ViewRect) {
+    const now = (this.clock += dt)
+    const seen = (x: number, y: number) => x > view.x - 100 && x < view.x + view.w + 100 && y > view.y - 80 && y < view.y + view.h + 120
+    for (const l of this.live) {
+      const a = l.a
+      if (l.c) l.c.visible = open
+      if (!open || !seen(l.x, l.y)) continue
+      if (a.kind === 'fx') {
+        l.t -= dt
+        if (l.t <= 0) {
+          l.t = a.every * (0.7 + Math.random() * 0.6)
+          this.fx.emit(a.fx, l.x + a.x + (Math.random() - 0.5) * 12, l.y + a.y, { vx: 2, vy: -5, size: a.size })
+        }
+      } else if (a.kind === 'stand') {
+        if (a.dance) l.body!.y = -Math.max(0, Math.sin(now * 7 + a.x)) * 3
+      } else if (a.kind === 'loop') {
+        const q = (now / a.period + a.at) * Math.PI * 2
+        const vx = -Math.sin(q) * a.rx, vy = Math.cos(q) * a.ry
+        l.c!.position.set(l.x + a.x + Math.cos(q) * a.rx, l.y + a.y + Math.sin(q) * a.ry)
+        l.c!.zIndex = l.y + 1 + a.y + Math.sin(q) * a.ry + a.ry
+        const flat = Math.abs(vx) < a.rx * 0.35
+        this.show(l.body!, `${a.char}-${flat ? (vy < 0 ? 'dos' : 'face') : a.bump && Math.sin(q * 6) < -0.3 ? 'bas' : Math.floor(now * 4) % 2 ? 'roule1' : 'roule2'}`, vx > 0 ? -1 : 1)
+        l.body!.y = a.bump ? -Math.max(0, Math.sin(q * 6)) * a.bump : 0
+      } else this.jump(l, a, now)
+    }
+  }
+
+  /** Élan sur la rampe, figure en l'air, atterrissage dans le coussin, puis on s'efface. */
+  private jump(l: Live, a: Extract<Actor, { kind: 'jump' }>, now: number) {
+    const u = (now / a.every + a.at) % 1
+    const run = 0.22, air = 0.42, rest = 0.6
+    const lerp = (p: [number, number], q: [number, number], k: number) => { l.c!.position.set(l.x + p[0] + (q[0] - p[0]) * k, l.y + p[1] + (q[1] - p[1]) * k) }
+    const c = l.c!, body = l.body!
+    c.visible = u < rest
+    c.alpha = Math.min(1, u * 25, (rest - u) * 12)
+    c.zIndex = l.y + 60
+    body.rotation = 0
+    body.y = 0
+    if (u < run) { lerp(a.from, a.lip, (u / run) ** 1.5); this.show(body, `${a.char}-roule1`, 1) } else if (u < air) {
+      const k = (u - run) / (air - run)
+      lerp(a.lip, a.to, k)
+      body.y = -4 * k * (1 - k) * 34
+      body.rotation = -0.3 + k * 0.5
+      this.show(body, `${a.char}-${k > 0.25 && k < 0.75 ? 'whip' : 'saut'}`, 1)
+    } else {
+      lerp(a.to, a.to, 0)
+      if (l.t !== -1) { l.t = -1; this.fx.dustRing(l.x + a.to[0], l.y + a.to[1], 6, 4) }
+      this.show(body, `${a.char}-chute`, 1)
+    }
+    if (u < run) l.t = 0
+  }
+}

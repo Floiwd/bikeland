@@ -6,6 +6,7 @@ import { loadTextures } from './assets'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
 import { SOIL } from './scene/soil'
+import { BuildingLife } from './scene/life'
 import { Ceremony, PODIUM_SCALE, podiumSpot, raceDay } from './scene/ceremony'
 import { Particles } from './scene/particles'
 import { RidersLayer } from './scene/riders'
@@ -234,6 +235,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   let juiceState = engine.state
   const crowd = new Crowd(depth, frames, shadowTex)
   const ceremony = new Ceremony(depth, frames, fx)
+  const life = new BuildingLife(depth, frames, shadowTex, fx)
   const sky = new Sky(frames, fx)
   const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
   world.addChildAt(sky.shadows, world.getChildIndex(overlay))
@@ -471,6 +473,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     riders.rebuild()
     crowd.rebuild(s)
     ceremony.rebuild(s)
+    life.rebuild(s)
     drawnVersion = engine.structVersion
   }
 
@@ -577,6 +580,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     wildlife.update(dt, now, s, view, sky.night)
     crowd.update(now, s.dayOver <= 0)
     ceremony.update(dt, now, s.dayOver <= 0)
+    life.update(engine.paused ? 0 : dt, s.dayOver <= 0, view)
     riders.view = view
     riders.near = Math.max(0, Math.min(1, (z - 0.6) / 1.8))
     if ((soundT += dt) > 0.3) {
