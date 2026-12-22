@@ -1,3 +1,4 @@
+import { COMBO_LINES, comboLine } from './comboLines'
 import { BULLETIN, bulletin, priceMood, tillTalk, TILL_TALK } from './bulletin'
 import { TROPHY_TITLES, trophyTitle } from './trophyTitles'
 import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
@@ -2373,5 +2374,14 @@ describe('bulletin et caisse', () => {
     for (const w of Object.keys(WEATHER) as (keyof typeof WEATHER)[]) { s.forecast = w; expect(BULLETIN.ile.says[w].lines).toContain(bulletin(s, 'ile').line) }
     const fair = sim.fairPrice(s)
     for (const [d, mood] of [[-6, 'bas'], [0, 'juste'], [6, 'haut']] as const) { s.price = fair + d; expect(priceMood(s)).toBe(mood); expect(TILL_TALK[mood]).toContain(tillTalk(s)) }
+  })
+})
+
+describe('phrases des combos', () => {
+  it('chaque combo a la sienne', () => {
+    expect(Object.keys(COMBO_LINES).sort()).toEqual(COMBOS.map((c) => c.name).sort())
+    expect(new Set(Object.values(COMBO_LINES)).size).toBe(COMBOS.length)
+    expect(comboLine(['Variété', 'Flow parfait'])).toBe(COMBO_LINES['Flow parfait'])
+    expect(comboLine(['Variété'])).toBeUndefined()
   })
 })

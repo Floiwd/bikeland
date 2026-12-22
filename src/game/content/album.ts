@@ -1,4 +1,5 @@
 // Album : tout ce que le joueur a découvert, rangé par pages, avec une récompense tous les quarts de page.
+import { COMBO_LINES } from './comboLines'
 import type { ContractKind } from '../contracts'
 import { dealsWith, PARTNERS, partnerImg } from './partners'
 import { elementById, BUILDINGS, COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, MONTHS, PISTES, WORLD_ID, type BuildingId, type Weather } from '../data'
@@ -129,7 +130,7 @@ export const ALBUM: AlbumPage[] = [
     // un combo se devine : on donne le premier élément, pas le second
     items: COMBOS.filter((c) => c.a.some((x) => elIds.has(x)) && c.b.some((x) => elIds.has(x))).map((c) => {
       const first = c.a.find((x) => elIds.has(x))!
-      return { key: 'co-' + c.name, name: c.name, img: first, hint: `Commence par : ${elName(first).toLowerCase()}`, back: recipe(c) }
+      return { key: 'co-' + c.name, name: c.name, img: first, hint: `Commence par : ${elName(first).toLowerCase()}`, back: `${recipe(c)} ${COMBO_LINES[c.name]}` }
     }),
   },
   {

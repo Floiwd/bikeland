@@ -1,3 +1,4 @@
+import { comboLine } from '../../game/content/comboLines'
 import { useEffect, useState } from 'react'
 import { engine, useEngine } from '../context'
 import type { BuildingId } from '../../game/data'
@@ -24,7 +25,7 @@ export function ComboPop() {
   useEffect(() => {
     if (!e.combo) return
     setV(e.combo)
-    const t = setTimeout(() => setV(null), 2600)
+    const t = setTimeout(() => setV(null), 3600)
     return () => clearTimeout(t)
   }, [e.combo?.id])
   return v ? (
@@ -32,6 +33,7 @@ export function ComboPop() {
       <b>COMBO !</b>
       <span>{v.names.join(' · ')}</span>
       <em>+{v.gain} fun</em>
+      {comboLine(v.names) && <i>{comboLine(v.names)}</i>}
     </div>
   ) : null
 }
