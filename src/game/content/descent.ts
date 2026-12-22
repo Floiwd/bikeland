@@ -4,6 +4,7 @@ import type { GameState } from '../state'
 import { AUTOGRAPHS } from './autographs'
 import { ENCOUNTERS, type Encounter } from './encounters'
 import { AGAIN } from './encounters2'
+import { MORE_CLUES, MORE_FINISH, MORE_OUTCOMES } from './descentWords'
 import { RIDDLES } from './ideas'
 import { RIVAL_GEMS, beat, rivalToday, type RivalToday } from './rivals'
 import { SHAPERS } from './shapers'
@@ -51,6 +52,9 @@ export const FINISH: [string[], string[], string[]] = [
   ['À une hésitation du temps de {shaper}. Une toute petite. On ne parlera que d’elle.', '{shaper} lève le pouce, presque droit.', 'Très joli. {shaper} a regardé ailleurs au bon moment.', 'Encore une fois et c’est la bonne, dit {shaper}. Demain, donc.'],
   ['Le principal, c’est de finir. {shaper} a prévu une brosse pour la terre.', 'Tu connais maintenant la piste de très près.', '{shaper} rappelle qu’il suffit de lire le terrain. Toi, tu l’as goûté.', 'Un petit t’a dit : « Moi aussi, au début. » Il a six ans.', 'Tu proposes de mettre l’arrivée un peu plus haut. {shaper} refuse.'],
 ]
+for (const k of Object.keys(CLUES) as Style[]) CLUES[k].forEach((l, i) => l.push(...MORE_CLUES[k][i]))
+for (const k of Object.keys(OUTCOMES) as (keyof typeof OUTCOMES)[]) OUTCOMES[k].push(...MORE_OUTCOMES[k])
+FINISH.forEach((l, i) => l.push(...MORE_FINISH[i]))
 /** Une ligne au matin, les premières fois : qui n'ouvre pas la fiche d'une piste ne saurait pas que l'on peut y rouler. */
 export function inviteDescent(s: GameState) {
   if (s.totalDays < 2 || descents(s)) return
