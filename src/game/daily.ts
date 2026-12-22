@@ -1,5 +1,9 @@
 // Défis quotidiens : un objectif par jour, avec des gemmes à la clé.
 import { acceptedFor } from './bookings'
+import { levelOf, type BuildingId } from './data'
+import { sighting } from './content/animals'
+import { caredToday, hasDog } from './content/dog'
+import { lessonsDone, lessonWaiting } from './content/pupils'
 import type { GameState } from './state'
 
 export interface DailyDef {
@@ -26,6 +30,17 @@ const works = (s: GameState) =>
   Object.values(s.pistes).reduce((a, p) => a + p.slots.filter(Boolean).length + p.lv.reduce((x, y) => x + y, 0), 0) +
   Object.values(s.buildings).reduce((a, b) => a + Object.values(b.levels).reduce((x, y) => x + y, 0), 0)
 
+const greeted = (s: GameState) => s.content.counters.saluts ?? 0
+const today = (key: string) => (s: GameState) => (s.content.counters[key] === s.totalDays ? 1 : 0)
+/** Une journée consacrée à un service : battre sa recette d'hier. */
+const shop = (id: BuildingId, title: (t: string) => string): DailyDef => ({
+  id: 'chez-' + id, gems: 5,
+  title: (t) => title(eur(t)),
+  value: (s) => Math.floor(s.buildings[id].todayRevenue),
+  target: (s) => Math.max(40, Math.ceil((s.buildings[id].lastDayRevenue * 1.12) / 10) * 10),
+  when: (s) => s.buildings[id].lastDayRevenue >= 40,
+})
+
 export const DAILIES: DailyDef[] = [
   { id: 'riders', title: (t) => `Accueille ${t} riders aujourd’hui`, value: (s) => s.today.riders, target: (s) => Math.ceil(riders(s) * 1.1), gems: 4 },
   { id: 'recette', title: (t) => `Encaisse ${eur(t)} aujourd’hui`, value: (s) => s.today.forfaits + s.today.services, target: (s) => Math.ceil((base(s) * 1.12) / 10) * 10, gems: 5 },
@@ -41,6 +56,15 @@ export const DAILIES: DailyDef[] = [
   { id: 'histoire', title: () => 'Une histoire t’attend dans la journée : prends une décision', value: (s) => Math.max(0, (s.content.counters.decisions ?? 0) - (s.daily?.from ?? 0)), from: (s) => s.content.counters.decisions ?? 0, target: () => 1, gems: 3, when: (s) => !!s.content.dilemmaNext },
   { id: 'averse', title: (t) => `Accueille ${t} courageux malgré la météo`, value: (s) => s.today.riders, target: (s) => Math.max(10, Math.ceil(usual(s) * (s.weather === 'orage' ? 0.45 : 0.72))), gems: 6, when: (s) => (s.weather === 'pluie' || s.weather === 'orage') && s.history.length >= 3 },
   { id: 'matin', title: (t) => `Accueille ${t} lève-tôt avant midi`, value: (s) => (s.time < 12 * 60 || s.daily?.done ? s.today.riders : 0), target: (s) => Math.max(8, Math.ceil(riders(s) * 0.46)), gems: 5, when: (s) => s.totalDays > 2 },
+  // sur le terrain : des gestes à faire sur la carte ou dans l'onglet Vie
+  { id: 'bonjour', title: (t) => `Dis bonjour à ${t} riders : touche-les sur la carte`, value: (s) => Math.max(0, greeted(s) - (s.daily?.from ?? 0)), from: greeted, target: (s) => Math.min(12, Math.max(5, Math.round(riders(s) * 0.15))), gems: 5, when: (s) => s.totalDays > 1 },
+  { id: 'cliche', title: () => 'Photographie l’animal du jour : il se cache sur la carte', value: today('animal-jour'), target: () => 1, gems: 5, when: (s) => !!sighting(s) },
+  { id: 'trouvaille', title: () => 'Ramasse l’objet posé au bord d’une piste, à partir de 10 h', value: today('surprise:jour'), target: () => 1, gems: 5, when: (s) => levelOf(s.xp) >= 3 && s.totalDays % 2 === 1 },
+  { id: 'mascotte', title: () => 'Occupe-toi de la mascotte (Gestion, onglet Vie)', value: (s) => (caredToday(s) ? 1 : 0), target: () => 1, gems: 3, when: hasDog },
+  { id: 'lecon', title: () => 'Donne son cours à ton élève (Gestion, onglet Vie)', value: (s) => Math.max(0, lessonsDone(s) - (s.daily?.from ?? 0)), from: lessonsDone, target: () => 1, gems: 4, when: lessonWaiting },
+  shop('cafe', (t) => `Fais ${t} au café aujourd’hui`),
+  shop('snack', (t) => `Fais ${t} au snack aujourd’hui`),
+  shop('boutique', (t) => `Fais ${t} à la boutique aujourd’hui`),
 ]
 
 /** Les défis « jusqu'au soir », jugés à la fermeture. */
