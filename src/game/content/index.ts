@@ -10,6 +10,7 @@ import { staffVisits } from './staffDilemmas'
 import { tellLegends } from './legends'
 import { returnItem } from './lostfound'
 import { schedulePainter } from './parkname'
+import { scheduleDog } from './dog'
 import { tickDuel } from './duel'
 import { gazette, writeGazette } from './gazette'
 import { seasonTheme } from './seasons'
@@ -40,6 +41,7 @@ export function contentStartDay(s: GameState) {
   s.content.effects = s.content.effects.filter((e) => e.until >= s.totalDays)
   planDilemma(s)
   tickDuel(s)
+  scheduleDog(s)
   schedulePainter(s, parkLevel(s))
   returnItem(s)
   const issue = writeGazette(s)

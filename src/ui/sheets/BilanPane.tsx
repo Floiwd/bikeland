@@ -7,6 +7,7 @@ import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
 import { contentImg } from '../content/img'
 import { fr } from '../content/text'
+import { Dog } from '../content/Dog'
 import { Duel } from '../content/Duel'
 import { Gazette } from '../content/Gazette'
 import { Guestbook } from '../content/Guestbook'
@@ -35,6 +36,7 @@ export function BilanPane() {
         </div>
       )}
       <Duel s={s} />
+      <Dog engine={e} />
       <Woes />
       <table className="stats">
         <tbody>
