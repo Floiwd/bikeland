@@ -27,6 +27,7 @@ import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
 import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, lineUp, openCase, tickMystery } from './mystery'
+import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, lastCase, nickname } from './detective'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
@@ -1622,6 +1623,36 @@ describe('les enquêtes', () => {
     expect([openCase(s), casesClosed(s), casesSolved(s)]).toEqual([null, 1, 0])
     for (let d = 0; d < 200; d++) { s.totalDays++; tickMystery(s) }
     expect([openCase(s), casesClosed(s)]).toEqual([null, CASES.length])
+  })
+})
+
+describe('après l’enquête', () => {
+  const start = () => { const s = newGame(); s.xp = 1e6; s.totalDays = 10; tickMystery(s); return s }
+  const page = ALBUM.find((p) => p.id === 'enquetes')!
+  it('l’affaire résolue entre dans l’album avec le nombre d’indices, et le parc en parle trois jours', () => {
+    const s = start()
+    expect(pageCount(s, page)).toBe(0)
+    expect(caseTalk(s)).toHaveLength(CASE_TALK.length)
+    expect(caseTalk(s)[0]).toContain(CASES[0].title)
+    s.totalDays++
+    accuse(s, culprit(CASES[0]))
+    expect(pageCount(s, page)).toBe(1)
+    expect(caseBack(s, 0)).toContain('deux indices')
+    expect(lastCase(s)).toEqual({ file: CASES[0], solved: true })
+    expect(caseTalk(s)[0]).toBe(SOLVED_TALK[0].replace('{x}', CASES[0].title))
+    expect(nickname(s)).toBe(NICKNAMES[0])
+    s.totalDays += 3
+    expect([lastCase(s), caseTalk(s)]).toEqual([null, []])
+  })
+  it('une affaire manquée se range aussi, sans surnom', () => {
+    const s = start()
+    accuse(s, CASES[0].out[0])
+    expect([pageCount(s, page), nickname(s), lastCase(s)!.solved]).toEqual([1, null, false])
+    expect(caseBack(s, 0)).toBe(CASES[0].truth)
+    expect(caseTalk(s)).toHaveLength(MISSED_TALK.length)
+  })
+  it('les surnoms sont tous à portée', () => {
+    expect(NICKNAMES.at(-1)!.at).toBeLessThanOrEqual(CASES.length)
   })
 })
 

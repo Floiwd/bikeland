@@ -4,6 +4,8 @@ import { MEMOIRS, chapterHeard } from './memoirs'
 import { ENCOUNTERS } from './encounters'
 import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
+import { caseBack } from './detective'
+import { CASES, casesClosed } from './mystery'
 import { ALL_SHOTS, keptPhoto, photoBack, type Point, type Shot } from './photos'
 import { COMBO_LINES } from './comboLines'
 import type { ContractKind } from '../contracts'
@@ -116,6 +118,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'descente', name: 'Croisés sur ta ligne', found: hasMet,
     note: 'Un animal t’attend à chacune de tes descentes. Trouve la bonne réaction, et la scène entre ici.',
     items: ENCOUNTERS[WORLD_ID].map((x) => ({ key: x.img, name: x.name, img: x.img, hint: 'Pendant ta descente', back: `${x.clue} ${x.good}` })),
+  },
+  {
+    id: 'enquetes', name: 'Affaires classées', found: (s, key) => casesClosed(s) > Number(key),
+    note: 'Dans Gestion, onglet Vie, Hippolyte ouvre une enquête de temps en temps. Le dossier refermé se range ici.',
+    items: CASES.map((c, i) => ({ key: String(i), name: c.title, img: c.img, hint: 'Une enquête d’Hippolyte', back: (s: GameState) => caseBack(s, i) })),
   },
   {
     id: 'cliches', name: 'Tes photos au studio', found: (s, key) => !!keptPhoto(s, ALL_SHOTS[Number(key)]),
