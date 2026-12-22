@@ -130,6 +130,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     if (!engine.selection && engine.pickSurprise(at.x, at.y, 26 / world.scale.x)) return
     if (!engine.selection && tree.hit(at.x, at.y)) { engine.openGift(); return }
     if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
+    if (!engine.selection && engine.touchLandmark(at.x, at.y)) return
     engine.select(null)
   })
   world.addChild(bg)

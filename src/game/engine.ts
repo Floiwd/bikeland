@@ -1,4 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { touchLandmark } from './content/landmarks'
 import { tillFind } from './content/tillFinds'
 import { launchCampaign } from './content/campaigns'
 import { lightUp } from './content/lights'
@@ -310,6 +311,14 @@ export class Engine {
     haptic('success'); sfx(r.chest ? 'level' : 'coin')
     this.state.news.unshift({ title: r.chest ? 'Le trésor !' : `Trouvé : ${r.riddle.place.charAt(0).toLowerCase()}${r.riddle.place.slice(1)}`, text: `${r.chest ? r.chest.end : r.riddle.page} +${r.gems} gemmes.`, img: r.chest ? 'tresor/coffre-' + WORLD_ID : 'tresor/boite' })
     this.setHunting(false); this.save()
+    return true
+  }
+  touchLandmark(x: number, y: number): boolean {
+    const l = touchLandmark(this.state, x, y)
+    if (!l) return false
+    if (l.first) { haptic('success'); sfx('coin'); this.save() } else haptic('light')
+    this.showToast(l.text)
+    this.notify()
     return true
   }
   snapAnimal(x: number, y: number, reach: number): boolean {

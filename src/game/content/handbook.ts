@@ -6,6 +6,7 @@ export const HANDBOOK: HelpPage[] = [
     ['Récolter', 'Touche les bulles jaunes au-dessus des bâtiments. Un gérant le fera pour toi, plus tard.'],
     ['Aménager', 'Touche une pastille + sur une piste, puis choisis un élément.'],
     ['Regarder', 'Touche le parking, un élément de piste ou un rider : il s’y passe toujours quelque chose.'],
+    ['Explorer', 'Touche le paysage : douze endroits par montagne ont quelque chose à dire, et une gemme à donner.'],
     ['Construire', 'Touche un panneau « À vendre », achète le terrain, puis choisis le bâtiment.'],
   ] },
   { id: 'signes', title: 'Les signes au-dessus des têtes', img: 'ico-sat-bon', rows: [
