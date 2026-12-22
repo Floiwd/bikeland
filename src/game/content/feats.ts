@@ -16,6 +16,8 @@ export interface Feat {
   /** heure limite */
   before?: number
   from?: (s: GameState) => number
+  /** heure à partir de laquelle on compte (avec `from`) */
+  after?: number
   win: string; lose: string
 }
 /** La meilleure des deux : la veille, ou la moyenne de la semaine (un jour d'orage ne rend pas le record facile). */
@@ -28,6 +30,9 @@ const share = (s: GameState, k: 'services' | 'forfaits') => { const d = s.lastDa
 const works = (s: GameState) =>
   Object.values(s.pistes).reduce((a, p) => a + p.slots.filter(Boolean).length + p.lv.reduce((x, y) => x + y, 0), 0) +
   Object.values(s.buildings).reduce((a, b) => a + Object.values(b.levels).reduce((x, y) => x + y, 0), 0)
+const greetings = (s: GameState) => s.content.counters.saluts ?? 0
+/** Ce qui s'est passé depuis que le notaire compte. */
+const sinceStart = (s: GameState, f: (s: GameState) => number) => Math.max(0, f(s) - (s.content.counters[K + 'de'] ?? f(s)))
 const ridersBase = (s: GameState) => usual(s, s.lastDay!.riders, (d) => d.riders)
 const cash = (s: GameState) => usual(s, s.lastDay!.forfaits + s.lastDay!.services, (d) => d.revenue)
 
@@ -40,6 +45,12 @@ export const FEATS: Feat[] = [
   { id: 'peigne', name: 'La montagne la mieux coiffée', img: 'histoires/ornieres', unit: '%', evening: true, goal: (t) => `Garder toutes les pistes au-dessus de ${t} d’état jusqu’au soir`, value: (s) => Math.floor(Math.min(...Object.values(s.pistes).filter((p) => p.open).map((p) => p.cond))), targets: () => [70, 80, 90], win: 'Le notaire a passé un peigne sur la piste. Il est ressorti propre. Le peigne, pas le notaire.', lose: 'Un épi rebelle, au troisième virage. Il était pourtant plaqué ce matin.' },
   { id: 'pelle', name: 'Le plus grand ballet de pelles', img: 'histoires/pelle', from: works, goal: (t) => `Faire ${t} travaux : éléments, renforts ou améliorations`, value: (s) => Math.max(0, works(s) - (s.content.counters[K + 'de'] ?? 0)), targets: () => [3, 6, 10], win: 'Douze pelles levées ensemble, en musique. On n’avait rien vu d’aussi beau depuis l’arrivée de la mini-pelle.', lose: 'Le ballet s’est arrêté à l’entracte. Les pelles demandent une loge.' },
   { id: 'coffre', name: 'Le coffre le plus lourd jamais soulevé', img: 'histoires/trophee', unit: '€', goal: (t) => `Encaisser ${t} dans la journée, tout compris`, value: (s) => s.today.forfaits + s.today.services, targets: (s) => ladder(cash(s), 10, 250), win: 'Il a fallu quatre personnes et un encouragement. Le notaire a soulevé le stylo, c’était sa part.', lose: 'Le coffre s’est soulevé d’une seule main. L’assistance a applaudi, par politesse.' },
+  // Un nouveau record va toujours à la fin : la sauvegarde garde sa place dans la liste.
+  { id: 'reveil', name: 'Le réveil le plus matinal du monde', img: 'histoires/cafetiere', before: 11 * 60, unit: '€', goal: (t) => `Vendre pour ${t} de forfaits avant 11 h`, value: (s) => s.today.forfaits, targets: (s) => ladder(cash(s) * share(s, 'forfaits') * 0.2, 10, 40), win: 'Le coq du village a déposé une réclamation. On lui a offert un forfait saison.', lose: 'À onze heures, la moitié des riders cherchait encore sa deuxième chaussette.' },
+  { id: 'brunch', name: 'Le brunch le plus déraisonnable', img: 'histoires/banquet', before: 13 * 60, unit: '€', goal: (t) => `Encaisser ${t} dans les services avant 13 h`, value: (s) => s.today.services, targets: (s) => ladder(cash(s) * share(s, 'services') * 0.23, 10, 30), win: 'Entre le petit déjeuner et le déjeuner, ils ont trouvé la place d’un troisième repas. Le notaire a demandé son nom, pour le dossier.', lose: 'Le brunch est arrivé trop tard. Juridiquement, c’était un déjeuner.' },
+  { id: 'poignee', name: 'La plus longue série de bonjours', img: 'histoires/duo', from: greetings, goal: (t) => `Saluer ${t} riders différents en les touchant sur la carte`, value: (s) => sinceStart(s, greetings), targets: () => [8, 18, 35], win: 'Tout le monde a été salué, y compris un épouvantail très poli. Le notaire l’a retiré du total.', lose: 'La main était tendue, mais les riders passaient trop vite. Un sapin a été salué trois fois.' },
+  { id: 'sagesse', name: 'La plus grande leçon du monde', img: 'histoires/scolaire', unit: 'XP', goal: (t) => `Gagner ${t} dans la journée`, value: (s) => Math.floor(s.today.xp), targets: (s) => ladder(s.lastDay!.xp, 10, 60), win: 'Tout le parc a appris quelque chose. Même le notaire : il sait maintenant freiner.', lose: 'Au fond de la classe, quelqu’un dormait. Il s’agissait du professeur.' },
+  { id: 'grasse', name: 'La plus belle grasse matinée', img: 'histoires/chaises', after: 15 * 60, from: (s) => s.today.riders, goal: (t) => `Accueillir ${t} riders après 15 h`, value: (s) => sinceStart(s, (x) => x.today.riders), targets: (s) => ladder(ridersBase(s) * 0.2, 1, 4), win: 'Ils sont arrivés à quinze heures en demandant si c’était encore le matin. Le notaire a répondu « juridiquement, non ».', lose: 'Les vrais champions de la grasse matinée ne se sont pas levés du tout. Ils sont hors concours.' },
 ]
 export const DARES = ['Prudent', 'Culotté', 'Déraisonnable'] as const
 /** Total de gemmes d'un record au palier atteint : faire mieux ne verse que la différence. */
@@ -90,7 +101,7 @@ export function checkFeat(s: GameState, end?: 'soir' | 'nuit') {
   const a = attempt(s)
   if (!a?.today || (!end && s.dayOver > 0)) return
   const { feat: f, dare, target } = a
-  if (f.from && s.content.counters[K + 'de'] === undefined) s.content.counters[K + 'de'] = f.from(s)
+  if (f.from && s.time >= (f.after ?? 0) && s.content.counters[K + 'de'] === undefined) s.content.counters[K + 'de'] = f.from(s)
   const late = !!f.before && s.time >= f.before
   const won = !late && f.value(s) >= target
   if (f.evening ? end === 'soir' : won || late || end === 'nuit') settle(s, f, dare, won)

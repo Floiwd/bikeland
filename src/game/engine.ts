@@ -25,6 +25,7 @@ import { dig, hunt, riddle } from './content/treasure'
 import { condense } from './content/digest'
 import { announce, cancelFeat } from './content/feats'
 import { sendReply } from './content/smallads'
+import { count } from './content/state'
 import { sendBus, type Bag } from './content/trips'
 import { teach } from './content/pupils'
 import { setTraining } from './content/coach'
@@ -295,6 +296,7 @@ export class Engine {
     }
     const r = riderAt(this.state, x, y, reach)
     if (!r) return false
+    if (!r.hi) { r.hi = true; count(this.state, 'saluts') }
     this.greeted = { id: r.id, turn: this.greeted.id === r.id ? this.greeted.turn + 1 : r.id % 2 ? 0 : r.id % 7 } // un rider sur deux parle d’abord de ce qui arrive sous ses roues
     if (isInspector(this.state, r)) {
       unmask(this.state)
