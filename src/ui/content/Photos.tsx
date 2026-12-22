@@ -1,11 +1,12 @@
 // La bonne photo, au studio : on pose le viseur sur le sujet demandé, on déclenche, et le tirage sort.
 import { useState } from 'react'
 import { STAFF } from '../../game/content/staff'
-import { HALF, SHOTS_A_DAY, finishPhotos, framed, keepIn, missed, photosDone, photosTaken, type Point, type Shot } from '../../game/content/photos'
+import { HALF, SHOTS_A_DAY, finishPhotos, framed, keepIn, missed, photosDone, photosTaken, type Point } from '../../game/content/photos'
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
 import { contentImg } from './img'
+import { Print } from './Print'
 import { fr } from './text'
 import './content.css'
 
@@ -14,18 +15,6 @@ const MOVES: Record<string, [number, number]> = { ArrowLeft: [-4, 0], ArrowRight
 
 export function Photos({ engine: e }: { engine: Engine }) {
   return e.shooting ? <Session engine={e} {...e.shooting} /> : null
-}
-
-/** Le tirage : exactement ce qui était dans le viseur. */
-function Print({ shot, at }: { shot: Shot; at: Point }) {
-  const p = keepIn(at, shot.scene.ratio), span = 2 * HALF, high = span / shot.scene.ratio
-  return (
-    <span className="photo-print" role="img" aria-label="Ta photo" style={{
-      backgroundImage: `url(${contentImg(shot.scene.img)})`,
-      backgroundSize: `${10000 / span}% ${10000 / high}%`,
-      backgroundPosition: `${((p.x - HALF) / (100 - span)) * 100}% ${((p.y - high / 2) / (100 - high)) * 100}%`,
-    }} />
-  )
 }
 
 /** `taken` : où l'on a visé, photo après photo. `shown` : le dernier tirage est encore dans la main. */
