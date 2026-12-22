@@ -64,6 +64,7 @@ import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
 import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
 import { CREWS, crewNote } from './crewNotes'
 import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
+import { BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3312,5 +3313,25 @@ describe('le projet du mois', () => {
     expect(monthGoal(s)).toBeNull()
     s.content.counters['projet-genre'] = 99
     expect(monthGoal(s)).toBeNull()
+  })
+})
+
+describe('les riders parlent de leur journée', () => {
+  it('événement, star, repas, monde et mois, sans trou dans les phrases', () => {
+    const s = newGame()
+    s.weather = 'soleil'; s.event = null; s.starToday = null; s.time = 10 * 60
+    expect(dayTalk(s, { id: 1 })).toEqual([])
+    expect(monthTalk(s)).toEqual([MONTH_TALK.alpes[0]])
+    s.weather = 'pluie'
+    expect(monthTalk(s)).toEqual([])
+    const ev = EVENTS[0]
+    s.event = ev.id; s.starToday = STARS[0].id; s.time = 12.5 * 60
+    const heard = Array.from({ length: 20 }, (_, id) => dayTalk(s, { id })).flat()
+    expect(heard.some((t) => t.includes(ev.name))).toBe(true)
+    expect(heard.some((t) => t.includes(STARS[0].name))).toBe(true)
+    expect(heard.some((t) => NOON.includes(t))).toBe(true)
+    expect(heard.join()).not.toMatch(/\{x\}|undefined/)
+    for (const m of Object.values(MONTH_TALK)) expect(m).toHaveLength(7)
+    for (const t of [...EVENT_TALK, ...STAR_SEEN, ...BUSY, ...QUIET, ...NOON, ...Object.values(MONTH_TALK).flat()]) expect(t.length, t).toBeLessThanOrEqual(100)
   })
 })

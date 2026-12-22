@@ -13,6 +13,7 @@ import { freshParty, preparing } from './festival'
 import { graduates } from './pupils'
 import { cluesFound, treasureDone } from './treasure'
 import { isLive } from './raceLive'
+import { dayTalk, monthTalk } from './riderDay'
 import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
 import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
 import { seasonTheme } from './seasons'
@@ -133,6 +134,8 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   if (g && GROUP_LINES[g.type]) out.push(...from(GROUP_LINES[g.type], r).slice(0, 4))
   if (r.down) return from(DOWN, r)
   const sky = from(WEATHER[s.weather] ?? [], r).slice(0, 2)
+  const day = dayTalk(s, r)
+  if (r.id % 3 === 2) out.push(...day.slice(0, 2)) // un autre parle d’abord de sa journée
   if (r.id % 3 === 1) out.push(...sky) // sous la pluie, un rider sur trois en parle d’abord
   if (r.sat < 35) out.push(...from(UNHAPPY, r).slice(0, 2))
   if (r.phase === 'atService' && r.service) return [...(AT_SERVICE[r.service] ? from(AT_SERVICE[r.service]!, r) : [`${BUILDINGS[r.service].name} : exactement ce qu’il me fallait.`]), ...out]
@@ -155,6 +158,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   else if (!need || r.phase === 'toCaisse') out.push(...from(ARRIVE, r))
   if (s.time < 10.5 * 60) out.push(...from(MORNING, r))
   else if (s.time > 16.5 * 60 && s.time < NIGHT_START) out.push(...from(EVENING, r))
+  out.push(...(r.id % 3 === 2 ? day.slice(2) : day), ...monthTalk(s))
   const theme = seasonTheme(s)
   if (theme) out.push(THEME[theme.id])
   out.push(...from(PLACE[WORLD_ID], r).slice(0, 2))
