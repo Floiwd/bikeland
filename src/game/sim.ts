@@ -26,6 +26,7 @@ import { settleProno } from './content/pronos'
 import { LIVE_END, bellThanks, finalOrder, startFinal } from './content/raceLive'
 import { AUTOGRAPHS, proFace, signPodium } from './content/autographs'
 import { welcomeAsker } from './content/askers'
+import { promisePhoto } from './content/groupPhoto'
 import { welcomeRegular } from './content/regulars'
 import { racersMet } from './content/racerTalk'
 import { announceFormat, closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
@@ -593,6 +594,7 @@ function spawnGroup(s: GameState, b: Booking) {
   const g = groupDef(b)
   b.arrived = true
   b.left = Math.min(12, b.size)
+  promisePhoto(s, b.type)
   for (let i = 0; i < b.left; i++) {
     const r = spawnRider(s, g.kind)
     s.today.riders -= r.n!

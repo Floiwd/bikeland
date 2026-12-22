@@ -16,6 +16,7 @@ import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
 import { answer, isAsking, question, type Question } from './content/askers'
+import { GROUP_PHOTO_GEMS, shootGroup } from './content/groupPhoto'
 import { talkRegular } from './content/regulars'
 import { RACER_GEMS, meetRacer, racerOf, racersMet } from './content/racerTalk'
 import { STAR_GEMS, meetStar } from './content/starTalk'
@@ -330,6 +331,13 @@ export class Engine {
     if (met) {
       haptic('success'); sfx('coin')
       this.state.news.unshift({ title: met.again ? `${riderName(r)} te reconnaît` : `Tu rencontres ${riderName(r)}`, text: `« ${met.text} » +${STAR_GEMS} gemmes.`, img: 'portraits/' + r.star })
+      this.notify(); this.save()
+      return true
+    }
+    const photo = shootGroup(this.state, r)
+    if (photo) {
+      haptic('success'); sfx('coin')
+      this.state.news.unshift({ title: `Photo de groupe : ${photo.name}`, text: `${photo.text} +${GROUP_PHOTO_GEMS} gemmes, photo ${photo.n} sur 3.`, img: photo.img })
       this.notify(); this.save()
       return true
     }
