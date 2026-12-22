@@ -5,11 +5,12 @@ import { canDescend, cleanOn, descent, descentDone, descents } from './descent'
 import { ordersDone, ordersOpen } from './orders'
 import { mudDone, mudOpen } from './mud'
 import { photosDone, photosOpen } from './photos'
+import { pumpDone, pumpOpen, pumper } from './pump'
 import { repairsDone, repairsOpen } from './repairs'
 import { timelineDone, timelineOpen } from './timeline'
 import { rivalToday } from './rivals'
 
-export interface Game { id: 'descente' | 'atelier' | 'snack' | 'secours' | 'photo' | 'lavage' | 'musee'; img: string; name: string; text: string; go: string; done: boolean; piste?: string }
+export interface Game { id: 'descente' | 'atelier' | 'snack' | 'secours' | 'photo' | 'lavage' | 'musee' | 'pumptrack'; img: string; name: string; text: string; go: string; done: boolean; piste?: string }
 
 /** La piste proposée : celle où il reste le plus à prouver, puis la plus longue. */
 export function nextTrail(s: GameState): string | null {
@@ -28,6 +29,7 @@ export function gamesToday(s: GameState): Game[] {
   if (photosOpen(s)) out.push({ id: 'photo', img: 'photo', name: 'La bonne photo', text: 'Irma décrit, tu cherches, tu cadres.', go: 'Cadrer', done: photosDone(s) })
   if (mudOpen(s)) out.push({ id: 'lavage', img: 'lavage', name: 'Sous la boue', text: 'Trois paquets de boue, un seau. Qu’y a-t-il dedans ?', go: 'Frotter', done: mudDone(s) })
   if (timelineOpen(s)) out.push({ id: 'musee', img: 'musee', name: 'La frise', text: 'Trois vraies dates du vélo à remettre dans l’ordre.', go: 'Ranger', done: timelineDone(s) })
+  if (pumpOpen(s)) out.push({ id: 'pumptrack', img: 'pumptrack', name: 'En rythme', text: `Trois tours sans pédaler. ${pumper(s).name} attend ton signal.`, go: 'Guider', done: pumpDone(s) })
   return out
 }
 /** Quand tout est joué : un mot, qui change chaque jour. */

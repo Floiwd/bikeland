@@ -10,6 +10,7 @@ export const BRAVOS: Record<string, string> = {
   photos15: 'Quinze sujets, quinze cadres. Tu ne regardes plus le parc de la même façon.',
   boue15: 'Quinze objets sauvés de la boue. L’éponge demande une prime.',
   dates15: 'Quinze dates à leur place. Le passé te remercie, il ne savait plus où se mettre.',
+  rythme15: 'Quinze tours sans un coup de pédale. Les chaînes du parc demandent à quoi elles servent.',
   enquetes3: 'Trois affaires résolues. Hippolyte te prête sa loupe, une heure par jour.',
   accueil5: 'Cinq stars reçues comme en famille. Elles se passent ton adresse, et ta recette de café.',
   tournee3: 'Trois cartes pleines. Il a fallu recharger le tampon, et le stagiaire.',

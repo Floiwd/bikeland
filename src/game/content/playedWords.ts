@@ -45,6 +45,11 @@ export const PLAYED: Record<PlayId | 'descente', Record<Mood, [string, string, s
     1: ['Deux dates sur trois. J’ai gardé la troisième pour demain, elle ne vieillira pas.', 'Une visiteuse t’a pris pour le guide. Je n’ai rien dit, j’écoutais.', 'Tu as hésité devant une date. C’est ainsi que l’on devient historien.'],
     2: ['Trois dates, trois bonnes. J’ai rangé mon encyclopédie, elle était vexée.', 'J’ai voulu te piéger. Je n’avais plus de siècle en réserve.', 'Le grand-bi a grincé à ton départ. Chez lui, c’est un compliment.'],
   },
+  pumptrack: {
+    0: ['Aujourd’hui, on a surtout pompé de travers. Les bosses n’ont rien dit.', 'Un élève a mis pied à terre onze fois. On a tout compté, c’est déjà du rythme.', 'J’ai balayé vos traces. Elles n’étaient pas d’accord entre elles.'],
+    1: ['Deux beaux tours. Au troisième, quelqu’un a pensé à son goûter.', 'On t’a entendu crier jusqu’au portail. Au bon moment, presque toujours.', 'Il manque un creux ou deux. Je les ai balayés, ils t’attendent.'],
+    2: ['Trois tours, zéro coup de pédale. J’ai rangé mon balai sans faire de bruit.', 'L’élève du jour est rentré à la maison en pompant. Sur le trottoir.', 'Tu bats mieux la mesure que ma montre. Je l’ai rangée dans un tiroir.'],
+  },
 }
 const SPEAKER = {
   atelier: { who: STAFF.atelier!.name, img: 'gerants/atelier' },
@@ -53,6 +58,7 @@ const SPEAKER = {
   photo: { who: STAFF.photo!.name, img: 'gerants/photo' },
   lavage: { who: STAFF.lavage!.name, img: 'gerants/lavage' },
   musee: { who: STAFF.musee!.name, img: 'gerants/musee' },
+  pumptrack: { who: KEEPERS.pumptrack!.name, img: 'pumptrack' },
   descente: { who: SHAPERS[WORLD_ID].name, img: 'shapers/' + WORLD_ID },
 }
 /** Un soir sur deux au plus, et chacun son tour parmi ce qui a été joué. */

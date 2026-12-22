@@ -5,12 +5,13 @@ import { mudWashed } from './mudWashed'
 import { ordersServed } from './ordersServed'
 import { datesPlaced } from './datesPlaced'
 import { photosTaken } from './photosTaken'
+import { pumpLaps } from './pumpLaps'
 import type { PlayId } from './played'
 
 /** Bonnes réponses en tout pour chaque titre : trois par jour au mieux, le dernier demande une cinquantaine de jours. */
 export const CRAFT_AT = [5, 15, 40, 80, 150]
 export const CRAFT_TOTAL: Record<PlayId, (s: GameState) => number> = {
-  atelier: (s) => bikesFixed(s), secours: (s) => bikesFixed(s, 'secours'), snack: ordersServed, photo: photosTaken, lavage: mudWashed, musee: datesPlaced,
+  atelier: (s) => bikesFixed(s), secours: (s) => bikesFixed(s, 'secours'), snack: ordersServed, photo: photosTaken, lavage: mudWashed, musee: datesPlaced, pumptrack: pumpLaps,
 }
 /** Un titre et ce qui change au parc ce jour-là. Les titres ne disent rien de qui les porte. */
 export const CRAFTS: Record<PlayId, [title: string, line: string][]> = {
@@ -56,6 +57,13 @@ export const CRAFTS: Record<PlayId, [title: string, line: string][]> = {
     ['Corrige les livres', 'Une encyclopédie a répondu à ta lettre. Elle s’excuse, page 212.'],
     ['Entre dans l’histoire', 'Une vitrine t’attend. Vide, pour l’instant : rien ne presse.'],
   ],
+  pumptrack: [
+    ['Compte jusqu’à deux', 'Bosse, creux, bosse, creux. Lino hoche la tête en mesure.'],
+    ['Pousse au bon moment', 'Un élève a fait un tour entier les pieds immobiles. Il cherche encore le moteur.'],
+    ['Entend les creux', 'Tu donnes le rythme sans regarder. Les gradins tapent dans leurs mains.'],
+    ['Fait rouler les chaises', 'Une chaise de bureau a bouclé le circuit. Personne ne s’en vante, tout le monde l’a vue.'],
+    ['Bat la mesure du monde', 'Le parc entier marche au pas quand tu tapes du pied. Même la navette.'],
+  ],
 }
 /** Ce que les riders en disent une fois le deuxième titre gagné, puis la une de la gazette au troisième. */
 export const CRAFT_TALK: Record<PlayId, [string, string, string]> = {
@@ -65,6 +73,7 @@ export const CRAFT_TALK: Record<PlayId, [string, string, string]> = {
   photo: ['Tu me prends en photo ? Mon meilleur profil est à l’arrière.', 'J’ai vu ta photo dans la vitrine. J’ai reconnu mon coude.', 'Quand tu lèves l’appareil, on roule tous un peu mieux.'],
   lavage: ['On m’a dit que tu devines la piste à la couleur de la boue. Et moi, je viens d’où ?', 'J’ai gardé la boue de ce matin pour toi. C’est un bon cru.', 'Tu as retrouvé mon porte-bonheur sous trois centimètres de terre. Merci !'],
   musee: ['Tu sais en quelle année on a inventé la selle confortable ? Moi, je l’attends encore.', 'Mon vélo a dix ans. Il entre au musée quand ?', 'Tu m’as expliqué le grand-bi hier. J’en ai rêvé. Je suis tombé.'],
+  pumptrack: ['Tu cries « Pousse ! » et mes jambes obéissent. Elles ne m’ont jamais écouté, moi.', 'J’ai fait un tour sans pédaler. J’ai regardé derrière moi : personne ne poussait.', 'On t’entend du parking. Ma voiture a pris les dos-d’âne en rythme.'],
 }
 export const CRAFT_NEWS: Record<PlayId, { title: string; lead: string }> = {
   atelier: { title: 'Au parc, le patron écoute les vélos', lead: 'Trois propriétaires jurent que leur vélo va mieux depuis qu’on l’a compris. Le quatrième a repris rendez-vous, pour parler.' },
@@ -72,6 +81,7 @@ export const CRAFT_NEWS: Record<PlayId, { title: string; lead: string }> = {
   secours: { title: 'Une main sûre au poste de secours', lead: 'On y entre en grimaçant, on en sort avec un pansement et une plaisanterie. Certains demandent seulement la plaisanterie.' },
   photo: { title: 'Le patron expose', lead: 'La vitrine du studio attire du monde. Une dame est restée longtemps devant une image. C’était un miroir, mais elle a beaucoup aimé.' },
   lavage: { title: 'La boue n’a plus de secrets', lead: 'Un nain, un gâteau, un dentier : tout ce que la terre avait pris, le patron l’a rendu propre. La terre n’a pas souhaité s’exprimer.' },
+  pumptrack: { title: 'Ils roulent sans pédaler, et c’est légal', lead: 'Au pumptrack, une voix crie « Pousse ! » et les vélos avancent tout seuls. Notre journaliste a essayé avec sa voiture. Elle est au garage.' },
   musee: { title: 'Une mémoire d’éléphant au musée', lead: 'Le patron connaît la date de tout ce qui roule. Pour l’anniversaire de mariage, nos sources sont plus réservées.' },
 }
 export const PLAYS = Object.keys(CRAFTS) as PlayId[]
@@ -89,6 +99,7 @@ export const HARD: Partial<Record<PlayId, string>> = {
   photo: 'le sujet doit être presque au centre du viseur',
   lavage: 'à peine plus d’un demi-seau par paquet',
   musee: 'des dates très proches les unes des autres',
+  pumptrack: 'un élève bien plus pressé, et moins de marge dans les creux',
 }
 export const HARD_FROM = 2
 export const hardOpen = (s: GameState, id: PlayId) => !!HARD[id] && craftRank(s, id) >= HARD_FROM

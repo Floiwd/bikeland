@@ -26,6 +26,7 @@ import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
 import { finishOrders, orders, type Order } from './content/orders'
 import { finishMud, lumps, type Lump } from './content/mud'
+import { finishPump } from './content/pump'
 import { facts, finishTimeline, type Fact } from './content/timeline'
 import { stampTour } from './content/tour'
 import { accuse } from './content/mystery'
@@ -397,6 +398,18 @@ export class Engine {
     return r
   }
   closeTimeline() { this.dating = null; this.notify() }
+  pumping = false // en rythme, au pumptrack
+  openPump(hard = false) { this.hard = hard; this.pumping = true; this.notify() }
+  /** `hits` : les numéros des creux réussis. */
+  endPump(hits: number[]) {
+    const r = this.pumping ? finishPump(this.state, hits, this.hard) : null
+    if (!r) return null
+    stampTour(this.state, 'pumptrack', r.good === 3)
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closePump() { this.pumping = false; this.notify() }
   closePhotos() { this.shooting = null; this.notify() }
   closeOrders() { this.serving = null; this.notify() }
   closeRepairs() { this.repairing = null; this.notify() }
