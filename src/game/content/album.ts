@@ -9,6 +9,7 @@ import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
 import { FEATS, featRank } from './feats'
+import { SURPRISES, found } from './surprises'
 import { NIGHTS, hasSeenNight } from './nights'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
@@ -71,6 +72,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'nuits', name: 'Carnet de nuit', found: hasSeenNight,
     note: 'Éclaire une piste : certains soirs, vers 19 h, il se passe quelque chose que le jour ne voit pas.',
     items: NIGHTS.map((n) => ({ key: n.id, name: n.name, img: n.img, hint: n.clear ? 'Un soir de ciel dégagé' : 'Un soir de nocturne', back: n.text })),
+  },
+  {
+    id: 'surprises', name: 'Posé là', found,
+    note: 'Un jour sur deux, vers 10 h, quelque chose attend au bord d’une piste. Cherche sur la carte et touche l’objet.',
+    items: SURPRISES.map((x) => ({ key: x.id, name: x.name, img: 'surprises/' + x.id, hint: 'Au bord d’une piste', back: `${x.found} ${x.after}` })),
   },
   {
     id: 'farfelus', name: 'Records farfelus', found: (s, id) => featRank(s, id) > 0,

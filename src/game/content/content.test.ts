@@ -21,6 +21,7 @@ import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from
 import { FIRST_DAYS, FIRST_MOMENTS, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
+import { SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
 import { AHEAD, PLACE, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
@@ -1942,5 +1943,32 @@ describe('réponses aux petites annonces', () => {
     expect(sendReply(s, 0)).toBe(false)
     expect(replied(s, g)).toBe(REPLIES[ADS.indexOf(g.ad)][1])
     expect(s.gems).toBe(gems + REPLY_GEMS)
+  })
+})
+
+describe('objets posés au bord des pistes', () => {
+  it('un jour sur deux, toujours près d’une piste ouverte, et la collection se complète', () => {
+    const s = newGame()
+    s.xp = 9000
+    s.time = SURPRISE_HOUR
+    s.totalDays = 4
+    expect(surprise(s)).toBeNull()
+    for (let d = 5; surprisesFound(s) < SURPRISES.length && d < 40; d += 2) {
+      s.totalDays = d
+      s.time = SURPRISE_HOUR - 1
+      expect(surprise(s)).toBeNull()
+      s.time = SURPRISE_HOUR
+      s.news = []
+      announceSurprise(s)
+      announceSurprise(s)
+      expect(s.news).toHaveLength(1)
+      const now = surprise(s)!
+      expect(now.spot.x > 0 && now.spot.x < MAP.w && now.spot.y > 0 && now.spot.y < MAP.h).toBe(true)
+      expect(pickSurprise(s, now.spot.x + 200, now.spot.y, 20)).toBeNull()
+      expect(pickSurprise(s, now.spot.x, now.spot.y - 12, 20)?.first).toBe(true)
+      expect(surprise(s)).toBeNull()
+    }
+    expect(surprisesFound(s)).toBe(SURPRISES.length)
+    for (const x of SURPRISES) expect(files.has(`/public/art/surprises/${x.id}.png`), x.id).toBe(true)
   })
 })

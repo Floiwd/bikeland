@@ -16,6 +16,7 @@ import { findItem } from './content/lostfound'
 import { setParkName } from './content/parkname'
 import { writePage } from './content/yearbook'
 import { UNMASKED, isInspector, unmask } from './content/guide'
+import { pickSurprise } from './content/surprises'
 import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
 import { planParty, type Slot } from './content/festival'
@@ -263,6 +264,14 @@ export class Engine {
     if (!p) return false
     haptic('success'); sfx('coin')
     this.state.news.unshift({ title: `${p.first ? 'Première photo' : 'Encore une photo'} : ${p.animal.name.toLowerCase()}`, text: `${p.animal.photo} +${p.gems} gemme${p.gems > 1 ? 's' : ''}.`, img: 'animaux/' + p.animal.id })
+    this.notify(); this.save()
+    return true
+  }
+  pickSurprise(x: number, y: number, reach: number): boolean {
+    const p = pickSurprise(this.state, x, y, reach)
+    if (!p) return false
+    haptic('success'); sfx('coin')
+    this.state.news.unshift({ title: p.item.name, text: `${p.first ? p.item.found : p.item.after} +${p.gems} gemme${p.gems > 1 ? 's' : ''}.`, img: 'surprises/' + p.item.id })
     this.notify(); this.save()
     return true
   }

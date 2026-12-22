@@ -17,6 +17,7 @@ import { Seasons } from './scene/seasons'
 import { Quality } from './scene/quality'
 import { Sky } from './scene/sky'
 import { Sighting } from './scene/sighting'
+import { SurpriseView } from './scene/surprise'
 import { Wildlife } from './scene/wildlife'
 import type { Engine } from './engine'
 import { capOf, competToday, isBuilt, lotOf, parkLevel, tick, upgradeValue } from './sim'
@@ -121,6 +122,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     if (!engine.selection && engine.digAt(at.x, at.y)) return
     // 22 px d'écran autour du doigt : assez pour attraper un rider qui roule, sans gêner la carte
     if (!engine.selection && engine.snapAnimal(at.x, at.y, 26 / world.scale.x)) return
+    if (!engine.selection && engine.pickSurprise(at.x, at.y, 26 / world.scale.x)) return
     if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
     engine.select(null)
   })
@@ -254,6 +256,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const sky = new Sky(frames, fx)
   const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
   const animal = new Sighting(depth, shadowTex, fx)
+  const surprise = new SurpriseView(depth, shadowTex, fx)
   const seasons = new Seasons(depth, frames, fx)
   world.addChildAt(seasons.ground, world.getChildIndex(overlay))
   world.addChildAt(sky.shadows, world.getChildIndex(overlay))
@@ -620,6 +623,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     if (seasons.update(dt, now, s, view)) for (const sp of [bg, ...overlaySprites]) sp.tint = seasons.tint
     wildlife.update(dt, now, s, view, sky.night)
     animal.update(dt, now, s)
+    surprise.update(dt, s)
     crowd.update(now, s.dayOver <= 0)
     ceremony.update(dt, now, s.dayOver <= 0)
     life.update(engine.paused ? 0 : dt, s.dayOver <= 0, view, sky.night)
