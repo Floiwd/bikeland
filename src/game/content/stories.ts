@@ -77,6 +77,34 @@ export const STORIES: Record<string, Chapter[]> = {
     { title: 'Tout le monde vient', say: 'Le club ouvre ses portes : enfants, grands-parents, débutants. Il faut de quoi s’installer.', goal: 'Avoir toilettes, aire de pique-nique et location', progress: has('toilettes', 'piquenique', 'location'), thanks: 'Une dame de 78 ans a fait la piste verte. Deux fois. Elle s’est inscrite.', out: { gems: 12, demand: [15, 4] } },
     { title: 'Cent vélos', say: 'Je rêve d’une sortie de club immense, avec tout le village. Tu crois que c’est possible ?', goal: 'Accueillir 300 riders en une journée', progress: riders(300), thanks: 'Au départ, je ne voyais plus la fin de la file. Je suis chez moi, maintenant.', out: { gems: 25, sat: [8, 8] } },
   ],
+  // Marguerite Lenoir, 67 ans : apprendre à son âge
+  star7: [
+    { title: 'La première verte', say: 'J’ai passé quarante ans à dire aux autres d’essayer. Ma fille m’a répondu : « Et toi, maman ? » Il me faut une piste douce et complète.', goal: 'Aménager entièrement 1 piste', progress: fullPistes(1), thanks: 'Je suis tombée deux fois et j’ai ri trois fois. Le compte est bon.', out: { gems: 5, sat: [3, 3] } },
+    { title: 'Des cours, à mon âge', say: 'Le moniteur a l’âge de mes anciens élèves. C’est d’ailleurs l’un d’eux. Donnez-lui de meilleurs moyens.', goal: 'Faire 2 améliorations à l’école VTT', progress: upgraded('ecole', 2), thanks: 'Il m’a mis un 14. Je lui avais mis 9, en 2004. Il n’a rien oublié.', out: { gems: 8, rep: 4 } },
+    { title: 'Le club des grands débutants', say: 'J’ai parlé de tout cela à la bibliothèque. Nous sommes vingt-six, et il nous faudra des vélos. Et une bonne assise.', goal: 'Faire 3 améliorations à la location', progress: upgraded('location', 3), thanks: 'Vingt-six casques, trois hanches neuves, zéro abandon.', out: { gems: 12, demand: [15, 4] } },
+    { title: 'La bleue de Marguerite', say: 'Aujourd’hui je descends la bleue, seule, devant tout le monde. Il faut que la journée soit belle pour chacun.', goal: 'Finir une journée à 85 % de satisfaction', progress: daySat(85), thanks: 'Ma fille filmait, elle pleurait, on ne voit rien sur la vidéo. C’est la plus belle.', out: { gems: 25, rep: 8, sat: [6, 6] } },
+  ],
+  // Capucine Petit, pumptrack, 11 ans : trop petite pour la course
+  star8: [
+    { title: 'Un mètre trente-huit', say: 'Je gagne tout au pumptrack, sauf qu’on me dit toujours que je suis trop petite pour le reste. On commence par le pumptrack ?', goal: 'Faire 2 améliorations au pumptrack', progress: upgraded('pumptrack', 2), thanks: 'J’ai fait onze tours sans pédaler ! Mon frère en a fait deux. Il a quinze ans.', out: { gems: 5, sat: [3, 3] } },
+    { title: 'La récré', say: 'Toute ma classe veut venir. La maîtresse aussi, mais elle dit que c’est pour surveiller.', goal: 'Construire le parc enfants', progress: has('parcenfants'), thanks: 'La maîtresse a fait le grand toboggan quatre fois. Pour surveiller.', out: { gems: 8, demand: [12, 4] } },
+    { title: 'Apprendre à voler', say: 'Maman veut bien les sauts si j’atterris sur du mou. Vous avez du mou ?', goal: 'Construire l’airbag de saut', progress: has('airbag'), thanks: 'Mon premier 360 ! J’ai perdu une dent dedans, mais elle bougeait déjà.', out: { gems: 12, sat: [5, 4] } },
+    { title: 'Dossard 138', say: 'Le règlement dit douze ans. J’en ai douze samedi. On fait une course samedi ?', goal: 'Organiser 5 compétitions', progress: races(5), thanks: 'Quatrième ! Contre des grands ! La médaille en chocolat, je l’ai mangée sur le podium.', out: { gems: 25, demand: [25, 6] } },
+  ],
+  // Samuel Costa, descente handisport, 35 ans : un parc pour tous
+  star9: [
+    { title: 'Une jambe en carbone', say: 'J’ai perdu une jambe en intervention, j’étais pompier. L’autre a gardé le goût de la vitesse. Montre-moi une piste nette, je m’occupe du reste.', goal: 'Toutes les pistes ouvertes à 85 % d’état', progress: minCond(85), thanks: 'Propre, lisible, rapide. Ma prothèse a demandé une deuxième descente.', out: { gems: 5, rep: 3 } },
+    { title: 'Le bon réglage', say: 'Ma prothèse se règle comme une fourche. Il me faut un atelier qui n’ait pas peur de l’inhabituel.', goal: 'Faire 4 améliorations à l’atelier', progress: upgraded('atelier', 4), thanks: 'Ta mécano a gagné deux millimètres là où trois spécialistes avaient renoncé.', out: { gems: 8, sat: [4, 4] } },
+    { title: 'Monter comme tout le monde', say: 'Mes copains du club roulent en fauteuil tout-terrain. En bas, tout va bien. C’est monter qui coince.', goal: 'Construire la télécabine', progress: has('telecabine'), thanks: 'Six fauteuils au sommet, au coucher du soleil. Personne n’a eu besoin d’être porté.', out: { gems: 14, demand: [15, 5] } },
+    { title: 'Le casque du pompier', say: 'Je vise le titre mondial. Mon dernier entraînement, je le fais ici, sur ta ligne la plus engagée.', goal: 'Une piste à 80 de fun', progress: bestFun(80), thanks: 'Champion du monde. Mon ancienne caserne a fait sonner la sirène. Je crois que tu l’as entendue.', out: { gems: 25, rep: 10, demand: [20, 6] } },
+  ],
+  // Solveig Dahl, grandes traversées, 39 ans : s'arrêter quelque part
+  star10: [
+    { title: 'Onze mille kilomètres', say: 'Je viens du cap Nord, à vélo. Je repars demain matin. Vous auriez un coin pour planter une tente ?', goal: 'Construire le camping', progress: has('camping'), thanks: 'J’ai dormi quatorze heures. Je repartirai plutôt après-demain.', out: { gems: 5, sat: [3, 3] } },
+    { title: 'Un vrai repas', say: 'Depuis Oslo, je mange des pâtes froides dans une gourde. Surprenez-moi.', goal: 'Faire 3 améliorations au snack', progress: upgraded('snack', 3), thanks: 'J’ai pleuré devant une assiette de frites. Le cuisinier aussi. Je repars lundi.', out: { gems: 8, rep: 4 } },
+    { title: 'Le carnet mouillé', say: 'Mon carnet de voyage a pris l’eau dans les Vosges. Vingt pays à recopier. Il me faudrait une table et un toit, quelques semaines.', goal: 'Faire 3 améliorations au chalet-hôtel', progress: upgraded('hebergement', 3), thanks: 'Vingt pays recopiés. Le chapitre sur ton parc est le plus long. Je repars au printemps.', out: { gems: 12, demand: [15, 5] } },
+    { title: 'La dernière étape', say: 'Le livre est fini. Il manque une fin. Je crois que je cherche un endroit où toutes les routes arrivent.', goal: 'Ouvrir toutes les pistes', progress: openCount(PISTES.length), thanks: 'Dernière phrase du livre : « Puis j’ai posé mon vélo contre la caisse, et je l’y ai laissé. »', out: { gems: 25, rep: 8, demand: [20, 8] } },
+  ],
 }
 
 const step = (s: GameState, id: string) => s.content.stories[id] ?? 0

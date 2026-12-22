@@ -72,6 +72,11 @@
 .album li { background: var(--cream); border-radius: 12px; padding: 8px 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; overflow-wrap: anywhere; }
 .album li img { width: 56px; height: 46px; object-fit: contain; }
 .album li img.portrait { width: 46px; border-radius: 50%; object-fit: cover; }
+.album ul { grid-auto-flow: dense; }
+.album li button { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; min-height: 72px; color: inherit; }
+.album li.on { background: #fff3c4; box-shadow: inset 0 0 0 2px #c99a1d; }
+.album li.back { grid-column: 1 / -1; background: #fffaf0; border: 2px solid #e2c48f; padding: 10px 14px; text-align: left; align-items: stretch; }
+.album li.back p { margin: 0; font-size: 14.5px; line-height: 1.4; } .album li.back b { display: block; font-size: 15px; margin-bottom: 3px; }
 .album li b { font-size: 13px; font-weight: 600; line-height: 1.15; }
 .album li span { font-size: 12px; color: var(--ink-2); line-height: 1.15; }
 .album li.todo img:not([src*='cadenas']) { filter: brightness(0); opacity: .28; }
@@ -86,3 +91,92 @@ div.event-box { margin: 10px 0; }
 .souvenir { display: flex; align-items: center; gap: 12px; background: #ffe9ad; border-radius: 14px; padding: 8px 12px; margin: 10px 0; text-align: left; }
 .souvenir img { width: 64px; height: 64px; object-fit: contain; flex: none; }
 .story .souvenir p { margin: 0; font-size: 14px; text-align: left; }
+
+.face { background: #fbf1dc; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; }
+.prono-list .face { width: 44px; height: 44px; }
+.team-face { background: #fbf1dc; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+
+/* gazette : du papier journal, pas une carte de plus */
+.gazette { background: linear-gradient(#fbf6e9, #f1e8d2); border: 1px solid #cdbd99; border-radius: 4px; padding: 12px 14px 14px; margin-bottom: 10px; color: #2c2418; box-shadow: 0 2px 0 #d9caa6, 0 4px 0 #cbbb95; font-size: 13.5px; line-height: 1.4; }
+.gazette header { text-align: center; border-bottom: 3px double #6d5d43; padding-bottom: 6px; margin-bottom: 8px; }
+.gazette header b { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 25px; line-height: 1.1; }
+.gazette header span { font-size: 12px; color: #6d5d43; }
+.gazette h4 { font-family: Georgia, 'Times New Roman', serif; font-size: 19px; line-height: 1.15; margin: 0 0 6px; }
+.gazette .une { width: 112px; height: 104px; object-fit: contain; float: right; margin: 0 -4px 4px 8px; }
+.gazette p { margin: 0 0 8px; }
+.gazette .rub { clear: both; margin-top: 9px; border-top: 1px solid #b9a884; padding-top: 7px; }
+.gazette .rub b { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 14.5px; }
+.gazette .rub p:last-child { margin: 0; }
+
+/* le mot du gérant */
+.staff-word { background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 10px 14px; margin: 8px 0; font-size: 14.5px; line-height: 1.4; }
+.staff-word p { margin: 0 0 4px; }
+.staff-word summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+
+/* Casques d'or, dans le livre du parc */
+.awards summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.awards p { margin: 0 0 8px; line-height: 1.4; } .awards p b { display: block; }
+.staff-word.left { text-align: left; margin: 4px 0 14px; }
+
+/* duel contre Mega Ride */
+.duel { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; align-items: center; background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 10px 14px 12px; margin: 10px 0; }
+.duel > img { width: 92px; height: 92px; object-fit: contain; } .duel h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.2; } .duel p { margin: 0; font-size: 14px; line-height: 1.35; }
+.duel .scores { grid-column: 1 / -1; } .duel .scores p:not(.muted) { display: flex; justify-content: space-between; margin: 6px 0 3px; } .duel .scores .muted { margin-top: 8px; }
+
+/* le nom du parc, sur son panneau */
+.park-name { display: flex; align-items: center; gap: 10px; background: var(--sand); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+.park-name img { width: 64px; height: 64px; object-fit: contain; flex: none; } .park-name label { min-width: 0; } .park-name b { display: block; font-size: 14px; }
+.park-name input { width: 100%; min-height: 44px; box-sizing: border-box; font: inherit; font-size: 17px; font-weight: 600; color: inherit; background: #fffaf0; border: 2px solid #c9a46a; border-radius: 10px; padding: 6px 10px; user-select: text; -webkit-user-select: text; }
+.park-name:has(button) img { display: none; } /* la place va au texte pendant la saisie */
+
+/* pronostic contre Papi Roger */
+.prono { background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
+.prono-head { display: flex; gap: 10px; align-items: center; } .prono-head img { width: 84px; height: 84px; object-fit: contain; flex: none; }
+.prono-head p { margin: 0; font-size: 14.5px; line-height: 1.35; } .prono-head b, .prono-head .muted { display: block; }
+.prono-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.prono-list .choice { margin: 0; padding: 8px 10px; min-height: 44px; } .prono-list .choice b { font-size: 14.5px; } .prono-list .choice span { font-size: 12.5px; line-height: 1.25; } .prono-list em { display: block; font-style: normal; font-weight: 700; font-size: 12.5px; color: #5a3db3; margin-top: 2px; }
+.prono-list .choice.on { background: #ffe9ad; border-color: #c8901c; }
+.prono > .muted { margin: 0; }
+
+/* Guide des Sentiers */
+.guide-lines { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.guide-lines li { background: #f3e6cc; border-radius: 12px; padding: 8px 12px; }
+.dog .guide-lines p { margin: 0; font-size: 14px; } .dog .guide-lines .small { font-size: 12.5px; }
+.guide-lines em { font-style: normal; font-weight: 700; font-size: 12.5px; float: right; color: #a34f08; }
+.guide-lines .g1 em { color: #1f6d9b; } .guide-lines .g2 em { color: #2b7a3d; }
+
+/* Dérailleur, la mascotte ; le carnet nature reprend sa mise en page */
+.nature .unknown { filter: brightness(0) opacity(0.35); }
+.dog { background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 10px 14px 12px; margin: 10px 0; }
+/* rien à y faire aujourd'hui : la carte se fait petite */
+.dog.calm { padding: 8px 12px; } .dog.calm .dog-head img { width: 58px; height: 58px; } .dog.calm h3 { font-size: 15.5px; margin-bottom: 2px; } .dog.calm p { font-size: 13.5px; margin-bottom: 2px; } .dog.calm .help { margin: 6px 0 0; }
+.dog-head { display: flex; gap: 12px; align-items: center; } .dog-head img { width: 108px; height: 108px; object-fit: contain; flex: none; }
+.dog h3 { margin: 0 0 4px; font-size: 17px; } .dog p { margin: 0 0 4px; font-size: 14.5px; line-height: 1.35; } .dog .dog-trick { margin: 8px 0; padding: 8px 12px; background: #ffe9ad; border-radius: 12px; } .dog .pbar { margin: 8px 0 4px; }
+.dog-cares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; } .dog-cares .btn { min-height: 44px; font-size: 14px; padding: 6px 8px; }
+.event-box.calm { background: #fffaf0; border: 2px solid #e2c48f; }
+.journal.former img { width: 88px; height: 88px; }
+
+/* portraits des gérants : carrés, arrondis ici */
+img.staff-face, .manager img.staff-face { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid #c9a46a; box-shadow: 0 1px 4px rgba(80, 50, 10, .3); flex: none; }
+img.staff-face.big { width: 112px; height: 112px; }
+.crew { list-style: none; padding: 0; margin: 0 0 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.crew button { width: 100%; min-height: 112px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; background: #fffaf0; border-radius: 12px; color: inherit; text-align: center; }
+.crew b { font-size: 13.5px; line-height: 1.15; } .crew span { font-size: 12px; line-height: 1.2; color: var(--ink-2); }
+img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
+.lesson-tips { display: grid; gap: 8px; margin: 10px 0 8px; } .lesson-tips .btn { min-height: 46px; font-size: 14.5px; padding: 8px 14px; text-align: left; justify-content: flex-start; white-space: normal; line-height: 1.25; }
+
+/* la fête du parc */
+.party fieldset { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; } .party legend { padding: 0; font-weight: 700; font-size: 15px; }
+.party-picks { display: grid; gap: 6px; } .party-picks .btn { min-height: 44px; font-size: 14px; padding: 6px 14px; text-align: left; justify-content: flex-start; }
+.party-picks .btn[aria-pressed='true'] { background: #2f8f4e; color: #fff; }
+.party.calm .dog-head img { width: 84px; height: 84px; }
+.party-notes { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; } .party-notes li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.party-notes em { font-style: normal; font-weight: 700; color: #a34f08; flex: none; } .party-notes .ok em { color: #2b7a3d; }
+.party .help[open] { background: none; padding: 0; border: 0; box-shadow: none; }
+
+/* la carte au trésor */
+.treasure .btn.wide { width: 100%; min-height: 46px; margin: 10px 0 4px; }
+.hunt-bar { position: absolute; z-index: 3; left: calc(var(--safe-l) + 8px); right: calc(var(--safe-r) + 8px); bottom: var(--above-bar); max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fffaf0; border: 2px solid #e2c48f; border-radius: 16px; box-shadow: 0 6px 18px rgba(29, 43, 31, .3); }
+.hunt-bar img { width: 46px; height: 46px; object-fit: contain; flex: none; } .hunt-bar div { flex: 1; min-width: 0; }
+.hunt-bar p { margin: 0; font-size: 14px; line-height: 1.3; } .hunt-bar .small { margin-top: 3px; font-size: 13.5px; font-weight: 700; color: #a34f08; }
+.hunt-bar .btn { flex: none; min-height: 44px; font-size: 13.5px; padding: 6px 12px; }

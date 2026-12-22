@@ -8,10 +8,12 @@ import { sfx } from '../../ui/audio'
 import type { ViewRect } from './sky'
 import { lotOf } from '../sim'
 import type { Frames } from './atlas'
+import { Pals } from './pals'
 import type { Particles } from './particles'
 
 const SCALE = 0.25
-const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
+const TRICKS = ['whip', 'sansmains', 'superman', 'salto']
+const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6'] // les tenues de l'inspecteur (content/guide.ts) suivent cet ordre
 /** Places assises, depuis le point au sol du bâtiment (unités du monde). */
 const SEATS: Partial<Record<string, [number, number][]>> = {
   cafe: [[-16, 9], [9, 9], [20, 5], [40, 5], [49, -11], [69, -10]],
@@ -41,6 +43,12 @@ const FEATURES: Record<string, Feature> = {
   escalier: { type: 'bump', h: 4, half: 24 },
   spirale: { type: 'wood', h: 17, half: 24 },
   rampe: { type: 'jump', h: 9, half: 34, trick: true, deck: 24 },
+  rondin: { type: 'wood', h: 9, half: 24 },
+  bol: { type: 'berm', h: 2, half: 24 },
+  quarter: { type: 'jump', h: 8, half: 32, trick: true, deck: 20 },
+  dalle: { type: 'roll', h: 12, half: 24 },
+  pont: { type: 'wood', h: 8, half: 24 },
+  arete: { type: 'jump', h: 22, half: 32, trick: true },
 }
 interface Spot extends Feature { rem: number; i: number }
 
@@ -76,7 +84,11 @@ export class RidersLayer {
     private tex: Record<string, Texture>,
     private shadowTex: Texture,
     private fx: Particles,
-  ) { this.emotes.eventMode = 'none' }
+  ) {
+    this.emotes.eventMode = 'none'
+    this.pals = new Pals(depth, frames, shadowTex, CHARS)
+  }
+  private pals: Pals
 
   /** À appeler quand les pistes changent : repère les aménagements le long de chaque tracé. */
   rebuild() {
@@ -179,6 +191,7 @@ export class RidersLayer {
     const k = 1 - Math.exp(-dt * 18)
     const seen = this.seen
     seen.clear()
+    this.pals.begin()
     for (const b in SEATS) this.terraces[b] = lotOf(s, b as BuildingId)
     for (const r of s.riders) {
       if (r.phase === 'inNavette' || r.phase === 'gone' || (r.phase === 'inLift' && r.pisteId === 'rouge')) continue
@@ -242,7 +255,9 @@ export class RidersLayer {
       v.c.position.set(v.x, v.y)
       v.c.alpha = v.alpha
       v.c.zIndex = seat ? Math.max(v.y, seat.z) : v.y
+      if (r.phase === 'riding' && (r.n ?? 1) > 1) this.pals.follow({ id: r.id, dist: r.dist, n: r.n!, x: v.x, y: v.y, h: v.h, dir: v.dir, tilt: v.tilt, pose: v.pose, scale: SCALE })
     }
+    this.pals.end(dt)
     for (const id of this.seats.keys()) if (!seen.has(id)) this.seats.delete(id)
     for (const [id, v] of this.views) {
       if (seen.has(id)) continue
@@ -321,9 +336,15 @@ export class RidersLayer {
           h = f.deck * (1 - q * q) + 4 * q * (1 - q) * f.h * power
         } else h = 4 * u * (1 - u) * f.h * power
         air = true
-        const trick = f.trick && r.kind === 'confirme' && hash(r.id * 7 + f.i + r.runsLeft * 13) < 0.45
-        pose = trick && u > (f.deck ? 0.6 : 0.22) && u < 0.8 ? 'whip' : 'saut'
         tilt = v.dir * (0.16 - u * 0.4) // le nez monte puis plonge
+        const luck = hash(r.id * 7 + f.i + r.runsLeft * 13)
+        const from = f.deck ? 0.6 : 0.22
+        pose = 'saut'
+        if (f.trick && r.kind === 'confirme' && luck < 0.55 && u > from && u < 0.8) {
+          pose = this.trick(v.char, luck / 0.55, f.h)
+          // salto : le vélo passe par-dessus la tête, puis revient
+          if (pose === 'salto') tilt = v.dir * (0.9 - ((u - from) / (0.8 - from)) * 1.8)
+        }
         shadow = 0.9
       } else if (u >= 0 && u <= 1) {
         const ease = Math.sin(Math.min(1, u * 3.4, (1 - u) * 3.4) * (Math.PI / 2))
@@ -356,6 +377,12 @@ export class RidersLayer {
     }
     this.setPose(v, pose)
     return { h, tilt, shadow }
+  }
+
+  /** Figure choisie pour ce saut ; il faut de la hauteur pour un salto. */
+  private trick(char: string, luck: number, h: number) {
+    const t = TRICKS[Math.floor(luck * TRICKS.length)]
+    return (t === 'salto' && h < 16) || !this.frames[`${char}-${t}`] ? 'whip' : t
   }
 
   private land(v: View, wet: boolean) {

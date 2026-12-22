@@ -7,14 +7,27 @@ import { claim } from './objectives'
 import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
+import { riderAt, riderName, riderThought } from './content/thoughts'
 import { claimDaily } from './daily'
 import { claimAlbum, noteAlbum } from './content/album'
 import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
+import { findItem } from './content/lostfound'
+import { setParkName } from './content/parkname'
+import { writePage } from './content/yearbook'
+import { UNMASKED, isInspector, unmask } from './content/guide'
+import { snapAnimal } from './content/animals'
+import { careDog, type Care } from './content/dog'
+import { planParty, type Slot } from './content/festival'
+import { dig, hunt, riddle } from './content/treasure'
+import { condense } from './content/digest'
+import { teach } from './content/pupils'
+import { setProno } from './content/pronos'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
 import { resolveDilemma, type Resolution } from './content/dilemmas'
-import { BUILDINGS, EVENTS, levelOf } from './data'
+import { BUILDINGS, EVENTS, WORLD_ID, levelOf } from './data'
+import { fr } from '../ui/content/text'
 import { haptic } from '../ui/haptics'
 import { setNight, sfx } from '../ui/audio'
 
@@ -159,6 +172,7 @@ export class Engine {
       }
     }
     // annonces de la simulation (compétitions, stars), une à la fois
+    s.news = condense(s.news)
     this.newsTimer -= realDt
     if (s.news.length && this.newsTimer <= 0) {
       const n = s.news.shift()!
@@ -198,6 +212,63 @@ export class Engine {
   showToast(text: string) {
     this.toast = { text, id: Date.now() }
     this.notify()
+  }
+  nameParc(name: string) { setParkName(this.state, name); this.notify(); this.save() }
+  private greeted = { id: 0, turn: 0 }
+  /** Un tap sur un rider : il dit ce qu'il pense. Renvoie faux si personne n'est sous le doigt. */
+  /** Touche l'animal du jour sur la carte : une photo dans le carnet. */
+  /** Recherche du trésor : tant qu'elle est ouverte, toucher la carte creuse au lieu de saluer. */
+  hunting = false
+  huntSay: string | null = null
+  private huntDist: number | null = null
+  setHunting(on: boolean) {
+    this.hunting = on && !!riddle(this.state)
+    this.huntSay = null; this.huntDist = null
+    this.notify()
+  }
+  digAt(x: number, y: number): boolean {
+    if (!this.hunting) return false
+    const r = dig(this.state, x, y, this.huntDist)
+    if (!r) { this.setHunting(false); return false }
+    if (!r.found) {
+      haptic('light')
+      this.huntSay = r.say; this.huntDist = r.dist
+      this.notify()
+      return true
+    }
+    haptic('success'); sfx(r.chest ? 'level' : 'coin')
+    this.state.news.unshift({ title: r.chest ? 'Le trésor !' : `Trouvé : ${r.riddle.place.charAt(0).toLowerCase()}${r.riddle.place.slice(1)}`, text: `${r.chest ? hunt.end : r.riddle.page} +${r.gems} gemmes.`, img: r.chest ? 'tresor/coffre-' + WORLD_ID : 'tresor/boite' })
+    this.setHunting(false); this.save()
+    return true
+  }
+  snapAnimal(x: number, y: number, reach: number): boolean {
+    const p = snapAnimal(this.state, x, y, reach)
+    if (!p) return false
+    haptic('success'); sfx('coin')
+    this.state.news.unshift({ title: `${p.first ? 'Première photo' : 'Encore une photo'} : ${p.animal.name.toLowerCase()}`, text: `${p.animal.photo} +${p.gems} gemme${p.gems > 1 ? 's' : ''}.`, img: 'animaux/' + p.animal.id })
+    this.notify(); this.save()
+    return true
+  }
+  greetRider(x: number, y: number, reach: number): boolean {
+    const r = riderAt(this.state, x, y, reach)
+    if (!r) return false
+    this.greeted = { id: r.id, turn: this.greeted.id === r.id ? this.greeted.turn + 1 : r.id % 3 }
+    if (isInspector(this.state, r)) {
+      unmask(this.state)
+      haptic('success'); sfx('level')
+      this.state.news.unshift({ title: 'Inspecteur démasqué !', text: UNMASKED, img: 'guide/demasque' })
+      this.notify(); this.save()
+      return true
+    }
+    const item = r.star ? null : findItem(this.state)
+    if (item) {
+      haptic('success'); sfx('coin')
+      this.state.news.unshift({ title: `${riderName(r)} a trouvé : ${item.name.charAt(0).toLowerCase()}${item.name.slice(1)}`, text: `${item.found} Son propriétaire finira bien par venir.`, img: 'objets/' + item.id })
+      return true
+    }
+    haptic('light'); sfx('tap')
+    this.showToast(fr(riderThought(this.state, r, this.greeted.turn)))
+    return true
   }
   select(sel: Selection) {
     if (sel) { haptic('light'); sfx('tap') }
@@ -244,6 +315,10 @@ export class Engine {
     if (ok) this.select({ type: 'building', id: b })
   }
   rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }
+  careDog(id: Care) { const r = careDog(this.state, id); if (r) { this.notify(); this.save() } return r }
+  planParty(slot: Slot, choice: number) { if (planParty(this.state, slot, choice)) { this.notify(); this.save() } }
+  teach(tip: number) { const r = teach(this.state, tip); if (r) { this.notify(); this.save() } return r }
+  setProno(name: string) { if (setProno(this.state, name)) { this.notify(); this.save() } }
   sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }
   organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), 'Course prévue demain ! Les riders vont affluer.') }
   lightPiste(id: string) { this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') }
@@ -299,11 +374,14 @@ export class Engine {
     if (!canPrestige(this.state).ok) return
     await snapshotNow(this.state, 'Avant le nouveau parc')
     const gain = prestigeStars(this.state)
+    const page = writePage(this.state, true)
     if (!this.apply(applyPrestige(this.state, newGame()))) return
     this.lastLevel = 1
     this.selection = null
     this.building.clear()
     this.showBanner('Nouveau parc !', `Ta renommée te suit : +${gain} étoiles à dépenser dans les talents.`)
+    if (page?.awards?.length) this.state.news.push({ title: 'Les Casques d’or', text: `Avant de partir, ton ancien parc a remis ses prix. ${page.awards[0].prize} : ${page.awards[0].winner}. La suite est dans le livre du parc (Gestion, onglet Vie).`, img: 'trophee-or' })
+    this.state.news.push({ title: 'Un panneau à repeindre ?', text: 'Nouveau parc, même nom ou nouveau nom : il s’écrit en haut du Menu. L’ancien garde le sien, et t’enverra des cartes postales.', img: 'histoires/panneau' })
   }
   collect(b: BuildingId) {
     const n = sim.collect(this.state, b)

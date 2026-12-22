@@ -9,6 +9,7 @@ import { haptic } from '../haptics'
 import { closePanel } from '../panels'
 import { Buy } from '../common/Buy'
 import { PisteElements } from './Progression'
+import { Legend } from '../content/Legend'
 import { PBar } from '../common/PBar'
 
 /** Ouvre la roue pour une pastille, depuis la liste : la carte vient se placer dessous. */
@@ -69,6 +70,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
             ? <p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p>
             : lvl < LIGHT_LEVEL ? <p className="muted small"><img className="inline" src={icon('nuit')} alt="" /> Éclairage nocturne au niveau {LIGHT_LEVEL}</p>
             : <Buy wide tone="night" cost={LIGHT_COST[def.level]} label="Éclairer pour les nocturnes" onBuy={() => e.lightPiste(id)} />}
+          <Legend s={s} id={id} />
           <button className="btn ghost wide" onClick={() => { const p = def.path[Math.floor(def.path.length / 2)]; e.select(null); closePanel(); e.focusOn(p.x, p.y) }}>Voir sur la carte</button>
         </>
       ) : !locked && <Buy wide tone="gold" cost={def.unlockCost} label="Ouvrir" onBuy={() => e.unlockPiste(id)} />}

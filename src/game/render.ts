@@ -6,14 +6,17 @@ import { loadTextures } from './assets'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
 import { SOIL } from './scene/soil'
-import { BuildingLife } from './scene/life'
+import { BuildingLife, glowsOf, placeAt } from './scene/life'
 import { Ceremony, PODIUM_SCALE, podiumSpot, raceDay } from './scene/ceremony'
 import { Particles } from './scene/particles'
 import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
 import { Crowd } from './scene/crowd'
+import { Seasons } from './scene/seasons'
+import { Quality } from './scene/quality'
 import { Sky } from './scene/sky'
+import { Sighting } from './scene/sighting'
 import { Wildlife } from './scene/wildlife'
 import type { Engine } from './engine'
 import { capOf, competToday, isBuilt, lotOf, parkLevel, tick, upgradeValue } from './sim'
@@ -32,7 +35,7 @@ const ELEMENT_SCALE = 0.23
 /** aménagements dessinés vers la gauche, à retourner quand la piste part à droite */
 const LEFTWARD = new Set(['gap', 'northshore', 'baleine', 'bascule', 'escalier', 'rampe'])
 /** bois et eau : pas de teinte du sol */
-const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe'])
+const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe', 'rondin', 'quarter', 'dalle', 'pont'])
 const BUILDING_SCALE = 0.72 // bâtiments un peu agrandis : le village a de la place
 
 /** Ombre douce au sol, étirée vers le bas à droite comme sur la planche de style. */
@@ -103,14 +106,23 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const cam = new Camera(world, app.canvas, MAP)
   // accès de test (développement seulement) : état du jeu et caméra
   if (import.meta.env.DEV) Object.assign(window, { __bk: { sky: () => sky, engine, cam, world, app, tick, spots: () => riders.spots, riders: () => riders } })
-  cam.insetBottom = 96 // barre de boutons
+  const BAR = 96, HUNT_BAR = 250 // barre de boutons, et bandeau de la chasse au trésor
+  cam.insetBottom = BAR
   /** tap qui ignore la fin d'un glissement de caméra */
   const onTap = (obj: Container, fn: () => void) => {
     obj.eventMode = 'static'
     obj.cursor = 'pointer'
     obj.on('pointertap', (e) => { e.stopPropagation(); if (!cam.dragged) fn() })
   }
-  bg.on('pointertap', () => { if (!cam.dragged) engine.select(null) })
+  bg.on('pointertap', (e) => {
+    if (cam.dragged) return
+    const at = world.toLocal(e.global)
+    if (!engine.selection && engine.digAt(at.x, at.y)) return
+    // 22 px d'écran autour du doigt : assez pour attraper un rider qui roule, sans gêner la carte
+    if (!engine.selection && engine.snapAnimal(at.x, at.y, 26 / world.scale.x)) return
+    if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
+    engine.select(null)
+  })
   world.addChild(bg)
 
   const overlay = new Graphics()
@@ -155,12 +167,13 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       } else if (st.building) {
         const key = st.building as SpriteKey
         // fenêtres éclairées à la tombée de la nuit
-        for (const [dx, dy, w, h] of st.building === 'parking' ? [] : [[-28, -22, 62, 50], [26, -16, 62, 50], [0, 8, 130, 54]]) {
+        for (const [dx, dy, w, h, color] of glowsOf(st.building)) {
           const g = new Sprite(glowTex)
           g.anchor.set(0.5)
           g.position.set(def.x + dx, def.y + dy)
           g.width = w; g.height = h
           g.alpha = 0.6
+          if (color) g.tint = color
           g.blendMode = 'add'
           glowLayer.addChild(g)
           windowGlows.push(g)
@@ -238,6 +251,9 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const life = new BuildingLife(depth, frames, shadowTex, fx)
   const sky = new Sky(frames, fx)
   const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
+  const animal = new Sighting(depth, shadowTex, fx)
+  const seasons = new Seasons(depth, frames, fx)
+  world.addChildAt(seasons.ground, world.getChildIndex(overlay))
   world.addChildAt(sky.shadows, world.getChildIndex(overlay))
   // la lumière du jour teinte la scène, puis viennent les halos, les étiquettes et les bulles
   const glowLayer = new Container()
@@ -408,6 +424,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       } else if (!st.open && FRICHES[def.id]) {
         const f = FRICHES[def.id]
         const sp = new Sprite(tex['friche-' + def.id])
+        sp.tint = seasons.tint
         sp.position.set(f.x, f.y)
         sp.width = f.w
         sp.height = f.h
@@ -564,8 +581,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       if (!reported.has(text)) { reported.add(text); console.error(err) }
     }
   }
+  const sharpest = app.renderer.resolution
+  const quality = new Quality((k) => app.renderer.resize(parent.clientWidth, parent.clientHeight, Math.max(1, sharpest * k)))
   app.ticker.add((ticker) => safely(() => {
     const dt = ticker.deltaMS / 1000
+    quality.frame(ticker.elapsedMS)
     engine.update(dt)
     const s = engine.state
     if (drawnVersion !== engine.structVersion || drawnRace !== competToday(s)) {
@@ -577,6 +597,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     }
 
     if (engine.focus && engine.focus.id !== lastFocus) { lastFocus = engine.focus.id; cam.flyTo(engine.focus.x, engine.focus.y) }
+    cam.setInset(engine.hunting ? HUNT_BAR : BAR)
     cam.update(ticker.deltaMS)
     const now = performance.now() / 1000
     const wet = s.weather === 'pluie' || s.weather === 'orage'
@@ -586,15 +607,17 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     const z = world.scale.x
     const view = { x: -world.x / z, y: -world.y / z, w: app.screen.width / z, h: app.screen.height / z }
     sky.update(dt, s, view, app.screen.width, app.screen.height)
+    if (seasons.update(dt, now, s, view)) for (const sp of [bg, ...overlaySprites]) sp.tint = seasons.tint
     wildlife.update(dt, now, s, view, sky.night)
+    animal.update(dt, now, s)
     crowd.update(now, s.dayOver <= 0)
     ceremony.update(dt, now, s.dayOver <= 0)
-    life.update(engine.paused ? 0 : dt, s.dayOver <= 0, view)
+    life.update(engine.paused ? 0 : dt, s.dayOver <= 0, view, sky.night)
     riders.view = view
     riders.near = Math.max(0, Math.min(1, (z - 0.6) / 1.8))
     if ((soundT += dt) > 0.3) {
       soundT = 0
-      setScene({ weather: s.weather, near: riders.near, race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
+      setScene({ weather: s.weather, hour: s.time / 60, near: riders.near, ...placeAt(s, view, s.dayOver <= 0 && !engine.paused, sky.night), race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
     }
 
     // sièges du télésiège : boucle montante

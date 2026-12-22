@@ -5,6 +5,8 @@ import {
   GEM_PERKS, gemPerk, ELEMENT_MAX, MANAGER_BONUS, MANAGER_MAX, PRESTIGE_LEVEL, TALENTS, TROPHIES, TROPHY_BONUS, canPrestige, elementUpCost, managerCost,
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
+import { happyVisits, visitLabel } from '../../game/content/letters'
+import { Letters } from '../content/Letters'
 import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
 import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
@@ -173,12 +175,14 @@ export function Bookings() {
               <b>{groupDef(b).name} · {b.size} personnes</b>
               <span className="muted">{eur(b.size * b.price)} + prime {eur(bookingBonus(b))} si {b.minSat} % de satisfaction</span>
               <span className="muted small">Demain {hour(groupDef(b).hour)} · veut {groupDef(b).wants}</span>
+              {happyVisits(s, b.type) > 0 && <span className="muted small">{visitLabel(s, b.type)}</span>}
             </div>
             <button className="btn green" disabled={next.length >= bookingMax(s)} onClick={() => e.acceptBooking(b.id)}>Accepter</button>
           </li>
         ))}
       </ul>
       {s.bookings.offers.length === 0 && next.length === 0 && <p className="muted small">Aucune demande aujourd’hui. De nouveaux groupes écrivent chaque matin.</p>}
+      <Letters s={s} />
     </>
   )
 }

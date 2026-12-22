@@ -6,8 +6,7 @@ import { icon, eur, WEATHER_ICON } from '../format'
 import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
 import { contentImg } from '../content/img'
-import { Guestbook } from '../content/Guestbook'
-import { Journal } from '../content/Journal'
+import { fr } from '../content/text'
 
 export function BilanPane() {
   const e = useEngine()
@@ -28,7 +27,7 @@ export function BilanPane() {
       {ev && (
         <div className={'event-box' + (ev.scene ? ' with-scene' : '')}>
           {ev.scene && <img src={contentImg('histoires/' + ev.scene)} alt="" />}
-          <p><b>{ev.name}</b> · {ev.desc.replace(/ ([?!:;»])/g, '\u00a0$1')}</p>
+          <p><b>{ev.name}</b> · {fr(ev.desc)}</p>
         </div>
       )}
       <Woes />
@@ -49,8 +48,6 @@ export function BilanPane() {
         </div>
       )}
       <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
-      <Guestbook s={s} />
-      <Journal s={s} />
     </>
   )
 }

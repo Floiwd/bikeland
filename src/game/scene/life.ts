@@ -1,17 +1,20 @@
 // Vie des bâtiments : riders au pumptrack, sauts dans l'airbag, concert, cours de l'école, vapeur du spa.
-import { Container, Sprite, type Texture } from 'pixi.js'
+import { Container, Graphics, Sprite, type Texture } from 'pixi.js'
 import { LOTS, type BuildingId } from '../data'
 import type { GameState } from '../state'
 import type { Frames } from './atlas'
 import type { Particles } from './particles'
+import { FALLS, LAKE } from './wildlife'
 import type { ViewRect } from './sky'
 
 /** Positions en unités du monde, depuis le point au sol du bâtiment. */
 type Actor =
   | { kind: 'loop'; char: string; x: number; y: number; rx: number; ry: number; period: number; at: number; bump?: number }
   | { kind: 'jump'; char: string; from: [number, number]; lip: [number, number]; to: [number, number]; every: number; at: number }
-  | { kind: 'stand'; frame: string; x: number; y: number; dir?: number; dance?: boolean }
-  | { kind: 'fx'; fx: string; x: number; y: number; every: number; size: number }
+  | { kind: 'stand'; frame: string; x: number; y: number; dir?: number; dance?: boolean; evening?: boolean }
+  | { kind: 'zip'; frame: string; from: [number, number]; to: [number, number]; every: number }
+  | { kind: 'flame'; x: number; y: number; evening?: boolean }
+  | { kind: 'fx'; fx: string; x: number; y: number; every: number; size: number; evening?: boolean }
 
 const LIFE: Partial<Record<BuildingId, Actor[]>> = {
   pumptrack: [
@@ -30,13 +33,17 @@ const LIFE: Partial<Record<BuildingId, Actor[]>> = {
     { kind: 'stand', frame: 'public2', x: 78, y: 18 },
   ],
   scene: [
-    { kind: 'stand', frame: 'public2', x: 2, y: -16, dance: true },
+    { kind: 'stand', frame: 'batteur', x: 8, y: -22 },
+    { kind: 'stand', frame: 'guitariste', x: -20, y: -5, dance: true },
+    { kind: 'stand', frame: 'bassiste', x: 32, y: -13, dance: true },
+    { kind: 'stand', frame: 'chanteuse', x: 6, y: 0, dance: true },
     { kind: 'stand', frame: 'public1', x: -14, y: 46, dance: true },
     { kind: 'stand', frame: 'public3', x: 8, y: 52, dir: -1, dance: true },
     { kind: 'stand', frame: 'public4', x: 30, y: 45, dir: -1, dance: true },
     { kind: 'stand', frame: 'public2', x: 48, y: 34, dir: -1, dance: true },
     { kind: 'stand', frame: 'photographe', x: 72, y: 32, dir: 1 },
-    { kind: 'fx', fx: 'eclat', x: 2, y: -40, every: 0.5, size: 0.8 },
+    { kind: 'fx', fx: 'note1', x: -24, y: -34, every: 1.1, size: 1 },
+    { kind: 'fx', fx: 'note2', x: 34, y: -40, every: 1.4, size: 1 },
   ],
   ecole: [
     { kind: 'loop', char: 'rider5', x: 16, y: 6, rx: 34, ry: 11, period: 10, at: 0 },
@@ -66,14 +73,86 @@ const LIFE: Partial<Record<BuildingId, Actor[]>> = {
     { kind: 'stand', frame: 'assis2', x: 24, y: -3, dir: -1 },
     { kind: 'fx', fx: 'fumee1', x: 10, y: -46, every: 0.9, size: 0.45 },
   ],
+  atelier: [
+    { kind: 'stand', frame: 'rider3-debout', x: 30, y: 2 },
+    { kind: 'fx', fx: 'eclat', x: 16, y: -20, every: 1.6, size: 0.45 },
+  ],
+  location: [{ kind: 'stand', frame: 'rider6-debout', x: -4, y: 16, dir: -1 }],
+  boutique: [
+    { kind: 'stand', frame: 'rider5-debout', x: -2, y: 16 },
+    { kind: 'stand', frame: 'public1', x: 44, y: 22, dir: -1 },
+  ],
+  secours: [{ kind: 'stand', frame: 'secouriste', x: 34, y: 10 }],
+  hebergement: [
+    { kind: 'stand', frame: 'assis3', x: 50, y: 0 },
+    { kind: 'stand', frame: 'assis1', x: 70, y: -10, dir: -1 },
+  ],
+  bureau: [
+    { kind: 'stand', frame: 'rider2-debout', x: 28, y: -4, dir: -1 },
+    { kind: 'stand', frame: 'public1', x: 72, y: 2, dir: -1 },
+  ],
+  solaire: [{ kind: 'fx', fx: 'eclat', x: -14, y: -26, every: 1.8, size: 0.6 }],
+  ebike: [
+    { kind: 'stand', frame: 'rider2-debout', x: -14, y: 6, dir: -1 },
+    { kind: 'fx', fx: 'eclat', x: 34, y: -8, every: 2.2, size: 0.35 },
+  ],
+  tyrolienne: [
+    { kind: 'zip', frame: 'public2', from: [-6, -96], to: [82, 6], every: 6 },
+    { kind: 'stand', frame: 'public1', x: 40, y: 26, dir: -1 },
+  ],
+  telecabine: [
+    { kind: 'stand', frame: 'rider5-debout', x: -56, y: 4, dir: -1 },
+    { kind: 'stand', frame: 'rider4-debout', x: -40, y: 10, dir: -1 },
+  ],
+  toilettes: [
+    { kind: 'stand', frame: 'rider5-debout', x: -16, y: 18 },
+    { kind: 'stand', frame: 'rider1-debout', x: -30, y: 12, dir: -1 },
+  ],
   lavage: [
     { kind: 'stand', frame: 'rider2-roule1', x: 4, y: -4 },
     { kind: 'fx', fx: 'eau', x: 8, y: -8, every: 0.3, size: 1 },
+  ],
+  camping: [
+    { kind: 'flame', x: -16, y: -18, evening: true },
+    { kind: 'stand', frame: 'campeur1', x: 8, y: -20, evening: true },
+    { kind: 'stand', frame: 'campeur2', x: -40, y: -22, dir: -1, evening: true },
+    { kind: 'fx', fx: 'fumee2', x: -16, y: -34, every: 1.2, size: 0.4, evening: true },
   ],
   spa: [
     { kind: 'fx', fx: 'fumee1', x: -36, y: -4, every: 1.1, size: 0.55 },
     { kind: 'fx', fx: 'fumee1', x: 13, y: 6, every: 1.3, size: 0.55 },
   ],
+}
+
+/** Lumières de nuit : [x, y, largeur, hauteur, couleur]. Les autres bâtiments ont des fenêtres éclairées. */
+export type Glow = [number, number, number, number, number?]
+const WINDOWS: Glow[] = [[-28, -22, 62, 50], [26, -16, 62, 50], [0, 8, 130, 54]]
+const GLOWS: Partial<Record<string, Glow[]>> = {
+  parking: [], airbag: [], pumptrack: [], parcenfants: [], piquenique: [],
+  camping: [[-16, -20, 150, 100, 0xffa040], [-16, -24, 60, 50, 0xffd080]],
+  scene: [[-22, -18, 80, 80, 0xff5fa0], [32, -22, 80, 80, 0x50c8ff], [6, -10, 90, 70, 0xffc860], [20, 44, 150, 60, 0xb070ff]],
+  spa: [[-34, -4, 66, 44, 0x50e0e0], [11, 7, 66, 44, 0x50e0e0], [-6, -30, 90, 50]],
+}
+export const glowsOf = (b: string): Glow[] => GLOWS[b] ?? WINDOWS
+
+export type Place = 'concert' | 'repas' | 'feu' | 'eau' | null
+const SOUNDS: Partial<Record<BuildingId, Place>> = { scene: 'concert', cafe: 'repas', snack: 'repas', resto: 'repas', piquenique: 'repas', camping: 'feu' }
+/** Ce qu'on entend à l'endroit regardé (centre de l'écran), et à quel point (0..1). */
+export function placeAt(s: GameState, view: ViewRect, open: boolean, night: number): { place: Place; close: number } {
+  const x = view.x + view.w / 2, y = view.y + view.h / 2
+  const best: { place: Place; close: number } = { place: null, close: 0 }
+  const hear = (place: Place, px: number, py: number, reach: number) => {
+    const close = 1 - Math.hypot(px - x, (py - y) * 1.4) / reach
+    if (close > best.close) { best.close = close; best.place = place }
+  }
+  for (const lot of LOTS) {
+    const st = s.lots[lot.id]
+    const place = st.building && st.buildLeft <= 0 ? SOUNDS[st.building as BuildingId] : null
+    if (place && (place === 'feu' ? night > 0.15 : open)) hear(place, lot.x, lot.y, place === 'concert' ? 260 : 150)
+  }
+  if (LAKE) hear('eau', LAKE.x, LAKE.y, 140)
+  for (const f of FALLS) hear('eau', f.x, f.y, 240)
+  return best
 }
 
 interface Live { a: Actor; body: Sprite | null; c: Container | null; x: number; y: number; t: number }
@@ -99,8 +178,16 @@ export class BuildingLife {
           body = new Sprite()
           c.addChild(shadow, body)
           this.depth.addChild(c)
-          this.show(body, a.kind === 'stand' ? a.frame : `${a.char}-roule1`, a.kind === 'stand' ? a.dir ?? 1 : 1)
-          if (a.kind === 'stand') { c.position.set(lot.x + a.x, lot.y + a.y); c.zIndex = lot.y + 1 + Math.max(0, a.y) }
+          if (a.kind === 'zip') {
+            // câble de la tyrolienne
+            c.addChildAt(new Graphics().moveTo(...a.from).lineTo(...a.to).stroke({ color: 0x3a3f42, width: 1.2, alpha: 0.85 }), 0)
+            c.position.set(lot.x, lot.y)
+            c.zIndex = lot.y + 61
+            shadow.visible = false
+          }
+          this.show(body, a.kind === 'stand' || a.kind === 'zip' ? a.frame : a.kind === 'flame' ? 'flamme1' : `${a.char}-roule1`, a.kind === 'stand' ? a.dir ?? 1 : 1)
+          if (a.kind === 'flame') shadow.visible = false
+          if (a.kind === 'stand' || a.kind === 'flame') { c.position.set(lot.x + a.x, lot.y + a.y); c.zIndex = lot.y + 1 + Math.max(0, a.y) }
         }
         this.live.push({ a, body, c, x: lot.x, y: lot.y, t: Math.random() })
       }
@@ -114,13 +201,14 @@ export class BuildingLife {
   }
 
   /** open : le parc est ouvert ; dehors, il n'y a plus personne. */
-  update(dt: number, open: boolean, view: ViewRect) {
+  update(dt: number, open: boolean, view: ViewRect, night: number) {
     const now = (this.clock += dt)
     const seen = (x: number, y: number) => x > view.x - 100 && x < view.x + view.w + 100 && y > view.y - 80 && y < view.y + view.h + 120
     for (const l of this.live) {
       const a = l.a
-      if (l.c) l.c.visible = open
-      if (!open || !seen(l.x, l.y)) continue
+      const on = 'evening' in a && a.evening ? night > 0.15 : open
+      if (l.c) l.c.visible = on
+      if (!on || !seen(l.x, l.y)) continue
       if (a.kind === 'fx') {
         l.t -= dt
         if (l.t <= 0) {
@@ -129,6 +217,15 @@ export class BuildingLife {
         }
       } else if (a.kind === 'stand') {
         if (a.dance) l.body!.y = -Math.max(0, Math.sin(now * 7 + a.x)) * 3
+      } else if (a.kind === 'flame') {
+        this.show(l.body!, `flamme${1 + (Math.floor(now * 9) % 4)}`, 1)
+        l.body!.scale.y *= 0.9 + Math.sin(now * 13) * 0.12
+      } else if (a.kind === 'zip') {
+        const u = ((now / a.every) % 1) * 1.6 // une descente, puis un temps d'attente
+        const k = Math.min(1, u) ** 1.4
+        l.body!.position.set(a.from[0] + (a.to[0] - a.from[0]) * k, a.from[1] + (a.to[1] - a.from[1]) * k + 24)
+        l.body!.rotation = Math.sin(now * 5) * 0.12
+        l.body!.alpha = Math.min(1, u * 10, Math.max(0, (1.12 - u) * 9))
       } else if (a.kind === 'loop') {
         const q = (now / a.period + a.at) * Math.PI * 2
         const vx = -Math.sin(q) * a.rx, vy = Math.cos(q) * a.ry
@@ -157,7 +254,7 @@ export class BuildingLife {
       lerp(a.lip, a.to, k)
       body.y = -4 * k * (1 - k) * 34
       body.rotation = -0.3 + k * 0.5
-      this.show(body, `${a.char}-${k > 0.25 && k < 0.75 ? 'whip' : 'saut'}`, 1)
+      this.show(body, `${a.char}-${k > 0.25 && k < 0.75 ? (a.at ? 'superman' : 'sansmains') : 'saut'}`, 1)
     } else {
       lerp(a.to, a.to, 0)
       if (l.t !== -1) { l.t = -1; this.fx.dustRing(l.x + a.to[0], l.y + a.to[1], 6, 4) }

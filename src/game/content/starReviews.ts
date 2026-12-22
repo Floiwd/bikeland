@@ -55,6 +55,38 @@ export const VOICES: Record<string, Voice> = {
     meh: [(p) => `${p} est accueillante, mais nous l’avons apprise par cœur en une matinée.`, () => 'Le club voudrait un peu plus de surprises. Nous avons voté à main levée, c’était unanime.'],
     combo: [(p, c) => `Le « ${c} » sur ${p}, nous l’avons passé à huit, à la queue leu leu. Une chenille à seize roues.`],
   },
+  // Marguerite, 67 ans, ancienne institutrice : précise et malicieuse
+  star7: {
+    worn: [(p) => `${p} : copie à revoir. Des trous dans la marge, et partout ailleurs.`, () => 'Je veux bien tomber par ma faute, jeune homme, mais pas par la vôtre.'],
+    great: [(p) => `${p} : vingt sur vingt. Je n’ai mis cette note que deux fois en quarante ans.`, (p) => `J’ai descendu ${p} avec des filles de vingt ans. Elles m’ont attendue une fois. Je les ai attendues deux fois.`],
+    good: [(p) => `${p} : très bon travail, élève sérieux. Peut encore surprendre.`, (p) => `Sur ${p}, j’ai lâché les freins pendant trois secondes. J’ai compté.`],
+    meh: [(p) => `${p} est bien sage. À mon âge, on n’a plus le temps d’être sage.`, () => 'Gentil, propre, un peu court. Je mets un 11 et mes encouragements.'],
+    combo: [(p, c) => `Le « ${c} » sur ${p}, j’ai demandé si c’était obligatoire. Non. Je l’ai fait quand même.`],
+  },
+  // Capucine, 11 ans : tout est une compétition
+  star8: {
+    worn: [(p) => `Sur ${p}, il y a un trou où je rentre en entier. J’ai essayé.`, () => 'C’est abîmé partout. Je peux aider à ratisser, si on me prête un râteau à ma taille.'],
+    great: [(p) => `${p}, je la mets première, devant les crêpes et les vacances.`, (p) => `J’ai doublé quatre papas sur ${p}. QUATRE. Il y en a un qui a boudé.`],
+    good: [(p) => `${p}, elle est super, mais je la connais par cœur depuis midi.`, (p) => `J’ai presque pas freiné sur ${p}. Ne le dites pas à maman.`],
+    meh: [(p) => `${p}, c’est pour les bébés. Mon frère a adoré.`, () => 'Il faudrait plus de bosses. Et des plus hautes. Et une tyrolienne, ce serait bien aussi.'],
+    combo: [(p, c) => `Le « ${c} » de ${p} ! J’ai fait OUAAAH du début à la fin, sans respirer.`],
+  },
+  // Samuel, ancien pompier : calme, attentif à la sécurité et aux autres
+  star9: {
+    worn: [(p) => `J’ai vu trois chutes évitables sur ${p}. Évitons-les.`, () => 'Une piste fatiguée, c’est une intervention de plus. Je préfère venir ici sans mon ancien métier.'],
+    great: [(p) => `${p} demande du courage et le rend au centuple. Respect à ceux qui l’ont tracée.`, (p) => `En bas de ${p}, j’ai cherché quelqu’un à remercier. J’ai serré la main à toute l’équipe.`],
+    good: [(p) => `${p} est franche : on voit loin, on sait où l’on va. Ajoutez une vraie difficulté, elle la mérite.`, (p) => `Belle confiance sur ${p}. J’y amènerai le club.`],
+    meh: [(p) => `${p} est accueillante, c’est précieux. Donnez-lui maintenant un peu de feu. J’ai le droit de le dire.`, () => 'Un bon début. J’ai commencé avec moins que ça, et une jambe de moins.'],
+    combo: [(p, c) => `Le « ${c} » de ${p} : une seconde de peur, dix secondes de bonheur. Le bon dosage.`],
+  },
+  // Solveig, voyageuse : compare tout à un pays traversé
+  star10: {
+    worn: [(p) => `J’ai roulé sur des routes sans nom, en Laponie, plus lisses que ${p}.`, () => 'Onze mille kilomètres sans crevaison, et deux aujourd’hui. Je vous laisse les rustines.'],
+    great: [(p) => `J’ai traversé vingt pays. ${p} est le premier endroit où je suis remontée pour redescendre.`, (p) => `${p} n’est pas sur ma carte. Je viens de l’ajouter, au stylo, et en grand.`],
+    good: [(p) => `${p} m’a rappelé une descente en Slovénie. Sans la chèvre, mais aussi bien.`, (p) => `Je devais passer deux heures ici. Il fait nuit. ${p} y est pour quelque chose.`],
+    meh: [(p) => `${p} est une jolie halte. Il lui manque une raison de poser le sac.`, () => 'J’ai pris un café, une photo, et j’ai regardé l’heure. Une bonne piste fait oublier l’heure.'],
+    combo: [(p, c) => `Le « ${c} » sur ${p} : trois pages dans mon carnet, et un dessin raté.`],
+  },
 }
 
 export function starReview(s: GameState, star: string, rnd: () => number = Math.random): { text: string; good: boolean } {

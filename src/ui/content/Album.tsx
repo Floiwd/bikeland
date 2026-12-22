@@ -1,5 +1,5 @@
 // Onglet « Album » : pages à compléter, silhouettes pour ce qui reste à découvrir.
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { ALBUM, albumReady, nextGems, nextGoal, noteAlbum, pageCount } from '../../game/content/album'
 import type { BuildingId } from '../../game/data'
 import { useEngine } from '../context'
@@ -7,6 +7,7 @@ import { icon, sprite } from '../format'
 import { PBar } from '../common/PBar'
 import { haptic } from '../haptics'
 import { contentImg, isPortrait } from './img'
+import { fr } from './text'
 import './content.css'
 
 const src = (k: string) => (k.startsWith('b:') ? sprite(k.slice(2) as BuildingId) : contentImg(k))
@@ -15,9 +16,10 @@ export function Album() {
   const e = useEngine()
   const s = e.state
   const [open, setOpen] = useState<string | null>(() => { noteAlbum(s); return null }) // parties d'avant l'album : on rattrape l'existant
+  const [card, setCard] = useState<string | null>(null) // carte retournée
   return (
     <div className="album">
-      <p className="muted">Tout ce que ton parc a connu. Chaque quart de page rempli rapporte des gemmes.</p>
+      <p className="muted">Tout ce que ton parc a connu. Chaque quart de page rempli rapporte des gemmes. Touche une carte pour la relire.</p>
       {ALBUM.map((p) => {
         const n = pageCount(s, p)
         const gems = nextGems(s, p)
@@ -40,12 +42,20 @@ export function Album() {
               <ul>
                 {p.items.map((i) => {
                   const ok = p.found(s, i.key)
+                  const back = ok ? (typeof i.back === 'function' ? i.back(s) : i.back) : undefined
+                  const shown = card === i.key && !!back
+                  const face = <>
+                    <img className={isPortrait(i.img) ? 'portrait' : ''} src={ok || !/^(ico-|histoires\/)/.test(i.img) ? src(i.img) : icon('cadenas')} alt="" loading="lazy" />
+                    <b>{ok ? i.name : '???'}</b>
+                    {!ok && <span>{i.hint}</span>}
+                  </>
                   return (
-                    <li key={i.key} className={ok ? '' : 'todo'}>
-                      <img className={isPortrait(i.img) ? 'portrait' : ''} src={ok || !/^(ico-|histoires\/)/.test(i.img) ? src(i.img) : icon('cadenas')} alt="" loading="lazy" />
-                      <b>{ok ? i.name : '???'}</b>
-                      {!ok && <span>{i.hint}</span>}
-                    </li>
+                    <Fragment key={i.key}>
+                      <li className={(ok ? '' : 'todo') + (shown ? ' on' : '')}>
+                        {back ? <button aria-expanded={shown} onClick={() => { haptic('light'); setCard(shown ? null : i.key) }}>{face}</button> : face}
+                      </li>
+                      {shown && <li className="back"><p><b>{i.name}</b>{fr(back)}</p></li>}
+                    </Fragment>
                   )
                 })}
               </ul>
