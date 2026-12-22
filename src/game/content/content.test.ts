@@ -2504,6 +2504,9 @@ describe('petits gestes', () => {
     expect(Object.keys(PERK_LINES).sort()).toEqual(GEM_PERKS.map((p) => p.id).sort())
     for (const e of ELEMENTS) expect(GESTURES[elementGesture(e.id)], e.id).toBeTruthy()
     for (const b of Object.values(BUILDINGS)) for (const u of b.upgrades) expect(gesture(upgradeGesture(u.id))).toBeTruthy()
+    // agrandir un coffre ne change aucun prix, et les gestes les plus fréquents ont de quoi varier
+    expect([upgradeGesture('caisse'), upgradeGesture('coffre'), upgradeGesture('tarif'), upgradeGesture('campagnes')]).toEqual(['tiroir', 'tiroir', 'prix', 'cote'])
+    for (const g of ['places', 'prix', 'rythme', 'soin'] as const) expect(new Set(GESTURES[g]).size).toBeGreaterThanOrEqual(9)
     expect(gesture('repare', 10000)).toBe(gesture('repare', 14000))
     expect(gesture('repare', 10000)).not.toBe(gesture('repare', 15000))
   })
