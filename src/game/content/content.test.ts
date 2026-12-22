@@ -18,6 +18,7 @@ import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicle
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
+import { STAR_DILEMMAS } from './starDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
 import { SEASON_THEMES, seasonTheme } from './seasons'
 import { TEAM, parkTeam } from './team'
@@ -384,6 +385,20 @@ describe('saisons à thème', () => {
     s.prestige.count = 2
     expect(seasonTheme(s)?.id).toBe('shapers')
     for (const t of SEASON_THEMES) expect(exists('ico-' + t.img), t.img).toBe(true)
+  })
+})
+
+describe('retour des stars', () => {
+  it('une par star, seulement après son quatrième chapitre', () => {
+    expect(STAR_DILEMMAS.map((d) => d.star).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const s = newGame()
+    s.totalDays = 40
+    for (const d of STAR_DILEMMAS) {
+      s.content.stories[d.star!] = 3
+      expect(eligible(s, d), d.id).toBe(false)
+      s.content.stories[d.star!] = 4
+      expect(eligible(s, d), d.id).toBe(true)
+    }
   })
 })
 
