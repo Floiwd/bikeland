@@ -37,6 +37,7 @@ import { GROUP_PHOTOS, GROUP_PHOTO_GEMS, PHOTO_WAIT, groupPhotos, shootGroup, wa
 import { MEMOIRS, MEMOIR_PAGES, chapterHeard, lastPage } from './memoirs'
 import { HINTS, WARMUP, WARMUP_HERE, warmupLine } from './warmup'
 import { BROCHURES } from './brochure'
+import { PITCHES, pitchOf } from './pitches'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
@@ -2745,5 +2746,18 @@ describe('dépliant des montagnes', () => {
       expect(b.sights).toHaveLength(3)
       for (const [k, text] of b.sights) { expect(files, k).toContain(img('histoires/' + k)); expect(text.length, text).toBeLessThanOrEqual(50) }
     }
+  })
+})
+
+describe('plaidoyers des bâtiments', () => {
+  it('chaque bâtiment à construire est défendu par quelqu’un', () => {
+    for (const b of Object.values(BUILDINGS).filter((x) => x.build)) {
+      const p = pitchOf(b.id)
+      expect(p, b.id).not.toBeNull()
+      expect(p!.by, b.id).not.toBe('')
+      expect(p!.text.length, p!.text).toBeLessThanOrEqual(90)
+      if (p!.face) expect(files, b.id).toContain(img(p!.face))
+    }
+    for (const k of Object.keys(PITCHES)) expect(BUILDINGS[k as keyof typeof BUILDINGS].build, k).toBeTruthy()
   })
 })

@@ -1,6 +1,10 @@
+import { useState } from 'react'
 import { BUILDINGS, CONSTRUCTIBLES, LOTS, type BuildingId } from '../../game/data'
 import * as sim from '../../game/sim'
 import { placeOf, worksiteLine } from '../../game/content/places'
+import { pitchOf } from '../../game/content/pitches'
+import { contentImg } from '../content/img'
+import { haptic } from '../haptics'
 import { fr } from '../content/text'
 import { useEngine } from '../context'
 import { ART, icon, sprite, eur } from '../format'
@@ -11,6 +15,7 @@ import { PBar } from '../common/PBar'
 
 export function LotSheet({ id }: { id: string }) {
   const e = useEngine()
+  const [picked, setPicked] = useState<BuildingId | null>(null)
   const s = e.state
   const def = LOTS.find((l) => l.id === id)!
   const st = s.lots[id]
@@ -50,8 +55,8 @@ export function LotSheet({ id }: { id: string }) {
           const locked = lvl < b.build.level
           const wanted = miss.some((m) => m.building === b.id && m.count >= 3)
           return (
-            <button key={b.id} className={'build-card' + (done ? ' done' : locked ? ' locked' : s.money < b.build.cost ? ' poor' : '')}
-              disabled={done || locked} aria-disabled={s.money < b.build.cost || undefined} onClick={() => e.construct(id, b.id)}>
+            <button key={b.id} className={'build-card' + (done ? ' done' : locked ? ' locked' : s.money < b.build.cost ? ' poor' : '') + (picked === b.id ? ' picked' : '')}
+              disabled={done} aria-pressed={picked === b.id} onClick={() => { haptic('light'); setPicked(b.id) }}>
               {wanted && !done && !locked && <i className="wanted">Demandé</i>}
               <img src={sprite(b.id)} alt="" />
               <b>{b.name}</b>
@@ -60,7 +65,24 @@ export function LotSheet({ id }: { id: string }) {
           )
         })}
       </div>
+      {picked && <Pitch key={picked} id={picked} level={lvl} onBuild={() => e.construct(id, picked)} />}
     </Sheet>
+  )
+}
+
+/** Le bâtiment choisi : à quoi il sert, qui le réclame, et le bouton pour lancer le chantier. */
+function Pitch({ id, level, onBuild }: { id: BuildingId; level: number; onBuild: () => void }) {
+  const b = BUILDINGS[id], pitch = pitchOf(id)
+  if (!b.build) return null
+  return (
+    <section className="pitch" aria-live="polite">
+      <div className="pitch-head">
+        <img className={pitch?.face ? 'who' : ''} src={pitch?.face ? contentImg(pitch.face) : sprite(id)} alt="" />
+        <div><h3>{b.name}</h3><p>{fr(b.desc)}</p></div>
+      </div>
+      {pitch && <p className="pitch-says">{fr(`« ${pitch.text} »`)} <span className="muted">{fr(pitch.by)}</span></p>}
+      <Buy wide tone="gold" cost={b.build.cost} label="Construire" locked={level < b.build.level ? `Niveau ${b.build.level}` : undefined} onBuy={onBuild} />
+    </section>
   )
 }
 
