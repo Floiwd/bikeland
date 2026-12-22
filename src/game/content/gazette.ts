@@ -3,6 +3,7 @@ import { CRAFT_NEWS, PLAYS, craftRank } from './crafts'
 import { descents, freshWin } from './descent'
 import { ECHO_NEWS } from './echoes'
 import { ECHO_NEWS_2 } from './echoes2'
+import { MORE_SAGA, MORE_UNES } from './gazette3'
 import { SAGAS } from './sagaEchoes'
 import { caseName, lastCase } from './detective'
 import { LOCALS, chaptersOf } from './regulars'
@@ -188,6 +189,7 @@ export const SAGA = [
   'AU PILOTE. Rendez-la et je vous offre une sonnette normale, et la médaille du village. Le maire.',
   'LA CLOCHE est revenue. Elle sonne l’heure, la demie, et chaque fois que quelqu’un gagne au parc. Le maire.',
   'JE NE DORS PLUS, mais je connais tous les résultats. Un voisin de la mairie.',
+  ...MORE_SAGA,
 ]
 export const ADS = [
   'VENDS vélo de course, jamais servi en descente, jamais servi en montée non plus.',
@@ -254,6 +256,19 @@ export const TIPS = [
 const moment = (s: GameState, since: number): JournalEntry | undefined =>
   s.content.journal.find((j) => j.day >= since && /^(histoires|portraits|fetes|tresor|eleves|animaux|guide)\//.test(j.img ?? ''))
 
+const shown = (s: GameState, id: string) => { const x = s.content.counters['une-fois-' + id]; return Number.isFinite(x) && x > 0 ? x : 0 }
+/** Le titre et l'article d'un sujet : à chaque retour, la version suivante. */
+export function article(s: GameState, w: Week, a: Angle, times: number): [string, string] {
+  const all = [null, ...(MORE_UNES[a.id] ?? [])], pick = all[times % all.length]
+  if (!pick) return [a.title(s, w), a.lead(s, w)]
+  const words: Record<string, () => string> = {
+    piste: () => (a.id === 'usee' ? worst(s) : best(s)).name, n: () => n(w.riders), sat: () => n(w.sat), top: () => n(w.top.riders),
+    courses: () => n(s.content.counters.races ?? 0), affaire: () => caseName(s) ?? 'L’affaire', rival: () => freshWin(s) || 'Le champion',
+  }
+  const fill = (t: string) => t.replace(/\{(\w+)\}/g, (_, k) => words[k]())
+  return [fill(pick[0]), fill(pick[1])]
+}
+
 /** Chaque début de semaine. Renvoie l'édition, ou null s'il n'y a pas encore de quoi écrire. */
 export function writeGazette(s: GameState, rnd: () => number = Math.random): Issue | null {
   if (s.day % 7 !== 1 || s.history.length < 5) return null
@@ -263,14 +278,18 @@ export function writeGazette(s: GameState, rnd: () => number = Math.random): Iss
   const list = ANGLES.filter((a) => a.when(s, w))
   const fresh = list.filter((a) => !recent(a))
   const from = fresh.length ? fresh : list
-  let k = rnd() * from.reduce((a, x) => a + x.weight, 0)
-  const angle = from.find((a) => (k -= a.weight) <= 0) ?? from[0]
+  // une une déjà parue pèse moins : ce que le lecteur n'a jamais lu passe d'abord
+  const pull = (a: Angle) => a.weight / (1 + shown(s, a.id)) ** 2
+  let k = rnd() * from.reduce((a, x) => a + pull(x), 0)
+  const angle = from.find((a) => (k -= pull(a)) <= 0) ?? from[0]
+  const [title, lead] = article(s, w, angle, shown(s, angle.id))
+  count(s, 'une-fois-' + angle.id)
   c.seen['une-' + angle.id] = s.totalDays
   const no = c.counters.gazette ?? 0
   count(s, 'gazette')
   const m = moment(s, s.totalDays - 7)
   const issue: Issue = {
-    no: no + 1, day: s.totalDays, title: angle.title(s, w), lead: angle.lead(s, w), img: angle.img,
+    no: no + 1, day: s.totalDays, title, lead, img: angle.img,
     story: m ? `${m.title}. ${m.text}` : '',
     saga: SAGA[no % SAGA.length], ad: ADS[(no * 7) % ADS.length], tip: TIPS[no % TIPS.length],
   }

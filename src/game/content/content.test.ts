@@ -212,7 +212,8 @@ import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { SAGAS, sagaTalk } from './sagaEchoes'
 import { LISTENERS, PIECES, TASTES, convinced, convincedCount, listenerNow, piecesNow, tailorToday, tell, whisper } from './tailored'
 import { ALL_NOTES, NOTES as MOTS, NOTES_END, NOTES_END_GEMS, NOTE_GEMS, NOTE_MISS_GEMS, deliver, noteChoices, noteSent, noteToday, notesSent } from './littleNotes'
-import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
+import { ADS, ANGLES, SAGA, TIPS, article, writeGazette } from './gazette'
+import { MORE_SAGA, MORE_UNES } from './gazette3'
 import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, teaser, tellLegends } from './legends'
 import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
 import { GROUPS } from '../bookings'
@@ -1084,6 +1085,32 @@ describe('gazette', () => {
     s.totalDays += 9 // une semaine plus tard, ce n'est plus une nouvelle
     expect(possible()).not.toContain('fete')
     expect(possible()).not.toContain('guide-haut')
+  })
+  it('un sujet qui revient a trois versions, sans trou, puis on reprend', () => {
+    const s = played(), w = { days: 7, riders: 700, sat: 70, top: s.history[0], before: { days: 7, riders: 400, sat: 60 } }
+    const flat = Object.values(MORE_UNES).flat(2)
+    expect(new Set(flat).size).toBe(flat.length)
+    for (const t of [...flat, ...MORE_SAGA]) expect(t).not.toMatch(/['"]/)
+    for (const [id, more] of Object.entries(MORE_UNES)) {
+      const a = ANGLES.find((x) => x.id === id)!
+      expect(a, id).toBeTruthy()
+      for (const [title, lead] of more) { expect(title.length, title).toBeLessThanOrEqual(75); expect(lead.length, lead).toBeLessThanOrEqual(190) }
+      const told = [0, 1, 2].map((n) => article(s, w, a, n))
+      expect(new Set(told.map((x) => x[0])).size, id).toBe(3)
+      expect(told.flat().join(' '), id).not.toMatch(/undefined|NaN|[{}]/)
+      expect(article(s, w, a, 3)).toEqual(told[0])
+    }
+    // les sujets toujours possibles sont ceux qui reviennent le plus
+    for (const a of ANGLES.filter((x) => x.weight === 1)) expect(MORE_UNES[a.id], a.id).toBeTruthy()
+  })
+  it('quarante gazettes : presque tout le fonds est lu avant de resservir', () => {
+    const s = played(), rnd = seeded(5), titles: string[] = []
+    s.reputation = 50
+    for (let i = 0; i < 40; i++) { titles.push(writeGazette(s, rnd)!.title); s.day = [8, 15, 22, 1][(i + 1) % 4]; s.totalDays += 7 }
+    // dans ce parc presque vide, le fonds se réduit à quelques sujets : on en lit au moins neuf versions sur dix
+    const w = { days: 7, riders: 700, sat: 70, top: s.history[0], before: null }
+    const stock = ANGLES.filter((a) => a.when(s, w)).reduce((n, a) => n + 1 + (MORE_UNES[a.id]?.length ?? 0), 0)
+    expect(new Set(titles).size).toBeGreaterThanOrEqual(Math.min(titles.length, stock) * 0.9)
   })
   it('chaque une parle juste : aucun trou dans les textes', () => {
     const s = played()
