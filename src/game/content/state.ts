@@ -21,6 +21,7 @@ export interface ContentState {
   dilemmaAt: number // heure prévue aujourd'hui (minutes), 0 = aucune
   dilemmaNext: string | null // décision prévue aujourd'hui
   parkName: string | null // nom choisi par le joueur
+  pisteNames: Record<string, string> // pistes rebaptisées par le joueur
   lastDilemma: number // jour de la dernière décision
   seen: Record<string, number> // jour de la dernière apparition, par identifiant
   followUps: { id: string; day: number }[] // suites programmées
@@ -39,7 +40,7 @@ export interface ContentState {
 }
 
 export const newContent = (): ContentState => ({
-  dilemma: null, dilemmaAt: 0, dilemmaNext: null, parkName: null, lastDilemma: 0,
+  dilemma: null, dilemmaAt: 0, dilemmaNext: null, parkName: null, pisteNames: {}, lastDilemma: 0,
   seen: {}, followUps: [], flags: {}, stories: {}, effects: [], journal: [], counters: {},
   championship: { points: {}, results: [], palmares: [], sponsored: null },
   guestbook: [], gazette: [], yearbook: [], album: {}, albumClaimed: {}, records: {},
@@ -64,6 +65,11 @@ export function mergeContent(data: unknown): ContentState {
     else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = v
   }
   if (base.parkName) base.parkName = cleanName(base.parkName)
+  for (const [k, v] of Object.entries(base.pisteNames)) {
+    const name = typeof v === 'string' ? cleanName(v) : null
+    if (name) base.pisteNames[k] = name
+    else delete base.pisteNames[k]
+  }
   base.championship = { ...newContent().championship, ...base.championship }
   for (const [k, r] of Object.entries(base.records)) if (!r || typeof r !== 'object' || !Number.isFinite(r.value) || typeof r.name !== 'string' || !Number.isFinite(r.year)) delete base.records[k]
   for (const p of base.yearbook) if (p.name !== undefined && typeof p.name !== 'string') delete p.name
