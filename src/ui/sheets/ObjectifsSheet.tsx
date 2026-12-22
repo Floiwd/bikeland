@@ -32,9 +32,9 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
     <Sheet title="Objectifs" img={icon('objectifs-liste')} onClose={onClose}
       tabs={<Tabs value={tab} onChange={setTab} items={[
         { id: 'objectifs', label: 'Objectifs', ic: 'objectifs', badge: claimable(s) + daily + (lvl >= CHRONICLE_LEVEL && chronicleReady(s) ? 1 : 0) },
-        { id: 'album', label: 'Album', ic: 'star', badge: albumsReady(s) },
+        { id: 'album', label: 'Album', ic: 'objectifs-liste', badge: albumsReady(s) },
         { id: 'trophees', label: 'Trophées', ic: 'trophee-or', badge: trophiesReady(s) },
-        ...(parc ? [{ id: 'parc' as const, label: 'Nouveau parc', ic: 'star' }] : []),
+        ...(parc ? [{ id: 'parc' as const, label: 'Nouveau parc', ic: 'reputation' }] : []),
       ]} />}>
       <div ref={top} />
       {tab === 'album' && <Album />}

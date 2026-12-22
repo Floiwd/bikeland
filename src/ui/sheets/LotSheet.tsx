@@ -29,7 +29,7 @@ export function LotSheet({ id }: { id: string }) {
   if (!st.owned) {
     const locked = lvl < def.level
     return (
-      <Sheet title="Emplacement à vendre" sub={locked ? `Se débloque au niveau ${def.level}` : 'Achète-le, puis choisis quoi y construire.'} img={`${ART}panneau.png`} onClose={() => e.select(null)}>
+      <Sheet title="Terrain à vendre" sub={locked ? `Se débloque au niveau ${def.level}` : 'Achète-le, puis choisis quoi y construire.'} img={`${ART}panneau.png`} onClose={() => e.select(null)}>
         <Buy wide tone="gold" cost={def.price} label="Acheter" locked={locked ? `Niveau ${def.level}` : undefined} onBuy={() => e.buyLot(id)} />
       </Sheet>
     )

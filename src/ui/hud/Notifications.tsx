@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { engine, useEngine } from '../context'
+import { useModalOpen } from '../panels'
 import { ART, icon } from '../format'
 
 type BannerMsg = NonNullable<typeof engine.banner>
@@ -49,7 +50,8 @@ export function Banner() {
     })
     return () => { off() }
   }, [])
-  const cur = queue[0]
+  const held = useModalOpen()
+  const cur = held ? undefined : queue[0]
   const next = () => setOut(true)
   useEffect(() => {
     if (!cur) return

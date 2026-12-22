@@ -355,8 +355,8 @@ export function construct(s: GameState, lotId: string, b: BuildingId): Result {
   const lot = s.lots[lotId]
   const def = BUILDINGS[b].build
   if (!lot || !def) return fail('Inconnu')
-  if (!lot.owned) return fail('Achète d’abord l’emplacement')
-  if (lot.building) return fail('Emplacement occupé')
+  if (!lot.owned) return fail('Achète d’abord le terrain')
+  if (lot.building) return fail('Terrain occupé')
   if (lotOf(s, b)) return fail('Déjà construit ailleurs')
   if (parkLevel(s) < def.level) return fail(`Niveau ${def.level} du parc requis`)
   if (s.money < def.cost) return fail('Pas assez d’argent')
