@@ -286,6 +286,9 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .project { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: #fffaf0; border: 2px solid #e2c48f; font-size: 14px; }
 .project .grow > * { display: block; margin-bottom: 3px; } .project.paid { opacity: .85; }
 
+/* les activités du jour */
+.games ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.games li { display: flex; align-items: center; gap: 10px; } .games li img { flex: none; width: 48px; height: 48px; object-fit: contain; } .games li span { flex: 1; font-size: 15px; line-height: 1.25; } .games li small { display: block; font-size: 13px; opacity: .8; } .games li .btn { flex: none; margin: 0; } .games li.done { opacity: .6; }
 /* la descente du patron */
 .descent-marks { display: flex; justify-content: center; gap: 6px; list-style: none; margin: 0 0 8px; padding: 0; }
 .descent-marks li { width: 42px; height: 42px; flex: 0 1 42px; padding: 3px; border-radius: 12px; border: 2px solid #e2c48f; background: #fffaf0; box-sizing: border-box; }

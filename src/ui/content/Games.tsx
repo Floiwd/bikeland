@@ -1,0 +1,36 @@
+// « À toi de jouer », dans l'onglet Vie : une ligne par activité du jour, avec son bouton.
+import type { Engine } from '../../game/engine'
+import { gamesRest, gamesToday, type Game } from '../../game/content/games'
+import { haptic } from '../haptics'
+import { contentImg } from './img'
+import { fr } from './text'
+import './content.css'
+
+export function Games({ engine: e }: { engine: Engine }) {
+  const list = gamesToday(e.state)
+  if (!list.length) return null
+  const play = (g: Game) => {
+    haptic('light')
+    if (g.id === 'descente') e.openDescent(g.piste!)
+    else if (g.id === 'atelier') e.openRepairs()
+    else e.openOrders()
+  }
+  return (
+    <section className="dog games">
+      <h3>À toi de jouer</h3>
+      {list.length === 3 && list.every((g) => g.done)
+        ? <p>{fr(gamesRest(e.state))}</p>
+        : (
+          <ul>
+            {list.map((g) => (
+              <li key={g.id} className={g.done ? 'done' : ''}>
+                <img src={contentImg(g.img)} alt="" />
+                <span><b>{g.name}</b><small>{fr(g.done ? 'C’est fait. La suite demain.' : g.text)}</small></span>
+                {!g.done && <button className="btn gold" aria-label={`${g.go} : ${g.name}`} onClick={() => play(g)}>{g.go}</button>}
+              </li>
+            ))}
+          </ul>
+        )}
+    </section>
+  )
+}
