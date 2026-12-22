@@ -309,10 +309,10 @@ export class Engine {
     return r
   }
   repairing: { id: BenchId; run: Bike[]; picks: number[] } | null = null // les trois vélos de l'atelier, ou les trois blessés du poste
-  openRepairs(id: BenchId = 'atelier') { this.repairing = { id, run: bikes(this.state, id), picks: [] }; this.notify() }
+  openRepairs(id: BenchId = 'atelier', hard = false) { this.hard = hard; this.repairing = { id, run: bikes(this.state, id, hard), picks: [] }; this.notify() }
   pickFault(choice: number) { this.repairing?.picks.push(choice); this.notify() }
   endRepairs() {
-    const d = this.repairing, r = d && finishRepairs(this.state, d.run, d.picks, d.id)
+    const d = this.repairing, r = d && finishRepairs(this.state, d.run, d.picks, d.id, this.hard)
     if (!r) return null
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()

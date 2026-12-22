@@ -84,6 +84,7 @@ export function craftWon(s: GameState, id: PlayId, good: number): { title: strin
 }
 /** La version corsée, une fois le deuxième titre gagné : plus difficile, mêmes gemmes, mais chaque réussite compte double pour le titre suivant. */
 export const HARD: Partial<Record<PlayId, string>> = {
+  atelier: 'quatre réponses, dont deux pannes qui se ressemblent',
   snack: 'une chose de plus par commande, et deux clients sur trois se ravisent',
   photo: 'le sujet doit être presque au centre du viseur',
   lavage: 'à peine plus d’un demi-seau par paquet',

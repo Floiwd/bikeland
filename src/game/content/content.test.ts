@@ -7,6 +7,7 @@ import { APART, FACTS, LABELS, dateOf, datesPlaced, facts, finishTimeline, laid,
 import { MUD, MUD_WRONG, WASHED, finishMud, lumps, mudDone, mudWashed } from './mud'
 import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
 import { CHANGES, COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
+import { CLOSE_CALLS } from './closeCalls'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
 import { AUTOGRAPHS as RACERS } from './autographs'
 import { REMATCH } from './rematch'
@@ -3770,7 +3771,9 @@ describe('ce que les riders disent du parc', () => {
     ;(['snack', 'photo', 'lavage', 'musee'] as const).forEach((b, i) => { lots[i].building = b; lots[i].buildLeft = 0 })
     expect(hardOpen(s, 'snack')).toBe(false)
     c.commandes = 15
-    expect([hardOpen(s, 'snack'), hardOpen(s, 'atelier')]).toEqual([true, false])
+    c['velos-soignes'] = 15
+    expect(PLAYS.filter((x) => hardOpen(s, x)).sort()).toEqual(['atelier', 'snack'])
+    expect(Object.keys(HARD).sort()).toEqual(PLAYS.filter((x) => x !== 'secours').sort()) // aux premiers secours, on ne tend pas de piège
     for (let d = 0; d < 60; d++) {
       s.totalDays = d
       const run = orders(s, true), cards = facts(s, true), years = cards.map((f) => f.year)
@@ -3780,6 +3783,19 @@ describe('ce que les riders disent du parc', () => {
       expect(new Set(years).size).toBe(4)
       expect(FACTS.filter((f) => f.year >= Math.min(...years) && f.year <= Math.max(...years)).length).toBeLessThanOrEqual(6)
     }
+    // le diagnostic corsé : quatre réponses différentes, et la bonne change de place
+    expect(Object.keys(CLOSE_CALLS).sort()).toEqual(FAULTS.map((f) => f.id).sort())
+    const places = [0, 0, 0, 0]
+    for (let d = 0; d < FAULTS.length / 3; d++) {
+      s.totalDays = d
+      for (const b of bikes(s, 'atelier', true)) { expect(new Set(b.options).size, b.fault.id).toBe(4); expect(b.options[b.right]).toBe(b.fault.fix[0]); places[b.right]++ }
+    }
+    for (const n of places) expect(n).toBeGreaterThanOrEqual(6)
+    expect(bikes(s, 'secours', true)).toEqual(bikes(s, 'secours'))
+    lots[4].building = 'atelier'; lots[4].buildLeft = 0
+    const sick = bikes(s, 'atelier', true)
+    expect(finishRepairs(s, sick, sick.map((b) => b.right), 'atelier', true)).toMatchObject({ good: 3, gems: 3 })
+    expect(bikesFixed(s)).toBe(21)
     const run = orders(s, true)
     expect(finishOrders(s, run, run.map((o) => o.lines.map((l) => l.right)), true)).toMatchObject({ good: 3, gems: 3 })
     expect(ordersServed(s)).toBe(21)
