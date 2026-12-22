@@ -143,7 +143,7 @@ for n, im in zip(['navette-dos', 'navette-face', 'navette-haut'], transport[3:])
 art = json.loads((ROOT / 'src/game/art.json').read_text())['sprites']
 for n in ['virage', 'bosses', 'passerelle', 'table', 'stepdown', 'rockgarden', 'drop', 'wallride', 'gap', 'northshore',
           'gue', 'baleine', 'racines', 'tunnel', 'bascule', 'hip', 'escalier', 'spirale', 'rampe',
-          'rondin', 'bol', 'quarter', 'dalle', 'pont', 'arete']:
+          'rondin', 'bol', 'quarter', 'dalle', 'pont', 'arete', 'tremplin', 'toboggan', 'cascade']:
     im = Image.open(HD / f'{n}.png').convert('RGBA')
     im = im.resize((330, round(im.height * 330 / im.width)), Image.LANCZOS)
     big = Image.new('RGBA', (im.width + 20, im.height + 20))

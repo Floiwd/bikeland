@@ -1143,6 +1143,48 @@
     0.486,
     0.565
    ]
+  },
+  "tremplin": {
+   "file": "tremplin.png",
+   "hd": "hd/tremplin.png",
+   "w": 76,
+   "h": 55,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.5
+   ]
+  },
+  "toboggan": {
+   "file": "toboggan.png",
+   "hd": "hd/toboggan.png",
+   "w": 76,
+   "h": 56,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.5
+   ]
+  },
+  "cascade": {
+   "file": "cascade.png",
+   "hd": "hd/cascade.png",
+   "w": 76,
+   "h": 62,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.58
+   ]
   }
  },
  "background": {

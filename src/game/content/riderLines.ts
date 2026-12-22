@@ -28,6 +28,9 @@ export const AHEAD: Record<string, [string, string]> = {
   dalle: ['Elle est lisse, elle est raide, elle a l’air de très bonne humeur. Pas moi.', 'La gomme accroche. Il faut y croire un peu plus que la pente.'],
   pont: ['Il bouge. Il ne bouge que quand je le regarde. Je ne regarde plus.', 'Au milieu du pont, il n’y a plus que le vent et mon dérailleur.'],
   arete: ['À gauche, le vide. À droite, l’autre vide.', 'Un fil de terre et du ciel des deux côtés. Je respire après.'],
+  tremplin: ['J’ai volé ! Dix centimètres, mais j’ai volé !', 'Le même qu’à mes débuts. Je le prends encore, pour dire bonjour.'],
+  toboggan: ['Des murs des deux côtés. Au moins, je ne peux pas me perdre.', 'On monte à gauche, on monte à droite, et la terre fait le travail.'],
+  cascade: ['Je voulais une douche. Pas maintenant.', 'Derrière l’eau, on n’entend plus rien. Juste une seconde, et le soleil revient.'],
 }
 /** Ce qu'on raconte en rentrant, quand le parc a mieux qu'une caisse et une navette. */
 export const SEEN: Partial<Record<BuildingId, string>> = {

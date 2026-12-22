@@ -39,7 +39,7 @@ const ELEMENT_SCALE = 0.23
 /** aménagements dessinés vers la gauche, à retourner quand la piste part à droite */
 const LEFTWARD = new Set(['gap', 'northshore', 'baleine', 'bascule', 'escalier', 'rampe'])
 /** bois et eau : pas de teinte du sol */
-const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe', 'rondin', 'quarter', 'dalle', 'pont'])
+const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe', 'rondin', 'quarter', 'dalle', 'pont', 'tremplin', 'cascade'])
 const BUILDING_SCALE = 0.72 // bâtiments un peu agrandis : le village a de la place
 
 /** Ombre douce au sol, étirée vers le bas à droite comme sur la planche de style. */
@@ -473,7 +473,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           const natural = LEFTWARD.has(el) ? -1 : 1
           sp.scale.set(size * (p.dx * natural < 0 ? -1 : 1), size)
           if (!OWN_COLOR.has(el)) sp.tint = SOIL.element
-          sp.zIndex = el === 'tunnel' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc
+          sp.zIndex = el === 'tunnel' || el === 'cascade' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc et derrière l'eau
           onTap(sp, () => engine.showToast(`${elementById(el).name} (+${elementById(el).fun} de fun)`))
           depth.addChild(sp)
           elementSprites.push(sp)

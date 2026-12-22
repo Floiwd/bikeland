@@ -185,14 +185,17 @@ export const ELEMENTS: ElementDef[] = [
   { id: 'dalle', name: 'Grande dalle', cost: 3600, fun: 10, levels: ['rouge', 'noire'], parkLevel: 9 },
   { id: 'pont', name: 'Pont suspendu', cost: 4200, fun: 9, levels: ['bleue', 'rouge', 'noire'], parkLevel: 10 },
   { id: 'arete', name: 'Arête de terre', cost: 5000, fun: 13, levels: ['rouge', 'noire'], parkLevel: 12 },
+  { id: 'tremplin', name: 'Petit tremplin', cost: 600, fun: 4, levels: ['verte', 'bleue'], parkLevel: 2 },
+  { id: 'toboggan', name: 'Toboggan de terre', cost: 3400, fun: 10, levels: ['rouge', 'noire'], parkLevel: 8 },
+  { id: 'cascade', name: 'Passage sous la cascade', cost: 5600, fun: 12, levels: ['bleue', 'rouge', 'noire'], parkLevel: 13 },
 ]
 export const elementById = (id: string) => ELEMENTS.find((e) => e.id === id)!
 
 // ---------- Combos : les bons enchaînements rapportent beaucoup plus ----------
 export type Style = 'flow' | 'saut' | 'technique'
 export const STYLE: Record<string, Style> = {
-  virage: 'flow', bosses: 'flow', wallride: 'flow', baleine: 'flow', tunnel: 'flow', spirale: 'flow', bol: 'flow',
-  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut', hip: 'saut', rampe: 'saut', quarter: 'saut', arete: 'saut',
+  virage: 'flow', bosses: 'flow', wallride: 'flow', baleine: 'flow', tunnel: 'flow', spirale: 'flow', bol: 'flow', toboggan: 'flow', cascade: 'flow',
+  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut', hip: 'saut', rampe: 'saut', quarter: 'saut', arete: 'saut', tremplin: 'saut',
   passerelle: 'technique', rockgarden: 'technique', northshore: 'technique', gue: 'technique', racines: 'technique', bascule: 'technique', escalier: 'technique', rondin: 'technique', dalle: 'technique', pont: 'technique',
 }
 export const STYLE_NAME: Record<Style, string> = { flow: 'Flow', saut: 'Sauts', technique: 'Technique' }
@@ -228,6 +231,12 @@ export const COMBOS: { a: string[]; b: string[]; name: string; bonus: number }[]
   { a: ['pont'], b: ['rondin', 'dalle'], name: 'Traversée du ravin', bonus: 12 },
   { a: ['dalle'], b: ['drop', 'gap'], name: 'Pierre qui roule', bonus: 13 },
   { a: ['arete'], b: ['spirale', 'bol'], name: 'Fil du rasoir', bonus: 15 },
+  { a: ['tremplin'], b: ['virage', 'baleine'], name: 'Premier envol', bonus: 5 },
+  { a: ['rondin', 'bosses'], b: ['tremplin'], name: 'Prendre son élan', bonus: 5 },
+  { a: ['toboggan'], b: ['gap', 'hip'], name: 'Coup de canon', bonus: 14 },
+  { a: ['dalle', 'arete'], b: ['toboggan'], name: 'Avalanche', bonus: 14 },
+  { a: ['pont', 'gue'], b: ['cascade'], name: 'Remonter à la source', bonus: 12 },
+  { a: ['cascade'], b: ['toboggan', 'tunnel'], name: 'Grandes eaux', bonus: 13 },
 ]
 
 // ---------- Bâtiments et améliorations (3 axes max) ----------
