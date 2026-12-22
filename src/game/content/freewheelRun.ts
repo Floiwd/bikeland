@@ -46,16 +46,19 @@ export const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 export const slopeToday = (day: number) => hills(day, WORLD_ID)
 
 /** Le défi du jour : un seul par jour, de plus en plus relevé à mesure que l'on en réussit. */
-export type Feat = Pick<Bike, 'clean' | 'longest' | 'best'> & { distance: number }
+export type Feat = Pick<Bike, 'clean' | 'longest' | 'best' | 'sun'> & { distance: number }
 export const DARE_GEMS = 2
-const DARE_STEP = 4 // défis réussis avant que la barre monte
+const DARE_STEP = 5 // défis réussis avant que la barre monte
 const DARES: { goals: number[]; say: (n: number) => string; got: (f: Feat) => number; score: (n: number) => string }[] = [
   { goals: [3, 5, 8, 11], say: (n) => `${n} réceptions parfaites`, got: (f) => f.clean, score: (n) => `${n}` },
   { goals: [800, 1000, 1150, 1300], say: (n) => `${n.toLocaleString('fr-FR')} mètres`, got: (f) => f.distance, score: (n) => `${n.toLocaleString('fr-FR')} m` },
   { goals: [0.8, 0.9, 1.1, 1.2], say: (n) => `un saut de ${n.toLocaleString('fr-FR')} seconde`, got: (f) => Math.floor(f.longest * 10) / 10, score: (n) => `${n.toLocaleString('fr-FR')} s` },
+  { goals: [1, 2, 3, 4], say: (n) => `${n} rayon${n > 1 ? 's' : ''} de soleil`, got: (f) => f.sun, score: (n) => `${n}` },
   { goals: [2, 3, 4, 5], say: (n) => `${n} réceptions parfaites de suite`, got: (f) => f.best, score: (n) => `${n}` },
 ]
 export interface WheelDare { text: string; done: boolean; met: (f: Feat) => boolean; score: (f: Feat) => string }
+/** Vrai le jour d'une descente et le lendemain. */
+export const rodeLately = (s: GameState) => { const last = num(s, '-jour'); return last > 0 && today(s) + 1 - last >= 0 && today(s) + 1 - last < 2 }
 export const daresMet = (s: GameState) => num(s, '-defis')
 export function wheelDare(s: GameState): WheelDare {
   const day = today(s), done = num(s, '-defi-jour') === day + 1, d = DARES[day % DARES.length]
@@ -69,6 +72,7 @@ export function finishWheel(s: GameState, feat: Feat): WheelEnd {
   if (won) { c['roue-defi-jour'] = today(s) + 1; c['roue-defis'] = daresMet(s) + 1 }
   for (const p of passed) c['roue:' + p.id] = 1
   c['roue-descentes'] = n + 1
+  c['roue-jour'] = today(s) + 1
   if (record) c['roue-record'] = d
   s.gems += gems
   const { lines } = [...WHEEL_WORDS].reverse().find((w) => d >= w.from)!

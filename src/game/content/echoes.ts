@@ -5,6 +5,7 @@ import { LEAP_REST, leapBest, leapTurns, leapWait } from './leap'
 import { ENCORE_REST, encoreBest, encoreWait } from './encore'
 import { TIDY_REST, tidyBest, tidyWait } from './tidy'
 import { PARCEL_REST, TOP, parcelBest, parcelWait } from './parcel'
+import { daresMet, rodeLately, wheelBest } from './freewheelRun'
 import { HOST_TURNS, friends, hosting } from './hosting'
 import { pumpDone } from './pump'
 import { bestStreak, streak } from './pumpStreak'
@@ -56,6 +57,13 @@ export const PARCEL_TALK = [
   'J’ai demandé une livraison par le câble. On m’a répondu de rester immobile. J’hésite.',
   'Quelqu’un roulait sur un fil, tout là-haut. J’ai décidé d’arrêter de me plaindre du vent.',
 ]
+/** `{n}` : le record en mètres. */
+export const WHEEL_TALK = [
+  'Je t’ai vu en roue libre. Enfin, j’ai vu une ombre, puis un chapeau. C’était le mien.',
+  '{n} mètres sans pédaler ? Moi, je pédale même en vacances. Même assis.',
+  'Tu as attrapé un rayon de soleil, là-haut. Il paraît que ça brûle un peu, au début.',
+  'J’ai planté ma photo au bord de la pente. À quatre mètres du départ. On ne se moque pas.',
+]
 /** Une phrase de chaque souvenir encore frais, ou rien. */
 export function echoes(s: GameState): string[][] {
   const out: string[][] = [], host = hosting(s)
@@ -66,10 +74,13 @@ export function echoes(s: GameState): string[][] {
   if (encoreWait(s) >= ENCORE_REST - 1) out.push(ENCORE_TALK)
   if (tidyWait(s) >= TIDY_REST - 1) out.push(TIDY_TALK)
   if (parcelWait(s) >= PARCEL_REST - 1) out.push(PARCEL_TALK)
+  if (rodeLately(s)) out.push(WHEEL_TALK.map((t) => t.replace('{n}', wheelBest(s).toLocaleString('fr-FR'))))
   return out
 }
 interface Une { id: string; img: string; weight: number; when: (s: GameState) => boolean; title: (s: GameState) => string; lead: (s: GameState) => string }
 export const ECHO_NEWS: Une[] = [
+  { id: 'roue-libre', img: 'histoires/virage', weight: 4, when: (s) => wheelBest(s) >= 1000, title: (s) => `${wheelBest(s).toLocaleString('fr-FR')} mètres sans un coup de pédale`, lead: () => 'Les témoins parlent d’un vélo qui passait surtout par le haut. La chaîne, interrogée, dit qu’elle s’est ennuyée. Les genoux n’ont pas souhaité répondre.' },
+  { id: 'soleil-retarde', img: 'histoires/aube', weight: 4, when: (s) => daresMet(s) >= 8, title: () => 'La nuit tombe plus tard au bike park, et on sait pourquoi', lead: (s) => `${daresMet(s)} défis de roue libre réussis, et des rayons de soleil disparus au-dessus de la pente. La météo demande qu’on les rende après usage.` },
   { id: 'ami-des-stars', img: 'histoires/dedicaces', weight: 4, when: (s) => friends(s) >= 3, title: () => 'Les champions ont leur rond de serviette au parc', lead: (s) => `${friends(s)} célébrités s’y disent « comme à la maison ». L’une d’elles aurait même débarrassé la table. Nous n’avons pas pu obtenir de photo : elle essuyait.` },
   { id: 'carnet-du-ciel', img: 'histoires/telescope', weight: 4, when: (s) => skyCount(s) >= 4, title: () => 'Le patron connaît le ciel, il cherche encore ses clés', lead: (s) => `${skyCount(s)} constellations retrouvées à l’observatoire, sur ${SKY.length}. Les clés, elles, étaient dans la porte. Aïssatou parle d’un « classique de la profession ».` },
   { id: 'cri-du-parc', img: 'histoires/airbag', weight: 4, when: (s) => leapBest(s) >= 9 && leapTurns(s) >= 4, title: (s) => `Un cri à ${leapBest(s)} sur 10 entendu jusqu’à la mairie`, lead: () => 'Le maire a d’abord cru à une sirène, puis à une bonne nouvelle. Yolande, qui note les cris au bord du coussin, refuse tout commentaire : « J’ai les oreilles qui sifflent. »' },
