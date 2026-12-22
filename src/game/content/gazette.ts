@@ -2,6 +2,7 @@
 import { CRAFT_NEWS, PLAYS, craftRank } from './crafts'
 import { descents, freshWin } from './descent'
 import { ECHO_NEWS } from './echoes'
+import { SAGAS } from './sagaEchoes'
 import { caseName, lastCase } from './detective'
 import { LOCALS, chaptersOf } from './regulars'
 import { PISTES, WORLD_ID, type WorldId } from '../data'
@@ -127,6 +128,7 @@ export const ANGLES: Angle[] = [
   { id: 'patron-champion', img: 'histoires/victoire', weight: 6, when: (s) => !!freshWin(s), title: (s) => `Le patron du parc bat ${freshWin(s)} au chrono`, lead: () => 'Le chronomètre a été vérifié, puis pesé, puis vérifié. « Je connaissais un peu la piste », a déclaré le vainqueur, qui en est propriétaire.' },
   { id: 'patron-roule', img: 'histoires/virage', weight: 3, when: (s) => descents(s) >= 3 && lately(s, 'descente-jour'), title: () => 'Mais qui est ce rider qui a les clés du portail ?', lead: () => 'On le voit chaque jour ou presque, seul, à lire le terrain comme un journal. Notre journal, justement, l’a reconnu : c’est le patron. Il roule. Et il range derrière lui.' },
   ...ECHO_NEWS,
+  ...SAGAS.map((x): Angle => ({ id: 'saga-' + x.id, img: x.une.img, weight: 4, when: x.when, title: () => x.une.title, lead: () => x.une.lead })),
   { id: 'enquete-ok', img: 'histoires/moustache', weight: 6, when: (s) => !!lastCase(s, 7)?.solved, title: (s) => `« ${caseName(s)} » : l’affaire est résolue`, lead: () => 'La direction du parc a trouvé avant la gendarmerie, qui n’était pas au courant. Hippolyte, détective du dimanche, parle d’une « belle collaboration ». Il tenait la loupe.' },
   { id: 'enquete-non', img: 'histoires/moustache', weight: 4, when: (s) => lastCase(s, 7)?.solved === false, title: (s) => `« ${caseName(s)} » : la vérité éclate enfin`, lead: () => 'Le parc a cherché, puis Hippolyte a expliqué. « Je le savais depuis le début », dit-il. Son carnet, que nous avons vu, contient surtout une recette de soupe.' },
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },
