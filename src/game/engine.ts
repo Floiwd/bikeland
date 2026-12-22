@@ -18,6 +18,7 @@ import { AUTOGRAPHS } from './content/autographs'
 import { answer, isAsking, question, type Question } from './content/askers'
 import { GROUP_PHOTO_GEMS, shootGroup } from './content/groupPhoto'
 import { lastPage } from './content/memoirs'
+import { refusal } from './content/refusals'
 import { rememberTalk } from './content/goodnights'
 import { DUO_GEMS, crossPaths } from './content/duos'
 import { claimRounds } from './content/rounds'
@@ -238,7 +239,7 @@ export class Engine {
       sfx('buy')
       if (okText) this.showToast(okText)
       this.save()
-    } else { haptic('light'); sfx('error'); this.showToast(r.reason) }
+    } else { haptic('light'); sfx('error'); this.showToast(refusal(this.state, r.reason)) }
     this.notify()
     return r.ok
   }

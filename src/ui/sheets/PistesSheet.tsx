@@ -1,3 +1,4 @@
+import { NO_MONEY, refusal } from '../../game/content/refusals'
 import { BUILDINGS, LIGHT_COST, LIGHT_LEVEL, PISTES, STYLE, STYLE_NAME, elementById, pathLength, pointAt } from '../../game/data'
 import type { Engine } from '../../game/engine'
 import * as sim from '../../game/sim'
@@ -115,7 +116,7 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
         <div className="manager">
           <img src={icon('upgrade-outils')} alt="" />
           <p className="grow"><b>{worn.length} pistes à entretenir</b><br /><span className="muted">L’usure fait baisser le fun</span></p>
-          <Buy cost={total} label="Tout" onBuy={() => (s.money >= total ? worn.forEach((p) => e.repairPiste(p.id)) : e.showToast('Pas assez d’argent'))} />
+          <Buy cost={total} label="Tout" onBuy={() => (s.money >= total ? worn.forEach((p) => e.repairPiste(p.id)) : e.showToast(refusal(s, NO_MONEY)))} />
         </div>
       )}
       {PISTES.map((p) => <PisteCard key={p.id} id={p.id} open={open === p.id} onToggle={() => { haptic('light'); setOpen(open === p.id ? null : p.id) }} />)}
