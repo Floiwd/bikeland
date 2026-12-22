@@ -3,12 +3,13 @@ import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, RE
 import { deserialize, newGame, serialize } from '../state'
 import * as sim from '../sim'
 import { DILEMMAS, choiceCost, dilemmaById, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
-import { eventPossible, rollEvent } from './index'
+import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { CHRONICLES, chronicleStep, finishChronicleChapter } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
+import { SEASON_THEMES, seasonTheme } from './seasons'
 import { closeSeason, courseFit, raceAllowed, recordRace, runRace, sponsorPro, standings } from './races'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
@@ -264,5 +265,23 @@ describe('bâtiments et terrains', () => {
     const s = deserialize(JSON.stringify(old))!
     expect(s.lots['l-x12']).toEqual({ owned: false, building: null, buildLeft: 0 })
     expect(s.buildings.spa.levels.bains).toBe(0)
+  })
+})
+
+describe('saisons à thème', () => {
+  it('pas de thème la première saison, puis un thème annoncé dont les effets comptent', () => {
+    const s = newGame()
+    expect(seasonTheme(s)).toBeNull()
+    const before = sim.expectedRiders(s)
+    s.year = 2
+    expect(seasonTheme(s)?.id).toBe('familles')
+    expect(sim.expectedRiders(s)).toBeGreaterThan(before)
+    contentStartDay(s)
+    expect(s.news.some((n) => n.title === 'L’année des familles')).toBe(true)
+    // un nouveau parc continue la série
+    s.year = 1
+    s.prestige.count = 2
+    expect(seasonTheme(s)?.id).toBe('shapers')
+    for (const t of SEASON_THEMES) expect(exists('ico-' + t.img), t.img).toBe(true)
   })
 })

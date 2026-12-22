@@ -4,6 +4,8 @@ import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
 import { writeReviews } from './guestbook'
 import { planDilemma, tickDilemma } from './dilemmas'
+import { seasonTheme } from './seasons'
+import { addJournal } from './state'
 
 const EVENT_CHANCE = 0.4
 const EVENT_REST = 6 // jours avant qu'un même événement revienne
@@ -29,6 +31,11 @@ export function rollEvent(s: GameState): string | null {
 export function contentStartDay(s: GameState) {
   s.content.effects = s.content.effects.filter((e) => e.until >= s.totalDays)
   planDilemma(s)
+  const theme = seasonTheme(s)
+  if (s.day === 1 && theme) {
+    s.news.push({ title: theme.name, text: `${theme.desc} ${theme.effect} toute la saison.`, img: theme.img })
+    addJournal(s, theme.name, theme.desc, 'ico-' + theme.img)
+  }
 }
 /** À la fermeture, avant la remise à zéro de la journée. */
 export function contentEndDay(s: GameState) {

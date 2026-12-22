@@ -13,6 +13,7 @@ import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './dail
 import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
+import { themeDemand, themeSat, themeWear } from './content/seasons'
 import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef, starReview } from './events'
 
 const WALK = 55
@@ -234,7 +235,7 @@ export function expectedRiders(s: GameState, atPrice = priceFactor(s)): number {
   const base = raw <= 400 ? raw : 400 * Math.sqrt(raw / 400)
   const race = competToday(s) ? 1.4 + 0.5 * s.competition!.tier : 1
   return Math.round(
-    base * (0.4 + s.reputation / 100) * atPrice * bikes * season * weather * ev * boost * race * WORLD.demand * worldBonus() * demandTalent(s) * contentDemand(s),
+    base * (0.4 + s.reputation / 100) * atPrice * bikes * season * weather * ev * boost * race * WORLD.demand * worldBonus() * demandTalent(s) * contentDemand(s) * themeDemand(s),
   )
 }
 
@@ -473,7 +474,7 @@ function upset(s: GameState, r: Rider, why: string, pts: number) {
 export function arrivalSat(s: GameState): number {
   const perk = satPerk(s)
   const base = 70 + (25 * perk) / (perk + 25) - Math.min(15, parkLevel(s) * 0.4)
-  return Math.max(20, Math.min(100, base + contentSat(s) + (eventDef(s)?.sat ?? 0))) // décisions et événement du jour
+  return Math.max(20, Math.min(100, base + contentSat(s) + themeSat(s) + (eventDef(s)?.sat ?? 0))) // décisions et événement du jour
 }
 /** Place prise par un rider dans les files, la navette et les services : un groupe nombreux en prend plus. */
 const loadOf = (r: Rider) => Math.pow(r.n ?? 1, 0.3)
@@ -671,7 +672,7 @@ function startRun(r: Rider, pisteId: string, from: Pt) {
 function afterRun(s: GameState, r: Rider) {
   r.runsLeft--
   const st = s.pistes[r.pisteId!]
-  st.cond = Math.max(0, st.cond - 0.35 * (eventDef(s)?.wear ?? 1) * wearTalent(s))
+  st.cond = Math.max(0, st.cond - 0.35 * (eventDef(s)?.wear ?? 1) * themeWear(s) * wearTalent(s))
   const fun = pisteFun(s, r.pisteId!)
   const secours = isBuilt(s, 'secours')
   const joy = (16 * fun) / (fun + 40) - 3
