@@ -298,6 +298,8 @@ export class Engine {
     this.selection = sel
     this.notify()
   }
+  /** photo de la vue actuelle, sans bulles ni pastilles (fournie par la scène) */
+  photo: (() => HTMLCanvasElement) | null = null
   /** position à l'écran d'un point du monde (fournie par la scène), pour les bulles d'aide */
   toScreen: ((x: number, y: number) => { x: number; y: number }) | null = null
   /** niveau gagné, à fêter dès que l'écran est libre */

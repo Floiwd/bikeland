@@ -19,6 +19,7 @@ import { PLOYS, counterPloy, ployOf } from './ploys'
 import { BANTER, BANTER_EVERY, overhear, overheard } from './banter'
 import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from './trailnames'
 import { FIRST_DAYS, FIRST_MOMENTS, firstDays } from './firstdays'
+import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
@@ -1811,5 +1812,13 @@ describe('les premiers jours', () => {
   })
   it('chaque moment a son image', () => {
     for (const m of FIRST_MOMENTS) expect(files.has(`/public/art/${m.img}.png`), m.id).toBe(true)
+  })
+})
+
+describe('carte postale', () => {
+  it('chaque timbre a son image et chaque mot tient sur une ligne', () => {
+    for (const x of STAMPS) expect(files.has(`/public/art/${x}.png`), x).toBe(true)
+    expect(new Set(WISHES).size).toBe(WISHES.length)
+    for (const w of WISHES) expect(w.length, w).toBeLessThanOrEqual(48)
   })
 })
