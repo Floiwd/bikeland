@@ -7,6 +7,7 @@ import { OBJECTIVES, activeObjectives, claim, isDone } from '../src/game/objecti
 import { GEM_PERKS, buyGemPerk, gemPerk, ELEMENT_MAX, MANAGER_MAX, TALENTS, TROPHIES, applyPrestige, buyTalent, canPrestige, claimTrophy, elementUpCost, managerCost, prestigeStars, talent } from '../src/game/progress'
 import { acceptBooking } from '../src/game/bookings'
 import { topWoes } from '../src/game/woes'
+import { signContract } from '../src/game/contracts'
 import { claimDaily } from '../src/game/daily'
 import { COMPET_TIERS } from '../src/game/events'
 
@@ -65,6 +66,7 @@ function play(s: GameState) {
   for (const id of Object.keys(s.buildings) as BuildingId[]) sim.collect(s, id)
   for (const o of activeObjectives(s)) if (isDone(s, o)) claim(s, o.id)
   claimDaily(s)
+  if (s.contract.offers.length) signContract(s, s.contract.offers[0].kind)
   const perk = GEM_PERKS.filter((p) => gemPerk(s, p.id) < p.max).sort((a, b) => a.cost(gemPerk(s, a.id)) - b.cost(gemPerk(s, b.id)))[0]
   if (perk) buyGemPerk(s, perk.id)
   for (const o of [...s.bookings.offers]) if (s.reputation >= o.minSat) acceptBooking(s, o.id)
@@ -108,4 +110,5 @@ while (s.totalDays <= days) {
   }
 }
 console.log('objectifs en cours :', activeObjectives(s).map((o) => o.title).join(' ; '))
+console.log(`contrats réussis : ${s.stats.contracts}, étoiles gagnées : ${s.prestige.earned}`)
 console.log(`pic de riders simultanés : ${peak} ; journée = ${DAY_REAL_SECONDS} s`)

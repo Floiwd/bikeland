@@ -7,6 +7,7 @@ import {
 } from '../../game/progress'
 import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
+import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
@@ -248,6 +249,49 @@ export function GemPerks() {
           )
         })}
       </ul>
+    </>
+  )
+}
+
+/** Contrat : avancement, ou trois propositions. */
+export function Contracts() {
+  const e = useEngine()
+  const s = e.state
+  if (levelOf(s.xp) < CONTRACT_LEVEL) return <p className="muted small"><img className="inline" src={icon('cadenas')} alt="" /> Les contrats arrivent au niveau {CONTRACT_LEVEL}.</p>
+  const c = s.contract.active
+  const v = contractProgress(s)
+  const left = contractDaysLeft(s)
+  return (
+    <>
+      <h3 className="section">Contrat</h3>
+      {c ? (
+        <ul className="objectives">
+          <li>
+            <div className="grow">
+              <b>{CONTRACTS[c.kind].partner} · {CONTRACTS[c.kind].title(c.target)}</b>
+              <PBar v={v / c.target} />
+              <span className="muted">{Math.floor(v).toLocaleString('fr-FR')} / {c.target.toLocaleString('fr-FR')} · encore {left} jour{left > 1 ? 's' : ''}</span>
+              <span className="muted small">Prime : {eur(c.money)}, {c.gems} gemmes et 1 étoile</span>
+            </div>
+          </li>
+        </ul>
+      ) : s.contract.offers.length ? (
+        <>
+          <p className="muted small">Choisis un but pour {CONTRACT_DAYS} jours. Aucune pénalité si tu le manques.</p>
+          <ul className="rows">
+            {s.contract.offers.map((o) => (
+              <li key={o.kind}>
+                <div className="grow">
+                  <b>{CONTRACTS[o.kind].title(o.target)}</b>
+                  <span className="muted">{CONTRACTS[o.kind].partner}</span>
+                  <span className="up small">{eur(o.money)}, {o.gems} gemmes et 1 étoile</span>
+                </div>
+                <button className="btn gold" onClick={() => e.signContract(o.kind)}>Signer</button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : <p className="muted small">De nouveaux contrats arrivent demain matin.</p>}
     </>
   )
 }

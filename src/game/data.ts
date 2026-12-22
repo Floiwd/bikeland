@@ -8,9 +8,8 @@ export const WORLD_H = 1334
 const P = (x: number, y: number): Pt => ({ x, y })
 
 import art from './art.json'
+import carte from './carte.json'
 
-// Coordonnées du fond peint (1500×2668) ramenées au monde (÷2)
-const H = (pts: number[][]): Pt[] => pts.map(([x, y]) => ({ x: x / 2, y: y / 2 }))
 const BG = art.background
 const OFF = BG.large.offset
 const NT = BG.newTrails
@@ -43,10 +42,17 @@ export const WORLDS: { id: WorldId; name: string; desc: string; demand: number; 
   { id: 'ile', name: 'Île Volcanique', desc: 'Jungle, cascade et coulée de lave : le paradis du VTT, mais gare aux orages.', demand: 1.3, unlock: 'Niveau 8 au Canyon Rouge, ou niveau 14 dans les Alpes' },
 ]
 export const WORLD = WORLDS.find((w) => w.id === WORLD_ID)!
-type WorldArt = { file: string; summit: number[]; trailsMeet: number[]; trails: Record<string, { name: string; color: Level; dense: number[][] }>; shuttleRoad: { points: number[][] } }
+type WorldArt = { summit: number[]; trailsMeet: number[]; trails: Record<string, { name: string; color: Level; dense: number[][] }> }
 const WART = WORLD_ID === 'alpes' ? null : (art as unknown as { worlds: Record<string, WorldArt> }).worlds[WORLD_ID]
+// Fonds recomposés par scripts/carte : tracés recentrés sur les chemins peints, route de la navette, terrains
+interface Carte { file: string; trails: Record<string, number[][]>; road: number[][]; lots: Record<string, number[]>; friches: Record<string, { file: string; offset: number[]; w: number; h: number }> }
+const CARTE = (carte as unknown as Record<WorldId, Carte>)[WORLD_ID]
 /** Fond de la grande carte de la montagne en cours. */
-export const BG_FILE: string = WART ? WART.file : art.background.large.file
+export const BG_FILE = CARTE.file
+/** Calques posés sur les pistes encore fermées : végétation qui a repoussé et barrière au départ. */
+export const FRICHES: Record<string, { file: string; x: number; y: number; w: number; h: number }> = Object.fromEntries(
+  Object.entries(CARTE.friches).map(([id, f]) => [id, { file: f.file, ...L([f.offset])[0], w: f.w / 2, h: f.h / 2 }]),
+)
 
 // ---------- Lieux du village ----------
 export const SPOTS = {
@@ -61,7 +67,7 @@ export const SPOTS = {
 }
 
 // Route de la navette (de la gare du bas jusqu'au sommet)
-export const ROAD: Pt[] = smooth([P(646, 990), ...H(BG.shuttleRoad.dense)])
+export const ROAD: Pt[] = smooth([P(646, 990), ...L([...CARTE.road].reverse())])
 
 // ---------- Pistes ----------
 export type Level = 'verte' | 'bleue' | 'rouge' | 'noire'
@@ -79,12 +85,15 @@ export interface PisteDef {
   overlay?: { file: string; x: number; y: number; w: number; h: number } // calque peint de la piste
 }
 
+/** Tracé peint d'une piste (vide pour une piste d'une autre montagne). */
+const trail = (id: string): Pt[] => (CARTE.trails[id] ? smooth(L(CARTE.trails[id])) : [])
+
 export const PISTES: PisteDef[] = [
   {
     id: 'myrtilles',
     name: 'Les Myrtilles',
     level: 'verte',
-    path: smooth([...H(BG.trails.myrtilles.dense), SPOTS.pisteArrival]),
+    path: trail('myrtilles'),
     slots: [0.2, 0.45, 0.7, 0.88],
     baseFun: 5,
     speed: 62,
@@ -95,7 +104,7 @@ export const PISTES: PisteDef[] = [
     id: 'lac',
     name: 'Le Sentier du Lac',
     level: 'bleue',
-    path: smooth([...H(BG.trails.lac.dense), SPOTS.pisteArrival]),
+    path: trail('lac'),
     slots: [0.22, 0.45, 0.68, 0.86],
     baseFun: 7,
     speed: 78,
@@ -106,7 +115,7 @@ export const PISTES: PisteDef[] = [
     id: 'foret',
     name: 'La Forestière',
     level: 'bleue',
-    path: smooth([...H(BG.trails.forestiere.dense), SPOTS.pisteArrival]),
+    path: trail('foret'),
     slots: [0.2, 0.42, 0.62, 0.82],
     baseFun: 9,
     speed: 80,
@@ -691,22 +700,8 @@ export const LOTS: LotDef[] = [
   { id: 'l-x11', ...LP(700, 2130), price: 60000, level: 13 },
   { id: 'l-x12', ...LP(2320, 1370), price: 75000, level: 14 },
 ]
-/** Les autres montagnes n'ont pas le même relief : terrains déplacés hors de l'eau, des falaises et des maisons. */
-const LOT_MOVES: Partial<Record<WorldId, Record<string, [number, number]>>> = {
-  canyon: {
-    'l-sud-ouest': [1000, 3215], 'l-x5': [425, 3338], 'l-x6': [2400, 3575], 'l-x7': [250, 2640],
-    'l-x8': [2650, 3640], 'l-x9': [2480, 3270], 'l-x10': [162, 2925], 'l-x11': [430, 3130], 'l-x12': [2700, 1900],
-  },
-  ile: {
-    'l-ouest': [1000, 3075], 'l-est': [1850, 2675], 'l-sud-ouest': [1275, 3062], 'l-x1': [1162, 3775], 'l-x2': [2600, 2925],
-    'l-x3': [1862, 3725], 'l-x4': [2175, 3738], 'l-x6': [200, 3838], 'l-x7': [210, 2400],
-    'l-x8': [2450, 1925], 'l-x9': [2875, 2825], 'l-x10': [212, 2800], 'l-x11': [2262, 3475], 'l-x12': [2687, 1837],
-  },
-}
-for (const l of LOTS) {
-  const to = LOT_MOVES[WORLD_ID]?.[l.id]
-  if (to) Object.assign(l, LP(...to))
-}
+// chaque montagne a son relief : mêmes terrains (identifiants des sauvegardes), autres positions
+for (const l of LOTS) Object.assign(l, LP(CARTE.lots[l.id][0], CARTE.lots[l.id][1]))
 
 // ---------- Progression : niveaux du parc ----------
 export const LEVEL_XP = [0, 250, 800, 1800, 3500, 6000, 9500, 14000, 20000, 28000, 40000, 55000, 75000, 100000, 130000, 170000, 220000]
@@ -775,19 +770,12 @@ export function pointAt(path: Pt[], dist: number): Pt {
   const p = pointDirAt(path, dist)
   return { x: p.x, y: p.y }
 }
-// autres montagnes : on remplace tracés, route de navette et sommet
+// autres montagnes : on remplace les pistes et le sommet
 if (WART) {
   const LW = (pts: number[][]): Pt[] => pts.map(([x, y]) => ({ x: (x - OFF[0]) / 2, y: (y - OFF[1]) / 2 }))
   SPOTS.navetteTop = LW([WART.summit])[0]
   SPOTS.navetteTop.y += 6
   SPOTS.pisteArrival = LW([WART.trailsMeet])[0]
-  // la route peinte s'arrête à mi-pente : on la prolonge jusqu'à la gare du village
-  const painted = [...WART.shuttleRoad.points].reverse() // du bas vers le sommet
-  const bottom = painted[0]
-  const station = [646 * 2 + OFF[0], 990 * 2 + OFF[1]]
-  const link = [station, [station[0] + 140, station[1] - 260], [bottom[0] + 30, (station[1] + bottom[1]) / 2], [bottom[0], bottom[1] + 120]]
-  ROAD.length = 0
-  ROAD.push(...smooth([P(646, 990), ...LW([...link.slice(1), ...painted])], 3))
   const lv: Record<string, Partial<PisteDef>> = {
     t1: { slots: [0.18, 0.38, 0.58, 0.78], baseFun: 6, speed: 64, unlockCost: 0, parkLevel: 1 },
     t2: { slots: [0.16, 0.33, 0.5, 0.67, 0.84], baseFun: 9, speed: 74, unlockCost: 4000, parkLevel: 2 },
@@ -795,10 +783,12 @@ if (WART) {
   }
   PISTES.length = 0
   for (const [id, t] of Object.entries(WART.trails)) {
-    PISTES.push({ id, name: t.name, level: t.color, path: smooth([...LW(t.dense), SPOTS.pisteArrival]), ...(lv[id] as Omit<PisteDef, 'id' | 'name' | 'level' | 'path'>) })
+    PISTES.push({ id, name: t.name, level: t.color, path: trail(id), ...(lv[id] as Omit<PisteDef, 'id' | 'name' | 'level' | 'path'>) })
   }
 }
 export const ROAD_LEN = pathLength(ROAD)
+/** Rythme de la navette : la route repeinte est plus sinueuse, la durée d'un trajet reste celle d'avant. */
+export const ROAD_PACE = ROAD_LEN / { alpes: 1533, canyon: 1378, ile: 1175 }[WORLD_ID]
 
 /** Point et direction unitaire à une distance donnée le long du tracé. */
 export function pointDirAt(path: Pt[], dist: number): { x: number; y: number; dx: number; dy: number } {
