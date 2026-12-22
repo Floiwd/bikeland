@@ -6,6 +6,7 @@ import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
 import { LEAP_BOOK, bestOf } from './leap'
 import { WHEEL_BOOK, riderBest } from './wheelRiders'
+import { RACE_BOOK, RACE_M, raceBest } from './wheelRaces'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
 import { DELIVERIES } from './parcel'
 import { POSTS, isPassed, postName } from './freewheelRun'
@@ -133,6 +134,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'roue', name: 'Dépassés en roue libre', found: (s, id) => isPassed(s, id),
     note: 'Dans Gestion, onglet Vie, « Roue libre » se joue quand tu veux. Chaque champion a planté sa photo là où il s’est arrêté. Va plus loin.',
     items: POSTS.map((p) => ({ key: p.id, name: postName(p.id), img: 'coureurs/' + p.id, hint: `À ${p.at.toLocaleString('fr-FR')} mètres`, back: `Au dos de la photo : « ${p.say} »` })),
+  },
+  {
+    id: 'coudes', name: 'Coude à coude', found: (s, k) => raceBest(s, k) > 0,
+    note: `En « Roue libre », les champions t’attendent l’un après l’autre pour une course de ${RACE_M} mètres. Ils roulent à côté de toi.`,
+    items: RACE_BOOK.map((x) => ({ key: x.id, name: x.name, img: 'coureurs/' + x.id, hint: x.rank === 1 ? 'La première course' : `La course numéro ${x.rank}`, back: (s: GameState) => `« ${x.text} » Ton meilleur temps : ${(raceBest(s, x.id) / 10).toLocaleString('fr-FR')} secondes.` })),
   },
   {
     id: 'carnets', name: 'Carnets de roue libre', found: (s, k) => { const [id, at] = k.split(':'); return riderBest(s, id) >= Number(at) },

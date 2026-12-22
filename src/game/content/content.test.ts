@@ -31,6 +31,7 @@ import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, las
 import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from './hosting'
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
+import { RACE_BOOK, RACE_GEMS, RACE_M, finishRace, raceNext, raceSlope, raceTrace, racesWon } from './wheelRaces'
 import { RIDER_WAY, WHEEL_BOOK, keepRide, pickRider, riderBest, wheelRider } from './wheelRiders'
 import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff } from './leap'
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
@@ -1964,6 +1965,28 @@ describe('la roue libre', () => {
     s.news = []
     s.totalDays = 3; inviteWheel(s)
     expect(s.news).toHaveLength(0) // qui a déjà roulé n'a plus besoin d'invitation
+  })
+  it('dix-huit courses au coude à coude, de la plus tranquille à la plus dure', () => {
+    const s = newGame(), gems = s.gems
+    expect(raceNext(s)).toBeNull()
+    s.content.counters['roue-descentes'] = 2
+    expect(new Set(RACE_BOOK.map((x) => x.text)).size).toBe(POSTS.length)
+    const times = POSTS.map((p, i) => { const { path, time } = raceTrace(raceSlope(i), i); expect(path.every(Number.isFinite), p.id).toBe(true); expect(time, p.id).toBeGreaterThan(14); expect(time, p.id).toBeLessThan(52); return time })
+    const mean = (l: number[]) => l.reduce((a, x) => a + x) / l.length
+    expect(mean(times.slice(0, 5))).toBeGreaterThan(mean(times.slice(-5)) * 1.25)
+    // rester appuyé tout du long suffit contre le premier, jamais contre le dernier
+    const press = (i: number) => { const h = raceSlope(i), b = start(h); while (meters(b) < RACE_M) step(h, b, true); return b.time }
+    expect(press(0)).toBeLessThan(times[0])
+    expect(press(17)).toBeGreaterThan(times[17])
+    const first = raceNext(s)!
+    expect(first).toMatchObject({ id: 'tom', again: false })
+    expect(finishRace(s, first, null, 12.2)).toMatchObject({ won: false, gems: 0, gap: 13 })
+    expect(raceNext(s)!.id).toBe('tom')
+    expect(finishRace(s, first, 30.04)).toMatchObject({ won: true, gems: RACE_GEMS, record: true, time: 30 })
+    expect(finishRace(s, first, 33)).toMatchObject({ won: true, gems: 0, record: false, best: 30 })
+    expect([raceNext(s)!.id, racesWon(s), s.gems - gems]).toEqual(['maya', 1, RACE_GEMS])
+    for (const p of POSTS) s.content.counters['coude:' + p.id] = 300
+    expect(raceNext(s)!.again).toBe(true)
   })
   it('cinq élèves, cinq façons de rouler, un carnet de trois pages chacun', () => {
     const s = newGame(), page = ALBUM.find((p) => p.id === 'carnets')!
