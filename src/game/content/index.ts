@@ -45,7 +45,7 @@ export function contentStartDay(s: GameState) {
   schedulePainter(s, parkLevel(s))
   returnItem(s)
   const issue = writeGazette(s)
-  if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title} » À lire dans Gestion, onglet Bilan.`, img: issue.img })
+  if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title} » À lire dans Gestion, onglet Vie.`, img: issue.img })
   const theme = seasonTheme(s)
   if (s.day === 1 && theme) {
     s.news.push({ title: theme.name, text: `${theme.desc} ${theme.effect} toute la saison.`, img: theme.img })

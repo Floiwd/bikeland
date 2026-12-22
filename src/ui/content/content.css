@@ -141,3 +141,4 @@ div.event-box { margin: 10px 0; }
 .dog-head { display: flex; gap: 12px; align-items: center; } .dog-head img { width: 108px; height: 108px; object-fit: contain; flex: none; }
 .dog h3 { margin: 0 0 4px; font-size: 17px; } .dog p { margin: 0 0 4px; font-size: 14.5px; line-height: 1.35; } .dog .dog-trick { margin: 8px 0; padding: 8px 12px; background: #ffe9ad; border-radius: 12px; } .dog .pbar { margin: 8px 0 4px; }
 .dog-cares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; } .dog-cares .btn { min-height: 44px; font-size: 14px; padding: 6px 8px; }
+.event-box.calm { background: #fffaf0; border: 2px solid #e2c48f; }

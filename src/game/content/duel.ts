@@ -73,7 +73,7 @@ function start(s: GameState) {
   const kind = (duelWins(s) + duelLosses(s)) % DUEL_KINDS.length
   set(s, 'debut', s.totalDays); set(s, 'terrain', kind)
   const k = DUEL_KINDS[kind]
-  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `Mega Ride te défie. ${k.rule} Le score est dans Gestion, onglet Bilan.`, img: IMG })
+  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `Mega Ride te défie. ${k.rule} Le score est dans Gestion, onglet Vie.`, img: IMG })
 }
 
 function finish(s: GameState, d: Duel) {

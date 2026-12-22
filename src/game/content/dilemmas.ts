@@ -70,7 +70,7 @@ export const DILEMMAS: Dilemma[] = [
     id: 'chien', title: 'Un chien sans collier', img: 'histoires/chien',
     text: 'Un border collie suit les riders depuis ce matin et attend la navette comme tout le monde. Personne ne le réclame.',
     choices: [
-      { label: 'L’adopter comme mascotte', cost: 0.05, text: 'Il s’appelle désormais Dérailleur. Occupe-toi de lui chaque jour dans Gestion, onglet Bilan : il apprend vite.', out: { sat: [4, 5], flag: 'mascotte', then: ['chien2', 6] } },
+      { label: 'L’adopter comme mascotte', cost: 0.05, text: 'Il s’appelle désormais Dérailleur. Occupe-toi de lui chaque jour dans Gestion, onglet Vie : il apprend vite.', out: { sat: [4, 5], flag: 'mascotte', then: ['chien2', 6] } },
       { label: 'Prévenir le refuge', text: 'Le refuge retrouve ses maîtres dans l’après-midi. Ils te remercient.', out: { rep: 3 } },
     ],
     once: true,

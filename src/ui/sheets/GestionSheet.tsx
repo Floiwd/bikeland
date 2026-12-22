@@ -9,12 +9,15 @@ import { closePanel, setTab, usePanel, type GestionTab } from '../panels'
 import { FluxPane } from './FluxPane'
 import { ForfaitsPane } from './ForfaitsPane'
 import { BilanPane } from './BilanPane'
+import { ViePane } from './ViePane'
+import { hasDog, caredToday } from '../../game/content/dog'
 import { EventsPane } from './EventsPane'
 
 const TABS: { id: GestionTab; label: string; ic: string; Pane: () => React.ReactNode }[] = [
   { id: 'flux', label: 'Flux', ic: 'riders', Pane: FluxPane },
   { id: 'forfaits', label: 'Forfaits', ic: 'forfait', Pane: ForfaitsPane },
   { id: 'courses', label: 'Agenda', ic: 'calendrier', Pane: EventsPane },
+  { id: 'vie', label: 'Vie', ic: 'sat-bon', Pane: ViePane },
   { id: 'bilan', label: 'Bilan', ic: 'bilan', Pane: BilanPane },
 ]
 
@@ -26,7 +29,7 @@ export function GestionSheet() {
   useEffect(() => { top.current?.parentElement?.scrollTo(0, 0) }, [tab])
   return (
     <Sheet title="Gestion du parc" sub={`Saison ${s.year} · ${MONTHS[sim.monthIndex(s)]} · jour ${s.day}`} img={icon('gerant')} onClose={closePanel}
-      tabs={<Tabs items={TABS} value={tab} onChange={setTab} />}>
+      tabs={<Tabs items={TABS.map((t) => (t.id === 'vie' && hasDog(s) && !caredToday(s) ? { ...t, badge: 1 } : t))} value={tab} onChange={setTab} />}>
       <div ref={top} />
       <Pane />
     </Sheet>
