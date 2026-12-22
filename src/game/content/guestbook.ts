@@ -3,7 +3,7 @@ import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
 import { featRank, featsDone } from './feats'
 import { found } from './surprises'
 import { tripsSeen } from './trips'
-import { nightsSeen } from './nights'
+import { hasSeenNight, nightsSeen } from './nights'
 import { excusesHeard } from './excuses'
 import type { GameState } from '../state'
 import { species } from './animals'
@@ -147,6 +147,10 @@ const T: Template[] = [
   { id: 'v-brebis', stars: 4, text: 'Une brebis m’a refusé la priorité. Elle avait raison.', when: (s) => found(s, 'brebis'), weight: 2 },
   { id: 'v-voyage', stars: 5, text: 'Le club nous a raconté son voyage pendant toute la montée. On a raté l’arrêt. Deux fois.', when: (s) => tripsSeen(s) >= 1, weight: 2 },
   { id: 'v-nuit', stars: 5, text: 'Venu pour une descente de nuit, reparti avec un club, un thermos et trois accords de guitare.', when: (s) => nightsSeen(s) >= 2, weight: 2 },
+  { id: 'x-herisson', stars: 5, text: 'Bouchon de onze minutes en pleine nuit, à cause d’un hérisson. Meilleur embouteillage de ma vie.', when: (s) => hasSeenNight(s, 'herisson'), weight: 2 },
+  { id: 'x-boulanger', stars: 5, text: 'Du pain chaud en haut d’une piste, à vingt heures. J’ai oublié de descendre. J’ai repris du pain.', when: (s) => hasSeenNight(s, 'boulanger'), weight: 2 },
+  { id: 'x-hamac', stars: 4, text: 'Je me suis endormi dans un hamac avec mon casque. Réveil un peu serré. Le casque, pas l’horaire.', when: (s) => hasSeenNight(s, 'hamac'), weight: 2 },
+  { id: 'x-saxo', stars: 4, text: 'Quelqu’un joue du saxophone sur le télésiège. On ne sait pas qui. Il faudrait lui dire, pour le fa dièse.', when: (s) => hasSeenNight(s, 'saxo'), weight: 2 },
   { id: 'v-parrain', stars: 5, text: 'J’ai regardé l’entraînement du coureur du parc. J’ai mal aux jambes, et je n’ai pas quitté mon banc.', when: (s) => !!s.content.championship.sponsored, weight: 2 },
   // courses, visites de retour, deuxième trésor, records
   { id: 'w-epoque', stars: 5, text: 'Couru sur un vélo de 1988 en combinaison fluo. Je n’ai rien gagné. On m’a vu de la lune.', when: (s) => (s.content.counters.races ?? 0) >= 6, weight: 2 },

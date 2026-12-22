@@ -3,8 +3,8 @@ import type { GameState } from '../state'
 import { hasNight } from '../sim'
 import { addJournal } from './state'
 
-/** `clear` : seulement par ciel dégagé. `name` sert de titre à l'annonce et à la carte. */
-export interface Night { id: string; name: string; img: string; text: string; clear?: boolean }
+/** `clear` : seulement par ciel dégagé, `rain` : seulement sous la pluie. `name` sert de titre à l'annonce et à la carte. */
+export interface Night { id: string; name: string; img: string; text: string; clear?: boolean; rain?: boolean }
 export const NIGHTS: Night[] = [
   { id: 'frontale', name: 'La dernière lampe', img: 'histoires/nuit', text: 'Une seule lampe descend encore, très lentement. En bas, trois amis applaudissent chaque virage. C’était sa première nocturne.' },
   { id: 'bougies', name: 'La descente aux lanternes', img: 'histoires/bougies', text: 'Quelqu’un a accroché une lanterne à son guidon. Puis un autre. À vingt heures, la piste ressemblait à une guirlande qui rit.' },
@@ -15,6 +15,18 @@ export const NIGHTS: Night[] = [
   { id: 'thermos', name: 'Le club du thermos', img: 'histoires/premiernuit', text: 'Quatre inconnus se sont assis sur le même tronc pour souffler. Une heure plus tard, ils avaient un nom de club et un trésorier.' },
   { id: 'soupe', name: 'La soupe de minuit moins cinq', img: 'histoires/refuge', text: 'La gardienne du refuge a laissé la porte ouverte et la marmite pleine. Le parc fermait à vingt et une heures. La soupe, non.' },
   { id: 'feu', name: 'Le feu d’artifice d’à côté', img: 'histoires/artifice', text: 'Le village tirait son feu d’artifice. Tous les riders se sont arrêtés au même virage. On l’appelle le balcon, depuis.' },
+  { id: 'hibou', name: 'Le passager', img: 'nuits/hibou', text: 'Un hibou s’est posé sur le guidon à l’arrêt du haut. Il a regardé la piste, puis le rider, puis la piste. Il est reparti sans un mot, et sans payer son forfait.' },
+  { id: 'filantes', name: 'Vingt-trois vœux', img: 'nuits/filantes', clear: true, text: 'Ils se sont allongés dans l’herbe pour compter les étoiles filantes. Vingt-trois. Tous ont fait le même vœu : que la navette attende.' },
+  { id: 'herisson', name: 'Priorité au piéton', img: 'nuits/herisson', text: 'Un hérisson traversait la piste, dans la lumière des lampes. Il a pris onze minutes. Personne n’a sonné. Il a salué, ou il a éternué.' },
+  { id: 'pleinelune', name: 'Lampes éteintes', img: 'nuits/pleinelune', clear: true, text: 'La lune était si claire qu’ils ont éteint leurs lampes. Chacun roulait derrière son ombre. Pour une fois, elle allait plus vite que tout le monde.' },
+  { id: 'lucioles', name: 'La passerelle aux lucioles', img: 'nuits/lucioles', text: 'Les lucioles s’étaient donné rendez-vous sur la passerelle. Une enfant a tendu la main. Elle est rentrée sans rien dire, le poing entrouvert, et vide.' },
+  { id: 'boulanger', name: 'La fournée du soir', img: 'nuits/boulanger', text: 'Le boulanger s’était trompé d’heure et avait cuit pour le matin. Il est monté avec sa camionnette. Il se trompe désormais tous les mois, exprès.' },
+  { id: 'saxo', name: 'Le saxophone du télésiège', img: 'nuits/saxo', clear: true, text: 'Il répète là-haut, parce que ses voisins ont demandé qu’il répète loin. La montagne renvoie chaque note. Elle joue un peu mieux que lui.' },
+  { id: 'veillee', name: 'La panne de courant', img: 'nuits/veillee', rain: true, text: 'L’orage a coupé la lumière de l’atelier. Un mécano a fini la réparation à la bougie. Le client a demandé si l’ambiance était en supplément.' },
+  { id: 'guinguette', name: 'Une valse sous les ampoules', img: 'nuits/guinguette', clear: true, text: 'Cinquante-deux ans de mariage, et jamais dansé dehors. Ils ont posé les vélos contre un poteau. La file d’attente a tenu la mesure avec les pieds.' },
+  { id: 'biches', name: 'Les abonnés silencieux', img: 'nuits/biches', text: 'Une famille entière, debout au milieu de la piste éclairée. Le cerf a regardé les riders comme on regarde des gens qui entrent sans frapper. Ils se sont excusés.' },
+  { id: 'hamac', name: 'Dernière montée manquée', img: 'nuits/hamac', clear: true, text: 'Il voulait fermer les yeux cinq minutes, casque sur la tête. On l’a réveillé à la fermeture. Il a demandé si la piste était ouverte. Elle l’était, le lendemain.' },
+  { id: 'fildor', name: 'Le fil d’or', img: 'nuits/fildor', rain: true, text: 'La brume est montée d’un coup après l’averse. Ils sont descendus l’un derrière l’autre, chacun suivant la lampe d’avant. D’en bas, on aurait dit que la montagne se recousait.' },
   { id: 'antenne', name: 'La voix de vingt heures', img: 'histoires/radio', text: 'La radio locale a dédié une chanson « à ceux qui descendent encore ». Toute la file a levé la main.' },
 ]
 export const NIGHT_HOUR = 19 * 60
@@ -31,7 +43,7 @@ export function nightMoment(s: GameState, rnd: () => number = Math.random): Nigh
   if (s.time < NIGHT_HOUR || s.dayOver > 0 || c[DAY] === s.totalDays || !hasNight(s)) return null
   c[DAY] = s.totalDays
   const clear = s.weather === 'soleil' || s.weather === 'nuageux'
-  const list = NIGHTS.filter((n) => !hasSeenNight(s, n.id) && (clear || !n.clear))
+  const list = NIGHTS.filter((n) => !hasSeenNight(s, n.id) && (clear || !n.clear) && (!clear || !n.rain))
   // la première nocturne a toujours son histoire
   if (!list.length || (nightsSeen(s) > 0 && rnd() >= NIGHT_CHANCE)) return null
   const n = list[Math.min(list.length - 1, Math.floor(rnd() * list.length))]
