@@ -145,7 +145,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
       if (st.cond < 45) out.push(`${p.name}, c’est un marteau-piqueur avec une jolie vue.`)
       const el = st.slots.find((x, i) => x && p.slots[i] * r.pathLen > r.dist) // le prochain sous ses roues
       if (el && AHEAD[el]) out.push(AHEAD[el][r.kind === 'debutant' ? 0 : 1])
-      else if (!st.slots.some(Boolean)) out.push(`${p.name} est belle, mais un peu sage. Il lui faudrait une bosse ou deux.`)
+      else if (!st.slots.some(Boolean)) out.push(`${p.name}, c’est joli, mais un peu sage. Il faudrait une bosse ou deux.`)
     }
     if (s.time >= NIGHT_START) out.push(...from(AT_NIGHT, r))
     out.push(...from(r.kind === 'debutant' ? BEGINNER : EXPERT, r))
