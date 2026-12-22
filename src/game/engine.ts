@@ -31,6 +31,7 @@ import { finishSky } from './content/sky'
 import { takeTicket } from './content/show'
 import { ASKED, finishTidy } from './content/tidy'
 import { finishParcels, type Drop } from './content/parcel'
+import { keepRide, wheelRider } from './content/wheelRiders'
 import { finishRide, finishWheel, type Feat } from './content/freewheelRun'
 import { ROUNDS, finishEncore } from './content/encore'
 import { finishLeaps, type Leap } from './content/leap'
@@ -468,7 +469,8 @@ export class Engine {
   endWheel(feat: Feat, line?: string) {
     if (!this.gliding) return null
     const r = line ? finishRide(this.state, line, feat.distance) : finishWheel(this.state, feat)
-    haptic('success'); sfx(r.gems ? 'level' : r.record ? 'combo' : 'coin')
+    r.page = keepRide(this.state, wheelRider(this.state), feat.distance)
+    haptic('success'); sfx(r.gems || r.page ? 'level' : r.record ? 'combo' : 'coin')
     this.notify(); this.save()
     return r
   }

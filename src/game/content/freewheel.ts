@@ -58,22 +58,33 @@ export function slopeAt(h: Hills, x: number): number {
   return t < 0 || t > 1 ? 0 : ((h.ys[i + 1] - h.ys[i]) * Math.PI * Math.sin(Math.PI * t)) / (2 * w)
 }
 
+/** Ce qui change d'un élève à l'autre : le poids quand il appuie, la légèreté en l'air, la marge d'une réception parfaite, le temps en plus, et s'il garde sa série en se posant à peu près. */
+export interface Knack { heavy: number; float: number; clean: number; day: number; reach: number; steady: boolean }
+export const PLAIN: Knack = { heavy: HEAVY, float: 1, clean: CLEAN, day: 0, reach: SUN_REACH, steady: false }
+export const KNACKS = {
+  suzon: { ...PLAIN, float: 0.72, heavy: 2.65 },
+  bastien: { ...PLAIN, heavy: 2.85, clean: 0.2 },
+  fanny: { ...PLAIN, clean: 0.55 },
+  aldebert: { ...PLAIN, steady: true, clean: 0.34 },
+  honorine: { ...PLAIN, day: 3, reach: 120, heavy: 2.2 },
+} satisfies Record<string, Knack>
+
 export type Landing = 'parfait' | 'bien' | 'dur'
 /** `vx`, `vy` : la vitesse ; `air` : secondes depuis l'envol ; `row` : réceptions parfaites de suite. */
-export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number; best: number; sun: number; seen: number; mark: number } // sun : rayons attrapés ; seen : le prochain à croiser ; mark : éléments de piste passés ; best : la plus longue série de réceptions parfaites
-export const start = (h: Hills): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0, sun: 0, seen: 0, mark: 0 })
+export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number; best: number; sun: number; seen: number; mark: number; knack: Knack } // sun : rayons attrapés ; seen : le prochain à croiser ; mark : éléments de piste passés ; best : la plus longue série de réceptions parfaites
+export const start = (h: Hills, knack: Knack = PLAIN): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0, sun: 0, seen: 0, mark: 0, knack })
 /** Secondes avant la nuit. */
-export const daylight = (b: Bike) => Math.max(0, RUN_TIME + b.sun * SUN_TIME - b.time)
+export const daylight = (b: Bike) => Math.max(0, RUN_TIME + b.knack.day + b.sun * SUN_TIME - b.time)
 /** Un pas de temps. Rend la réception, s'il y en a eu une vraie. */
 export function step(h: Hills, b: Bike, heavy: boolean): Landing | null {
   const how = roll(h, b, heavy), s = h.suns[b.seen]
-  if (Math.hypot(b.x - s.x, b.y - 50 - s.y) < SUN_REACH) { b.sun++; b.seen++ } else if (b.x > s.x + SUN_REACH) b.seen++
+  if (Math.hypot(b.x - s.x, b.y - 50 - s.y) < b.knack.reach) { b.sun++; b.seen++ } else if (b.x > s.x + b.knack.reach) b.seen++
   const m = h.marks[b.mark]
   if (m && b.x > m.x) { const v = Math.hypot(b.vx, b.vy), k = Math.min(FAST, v + m.push) / v; b.vx *= k; b.vy *= k; b.mark++ } // un élément bien bâti relance
   return how
 }
 function roll(h: Hills, b: Bike, heavy: boolean): Landing | null {
-  const g = G * (heavy ? HEAVY : 1)
+  const g = G * (heavy ? b.knack.heavy : b.flying ? b.knack.float : 1)
   b.time += STEP
   if (!b.flying) {
     const a = Math.atan(slopeAt(h, b.x))
@@ -95,8 +106,8 @@ function roll(h: Hills, b: Bike, heavy: boolean): Landing | null {
   let v = b.vx * Math.cos(a) + b.vy * Math.sin(a), how: Landing | null = null
   if (real) {
     b.longest = Math.max(b.longest, b.air)
-    how = off <= CLEAN ? 'parfait' : off <= HARD ? 'bien' : 'dur'
-    if (how === 'parfait') { b.row++; b.clean++; b.best = Math.max(b.best, b.row); v += BOOST } else b.row = 0
+    how = off <= b.knack.clean ? 'parfait' : off <= HARD ? 'bien' : 'dur'
+    if (how === 'parfait') { b.row++; b.clean++; b.best = Math.max(b.best, b.row); v += BOOST } else if (how === 'dur' || !b.knack.steady) b.row = 0
   }
   v = Math.max(SLOW, Math.min(FAST, v))
   b.y = floor; b.vx = v * Math.cos(a); b.vy = v * Math.sin(a); b.flying = false; b.air = 0

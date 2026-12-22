@@ -31,11 +31,12 @@ import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, las
 import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from './hosting'
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
+import { RIDER_WAY, WHEEL_BOOK, keepRide, pickRider, riderBest, wheelRider } from './wheelRiders'
 import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff } from './leap'
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
-import { daylight, hills, meters, slopeAt, start, step, type Bike } from './freewheel'
+import { KNACKS, daylight, hills, meters, slopeAt, start, step, type Bike } from './freewheel'
 import { POSTS, PASS_GEMS, WHEEL_WORDS, finishWheel, inviteWheel, isPassed, nextPost, wheelBest, wheelDare, finishRide, rides, slopeOf, STARS_AT, RIDE_GEMS, DARE_GEMS, type Feat } from './freewheelRun'
 import { SHELVES, albumTotal, firstShelf, shelfReady } from './shelves'
 import { TOY_TALES, toldToy } from './toys'
@@ -1963,6 +1964,26 @@ describe('la roue libre', () => {
     s.news = []
     s.totalDays = 3; inviteWheel(s)
     expect(s.news).toHaveLength(0) // qui a déjà roulé n'a plus besoin d'invitation
+  })
+  it('cinq élèves, cinq façons de rouler, un carnet de trois pages chacun', () => {
+    const s = newGame(), page = ALBUM.find((p) => p.id === 'carnets')!
+    expect(Object.keys(KNACKS).sort()).toEqual(PUMPERS.map((p) => p.id).sort())
+    expect(new Set(Object.values(RIDER_WAY)).size).toBe(5)
+    expect([WHEEL_BOOK.length, new Set(WHEEL_BOOK.map((x) => x.text)).size]).toEqual([15, 15])
+    expect(wheelRider(s)).toBe('honorine')
+    pickRider(s, 'suzon')
+    expect(wheelRider(s)).toBe('suzon')
+    s.content.counters['roue-qui'] = 99
+    expect(wheelRider(s)).toBe('honorine')
+    expect(keepRide(s, 'suzon', 400)).toBeNull()
+    expect(keepRide(s, 'suzon', 1150)!.at).toBe(1100)
+    expect(keepRide(s, 'suzon', 900)).toBeNull()
+    expect(keepRide(s, 'suzon', NaN)).toBeNull()
+    expect(riderBest(s, 'suzon')).toBe(1150)
+    expect(page.items.filter((x) => page.found(s, x.key)).map((x) => x.key)).toEqual(['suzon:700', 'suzon:1100'])
+    // chacun va à peu près aussi loin, à jeu égal : le choix est affaire de goût
+    const far = Object.values(KNACKS).map((k) => { let all = 0; for (let d = 1; d <= 12; d++) { const h = hills(d, 'alpes'), b = start(h, k); while (daylight(b) > 0) step(h, b, slopeAt(h, b.x) > 0.05); all += meters(b) } return all / 12 })
+    expect(Math.max(...far) / Math.min(...far), far.join()).toBeLessThan(1.35)
   })
   it('ses propres pistes se roulent dès deux éléments, qui façonnent la pente et relancent ; trois étoiles, payées une fois', () => {
     const s = newGame(), id = PISTES[0].id, p = s.pistes[id], gems = s.gems

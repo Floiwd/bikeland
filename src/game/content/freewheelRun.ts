@@ -65,7 +65,7 @@ export function wheelDare(s: GameState): WheelDare {
   const goal = d.goals[Math.min(d.goals.length - 1, Math.floor((daresMet(s) - (done ? 1 : 0)) / DARE_STEP))] // le défi réussi ne change pas de barre le jour même
   return { text: d.say(goal), done, met: (f) => d.got(f) >= goal, score: (f) => d.score(d.got(f)) }
 }
-export interface WheelEnd { distance: number; record: boolean; passed: { id: string; name: string; say: string }[]; gems: number; text: string; dare: { text: string; score: string; won: boolean } | null; line?: { stars: number; fresh: number } } // line : sur une piste du parc ; dare : rien s'il était déjà réussi
+export interface WheelEnd { distance: number; record: boolean; passed: { id: string; name: string; say: string }[]; gems: number; text: string; dare: { text: string; score: string; won: boolean } | null; line?: { stars: number; fresh: number }; page?: { title: string; text: string; img: string } | null } // line : sur une piste du parc ; page : ouverte dans le carnet de l'élève (wheelRiders.ts) ; dare : rien s'il était déjà réussi
 export function finishWheel(s: GameState, feat: Feat): WheelEnd {
   const d = Number.isFinite(feat.distance) ? Math.max(0, Math.floor(feat.distance)) : 0, dare = wheelDare(s), won = !dare.done && dare.met(feat), c = s.content.counters, record = d > wheelBest(s), n = wheelRuns(s)
   const passed = POSTS.filter((p) => p.at <= d && !isPassed(s, p.id)).map(({ id, say }) => ({ id, name: postName(id), say })), gems = passed.length * PASS_GEMS + (won ? DARE_GEMS : 0)
