@@ -1,4 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { houseStage, noteHouse } from './content/houseNames'
 import { trophyTitle } from './content/trophyTitles'
 import { handKeys } from './content/farewell'
 import type { BuildingId, Constructible, Style } from './data'
@@ -436,7 +437,10 @@ export class Engine {
     return c
   }
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
-  buyUpgrade(b: BuildingId, up: string) { this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite') }
+  buyUpgrade(b: BuildingId, up: string) {
+    const before = houseStage(this.state, b)
+    if (this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite')) noteHouse(this.state, b, before)
+  }
   hireManager(b: BuildingId) { if (this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi')) introduce(this.state, b) }
   signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), 'Contrat signé : tu as 10 jours') }
   acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), 'Réservation acceptée : le groupe arrive demain') }

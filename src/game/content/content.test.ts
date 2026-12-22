@@ -1,3 +1,4 @@
+import { HOUSE_NAMES, houseName, houseStage, noteHouse } from './houseNames'
 import { COMBO_LINES, comboLine } from './comboLines'
 import { BULLETIN, bulletin, priceMood, tillTalk, TILL_TALK } from './bulletin'
 import { TROPHY_TITLES, trophyTitle } from './trophyTitles'
@@ -2383,5 +2384,25 @@ describe('phrases des combos', () => {
     expect(new Set(Object.values(COMBO_LINES)).size).toBe(COMBOS.length)
     expect(comboLine(['Variété', 'Flow parfait'])).toBe(COMBO_LINES['Flow parfait'])
     expect(comboLine(['Variété'])).toBeUndefined()
+  })
+})
+
+describe('surnoms des bâtiments', () => {
+  it('chaque bâtiment a quatre surnoms, et le nouveau est annoncé une seule fois', () => {
+    expect(Object.keys(HOUSE_NAMES).sort()).toEqual(Object.keys(BUILDINGS).sort())
+    const all = Object.values(HOUSE_NAMES).flat()
+    expect(new Set(all).size).toBe(all.length)
+    for (const id of Object.keys(HOUSE_NAMES) as (keyof typeof HOUSE_NAMES)[]) {
+      const s = newGame()
+      s.news = []
+      expect(houseStage(s, id)).toBe(0)
+      for (const u of BUILDINGS[id].upgrades) while (s.buildings[id].levels[u.id] < u.costs.length) {
+        const before = houseStage(s, id)
+        s.buildings[id].levels[u.id]++
+        noteHouse(s, id, before)
+      }
+      expect(s.news.map((n) => n.title), id).toEqual(HOUSE_NAMES[id].slice(1).map((n) => `« ${n} »`))
+      expect(houseName(s, id)).toBe(HOUSE_NAMES[id][3])
+    }
   })
 })

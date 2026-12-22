@@ -1,3 +1,4 @@
+import { houseName } from '../../game/content/houseNames'
 import { BUILDINGS, type BuildingId } from '../../game/data'
 import * as sim from '../../game/sim'
 import { useEngine } from '../context'
@@ -26,6 +27,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
     : s.liftQueues[id]?.length ?? (s.serviceSlots[id]?.length ?? 0)
   return (
     <Sheet title={def.name} sub={def.desc} img={sprite(id)} onClose={() => e.select(null)}>
+      <p className="house-name">« {houseName(s, id)} »</p>
       <div className="level-line">
         <span className="lvl-pill">Niveau {1 + Object.values(bs.levels).reduce((a, v) => a + v, 0)} / {1 + def.upgrades.reduce((a, u) => a + u.costs.length, 0)}</span>
         {bs.lastDayRevenue > 0 && <span className="muted">≈ {eur((bs.lastDayRevenue * 60) / 245)}/min</span>}
