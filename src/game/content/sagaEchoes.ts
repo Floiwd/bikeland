@@ -133,6 +133,14 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'Arrivé bon dernier. Trois cents personnes m’attendaient. À mon mariage, ils étaient quarante.' },
     { stars: 5, text: 'Un monsieur fluo m’a rendu mon gant, mon bouchon et ma bonne humeur. Il notait tout dans un carnet.' },
   ], une: { title: 'Honoré, le dernier que l’on attend', img: 'histoires/retro', lead: 'Notre journaliste sportif a rangé son chronomètre et sorti un calendrier. Il écrit que c’était sa plus belle course, et qu’il en a raté le dîner.' } },
+  { id: 'margaux', when: (s) => (s.content.counters['margaux:numero'] ?? 0) >= 2, talk: [
+    'Une petite avec un carnet m’a demandé si j’étais content. J’ai dit oui. Elle a écrit « à vérifier ».',
+    'J’ai eu quatre sur dix en atterrissage. Elle m’a dit que c’était un bon début.',
+    'L’inspectrice des bosses est passée. Tout le monde s’est mis à rouler très droit.',
+  ], reviews: [
+    { stars: 5, text: 'Contrôlé par une inspectrice de la taille de ma roue avant. Contrôle réussi. J’ai le tampon sur la main.' },
+    { stars: 4, text: 'Une enfant m’a noté sept sur dix en politesse. J’ai demandé une deuxième chance. Elle est très juste.' },
+  ], une: { title: 'Notre journal noté par Margaux : peut mieux faire', img: 'histoires/fillette', lead: 'L’inspectrice des bosses a relu notre dernier numéro au crayon rouge. Elle juge les mots croisés solides, et le rédacteur en chef un peu bavard.' } },
 ]
 /** L'histoire dont on parle aujourd'hui, ou rien : une seule par jour, chacune son tour. */
 export function sagaTalk(s: GameState): string[] {
