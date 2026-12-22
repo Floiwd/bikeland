@@ -31,6 +31,7 @@ import { CRAVINGS, FLAVOR_GEMS, FLAVOR_REST, LAYERS, LUIGI_NO, craving, flavorWa
 import { DINNERS, DINNER_GEMS, DINNER_REST, SEATS, TABLE_WISHES, dinnerCount, dinnerNow, seatDinner, solutions, sulking, tableWait } from './seating'
 import { CAMP_GEMS, CAMP_REST, SMALL_CAMPS, VERSES, campNow, campSolutions, campWait, campsDone, pitchCamp, touching } from './pitchCamp'
 import { CODES, DIALS, SAFES, SAFE_FAST, SAFE_GEMS, SAFE_REST, SIGNS, codeNow, compare, guesses, safeWait, safesOpened, trySafe } from './safes'
+import { BELONGINGS, LOCKER_CALM, LOCKER_GEMS, LOCKER_REST, PAIRS, WHISPERS, lockerWait, lockersDone, shuffleLockers, sortLockers } from './lockers'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -87,6 +88,7 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
+import { seeded } from '../testing'
 import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
 import { RACER_TALK, meetRacer, racerOf, racersMet } from './racerTalk'
 import { REGULARS, REGULAR_FROM, REGULAR_HOUR, chaptersOf, regularToday, storyDone, talkRegular, welcomeRegular } from './regulars'
@@ -1718,6 +1720,39 @@ describe('portraits des gérants', () => {
     expect(codes.size).toBe(60); expect(fast).toBeGreaterThan(30)
     s.content.counters['coffre-e0'] = 9999 // une sauvegarde abîmée ne bloque rien
     expect(guesses(s)).toEqual([]); expect(codeNow(s).length).toBe(DIALS)
+  })
+  it('les casiers d’Ondine : six paires bien mélangées, et une bonne mémoire tient dans le nombre de coups', () => {
+    for (const x of [...BELONGINGS, ...WHISPERS]) expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true)
+    for (const x of WHISPERS) { expect(x.text.length, x.text).toBeLessThanOrEqual(125); for (const t of [x.by, x.text]) expect(t).not.toMatch(/['"]/) }
+    const rnd = seeded(4), boards = new Set<string>()
+    let calm = 0
+    for (let k = 0; k < 400; k++) { // qui retient tout ce qui a été ouvert
+      const b = shuffleLockers(rnd), seen = new Map<number, number>(), left = new Set(b.map((_, i) => i))
+      expect(b.length).toBe(PAIRS * 2); for (const x of b) expect(b.filter((y) => y === x).length).toBe(2)
+      boards.add(b.join())
+      let turns = 0
+      while (left.size) {
+        turns++
+        const known = [...left].filter((i) => [...seen].some(([j, v]) => j !== i && left.has(j) && v === b[i] && seen.has(i)))
+        const a = known[0] ?? [...left].find((i) => !seen.has(i))!
+        seen.set(a, b[a])
+        const c = [...left].find((i) => i !== a && seen.has(i) && b[i] === b[a]) ?? [...left].find((i) => i !== a && !seen.has(i))!
+        seen.set(c, b[c])
+        if (b[a] === b[c]) { left.delete(a); left.delete(c) }
+      }
+      if (turns <= LOCKER_CALM) calm++
+    }
+    expect(boards.size).toBe(400); expect(calm).toBeGreaterThan(300)
+    const s = newGame(), lot = Object.values(s.lots)[0], gems = s.gems
+    s.totalDays = 9
+    expect(sortLockers(s, 8)).toBeNull() // pas de spa
+    lot.building = 'spa'; lot.buildLeft = 0
+    expect([sortLockers(s, PAIRS - 1), sortLockers(s, NaN)]).toEqual([null, null])
+    expect(sortLockers(s, LOCKER_CALM)).toEqual({ gems: LOCKER_GEMS.calm, turns: LOCKER_CALM, whisper: WHISPERS[0] })
+    expect([lockerWait(s), sortLockers(s, 8)]).toEqual([LOCKER_REST, null])
+    s.totalDays += LOCKER_REST
+    expect(sortLockers(s, 30)).toMatchObject({ gems: LOCKER_GEMS.later, whisper: WHISPERS[1] })
+    expect([lockersDone(s), s.gems - gems]).toEqual([2, LOCKER_GEMS.calm + LOCKER_GEMS.later])
   })
   it('le parfum du mois : chaque envie a une solution, jamais évidente, et le parfum réussi reste à la carte', () => {
     const all = LAYERS[0].list.flatMap((_, a) => LAYERS[1].list.flatMap((_, b) => LAYERS[2].list.map((_, c) => [a, b, c])))

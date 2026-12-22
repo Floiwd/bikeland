@@ -61,6 +61,7 @@ import { THANKS } from './thanks'
 import { DINNERS, dinnerTold } from './seating'
 import { VERSES, campsDone } from './pitchCamp'
 import { SAFES, safesOpened } from './safes'
+import { WHISPERS, lockersDone } from './lockers'
 import { CRAVINGS, onMenu } from './flavors'
 import { KEEPSAKES, unearthed } from './capsule'
 import { EATERS, napkinUp } from './eaters'
@@ -173,6 +174,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'coffres', name: 'Les coffres du Bellevue', found: (s, k) => safesOpened(s) > Number(k),
     note: 'À l’hôtel, tous les quatre jours, un coffre du vieux palace à ouvrir. Dedans, ce que quelqu’un y a laissé.',
     items: SAFES.map((x, i) => ({ key: String(i), name: x.item, img: x.img, hint: 'Un coffre à ouvrir à l’hôtel', back: `Chambre ${x.room}. ${x.text}` })),
+  },
+  {
+    id: 'confidences', name: 'Les confidences du spa', found: (s, k) => lockersDone(s) > Number(k),
+    note: 'Au spa, tous les trois jours, des casiers à remettre en ordre. Chaque séance vaut une confidence, à ne pas répéter.',
+    items: WHISPERS.map((x, i) => ({ key: String(i), name: x.by, img: x.img, hint: 'Des casiers à ranger au spa', back: x.text })),
   },
   {
     id: 'parfums', name: 'La carte de Luigi', found: (s, k) => onMenu(s, Number(k)),
