@@ -29,6 +29,7 @@ import { scheduleDog } from './dog'
 import { inviteDescent } from './descent'
 import { invitePlay } from './invites'
 import { inviteWheel } from './freewheelRun'
+import { inviteRace } from './wheelRaces'
 import { tickDuel } from './duel'
 import { tickMystery } from './mystery'
 import { gazette, writeGazette } from './gazette'
@@ -75,6 +76,7 @@ export function contentStartDay(s: GameState) {
   inviteDescent(s)
   invitePlay(s)
   inviteWheel(s)
+  inviteRace(s)
   tickParty(s)
   tickTrips(s)
   tickEpilogues(s)

@@ -4,6 +4,7 @@
 import { WORLD_ID } from '../data'
 import type { GameState } from '../state'
 import { STEP, hills, meters, slopeAt, start, step, type Hills } from './freewheel'
+import { tip } from './tips'
 import { POSTS, postName, today, wheelRuns } from './freewheelRun'
 
 export const RACE_M = 500, RACE_GEMS = 2
@@ -35,6 +36,8 @@ const num = (s: GameState, k: string) => { const v = s.content.counters[k]; retu
 /** Le meilleur temps contre ce champion, en dixièmes de seconde ; 0 s'il n'a jamais été battu. */
 export const raceBest = (s: GameState, id: string) => num(s, 'coude:' + id)
 export const racesWon = (s: GameState) => POSTS.filter((p) => raceBest(s, p.id)).length
+/** Le nom du dernier champion battu, s'il y en a un. */
+export const lastBeaten = (s: GameState) => { const p = POSTS[num(s, 'coude-dernier') - 1]; return p ? postName(p.id) : null }
 export interface Race { id: string; rank: number; name: string; dare: string; again: boolean }
 /** Le prochain à battre ; une fois tous battus, une revanche par jour. */
 export function raceNext(s: GameState): Race | null {
@@ -67,10 +70,17 @@ export function finishRace(s: GameState, race: Race, time: number | null, gap = 
   const c = s.content.counters, before = raceBest(s, race.id), t = time !== null && Number.isFinite(time) ? Math.max(1, Math.round(time * 10)) : 0, won = t > 0
   const gems = won && !before ? RACE_GEMS : 0, record = won && (!before || t < before)
   if (record) c['coude:' + race.id] = t
+  if (won) c['coude-dernier'] = race.rank + 1
   s.gems += gems
   const n = wheelRuns(s)
   c['roue-descentes'] = n + 1
   c['roue-jour'] = today(s) + 1
   return { won, name: race.name, id: race.id, time: t / 10, best: raceBest(s, race.id) / 10, record, gems, gap: Math.max(0, Math.ceil(gap)), text: won ? TALK[race.id].won : LOST[n % LOST.length] }
+}
+/** Un matin, le premier champion s'annonce à qui a pris goût à la pente. */
+export function inviteRace(s: GameState) {
+  const r = raceNext(s)
+  if (s.totalDays % 2 === 0 || !r || racesWon(s)) return
+  if (tip(s, 'coude', 1)) s.news.push({ title: `${r.name} t’attend en haut`, text: `Une course de ${RACE_M} mètres, au coude à coude : Gestion, onglet Vie, « Roue libre ».`, img: 'coureurs/' + r.id, minor: true })
 }
 export const RACE_BOOK = POSTS.map((p, i) => ({ id: p.id, name: postName(p.id), rank: i + 1, text: TALK[p.id].won }))

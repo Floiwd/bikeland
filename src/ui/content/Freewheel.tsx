@@ -243,14 +243,14 @@ function Session({ engine: e }: { engine: Engine }) {
 
 /** Dans l'onglet Vie : elle se joue quand on veut, même le premier jour. */
 export function FreewheelCall({ engine: e }: { engine: Engine }) {
-  const s = e.state, best = wheelBest(s), dare = wheelDare(s), left = POSTS.filter((p) => !isPassed(s, p.id)).length
+  const s = e.state, best = wheelBest(s), dare = wheelDare(s), foe = raceNext(s), left = POSTS.filter((p) => !isPassed(s, p.id)).length
   return (
     <section className="dog games">
       <h3>Quand tu veux</h3>
       <ul>
         <li>
           <img src={contentImg('eleves/suzon-roule')} alt="" />
-          <span><b>Roue libre</b><small>{fr(!wheelRuns(s) ? 'Une minute de pente, un doigt, et des sauts immenses.' : `Record : ${m(best)} mètres. ${!dare.done ? `Défi du jour : ${dare.text}.` : left ? `Encore ${left} photo${left > 1 ? 's' : ''} à dépasser.` : 'Tous les champions sont derrière toi.'}`)}</small></span>
+          <span><b>Roue libre</b><small>{fr(!wheelRuns(s) ? 'Une minute de pente, un doigt, et des sauts immenses.' : `Record : ${m(best)} mètres. ${!dare.done ? `Défi du jour : ${dare.text}.` : foe && !foe.again ? `Prochaine course : ${foe.name}.` : left ? `Encore ${left} photo${left > 1 ? 's' : ''} à dépasser.` : 'Tous les champions sont derrière toi.'}`)}</small></span>
           <button className="btn gold" aria-label="Rouler : Roue libre" onClick={() => { haptic('light'); e.openWheel() }}>Rouler</button>
         </li>
       </ul>

@@ -17,6 +17,7 @@ export const RIDER_WAY: Record<WheelRider, string> = {
 }
 /** Le dernier élève choisi ; Honorine, la plus facile, pour qui n'a jamais choisi. */
 export const wheelRider = (s: GameState): WheelRider => (PUMPERS[num(s, 'roue-qui') - 1]?.id ?? 'honorine') as WheelRider
+export const wheelRiderName = (id: WheelRider) => PUMPERS.find((p) => p.id === id)!.name
 export const pickRider = (s: GameState, id: WheelRider) => { s.content.counters['roue-qui'] = PUMPERS.findIndex((p) => p.id === id) + 1 }
 export const riderBest = (s: GameState, id: string) => num(s, 'roue-eleve:' + id)
 

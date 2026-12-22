@@ -6,6 +6,8 @@ import { ENCORE_REST, encoreBest, encoreWait } from './encore'
 import { TIDY_REST, tidyBest, tidyWait } from './tidy'
 import { PARCEL_REST, TOP, parcelBest, parcelWait } from './parcel'
 import { daresMet, rodeLately, wheelBest } from './freewheelRun'
+import { lastBeaten, racesWon } from './wheelRaces'
+import { wheelRider, wheelRiderName } from './wheelRiders'
 import { HOST_TURNS, friends, hosting } from './hosting'
 import { pumpDone } from './pump'
 import { bestStreak, streak } from './pumpStreak'
@@ -64,6 +66,20 @@ export const WHEEL_TALK = [
   'Tu as attrapé un rayon de soleil, là-haut. Il paraît que ça brûle un peu, au début.',
   'J’ai planté ma photo au bord de la pente. À quatre mètres du départ. On ne se moque pas.',
 ]
+/** `{x}` : le dernier champion battu au coude à coude ; `{n}` : combien le sont. */
+export const RACE_TALK = [
+  '{x} raconte votre course à tout le monde. Dans sa version, il y avait du vent.',
+  'Tu as battu {x} ? Moi, j’ai battu mon beau-frère, une fois. On n’en parle plus à table.',
+  '{x} est en bas, l’air pensif. Le vélo aussi.',
+  'J’étais sur la ligne d’arrivée. Enfin, juste après. Enfin, à la buvette.',
+  'Victoire numéro {n}, il paraît. Tu les collectionnes ou tu les ranges ?',
+]
+/** `{x}` : l'élève qui roule. */
+export const PUPIL_TALK = [
+  'J’ai vu {x} passer sans pédaler. J’ai arrêté de pédaler aussi. J’étais dans une montée.',
+  '{x} descend de mieux en mieux. Moi, je descends de plus en plus prudemment.',
+  'J’ai demandé un conseil à {x}. Réponse : « Lève le doigt. » Je l’ai levé. On m’a servi un café.',
+]
 /** Une phrase de chaque souvenir encore frais, ou rien. */
 export function echoes(s: GameState): string[][] {
   const out: string[][] = [], host = hosting(s)
@@ -75,11 +91,15 @@ export function echoes(s: GameState): string[][] {
   if (tidyWait(s) >= TIDY_REST - 1) out.push(TIDY_TALK)
   if (parcelWait(s) >= PARCEL_REST - 1) out.push(PARCEL_TALK)
   if (rodeLately(s)) out.push(WHEEL_TALK.map((t) => t.replace('{n}', wheelBest(s).toLocaleString('fr-FR'))))
+  if (rodeLately(s)) out.push(PUPIL_TALK.map((t) => t.replace('{x}', wheelRiderName(wheelRider(s)))))
+  const beaten = rodeLately(s) ? lastBeaten(s) : null
+  if (beaten) out.push(RACE_TALK.map((t) => t.replace('{x}', beaten).replace('{n}', String(racesWon(s)))))
   return out
 }
 interface Une { id: string; img: string; weight: number; when: (s: GameState) => boolean; title: (s: GameState) => string; lead: (s: GameState) => string }
 export const ECHO_NEWS: Une[] = [
   { id: 'roue-libre', img: 'histoires/virage', weight: 4, when: (s) => wheelBest(s) >= 1000, title: (s) => `${wheelBest(s).toLocaleString('fr-FR')} mètres sans un coup de pédale`, lead: () => 'Les témoins parlent d’un vélo qui passait surtout par le haut. La chaîne, interrogée, dit qu’elle s’est ennuyée. Les genoux n’ont pas souhaité répondre.' },
+  { id: 'coude-a-coude', img: 'histoires/podium-duo', weight: 4, when: (s) => racesWon(s) >= 5, title: (s) => `Déjà ${racesWon(s)} champions doublés dans la pente du patron`, lead: (s) => `${lastBeaten(s)}, dernière victime en date, parle d’une « très belle vue de dos ». La fédération envisage de compter les coudes à l’arrivée.` },
   { id: 'soleil-retarde', img: 'histoires/aube', weight: 4, when: (s) => daresMet(s) >= 8, title: () => 'La nuit tombe plus tard au bike park, et on sait pourquoi', lead: (s) => `${daresMet(s)} défis de roue libre réussis, et des rayons de soleil disparus au-dessus de la pente. La météo demande qu’on les rende après usage.` },
   { id: 'ami-des-stars', img: 'histoires/dedicaces', weight: 4, when: (s) => friends(s) >= 3, title: () => 'Les champions ont leur rond de serviette au parc', lead: (s) => `${friends(s)} célébrités s’y disent « comme à la maison ». L’une d’elles aurait même débarrassé la table. Nous n’avons pas pu obtenir de photo : elle essuyait.` },
   { id: 'carnet-du-ciel', img: 'histoires/telescope', weight: 4, when: (s) => skyCount(s) >= 4, title: () => 'Le patron connaît le ciel, il cherche encore ses clés', lead: (s) => `${skyCount(s)} constellations retrouvées à l’observatoire, sur ${SKY.length}. Les clés, elles, étaient dans la porte. Aïssatou parle d’un « classique de la profession ».` },

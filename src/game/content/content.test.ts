@@ -31,7 +31,7 @@ import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, las
 import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from './hosting'
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
-import { RACE_BOOK, RACE_GEMS, RACE_M, finishRace, raceNext, raceSlope, raceTrace, racesWon } from './wheelRaces'
+import { inviteRace, lastBeaten, RACE_BOOK, RACE_GEMS, RACE_M, finishRace, raceNext, raceSlope, raceTrace, racesWon } from './wheelRaces'
 import { RIDER_WAY, WHEEL_BOOK, keepRide, pickRider, riderBest, wheelRider } from './wheelRiders'
 import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff } from './leap'
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
@@ -1984,6 +1984,21 @@ describe('la roue libre', () => {
     expect(raceNext(s)!.id).toBe('tom')
     expect(finishRace(s, first, 30.04)).toMatchObject({ won: true, gems: RACE_GEMS, record: true, time: 30 })
     expect(finishRace(s, first, 33)).toMatchObject({ won: true, gems: 0, record: false, best: 30 })
+    // le parc en parle : la victoire, puis l'élève qui roulait
+    expect(lastBeaten(s)).toBe('Tom Ricard')
+    const talk = echoes(s).flat()
+    expect(talk.some((t) => t.includes('Tom Ricard'))).toBe(true)
+    expect(talk.some((t) => t.includes('Honorine'))).toBe(true)
+    expect(talk.join()).not.toMatch(/[{}]/)
+    const fresh = newGame()
+    fresh.totalDays = 5
+    fresh.news = []
+    inviteRace(fresh)
+    expect(fresh.news).toEqual([])
+    fresh.content.counters['roue-descentes'] = 3
+    inviteRace(fresh)
+    inviteRace(fresh)
+    expect(fresh.news.map((n) => n.title)).toEqual(['Tom Ricard t’attend en haut'])
     expect([raceNext(s)!.id, racesWon(s), s.gems - gems]).toEqual(['maya', 1, RACE_GEMS])
     for (const p of POSTS) s.content.counters['coude:' + p.id] = 300
     expect(raceNext(s)!.again).toBe(true)
