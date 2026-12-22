@@ -21,6 +21,6 @@ export function checkMilestones(s: GameState) {
   s.content.counters[KEY] = reached
   const m = MILESTONES[reached - 1]
   s.gems += m.gems
-  s.news.push({ title: m.title, text: `${m.text} +${m.gems} gemmes.`, img: 'riders' })
+  s.news.push({ title: m.title, text: `${m.text} +${m.gems} gemmes.`, img: 'riders', minor: true })
   addJournal(s, m.title, m.text, 'ico-riders')
 }

@@ -20,6 +20,7 @@ import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
 import { planParty, type Slot } from './content/festival'
 import { dig, hunt, riddle } from './content/treasure'
+import { condense } from './content/digest'
 import { teach } from './content/pupils'
 import { setProno } from './content/pronos'
 import { sponsorPro } from './content/races'
@@ -171,6 +172,7 @@ export class Engine {
       }
     }
     // annonces de la simulation (compétitions, stars), une à la fois
+    s.news = condense(s.news)
     this.newsTimer -= realDt
     if (s.news.length && this.newsTimer <= 0) {
       const n = s.news.shift()!
