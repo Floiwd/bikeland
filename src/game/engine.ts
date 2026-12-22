@@ -8,6 +8,7 @@ import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { claimDaily } from './daily'
+import { claimAlbum, noteAlbum } from './content/album'
 import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
 import { sponsorPro } from './content/races'
@@ -185,6 +186,7 @@ export class Engine {
   private apply(r: sim.Result, okText?: string) {
     if (r.ok) {
       this.structVersion++
+      noteAlbum(this.state)
       haptic('success')
       sfx('buy')
       if (okText) this.showToast(okText)
@@ -269,6 +271,11 @@ export class Engine {
     if (c) { haptic('heavy'); sfx('cheer'); this.save() }
     this.notify()
     return c
+  }
+  claimAlbum(id: string) {
+    const gems = claimAlbum(this.state, id)
+    if (gems) { haptic('success'); sfx('coin'); this.showToast(`+${gems} gemmes pour ton album`); this.save() }
+    this.notify()
   }
   finishStory(id: string): Chapter | null {
     const c = finishChapter(this.state, id, starDef(id).name)
