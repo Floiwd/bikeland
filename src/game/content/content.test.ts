@@ -6,7 +6,7 @@ import { CRAFTS, CRAFT_AT, CRAFT_TALK, PLAYS, craftGoal, craftRank, craftTitle, 
 import { APART, FACTS, LABELS, dateOf, datesPlaced, facts, finishTimeline, laid, rightGap, timelineDone } from './timeline'
 import { MUD, MUD_WRONG, WASHED, finishMud, lumps, mudDone, mudWashed } from './mud'
 import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
-import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
+import { CHANGES, COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
 import { AUTOGRAPHS as RACERS } from './autographs'
 import { RIVALS, RIVAL_EVERY, isBeaten, rivalToday, rivalsBeaten } from './rivals'
@@ -3576,7 +3576,11 @@ describe('ce que les riders disent du parc', () => {
   it('le coup de feu : trois commandes de plus en plus longues, à servir de mémoire, une fois par jour', () => {
     for (const x of EATERS) for (const t of [x.hello, x.happy, x.sorry]) expect(t.length, t).toBeLessThanOrEqual(85)
     for (const t of SERVICE.flat()) expect(t.length, t).toBeLessThanOrEqual(90)
-    for (const c of COUNTER) expect(new Set(c.items).size).toBe(3)
+    const trios = COUNTER.flatMap((c) => [...c.sets, ...Object.values(c.local ?? {})])
+    expect(new Set(trios.flat()).size).toBe(trios.length * 3)
+    for (const t of trios.flat()) expect(t.length, t).toBeLessThanOrEqual(42)
+    for (const c of COUNTER) if (c.local) expect(Object.keys(c.local).sort()).toEqual(['alpes', 'canyon', 'ile'])
+    expect(new Set(EATERS.map((x) => x.who)).size).toBe(EATERS.length)
     const s = newGame(), texts = new Set<string>()
     for (let d = 0; d < 40; d++) {
       s.totalDays = d
@@ -3585,7 +3589,13 @@ describe('ce que les riders disent du parc', () => {
       expect(new Set(run.map((o) => o.eater.who)).size).toBe(3)
       for (const o of run) { texts.add(o.text); expect(new Set(o.lines.map((l) => l.items[0])).size).toBe(o.lines.length); for (const l of o.lines) expect(o.text).toContain(l.items[l.right]) }
     }
-    expect(texts.size).toBeGreaterThan(80)
+    expect(texts.size).toBeGreaterThan(115)
+    // celui qui se ravise : la bonne réponse est celle qu'il dit en dernier
+    const changed = [...texts].filter((t) => CHANGES.some((c) => t.includes(c)))
+    expect(changed).toHaveLength(30)
+    s.totalDays = 1
+    const [first] = orders(s), end = first.text.split(CHANGES[0] + ' ')[1].slice(0, -1)
+    expect(first.lines.some((l) => l.items[l.right] === end)).toBe(true)
     const run = orders(s), right = run.map((o) => o.lines.map((l) => l.right))
     expect(finishOrders(s, run, right)).toBeNull() // pas de snack
     Object.values(s.lots)[0].building = 'snack'; Object.values(s.lots)[0].buildLeft = 0

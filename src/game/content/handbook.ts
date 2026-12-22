@@ -36,7 +36,7 @@ export const HANDBOOK: HelpPage[] = [
     ['À toi de jouer', 'Gestion, Vie : toutes les activités du jour au même endroit, de la descente au musée.'],
     ['Ta descente', 'Une fois par jour, dans Pistes : touche « Rouler », lis l’indice de chaque passage et choisis ton allure.'],
     ['Le diagnostic', 'Une fois par jour, sur la fiche de l’atelier : trois vélos à écouter, trois pannes à trouver.'],
-    ['Le coup de feu', 'Une fois par jour, sur la fiche du snack : retiens la commande de trois clients et sers-les de tête.'],
+    ['Le coup de feu', 'Une fois par jour, sur la fiche du snack : retiens la commande de trois clients. Certains se ravisent !'],
     ['Le bon geste', 'Une fois par jour, sur la fiche du poste de secours : trois blessés, et les vrais premiers gestes.'],
     ['La bonne photo', 'Une fois par jour, sur la fiche du studio photo : trouve le sujet décrit et cadre-le bien au milieu.'],
     ['Sous la boue', 'Une fois par jour, sur la fiche du lavage : frotte du doigt et reconnais l’objet, avec un seul seau.'],
