@@ -70,6 +70,7 @@ import { AWARDS, PRIZES, giveAwards } from './awards'
 import { writePage } from './yearbook'
 import { markLabel, noteRecord, recordBoard, winningMark } from './records'
 import { TRIP_DILEMMAS } from './tripDilemmas'
+import { TRAIL_DILEMMAS } from './trailDilemmas'
 import { GROUP_DILEMMAS } from './groupDilemmas'
 import { STAR_DILEMMAS } from './starDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
@@ -2150,6 +2151,27 @@ describe('minibus du club', () => {
       x.content.counters['voyage:retour'] = bad
       tickTrips(x)
       expect(away(x)).toBeNull()
+    }
+  })
+})
+
+describe('récits des éléments de piste', () => {
+  it('chaque récit attend son élément, posé sur une piste ouverte', () => {
+    const start = TRAIL_DILEMMAS.filter((d) => !d.followUp)
+    for (const d of start) {
+      const el = ELEMENTS.find((e) => e.id === d.element)
+      expect(el, d.id).toBeTruthy()
+      const s = newGame()
+      s.xp = 1e6
+      const p = PISTES.find((x) => el!.levels.includes(x.level))!
+      s.pistes[p.id].slots = s.pistes[p.id].slots.map(() => null)
+      const local = { ...d, world: undefined }
+      expect(eligible(s, local), d.id).toBe(false)
+      s.pistes[p.id].slots[0] = d.element!
+      s.pistes[p.id].open = false
+      expect(eligible(s, local), d.id).toBe(false)
+      s.pistes[p.id].open = true
+      expect(eligible(s, local), d.id).toBe(true)
     }
   })
 })
