@@ -1,5 +1,6 @@
 // Le carnet de Dérailleur : une fois par jour, on s'occupe de la mascotte. Bien la comprendre l'attache plus vite, et elle apprend des tours.
 import type { GameState } from '../state'
+import { SECRET, SECRET_GEMS, secretPages, type SecretPage } from './dogSecret'
 import { addJournal } from './state'
 
 export type Care = 'jouer' | 'nourrir' | 'caresser' | 'promener'
@@ -30,13 +31,14 @@ const num = (s: GameState, key: string) => {
 export const hasDog = (s: GameState) => !!s.content.flags.mascotte
 export const dogBond = (s: GameState) => num(s, 'lien')
 export const learned = (s: GameState) => TRICKS.filter((t) => t.at <= dogBond(s))
+export const secretsRead = (s: GameState) => Math.min(num(s, 'secret'), SECRET.length)
 export const caredToday = (s: GameState) => num(s, 'jour') === s.totalDays
 /** Son envie du jour : elle change chaque matin, sans suivre un ordre qu'on pourrait apprendre par cœur. */
 export const dogMood = (s: GameState) => {
   const x = Math.sin(s.totalDays * 78.233) * 43758.5453
   return CARES[Math.floor((x - Math.floor(x)) * CARES.length)]
 }
-export function careDog(s: GameState, id: Care): { text: string; right: boolean; trick?: Trick } | null {
+export function careDog(s: GameState, id: Care): { text: string; right: boolean; trick?: Trick; page?: SecretPage; gems?: number } | null {
   const care = CARES.find((c) => c.id === id)
   if (!care || !hasDog(s) || caredToday(s)) return null
   const right = dogMood(s).id === id
@@ -48,7 +50,15 @@ export function careDog(s: GameState, id: Care): { text: string; right: boolean;
     s.gems += TRICK_GEMS
     addJournal(s, `Dérailleur a appris un tour : ${trick.name.charAt(0).toLowerCase()}${trick.name.slice(1)}`, trick.text, 'chien/' + trick.img)
   }
-  return { text: right ? care.good[s.totalDays % care.good.length] : care.other, right, trick }
+  // après le huitième tour, son secret, un chapitre à la fois (une vieille sauvegarde très complice les rattrape un par un)
+  const read = Math.min(num(s, 'secret'), SECRET.length), page = !trick && secretPages(dogBond(s)) > read ? SECRET[read] : undefined
+  const gems = page ? (read === SECRET.length - 1 ? TRICK_GEMS : SECRET_GEMS) : 0
+  if (page) {
+    s.content.counters['chien:secret'] = read + 1
+    s.gems += gems
+    addJournal(s, `Le secret de Dérailleur : ${page.title.charAt(0).toLowerCase()}${page.title.slice(1)}`, page.text, 'chien/' + page.img)
+  }
+  return { page, gems, text: right ? care.good[s.totalDays % care.good.length] : care.other, right, trick }
 }
 
 /** Dérailleur se présente une fois à tout le monde, sans attendre le hasard. */
