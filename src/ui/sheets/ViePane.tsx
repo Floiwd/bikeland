@@ -10,11 +10,13 @@ import { Gazette } from '../content/Gazette'
 import { Guestbook } from '../content/Guestbook'
 import { Guide } from '../content/Guide'
 import { Journal } from '../content/Journal'
+import { Pupils } from '../content/Pupils'
 import { Sighting } from '../content/Sighting'
 import { FAUNA_LEVEL, sighting } from '../../game/content/animals'
 import { parkLevel } from '../../game/sim'
 import { caredToday, hasDog } from '../../game/content/dog'
 import { inspection, unmasked } from '../../game/content/guide'
+import { currentPupil, lessonWaiting, lessonsDone } from '../../game/content/pupils'
 import { duel } from '../../game/content/duel'
 
 export function ViePane() {
@@ -23,11 +25,11 @@ export function ViePane() {
   const c = s.content
   // ce qui attend un geste aujourd'hui passe devant ; l'ordre ne bouge plus tant que l'onglet reste ouvert
   const [order] = useState(() => {
-    const todo = { guide: inspection(s) && !unmasked(s), chien: hasDog(s) && !caredToday(s), animal: !!sighting(s), duel: true }
-    return [...(['guide', 'chien', 'animal', 'duel'] as const)].sort((a, b) => Number(todo[b]) - Number(todo[a]))
+    const todo = { guide: inspection(s) && !unmasked(s), chien: hasDog(s) && !caredToday(s), eleve: lessonWaiting(s), animal: !!sighting(s), duel: true }
+    return [...(['guide', 'eleve', 'chien', 'animal', 'duel'] as const)].sort((a, b) => Number(todo[b]) - Number(todo[a]))
   })
-  const empty = !hasDog(s) && parkLevel(s) < FAUNA_LEVEL && !duel(s) && !c.gazette.length && !c.guestbook.length && !c.journal.length && !c.yearbook.length
-  const cards = { duel: <Duel s={s} />, chien: <Dog engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} /> }
+  const empty = !hasDog(s) && parkLevel(s) < FAUNA_LEVEL && !currentPupil(s) && !lessonsDone(s) && !duel(s) && !c.gazette.length && !c.guestbook.length && !c.journal.length && !c.yearbook.length
+  const cards = { duel: <Duel s={s} />, chien: <Dog engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <Pupils engine={e} /> }
   return (
     <>
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}

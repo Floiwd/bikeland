@@ -3,6 +3,7 @@ import { BUILDINGS, PISTES, WORLD_ID, elementById } from '../data'
 import { groupDef } from '../bookings'
 import { starDef } from '../events'
 import { fairPrice, isBuilt } from '../sim'
+import { graduates } from './pupils'
 import type { GameState, Rider } from '../state'
 
 const NAMES = ['Alix', 'Camille', 'Sacha', 'Noa', 'Charlie', 'Lou', 'Maxence', 'Jade', 'Robin', 'Yanis', 'Inès', 'Andréa', 'Swann', 'Malo', 'Eden', 'Louison', 'Kim', 'Dominique', 'Ali', 'Capu', 'Claude', 'Maé', 'Gwen', 'Morgan', 'Sam', 'Élie', 'Ambre', 'Nour', 'Timéo', 'Frédérique', 'Pascal', 'Lena', 'Joss', 'Mika', 'Ange', 'Billie', 'Tao', 'Zélie', 'Rémi', 'Soline', 'Oscar', 'Leïla', 'Colombe', 'Stan', 'Vic', 'Marin', 'Philippine']
@@ -86,6 +87,12 @@ const GROUP: Record<string, string> = {
   croisiere: 'Le sol ne bouge pas. C’est très perturbant.',
 }
 
+export const PUPIL_SEEN: Record<string, string> = {
+  suzon: 'Une petite avec deux tresses vient de me doubler. Elle m’a dit « talons bas, monsieur ».',
+  honorine: 'Une dame m’a doublé en disant « à gauche, mon petit ». J’ai cinquante ans.',
+  bastien: 'Le monsieur en cravate m’a expliqué les virages relevés. Avec un schéma.',
+}
+
 /** Toutes les phrases qui collent au moment, les plus précises d'abord. */
 export function thoughtsOf(s: GameState, r: Rider): Lines {
   const out: Lines = []
@@ -114,6 +121,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   if (s.price > fairPrice(s) * 1.2 && r.phase !== 'riding') out.push(`${s.price} € ! À ce prix-là, je garde le bracelet jusqu’à Noël.`)
   if (!isBuilt(s, 'toilettes') && r.phase !== 'riding') out.push('Où sont les toilettes ? Pardon ? Comment ça, dans la forêt ?')
   if (s.content.flags.mascotte) out.push('J’ai caressé le chien. J’ai donc réussi ma journée.')
+  for (const p of graduates(s)) out.push(PUPIL_SEEN[p.id])
   out.push(...(WEATHER[s.weather] ?? []))
   if (WORLD_ID === 'canyon' && s.weather === 'soleil') out.push('J’ai du sable jusque dans mes projets.')
   if (WORLD_ID === 'ile') out.push('La mer d’un côté, le volcan de l’autre. Je regarde surtout la piste.')
