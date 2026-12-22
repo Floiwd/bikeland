@@ -34,6 +34,7 @@ import { ASKS, ASK_FROM, ASK_GEMS, ASK_HOUR, ASK_IMG, answer, askToday, isAsking
 import { ALL_MORE } from './askers2'
 import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
 import { GROUP_PHOTOS, GROUP_PHOTO_GEMS, PHOTO_WAIT, groupPhotos, shootGroup, waves } from './groupPhoto'
+import { MEMOIRS, MEMOIR_PAGES, chapterHeard, lastPage } from './memoirs'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
@@ -2698,5 +2699,23 @@ describe('tour du parc', () => {
     s.totalDays = 4
     expect(rounds(s).map((x) => x.id)).toEqual(['habitue', 'animal', 'question'])
     expect(rounds(s).some((x) => x.done)).toBe(false)
+  })
+})
+
+describe('mémoires de Papi Roger', () => {
+  it('une page par tour, quatre par chapitre, dans l’ordre', () => {
+    expect(MEMOIR_PAGES).toHaveLength(20)
+    for (const c of MEMOIRS) {
+      expect(c.pages, c.id).toHaveLength(4)
+      expect(files, c.id).toContain(img(c.img))
+      for (const p of c.pages) expect(p.length, p).toBeLessThanOrEqual(170)
+    }
+    const s = newGame()
+    expect(lastPage(s)).toBeNull()
+    s.content.counters.tours = 4
+    expect(lastPage(s)).toMatchObject({ n: 4, text: MEMOIRS[0].pages[3] })
+    expect([chapterHeard(s, 'poste'), chapterHeard(s, 'marcel')]).toEqual([true, false])
+    s.content.counters.tours = 21
+    expect(lastPage(s)).toBeNull()
   })
 })

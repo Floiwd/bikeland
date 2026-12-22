@@ -1,4 +1,5 @@
 // Album : tout ce que le joueur a découvert, rangé par pages, avec une récompense tous les quarts de page.
+import { MEMOIRS, chapterHeard } from './memoirs'
 import { COMBO_LINES } from './comboLines'
 import type { ContractKind } from '../contracts'
 import { dealsWith, PARTNERS, partnerImg } from './partners'
@@ -100,6 +101,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'groupes', name: 'Photos de groupe', found: (s, id) => groupPhotos(s, id) > 0,
     note: 'Un peu après son arrivée, un groupe réservé fait signe sur la carte, un visage souriant au-dessus de la tête. Touche-le pour prendre la photo. Trois photos par groupe, une par visite.',
     items: GROUPS.filter((g) => !g.world || g.world === WORLD_ID).map((g) => ({ key: g.id, name: g.name, img: letterImg(g.id), hint: `Réservation dès le niveau ${g.level}`, back: (s: GameState) => GROUP_PHOTOS[g.id][Math.max(0, groupPhotos(s, g.id) - 1)] })),
+  },
+  {
+    id: 'memoires', name: 'Mémoires de Papi Roger', found: chapterHeard,
+    note: 'Chaque tour du parc terminé, dans Gestion puis Vie, vaut une page. Un chapitre en compte quatre.',
+    items: MEMOIRS.map((c, i) => ({ key: c.id, name: c.name, img: c.img, hint: `${(i + 1) * 4} tours du parc`, back: c.pages.join(' ') })),
   },
   {
     id: 'visiteurs', name: 'Visiteurs mémorables', found: (s, id) => milestonesSeen(s) >= Number(id),
