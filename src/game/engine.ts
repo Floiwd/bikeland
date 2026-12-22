@@ -31,7 +31,7 @@ import { finishSky } from './content/sky'
 import { takeTicket } from './content/show'
 import { ASKED, finishTidy } from './content/tidy'
 import { finishParcels, type Drop } from './content/parcel'
-import { finishWheel } from './content/freewheelRun'
+import { finishWheel, type Feat } from './content/freewheelRun'
 import { ROUNDS, finishEncore } from './content/encore'
 import { finishLeaps, type Leap } from './content/leap'
 import { facts, finishTimeline, type Fact } from './content/timeline'
@@ -464,10 +464,10 @@ export class Engine {
   gliding = false // roue libre : le parc attend pendant ce temps
   private glideFrom = false
   openWheel() { if (this.gliding) return; this.glideFrom = this.paused; this.gliding = this.paused = true; this.notify() }
-  endWheel(distance: number) {
+  endWheel(feat: Feat) {
     if (!this.gliding) return null
-    const r = finishWheel(this.state, distance)
-    haptic('success'); sfx(r.passed.length ? 'level' : r.record ? 'combo' : 'coin')
+    const r = finishWheel(this.state, feat)
+    haptic('success'); sfx(r.passed.length || r.dare?.won ? 'level' : r.record ? 'combo' : 'coin')
     this.notify(); this.save()
     return r
   }
