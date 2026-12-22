@@ -104,7 +104,8 @@ import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
 import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
-import { BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
+import { BACK } from './tripsAgain'
+import { lastTrip, BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
 import { MORE_AHEAD } from './ahead2'
 import { MORE_SEEN, MORE_THEME, PARK_TALK, say } from './parkTalk'
 import { AHEAD, PLACE, SEEN, THEME } from './riderLines'
@@ -2337,6 +2338,29 @@ describe('minibus du club', () => {
     expect(visits()).toBe(1)
     go(trip.bag)
     expect(visits()).toBe(1)
+  })
+  it('une destination réussie se revisite avec une autre histoire et un autre bagage, une fois sur deux', () => {
+    expect(Object.keys(BACK).sort()).toEqual(TRIPS.map((t) => t.id).sort())
+    for (const t of TRIPS) {
+      const b = BACK[t.id]
+      expect(b.bag, t.id).not.toBe(t.bag)
+      expect(b.hint.length, b.hint).toBeLessThanOrEqual(120)
+      for (const x of [b.good, b.bad]) expect(x.length, x).toBeLessThanOrEqual(170)
+    }
+    const s = ready()
+    for (const t of TRIPS) s.content.counters['voyage:vu-' + t.id] = 2
+    const hints: string[] = []
+    for (let n = 0; n < 3; n++) {
+      s.content.counters['voyage:departs'] = 0; s.totalDays += 2
+      const trip = offers(s)[0]
+      hints.push(trip.hint)
+      expect(sendBus(s, trip.id, trip.bag)).toBe(true)
+      expect(away(s)!.trip).toEqual(trip)
+      s.totalDays += trip.days; tickTrips(s)
+      expect(lastTrip(s)).toEqual({ trip, good: true })
+      expect(s.news.pop()!.text).toContain(trip.good.slice(0, 30))
+    }
+    expect(hints).toEqual([BACK.vosges.hint, TRIPS[0].hint, BACK.vosges.hint])
   })
   it('toutes les destinations se visitent, chacune avec son image ; un numéro abîmé ne bloque rien', () => {
     const s = ready()
