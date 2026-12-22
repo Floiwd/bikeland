@@ -2,6 +2,7 @@
 
 import type { Review } from './guestbook'
 import type { Championship } from './races'
+import type { RaceRecord } from './records'
 import { SOUVENIR_DEMAND, souvenirCount } from './souvenirs'
 
 /** Effet temporaire d'une décision ou d'une histoire. */
@@ -26,6 +27,7 @@ export interface ContentState {
   journal: JournalEntry[]
   counters: Record<string, number>
   championship: Championship
+  records: Record<string, RaceRecord> // meilleure marque, par format et par piste
   album: Record<string, true> // éléments, bâtiments et combos déjà vus
   albumClaimed: Record<string, number> // récompenses prises, par page
   guestbook: Review[] // livre d'or, du plus récent au plus ancien
@@ -35,7 +37,7 @@ export const newContent = (): ContentState => ({
   dilemma: null, dilemmaAt: 0, dilemmaNext: null, lastDilemma: 0,
   seen: {}, followUps: [], flags: {}, stories: {}, effects: [], journal: [], counters: {},
   championship: { points: {}, results: [], palmares: [], sponsored: null },
-  guestbook: [], album: {}, albumClaimed: {},
+  guestbook: [], album: {}, albumClaimed: {}, records: {},
 })
 
 /** Fusion prudente avec une sauvegarde plus ancienne ou abîmée. */
@@ -52,6 +54,7 @@ export function mergeContent(data: unknown): ContentState {
     else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = v
   }
   base.championship = { ...newContent().championship, ...base.championship }
+  for (const [k, r] of Object.entries(base.records)) if (!r || typeof r !== 'object' || !Number.isFinite(r.value) || typeof r.name !== 'string' || !Number.isFinite(r.year)) delete base.records[k]
   return base
 }
 

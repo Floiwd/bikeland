@@ -18,6 +18,7 @@ import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicle
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
+import { markLabel, noteRecord, recordBoard, winningMark } from './records'
 import { STAR_DILEMMAS } from './starDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
 import { SEASON_THEMES, seasonTheme } from './seasons'
@@ -443,6 +444,39 @@ describe('album', () => {
     const again = deserialize(serialize(s))!
     expect(pageCount(again, page)).toBe(page.items.length)
     expect(albumReady(again, page)).toBe(false)
+  })
+})
+
+describe('records des pistes', () => {
+  it('donne un chrono crédible, meilleur sur une piste mieux adaptée', () => {
+    const s = newGame()
+    const p = PISTES.find((x) => x.level === 'bleue')!.id
+    const mark = (f: string) => winningMark(s, p, f, PROS[0], 0, () => 0.5)
+    const bare = mark('descente')
+    const note = mark('slopestyle')
+    expect(bare).toBeGreaterThan(150)
+    expect(bare).toBeLessThan(300)
+    s.pistes[p].slots = s.pistes[p].slots.map(() => 'table')
+    expect(mark('descente')).toBeLessThan(bare)
+    expect(mark('slopestyle')).toBeGreaterThan(note)
+    for (const f of FORMATS) expect(Number.isFinite(mark(f.id)), f.id).toBe(true)
+    expect(markLabel('descente', 159.96)).toBe('2 min 40,0 s')
+    expect(markLabel('descente', 125.3)).toBe('2 min 05,3 s')
+  })
+  it('garde la meilleure marque, récompense un record battu et survit à la sauvegarde', () => {
+    const s = newGame()
+    const p = PISTES[1].id
+    const gems = s.gems
+    expect(noteRecord(s, p, 'descente', PROS[0], 200)).toMatch('première référence')
+    expect(noteRecord(s, p, 'descente', PROS[1], 201)).toMatch('record : 3 min 20,0 s')
+    expect(s.gems).toBe(gems)
+    expect(noteRecord(s, p, 'descente', PROS[1], 199)).toMatch('Record battu')
+    expect(s.gems).toBe(gems + 3)
+    noteRecord(s, p, 'slopestyle', PROS[0], 80)
+    expect(noteRecord(s, p, 'slopestyle', PROS[1], 85)).toMatch('Record battu')
+    s.content.records['xc:' + p] = { value: NaN, name: 'abîmé', year: 1 }
+    const again = deserialize(serialize(s))!
+    expect(recordBoard(again)[0].marks.map((m) => m.value)).toEqual([199, 85])
   })
 })
 
