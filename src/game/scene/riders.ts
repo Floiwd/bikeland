@@ -1,6 +1,6 @@
 // Riders animés : poses selon la direction et le terrain, sauts, chutes, marche à pied, émotions.
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { PISTES, pathLength } from '../data'
+import { PISTES, pathLength, type BuildingId } from '../data'
 import type { Engine } from '../engine'
 import type { Rider } from '../state'
 import { isBuilt } from '../sim'
@@ -12,8 +12,11 @@ import type { Particles } from './particles'
 
 const SCALE = 0.25
 const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
-/** Places en terrasse du café, depuis le point au sol du bâtiment (unités du monde). */
-const SEATS = [[-16, 9], [9, 9], [20, 5], [40, 5], [49, -11], [69, -10]]
+/** Places assises, depuis le point au sol du bâtiment (unités du monde). */
+const SEATS: Partial<Record<string, [number, number][]>> = {
+  cafe: [[-16, 9], [9, 9], [20, 5], [40, 5], [49, -11], [69, -10]],
+  snack: [[-42, 6], [-20, 8], [8, 2], [29, 3], [50, -4], [70, -4]],
+}
 const ON_FOOT = new Set<Rider['phase']>(['toCaisse', 'queueCaisse', 'atCaisse', 'toService', 'atService', 'toLocation', 'atLocation'])
 
 /** Comportement sur chaque aménagement : hauteur du saut, demi-longueur de la zone (unités du monde). */
@@ -120,20 +123,22 @@ export class RidersLayer {
     v.body.anchor.copyFrom(t.defaultAnchor!)
   }
 
-  private seats = new Map<number, number>()
-  private cafe: { x: number; y: number } | undefined
-  /** Place en terrasse d'un client du café ; rien si tout est pris (il reste debout). */
+  private seats = new Map<number, { b: string; n: number }>()
+  private terraces: Partial<Record<string, { x: number; y: number }>> = {}
+  /** Place assise d'un client du café ou du snack ; rien si tout est pris (il reste debout). */
   private seatOf(r: Rider) {
-    if (r.phase !== 'atService' || r.service !== 'cafe' || !this.cafe) { this.seats.delete(r.id); return null }
-    let n = this.seats.get(r.id)
+    const b = r.phase === 'atService' ? r.service : undefined
+    const at = b && this.terraces[b]
+    if (!b || !at) { this.seats.delete(r.id); return null }
+    let n = this.seats.get(r.id)?.n
     if (n === undefined) {
-      const used = new Set(this.seats.values())
-      n = SEATS.findIndex((_, i) => !used.has(i))
+      const used = new Set([...this.seats.values()].filter((x) => x.b === b).map((x) => x.n))
+      n = SEATS[b]!.findIndex((_, i) => !used.has(i))
       if (n < 0) return null
-      this.seats.set(r.id, n)
+      this.seats.set(r.id, { b, n })
     }
-    const [dx, dy] = SEATS[n]
-    return { x: this.cafe.x + dx, y: this.cafe.y + dy, dir: n % 2 ? 1 : -1, z: this.cafe.y + 1 + n * 0.1 }
+    const [dx, dy] = SEATS[b]![n]
+    return { x: at.x + dx, y: at.y + dy, dir: n % 2 ? 1 : -1, z: at.y + 1 + n * 0.1 }
   }
   private sit(v: View) {
     if (v.pose === 'assis') return
@@ -174,7 +179,7 @@ export class RidersLayer {
     const k = 1 - Math.exp(-dt * 18)
     const seen = this.seen
     seen.clear()
-    this.cafe = lotOf(s, 'cafe')
+    for (const b in SEATS) this.terraces[b] = lotOf(s, b as BuildingId)
     for (const r of s.riders) {
       if (r.phase === 'inNavette' || r.phase === 'gone' || (r.phase === 'inLift' && r.pisteId === 'rouge')) continue
       seen.add(r.id)

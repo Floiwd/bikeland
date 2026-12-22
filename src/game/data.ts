@@ -209,6 +209,13 @@ export const COMBOS: { a: string[]; b: string[]; name: string; bonus: number }[]
   { a: ['escalier'], b: ['drop', 'gap'], name: 'Marches du géant', bonus: 11 },
   { a: ['spirale'], b: ['drop', 'stepdown'], name: 'Tire-bouchon', bonus: 12 },
   { a: ['rampe'], b: ['gap', 'hip'], name: 'Lancement', bonus: 15 },
+  { a: ['virage'], b: ['gue', 'tunnel'], name: 'Départ en douceur', bonus: 4 },
+  { a: ['gue'], b: ['rockgarden', 'racines'], name: 'Lit de rivière', bonus: 6 },
+  { a: ['bosses'], b: ['baleine', 'bascule'], name: 'Montagnes russes', bonus: 6 },
+  { a: ['passerelle', 'northshore'], b: ['spirale', 'stepdown'], name: 'Charpentier volant', bonus: 9 },
+  { a: ['hip'], b: ['rockgarden', 'escalier'], name: 'Atterrissage forcé', bonus: 9 },
+  { a: ['wallride'], b: ['rampe', 'hip'], name: 'Du mur au ciel', bonus: 12 },
+  { a: ['spirale'], b: ['rampe', 'gap'], name: 'Grand vertige', bonus: 14 },
 ]
 
 // ---------- Bâtiments et améliorations (3 axes max) ----------
