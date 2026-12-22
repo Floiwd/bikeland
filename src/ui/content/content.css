@@ -478,3 +478,12 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .tilt-sums { display: flex; align-items: center; justify-content: space-between; margin: 4px 8px; }
 .tilt-sums b { font-size: 19px; }
 @media (prefers-reduced-motion: reduce) { .tilt-board { transition: none; } }
+
+/* Les dossiers mélangés */
+.slots { display: flex; justify-content: center; gap: 4px; margin: 10px 0; }
+.slot { flex: 0 1 44px; min-width: 0; height: 44px; padding: 0; border: 0; border-bottom: 3px solid #b08a4a; border-radius: 6px 6px 0 0; background: #fff; font: inherit; font-size: 20px; font-weight: 700; color: inherit; opacity: 1; }
+.slots.wrong .slot { border-color: #d0452f; background: #ffe3da; }
+.letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 10px 0; }
+.letter { width: 48px; height: 48px; padding: 0; border: 2px solid #d9b77a; border-radius: 10px; background: #ffeebb; box-shadow: 0 3px 0 #d9b77a; font: inherit; font-size: 21px; font-weight: 700; color: inherit; }
+.letter:disabled { opacity: .22; box-shadow: none; }
+.lexicon .btn { margin-top: 6px; }

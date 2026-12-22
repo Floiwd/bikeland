@@ -34,6 +34,7 @@ import { CODES, DIALS, SAFES, SAFE_FAST, SAFE_GEMS, SAFE_REST, SIGNS, codeNow, c
 import { BELONGINGS, LOCKER_CALM, LOCKER_GEMS, LOCKER_REST, PAIRS, WHISPERS, lockerWait, lockersDone, shuffleLockers, sortLockers } from './lockers'
 import { PANELS, PANEL_GEMS, PANEL_REST, PANEL_SPARE, STORED, lightPanels, panelWait, panelsDone, panelsNow, solvePanels, swing } from './panels'
 import { CARVED, DISHES, TILT_GEMS, TILT_REST, balances, loadNow, setTable, tablesSet, tiltWait } from './tilt'
+import { FILES, FILE_GEMS, FILE_REST, FILE_SIZE, WORDS, closeFile, fileNow, fileWait, jumble, plain, wordsKnown } from './lexicon'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -1794,6 +1795,29 @@ describe('portraits des gérants', () => {
       s.totalDays += TILT_REST
     }
     expect(seen.size).toBe(40)
+  })
+  it('les dossiers mélangés : trente-six mots, jamais dans l’indice ni déjà dans l’ordre', () => {
+    expect(WORDS.length % FILE_SIZE).toBe(0); expect(new Set(WORDS.map((x) => plain(x.word))).size).toBe(WORDS.length)
+    for (const x of WORDS) {
+      const w = plain(x.word)
+      expect(w, x.word).toMatch(/^[A-Z]{5,11}$/); expect(plain(x.clue + x.note), x.word).not.toContain(w)
+      expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true)
+      expect(x.clue.length, x.clue).toBeLessThanOrEqual(95); expect(x.note.length, x.note).toBeLessThanOrEqual(60)
+      for (const t of [x.clue, x.note]) expect(t).not.toMatch(/['"]/)
+      for (const salt of [0, 1, 12]) { const j = jumble(x.word, salt); expect(j.join('')).not.toBe(w); expect([...j].sort()).toEqual([...w].sort()) }
+      expect(WORDS.some((y) => y !== x && [...plain(y.word)].sort().join() === [...w].sort().join())).toBe(false)
+    }
+    const s = newGame(), lot = Object.values(s.lots)[0], right = () => fileNow(s).map((x) => plain(x.word)), gems = s.gems
+    s.totalDays = 9
+    expect(closeFile(s, right(), false)).toBeNull() // pas de bureau
+    lot.building = 'bureau'; lot.buildLeft = 0
+    expect(closeFile(s, [...right()].reverse(), false)).toBeNull()
+    for (let k = 0; k <= FILES; k++) {
+      expect(closeFile(s, right(), k === 1)).toMatchObject({ first: k < FILES, gems: k === 1 ? FILE_GEMS.helped : FILE_GEMS.alone })
+      expect([fileWait(s), closeFile(s, right(), false), wordsKnown(s)]).toEqual([FILE_REST, null, Math.min(WORDS.length, (k + 1) * FILE_SIZE)])
+      s.totalDays += FILE_REST
+    }
+    expect(s.gems - gems).toBe(FILE_GEMS.alone * FILES + FILE_GEMS.helped)
   })
   it('le parfum du mois : chaque envie a une solution, jamais évidente, et le parfum réussi reste à la carte', () => {
     const all = LAYERS[0].list.flatMap((_, a) => LAYERS[1].list.flatMap((_, b) => LAYERS[2].list.map((_, c) => [a, b, c])))
