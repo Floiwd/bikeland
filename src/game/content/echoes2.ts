@@ -1,5 +1,6 @@
 // Suite d'echoes.ts : la capsule, le grand jeu, le mur du snack, les carnets, les terrains d'avant, les colis de remerciement.
 import type { GameState } from '../state'
+import { vowsKept } from './vows'
 import { CAPSULE_DAYS, buried, capsuleWait, unearthedCount } from './capsule'
 import { EATERS, napkinsUp } from './eaters'
 import { CRAVINGS, menuCount, onMenu } from './flavors'
@@ -181,5 +182,6 @@ export const ECHO_NEWS_2: { id: string; img: string; weight: number; when: (s: G
   { id: 'soleil-garde', img: 'solaire', weight: 4, when: (s) => panelsDone(s) >= 4, title: () => 'Le parc met le soleil de côté, la lune demande des explications', lead: (s) => `${panelsDone(s)} réglages à la centrale, et des soirées qui sentent l’après-midi. Nestor ne commente pas, il était face au soleil.` },
   { id: 'table-plate', img: 'piquenique', weight: 4, when: (s) => tablesSet(s) >= 4, title: () => 'La table du pique-nique ne penche plus, une cale au chômage', lead: () => 'Elle servait depuis des années. Nous l’avons rencontrée : c’est un morceau de bois très simple, et qui ne regrette rien.' },
   { id: 'lexique', img: 'bureau', weight: 4, when: (s) => wordsKnown(s) >= 12, title: (s) => `${wordsKnown(s)} mots du métier enfin remis dans l’ordre`, lead: () => 'Le bureau du parc publie son lexique. Notre correcteur l’a lu d’une traite, puis il a demandé une minute, seul.' },
+  { id: 'resolutions', img: 'histoires/carnet', weight: 6, when: (s) => vowsKept(s) >= 1, title: () => 'Une résolution tenue : la rédaction demande des preuves', lead: () => 'Au bike park, une promesse de janvier a passé la semaine. Notre journaliste avait promis d’arrêter le chocolat. Il écrit ces lignes avec des doigts bruns.' },
   { id: 'puzzle-bois', img: 'objets/carte', weight: 5, when: wholeSeen, title: () => 'Qui a peint le parc avant qu’il n’existe ?', lead: () => 'Huit morceaux de bois, une seule image, et aucune signature. L’expert a dit « impossible », puis il a acheté un forfait à l’année.' },
 ]

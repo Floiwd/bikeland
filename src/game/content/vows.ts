@@ -56,6 +56,7 @@ export function activeVow(s: GameState): VowState | null {
 /** Celles de l'année, faites et tenues, pour l'année `y`. */
 const count = (s: GameState, y: number) => (num(s, 'annee') === y ? { done: Math.min(num(s, 'faites'), VOWS_A_YEAR), kept: Math.min(num(s, 'reussies'), VOWS_A_YEAR) } : { done: 0, kept: 0 })
 export const vowCount = (s: GameState, now: Date) => count(s, vowYear(now) || num(s, 'annee'))
+export const vowsKept = (s: GameState) => num(s, 'reussies')
 /** Ce que l'on peut encore promettre aujourd'hui. */
 export function vowChoices(s: GameState, now: Date): Vow[] {
   const y = vowYear(now)
