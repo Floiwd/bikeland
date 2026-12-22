@@ -33,7 +33,7 @@ export function ViePane() {
     return [...(['fete', 'guide', 'eleve', 'chien', 'tresor', 'animal', 'duel'] as const)].sort((a, b) => Number(todo[b]) - Number(todo[a]))
   })
   const empty = !hasDog(s) && parkLevel(s) < FAUNA_LEVEL && !currentPupil(s) && !lessonsDone(s) && !preparing(s) && !freshParty(s) && !hasMap(s) && !duel(s) && !c.gazette.length && !c.guestbook.length && !c.journal.length && !c.yearbook.length
-  const cards = { fete: <Party engine={e} />, duel: <Duel s={s} />, chien: <Dog engine={e} />, tresor: <Treasure engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <Pupils engine={e} /> }
+  const cards = { fete: <Party engine={e} />, duel: <Duel engine={e} />, chien: <Dog engine={e} />, tresor: <Treasure engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <Pupils engine={e} /> }
   return (
     <>
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}

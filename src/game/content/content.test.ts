@@ -8,13 +8,14 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
-import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
+import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
 import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
 import { BELL_GEMS, BELL_GOAL, LIVE_END, LIVE_START, LIVE_STEPS, PASSAGE, bellThanks, canRing, finalOrder, followed, isLive, livePassage, ring, startFinal } from './raceLive'
 import { STYLES, TRAIN_AGAIN, TRAIN_FULL, VOICES as PRO_VOICES, lastWord, phoneCall, setTraining, startList, training } from './coach'
 import { EXCUSES, EXCUSE_DAILY, excusesHeard, fallenAt, hasStory, hearExcuse } from './excuses'
+import { PLOYS, counterPloy, ployOf } from './ploys'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
@@ -1683,5 +1684,40 @@ describe('livre des excuses', () => {
   it('chaque excuse a son dessin', () => {
     for (const x of EXCUSES) expect(files.has(`/public/art/histoires/${x.img}.png`), x.img).toBe(true)
     expect(new Set(EXCUSES.map((x) => x.img)).size).toBe(EXCUSES.length)
+  })
+})
+
+describe('le coup de Mega Ride', () => {
+  const ready = (from: number, kind: number) => {
+    const s = newGame()
+    s.content.counters['duel:debut'] = from
+    s.content.counters['duel:terrain'] = kind
+    s.totalDays = from + 3
+    s.history = [0, 1, 2, 3].map((i) => ({ day: from - 1 + i, revenue: 1000, riders: 100, sat: 70 })) as typeof s.history
+    return s
+  }
+  it('trois plans et trois ripostes par terrain, tous différents', () => {
+    expect(PLOYS).toHaveLength(DUEL_KINDS.length)
+    for (const l of PLOYS) expect(l).toHaveLength(3)
+    for (const k of ['rumour', 'answer', 'win', 'plan'] as const) expect(new Set(PLOYS.flat().map((p) => p[k])).size).toBe(9)
+  })
+  it('la bonne riposte fait baisser son score, une mauvaise n’y change rien, et on ne choisit qu’une fois', () => {
+    const plans = new Set<number>()
+    for (let from = 5; from < 40; from++) for (let kind = 0; kind < 3; kind++) {
+      const right = PLOYS[kind].findIndex((p) => p.rumour === ployOf(ready(from, kind))!.rumour)
+      plans.add(right)
+      for (let i = 0; i < 3; i++) {
+        const s = ready(from, kind), before = duel(s)!
+        expect(counterPloy(s, i)).toBe(true)
+        expect(counterPloy(s, right)).toBe(false)
+        expect(ployOf(s)!.right).toBe(i === right)
+        const after = duel(s)!
+        expect(after.score).toBe(before.score)
+        if (i === right) expect(after.rival).toBeLessThan(before.rival)
+        else expect(after.rival).toBe(before.rival)
+      }
+    }
+    expect(plans.size).toBe(3)
+    expect(counterPloy(newGame(), 0)).toBe(false)
   })
 })
