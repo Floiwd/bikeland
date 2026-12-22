@@ -12,7 +12,7 @@ import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicle
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { SEASON_THEMES, seasonTheme } from './seasons'
-import { closeSeason, courseFit, raceAllowed, recordRace, runRace, sponsorPro, standings } from './races'
+import { FORMATS, PROS, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -321,5 +321,42 @@ describe('album', () => {
     const again = deserialize(serialize(s))!
     expect(pageCount(again, page)).toBe(page.items.length)
     expect(albumReady(again, page)).toBe(false)
+  })
+})
+
+describe('formats et récits de course', () => {
+  it('formats uniques, qualités équilibrées et note entre 0 et 1', () => {
+    expect(new Set(FORMATS.map((f) => f.id)).size).toBe(FORMATS.length)
+    expect(new Set(PROS.map((p) => p.name)).size).toBe(PROS.length)
+    const s = newGame()
+    for (const f of FORMATS) {
+      expect(Object.values(f.weights).reduce((a, b) => a + b, 0), f.id).toBeCloseTo(1)
+      for (const p of PISTES) {
+        const fit = courseFit(s, p.id, f.id)
+        expect(fit, `${f.id} ${p.id}`).toBeGreaterThanOrEqual(0)
+        expect(fit).toBeLessThanOrEqual(1)
+      }
+    }
+  })
+  it('le récit cite les trois premiers', () => {
+    for (const f of FORMATS) for (let i = 0; i < 40; i++) {
+      const order = runRace(f.id)
+      const text = raceStory(f.id, order)
+      for (const p of order.slice(0, 3)) expect(text).toContain(p.name)
+      expect(text).not.toContain('undefined')
+    }
+  })
+  it('les nouveaux formats récompensent le bon tracé', () => {
+    const s = newGame()
+    const id = PISTES[0].id
+    const n = s.pistes[id].slots.length
+    s.pistes[id].slots = Array(n).fill('table')
+    const same = courseFit(s, id, 'relais')
+    s.pistes[id].slots = ['table', 'virage', 'racines', 'baleine', 'passerelle', 'hip', 'pierrier', 'bosses'].slice(0, n)
+    expect(courseFit(s, id, 'relais')).toBeGreaterThan(same)
+    s.pistes[id].cond = 100
+    const clean = courseFit(s, id, 'classique')
+    s.pistes[id].cond = 20
+    expect(courseFit(s, id, 'classique')).toBeLessThan(clean)
   })
 })
