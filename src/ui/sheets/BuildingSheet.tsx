@@ -141,7 +141,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           )}
         </div>
       )}
-      {bs.manager && <StaffCard id={id} mlv={bs.mlv} />}
+      {bs.manager && <StaffCard id={id} mlv={bs.mlv} day={s.totalDays} />}
       <ManagerTraining id={id} />
       <StoreBuilding id={id} />
       {lot && (

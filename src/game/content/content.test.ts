@@ -144,6 +144,7 @@ import { CAMPAIGNS, launchCampaign, nextCampaign, runningCampaign } from './camp
 import { TILL_FINDS, tillFind } from './tillFinds'
 import { KEEPERS, keeperLine } from './keepers'
 import { KEEPER_DAYS } from './keepers2'
+import { STAFF_DAYS, staffDay } from './staffDays'
 import { MONTH_TALES, announceMonth, monthPull, monthTale } from './months'
 import { MOMENTS } from './landmarks2'
 import { LANDMARKS, again, landmarksSeen, placesOf, touchLandmark } from './landmarks'
@@ -1445,6 +1446,12 @@ describe('gérants', () => {
     expect(Object.keys(STAFF).sort()).toEqual(Object.values(BUILDINGS).filter((b) => b.managerCost).map((b) => b.id).sort())
     expect(new Set(Object.values(STAFF).map((x) => x.name)).size).toBe(Object.keys(STAFF).length)
     expect(new Set(Object.values(STAFF).flatMap((x) => x.lines)).size).toBe(4 * Object.keys(STAFF).length)
+    expect(Object.keys(STAFF_DAYS).sort()).toEqual(Object.keys(STAFF).sort())
+    const days = Object.values(STAFF_DAYS).flat()
+    expect(new Set(days).size).toBe(days.length)
+    for (const t of days) expect(t.length, t).toBeLessThanOrEqual(130)
+    expect(staffDay('cafe', 3)).toBeNull()
+    expect(new Set([2, 4, 6, 8].map((d) => staffDay('cafe', d))).size).toBe(4)
     expect(STAFF_STEPS.at(-1)).toBeLessThanOrEqual(MANAGER_MAX)
     expect([0, 1, 2, 5, 10].map((l) => staffLines('cafe', l).length)).toEqual([1, 1, 2, 3, 4])
     expect([staffNext(0), staffNext(4), staffNext(10)]).toEqual([2, 5, undefined])
