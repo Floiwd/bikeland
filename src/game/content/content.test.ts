@@ -186,6 +186,7 @@ import { DIGEST, MAX_HINTS, MAX_WAITING, condense, upNext } from './digest'
 import { CLAIMS, CLAIM_GEMS, MONITORS, MONITOR_GEMS, announceMonitors, claimWaiting, claimsDone, claimsRight, currentClaim, judge } from './monitors'
 import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
 import { PUPIL_SEEN } from './thoughts'
+import { MORE_CROWD } from './crowdLines2'
 import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species, talesDone } from './animals'
 import { ANIMAL_TALES, TALE_GEMS, TALE_PHOTOS } from './animalTales'
 import type { Rider } from '../state'
@@ -565,6 +566,14 @@ describe('livre d’or et chroniques', () => {
     const s = newGame(), t = REVIEW_TEMPLATES.find((x) => x.id === 'event')!
     const told = EVENTS.slice(0, EVENT_REVIEWS.length).map((e) => { s.event = e.id; return reviewText(s, t, 0).replace(e.name, '') })
     expect(new Set(told).size).toBe(EVENT_REVIEWS.length)
+  })
+  it('les situations les plus courantes ont assez de phrases, toutes différentes et sans paysage', () => {
+    const all = Object.values(MORE_CROWD).flat()
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(100); expect(t).not.toMatch(/['"]|sapin|vache|neige|forêt|marmotte|cactus|plage|volcan/) }
+    const s = newGame(), heard = new Set<string>()
+    for (let id = 0; id < 300; id++) heard.add(thoughtsOf(s, { id, phase: 'queueLift', needs: [], sat: 80, kind: 'debutant' } as unknown as Parameters<typeof thoughtsOf>[1])[0])
+    expect(heard.size).toBeGreaterThanOrEqual(18)
   })
   it('dans un parc plein, tout le monde ne dit pas la même phrase', () => {
     for (const other of [6, 9, 12, 15]) { // ces tailles tombaient en cadence avec les trois phrases d’avant
