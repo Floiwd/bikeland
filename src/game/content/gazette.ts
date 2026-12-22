@@ -2,7 +2,12 @@
 import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { fairPrice, isBuilt, pisteFun } from '../sim'
+import { species } from './animals'
+import { partyReport, lower } from './festival'
+import { guideReport } from './guide'
+import { graduates } from './pupils'
 import { count, type JournalEntry } from './state'
+import { cluesFound, hunt, treasureDone } from './treasure'
 
 export interface Issue {
   no: number
@@ -39,6 +44,11 @@ function week(s: GameState) {
 type Week = ReturnType<typeof week>
 interface Angle { id: string; img: string; weight: number; when: (s: GameState, w: Week) => boolean; title: (s: GameState, w: Week) => string; lead: (s: GameState, w: Week) => string }
 
+/** Ce qui date de moins d'une semaine, d'après un compteur de jour. */
+const lately = (s: GameState, key: string) => { const d = s.content.counters[key]; return Number.isFinite(d) && s.totalDays - d >= 0 && s.totalDays - d <= 7 }
+const party = (s: GameState) => (lately(s, 'fete:jour') ? partyReport(s) : null)
+const note = (s: GameState) => (lately(s, 'guide:jour') ? guideReport(s) : null)
+
 /** Les unes possibles : la plus parlante passe d'abord, et on évite de répéter une une récente. */
 export const ANGLES: Angle[] = [
   { id: 'nom', img: 'histoires/panneau', weight: 14, when: (s) => !!s.content.parkName && s.totalDays - (s.content.counters['nom-jour'] ?? -99) <= 7, title: (s) => `Il s’appelle « ${s.content.parkName} »`, lead: () => 'Le panneau est peint, le village en parle. Le facteur cherche encore le bon casier, et trois voisins assurent que l’idée venait d’eux.' },
@@ -57,6 +67,16 @@ export const ANGLES: Angle[] = [
   { id: 'grande-journee', img: 'histoires/tutu', weight: 3, when: (_s, w) => w.top.riders > (w.riders / w.days) * 1.4, title: (_s, w) => `${n(w.top.riders)} visiteurs en une seule journée`, lead: () => 'Un témoin parle d’« une marée de casques ». Un autre parle surtout de sa place dans la file.' },
   { id: 'chantier', img: 'histoires/travaux', weight: 5, when: (s) => Object.values(s.lots).some((l) => l.buildLeft > 0), title: () => 'Ça construit, ça construit', lead: () => 'Un nouveau bâtiment sort de terre. Six retraités surveillent les travaux depuis la barrière et ne sont pas d’accord avec la grue.' },
   { id: 'noire', img: 'histoires/secours', weight: 3, when: (s) => open(s).some((p) => p.level === 'noire'), title: () => 'Nous avons essayé la noire', lead: () => 'Notre journaliste sportif l’a descendue pour vous. L’article paraîtra dès qu’il aura retrouvé l’usage de ses mains.' },
+  // ce que le joueur a fait cette semaine dans l'onglet Vie
+  { id: 'fete', img: 'fetes/lendemain', weight: 12, when: (s) => party(s)?.score === 3, title: () => 'La fête du parc : nous avons des preuves', lead: (s) => `Nos photographes recevaient ${lower(party(s)?.guests.name ?? 'Tout le monde')}. Les photos sont floues, le photographe dansait. Un tuba attend toujours son propriétaire.` },
+  { id: 'fete-calme', img: 'fetes/plate', weight: 9, when: (s) => (party(s)?.score ?? 3) < 2, title: () => 'La fête du parc : on s’est couchés tôt', lead: () => 'Ambiance feutrée, piste de danse très propre. Notre envoyé spécial a fini ses mots croisés. Il recommande de mieux écouter les invités la prochaine fois.' },
+  { id: 'guide-haut', img: 'guide/sapin3', weight: 12, when: (s) => note(s)?.sapins === 3, title: () => 'Trois sapins ! Le maire a pleuré', lead: () => 'La note maximale du Guide des Sentiers. Le maire a pleuré, la fanfare a joué, puis le maire a pleuré à cause de la fanfare.' },
+  { id: 'guide-bas', img: 'guide/inspecteur', weight: 7, when: (s) => note(s)?.sapins === 0, title: () => 'Zéro sapin : la forêt se dit vexée', lead: () => 'Le Guide des Sentiers n’a rien accordé. « Il y en a pourtant quarante mille autour », fait remarquer un bûcheron.' },
+  { id: 'tresor', img: 'tresor/carte', weight: 8, when: (s) => lately(s, 'tresor:jour') && !treasureDone(s), title: () => 'Carte au trésor : le village sort les pelles', lead: (s) => `${n(cluesFound(s))} morceau${cluesFound(s) > 1 ? 'x' : ''} sur ${hunt.riddles.length}. La quincaillerie n’a plus une pelle en rayon. Le trou de la place du marché n’a rien donné, à part une fuite d’eau.` },
+  { id: 'tresor-fin', img: 'tresor/pelle', weight: 14, when: (s) => lately(s, 'tresor:jour') && treasureDone(s), title: () => 'Le trésor est retrouvé, on rebouche les trous', lead: () => 'Tout le village affirme qu’il savait depuis le début. Le musée agrandit sa vitrine. Quarante-deux pelles d’occasion sont à vendre.' },
+  { id: 'eleve', img: 'eleves/suzon-diplome', weight: 6, when: (s) => graduates(s).length > 0 && lately(s, 'eleve:jour'), title: () => 'On apprend à tout âge, surtout à tomber', lead: (s) => `Le parc a déjà formé ${graduates(s).map((p) => p.name).join(', ')}. La liste d’attente compte un pharmacien, deux religieuses et un chat, inscrit par erreur.` },
+  { id: 'faune', img: 'souvenirs/appareil', weight: 5, when: (s) => species(s).length >= 4 && lately(s, 'animal-jour'), title: () => 'La faune locale demande un droit à l’image', lead: (s) => `${n(species(s).length)} espèces déjà photographiées au parc. L’une d’elles pose désormais de profil, toujours le même, et refuse le flash.` },
+  { id: 'megaride', img: 'histoires/victoire', weight: 6, when: (s) => (s.content.counters['duel:gagnes'] ?? 0) > 0, title: () => 'Mega Ride : « Nous n’avons pas perdu, nous avons partagé »', lead: () => 'Le directeur du parc voisin a commenté sa défaite pendant quarante minutes. Notre dictaphone a demandé une pause.' },
   // toujours possibles
   { id: 'comptoir', img: 'histoires/cafetiere', weight: 1, when: () => true, title: () => 'Le café du parc, ce lieu de pouvoir', lead: () => 'C’est là, entre deux tartines, que se décide l’avenir des virages. Nous y avons passé la semaine, par pure conscience professionnelle.' },
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },
@@ -79,6 +99,19 @@ export const SAGA = [
   'REMERCIEMENTS à la personne du tandem. Nous avons tourné à gauche tous les deux, mais pas au même moment. R. et P.',
   'Rosalie et Paulin ont la joie d’annoncer leur mariage. Tenue correcte, casque obligatoire, gants dépareillés.',
   'À VENDRE tandem, un seul tour, à cause d’un heureux événement. Cherchons plutôt une remorque. R. et P.',
+  // deuxième histoire : le nain de jardin de M. Bouvier
+  'DISPARU nain de jardin, bonnet rouge, air sérieux. Récompense. M. Bouvier, 4, chemin du Lavoir.',
+  'REÇU une carte postale signée de mon nain. Il est au sommet de la noire. Il dit qu’il va bien. M. Bouvier.',
+  'AU NAIN. Rentre, les géraniums te demandent. M. Bouvier.',
+  'REÇU une photo : il porte maintenant un casque. Au moins, il est prudent. M. Bouvier.',
+  'À CELUI QUI PROMÈNE MON NAIN. Il craint le gel. Il y a une petite écharpe sur ma boîte aux lettres. M. Bouvier.',
+  'L’écharpe a disparu. Merci. M. Bouvier.',
+  'REÇU une photo du nain dans la navette, côté fenêtre. Il n’a jamais eu l’air aussi content. M. Bouvier.',
+  'CHERCHE vélo d’occasion, taille homme, soixante-dix-huit ans. J’ai envie de voir ce qu’il voit. M. Bouvier.',
+  'AU NAIN. J’ai fait la verte ce matin. Je t’ai cherché partout. J’ai trouvé des amis. M. Bouvier.',
+  'RETROUVÉ ! Il m’attendait sur le banc du bas, avec son casque et une gaufre. M. Bouvier.',
+  'À CELUI QUI L’A PROMENÉ. Reprenez-le quand vous voulez. Moi aussi, d’ailleurs. M. Bouvier.',
+  'À DONNER géraniums, à qui saura leur parler. Le nain et moi sommes en descente jusqu’à dimanche. M. Bouvier.',
 ]
 export const ADS = [
   'VENDS vélo de course, jamais servi en descente, jamais servi en montée non plus.',
@@ -119,7 +152,7 @@ export const TIPS = [
 
 /** Le fait illustré de la semaine, raconté au journal du parc. */
 const moment = (s: GameState, since: number): JournalEntry | undefined =>
-  s.content.journal.find((j) => j.day >= since && /^(histoires|portraits)\//.test(j.img ?? ''))
+  s.content.journal.find((j) => j.day >= since && /^(histoires|portraits|fetes|tresor|eleves|animaux|guide)\//.test(j.img ?? ''))
 
 /** Chaque début de semaine. Renvoie l'édition, ou null s'il n'y a pas encore de quoi écrire. */
 export function writeGazette(s: GameState, rnd: () => number = Math.random): Issue | null {

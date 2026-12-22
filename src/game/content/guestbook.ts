@@ -1,6 +1,11 @@
 // Livre d'or : chaque soir, quelques riders racontent leur journée. Leurs avis reflètent l'état réel du parc.
 import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
 import type { GameState } from '../state'
+import { species } from './animals'
+import { freshParty } from './festival'
+import { guideReport } from './guide'
+import { graduated } from './pupils'
+import { cluesFound, treasureDone } from './treasure'
 import { hasSouvenir, souvenirCount } from './souvenirs'
 import { eventDef, fairPrice, isBuilt, pisteCombos, pisteFun } from '../sim'
 
@@ -115,6 +120,16 @@ const T: Template[] = [
   { id: 't-capucine', stars: 4, text: 'Doublé par une petite à tresses. Elle a dit « pardon monsieur ». C’est le « monsieur » qui fait mal.', when: (s) => !!s.stars.star8, weight: 2 },
   { id: 't-samuel', stars: 5, text: 'J’ai suivi un gars sur la rouge. En bas, il a réajusté sa jambe. J’ai arrêté de me plaindre de mon genou.', when: (s) => !!s.stars.star9, weight: 2 },
   { id: 't-solveig', stars: 5, text: 'Une Norvégienne m’a raconté vingt pays pendant la montée. J’ai raté l’arrêt. Exprès.', when: (s) => !!s.stars.star10, weight: 2 },
+  // ce qui se joue dans l'onglet Vie
+  { id: 'v-fete', stars: 5, text: 'Resté pour la fête. Je suis rentré avec un lampion, trois numéros de téléphone et une seule chaussure.', when: (s) => freshParty(s)?.score === 3, weight: 5 },
+  { id: 'v-fete-plate', stars: 3, text: 'La fête était calme. J’ai entendu un pissenlit pousser. Bonne nuit de sommeil, en revanche.', when: (s) => freshParty(s)?.score === 0, weight: 5 },
+  { id: 'v-pelles', stars: 4, text: 'Tout le monde regarde la montagne avec une pelle à la main. J’en ai pris une, pour ne pas avoir l’air bête.', when: (s) => cluesFound(s) > 0 && !treasureDone(s), weight: 3 },
+  { id: 'v-tresor', stars: 5, text: 'J’ai vu le trésor dans la vitrine. Mon fils a creusé tout notre jardin en rentrant. On a trouvé le chauffage.', when: (s) => treasureDone(s), weight: 2 },
+  { id: 'v-suzon', stars: 5, text: 'Une petite de huit ans m’a expliqué où regarder dans les virages. J’ai trente ans de permis. Elle avait raison.', when: (s) => graduated(s, 'suzon'), weight: 2 },
+  { id: 'v-honorine', stars: 5, text: 'Honorine m’a doublée en parlant de ses rosiers. J’ai perdu la course et gagné une bouture.', when: (s) => graduated(s, 'honorine'), weight: 2 },
+  { id: 'v-bastien', stars: 5, text: 'Mon patron roule ici depuis peu. Nos réunions durent dix minutes et il arrive avec de la boue. Continuez.', when: (s) => graduated(s, 'bastien'), weight: 2 },
+  { id: 'v-guide', stars: 5, text: 'Venus à cause du Guide des Sentiers, restés à cause du reste.', when: (s) => (guideReport(s)?.sapins ?? 0) >= 2, weight: 2 },
+  { id: 'v-animaux', stars: 5, text: 'J’ai vu plus d’animaux ici qu’au zoo, et aucun n’avait l’air de vouloir ma gaufre. Sauf un.', when: (s) => species(s).length >= 3, weight: 2 },
   // météo et événements
   { id: 'rain', stars: 4, text: 'Trempés, boueux, ravis. La machine à laver, elle, l’est moins.', when: (s) => s.weather === 'pluie', weight: 3 },
   { id: 'storm', stars: 2, text: 'L’orage nous a cloués sous un auvent pendant une heure. On a appris un jeu de cartes.', when: (s) => s.weather === 'orage', weight: 3 },
