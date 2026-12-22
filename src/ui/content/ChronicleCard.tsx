@@ -1,6 +1,6 @@
 // Chronique de la montagne, dans les objectifs.
 import type { Engine } from '../../game/engine'
-import { CHRONICLE_LEVEL, chronicleChapter, chronicleOf, chronicleStep, previousEnd } from '../../game/content/chronicles'
+import { CHRONICLE_LEVEL, chronicleChapter, chronicleOf, chronicleStep, finishedTomes, previousEnd } from '../../game/content/chronicles'
 import { CHRONICLE_DEMAND } from '../../game/content/state'
 import { parkLevel } from '../../game/sim'
 import { ChapterCard } from './ChapterCard'
@@ -10,6 +10,7 @@ export function ChronicleCard({ engine }: { engine: Engine }) {
   const s = engine.state
   if (parkLevel(s) < CHRONICLE_LEVEL) return null
   const tome = chronicleOf(s)
+  const past = finishedTomes(s)
   return (
     <section className="chronicle">
       <div className="chronicle-head">
@@ -20,6 +21,18 @@ export function ChronicleCard({ engine }: { engine: Engine }) {
       <ChapterCard s={s} chapter={chronicleChapter(s)} step={chronicleStep(s)} total={tome.chapters.length}
         end={{ title: 'Fin de l’histoire', text: `${tome.end} +${CHRONICLE_DEMAND} % d’affluence, pour toujours.` }}
         onFinish={() => engine.finishChronicle()} />
+      {past.length > 0 && (
+        <details className="help">
+          <summary>Relire l’histoire</summary>
+          {past.map(({ tome: t, chapters, over }) => (
+            <div key={t.title} className="past-tome">
+              <b>{t.title}</b>
+              {chapters.map((c) => <p key={c.title}><b>{c.title}.</b> « {c.thanks} »</p>)}
+              {over && <p className="muted">{t.end}</p>}
+            </div>
+          ))}
+        </details>
+      )}
     </section>
   )
 }
