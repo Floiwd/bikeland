@@ -30,6 +30,7 @@ import { inviteDescent } from './descent'
 import { invitePlay } from './invites'
 import { inviteWheel } from './freewheelRun'
 import { inviteRace } from './wheelRaces'
+import { tickPostcards } from './postbox'
 import { tickDuel } from './duel'
 import { tickMystery } from './mystery'
 import { gazette, writeGazette } from './gazette'
@@ -77,6 +78,7 @@ export function contentStartDay(s: GameState) {
   invitePlay(s)
   inviteWheel(s)
   inviteRace(s)
+  tickPostcards(s)
   tickParty(s)
   tickTrips(s)
   tickEpilogues(s)
