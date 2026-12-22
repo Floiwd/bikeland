@@ -12,6 +12,7 @@ import { tellLegends } from './legends'
 import { overhear } from './banter'
 import { announceAnimal } from './animals'
 import { tickEpilogues } from './epilogues'
+import { screwPlaques } from './plaques'
 import { tickTrips } from './trips'
 import { tickParty } from './festival'
 import { announceTreasure } from './treasure'
@@ -84,6 +85,7 @@ export function contentEndDay(s: GameState) {
   writeReviews(s)
   checkMilestones(s)
   tellLegends(s)
+  screwPlaques(s)
   staffVisits(s)
   publishGuide(s)
 }
