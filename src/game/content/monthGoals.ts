@@ -14,8 +14,8 @@ const MONTH = 'projet-mois', KIND = 'projet-genre', FROM = 'projet-depart', GOAL
 
 interface Kind {
   id: string; name: string; ask: (n: number) => string
-  /** pourquoi on s'y met, puis ce qu'on en dit une fois fait */
-  why: string; done: string
+  /** pourquoi on s'y met, puis ce qu'on en dit une fois fait : deux versions, un mois sur deux */
+  why: [string, string]; done: [string, string]
   when?: (s: GameState) => boolean
   goal: (s: GameState, days: number) => number
   /** une valeur qui ne fait que monter ; `from` : la valeur au départ */
@@ -32,28 +32,36 @@ const elementsLeft = (s: GameState) => sum(Object.values(s.pistes).filter((p) =>
 /** L'ordre compte, la sauvegarde garde un rang : tout nouveau projet va à la fin. */
 export const MONTH_KINDS: Kind[] = [
   { id: 'visiteurs', name: 'Remplir le parc', ask: (n) => `Accueille ${n.toLocaleString('fr-FR')} riders avant la fin du mois`,
-    why: 'Maurice a préparé un carnet neuf. Il voudrait le finir.', done: 'Le carnet est plein. Maurice a écrit les derniers dans la marge.',
+    why: ['Maurice a préparé un carnet neuf. Il voudrait le finir.', 'Le marchand de sandwichs a commandé double, sur un pressentiment.'],
+    done: ['Le carnet est plein. Maurice a écrit les derniers dans la marge.', 'Plus un sandwich. Le marchand parle de ses pressentiments à tout le monde.'],
     goal: (s, days) => Math.max(20, Math.round((expectedRiders(s) * days * 0.9) / 10) * 10), value: (s) => s.stats.riders },
   { id: 'travaux', name: 'Le mois des travaux', ask: (n) => `Fais ${n} améliorations de bâtiments`,
-    why: 'Il y a une liste sur le frigo. Elle date de l’ouverture.', done: 'La liste est barrée jusqu’en bas. Quelqu’un en a déjà commencé une autre.',
+    why: ['Il y a une liste sur le frigo. Elle date de l’ouverture.', 'Le menuisier est libre ce mois-ci. Cela n’arrive jamais, il faut en profiter.'],
+    done: ['La liste est barrée jusqu’en bas. Quelqu’un en a déjà commencé une autre.', 'Le menuisier a rangé son crayon derrière l’oreille. C’est sa façon d’applaudir.'],
     when: (s) => upgradesLeft(s) >= 20, goal: () => 10, value: upgrades },
   { id: 'terre', name: 'Les mains dans la terre', ask: (n) => `Pose ou renforce ${n} éléments de piste`,
-    why: 'Les pelles s’ennuient, et cela s’entend.', done: 'Les pelles sont usées, les pistes sont neuves. C’est le bon sens.',
+    why: ['Les pelles s’ennuient, et cela s’entend.', 'On a livré un tas de terre. Personne ne sait qui l’a commandé, mais il est très beau.'],
+    done: ['Les pelles sont usées, les pistes sont neuves. C’est le bon sens.', 'Le tas de terre a disparu. Il est maintenant sous les roues de tout le monde.'],
     when: (s) => elementsLeft(s) >= 8, goal: () => 4, value: elements },
   { id: 'humeur', name: 'Le mois des sourires', ask: (n) => `Termine ${n} journées à ${GOOD_DAY} % de satisfaction`,
-    why: 'Un visiteur a dit « pas mal ». On vise mieux que pas mal.', done: 'Même les gens qui râlent toujours ont cherché leurs mots.',
+    why: ['Un visiteur a dit « pas mal ». On vise mieux que pas mal.', 'Le livre d’or a trois pages collées. On soupçonne une critique.'],
+    done: ['Même les gens qui râlent toujours ont cherché leurs mots.', 'On a décollé les pages. C’était une recette de tarte, et un merci.'],
     when: (s) => s.reputation >= 65, goal: () => 3, start: (s) => s.totalDays, value: (s, from) => from + s.history.filter((h) => h.day >= from && h.sat >= GOOD_DAY).length },
   { id: 'tours', name: 'Faire le tour, et le refaire', ask: (n) => `Termine ${n} tours du parc`,
-    why: 'Papi Roger dit qu’on ne connaît un endroit qu’à la deuxième visite.', done: 'Papi Roger demande maintenant s’il y a un troisième tour.',
+    why: ['Papi Roger dit qu’on ne connaît un endroit qu’à la deuxième visite.', 'Il paraît que des choses changent dès qu’on a le dos tourné. À vérifier.'],
+    done: ['Papi Roger demande maintenant s’il y a un troisième tour.', 'Tout a été vérifié. Les choses ont bien changé, et en mieux.'],
     when: (s) => toursDone(s) > 0, goal: () => 2, value: toursDone },
   { id: 'course', name: 'Sortir les dossards', ask: (n) => `Organise ${n} course${n > 1 ? 's' : ''}`,
-    why: 'Les dossards sont repassés. Il serait dommage de les froisser pour rien.', done: 'Les dossards sont froissés, boueux et signés. Mission accomplie.',
+    why: ['Les dossards sont repassés. Il serait dommage de les froisser pour rien.', 'La ligne d’arrivée est repeinte. Elle attend que quelqu’un la franchisse.'],
+    done: ['Les dossards sont froissés, boueux et signés. Mission accomplie.', 'La peinture porte des traces de pneus. Elle est enfin finie.'],
     when: (s) => s.stats.races > 0, goal: () => 1, value: (s) => s.stats.races },
   { id: 'groupes', name: 'La table est mise', ask: (n) => `Rends ${n} groupes heureux`,
-    why: 'On a ressorti la grande nappe. Il faut du monde autour.', done: 'La grande nappe est au lavage. C’est le signe d’un bon mois.',
+    why: ['On a ressorti la grande nappe. Il faut du monde autour.', 'Un car a klaxonné deux fois en passant. C’était peut-être une question.'],
+    done: ['La grande nappe est au lavage. C’est le signe d’un bon mois.', 'Le chauffeur du car connaît maintenant ton prénom, et la carte du café.'],
     when: (s) => s.stats.groups >= 2, goal: () => 2, value: (s) => s.stats.groups },
   { id: 'reponses', name: 'Bien renseigner', ask: (n) => `Renseigne bien ${n} visiteurs`,
-    why: 'Quelqu’un cherche les toilettes depuis mardi.', done: 'Tout le monde sait où aller. Le panneau se sent un peu inutile.',
+    why: ['Quelqu’un cherche les toilettes depuis mardi.', 'Un visiteur tourne autour du plan depuis dix minutes. Le plan aussi commence à douter.'],
+    done: ['Tout le monde sait où aller. Le panneau se sent un peu inutile.', 'On a offert un plan à chacun. Ils le gardent en souvenir, ils n’en ont plus besoin.'],
     when: (s) => wellTold(s) > 0, goal: () => 2, value: wellTold },
 ]
 
@@ -69,13 +77,15 @@ export function daysLeft(s: GameState): number {
 export function monthGoal(s: GameState) {
   const k = MONTH_KINDS[read(s, KIND)], goal = read(s, GOAL), from = read(s, FROM)
   if (!k || goal <= 0 || from < 0) return null
+  const alt = read(s, MONTH) % 2 ? 1 : 0
   const value = Math.min(goal, Math.max(0, k.value(s, from) - from))
-  return { id: k.id, name: k.name, ask: k.ask(goal), why: k.why, done: k.done, goal, value, reached: value >= goal, paid: read(s, PAID) === read(s, MONTH) }
+  return { id: k.id, name: k.name, ask: k.ask(goal), why: k.why[alt], done: k.done[alt], goal, value, reached: value >= goal, paid: read(s, PAID) === read(s, MONTH) }
 }
 export const monthGoalReady = (s: GameState) => { const g = monthGoal(s); return !!g && g.reached && !g.paid }
 export function claimMonthGoal(s: GameState): number {
   if (!monthGoalReady(s)) return 0
   s.content.counters[PAID] = read(s, MONTH)
+  s.content.counters.projets = Math.max(0, read(s, 'projets')) + 1
   s.gems += MONTH_GEMS
   return MONTH_GEMS
 }

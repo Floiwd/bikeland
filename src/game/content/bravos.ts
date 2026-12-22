@@ -2,6 +2,7 @@
 export const BRAVOS: Record<string, string> = {
   lieux4: 'Tu as salué un lac, un caillou et deux inconnus en pierre. Ils apprécient.',
   lieux12: 'Douze endroits, douze histoires. La carte te connaît autant que tu la connais.',
+  projets5: 'Cinq mois, cinq projets. Le frigo n’a plus une liste, il a un palmarès.',
   coffre10: 'Dix trouvailles. Les pièces, elles, commencent à se sentir ordinaires.',
   pub3: 'Trois affiches au mur du village. On s’y donne rendez-vous.',
   lumiere5: 'Vue de la vallée, la montagne écrit quelque chose. On cherche encore quoi.',

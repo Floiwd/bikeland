@@ -3,6 +3,7 @@ import { competToday } from '../sim'
 import { groupDef } from '../bookings'
 import { STARS } from '../events'
 import type { GameState } from '../state'
+import { daysLeft, monthGoal } from './monthGoals'
 import { formatOf } from './races'
 import { REGULAR_FROM, chaptersOf, regularToday, storyDone } from './regulars'
 import { currentHunt, hasMap, riddle } from './treasure'
@@ -21,6 +22,11 @@ export function recap(s: GameState): Recap[] {
   if (star) add('star', 'portraits/' + star.id, `${star.name} est au parc aujourd’hui.`)
   const group = s.bookings.accepted.find((b) => b.day === today && !b.arrived)
   if (group) add('groupe', 'ico-riders', `Groupe attendu à ${oClock(groupDef(group).hour)} : ${groupDef(group).name}, ${group.size} personnes.`)
+  const project = monthGoal(s), left = daysLeft(s)
+  if (project && !project.paid) {
+    if (project.reached) add('projet', 'ico-objectifs', 'Projet du mois réussi : la récompense t’attend dans Gestion, Bilan.')
+    else if (project.value > 0 && left <= 2) add('projet', 'ico-objectifs', `Projet du mois : ${project.value.toLocaleString('fr-FR')} sur ${project.goal.toLocaleString('fr-FR')}, ${left > 1 ? 'encore deux jours' : 'c’est le dernier jour'}.`)
+  }
   const who = today >= REGULAR_FROM ? regularToday(s) : null
   // une histoire déjà commencée : la première rencontre garde sa surprise
   if (who && chaptersOf(s, who.id) && !storyDone(s, who)) add('habitue', who.img, `${who.name} a une suite à raconter, chapitre ${chaptersOf(s, who.id) + 1} sur ${who.chapters.length}.`)

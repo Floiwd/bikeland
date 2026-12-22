@@ -145,6 +145,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'guide3', title: 'Obtiens 3 sapins au Guide des Sentiers', progress: counter('guide:record', 3), money: 60000, gems: 30 },
   { id: 'dedicaces9', title: 'Fais signer 9 coureurs après une course', progress: (s) => [Math.min(9, autographs(s).length), 9], money: 40000, gems: 20 },
   { id: 'duel1', title: 'Gagne un duel de la semaine contre Mega Ride', progress: counter('duel:gagnes', 1), money: 30000, gems: 15 },
+  { id: 'projets5', title: 'Réussis 5 projets du mois', progress: counter('projets', 5), money: 30000, gems: 15 },
   { id: 'renfort5', title: 'Renforce des éléments de piste 5 fois', progress: (s) => [Math.min(5, reinforced(s)), 5], money: 30000, gems: 25 },
   { id: 'prono1', title: 'Trouve le vainqueur d’une course contre Papi Roger', progress: counter('prono:gagnes', 1), money: 40000, gems: 15 },
   { id: 'formation3', title: 'Forme un gérant jusqu’au niveau 3', progress: (s) => [Math.min(3, bestManager(s)), 3], money: 40000, gems: 30 },

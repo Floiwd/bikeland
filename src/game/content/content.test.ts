@@ -3259,6 +3259,23 @@ describe('le projet du mois', () => {
     expect(claimMonthGoal(s)).toBe(MONTH_GEMS)
     expect(claimMonthGoal(s)).toBe(0)
     expect(s.gems).toBe(gems + MONTH_GEMS)
+    expect(s.content.counters.projets).toBe(1)
+  })
+  it('se rappelle au retour quand il est fini ou presque', () => {
+    const s = newGame()
+    const id = () => recap(s).map((x) => x.id)
+    startMonthGoal(s)
+    expect(id()).not.toContain('projet')
+    Object.assign(s.content.counters, { 'projet-genre': MONTH_KINDS.findIndex((k) => k.id === 'groupes'), 'projet-depart': 0, 'projet-but': 2 })
+    s.stats.groups = 1
+    expect(id()).not.toContain('projet')
+    s.day = 4
+    expect(id()).toContain('projet')
+    s.day = 1; s.stats.groups = 2
+    expect(id()).toContain('projet')
+    claimMonthGoal(s)
+    expect(id()).not.toContain('projet')
+    for (const k of MONTH_KINDS) for (const t of [...k.why, ...k.done]) expect(t.length, t).toBeLessThanOrEqual(90)
   })
   it('un projet fini mais oublié est payé, et deux mois de suite diffèrent', () => {
     const s = newGame()
