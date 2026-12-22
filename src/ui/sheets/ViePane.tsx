@@ -42,6 +42,7 @@ import { readyToGo, tripsOpen } from '../../game/content/trips'
 import { duel } from '../../game/content/duel'
 import { SecretSanta } from '../content/SecretSanta'
 import { Vows } from '../content/Vows'
+import { Retro } from '../content/Retro'
 import { hosting } from '../../game/content/hosting'
 import { formerParks } from '../../game/content/heirs'
 import { invited } from '../../game/content/visits'
@@ -84,6 +85,7 @@ export function ViePane() {
       {show('faire') && (
         <>
           <SecretSanta engine={e} />
+          <Retro engine={e} />
           <Vows engine={e} />
           <Rounds engine={e} />
           <Games engine={e} />

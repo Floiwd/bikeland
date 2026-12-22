@@ -178,6 +178,7 @@ import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { CLUES_OF, clueFor } from './clues'
 import { VOWS, VOWS_A_YEAR, VOW_DAYS, VOW_GEMS, activeVow, checkVow, inviteVow, takeVow, vowChoices, vowCount, vowYear } from './vows'
+import { PORTRAITS, RETRO_FROM_DAY, RETRO_GEMS, closeRetro, inviteRetro, retro, retroSeen, retroYear } from './retro'
 import { STAR_COMBOS } from './starCombos'
 import { SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
@@ -5902,5 +5903,46 @@ describe('les bonnes résolutions', () => {
     const s = newGame()
     s.totalDays = 4
     for (const x of [NaN, -3, 99, Infinity]) { s.content.counters['resolution:choix'] = x; checkVow(s); expect(activeVow(s)).toBeNull() }
+  })
+})
+
+describe('le film de l’année', () => {
+  const eve = new Date(2026, 11, 31)
+  const played = () => {
+    const s = newGame()
+    s.totalDays = 40; s.stats.riders = 5200; s.news = []
+    s.content.counters['descentes:lac'] = 300; s.pistes.lac.open = true
+    s.stars.star3 = { visits: 2, review: 'Trop bien !' }
+    return s
+  }
+  it('du 27 décembre au 10 janvier, et pas dans un parc tout neuf', () => {
+    expect([new Date(2026, 11, 26), new Date(2026, 11, 27), eve, new Date(2027, 0, 10), new Date(2027, 0, 11)].map(retroYear)).toEqual([0, 2026, 2026, 2026, 0])
+    const s = newGame()
+    s.totalDays = RETRO_FROM_DAY - 1
+    expect([retro(s, eve), closeRetro(s, eve)]).toEqual([[], 0])
+    s.totalDays = RETRO_FROM_DAY
+    const all = retro(s, eve)
+    expect(all.length).toBeGreaterThanOrEqual(4)
+    for (const x of all) { expect(files, x.big).toContain(img(x.img)); expect(x.big + x.text).not.toMatch(/undefined|NaN/) }
+  })
+  it('les comptes sont figés, puis repartent l’année suivante', () => {
+    const s = played(), before = retro(s, eve).map((x) => x.big), gems = s.gems
+    expect(before[1]).toBe(`${(5200).toLocaleString('fr-FR')} visiteurs`)
+    expect(before).toContain('Théo Rossi')
+    inviteRetro(s, eve); inviteRetro(s, eve)
+    expect(s.news).toHaveLength(1)
+    expect([closeRetro(s, eve), closeRetro(s, new Date(2027, 0, 3)), s.gems - gems, retroSeen(s, eve)]).toEqual([RETRO_GEMS, 0, RETRO_GEMS, true])
+    s.stats.riders += 100; s.totalDays += 2
+    expect(retro(s, new Date(2027, 0, 3))[1].big).toBe(before[1])
+    expect(retro(s, new Date(2027, 11, 30))[1].big).toBe('100 visiteurs')
+  })
+  it('chaque portrait tient sur l’écran et convient à toutes les montagnes', () => {
+    for (const p of PORTRAITS) {
+      expect(files, p.id).toContain(img(p.img))
+      expect(p.text.length, p.id).toBeLessThanOrEqual(170)
+      expect(p.big + p.text, p.id).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée/i)
+      const v = p.share(played())
+      expect(Number.isFinite(v) && v >= 0, p.id).toBe(true)
+    }
   })
 })

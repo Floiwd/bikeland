@@ -83,6 +83,7 @@ import { pickSurprise } from './content/surprises'
 import { greetDate, openGift } from './content/holidays'
 import { guessSanta } from './content/secretSanta'
 import { inviteVow, takeVow } from './content/vows'
+import { closeRetro, inviteRetro } from './content/retro'
 import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
 import { planParty, type Slot } from './content/festival'
@@ -216,7 +217,7 @@ export class Engine {
     this.saveTimer += realDt
     if (this.saveTimer > 5) { this.saveTimer = 0; this.save() }
     this.uiTimer += realDt
-    if (this.uiTimer > 0.2) { this.uiTimer = 0; greetDate(this.state, new Date()); inviteVow(this.state, new Date()); this.notify() }
+    if (this.uiTimer > 0.2) { this.uiTimer = 0; greetDate(this.state, new Date()); inviteVow(this.state, new Date()); inviteRetro(this.state, new Date()); this.notify() }
   }
 
   private crashes = 0
@@ -594,6 +595,11 @@ export class Engine {
     const r = guessSanta(this.state, new Date(), id)
     if (r) { haptic(r.ok ? 'success' : 'light'); sfx(r.ok ? 'level' : 'coin'); this.notify(); this.save() }
     return r
+  }
+  watchRetro() {
+    const gems = closeRetro(this.state, new Date())
+    if (gems) { haptic('success'); sfx('level'); this.notify(); this.save() }
+    return gems
   }
   takeVow(id: string) {
     if (takeVow(this.state, new Date(), id)) { haptic('success'); sfx('level'); this.notify(); this.save() }
