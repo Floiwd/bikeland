@@ -2,6 +2,7 @@
 import { Fragment, useState } from 'react'
 import { useEngine } from '../context'
 import { contentImg } from '../content/img'
+import { Capsule } from '../content/Capsule'
 import { Crew } from '../content/Crew'
 import { Dog } from '../content/Dog'
 import { Games } from '../content/Games'
@@ -62,6 +63,7 @@ export function ViePane() {
       {asked && <FormerParks engine={e} />}
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
       {empty && <div className="event-box with-scene calm"><img src={contentImg('histoires/carnet')} alt="" /><p><b>Une page blanche</b> · Les premières histoires du parc s’écriront ici : avis des visiteurs, gazette, rencontres.</p></div>}
+      <Capsule engine={e} />
       <Crew engine={e} />
       <Gazette engine={e} />
       {!asked && <FormerParks engine={e} />}

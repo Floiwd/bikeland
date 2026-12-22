@@ -26,6 +26,7 @@ import { TROPHY_TITLES, trophyTitle } from './trophyTitles'
 import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
 import { MAKERS, QUIZ_GEMS, QUIZ_SIZE, QUIZ_WORDS, finishQuiz, quiz, quizDone, quizGood } from './paperQuiz'
+import { CAPSULE_DAYS, CAPSULE_GEMS, KEEPSAKES, announceCapsule, bury, capsuleWait, digUp, keepsakes, unearthedCount } from './capsule'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -1611,6 +1612,27 @@ describe('portraits des gérants', () => {
     expect(finishQuiz(s, 5)).toMatchObject({ gems: QUIZ_GEMS[5] })
     expect([s.gems - gems, quizDone(s), quiz(s), finishQuiz(s, 5), quizGood(s)]).toEqual([QUIZ_GEMS[5], true, null, null, 5])
     for (const w of QUIZ_WORDS.flat()) expect(w.length, w).toBeLessThanOrEqual(75)
+  })
+  it('la capsule : un objet et un mot enterrés, déterrés une saison plus tard, avec ce qui a grandi', () => {
+    for (const x of KEEPSAKES) { expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true); for (const t of [x.put, x.out]) { expect(t.length, t).toBeLessThanOrEqual(155); expect(t).not.toMatch(/['"]/) } }
+    const s = newGame()
+    s.totalDays = 3; announceCapsule(s)
+    expect([keepsakes(s), s.news.length, bury(s, 0), digUp(s)]).toEqual([[], 0, null, null])
+    s.totalDays = 10; announceCapsule(s); announceCapsule(s)
+    expect([keepsakes(s).length, s.news.length]).toEqual([3, 1])
+    s.stats.riders = 100
+    expect(bury(s, keepsakes(s)[1].i)).toContain('100 riders')
+    expect([capsuleWait(s), keepsakes(s), digUp(s)]).toEqual([CAPSULE_DAYS, [], null])
+    s.totalDays += CAPSULE_DAYS; s.stats.riders = 350; announceCapsule(s)
+    expect([s.news.length, capsuleWait(s)]).toEqual([2, 0])
+    const gems = s.gems, r = digUp(s)!
+    expect(r.since).toContain('250 riders de plus'); expect(r.note).toContain('100 riders')
+    expect([s.gems - gems, capsuleWait(s), digUp(s), unearthedCount(s)]).toEqual([CAPSULE_GEMS, null, null, 1])
+    s.stats.riders = 0; bury(s, keepsakes(s)[0].i); s.totalDays += 50
+    expect(digUp(s)!.since).toMatch(/^Depuis, tout a recommencé/)
+    for (let k = 2; k < KEEPSAKES.length; k++) { bury(s, keepsakes(s)[0].i); s.totalDays += CAPSULE_DAYS; digUp(s) }
+    expect(unearthedCount(s)).toBe(KEEPSAKES.length)
+    expect(keepsakes(s)).toHaveLength(3) // et l'on peut continuer
   })
   it('ceux d’avant reviennent voir leur terrain, un par un, une fois le bâtiment ouvert', () => {
     for (const w of ['alpes', 'canyon', 'ile'] as const) { expect(PLACES_AGAIN[w]).toHaveLength(PLACES[w].length); for (const t of PLACES_AGAIN[w]) { expect(t.length, t).toBeLessThanOrEqual(175); expect(t).not.toMatch(/['"]/) } }

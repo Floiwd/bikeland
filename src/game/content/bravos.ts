@@ -152,6 +152,7 @@ export const BRAVOS: Record<string, string> = {
   secours30: 'Trente gestes appris. Le parc dort mieux, et le mannequin aussi.',
   avant8: 'Huit terrains, huit histoires. Ils trouvent tous que c’était plus petit.',
   jeu25: 'Vingt-cinq bonnes réponses. La rédaction vient désormais te demander les siennes.',
+  capsule3: 'Trois boîtes, trois saisons. Tu as de la terre sous les ongles et de la mémoire.',
   serviettes24: 'Le mur est plein. On ne voit plus le menu, et personne ne s’en plaint.',
   surmesure6: 'Six excuses parfaites. Personne n’est jamais tombé, officiellement.',
   mots12: 'Douze mots remis. La Poste a demandé ton secret. Tu as répondu : « La pluie. »',

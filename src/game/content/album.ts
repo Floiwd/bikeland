@@ -58,6 +58,7 @@ import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { MILESTONES, milestoneImg, milestonesSeen } from './milestones'
 import { ALL_ITEMS, LOST_ITEMS, RETURN_GEMS, isFound, isReturned, isThanked } from './lostfound'
 import { THANKS } from './thanks'
+import { KEEPSAKES, unearthed } from './capsule'
 import { EATERS, napkinUp } from './eaters'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
@@ -148,6 +149,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'duos', name: 'Quand ils se croisent', found: (s, k) => duoSeen(s, k),
     note: 'À partir de leur troisième chapitre, les habitués se rencontrent entre eux. Continue de leur parler.',
     items: REGULARS.map((x) => ({ key: x.id, name: `${x.name} et ${duoWith(x.id).name}`, img: duoWith(x.id).img, hint: 'Parle souvent aux deux', back: `${DUOS[x.id].title}. ${DUOS[x.id].text}` })),
+  },
+  {
+    id: 'capsule', name: 'Dans la capsule', found: (s, k) => unearthed(s, Number(k)),
+    note: 'Enterre un objet et un mot sur le parc, dans l’onglet Vie. Une saison plus tard, on déterre le tout.',
+    items: KEEPSAKES.map((x, i) => ({ key: String(i), name: x.name, img: x.img, hint: 'À enterrer, puis à attendre', back: `${x.put} ${x.out}` })),
   },
   {
     id: 'serviettes', name: 'Le mur du snack', found: (s, k) => napkinUp(s, Number(k)),
