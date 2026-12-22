@@ -59,7 +59,7 @@ FINISH.forEach((l, i) => l.push(...MORE_FINISH[i]))
 export function inviteDescent(s: GameState) {
   if (s.totalDays < 2 || descents(s)) return
   const p = PISTES.find((x) => canDescend(s, x.id))
-  if (p && tip(s, 'descente')) s.news.push({ title: 'Et si tu descendais ?', text: `Ton vélo t’attend au départ. Dans Pistes, ouvre la fiche « ${p.name} » et touche « Rouler ».`, img: 'shapers/' + WORLD_ID, minor: true })
+  if (p && tip(s, 'descente')) s.news.push({ title: 'Et si tu descendais ?', text: `Ton vélo t’attend au départ. Dans Pistes, ouvre la fiche « ${p.name} » et touche « Rouler ».`, img: 'shapers/' + WORLD_ID, hint: true })
 }
 export const DESCENT_GEMS = [3, 2, 1]
 export const DESCENT_MAX = 5 // passages, pour rester sous la minute

@@ -95,7 +95,7 @@ function start(s: GameState) {
     s.news.push({ title: `Match amical : ${k.name}`, text: `« ${boast(s, kind)} » ${k.rule} Il a aussi un conseil à te demander : Gestion, onglet Vie.`, img: 'histoires/burgers' })
     return
   }
-  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `« ${boast(s, kind)} » ${k.rule} Une rumeur court sur son plan : elle t’attend dans Gestion, onglet Vie.`, img: IMG })
+  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `« ${boast(s, kind)} » ${k.rule} Une rumeur court sur son plan : elle t’attend dans Gestion, onglet Vie.`, img: IMG, hint: !played(s) })
 }
 
 function finish(s: GameState, d: Duel) {

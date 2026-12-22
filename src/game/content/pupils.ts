@@ -287,5 +287,5 @@ export function announcePupil(s: GameState) {
   const now = currentPupil(s)
   if (!now || num(s, 'annonce')) return
   s.content.counters['eleve:annonce'] = 1
-  s.news.push({ title: `${now.pupil.name} veut apprendre`, text: `${now.pupil.who} Un jour sur deux, une question t’attend dans Gestion, onglet Vie. Ton conseil décide de la suite.`, img: `eleves/${now.pupil.id}-debut` })
+  s.news.push({ title: `${now.pupil.name} veut apprendre`, text: `${now.pupil.who} Un jour sur deux, une question t’attend dans Gestion, onglet Vie. Ton conseil décide de la suite.`, img: `eleves/${now.pupil.id}-debut`, hint: true })
 }

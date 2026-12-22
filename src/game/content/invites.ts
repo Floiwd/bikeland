@@ -41,5 +41,5 @@ export function invitePlay(s: GameState) {
   if (!id) return
   const { title, line } = INVITES[id]!
   s.content.counters[key(id)] = 1
-  s.news.push({ title, text: `${line} Touche le bâtiment, ou passe par Gestion, onglet Vie.`, img: 'b:' + id })
+  s.news.push({ title, text: `${line} Touche le bâtiment, ou passe par Gestion, onglet Vie.`, img: 'b:' + id, hint: true })
 }

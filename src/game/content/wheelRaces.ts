@@ -81,6 +81,6 @@ export function finishRace(s: GameState, race: Race, time: number | null, gap = 
 export function inviteRace(s: GameState) {
   const r = raceNext(s)
   if (s.totalDays % 2 === 0 || !r || racesWon(s)) return
-  if (tip(s, 'coude', 1)) s.news.push({ title: `${r.name} t’attend en haut`, text: `Une course de ${RACE_M} mètres, au coude à coude : Gestion, onglet Vie, « Roue libre ».`, img: 'coureurs/' + r.id, minor: true })
+  if (tip(s, 'coude', 1)) s.news.push({ title: `${r.name} t’attend en haut`, text: `Une course de ${RACE_M} mètres, au coude à coude : Gestion, onglet Vie, « Roue libre ».`, img: 'coureurs/' + r.id, hint: true })
 }
 export const RACE_BOOK = POSTS.map((p, i) => ({ id: p.id, name: postName(p.id), rank: i + 1, text: TALK[p.id].won }))
