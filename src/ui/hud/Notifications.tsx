@@ -61,12 +61,13 @@ export function Banner() {
     const t = setTimeout(() => { setOut(false); setQueue((q) => q.slice(1)) }, 200)
     return () => clearTimeout(t)
   }, [out])
-  if (!cur) return null
+  // la zone d'annonce doit exister avant le message pour que VoiceOver le lise
+  if (!cur) return <div role="status" />
   const portrait = cur.img?.startsWith('portraits')
   return (
-    <button className={'banner' + (out ? ' out' : '')} key={cur.id + cur.title} onPointerDown={next} aria-live="polite">
+    <div role="status"><button className={'banner' + (out ? ' out' : '')} key={cur.id + cur.title} onPointerDown={next} onClick={next}>
       <img className={portrait ? 'portrait' : ''} src={cur.img ? (portrait ? `${ART}${cur.img}.png` : icon(cur.img)) : icon('trophee-or')} alt="" />
       <span><b>{cur.title}</b><span>{cur.text}</span></span>
-    </button>
+    </button></div>
   )
 }

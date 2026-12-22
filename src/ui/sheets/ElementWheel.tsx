@@ -1,13 +1,14 @@
-import { ELEMENTS, PISTES } from '../../game/data'
+import { useState } from 'react'
+import { ELEMENTS, PISTES, STYLE, STYLE_NAME, type Style } from '../../game/data'
 import * as sim from '../../game/sim'
 import { useEngine } from '../context'
-import { ART, eur } from '../format'
+import { ART, eur, icon } from '../format'
+import { Backdrop } from '../common/Backdrop'
 
 export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx: number; sy: number } }) {
   const e = useEngine()
   const piste = PISTES.find((p) => p.id === sel.pisteId)!
-  const els = ELEMENTS.filter((el) => el.levels.includes(piste.level))
-  const R = els.length > 6 ? 108 : 96
+  const all = ELEMENTS.filter((el) => el.levels.includes(piste.level))
   // aperçu : fun gagné si on pose cet élément ici, et s'il crée un combo
   const preview = (elId: string) => {
     const st = e.state.pistes[sel.pisteId]
@@ -23,25 +24,40 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
     st.lv[sel.slot] = oldLv
     return { gain: Math.round((after - before) * 10) / 10, combo: combos > nb }
   }
+  // trois styles : on ouvre sur celui qui propose un combo, sinon sur le premier style utile
+  const styles = (Object.keys(STYLE_NAME) as Style[]).filter((st) => all.some((el) => STYLE[el.id] === st))
+  const lvl = sim.parkLevel(e.state)
+  const locked = (el: (typeof all)[number]) => lvl < (el.parkLevel ?? 1)
+  const comboIn = (st: Style) => all.some((el) => STYLE[el.id] === st && !locked(el) && preview(el.id).combo)
+  const [style, setStyle] = useState<Style>(() => styles.find(comboIn) ?? styles[0])
+  const els = all.filter((el) => STYLE[el.id] === style)
+  const R = els.length > 4 ? 122 : 112
   const x = Math.max(R + 50, Math.min(window.innerWidth - R - 50, sel.sx))
   const y = Math.max(R + 120, Math.min(window.innerHeight - R - 120, sel.sy))
   return (
     <>
-      <div className="wheel-backdrop" onClick={() => e.select(null)} />
+      <Backdrop className="wheel-backdrop" onClose={() => e.select(null)} />
       <div className="wheel" style={{ left: x, top: y }}>
-        <div className="wheel-center"><span>{piste.name}</span></div>
+        <div className="wheel-styles" role="tablist" aria-label={piste.name}>
+          {styles.map((st) => (
+            <button key={st} role="tab" aria-selected={st === style} className={st + (st === style ? ' on' : '')} onClick={() => setStyle(st)}>
+              {STYLE_NAME[st]}{comboIn(st) && <i aria-label="combo possible" />}
+            </button>
+          ))}
+        </div>
         {els.map((el, i) => {
           const a = (-90 + (i * 360) / els.length) * (Math.PI / 180)
-          const afford = e.state.money >= el.cost
+          const lock = locked(el)
+          const afford = !lock && e.state.money >= el.cost
           const pv = preview(el.id)
           return (
-            <button key={el.id} className={'wheel-item' + (!afford ? ' poor' : '') + (pv.combo ? ' combo' : '')}
+            <button key={el.id} className={'wheel-item' + (!afford ? ' poor' : '') + (pv.combo && !lock ? ' combo' : '')}
               style={{ transform: `translate(${Math.cos(a) * R}px, ${Math.sin(a) * R}px)`, animationDelay: `${i * 18}ms` }}
               onClick={() => e.buyElement(sel.pisteId, sel.slot, el.id)}>
-              {pv.combo && <i className="combo-tag">COMBO</i>}
+              {pv.combo && !lock && <i className="combo-tag">COMBO</i>}
               <img src={`${ART}${el.id}.png`} alt="" />
               <b>{el.name}</b>
-              <span>{eur(el.cost)} · <strong>+{pv.gain}</strong></span>
+              {lock ? <span className="wheel-lock"><img src={icon('cadenas')} alt="" />Niveau {el.parkLevel}</span> : <span>{eur(el.cost)} · <strong>{pv.gain >= 0 ? `+${pv.gain}` : pv.gain}</strong></span>}
             </button>
           )
         })}

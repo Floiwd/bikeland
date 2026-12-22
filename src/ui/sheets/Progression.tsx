@@ -2,14 +2,15 @@
 import { useState } from 'react'
 import { BUILDINGS, elementById, levelOf, type BuildingId } from '../../game/data'
 import {
-  ELEMENT_MAX, MANAGER_BONUS, MANAGER_MAX, PRESTIGE_LEVEL, TALENTS, TROPHIES, TROPHY_BONUS, canPrestige, elementUpCost, managerCost,
+  GEM_PERKS, gemPerk, ELEMENT_MAX, MANAGER_BONUS, MANAGER_MAX, PRESTIGE_LEVEL, TALENTS, TROPHIES, TROPHY_BONUS, canPrestige, elementUpCost, managerCost,
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
-import { BOOKING_LEVEL, BOOKING_MAX, acceptedFor, bookingBonus, groupDef } from '../../game/bookings'
+import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
+import { Buy } from '../common/Buy'
 import { PBar } from '../common/PBar'
 
 export function ManagerTraining({ id }: { id: BuildingId }) {
@@ -24,9 +25,9 @@ export function ManagerTraining({ id }: { id: BuildingId }) {
   return (
     <div className="manager">
       <img src={icon('personnel')} alt="" />
-      <p className="grow"><b>Formation du gérant · {st.mlv}/{MANAGER_MAX}</b><br />
-        <span className="muted">+{pct(st.mlv)} % de recettes ici{!max && <> → <b className="up">+{pct(st.mlv + 1)} %</b></>}</span></p>
-      <button className="btn green" disabled={max || s.money < cost} onClick={() => e.trainManager(id)}>{max ? 'Max' : eur(cost)}</button>
+      <p className="grow"><b>Formation · {st.mlv}/{MANAGER_MAX}</b><br />
+        <span className="muted">Recettes ici : +{pct(st.mlv)} %{!max && <> → <b className="up">+{pct(st.mlv + 1)} %</b></>}</span></p>
+      {max ? <span className="max">Max</span> : <Buy cost={cost} repeat onBuy={() => e.trainManager(id)} />}
     </div>
   )
 }
@@ -54,7 +55,7 @@ export function PisteElements({ id }: { id: string }) {
                 <span className="muted">Renfort {lv}/{ELEMENT_MAX}</span>
                 <button className="link" onClick={() => e.select({ type: 'slot', pisteId: id, slot: i, sx: window.innerWidth / 2, sy: window.innerHeight / 2 })}>Remplacer</button>
               </div>
-              <button className="btn green" disabled={max || s.money < cost} onClick={() => e.upgradeElement(id, i)}>{max ? 'Max' : eur(cost)}</button>
+              {max ? <span className="max">Max</span> : <Buy cost={cost} repeat onBuy={() => e.upgradeElement(id, i)} />}
             </li>
           )
         })}
@@ -73,7 +74,6 @@ export function LabelSection() {
   if (!p.count && levelOf(s.xp) < 8) return null
   return (
     <>
-      <h3 className="section">Nouveau parc</h3>
       <div className="label-box">
         <div className="label-head">
           <img src={icon('star')} alt="" />
@@ -103,8 +103,8 @@ export function LabelSection() {
               <li key={t.id}>
                 <div className="grow">
                   <b>{t.name} · {l}/{t.max}</b>
-                  <span className="muted">{t.effect(l)}</span>
-                  {!max && <span className="up small">{t.effect(l + 1)}</span>}
+                  {l > 0 && <span className="muted">{t.effect(l)}</span>}
+                  {!max && <span className="up small">{l > 0 ? 'Ensuite : ' : ''}{t.effect(l + 1)}</span>}
                 </div>
                 <button className="btn gold" disabled={max || p.stars < t.cost(l)} onClick={() => e.buyTalent(t.id)}>
                   {max ? 'Max' : <><img src={icon('star')} alt="étoiles" />{t.cost(l)}</>}
@@ -124,7 +124,6 @@ export function TrophiesSection() {
   const list = [...TROPHIES].sort((a, b) => Number(trophyReady(s, b)) - Number(trophyReady(s, a)))
   return (
     <>
-      <h3 className="section">Trophées</h3>
       <p className="muted small">Chaque palier donne +{TROPHY_BONUS * 100} % de recettes pour toujours. Bonus actuel : <b>+{Math.round(trophyCount(s) * TROPHY_BONUS * 100)} %</b>.</p>
       <ul className="objectives">
         {list.map((t) => {
@@ -161,7 +160,7 @@ export function Bookings() {
   return (
     <>
       <h3 className="section">Réservations de groupes</h3>
-      <p className="muted small">{BOOKING_MAX} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>
+      <p className="muted small">{bookingMax(s)} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>
       {[...today, ...next].map((b) => (
         <p key={b.id} className="event-box"><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</p>
       ))}
@@ -173,7 +172,7 @@ export function Bookings() {
               <span className="muted">{eur(b.size * b.price)} + prime {eur(bookingBonus(b))} si {b.minSat} % de satisfaction</span>
               <span className="muted small">Demain {hour(groupDef(b).hour)} · veut {groupDef(b).wants}</span>
             </div>
-            <button className="btn green" disabled={next.length >= BOOKING_MAX} onClick={() => e.acceptBooking(b.id)}>Accepter</button>
+            <button className="btn green" disabled={next.length >= bookingMax(s)} onClick={() => e.acceptBooking(b.id)}>Accepter</button>
           </li>
         ))}
       </ul>
@@ -211,7 +210,7 @@ export function StoreBuilding({ id }: { id: BuildingId }) {
   const lot = lotOf(e.state, id)
   const cost = BUILDINGS[id].build?.cost
   if (!lot || lot.initial || !cost || e.state.lots[lot.id].buildLeft > 0) return null
-  if (!confirm) return <button className="btn ghost wide" onClick={() => setConfirm(true)}>Libérer l’emplacement</button>
+  if (!confirm) return <button className="btn ghost wide" onClick={() => setConfirm(true)}>Libérer le terrain</button>
   return (
     <>
       <p className="muted small">Les améliorations et le gérant sont gardés. Reconstruire ce bâtiment coûtera {eur(cost)}.</p>
@@ -219,6 +218,36 @@ export function StoreBuilding({ id }: { id: BuildingId }) {
         <button className="btn gold" onClick={() => e.storeBuilding(id)}>Ranger</button>
         <button className="btn ghost" onClick={() => setConfirm(false)}>Annuler</button>
       </div>
+    </>
+  )
+}
+
+/** Avantages permanents achetés en gemmes. */
+export function GemPerks() {
+  const e = useEngine()
+  const s = e.state
+  return (
+    <>
+      <h3 className="section">Avantages permanents</h3>
+      <p className="muted small">Gardés pour toujours sur cette montagne, même dans un nouveau parc.</p>
+      <ul className="rows">
+        {GEM_PERKS.map((p) => {
+          const l = gemPerk(s, p.id)
+          const max = l >= p.max
+          return (
+            <li key={p.id}>
+              <div className="grow">
+                <b>{p.name} · {l}/{p.max}</b>
+                <span className="muted">{p.effect(l)}</span>
+                {!max && <span className="up small">{p.effect(l + 1)}</span>}
+              </div>
+              <button className="btn gem" disabled={max || s.gems < p.cost(l)} onClick={() => e.buyGemPerk(p.id)}>
+                {max ? 'Max' : <><img src={icon('gemme')} alt="gemmes" />{p.cost(l)}</>}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </>
   )
 }

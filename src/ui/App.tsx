@@ -1,3 +1,4 @@
+import './textsize'
 import { APP_ICON } from './format'
 import { useEngine } from './context'
 import { GameCanvas } from './GameCanvas'
@@ -17,6 +18,7 @@ import { PisteSheet, PistesSheet } from './sheets/PistesSheet'
 import { GestionSheet } from './sheets/GestionSheet'
 import { ObjectifsSheet } from './sheets/ObjectifsSheet'
 import { MenuSheet } from './sheets/MenuSheet'
+import { Decision } from './content/Decision'
 
 export default function App() {
   const e = useEngine()
@@ -44,6 +46,7 @@ export default function App() {
       {!sel && panel === 'menu' && <MenuSheet onClose={closePanel} />}
 
       {free && s.dayOver > 0 && s.lastDay && <DayEnd />}
+      <Decision engine={e} hidden={!free || teaching || s.dayOver > 0} />
       <Tutorial />
       {free && s.dayOver <= 0 && !e.welcome && e.levelUp && <LevelUp up={e.levelUp} />}
       <Welcome />

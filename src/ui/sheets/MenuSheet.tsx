@@ -2,11 +2,13 @@ import { applyUpdate, install, isIos, isStandalone, usePwa } from '../pwa'
 import { restartTutorial } from '../hud/Tutorial'
 import { useState } from 'react'
 import { WORLD, EVENTS } from '../../game/data'
+import { parkLevel } from '../../game/sim'
 import { haptic, hapticsOn, setHaptics } from '../haptics'
 import { isMusicOn, isSoundOn, setMusic, setSound } from '../audio'
 import { useEngine } from '../context'
 import { APP_ICON, icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
+import { bigText, setBigText } from '../textsize'
 import { SavePanel } from '../sheets/SavePanel'
 import { Mountains } from '../sheets/Mountains'
 
@@ -37,6 +39,16 @@ export function HapticsToggle() {
   )
 }
 
+function BigTextToggle() {
+  const [on, setOn] = useState(bigText())
+  return (
+    <label className="toggle-row">
+      <span><b>Texte plus grand</b><br /><span className="muted">Dans tous les panneaux</span></span>
+      <input type="checkbox" role="switch" checked={on} onChange={(ev) => { setBigText(ev.target.checked); setOn(ev.target.checked) }} />
+    </label>
+  )
+}
+
 /** Installation : plein écran, hors ligne, et l'iPhone garde mieux la sauvegarde. */
 function InstallCard() {
   const pwa = usePwa()
@@ -49,7 +61,7 @@ function InstallCard() {
       <div className="savebox-head"><img src={APP_ICON} alt="" className="app-ico" />
         <span><b>Installe BikeLand</b><br /><span className="muted">Plein écran, hors ligne, et ta partie est mieux protégée.</span></span></div>
       {pwa.canPrompt ? <button className="btn green" onClick={() => void install()}>Installer</button>
-        : isIos() ? <ol className="steps"><li>Exporte ta partie (Sauvegarde, plus bas) : l’appli installée démarre avec sa propre partie.</li><li>Dans Safari, touche Partager, puis « Sur l’écran d’accueil ».</li><li>Ouvre BikeLand depuis l’icône et importe ta partie.</li></ol>
+        : isIos() ? <details className="how"><summary>Comment faire</summary><ol className="steps"><li>Exporte ta partie (Sauvegarde, plus bas) : l’appli installée démarre avec sa propre partie.</li><li>Dans Safari, touche Partager, puis « Sur l’écran d’accueil ».</li><li>Ouvre BikeLand depuis l’icône et importe ta partie.</li></ol></details>
         : <p className="muted small">Dans le menu du navigateur, choisis « Installer » ou « Ajouter à l’écran d’accueil ».</p>}
     </div>
   )
@@ -60,29 +72,35 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title={`BikeLand · ${WORLD.name}`} sub="Version 0.14 · sauvegarde automatique" img={icon('menu')} onClose={onClose}>
+    <Sheet title={`BikeLand · ${WORLD.name}`} sub="Version 0.15 · sauvegarde automatique" img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
         <div><b>{s.totalDays}</b><span>jours</span></div>
       </div>
-      <InstallCard />
       <Mountains />
+      <InstallCard />
       <h3 className="section">Réglages</h3>
       <SoundToggles />
       <HapticsToggle />
+      <BigTextToggle />
       <SavePanel />
       <button className="btn ghost wide" onClick={restartTutorial}>Revoir la prise en main</button>
       <details className="help">
         <summary>Comment jouer</summary>
-        <p>Fais glisser pour te déplacer, pince pour zoomer. Touche les bulles jaunes pour récolter. Achète des emplacements (panneaux « À vendre ») et construis-y les bâtiments de ton choix. Aménage les pistes avec les pastilles +. Les riders ont faim, soif, besoin de pause ou de réparer : chaque service qui manque fait baisser la satisfaction. Surveille la météo, l’usure des pistes et le prix des forfaits.</p>
+        <p>Fais glisser pour te déplacer, pince pour zoomer. Touche les bulles jaunes pour récolter. Achète des terrains (panneaux « À vendre ») et construis-y les bâtiments de ton choix. Aménage les pistes avec les pastilles +. Les riders ont faim, soif, besoin de pause ou de réparer : chaque service qui manque fait baisser la satisfaction. Surveille la météo, l’usure des pistes et le prix des forfaits.</p>
       </details>
       {!confirm ? (
         <button className="btn ghost wide" onClick={() => setConfirm(true)}>Recommencer une partie</button>
       ) : (
-        <button className="btn danger wide" onClick={() => { void e.reset(); setConfirm(false); onClose() }}>Confirmer : effacer cette montagne</button>
+        /* « Garder » prend la place du premier bouton : un double appui n'efface rien */
+        <div className="reset">
+          <button className="btn ghost wide" onClick={() => setConfirm(false)}>Garder ma partie</button>
+          <p className="muted small">Effacer {WORLD.name} : niveau {parkLevel(s)}, {eur(s.money)}. Les autres montagnes restent.</p>
+          <button className="btn danger wide" onClick={() => { void e.reset(); setConfirm(false); onClose() }}>Effacer cette montagne</button>
+        </div>
       )}
-      <p className="muted small-print">Événements possibles : {EVENTS.map((x) => x.name).join(', ')}.</p>
+      <p className="muted small-print">{EVENTS.length} événements possibles selon la saison, la météo et la montagne.</p>
     </Sheet>
   )
 }
