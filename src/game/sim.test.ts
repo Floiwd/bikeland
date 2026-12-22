@@ -59,7 +59,7 @@ describe('simulation', () => {
     })
     console.log(log.join('\n'))
     expect(s.money).toBeGreaterThan(1500)
-  })
+  }, 30_000) // simulation de 10 jours : 4 s environ, au-delà des 5 s par défaut sur une machine chargée
   it('combos : un bon enchaînement rapporte beaucoup plus', () => {
     const s = newGame()
     s.pistes.lac.slots = ['virage', 'virage', null, null]
