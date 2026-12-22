@@ -93,7 +93,7 @@ export function Races({ engine: e }: { engine: Engine }) {
       {champ.results.length > 0 && (
         <details className="help">
           <summary>Derniers résultats</summary>
-          {champ.results.slice(0, 6).map((r, i) => <p key={i}><b>{r.format}, {r.piste}</b> (saison {r.year})<br />1. {r.podium[0]} · 2. {r.podium[1]} · 3. {r.podium[2]}</p>)}
+          {champ.results.slice(0, 6).map((r, i) => <p key={i}><b>{r.format}, {r.piste}</b> (saison {r.year})<br />1. {r.podium[0]} · 2. {r.podium[1]} · 3. {r.podium[2]}{r.story && <><br /><span className="muted">{r.story}</span></>}</p>)}
         </details>
       )}
       {champ.palmares.length > 0 && (
