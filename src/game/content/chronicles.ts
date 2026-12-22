@@ -2,7 +2,10 @@
 import { WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { applyOutcome } from './dilemmas'
-import { CHRONICLE_KEY, addJournal, count } from './state'
+import { CHRONICLES_2 } from './chronicles2'
+import { CHRONICLES_3 } from './chronicles3'
+import { CHRONICLES_4 } from './chronicles4'
+import { CHRONICLE_KEY, CHRONICLE_LENGTH, addJournal, count } from './state'
 import { bestFun, cap, daySat, fullPistes, has, kinds, lit, minCond, named, openCount, placed, races, riders, styleCount, type Chapter } from './stories'
 
 export interface Chronicle { title: string; host: string; img: string; chapters: Chapter[]; end: string }
@@ -45,10 +48,17 @@ export const CHRONICLES: Record<WorldId, Chronicle> = {
     ],
   },
 }
-export const CHRONICLE = CHRONICLES[WORLD_ID]
+/** Les tomes de la montagne actuelle, joués l'un après l'autre. */
+const TOMES = [CHRONICLES[WORLD_ID], CHRONICLES_2[WORLD_ID], CHRONICLES_3[WORLD_ID], CHRONICLES_4[WORLD_ID]]
+/** Rappel de la fin du tome précédent, au premier chapitre du suivant. */
+export const previousEnd = (s: GameState) => (tomeIndex(s) > 0 && chronicleStep(s) === 0 ? TOMES[tomeIndex(s) - 1].end : null)
 export const CHRONICLE_LEVEL = 2
-export const chronicleStep = (s: GameState) => s.content.counters[CHRONICLE_KEY] ?? 0
-export const chronicleChapter = (s: GameState): Chapter | undefined => CHRONICLE.chapters[chronicleStep(s)]
+const stepsDone = (s: GameState) => s.content.counters[CHRONICLE_KEY] ?? 0
+const tomeIndex = (s: GameState) => Math.min(TOMES.length - 1, Math.floor(stepsDone(s) / CHRONICLE_LENGTH))
+export const chronicleOf = (s: GameState): Chronicle => TOMES[tomeIndex(s)]
+/** Chapitres terminés dans le tome en cours. */
+export const chronicleStep = (s: GameState) => stepsDone(s) - tomeIndex(s) * CHRONICLE_LENGTH
+export const chronicleChapter = (s: GameState): Chapter | undefined => chronicleOf(s).chapters[chronicleStep(s)]
 export const chronicleReady = (s: GameState) => {
   const c = chronicleChapter(s)
   if (!c) return false
@@ -58,9 +68,16 @@ export const chronicleReady = (s: GameState) => {
 export function finishChronicleChapter(s: GameState): Chapter | null {
   const c = chronicleChapter(s)
   if (!c || !chronicleReady(s)) return null
+  const tome = chronicleOf(s)
   applyOutcome(s, c.out, c.title)
   count(s, CHRONICLE_KEY)
-  addJournal(s, c.title, c.thanks, CHRONICLE.img)
-  if (!chronicleChapter(s)) addJournal(s, CHRONICLE.title, CHRONICLE.end, CHRONICLE.img)
+  addJournal(s, c.title, c.thanks, tome.img)
+  if (tome.chapters.at(-1) === c) addJournal(s, tome.title, tome.end, tome.img)
   return c
 }
+/** Tomes déjà commencés, avec leurs chapitres terminés : pour relire l'histoire. */
+export const finishedTomes = (s: GameState) =>
+  TOMES.map((tome, i) => {
+    const chapters = tome.chapters.slice(0, Math.max(0, stepsDone(s) - i * CHRONICLE_LENGTH))
+    return { tome, chapters, over: chapters.length === tome.chapters.length }
+  }).filter((x) => x.chapters.length > 0)

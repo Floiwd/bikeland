@@ -21,6 +21,8 @@ async function open(world) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   const page = await context.newPage()
   page.on('pageerror', (e) => problems.push(`${world} : ${e.message}`))
+  // une erreur d'affichage est rattrapée par le jeu, qui la signale dans la console
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push(`${world} : ${m.text()}`) })
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${world} : ${r.status()} ${r.url()}`) })
   // le serveur local renvoie la page d'accueil à la place d'un fichier absent
   page.on('response', (r) => { if (/\.(png|webp|js|css|woff2)$/.test(r.url()) && r.headers()['content-type']?.includes('html')) problems.push(`${world} : absent ${r.url()}`) })
@@ -76,7 +78,7 @@ await Promise.all(['alpes', 'canyon', 'ile'].map(async (world) => {
     await redraw(80)
     const grown = (await heap()) - before
     console.log(`mémoire après 80 redessins : +${grown.toFixed(1)} Mo`)
-    if (grown > 8) problems.push(`fuite de mémoire : +${grown.toFixed(1)} Mo après 80 redessins de la carte`)
+    if (grown > 4) problems.push(`fuite de mémoire : +${grown.toFixed(1)} Mo après 80 redessins de la carte`)
   }
   if (world === 'alpes') {
     await page.waitForFunction(async () => (await caches.keys()).includes('bikeland-pages-v2'), null, { timeout: 20_000, polling: 500 })

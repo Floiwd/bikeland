@@ -1,8 +1,9 @@
 import { CONTRACTS, type ActiveContract, type ContractOffer } from './contracts'
 import { mergeContent, newContent, type ContentState } from './content/state'
+import { STARS } from './events'
 import { GROUPS, type Booking } from './bookings'
 import { GEM_PERKS, ELEMENT_MAX, MANAGER_MAX, TALENTS } from './progress'
-import { BUILDINGS, ELEMENTS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
+import { BUILDINGS, ELEMENTS, LOTS, OPEN_MIN, PISTES, SEASON_DAYS, WEATHER, type BuildingId, type Need, type Pt, type Weather } from './data'
 
 export type Phase =
   | 'toCaisse' | 'queueCaisse' | 'atCaisse'
@@ -105,7 +106,7 @@ export interface GameState {
   stars: Record<string, { visits: number; review?: string; day?: number }> // riders stars venus au parc
   starToday: string | null // star présente aujourd'hui
   news: { title: string; text: string; img?: string }[] // annonces à afficher (vidées par le moteur)
-  daily: { id: string; target: number; claimed: boolean; done: boolean; day: number } | null // défi du jour
+  daily: { id: string; target: number; claimed: boolean; done: boolean; day: number; from?: number } | null // défi du jour
   buildings: Record<BuildingId, BuildingState>
   pistes: Record<string, PisteState>
   lots: Record<string, LotState>
@@ -248,6 +249,10 @@ function sanitize(s: GameState, base: GameState) {
   pr.talents = Object.fromEntries(TALENTS.map((t) => [t.id, Math.floor(num(pr.talents[t.id], 0, 0, t.max))]).filter(([, l]) => l))
   s.gemPerks = Object.fromEntries(GEM_PERKS.map((p) => [p.id, Math.floor(num(s.gemPerks[p.id], 0, 0, p.max))]).filter(([, l]) => l))
   s.trophies = Object.fromEntries(Object.entries(s.trophies).map(([id, l]) => [id, Math.floor(num(l, 0))]))
+  if (s.day >= 1) s.day = Math.min(SEASON_DAYS, Math.floor(s.day)) // en dessous de 1, save.ts refuse la copie et en prend une autre
+  for (const k of ['weather', 'forecast'] as const) if (!Object.hasOwn(WEATHER, s[k])) s[k] = base[k]
+  if (!STARS.some((x) => x.id === s.starToday)) s.starToday = null
+  for (const d of [s.today, s.lastDay]) if (d && (!d.woes || typeof d.woes !== 'object')) d.woes = {}
   s.time = num(s.time, base.time, OPEN_MIN)
   s.reputation = num(s.reputation, base.reputation, 0, 100)
   if (!Array.isArray(s.history)) s.history = []
@@ -291,6 +296,7 @@ export function deserialize(json: string): GameState | null {
     s.pistes = { ...base.pistes }
     for (const id of Object.keys(base.pistes)) {
       const p = (s.pistes[id] = { ...base.pistes[id], ...(data.pistes?.[id] ?? {}) })
+      if (!Array.isArray(p.slots)) p.slots = base.pistes[id].slots
       p.lv = p.slots.map((_: unknown, i: number) => data.pistes?.[id]?.lv?.[i] ?? 0)
     }
     s.lots = { ...base.lots }

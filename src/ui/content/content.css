@@ -11,6 +11,9 @@
 .story-modal { z-index: 12; }
 .card.story { width: min(92vw, 380px); max-height: 84dvh; overflow-y: auto; text-align: center; }
 .story-img { width: 92px; height: 92px; object-fit: contain; display: block; margin: 0 auto 6px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.22)); }
+/* les scènes peintes méritent de la place, sauf sur un petit écran */
+.story-img.scene { width: min(210px, 58vw); height: min(196px, 25dvh); }
+@media (max-height: 720px) { .story-img.scene { height: 128px; } }
 .card.story p { margin: 6px 0 12px; line-height: 1.4; font-size: 15px; }
 .choices { display: grid; gap: 8px; }
 .choice {
@@ -51,6 +54,7 @@
 .skills i { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #fff; }
 .skills .flow { color: #1f6d9b; } .skills .saut { color: #a34f08; } .skills .technique { color: #5a3db3; }
 .chronicle { background: #f3e6cc; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+.past-tome + .past-tome { margin-top: 14px; }
 .chronicle-head { display: flex; align-items: center; gap: 10px; }
 .chronicle-head img { width: 72px; height: 72px; object-fit: contain; flex: none; }
 .reviews { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
@@ -71,3 +75,16 @@
 .album li b { font-size: 13px; font-weight: 600; line-height: 1.15; }
 .album li span { font-size: 12px; color: var(--ink-2); line-height: 1.15; }
 .album li.todo img:not([src*='cadenas']) { filter: brightness(0); opacity: .28; }
+
+/* événement du jour illustré */
+.event-box > p { margin: 0; }
+div.event-box { margin: 10px 0; }
+.event-box.with-scene { display: flex; align-items: center; gap: 12px; }
+.event-box.with-scene img { width: 104px; flex: none; }
+
+/* souvenir gagné après une décision */
+.souvenir { display: flex; align-items: center; gap: 12px; background: #ffe9ad; border-radius: 14px; padding: 8px 12px; margin: 10px 0; text-align: left; }
+.souvenir img { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.story .souvenir p { margin: 0; font-size: 14px; text-align: left; }
+
+.team-face { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }

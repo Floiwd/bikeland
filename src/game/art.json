@@ -2805,6 +2805,38 @@
    "name": "Yuna Sato",
    "bio": "cross-country, 26 ans",
    "sprite": null
+  },
+  "star7": {
+   "file": "portraits/star7.png",
+   "w": 256,
+   "h": 256,
+   "name": "Marguerite Lenoir",
+   "bio": "débutante, 67 ans",
+   "sprite": "star7"
+  },
+  "star8": {
+   "file": "portraits/star8.png",
+   "w": 256,
+   "h": 256,
+   "name": "Capucine Petit",
+   "bio": "pumptrack, 11 ans",
+   "sprite": "star8"
+  },
+  "star9": {
+   "file": "portraits/star9.png",
+   "w": 256,
+   "h": 256,
+   "name": "Samuel Costa",
+   "bio": "descente handisport, 35 ans",
+   "sprite": "star9"
+  },
+  "star10": {
+   "file": "portraits/star10.png",
+   "w": 256,
+   "h": 256,
+   "name": "Solveig Dahl",
+   "bio": "grandes traversées, 39 ans",
+   "sprite": "star10"
   }
  },
  "worlds": {

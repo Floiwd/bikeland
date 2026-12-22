@@ -2,6 +2,7 @@
 
 import type { Review } from './guestbook'
 import type { Championship } from './races'
+import { SOUVENIR_DEMAND, souvenirCount } from './souvenirs'
 
 /** Effet temporaire d'une décision ou d'une histoire. */
 export interface TimedEffect {
@@ -46,7 +47,7 @@ export function mergeContent(data: unknown): ContentState {
     const v = (data as Record<string, unknown>)[k]
     if (v === undefined) continue
     if (b === null) { if (v === null || typeof v === 'string') out[k] = v }
-    else if (Array.isArray(b)) { if (Array.isArray(v)) out[k] = v }
+    else if (Array.isArray(b)) { if (Array.isArray(v)) out[k] = v.filter((x) => x && typeof x === 'object') }
     else if (typeof b === 'number') { if (typeof v === 'number' && Number.isFinite(v)) out[k] = v }
     else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = v
   }
@@ -62,10 +63,10 @@ export const AMBASSADOR_DEMAND = 3 // % d'affluence permanent par star devenue a
 export const ambassadors = (s: WithContent) => Object.values(s.content.stories).filter((n) => n >= STORY_LENGTH).length
 export const CHRONICLE_KEY = 'chronique'
 export const CHRONICLE_LENGTH = 6
-export const CHRONICLE_DEMAND = 6 // % d'affluence permanent quand la chronique est terminée
-const chronicleDone = (s: WithContent) => (s.content.counters[CHRONICLE_KEY] ?? 0) >= CHRONICLE_LENGTH
+export const CHRONICLE_DEMAND = 6 // % d'affluence permanent par chronique terminée
+const chroniclesDone = (s: WithContent) => Math.floor((s.content.counters[CHRONICLE_KEY] ?? 0) / CHRONICLE_LENGTH)
 export const contentDemand = (s: WithContent) =>
-  active(s).reduce((m, e) => m * (1 + (e.demand ?? 0) / 100), 1) * (1 + (ambassadors(s) * AMBASSADOR_DEMAND + (chronicleDone(s) ? CHRONICLE_DEMAND : 0)) / 100)
+  active(s).reduce((m, e) => m * (1 + (e.demand ?? 0) / 100), 1) * (1 + (ambassadors(s) * AMBASSADOR_DEMAND + chroniclesDone(s) * CHRONICLE_DEMAND + souvenirCount(s) * SOUVENIR_DEMAND) / 100)
 export const contentSat = (s: WithContent) => active(s).reduce((n, e) => n + (e.sat ?? 0), 0)
 
 export const JOURNAL_MAX = 40
