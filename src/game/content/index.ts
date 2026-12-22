@@ -10,6 +10,7 @@ import { staffVisits } from './staffDilemmas'
 import { tellLegends } from './legends'
 import { announceAnimal } from './animals'
 import { announceGuide, publishGuide } from './guide'
+import { scheduleDeeds } from './deeds'
 import { returnItem } from './lostfound'
 import { schedulePainter } from './parkname'
 import { tickCards } from './heirs'
@@ -49,6 +50,7 @@ export function contentStartDay(s: GameState) {
   schedulePainter(s, parkLevel(s))
   returnItem(s)
   announceAnimal(s)
+  scheduleDeeds(s)
   announceGuide(s)
   const issue = writeGazette(s)
   if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title} » À lire dans Gestion, onglet Vie.`, img: issue.img })

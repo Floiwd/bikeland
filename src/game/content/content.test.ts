@@ -20,6 +20,8 @@ import places from '../saisons.json'
 import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
 import type { Rider } from '../state'
 import { CHAR_COUNT, CRITERIA, GUIDE_DAYS, disguise, guideReport, isInspector, nextVisit, publishGuide, sapins, unmask, unmasked } from './guide'
+import { DEEDS, scheduleDeeds } from './deeds'
+import { DEED_DILEMMAS } from './deedDilemmas'
 import { DAY_EVENTS } from './dayEvents'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
@@ -92,7 +94,7 @@ describe('décisions', () => {
       for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0]), o.then[0]).toBeTruthy()
     }
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
-    for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff) expect(linked.has(d.id), d.id).toBe(true)
+    for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff && !d.deed) expect(linked.has(d.id), d.id).toBe(true)
   })
   it('chaque issue s’applique sans casser l’état', () => {
     for (const d of DILEMMAS) d.choices.forEach((c, i) => {
@@ -609,7 +611,7 @@ describe('souvenirs', () => {
       expect(exists('souvenirs/' + x.img), x.img).toBe(true)
       let d = dilemmaById(x.from)!
       expect(d, x.from).toBeTruthy()
-      while (d.followUp) {
+      while (d.followUp && !d.deed) {
         const id = d.id
         const src = DILEMMAS.find((y) => outs(y.id).some((o) => o.then?.[0] === id))!
         // une histoire refusée doit au moins pouvoir se représenter
@@ -1313,5 +1315,26 @@ describe('le Guide des Sentiers', () => {
     expect(nextVisit(s)).toBe(0)
     s.day = 25
     expect(nextVisit(s)).toBe(13)
+  })
+})
+
+describe('les exploits', () => {
+  it('chaque exploit a sa décision, et l’inverse', () => {
+    expect(DEEDS.map((d) => d.id).sort()).toEqual(DEED_DILEMMAS.map((d) => d.id).sort())
+  })
+  it('une seule fois, un exploit à la fois', () => {
+    const s = newGame()
+    scheduleDeeds(s)
+    expect(s.content.followUps).toEqual([])
+    Object.assign(s.content.counters, { 'guide:trouve': 5, 'guide:record': 2 })
+    scheduleDeeds(s)
+    scheduleDeeds(s)
+    expect(s.content.followUps.map((f) => f.id)).toEqual(['exploit-moustache'])
+    s.content.followUps = []
+    scheduleDeeds(s)
+    expect(s.content.followUps.map((f) => f.id)).toEqual(['exploit-plaque'])
+    s.content.followUps = []
+    scheduleDeeds(s)
+    expect(s.content.followUps).toEqual([])
   })
 })
