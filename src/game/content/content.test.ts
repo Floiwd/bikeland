@@ -39,6 +39,8 @@ import { HINTS, WARMUP, WARMUP_HERE, warmupLine } from './warmup'
 import { BROCHURES } from './brochure'
 import { PITCHES, pitchOf } from './pitches'
 import { RIDDLES, SAYS, shaperIdea } from './ideas'
+import { COMPET_TIERS } from '../events'
+import { POSTERS, TIER_WORDS } from './racePosters'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
@@ -2791,5 +2793,14 @@ describe('idée du shaper', () => {
     expect(shaperIdea(s, p.id)!.combo).not.toBe(idea.combo)
     st.slots = st.slots.map(() => 'virage')
     expect(shaperIdea(s, p.id)).toBeNull()
+  })
+})
+
+describe('affiches de course', () => {
+  it('chaque format a sa scène, sans dévoiler la photo du podium, et chaque niveau ses trois phrases', () => {
+    expect(Object.keys(POSTERS).sort()).toEqual(FORMATS.map((f) => f.id).sort())
+    for (const [k, text] of Object.values(POSTERS)) { expect(files, k).toContain(img('histoires/' + k)); expect(k).not.toMatch(/^podium/); expect(text.length, text).toBeLessThanOrEqual(115) }
+    expect(TIER_WORDS).toHaveLength(COMPET_TIERS.length)
+    for (const t of TIER_WORDS.flat()) expect(t.length, t).toBeLessThanOrEqual(65)
   })
 })
