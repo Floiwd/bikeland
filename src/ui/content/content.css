@@ -390,3 +390,12 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .pump .tidy-ask { min-height: 64px; }
 .note-to .choice { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; text-align: left; } .note-to .choice img { width: 46px; height: 46px; object-fit: contain; flex: none; } .note-to .choice span { min-width: 0; } .note-to .choice b, .note-to .choice small { display: block; } .note-to .choice small { margin-top: 2px; font-size: 13px; line-height: 1.25; }
 .excuse-said { padding: 8px 12px; border-radius: 12px; background: #fff; font-style: italic; }
+
+/* Le carnet de l'atelier et du poste de secours */
+.shaper-idea:has(.carnet) { flex-wrap: wrap; } .shaper-idea:has(.carnet) > p { flex: 1 1 60%; } .shaper-idea .btn.carnet { flex: 1 1 100%; }
+.notebook-chapters { text-align: left; display: grid; gap: 8px; margin: 10px 0; }
+.notebook-chapters details { border: 2px solid rgba(150, 110, 50, .28); border-radius: 14px; padding: 0 12px; }
+.notebook-chapters summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; }
+.notebook-chapters summary::-webkit-details-marker { display: none; }
+.notebook-chapters details[open] summary { border-bottom: 1px dashed rgba(150, 110, 50, .4); }
+.notebook-chapters details p { margin: 10px 0; }
