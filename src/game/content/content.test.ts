@@ -3,6 +3,7 @@ import { AID_WORDS, WOUNDS } from './firstAid'
 import { gamesRest, gamesToday, nextTrail } from './games'
 import { NOTE } from './played'
 import { CRAFTS, CRAFT_AT, craftGoal, craftRank, craftTitle, craftWon } from './crafts'
+import { APART, FACTS, LABELS, dateOf, datesPlaced, facts, finishTimeline, laid, rightGap, timelineDone } from './timeline'
 import { MUD, MUD_WRONG, WASHED, finishMud, lumps, mudDone, mudWashed } from './mud'
 import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
 import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
@@ -3682,6 +3683,24 @@ describe('ce que les riders disent du parc', () => {
     expect(finishMud(s, run, right)).toMatchObject({ good: 3, gems: 3 })
     expect([mudWashed(s), mudDone(s), finishMud(s, run, right)]).toEqual([3, true, null])
   })
+  it('la frise : trois dates par jour à ranger, jamais deux trop proches', () => {
+    expect(new Set(FACTS.map((f) => f.year)).size).toBe(FACTS.length)
+    for (const f of FACTS) { expect(f.what.length, f.what).toBeLessThanOrEqual(62); expect(f.note.length, f.note).toBeLessThanOrEqual(90); expect(dateOf(f)).toContain(String(f.year)); expect(f.what).not.toMatch(/\d{4}/) }
+    for (const t of LABELS.flat()) expect(t.length, t).toBeLessThanOrEqual(90)
+    const s = newGame(), seen = new Set<number>(), places = new Set<number>()
+    for (let d = 0; d < 18; d++) {
+      s.totalDays = d
+      const run = facts(s), years = laid(run, 4).map((f) => f.year)
+      for (let i = 1; i < 4; i++) { expect(years[i] - years[i - 1]).toBeGreaterThanOrEqual(APART); seen.add(run[i].year); places.add(rightGap(run, i)) }
+    }
+    expect([seen.size, places.size]).toEqual([FACTS.length, 4])
+    const run = facts(s), right = [1, 2, 3].map((n) => rightGap(run, n))
+    expect(finishTimeline(s, run, right)).toBeNull() // pas de musée
+    Object.values(s.lots)[0].building = 'musee'; Object.values(s.lots)[0].buildLeft = 0
+    expect(gamesToday(s).find((g) => g.id === 'musee')).toMatchObject({ done: false })
+    expect(finishTimeline(s, run, right)).toMatchObject({ good: 3, gems: 3 })
+    expect([datesPlaced(s), timelineDone(s), finishTimeline(s, run, right)]).toEqual([3, true, null])
+  })
   it('les métiers du joueur : un titre par palier, annoncé une seule fois', () => {
     expect(Object.keys(CRAFTS).sort()).toEqual(Object.keys(NOTE).sort())
     const all = Object.values(CRAFTS).flat()
@@ -3698,7 +3717,7 @@ describe('ce que les riders disent du parc', () => {
   })
   it('le soir reparle de ce que l’on a joué dans la journée, selon le résultat', () => {
     const all = Object.values(PLAYED).flatMap((m) => Object.values(m).flat())
-    expect(new Set(all).size).toBe(54)
+    expect(new Set(all).size).toBe(63)
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(110)
     const s = newGame(), heard = new Set<string>()
     s.totalDays = 2

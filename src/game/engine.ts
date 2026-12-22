@@ -26,6 +26,7 @@ import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
 import { finishOrders, orders, type Order } from './content/orders'
 import { finishMud, lumps, type Lump } from './content/mud'
+import { facts, finishTimeline, type Fact } from './content/timeline'
 import { finishPhotos, shots, type Point as Aim, type Shot } from './content/photos'
 import { bikes, finishRepairs, type BenchId, type Bike } from './content/repairs'
 import { rivalToday, type RivalToday } from './content/rivals'
@@ -369,6 +370,23 @@ export class Engine {
     return r
   }
   closeMud() { this.washing = null; this.notify() }
+  dating: { run: Fact[]; picks: number[]; shown: boolean } | null = null // la frise, au musée
+  openTimeline() { this.dating = { run: facts(this.state), picks: [], shown: false }; this.notify() }
+  placeFact(gap: number) {
+    const d = this.dating
+    if (!d || d.shown || d.picks.length >= d.run.length - 1) return
+    d.picks.push(gap); d.shown = true
+    this.notify()
+  }
+  nextFact() { if (this.dating) this.dating.shown = false; this.notify() }
+  endTimeline() {
+    const d = this.dating, r = d && finishTimeline(this.state, d.run, d.picks)
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeTimeline() { this.dating = null; this.notify() }
   closePhotos() { this.shooting = null; this.notify() }
   closeOrders() { this.serving = null; this.notify() }
   closeRepairs() { this.repairing = null; this.notify() }

@@ -3,13 +3,14 @@ import type { GameState } from '../state'
 import { bikesFixed } from './bikesFixed'
 import { mudWashed } from './mudWashed'
 import { ordersServed } from './ordersServed'
+import { datesPlaced } from './datesPlaced'
 import { photosTaken } from './photosTaken'
 import type { PlayId } from './played'
 
 /** Bonnes réponses en tout pour chaque titre : trois par jour au mieux, le dernier demande une cinquantaine de jours. */
 export const CRAFT_AT = [5, 15, 40, 80, 150]
 export const CRAFT_TOTAL: Record<PlayId, (s: GameState) => number> = {
-  atelier: (s) => bikesFixed(s), secours: (s) => bikesFixed(s, 'secours'), snack: ordersServed, photo: photosTaken, lavage: mudWashed,
+  atelier: (s) => bikesFixed(s), secours: (s) => bikesFixed(s, 'secours'), snack: ordersServed, photo: photosTaken, lavage: mudWashed, musee: datesPlaced,
 }
 /** Un titre et ce qui change au parc ce jour-là. Les titres ne disent rien de qui les porte. */
 export const CRAFTS: Record<PlayId, [title: string, line: string][]> = {
@@ -47,6 +48,13 @@ export const CRAFTS: Record<PlayId, [title: string, line: string][]> = {
     ['Économise l’eau', 'Un seau te dure deux jours. L’autre moitié va aux fleurs du parking.'],
     ['Tutoie la gadoue', 'Elle se décolle quand tu approches. Par respect, ou par habitude.'],
     ['Fait briller la montagne', 'L’escargot Turbo a gravé une médaille. Il y travaillait depuis le printemps.'],
+  ],
+  musee: [
+    ['Lit les étiquettes', 'Même les petites, en bas. Le musée n’en revient pas.'],
+    ['Connaît le grand-bi', 'Tu as le droit de le saluer. De loin, et sans monter dessus.'],
+    ['Remonte le temps', 'Tu dates une sonnette à l’oreille. On t’apporte celles du grenier.'],
+    ['Corrige les livres', 'Une encyclopédie a répondu à ta lettre. Elle s’excuse, page 212.'],
+    ['Entre dans l’histoire', 'Une vitrine t’attend. Vide, pour l’instant : rien ne presse.'],
   ],
 }
 export const craftRank = (s: GameState, id: PlayId) => { const n = CRAFT_TOTAL[id](s); return CRAFT_AT.filter((at) => n >= at).length }
