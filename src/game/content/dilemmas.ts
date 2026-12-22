@@ -5,6 +5,7 @@ import { isBuilt, monthIndex, parkLevel } from '../sim'
 import { STORY_LENGTH, addJournal, count } from './state'
 import { souvenirOf, type Souvenir } from './souvenirs'
 import { BUILDING_DILEMMAS } from './buildingDilemmas'
+import { TRAIL_DILEMMAS } from './trailDilemmas'
 import { LONG_DILEMMAS } from './longDilemmas'
 import { LIFE_DILEMMAS } from './lifeDilemmas'
 import { RACE_DILEMMAS } from './raceDilemmas'
@@ -64,6 +65,7 @@ export interface Dilemma {
   world?: WorldId[]
   needs?: BuildingId
   missing?: BuildingId
+  element?: string // seulement si cet élément est posé sur une piste ouverte (trailDilemmas.ts)
   when?: (s: GameState) => boolean
 }
 
@@ -322,7 +324,7 @@ export const DILEMMAS: Dilemma[] = [
       { label: 'Vendre des tee-shirts « J’ai survécu »', text: 'Rupture de stock en deux heures.', out: { money: 0.25 }, risk: { chance: 0.3, text: 'Mauvais goût, disent certains. Il reste quatre cartons.', out: { money: -0.1, rep: -2 } } },
     ],
   },
-  ...BUILDING_DILEMMAS,
+  ...BUILDING_DILEMMAS, ...TRAIL_DILEMMAS,
   ...LONG_DILEMMAS,
   ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS,
   ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, ...DEED_DILEMMAS, ...TRIP_DILEMMAS, NAME_DILEMMA,
@@ -350,6 +352,7 @@ export const eligible = (s: GameState, d: Dilemma) =>
   && (!d.world || d.world.includes(WORLD_ID))
   && (!d.needs || isBuilt(s, d.needs))
   && (!d.missing || !isBuilt(s, d.missing))
+  && (!d.element || PISTES.some((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes(d.element!)))
   && (!d.when || d.when(s))
 
 const DILEMMA_GAP = 1 // jours de calme entre deux décisions
