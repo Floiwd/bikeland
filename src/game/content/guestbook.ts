@@ -1,5 +1,6 @@
 // Livre d'or : chaque soir, quelques riders racontent leur journée. Leurs avis reflètent l'état réel du parc.
 import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
+import { nightsSeen } from './nights'
 import { excusesHeard } from './excuses'
 import type { GameState } from '../state'
 import { species } from './animals'
@@ -134,6 +135,7 @@ const T: Template[] = [
   { id: 'v-cloche', stars: 5, text: 'Quelqu’un a sonné la cloche pendant toute la finale. Je n’entends plus rien, mais quelle course !', when: (s) => (s.content.counters.cloche ?? 0) >= 4, weight: 2 },
   { id: 'v-excuses', stars: 5, text: 'Je suis tombé, et quelqu’un a noté mon excuse dans un livre. Elle est entre une vache et une banane. Très fier.', when: (s) => excusesHeard(s) >= 3, weight: 2 },
   { id: 'v-riposte', stars: 5, text: 'Le directeur d’en face m’a demandé si c’était mieux ici. J’ai répondu la bouche pleine de tarte. Il a pris une part.', when: (s) => (s.content.counters['duel:dejoues'] ?? 0) > 0, weight: 2 },
+  { id: 'v-nuit', stars: 5, text: 'Venu pour une descente de nuit, reparti avec un club, un thermos et trois accords de guitare.', when: (s) => nightsSeen(s) >= 2, weight: 2 },
   { id: 'v-parrain', stars: 5, text: 'J’ai regardé l’entraînement du coureur du parc. J’ai mal aux jambes, et je n’ai pas quitté mon banc.', when: (s) => !!s.content.championship.sponsored, weight: 2 },
   // météo et événements
   { id: 'rain', stars: 4, text: 'Trempés, boueux, ravis. La machine à laver, elle, l’est moins.', when: (s) => s.weather === 'pluie', weight: 3 },
