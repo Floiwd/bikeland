@@ -38,6 +38,7 @@ import { MEMOIRS, MEMOIR_PAGES, chapterHeard, lastPage } from './memoirs'
 import { HINTS, WARMUP, WARMUP_HERE, warmupLine } from './warmup'
 import { BROCHURES } from './brochure'
 import { PITCHES, pitchOf } from './pitches'
+import { RIDDLES, SAYS, shaperIdea } from './ideas'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
@@ -2759,5 +2760,36 @@ describe('plaidoyers des bâtiments', () => {
       if (p!.face) expect(files, b.id).toContain(img(p!.face))
     }
     for (const k of Object.keys(PITCHES)) expect(BUILDINGS[k as keyof typeof BUILDINGS].build, k).toBeTruthy()
+  })
+})
+
+describe('idée du shaper', () => {
+  it('chaque élément a sa devinette, sans citer son propre nom', () => {
+    expect(Object.keys(RIDDLES).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    for (const e of ELEMENTS) {
+      const [the, it] = RIDDLES[e.id]
+      expect(the.toLowerCase()).toContain(e.name.toLowerCase())
+      expect(it.toLowerCase(), e.id).not.toContain(e.name.split(' ')[0].toLowerCase() + ' ')
+      expect(it, e.id).not.toMatch(/[.]/)
+    }
+    for (const [a, b] of Object.values(SAYS)) for (const t of [a, b]) { expect(t).toContain('{the}'); expect(t).toContain('{it}') }
+  })
+  it('propose un combo faisable à la bonne place, et se tait quand il n’y en a pas', () => {
+    const s = newGame()
+    s.money = 1e6
+    const p = PISTES.find((x) => x.level === 'verte')!, st = s.pistes[p.id]
+    st.open = true
+    st.slots = st.slots.map(() => null)
+    expect(shaperIdea(s, p.id)).toBeNull()
+    st.slots[0] = 'virage'
+    const idea = shaperIdea(s, p.id)!
+    expect(idea.slot).toBe(1)
+    st.slots[idea.slot] = idea.element
+    expect(sim.pisteCombos(s, p.id).map((c) => c.name)).toContain(idea.combo)
+    st.slots[1] = null
+    s.content.album['co-' + idea.combo] = true // déjà connu : un autre combo passe devant
+    expect(shaperIdea(s, p.id)!.combo).not.toBe(idea.combo)
+    st.slots = st.slots.map(() => 'virage')
+    expect(shaperIdea(s, p.id)).toBeNull()
   })
 })
