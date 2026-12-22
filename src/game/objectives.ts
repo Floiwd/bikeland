@@ -4,7 +4,7 @@ import { species } from './content/animals'
 import { autographs } from './content/autographs'
 import { learned } from './content/dog'
 import { posters } from './content/festival'
-import { cluesFound, hunt } from './content/treasure'
+import { cluesFound, hunt, secondClues, sequel } from './content/treasure'
 import { PUPILS, graduates } from './content/pupils'
 import { LOST_ITEMS, isFound } from './content/lostfound'
 import { loyalGroups } from './content/letters'
@@ -111,6 +111,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'annonces5', title: 'Réponds à 5 petites annonces de la gazette', progress: counter('annonces', 5), money: 40000, gems: 15 },
   { id: 'surprises6', title: 'Ramasse 6 objets posés au bord des pistes', progress: (s) => [Math.min(6, surprisesFound(s)), 6], money: 40000, gems: 15 },
   { id: 'course15', title: 'Organise 15 compétitions, et ouvre tous les formats', progress: (s) => [Math.min(15, s.content.counters.races ?? 0), 15], money: 90000, gems: 30 },
+  { id: 'tresor2', title: 'Retrouve le deuxième trésor, sous le premier', progress: (s) => [secondClues(s), sequel.riddles.length], money: 80000, gems: 25 },
   { id: 'voyages6', title: 'Envoie le minibus du club vers 6 destinations', progress: (s) => [Math.min(6, tripsSeen(s)), 6], money: 60000, gems: 20 },
   { id: 'affiche1', title: 'Réussis une fête du parc : 3 bons choix sur 3', progress: (s) => [Math.min(1, posters(s).length), 1], money: 40000, gems: 15 },
   { id: 'eleves3', title: 'Mène 3 élèves jusqu’au diplôme', progress: (s) => [Math.min(3, graduates(s).length), 3], money: 60000, gems: 25 },

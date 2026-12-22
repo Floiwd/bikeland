@@ -2,6 +2,7 @@
 import { WORLD_ID, levelOf, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { addJournal } from './state'
+import { SEQUELS } from './treasure2'
 
 /** `x`, `y` : l'endroit à toucher ; `help` : un second indice après quelques essais ; `page` : ce que raconte la boîte trouvée. */
 export interface Riddle { x: number; y: number; reach?: number; clue: string; help: string; place: string; page: string }
@@ -50,7 +51,9 @@ export const HUNTS: Record<WorldId, Hunt> = {
   },
 }
 export const hunt = HUNTS[WORLD_ID]
+export const sequel = SEQUELS[WORLD_ID]
 export const TREASURE_LEVEL = 4
+export const SEQUEL_AFTER = 3 // jours entre le premier coffre et la deuxième carte
 export const CLUE_GEMS = 3
 export const CHEST_GEMS = 25
 const REACH = 50 // rayon par défaut, en unités de la carte
@@ -62,14 +65,24 @@ const num = (s: GameState, key: string) => {
   return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0
 }
 export const cluesFound = (s: GameState) => Math.min(num(s, 'pas'), hunt.riddles.length)
+export const secondClues = (s: GameState) => Math.min(num(s, 'pas2'), sequel.riddles.length)
 export const treasureDone = (s: GameState) => cluesFound(s) >= hunt.riddles.length
 export const hasMap = (s: GameState) => levelOf(s.xp) >= TREASURE_LEVEL || cluesFound(s) > 0
+/** La carte en cours : la première, puis celle cachée sous le coffre. `key` termine le nom de ses compteurs. */
+export function currentHunt(s: GameState): { hunt: Hunt; found: number; key: '' | '2' } {
+  const second = secondClues(s)
+  const opened = treasureDone(s) && (second > 0 || Math.abs(s.totalDays - num(s, 'jour')) >= SEQUEL_AFTER)
+  return opened ? { hunt: sequel, found: second, key: '2' } : { hunt, found: cluesFound(s), key: '' }
+}
 /** L'énigme à résoudre aujourd'hui : une par jour, rien une fois le coffre ouvert. */
-export const riddle = (s: GameState): Riddle | null =>
-  !hasMap(s) || treasureDone(s) || (cluesFound(s) > 0 && num(s, 'jour') === s.totalDays) ? null : hunt.riddles[cluesFound(s)]
+export function riddle(s: GameState): Riddle | null {
+  if (!hasMap(s)) return null
+  const { hunt: h, found, key } = currentHunt(s)
+  return found >= h.riddles.length || (found > 0 && num(s, 'jour' + key) === s.totalDays) ? null : h.riddles[found]
+}
 export const helped = (s: GameState) => num(s, 'essais') >= HELP_AFTER
 
-export type Dig = { found: false; say: string } | { found: true; riddle: Riddle; gems: number; chest: boolean }
+export type Dig = { found: false; say: string } | { found: true; riddle: Riddle; gems: number; chest: Hunt | null }
 /** Un doigt cherche ici. `before` : distance de l'essai précédent, pour dire si on s'approche. */
 export function dig(s: GameState, x: number, y: number, before: number | null): (Dig & { dist: number }) | null {
   const now = riddle(s)
@@ -82,21 +95,23 @@ export function dig(s: GameState, x: number, y: number, before: number | null): 
     return { found: false, say: heat + way, dist }
   }
   const c = s.content.counters
-  c['tresor:pas'] = cluesFound(s) + 1
-  c['tresor:jour'] = s.totalDays
+  const { hunt: h, found, key } = currentHunt(s)
+  c['tresor:pas' + key] = found + 1
+  c['tresor:jour' + key] = s.totalDays
   c['tresor:essais'] = 0
-  const chest = treasureDone(s), gems = chest ? CHEST_GEMS : CLUE_GEMS
+  const chest = found + 1 >= h.riddles.length ? h : null, gems = chest ? CHEST_GEMS : CLUE_GEMS
   s.gems += gems
   if (chest) {
-    s.content.seen[TREASURE_KEY] = s.totalDays
-    addJournal(s, 'Le trésor est retrouvé', hunt.end, 'tresor/coffre-' + WORLD_ID)
+    if (!key) s.content.seen[TREASURE_KEY] = s.totalDays
+    addJournal(s, key ? 'Le double fond du trésor' : 'Le trésor est retrouvé', h.end, 'tresor/coffre-' + WORLD_ID)
   }
   return { found: true, riddle: now, gems, chest, dist }
 }
 
 /** La carte est découverte une seule fois ; ensuite, un mot chaque matin où une énigme attend serait de trop. */
 export function announceTreasure(s: GameState) {
-  if (!riddle(s) || num(s, 'annonce')) return
-  s.content.counters['tresor:annonce'] = 1
-  s.news.push({ title: 'Une carte au trésor !', text: `${hunt.intro} La première énigme t’attend dans Gestion, onglet Vie.`, img: 'tresor/carte' })
+  const { hunt: h, key } = currentHunt(s)
+  if (!riddle(s) || num(s, 'annonce' + key)) return
+  s.content.counters['tresor:annonce' + key] = 1
+  s.news.push({ title: key ? 'Une deuxième carte au trésor !' : 'Une carte au trésor !', text: `${h.intro} La première énigme t’attend dans Gestion, onglet Vie.`, img: 'tresor/carte' })
 }
