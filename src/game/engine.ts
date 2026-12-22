@@ -327,7 +327,7 @@ export class Engine {
     if (story) {
       haptic('success'); sfx('coin')
       const { who, chapter, gems } = story
-      this.state.news.unshift({ title: `${who.name}, ${chapter < who.chapters.length ? `chapitre ${chapter}` : 'dernier chapitre'}`, text: `« ${story.text} » +${gems} gemme${gems > 1 ? 's' : ''}.${chapter < who.chapters.length ? '' : ' Son histoire est dans l’album.'}`, img: who.img })
+      this.state.news.unshift({ title: !chapter ? `${who.name} passe te voir` : `${who.name}, ${chapter < who.chapters.length ? `chapitre ${chapter}` : 'dernier chapitre'}`, text: `« ${story.text} » +${gems} gemme${gems > 1 ? 's' : ''}.${chapter < who.chapters.length ? '' : ' Son histoire est dans l’album.'}`, img: who.img })
       this.notify(); this.save()
       return true
     }

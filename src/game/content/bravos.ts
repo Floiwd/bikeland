@@ -77,6 +77,8 @@ export const BRAVOS: Record<string, string> = {
   pistes5: 'Cinq pistes qui tournent. Écoute : c’est le bruit d’un vrai parc.',
   prono1: 'Papi Roger dit qu’il t’a laissé gagner. Il a dit ça en boudant.',
   pump: 'Aucun pédalier n’a été blessé pendant l’inauguration.',
+  habitues1: 'Tu as écouté jusqu’au bout. C’est rare, et cela se sait.',
+  habitues6: 'Six histoires entendues. On te garde une place sur le banc.',
   recits8: 'Huit histoires de pistes. Elles poussent mieux que l’herbe.',
   recolte: 'Cling. Ce bruit-là, on ne s’en lasse pas.',
   record1: 'Le chronomètre a été vérifié deux fois. Il est aussi surpris que toi.',

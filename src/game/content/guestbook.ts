@@ -1,4 +1,5 @@
 // Livre d'or : chaque soir, quelques riders racontent leur journée. Leurs avis reflètent l'état réel du parc.
+import { chaptersOf } from './regulars'
 import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
 import { featRank, featsDone } from './feats'
 import { found } from './surprises'
@@ -27,6 +28,8 @@ const element = (s: GameState, id: string) => open(s).some((p) => s.pistes[p.id]
 const did = (id: string) => (s: GameState) => hasSouvenir(s, id)
 /** Cette décision a déjà été proposée. */
 const met = (id: string) => (s: GameState) => Number.isFinite(s.content.seen[id])
+/** L'histoire de cet habitué est finie. */
+const heard = (id: string) => (s: GameState) => chaptersOf(s, id) >= 5
 const here = (w: WorldId) => WORLD_ID === w
 
 const T: Template[] = [
@@ -85,6 +88,12 @@ const T: Template[] = [
   { id: 'e-dalle', stars: 5, text: 'La dalle a trois cents millions d’années. Elle m’a trouvé crispé.', when: (s) => element(s, 'dalle') },
   { id: 'e-pont', stars: 5, text: 'Sur le pont suspendu, j’ai chanté pour me donner du courage. Le pont dansait. On a eu un beau moment.', when: (s) => element(s, 'pont') },
   { id: 'e-arete', stars: 5, text: 'L’arête de terre : on monte d’un côté, on redescend de l’autre, on vieillit un peu entre les deux.', when: (s) => element(s, 'arete') },
+  { id: 'r-firmin', stars: 5, text: 'Deux messieurs se sont disputé une chambre à air, puis se sont embrassés. J’ai proposé la mienne. Ils en avaient vingt-quatre.', when: heard('firmin'), weight: 2 },
+  { id: 'r-odette', stars: 5, text: 'Une dame m’a donné du gâteau en pleine descente. J’ai lâché une main. Je ne regrette rien.', when: heard('odette'), weight: 2 },
+  { id: 'r-wanda', stars: 5, text: 'Mon fils a été noté par un canard en plastique. Il a eu 12. Il s’entraîne tous les soirs.', when: heard('wanda'), weight: 2 },
+  { id: 'r-ulysse', stars: 5, text: 'On m’a chanté le prix du forfait, à deux voix. J’en ai pris un deuxième pour le refrain.', when: heard('ulysse'), weight: 2 },
+  { id: 'r-perle', stars: 5, text: 'Sur la carte de Perle, il y a un endroit marqué « ici ». J’y suis allé. C’est bien là.', when: heard('perle'), weight: 2 },
+  { id: 'r-kevin', stars: 4, text: 'Dix riders pieds nus dans leurs chaussures. J’ai demandé pourquoi. J’ai maintenant les pieds nus.', when: heard('kevin'), weight: 2 },
   { id: 'g-lucette', stars: 5, text: 'Une dame de quatre-vingt-sept ans m’a dit de tenir ma perche droite. J’ai tenu ma perche droite.', when: did('saga-lucette4') },
   { id: 'g-dolores', stars: 5, text: 'Descente de nuit avec Radio Coyote dans le casque. Dolores a salué « le rider qui freine trop ». C’était moi.', when: did('saga-radio4') },
   { id: 'g-teva', stars: 5, text: 'Mon fils a doublé un petit garçon nommé Teva, puis Teva l’a doublé. Ils s’écrivent. Par bouteille, évidemment.', when: did('saga-bouteille4') },
