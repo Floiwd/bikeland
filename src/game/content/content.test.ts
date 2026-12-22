@@ -49,6 +49,7 @@ import { NO_GEMS, NO_MONEY, REFUSAL_WORDS, refusal, whereToFind } from './refusa
 import { EPILOGUES, EPILOGUE_DAYS, EPILOGUE_GEMS, epiloguesRead, markEnd, tickEpilogues } from './epilogues'
 import { PLAQUES, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwPlaques } from './plaques'
 import { CLIENTS, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClients } from './clients'
+import { eventEffects, eventText } from './eventEffects'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -2987,5 +2988,19 @@ describe('clients mémorables', () => {
     const s = newGame()
     for (let i = 0; i < 3000; i++) sim.tick(s, 0.1)
     expect(s.content.counters[clientsKey('caisse')]).toBeGreaterThan(0)
+  })
+})
+
+describe('effet de l’événement du jour', () => {
+  it('chaque effet chiffré est dit, et rien d’autre', () => {
+    for (const ev of EVENTS) {
+      const t = eventEffects(ev)
+      expect(t.includes('affluence'), ev.id).toBe(Math.round(Math.abs(ev.demand - 1) * 100) > 0)
+      expect(t.includes('satisfaction'), ev.id).toBe(!!ev.sat)
+      expect(t.includes('groupe'), ev.id).toBe(!!ev.group)
+      expect(t, ev.id).not.toMatch(/NaN|undefined/)
+      expect(eventText(ev).length, ev.id).toBeLessThanOrEqual(230)
+    }
+    expect(eventEffects({ id: 'x', name: '', desc: '', demand: 0.8, sat: 1, wear: 1.5 })).toBe('−20 % d’affluence, +1 point de satisfaction, pistes usées 50 % plus vite.')
   })
 })

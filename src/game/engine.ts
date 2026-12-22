@@ -20,6 +20,7 @@ import { GROUP_PHOTO_GEMS, shootGroup } from './content/groupPhoto'
 import { lastPage } from './content/memoirs'
 import { refusal } from './content/refusals'
 import { markEnd } from './content/epilogues'
+import { eventText } from './content/eventEffects'
 import { rememberTalk } from './content/goodnights'
 import { DUO_GEMS, crossPaths } from './content/duos'
 import { claimRounds } from './content/rounds'
@@ -54,7 +55,7 @@ import { EXCUSES, EXCUSE_GEMS, excusesHeard, fallenAt, hearExcuse } from './cont
 import { counterPloy, ployOf } from './content/ploys'
 import { ring } from './content/raceLive'
 import { sponsorPro } from './content/races'
-import { starDef } from './events'
+import { STARS, starDef } from './events'
 import { resolveDilemma, type Resolution } from './content/dilemmas'
 import { BUILDINGS, EVENTS, PISTES, WORLD_ID, levelOf } from './data'
 import { fr } from '../ui/content/text'
@@ -221,10 +222,23 @@ export class Engine {
       this.structVersion++
       if (this.lastDay && s.event) {
         const ev = EVENTS.find((e) => e.id === s.event)
-        if (ev) this.showBanner(ev.name, ev.desc, ev.scene ? 'histoires/' + ev.scene : ev.icon)
+        if (ev) this.showBanner(ev.name, eventText(ev), ev.scene ? 'histoires/' + ev.scene : ev.icon)
       }
       this.lastDay = s.totalDays
     }
+  }
+  /** L'étiquette du jour, touchée : l'annonce du matin revient, sans attendre son tour. */
+  retellEvent() {
+    const ev = sim.eventDef(this.state)
+    if (ev) this.showBanner(ev.name, eventText(ev), ev.scene ? 'histoires/' + ev.scene : ev.icon)
+  }
+  /** L'étiquette de la star, touchée : la carte va vers elle si elle est là. */
+  findStar() {
+    const s = this.state, star = STARS.find((x) => x.id === s.starToday)
+    if (!star) return
+    const r = s.riders.find((x) => x.star === star.id && x.phase !== 'gone')
+    if (r) this.focusOn(r.x, r.y)
+    this.showToast(r ? `${star.name} est ici. Touche son vélo pour lui parler.` : `${star.name} n’est pas sur les pistes pour l’instant.`)
   }
   showBanner(title: string, text: string, img?: string) {
     this.banner = { title, text, id: Date.now(), img }
