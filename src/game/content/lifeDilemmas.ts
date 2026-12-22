@@ -106,6 +106,30 @@ const DUOS: Dilemma[] = [
       { label: 'Prêter les pistes le mercredi', text: 'Elles arrivent à huit heures et repartent quand on éteint les lumières.', out: { rep: 6, demand: [8, 8] } },
     ],
   },
+  {
+    id: 'duo-marguerite-capucine', title: 'Cinquante-six ans d’écart', img: 'portraits/star7', once: true, when: both('star7', 'star8'),
+    text: 'Marguerite apprend à Capucine les accords du participe passé. Capucine lui apprend à sauter. Elles veulent une course en duo, une ancienne et une petite par équipe.',
+    choices: [
+      { label: 'Créer la course des duos', cost: 0.2, text: 'Quarante équipes, dont un grand-père porté par sa petite-fille sur les dix derniers mètres. Règlement muet sur ce point.', out: { demand: [25, 6], rep: 6, gems: 10 } },
+      { label: 'Leur prêter la verte chaque mercredi', text: 'On entend rire d’en bas. On entend aussi des dictées.', out: { sat: [7, 7], rep: 4 } },
+    ],
+  },
+  {
+    id: 'duo-samuel-claire', title: 'Une étape pour tous', img: 'portraits/star9', once: true, when: both('star4', 'star9'),
+    text: 'Claire a son étape d’enduro, Samuel a son club. Ils posent deux feuilles sur ton bureau : le même parcours, le même jour, le même podium.',
+    choices: [
+      { label: 'Adapter tout le parcours', cost: 0.45, text: 'Des passages plus larges, des repères au sol, des bénévoles formés. La presse parle du parc, et les concurrents parlent entre eux.', out: { rep: 10, demand: [20, 9], gems: 10 } },
+      { label: 'Commencer par une spéciale commune', text: 'Une seule descente, chronométrée pour tous. Le meilleur temps du jour n’est pas celui que l’on croyait.', out: { rep: 6, sat: [5, 5] } },
+    ],
+  },
+  {
+    id: 'duo-solveig-malik', title: 'Le livre et la caméra', img: 'portraits/star10', once: true, when: both('star5', 'star10'),
+    text: 'Malik veut filmer le livre de Solveig. Solveig dit que ses meilleures pages sont celles où il ne se passe rien. Malik n’a jamais filmé rien.',
+    choices: [
+      { label: 'Produire le film', cost: 0.3, text: 'Quatre-vingt-dix minutes de silence, de pluie et de chemins. La salle est restée assise jusqu’à la dernière ligne du générique.', out: { demand: [28, 6], rep: 5, gems: 10 } },
+      { label: 'Une lecture au coin du feu', text: 'Elle lit, il ne filme pas. Tout le monde s’en souvient mieux.', out: { sat: [8, 6] } },
+    ],
+  },
 ]
 
 export const LIFE_DILEMMAS: Dilemma[] = [...LIFE, ...DUOS]

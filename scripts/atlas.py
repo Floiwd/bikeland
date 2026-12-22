@@ -66,6 +66,10 @@ CHARS = {n: (n, []) for n in base} | {
     'star4': ('rider4', [(*YEL, 232, 0.8, 0.65)]),
     'star5': ('rider1', [(*TEAL, 40, 1.1, 1.25)]),
     'star6': ('rider3', [(*RED, 192, 0.9, 0.95), (*EDGE, 192, 0.9, 0.95), (*BLUE, 22, 1.0, 1.0)]),
+    'star7': ('rider2', [(12, 38, 285, 0.65, 0.8)]),
+    'star8': ('rider5', [(200, 245, 356, 0.95, 1.05), (60, 100, 45, 1.0, 1.05)]),
+    'star9': ('rider4', [(*YEL, 105, 0.75, 0.75)]),
+    'star10': ('rider1', [(*TEAL, 356, 1.05, 1.15)]),
 }
 for name, (src, rng) in CHARS.items():
     for pose, im in list(zip(POSES, base[src])) + [('debout', idle[src])] + list(zip(['monte1', 'monte2'], back[src])):

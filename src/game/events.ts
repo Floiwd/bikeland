@@ -24,5 +24,9 @@ export const STAR_PERK: Record<string, { text: string; rep: number; boost?: numb
   star4: { text: 'conseils à tes riders', rep: 5 },
   star5: { text: 'vidéo de tes pistes au drone', rep: 4, boost: 2 },
   star6: { text: 'sorties de club', rep: 3, gems: 3 },
+  star7: { text: 'donne envie à tout le monde', rep: 6 },
+  star8: { text: 'amène toute son école', rep: 3, boost: 1 },
+  star9: { text: 'conseils d’accessibilité', rep: 6 },
+  star10: { text: 'carnet de voyage très lu', rep: 4, gems: 4 },
 }
 export const starDef = (id: string) => STARS.find((x) => x.id === id)!
