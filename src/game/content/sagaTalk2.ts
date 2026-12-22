@@ -98,4 +98,11 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'Au quatrième virage, plus personne ne perd ses dents. On y perd encore un peu ses mots.',
     'Le premier a gagné une coupe. Honoré a gagné une lanterne. Le premier a proposé d’échanger.',
   ],
+  margaux: [
+    'Mon fils veut être inspecteur des bosses. Il a déjà inspecté le canapé. Il est fermé pour travaux.',
+    'Elle m’a demandé mon âge, mon vélo, et si j’avais goûté. Dans cet ordre.',
+    'Elle a dessiné un soleil à côté de mon nom. J’ai fait toute la descente sans toucher terre.',
+    'Le préposé aux cailloux m’a rendu le mien. Il ne le trouvait pas assez rond.',
+    'Je freine avant le virage. Pas par prudence : elle regarde.',
+  ],
 }

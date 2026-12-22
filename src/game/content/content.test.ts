@@ -207,6 +207,7 @@ import { consolation } from './partners'
 import { CHAR_COUNT, CRITERIA, GUIDE_DAYS, disguise, guideReport, isInspector, nextVisit, publishGuide, sapins, unmask, unmasked } from './guide'
 import { DEEDS, scheduleDeeds } from './deeds'
 import { DEED_DILEMMAS } from './deedDilemmas'
+import { MARGAUX_DILEMMAS } from './margauxDilemmas'
 import { isBuilt } from '../sim'
 import { DAY_EVENTS } from './dayEvents'
 import { EVENT_LINES } from './eventLines'
@@ -3134,7 +3135,7 @@ describe('le Guide des Sentiers', () => {
 
 describe('les exploits', () => {
   it('chaque exploit a sa décision, et l’inverse', () => {
-    expect(DEEDS.map((d) => d.id).sort()).toEqual(DEED_DILEMMAS.map((d) => d.id).sort())
+    expect(DEEDS.map((d) => d.id).sort()).toEqual([...DEED_DILEMMAS, ...MARGAUX_DILEMMAS].map((d) => d.id).sort())
   })
   it('une seule fois, un exploit à la fois', () => {
     const s = newGame()
