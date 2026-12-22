@@ -316,3 +316,4 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .mud-names .choice { min-height: 46px; padding: 8px 14px; justify-content: center; }
 .story-img.mud-clean { width: 132px; height: 132px; }
 .mud-later { margin-top: 8px; }
+.craft small { display: block; font-weight: 500; font-size: 14px; margin-top: 3px; }

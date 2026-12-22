@@ -5,6 +5,7 @@ import { HALF, SHOTS_A_DAY, finishPhotos, framed, keepIn, missed, photosDone, ph
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
+import { Craft } from './Craft'
 import { contentImg } from './img'
 import { Print } from './Print'
 import { fr } from './text'
@@ -34,6 +35,7 @@ function Session({ engine: e, run, taken, shown }: NonNullable<Engine['shooting'
       <div className="photo-wall">{run.map((r, i) => <Print key={i} shot={r} at={taken[i]} />)}</div>
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Photos réussies : ${photosTaken(e.state)}.`)}</p>
+      <Craft s={e.state} id="photo" good={end.good} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )

@@ -6,6 +6,7 @@ import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
 import { PBar } from '../common/PBar'
+import { Craft } from './Craft'
 import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
@@ -80,6 +81,7 @@ function Wash({ engine: e, run, picks, shown }: NonNullable<Engine['washing']> &
       {marks}
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Objets reconnus : ${mudWashed(e.state)}.`)}</p>
+      <Craft s={e.state} id="lavage" good={end.good} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )
