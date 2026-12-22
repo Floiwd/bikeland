@@ -8,6 +8,7 @@ import { sfx } from '../audio'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
 import { fr } from './text'
+import { Fallen } from './Wall'
 import './content.css'
 
 const WHO = STAFF.observatoire!.name
@@ -33,7 +34,7 @@ function Session({ engine: e }: { engine: Engine }) {
   const [day] = useState(e.state.totalDays), [c] = useState(() => tonight(e.state))
   const dots = useMemo(() => skyDots(c, day), [c, day])
   const [lit, setLit] = useState<number[]>([]), [wrong, setWrong] = useState<number[]>([])
-  const [end, setEnd] = useState<SkyEnd | null>(null)
+  const [end, setEnd] = useState<SkyEnd | null>(null), [before] = useState(() => skyCount(e.state))
   const close = () => e.closeSky()
   const spot = (i: number) => {
     if (end || lit.includes(i) || wrong.includes(i)) return
@@ -62,6 +63,7 @@ function Session({ engine: e }: { engine: Engine }) {
         <>
           <p>{fr(`${WHO} : « ${end.text} »`)}</p>
           <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Constellations trouvées : ${skyCount(e.state)} sur ${SKY.length}.`)}</p>
+          <Fallen s={e.state} kind="ciel" before={before} />
           <button className="btn gold wide" onClick={close}>Continuer</button>
         </>
       ) : (

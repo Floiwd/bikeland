@@ -8,6 +8,7 @@ import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
 import { contentImg } from './img'
 import { fr } from './text'
+import { Fallen, NextMark } from './Wall'
 import './content.css'
 
 const WHO = KEEPERS.scene!.name
@@ -65,7 +66,7 @@ function Stage({ day, onEnd }: { day: number; onEnd: (rounds: number) => void })
 
 function Concert({ engine: e }: { engine: Engine }) {
   const [band] = useState(() => onStage(e.state)) // le même jusqu'au dernier mot
-  const [going, setGoing] = useState(false)
+  const [going, setGoing] = useState(false), [before] = useState(() => encoreBest(e.state))
   const [end, setEnd] = useState<ReturnType<typeof finishEncore>>(null)
   const close = () => e.closeEncore()
   if (end) return (
@@ -74,6 +75,7 @@ function Concert({ engine: e }: { engine: Engine }) {
       <h2>{end.rounds === ROUNDS ? 'Le morceau entier !' : end.rounds ? `Une phrase de ${FIRST + end.rounds - 1} notes` : 'Les lumières s’éteignent'}</h2>
       <p>{fr(`${end.band} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}${end.record ? 'Nouveau record !' : encoreBest(e.state) ? `Ton record : ${encoreBest(e.state)} notes.` : `${WHO} range les câbles. On réessaiera.`}`)}</p>
+      <Fallen s={e.state} kind="rappel" before={before} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )
@@ -89,6 +91,7 @@ function Concert({ engine: e }: { engine: Engine }) {
       <p>{fr(`« ${band.hello} »`)}</p>
       <p>{fr('Le groupe joue quelques notes. Répète-les dans l’ordre : à chaque fois, il en ajoute une.')}</p>
       <p className="muted small">Le son aide, mais les instruments s’allument aussi.</p>
+      <NextMark s={e.state} kind="rappel" />
       <button className="btn gold wide" onClick={() => { haptic('light'); setGoing(true) }}>Monter sur scène</button>
       <button className="btn ghost wide mud-later" onClick={close}>Plus tard</button>
     </Modal>

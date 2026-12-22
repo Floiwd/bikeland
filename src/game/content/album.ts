@@ -5,6 +5,7 @@ import { ENCOUNTERS } from './encounters'
 import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
 import { LEAP_BOOK, bestOf } from './leap'
+import { ALL_KINDS, KINDS, WALL, markName, type RecordKind } from './wall'
 import { SKY as CONSTELLATIONS, skyFound } from './sky'
 import { caseBack } from './detective'
 import { HOSTING, isFriend } from './hosting'
@@ -131,6 +132,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'cris', name: 'Le cahier des cris', found: (s, key) => { const [id, at] = key.split(':'); return bestOf(s, id) >= Number(at) },
     note: 'Tous les trois jours, à l’airbag, Yolande note le cri d’un élève différent. Un vrai tour ouvre sa page, un dix la termine.',
     items: LEAP_BOOK.map((x) => ({ key: `${x.id}:${x.at}`, name: x.title, img: x.img, hint: x.at === 10 ? `Un cri à 10 avec ${x.name}` : `Un tour bien posé avec ${x.name}`, back: `Yolande : ${x.text}` })),
+  },
+  {
+    id: 'mur', name: 'Le mur des records', found: (s, key) => { const [k, at] = key.split(':'); return KINDS[k as RecordKind].best(s) >= Number(at) },
+    note: 'Aux rendez-vous de l’onglet Vie, l’équipe a laissé ses records au mur. Fais aussi bien, et la photo entre ici.',
+    items: ALL_KINDS.flatMap((k) => WALL[k].map((m) => ({ key: `${k}:${m.at}`, name: markName(m), img: 'gerants/' + m.who, hint: `${KINDS[k].name} : ${KINDS[k].say(m.at)}`, back: `${KINDS[k].name}, ${KINDS[k].say(m.at)}. « ${m.beaten} »` }))),
   },
   {
     id: 'enquetes', name: 'Affaires classées', found: (s, key) => casesClosed(s) > Number(key),

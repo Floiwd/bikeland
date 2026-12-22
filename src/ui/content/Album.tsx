@@ -49,7 +49,7 @@ export function Album() {
                   const painted = /^(histoires|nuits|voyages|partenaires)\//.test(i.img)
                   const mine = ok ? i.print?.at(s) : null
                   const face = <>
-                    {mine ? <Print shot={i.print!.shot} at={mine} /> : ok && i.sky ? <Figure id={i.sky} /> : <img className={isPortrait(i.img) ? 'portrait' : ok && painted ? 'scene' : ''} src={ok || !(painted || i.img.startsWith('ico-')) ? src(i.img) : icon('cadenas')} alt="" loading="lazy" />}
+                    {mine ? <Print shot={i.print!.shot} at={mine} /> : ok && i.sky ? <Figure id={i.sky} /> : <img className={isPortrait(i.img) ? 'portrait' : ok && painted ? 'scene' : ''} src={ok || !(painted || /^(ico-|gerants\/)/.test(i.img)) ? src(i.img) : icon('cadenas')} alt="" loading="lazy" />}
                     <b>{ok ? i.name : '???'}</b>
                     {!ok && <span>{i.hint}</span>}
                   </>
