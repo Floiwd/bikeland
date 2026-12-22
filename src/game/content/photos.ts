@@ -43,6 +43,34 @@ export const SCENES: Record<WorldId, Scene[]> = {
       at(71, 29, 'Un croissant de lune, en plein jour.', 'Occupé'),
       at(11, 43, 'La queue-de-cheval, tout au bout de la queue.', 'Deux queues sur une photo'),
       at(54, 43, 'Celui dont c’est enfin le tour. Presque.', 'L’espoir')] },
+    { img: 'histoires/encheres', ratio: 239 / 240, subjects: [
+      at(19, 50, 'Le client du premier rang. Il ne lève jamais la main.', 'Adjugé au monsieur barbu'),
+      at(44, 12, 'Ce qui va faire « bam ».', 'Une fois, deux fois'),
+      at(69, 64, 'Le lot numéro quatre. Il flotte.', 'Mise à prix : deux euros')] },
+    { img: 'histoires/jalon-5', ratio: 260 / 260, subjects: [
+      at(12, 70, 'La petite rousse à la fraise. La glace, bien sûr.', 'Parfum préféré'),
+      at(48, 41, 'Celui du fond, à casquette bleue.', 'Moi aussi, je suis là'),
+      at(44, 84, 'Le cône au chocolat, au premier plan. Il ne tiendra pas.', 'Portrait d’un disparu')] },
+    { img: 'histoires/vache', ratio: 240 / 240, subjects: [
+      at(54, 46, 'Ce qui l’annonce de loin.', 'Do, ré, meuh'),
+      at(20, 81, 'Son dessert, tout jaune.', 'Menu du jour'),
+      at(83, 30, 'Le sommet, derrière elle. Elle ne se retourne jamais.', 'Elle l’a déjà vu')] },
+    { img: 'histoires/rep-anselme', ratio: 255 / 240, subjects: [
+      at(41, 36, 'Un papillon qui ne vole pas.', 'Tenue de sortie'),
+      at(34, 60, 'Tout ce qu’il sait, bien serré sous le bras.', 'Le bagage'),
+      at(73, 71, 'Ce qui amortit, en doré.', 'Du ressort')] },
+    { img: 'histoires/stagiaire', ratio: 225 / 240, subjects: [
+      at(42, 28, 'Un regard qui attend cinq heures.', 'Bientôt la pause'),
+      at(78, 64, 'De quoi tenir jusqu’au soir, avec un bouchon.', 'L’eau de quatorze heures'),
+      at(41, 65, 'Son rapport de stage. Il y a surtout des dessins.', 'Page une')] },
+    { img: 'histoires/cafetiere', ratio: 224 / 240, subjects: [
+      at(51, 70, 'Ce que tout le monde regarde tomber, goutte à goutte.', 'Encore une minute'),
+      at(77, 77, 'La seule tasse servie. Personne n’avoue.', 'À qui est-elle ?'),
+      at(63, 28, 'Celui qui n’y croit plus.', 'Panne de matin')] },
+    { img: 'histoires/chaises', ratio: 220 / 240, subjects: [
+      at(32, 49, 'Ce qui rend sa voix très grande.', 'Un, deux, un, deux'),
+      at(84, 39, 'Le rider en bleu, au fond. Ils parlent de lui.', 'Commenté en direct'),
+      at(54, 38, 'Le barbu en orange. L’autre lui coupe la parole.', 'Le spécialiste')] },
   ],
   canyon: [
     { img: 'histoires/chili', ratio: 232 / 240, subjects: [
@@ -73,6 +101,34 @@ export const SCENES: Record<WorldId, Scene[]> = {
       at(37, 10, 'Le veilleur de nuit. Il fait des heures en plus.', 'Complet'),
       at(22, 78, 'L’unique cliente. Elle est garée depuis longtemps.', 'Moteur froid'),
       at(57, 31, 'La pointe de la flèche. On ne sait plus ce qu’elle montre.', 'Par là')] },
+    { img: 'histoires/buse', ratio: 240 / 240, subjects: [
+      at(47, 42, 'Trois affamés sur un balcon.', 'À table'),
+      at(40, 14, 'Leur mère. Elle surveille mon crayon.', 'Vue perçante'),
+      at(83, 62, 'Le chemin, à droite. Personne dessus, pour une fois.', 'Une ligne pour demain')] },
+    { img: 'histoires/virevoltants', ratio: 235 / 240, subjects: [
+      at(42, 59, 'Le module. Il est quelque part là-dessous.', 'Fouilles sportives'),
+      at(73, 87, 'La petite boule qui arrive après les autres.', 'En retard à la réunion'),
+      at(51, 20, 'Le haut du tas. Hier, il n’y était pas.', 'Nouveau sommet')] },
+    { img: 'histoires/falaise', ratio: 229 / 240, subjects: [
+      at(41, 25, 'Celui de devant. Il ne faut pas qu’il éternue.', 'Au-dessus de ses moyens'),
+      at(83, 28, 'Le deuxième. Il a vu passer le premier, il y va quand même.', 'Après toi'),
+      at(64, 81, 'Tout en bas, un peu d’eau.', 'Le témoin silencieux')] },
+    { img: 'histoires/ouvre-canyon-foret', ratio: 240 / 240, subjects: [
+      at(51, 72, 'Ce qui va tout ouvrir.', 'Clac'),
+      at(36, 36, 'Un foulard très officiel.', 'Rouge cérémonie'),
+      at(80, 55, 'Les invités du fond, en laine.', 'Public frisé')] },
+    { img: 'histoires/radiopirate2', ratio: 262 / 260, subjects: [
+      at(71, 57, 'L’oreille de tout le désert.', 'À l’antenne'),
+      at(14, 88, 'Le carburant de l’émission.', 'Encore chaud'),
+      at(60, 9, 'La seule étoile qu’on peut éteindre.', 'Lumière de studio')] },
+    { img: 'histoires/crotale', ratio: 187 / 240, subjects: [
+      at(60, 5, 'La tête. De loin. Très loin.', 'Zoom, merci'),
+      at(85, 29, 'L’instrument de musique.', 'Solo de sonnette'),
+      at(40, 50, 'Le canapé, si l’on peut dire.', 'Un nœud de deux mètres')] },
+    { img: 'histoires/paleontologue', ratio: 224 / 240, subjects: [
+      at(61, 80, 'Le plus vieux de la photo.', 'Cent millions de bougies'),
+      at(50, 28, 'Un sourire de découverte.', 'Elle l’a vu en premier'),
+      at(84, 66, 'Ce qu’il a fallu porter jusqu’ici.', 'Pinceaux et sandwichs')] },
   ],
   ile: [
     { img: 'histoires/bouteille2', ratio: 261 / 260, subjects: [
@@ -103,6 +159,34 @@ export const SCENES: Record<WorldId, Scene[]> = {
       at(35, 40, 'La fleur. Elle a trouvé le meilleur des vases.', 'Fleur de tête'),
       at(14, 47, 'Celui qui attend à l’ombre, sur sa béquille.', 'Le vélo fait la sieste'),
       at(77, 84, 'Le chapeau de droite. Il est fini, il attend une tête.', 'Taille unique')] },
+    { img: 'histoires/crabes', ratio: 231 / 240, subjects: [
+      at(30, 88, 'Le premier rang, à gauche. Il sait qu’il est beau.', 'Chef de file'),
+      at(58, 17, 'Le rocher. Lui, au moins, marche droit.', 'Repère pour les crabes'),
+      at(75, 86, 'Son rival, à droite. Pinces levées.', 'On se retrouve à l’arrivée')] },
+    { img: 'histoires/tortue', ratio: 244 / 240, subjects: [
+      at(76, 37, 'La doyenne, de profil. Elle a tout son temps, pas nous.', 'Quatre-vingts ans, sans filtre'),
+      at(10, 30, 'Une tache orange. Elle l’a vue avant toi.', 'Goûter en vue'),
+      at(42, 48, 'Sa maison. Aucun loyer.', 'Toiture d’origine')] },
+    { img: 'histoires/pirogue', ratio: 229 / 240, subjects: [
+      at(39, 44, 'Le premier rameur. Les autres font comme lui.', 'Et… hop !'),
+      at(60, 16, 'L’arrivée. Enfin, juste derrière.', 'Encore un petit bout'),
+      at(80, 39, 'Celui du fond. Il dit qu’il rame.', 'L’effort discret')] },
+    { img: 'histoires/volcan', ratio: 215 / 240, subjects: [
+      at(58, 8, 'Le petit nuage qui vient d’en bas.', 'Rien à signaler, ou presque'),
+      at(41, 73, 'L’endroit où il note que tout va bien.', 'Bulletin du jour'),
+      at(30, 32, 'Un calme à toute épreuve. C’est son métier.', 'Garder la tête froide')] },
+    { img: 'histoires/ouvre-ile-foret', ratio: 240 / 240, subjects: [
+      at(31, 31, 'Celle qui préside. Regarde ce chignon.', 'Madame la présidente'),
+      at(55, 57, 'Les ciseaux de l’île.', 'On ne discute pas'),
+      at(65, 80, 'L’invité du milieu. Il est venu de côté.', 'Entrée remarquée')] },
+    { img: 'histoires/bouteille', ratio: 263 / 260, subjects: [
+      at(49, 61, 'Une lettre sans timbre.', 'Courrier du large'),
+      at(33, 27, 'Un casque percé de partout, exprès.', 'Tête bien aérée'),
+      at(73, 19, 'La fumée tranquille, à l’horizon.', 'L’expéditeur ?')] },
+    { img: 'histoires/secousse', ratio: 222 / 240, subjects: [
+      at(58, 73, 'Le plus gros caillou. Ce matin, il était ailleurs.', 'Déménagement'),
+      at(75, 42, 'Le rider en bleu. Il a laissé passer l’autre d’abord.', 'La prudence'),
+      at(81, 16, 'Le palmier. Il danse encore un peu.', 'Dernière secousse')] },
   ],
 }
 
