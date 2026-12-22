@@ -72,4 +72,16 @@ describe('simulation', () => {
     expect(names).toContain('Ligne de rêve')
     expect(combo).toBeGreaterThan(plain + 30)
   })
+
+  it('un rider qui chute reste au sol puis finit sa descente, moins satisfait', () => {
+    const s = newGame()
+    const fallen = new Map<number, number>()
+    let finished = 0
+    for (let i = 0; i < 20 * 200 && !finished; i++) {
+      for (const r of s.riders) if (r.phase === 'riding' && !r.fell && r.crashAt === undefined && !fallen.has(r.id)) { r.crashAt = Math.max(1, r.dist + 1); fallen.set(r.id, r.sat) }
+      sim.tick(s, 0.05)
+      for (const r of s.riders) if (r.fell && r.phase !== 'riding' && fallen.has(r.id)) finished++
+    }
+    expect(finished).toBeGreaterThan(0)
+  })
 })

@@ -176,6 +176,7 @@ export class Engine {
   buyLot(id: string) { this.apply(sim.buyLot(this.state, id), 'Emplacement acheté : choisis quoi y construire') }
   construct(id: string, b: Constructible) {
     const ok = this.apply(sim.construct(this.state, id, b), 'Chantier lancé !')
+    if (ok) sfx('build')
     if (ok) this.select({ type: 'building', id: b })
   }
   rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }

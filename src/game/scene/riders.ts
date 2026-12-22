@@ -4,6 +4,8 @@ import { PISTES, pathLength } from '../data'
 import type { Engine } from '../engine'
 import type { Rider } from '../state'
 import { isBuilt } from '../sim'
+import { sfx } from '../../ui/audio'
+import type { ViewRect } from './sky'
 import type { Frames } from './atlas'
 import type { Particles } from './particles'
 
@@ -41,6 +43,9 @@ const hash = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return
 
 export class RidersLayer {
   readonly emotes = new Container()
+  /** partie visible du monde et proximité de la caméra (0..1), pour doser les sons */
+  view: ViewRect = { x: 0, y: 0, w: 0, h: 0 }
+  near = 0
   private views = new Map<number, View>()
   private free: View[] = []
   spots: Record<string, Spot[]> = {}
@@ -71,7 +76,7 @@ export class RidersLayer {
     }
   }
 
-  private view(r: Rider): View {
+  private viewOf(r: Rider): View {
     let v = this.views.get(r.id)
     if (v) return v
     v = this.free.pop()
@@ -137,7 +142,7 @@ export class RidersLayer {
     for (const r of s.riders) {
       if (r.phase === 'inNavette' || r.phase === 'gone' || (r.phase === 'inLift' && r.pisteId === 'rouge')) continue
       seen.add(r.id)
-      const v = this.view(r)
+      const v = this.viewOf(r)
       if (v.phase !== r.phase) { this.onPhase(r, v, v.phase); v.phase = r.phase }
       // gros saut (embarquement, changement de lieu) : on recale sans glisser à travers la carte
       if (Math.hypot(r.x - v.x, r.y - v.y) > 60) { v.x = r.x; v.y = r.y; v.vx = v.vy = 0 }
@@ -208,6 +213,19 @@ export class RidersLayer {
     this.updateEmotes(dt)
   }
 
+  private inView(v: View) {
+    const q = this.view
+    return v.x > q.x && v.x < q.x + q.w && v.y > q.y && v.y < q.y + q.h
+  }
+  private sound(kind: 'jump' | 'land' | 'crash', v: View) {
+    if (this.near > 0.15 && this.inView(v)) sfx(kind, this.near)
+  }
+  countInView() {
+    let riding = 0, people = 0
+    for (const v of this.views.values()) if (this.inView(v)) { if (v.phase === 'riding') riding++; else people++ }
+    return { riding, people }
+  }
+
   /** Parcourt les riders en descente (lampes frontales). */
   forEachRiding(cb: (x: number, y: number, dir: number) => void) {
     for (const v of this.views.values()) if (v.phase === 'riding') cb(v.x, v.y - v.h, v.dir)
@@ -266,6 +284,7 @@ export class RidersLayer {
       }
       break
     }
+    if (!v.air && air) this.sound('jump', v)
     if (v.air && !air) this.land(v, wet)
     v.air = air
     if (!air && !h) {
@@ -284,11 +303,13 @@ export class RidersLayer {
   }
 
   private land(v: View, wet: boolean) {
+    this.sound('land', v)
     this.fx.emit(wet ? 'boue' : 'poussiere2', v.x, v.y + 1, { vy: -4 })
     if (!wet) this.fx.emit('terre', v.x + v.dir * 3, v.y + 1, { vx: v.dir * 8, vy: -14, size: 0.7 })
   }
 
   private crash(v: View, wet: boolean) {
+    this.sound('crash', v)
     for (let i = 0; i < 3; i++) this.fx.emit(wet ? 'boue' : 'poussiere2', v.x + (i - 1) * 7, v.y + 1, { size: 0.8, life: 0.6 })
     this.fx.emit('terre', v.x, v.y, { vy: -20, size: 1.3 })
   }

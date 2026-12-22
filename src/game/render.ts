@@ -6,6 +6,7 @@ import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
 import { Particles } from './scene/particles'
 import { RidersLayer } from './scene/riders'
+import { setScene, sfx } from '../ui/audio'
 import { Crowd } from './scene/crowd'
 import { Sky } from './scene/sky'
 import { Wildlife } from './scene/wildlife'
@@ -510,6 +511,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
   let lastFocus = 0
   let liftT = 0
+  let soundT = 0
+  sky.onThunder = () => sfx('thunder')
   // ---------- Boucle ----------
   app.ticker.add((ticker) => {
     const dt = ticker.deltaMS / 1000
@@ -530,6 +533,12 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     sky.update(dt, s, view, app.screen.width, app.screen.height)
     wildlife.update(dt, now, s, view, sky.night)
     crowd.update(now, s.dayOver <= 0)
+    riders.view = view
+    riders.near = Math.max(0, Math.min(1, (z - 0.6) / 1.8))
+    if ((soundT += dt) > 0.3) {
+      soundT = 0
+      setScene({ weather: s.weather, near: riders.near, race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
+    }
 
     // sièges du télésiège : boucle montante
     if (liftSeats.length) {
