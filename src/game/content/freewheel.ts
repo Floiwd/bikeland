@@ -18,7 +18,7 @@ export const SUN_TIME = 2 // secondes de jour gagnées par rayon attrapé
 export const SUN_REACH = 85 // à quelle distance on l'attrape
 
 const dice = (n: number) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x) }
-export interface Hills { xs: number[]; ys: number[]; suns: { x: number; y: number }[]; marks: { x: number; at: number; push: number }[]; gust?: number } // gust : l'élan que donne un soleil, dans une course où le temps ne manque pas ; marks : les éléments d'une piste, sur leur crête ; suns : les rayons de soleil, suspendus au-dessus de la pente
+export interface Hills { xs: number[]; ys: number[]; suns: { x: number; y: number }[]; marks: { x: number; at: number; push: number }[]; gust?: number; dozers: { x: number; kind: number }[] } // dozers : les animaux assoupis sur la pente ;  gust : l'élan que donne un soleil, dans une course où le temps ne manque pas ; marks : les éléments d'une piste, sur leur crête ; suns : les rayons de soleil, suspendus au-dessus de la pente
 /** Le caractère de chaque montagne : la largeur d'une demi-bosse, ce qui la fait varier, et sa hauteur. */
 const RELIEF: Record<WorldId, { half: number; vary: number; tall: number }> = {
   alpes: { half: 190, vary: 150, tall: 55 }, // des alpages réguliers
@@ -46,7 +46,15 @@ export function hills(day: number, world: WorldId = 'alpes', line?: Line): Hills
   }
   const suns: Hills['suns'] = []
   for (let i = 7; i < xs.length; i += 5 + 2 * Math.floor(1.99 * dice(day * 3 + i))) suns.push({ x: xs[i] - 20, y: ys[i] - 175 - 45 * dice(day * 17 + i) }) // crêtes et creux à tour de rôle : les uns se cueillent en passant, les autres demandent un grand saut
-  return { xs, ys, suns, marks }
+  return { xs, ys, suns, marks, dozers: [] }
+}
+export const HOP = 42 // hauteur à laquelle on passe au-dessus d'un animal
+const HOP_PUSH = 40, BUMP = 70 // l'élan gagné en sautant, perdu en freinant pour le laisser passer
+/** Des animaux dorment juste derrière certaines crêtes : qui s'envole leur passe par-dessus. */
+export function withDozers(h: Hills, day: number, kinds: number): Hills {
+  const dozers: Hills['dozers'] = []
+  for (let i = 7; i < h.xs.length - 1; i += 6 + 2 * Math.floor(1.99 * dice(day * 5 + i))) dozers.push({ x: h.xs[i] + (h.xs[i + 1] - h.xs[i]) * 0.42, kind: (day + dozers.length) % kinds })
+  return { ...h, dozers }
 }
 const at = (h: Hills, x: number) => { let a = 0, b = h.xs.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (h.xs[m] <= x) a = m; else b = m } return a }
 export function heightAt(h: Hills, x: number): number {
@@ -71,15 +79,17 @@ export const KNACKS = {
 
 export type Landing = 'parfait' | 'bien' | 'dur'
 /** `vx`, `vy` : la vitesse ; `air` : secondes depuis l'envol ; `row` : réceptions parfaites de suite. */
-export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number; best: number; sun: number; seen: number; mark: number; knack: Knack } // sun : rayons attrapés ; seen : le prochain à croiser ; mark : éléments de piste passés ; best : la plus longue série de réceptions parfaites
-export const start = (h: Hills, knack: Knack = PLAIN): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0, sun: 0, seen: 0, mark: 0, knack })
+export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number; best: number; sun: number; seen: number; mark: number; knack: Knack; met: number; over: number[] } // met : animaux croisés ; over : ceux que l'on a sautés ; sun : rayons attrapés ; seen : le prochain à croiser ; mark : éléments de piste passés ; best : la plus longue série de réceptions parfaites
+export const start = (h: Hills, knack: Knack = PLAIN): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0, sun: 0, seen: 0, mark: 0, knack, met: 0, over: [] })
 /** Secondes avant la nuit. */
 export const daylight = (b: Bike) => Math.max(0, RUN_TIME + b.knack.day + b.sun * SUN_TIME - b.time)
-const shove = (b: Bike, push: number) => { const v = Math.max(1, Math.hypot(b.vx, b.vy)), k = Math.min(FAST, v + push) / v; b.vx *= k; b.vy *= k }
+const shove = (b: Bike, push: number) => { const v = Math.max(1, Math.hypot(b.vx, b.vy)), k = Math.max(SLOW, Math.min(FAST, v + push)) / v; b.vx *= k; b.vy *= k }
 /** Un pas de temps. Rend la réception, s'il y en a eu une vraie. */
 export function step(h: Hills, b: Bike, heavy: boolean): Landing | null {
   const how = roll(h, b, heavy), s = h.suns[b.seen]
   if (Math.hypot(b.x - s.x, b.y - 50 - s.y) < b.knack.reach) { b.sun++; b.seen++; if (h.gust) shove(b, h.gust) } else if (b.x > s.x + b.knack.reach) b.seen++
+  const d = h.dozers[b.met]
+  if (d && b.x > d.x) { b.met++; if (heightAt(h, b.x) - b.y > HOP) { b.over = [...b.over, d.kind]; shove(b, HOP_PUSH) } else shove(b, -BUMP) }
   const m = h.marks[b.mark]
   if (m && b.x > m.x) { shove(b, m.push); b.mark++ } // un élément bien bâti relance
   return how

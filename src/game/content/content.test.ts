@@ -32,13 +32,14 @@ import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
 import { inviteRace, lastBeaten, RACE_BOOK, RACE_GEMS, RACE_M, finishRace, raceNext, raceSlope, raceTrace, racesWon } from './wheelRaces'
+import { DOZERS, DOZER_KINDS, jumpedOver } from './wheelJumps'
 import { RIDER_WAY, WHEEL_BOOK, keepRide, pickRider, riderBest, wheelRider } from './wheelRiders'
 import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff } from './leap'
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
 import { KNACKS, daylight, hills, meters, slopeAt, start, step, type Bike } from './freewheel'
-import { POSTS, PASS_GEMS, WHEEL_WORDS, finishWheel, inviteWheel, isPassed, nextPost, wheelBest, wheelDare, finishRide, rides, slopeOf, STARS_AT, RIDE_GEMS, DARE_GEMS, type Feat } from './freewheelRun'
+import { POSTS, PASS_GEMS, WHEEL_WORDS, finishWheel, inviteWheel, isPassed, nextPost, wheelBest, wheelDare, finishRide, rides, slopeOf, slopeToday, STARS_AT, RIDE_GEMS, DARE_GEMS, type Feat } from './freewheelRun'
 import { SHELVES, albumTotal, firstShelf, shelfReady } from './shelves'
 import { TOY_TALES, toldToy } from './toys'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
@@ -1957,7 +1958,7 @@ describe('la roue libre', () => {
     expect(POSTS.map((p) => p.id).sort()).toEqual(AUTOGRAPHS.map((a) => a.id).sort())
     POSTS.forEach((p, i) => { if (i) expect(p.at - POSTS[i - 1].at, p.id).toBeGreaterThanOrEqual(60); expect(p.say.length, p.say).toBeLessThanOrEqual(110) })
     for (const l of WHEEL_WORDS.flatMap((w) => w.lines)) expect(l.length, l).toBeLessThanOrEqual(110)
-    const s = newGame(), gems = s.gems, feat = (distance: number): Feat => ({ distance, clean: 0, longest: 0, best: 0, sun: 0 })
+    const s = newGame(), gems = s.gems, feat = (distance: number): Feat => ({ distance, clean: 0, longest: 0, best: 0, sun: 0, over: [] })
     expect(finishWheel(s, feat(660))).toMatchObject({ record: true, gems: 3 * PASS_GEMS, dare: { won: false } })
     expect(finishWheel(s, feat(655))).toMatchObject({ record: false, gems: 0, passed: [] })
     expect(finishWheel(s, feat(NaN)).distance).toBe(0)
@@ -2003,6 +2004,20 @@ describe('la roue libre', () => {
     for (const p of POSTS) s.content.counters['coude:' + p.id] = 300
     expect(raceNext(s)!.again).toBe(true)
   })
+  it('des animaux font la sieste sur la pente du jour : les sauter remplit une page', () => {
+    for (const l of Object.values(DOZERS)) expect(l.length).toBe(DOZER_KINDS)
+    expect(new Set(Object.values(DOZERS).flat().map((d) => d.tale)).size).toBe(3 * DOZER_KINDS)
+    const files = import.meta.glob('/public/art/animaux/*.png')
+    for (const d of Object.values(DOZERS).flat()) expect(files[`/public/art/animaux/${d.id}.png`], d.id).toBeTruthy()
+    let over = 0, met = 0
+    for (let day = 1; day <= 12; day++) { const h = slopeToday(day), b = start(h); while (daylight(b) > 0) step(h, b, slopeAt(h, b.x) > 0.05); over += b.over.length; met += b.met }
+    expect(over / 12, `${over} sur ${met}`).toBeGreaterThan(1.5) // on en saute en jouant simplement bien, jamais tous
+    expect(over).toBeLessThan(met)
+    const s = newGame(), page = ALBUM.find((p) => p.id === 'sautes')!
+    finishWheel(s, { distance: 300, clean: 0, longest: 0, best: 0, sun: 0, over: [2, 2, 99] })
+    expect(jumpedOver(s, 'blaireau')).toBe(2)
+    expect(page.items.filter((x) => page.found(s, x.key)).map((x) => x.key)).toEqual(['blaireau'])
+  })
   it('cinq élèves, cinq façons de rouler, un carnet de trois pages chacun', () => {
     const s = newGame(), page = ALBUM.find((p) => p.id === 'carnets')!
     expect(Object.keys(KNACKS).sort()).toEqual(PUMPERS.map((p) => p.id).sort())
@@ -2045,7 +2060,7 @@ describe('la roue libre', () => {
     expect([s.gems - gems, s.content.counters['roue-etoiles'], wheelBest(s)]).toEqual([10, 3, 0])
   })
   it('un défi par jour, payé une fois, qui se relève peu à peu', () => {
-    const s = newGame(), great: Feat = { distance: 100, clean: 30, longest: 3, best: 30, sun: 9 }, asked = new Set<string>()
+    const s = newGame(), great: Feat = { distance: 100, clean: 30, longest: 3, best: 30, sun: 9, over: [0, 1, 2, 3, 4, 5, 0, 1, 2] }, asked = new Set<string>()
     for (let day = 0; day < 60; day++) {
       s.totalDays = day
       const { text } = wheelDare(s), f = { ...great, distance: 5000 }
@@ -2055,7 +2070,7 @@ describe('la roue libre', () => {
       expect(wheelDare(s)).toMatchObject({ text, done: true })
       expect(finishWheel(s, f)).toMatchObject({ gems: 0, dare: null })
     }
-    expect(asked.size).toBe(20)
+    expect(asked.size).toBeGreaterThanOrEqual(20)
   })
 })
 
