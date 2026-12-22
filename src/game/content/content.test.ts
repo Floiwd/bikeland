@@ -92,6 +92,7 @@ import { TRACE_DILEMMAS } from './traceDilemmas'
 import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
 import { recall, toBeContinued } from './recall'
+import { TALES, taleDone, talePages, talePathsLeft } from './storybook'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { PENPAL_DILEMMAS } from './penpalDilemmas'
@@ -377,7 +378,26 @@ describe('décisions', () => {
     expect(recall(s, 'pret4')).toEqual({ title: dilemmaById('pret3')!.title, days: 4, episode: 4 })
     play('pret4', 0)
     expect(toBeContinued(play('pret5a', 0).out)).toBe(false)
-    expect(c.counters['choix:pret5a']).toBeUndefined()
+    expect(c.counters['choix:pret5a']).toBe(0)
+  })
+  it('les grandes histoires se relisent en entier, sans dévoiler la suite', () => {
+    expect(TALES.filter((t) => !t.world).map((t) => t.first)).toEqual(LONG_STORIES)
+    for (const t of TALES) expect(dilemmaById(t.first), t.first).toBeDefined()
+    const s = newGame(), c = s.content, t = TALES.find((x) => x.first === 'pret1')!
+    s.money = 1e6
+    const play = (id: string, choice: number) => { c.dilemma = id; c.seen[id] = s.totalDays; resolveDilemma(s, choice, 0.99); s.totalDays += 4 }
+    expect(talePages(s, t)).toEqual([])
+    c.dilemma = 'pret1'; c.seen.pret1 = 1
+    expect(talePages(s, t)).toEqual([]) // pas encore répondu
+    play('pret1', 2); play('pret2c', 1)
+    expect(talePages(s, t).map((p) => p.label)).toEqual([dilemmaById('pret1')!.choices[2].label, dilemmaById('pret2c')!.choices[1].label])
+    expect(taleDone(s, t)).toBe(false)
+    delete c.counters['choix:pret2c'] // un épisode vécu avant que les choix soient gardés
+    play('pret3', 1); play('pret4', 1); play('pret5b', 0)
+    expect(talePages(s, t).map((p) => p.id)).toEqual(['pret1', 'pret2c', 'pret3', 'pret4', 'pret5b'])
+    expect(talePages(s, t)[1].label).toBeUndefined()
+    expect(taleDone(s, t)).toBe(true)
+    expect(talePathsLeft(s, t)).toBe(3)
   })
   it('chaque bâtiment qu’on construit amène au moins une décision', () => {
     for (const b of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) if (b !== 'caisse') expect(DILEMMAS.some((d) => d.needs === b && !d.followUp), b).toBe(true)
