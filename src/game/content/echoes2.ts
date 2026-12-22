@@ -8,6 +8,9 @@ import { thanked } from './lostfound'
 import { notebook } from './notebooks'
 import { quizDone, quizGood, quizLast } from './paperQuiz'
 import { STORED, panelsDone } from './panels'
+import { WORDS, wordsKnown } from './lexicon'
+import { wholeSeen } from './puzzleEnds'
+import { CARVED, tablesSet } from './tilt'
 import { VERSES, campsDone } from './pitchCamp'
 import { placesVisited } from './placesAgain'
 import { SAFES, safesOpened } from './safes'
@@ -83,26 +86,41 @@ export const PANEL_TALK = [
   'J’ai touché un panneau. Quatre autres ont bougé. J’ai reculé très lentement, les mains en l’air.',
   'Ma lampe frontale est chargée au soleil d’ici. La nuit, elle éclaire en milieu d’après-midi.',
 ]
+/** `{x}` : une inscription lue sous la table. */
+export const TABLE_TALK = [
+  'J’ai regardé sous la table du pique-nique. Il est écrit {x}. J’ai relu deux fois, à l’envers.',
+  'Ma famille se dispute toujours pour la place du bout. Ici, la table ne penche plus. On s’est rassis.',
+  'On m’a confié l’accordéon, côté droit, sans bouger. Je tiens l’équilibre de tout un déjeuner.',
+]
+/** `{x}` : un mot du lexique. */
+export const WORD_TALK = [
+  'J’ai demandé au bureau ce que veut dire « {x} ». On m’a donné la définition, un tampon et un bonbon.',
+  'Eugénie m’a repris sur mon vocabulaire. On ne dit pas « le machin de derrière ». Maintenant, je sais.',
+  'J’ai appris « {x} » hier. Je l’ai placé trois fois au petit déjeuner. Ma famille s’est levée de table.',
+]
 const small = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
-const oneOf = <T,>(list: T[], day: number): T => list[Math.floor(day / 10) % list.length]
+const oneOf = <T,>(list: T[], day: number): T => list[Math.floor(day / 12) % list.length]
 export function echoes2(s: GameState): string[][] {
   const out: string[][] = [], item = buried(s), wait = capsuleWait(s), day = Math.abs(s.totalDays)
   if (wait === 0) out.push(DUE_TALK)
   else if (item && wait !== null && wait >= CAPSULE_DAYS - 2) out.push(BURIED_TALK.map((t) => t.replace('{x}', item.name.charAt(0).toLowerCase() + item.name.slice(1))))
   if (quizGood(s) > 0 && quizDone(s) && s.totalDays - (s.content.gazette[0]?.day ?? -9) <= 2) out.push(QUIZ_TALK.map((t) => t.replace('{n}', String(quizLast(s)))))
-  // ce qui dure ne revient qu'un jour sur dix, chacun le sien
-  if (day % 10 === 0 && napkinsUp(s) >= 6) out.push(NAPKIN_TALK)
-  if (day % 10 === 1 && notebook(s, 'atelier')[0] + notebook(s, 'secours')[0] >= 12) out.push(NOTEBOOK_TALK)
-  if (day % 10 === 2 && placesVisited(s) >= 2) out.push(PLACES_TALK)
-  if (day % 10 === 3 && thanked(s) >= 2) out.push(THANKS_TALK)
+  // ce qui dure ne revient qu'un jour sur douze, chacun le sien
+  if (day % 12 === 0 && napkinsUp(s) >= 6) out.push(NAPKIN_TALK)
+  if (day % 12 === 1 && notebook(s, 'atelier')[0] + notebook(s, 'secours')[0] >= 12) out.push(NOTEBOOK_TALK)
+  if (day % 12 === 2 && placesVisited(s) >= 2) out.push(PLACES_TALK)
+  if (day % 12 === 3 && thanked(s) >= 2) out.push(THANKS_TALK)
   const cones = CRAVINGS.filter((_, i) => onMenu(s, i)), nights = Object.keys(DINNERS).filter((x) => dinnerTold(s, x)), songs = VERSES.slice(0, campsDone(s))
-  if (day % 10 === 4 && cones.length) out.push(FLAVOR_TALK.map((t) => t.replace('{x}', oneOf(cones, day).cone)))
-  if (day % 10 === 5 && nights.length) out.push(DINNER_TALK.map((t) => t.replace('{x}', DINNERS[oneOf(nights, day)].title)))
-  if (day % 10 === 6 && songs.length) out.push(SONG_TALK.map((t) => t.replace('{x}', oneOf(songs, day).lines.slice(0, 2).join(' '))))
+  if (day % 12 === 4 && cones.length) out.push(FLAVOR_TALK.map((t) => t.replace('{x}', oneOf(cones, day).cone)))
+  if (day % 12 === 5 && nights.length) out.push(DINNER_TALK.map((t) => t.replace('{x}', DINNERS[oneOf(nights, day)].title)))
+  if (day % 12 === 6 && songs.length) out.push(SONG_TALK.map((t) => t.replace('{x}', oneOf(songs, day).lines.slice(0, 2).join(' '))))
   const boxes = SAFES.slice(0, safesOpened(s)), lights = STORED.slice(0, panelsDone(s))
-  if (day % 10 === 7 && boxes.length) out.push(SAFE_TALK.map((t) => t.replace('{x}', small(oneOf(boxes, day).item))))
-  if (day % 10 === 8 && lockersDone(s)) out.push(LOCKER_TALK)
-  if (day % 10 === 9 && lights.length) out.push(PANEL_TALK.map((t) => t.replace('{x}', small(oneOf(lights, day).title))))
+  if (day % 12 === 7 && boxes.length) out.push(SAFE_TALK.map((t) => t.replace('{x}', small(oneOf(boxes, day).item))))
+  if (day % 12 === 8 && lockersDone(s)) out.push(LOCKER_TALK)
+  if (day % 12 === 9 && lights.length) out.push(PANEL_TALK.map((t) => t.replace('{x}', small(oneOf(lights, day).title))))
+  const carved = CARVED.slice(0, tablesSet(s)), terms = WORDS.slice(0, wordsKnown(s))
+  if (day % 12 === 10 && carved.length) out.push(TABLE_TALK.map((t) => t.replace('{x}', oneOf(carved, day).words)))
+  if (day % 12 === 11 && terms.length) out.push(WORD_TALK.map((t) => t.replace('{x}', oneOf(terms, day).word.toLowerCase())))
   return out
 }
 export const ECHO_NEWS_2: { id: string; img: string; weight: number; when: (s: GameState) => boolean; title: (s: GameState) => string; lead: (s: GameState) => string }[] = [
@@ -117,4 +135,7 @@ export const ECHO_NEWS_2: { id: string; img: string; weight: number; when: (s: G
   { id: 'coffres-bellevue', img: 'hebergement', weight: 4, when: (s) => safesOpened(s) >= 4, title: (s) => `${Math.min(safesOpened(s), SAFES.length)} coffres ouverts, et pas un lingot`, lead: () => 'À l’hôtel, les coffres de l’ancien Bellevue livrent leurs trésors. Notre expert les estime à douze euros, et à une boîte de mouchoirs.' },
   { id: 'casiers-spa', img: 'spa', weight: 4, when: (s) => lockersDone(s) >= 4, title: () => 'Au spa, chacun repart enfin avec ses propres chaussettes', lead: () => 'Fini, les casiers mélangés. Un client regrette : il avait trouvé, dans celui d’à côté, une bien meilleure paire.' },
   { id: 'soleil-garde', img: 'solaire', weight: 4, when: (s) => panelsDone(s) >= 4, title: () => 'Le parc met le soleil de côté, la lune demande des explications', lead: (s) => `${panelsDone(s)} réglages à la centrale, et des soirées qui sentent l’après-midi. Nestor ne commente pas, il était face au soleil.` },
+  { id: 'table-plate', img: 'piquenique', weight: 4, when: (s) => tablesSet(s) >= 4, title: () => 'La table du pique-nique ne penche plus, une cale au chômage', lead: () => 'Elle servait depuis des années. Nous l’avons rencontrée : c’est un morceau de bois très simple, et qui ne regrette rien.' },
+  { id: 'lexique', img: 'bureau', weight: 4, when: (s) => wordsKnown(s) >= 12, title: (s) => `${wordsKnown(s)} mots du métier enfin remis dans l’ordre`, lead: () => 'Le bureau du parc publie son lexique. Notre correcteur l’a lu d’une traite, puis il a demandé une minute, seul.' },
+  { id: 'puzzle-bois', img: 'objets/carte', weight: 5, when: wholeSeen, title: () => 'Qui a peint le parc avant qu’il n’existe ?', lead: () => 'Huit morceaux de bois, une seule image, et aucune signature. L’expert a dit « impossible », puis il a acheté un forfait à l’année.' },
 ]

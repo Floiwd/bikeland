@@ -25,6 +25,7 @@ import { announceGuide, publishGuide } from './guide'
 import { scheduleDeeds } from './deeds'
 import { returnItem, thankYou } from './lostfound'
 import { announceCapsule } from './capsule'
+import { offerPiece } from './puzzleEnds'
 import { visitPlace } from './placesAgain'
 import { schedulePainter } from './parkname'
 import { tickCards } from './heirs'
@@ -76,6 +77,7 @@ export function contentStartDay(s: GameState) {
   thankYou(s)
   visitPlace(s)
   announceCapsule(s)
+  offerPiece(s)
   overhear(s)
   announceAnimal(s)
   announcePupil(s)

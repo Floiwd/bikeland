@@ -36,6 +36,7 @@ import { PANELS, PANEL_GEMS, PANEL_REST, PANEL_SPARE, STORED, lightPanels, panel
 import { CARVED, DISHES, TILT_GEMS, TILT_REST, balances, loadNow, setTable, tablesSet, tiltWait } from './tilt'
 import { FILES, FILE_GEMS, FILE_REST, FILE_SIZE, WORDS, closeFile, fileNow, fileWait, jumble, plain, wordsKnown } from './lexicon'
 import { PUZZLES, puzzlesFull, puzzlesHere } from './puzzles'
+import { PIECE_GEMS, WHOLE, WHOLE_GEMS, WOOD, offerPiece, piecesGot, wholeSeen } from './puzzleEnds'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -67,7 +68,7 @@ import { SHOW_TOUR } from './showTour'
 import { DELIVERIES, DROPS, NEAR_ENOUGH, PARCEL_REST, POSTED, TOP, WIDE, courier, dropped, finishParcels, landsAt, parcelBest, parcelCount, parcelWait, round } from './parcel'
 import { ALL_KINDS, KINDS, WALL, fallen, markName, nextMark, wallDone } from './wall'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
-import { BURIED_TALK, DINNER_TALK, DUE_TALK, ECHO_NEWS_2, FLAVOR_TALK, LOCKER_TALK, PANEL_TALK, SAFE_TALK, SONG_TALK, NAPKIN_TALK, NOTEBOOK_TALK, PLACES_TALK, QUIZ_TALK, THANKS_TALK, echoes2 } from './echoes2'
+import { BURIED_TALK, DINNER_TALK, DUE_TALK, ECHO_NEWS_2, FLAVOR_TALK, LOCKER_TALK, PANEL_TALK, SAFE_TALK, SONG_TALK, TABLE_TALK, WORD_TALK, NAPKIN_TALK, NOTEBOOK_TALK, PLACES_TALK, QUIZ_TALK, THANKS_TALK, echoes2 } from './echoes2'
 import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from './echoes'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, tourTotal, toursDone } from './tour'
 import { DAWN } from './dawnRides'
@@ -1837,6 +1838,22 @@ describe('portraits des gérants', () => {
     for (const k of ['camp-nb', 'coffre-nb', 'casier-nb', 'panneau-nb', 'bancale-nb', 'dossier-nb']) s.content.counters[k] = 12
     expect(puzzlesFull(s)).toBe(6)
   })
+  it('le puzzle en bois : un morceau par collection terminée, un matin chacun, puis le tableau entier', () => {
+    expect(WOOD.map((x) => x.at).sort()).toEqual(PUZZLES.map((p) => p.at).sort()) // tout nouveau casse-tête doit avoir son morceau
+    for (const x of WOOD) { expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true); expect(x.text.length, x.text).toBeLessThanOrEqual(190); for (const t of [x.text, x.shows]) expect(t).not.toMatch(/['"]/) }
+    const s = newGame(), gems = s.gems
+    s.news.length = 0
+    offerPiece(s)
+    expect(s.news).toEqual([])
+    for (const k of ['camp-nb', 'coffre-nb', 'casier-nb', 'panneau-nb', 'bancale-nb', 'dossier-nb']) s.content.counters[k] = 12
+    for (let i = 0; i < 9; i++) offerPiece(s)
+    expect([s.news.length, piecesGot(s), wholeSeen(s)]).toEqual([6, 6, false])
+    CRAVINGS.forEach((_, i) => { s.content.counters['parfum-carte:' + i] = 1 })
+    for (const x of STARS) s.content.counters['table-soir:' + x.id] = 1
+    for (let i = 0; i < 9; i++) offerPiece(s)
+    expect([s.news.length, s.news.at(-1)!.title, wholeSeen(s)]).toEqual([9, WHOLE.title, true])
+    expect(s.gems - gems).toBe(WOOD.length * PIECE_GEMS + WHOLE_GEMS)
+  })
   it('le parfum du mois : chaque envie a une solution, jamais évidente, et le parfum réussi reste à la carte', () => {
     const all = LAYERS[0].list.flatMap((_, a) => LAYERS[1].list.flatMap((_, b) => LAYERS[2].list.map((_, c) => [a, b, c])))
     const best = (x: (typeof CRAVINGS)[number]) => all.filter((p) => { const r = taste(x, p); return !r.missing.length && !r.upset })
@@ -2740,15 +2757,15 @@ describe('ce que le parc retient', () => {
     CRAVINGS.forEach((_, i) => { s.content.counters['parfum-carte:' + i] = 1 })
     for (const x of STARS) s.content.counters['table-soir:' + x.id] = 1
     s.content.counters['camp-nb'] = VERSES.length
-    for (const k of ['coffre-nb', 'casier-nb', 'panneau-nb']) s.content.counters[k] = 12
+    for (const k of ['coffre-nb', 'casier-nb', 'panneau-nb', 'bancale-nb', 'dossier-nb', 'morceau:tout']) s.content.counters[k] = 12
     const all: string[] = []
-    for (let i = 0; i < 10 * 12; i++, s.totalDays++) for (const l of echoes2(s)) { seen.add(l[0]); all.push(...l) }
-    for (const x of [...CRAVINGS.map((c) => c.cone), ...Object.values(DINNERS).map((d) => d.title), ...VERSES.map((v) => v.lines[0]), ...SAFES.map((v) => v.item.slice(1)), ...STORED.map((v) => v.title.slice(1)), LOCKER_TALK[0]]) expect(all.some((t) => t.includes(x)), x).toBe(true)
+    for (let i = 0; i < 12 * 36; i++, s.totalDays++) for (const l of echoes2(s)) { seen.add(l[0]); all.push(...l) }
+    for (const x of [...CRAVINGS.map((c) => c.cone), ...Object.values(DINNERS).map((d) => d.title), ...VERSES.map((v) => v.lines[0]), ...SAFES.map((v) => v.item.slice(1)), ...STORED.map((v) => v.title.slice(1)), LOCKER_TALK[0], ...CARVED.map((v) => v.words), ...WORDS.map((v) => v.word.toLowerCase())]) expect(all.some((t) => t.includes(x)), x).toBe(true)
     for (const t of all) { expect(t).not.toContain('{x}'); expect(t.length, t).toBeLessThanOrEqual(150) }
     expect([NAPKIN_TALK, NOTEBOOK_TALK, PLACES_TALK, THANKS_TALK].every((l) => seen.has(l[0]))).toBe(true)
     expect(ECHO_NEWS_2.every((x) => x.when(s))).toBe(true)
     for (const x of ECHO_NEWS_2) { expect(x.title(s).length, x.id).toBeLessThanOrEqual(75); expect(x.lead(s)).not.toMatch(/undefined|NaN/); expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true) }
-    for (const t of [BURIED_TALK, DUE_TALK, QUIZ_TALK, NAPKIN_TALK, NOTEBOOK_TALK, PLACES_TALK, THANKS_TALK, FLAVOR_TALK, DINNER_TALK, SONG_TALK, SAFE_TALK, LOCKER_TALK, PANEL_TALK].flat()) { expect(t.length, t).toBeLessThanOrEqual(115); expect(t).not.toMatch(/['"]/) }
+    for (const t of [BURIED_TALK, DUE_TALK, QUIZ_TALK, NAPKIN_TALK, NOTEBOOK_TALK, PLACES_TALK, THANKS_TALK, FLAVOR_TALK, DINNER_TALK, SONG_TALK, SAFE_TALK, LOCKER_TALK, PANEL_TALK, TABLE_TALK, WORD_TALK].flat()) { expect(t.length, t).toBeLessThanOrEqual(115); expect(t).not.toMatch(/['"]/) }
   })
 })
 
