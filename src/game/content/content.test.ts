@@ -48,6 +48,7 @@ import { ELEMENT_GLANCES, LOCAL_PARKING, PARKING_GLANCES, elementGlance, parking
 import { NO_GEMS, NO_MONEY, REFUSAL_WORDS, refusal, whereToFind } from './refusals'
 import { EPILOGUES, EPILOGUE_DAYS, EPILOGUE_GEMS, epiloguesRead, markEnd, tickEpilogues } from './epilogues'
 import { PLAQUES, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwPlaques } from './plaques'
+import { CLIENTS, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClients } from './clients'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -2962,5 +2963,29 @@ describe('plaques des pistes', () => {
     screwPlaques(s)
     screwPlaques(s)
     expect([plaquesOn(s, id), s.gems - gems, s.news.length]).toEqual([2, PLAQUE_GEMS[0] + PLAQUE_GEMS[1], 2])
+  })
+})
+
+describe('clients mémorables', () => {
+  it('quatre par service qui encaisse, racontés deux par soir au plus', () => {
+    expect(Object.keys(CLIENTS).sort()).toEqual([...REVENUE_BUILDINGS].sort())
+    const all = Object.values(CLIENTS).flat()
+    expect([all.length, new Set(all).size, CLIENT_GEMS.length]).toEqual([REVENUE_BUILDINGS.length * 4, all.length, CLIENT_AT.length])
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(125)
+    const s = newGame(), gems = s.gems
+    s.content.counters[clientsKey('caisse')] = 99
+    rememberClients(s)
+    expect(clientTier(s, 'caisse')).toBe(0)
+    for (const b of ['caisse', 'cafe', 'snack'] as const) s.content.counters[clientsKey(b)] = 120
+    rememberClients(s)
+    expect([s.news.length, s.gems - gems]).toEqual([2, 2 * CLIENT_GEMS[0]])
+    rememberClients(s)
+    rememberClients(s)
+    expect(s.news.length).toBe(3)
+  })
+  it('chaque vente compte ses clients', () => {
+    const s = newGame()
+    for (let i = 0; i < 3000; i++) sim.tick(s, 0.1)
+    expect(s.content.counters[clientsKey('caisse')]).toBeGreaterThan(0)
   })
 })

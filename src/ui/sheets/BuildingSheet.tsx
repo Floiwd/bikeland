@@ -9,6 +9,7 @@ import { Buy } from '../common/Buy'
 import { ManagerTraining, StoreBuilding } from './Progression'
 import { STAFF } from '../../game/content/staff'
 import { contentImg } from '../content/img'
+import { clientBook } from '../../game/content/clients'
 import { seenHere } from '../../game/content/seenHere'
 import { fr } from '../content/text'
 import { StaffCard } from '../content/StaffCard'
@@ -23,6 +24,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
   const bs = s.buildings[id]
   const lot = sim.lotOf(s, id)
   const cap = def.managerCost ? sim.capOf(s, id) : 0
+  const book = clientBook(s, id)
   const queue = id === 'caisse' ? s.caisseQueue.length : id === 'navette' ? s.navetteQueue.length
     : s.liftQueues[id]?.length ?? (s.serviceSlots[id]?.length ?? 0)
   return (
@@ -64,6 +66,13 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           )
         })}
       </ul>
+      {book && book.total > 0 && (
+        <div className="client-book">
+          <b>{num(book.total)} client{book.total > 1 ? 's' : ''} servi{book.total > 1 ? 's' : ''}</b>
+          {book.text && <span>{fr(book.text)}</span>}
+          {book.next > 0 && <span className="muted small">{book.total >= book.next ? 'Le prochain souvenir se raconte ce soir' : `Prochain souvenir au ${num(book.next)}e`} · {book.gems} gemme{book.gems > 1 ? 's' : ''}</span>}
+        </div>
+      )}
       {def.managerCost && (
         <div className="manager">
           {STAFF[id] ? <img className="staff-face" src={contentImg('gerants/' + id)} alt="" /> : <img src={icon('gerant')} alt="" />}
