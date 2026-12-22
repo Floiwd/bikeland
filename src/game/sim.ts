@@ -3,7 +3,7 @@
 import { starArrives } from './content/starReturns'
 import { DARE_WON, RACE_ENDS, STAR_BACK, STAR_SAYS } from './content/headlines'
 import { inTurn } from './content/returning'
-import { tip } from './content/tips'
+import { tip, tipWords } from './content/tips'
 import { rogerSays } from './content/dares'
 import { podiumImg } from './content/podiums'
 import {
@@ -797,7 +797,7 @@ export function tick(s: GameState, dt: number) {
       r.x += (Math.random() - 0.5) * 60
       goRide(s, r)
     }
-    if (racersMet(s) < AUTOGRAPHS.length && tip(s, 'coureurs')) s.news.push({ title: 'Les coureurs repèrent la piste', text: 'Touche-les sur la carte pour faire connaissance avant le départ.', img: 'competition', minor: true })
+    if (racersMet(s) < AUTOGRAPHS.length && tip(s, 'coureurs')) s.news.push({ ...tipWords(s, 'coureurs'), img: 'competition', hint: true })
   }
   startFinal(s)
   firstDays(s)

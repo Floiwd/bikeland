@@ -21,7 +21,7 @@ export const INVITES: Partial<Record<BuildingId, { day: string; title: string; l
   hebergement: { day: 'coffre-jour', title: 'Un coffre fermé, et pas de code', line: 'Archibald a racheté douze coffres. Quatre dessins à trouver, sans perceuse.' },
   spa: { day: 'casier-jour', title: 'Pagaille silencieuse au spa', line: 'Douze casiers, six paires à retrouver de mémoire. Ondine compte sur toi.' },
   solaire: { day: 'panneau-jour', title: 'Des panneaux regardent leurs pieds', line: 'Neuf panneaux à remettre au soleil. Chacun entraîne ses voisins, comme partout.' },
-  piquenique: { day: 'bancale-jour', title: 'La table penche encore', line: 'Un accordéon à gauche, un fromage à droite. À toi de trouver l’équilibre.' },
+  piquenique: { day: 'bancale-jour', title: 'Une table qui penche', line: 'Un accordéon à gauche, un fromage à droite. À toi de trouver l’équilibre.' },
   bureau: { day: 'dossier-jour', title: 'La photocopieuse a encore frappé', line: 'Les lettres sont là, l’ordre non. Trois mots du métier à retrouver.' },
   glacier: { day: 'parfum-jour', title: 'Luigi cherche un parfum', line: 'Quelqu’un a une envie très précise. Trois couches à choisir, un cornet.' },
   observatoire: { day: 'ciel-jour', title: 'Aïssatou ouvre la coupole', line: 'Une vraie constellation à retrouver, étoile par étoile.' },

@@ -1,5 +1,5 @@
 // « Une question ? » : chaque après-midi, un visiteur hésite sur la carte. Bien le renseigner demande de connaître son parc.
-import { tip } from './tips'
+import { tip, tipWords } from './tips'
 import { BUILDINGS, PISTES, WEATHER, type BuildingId, type Weather } from '../data'
 import { isBuilt, pisteFun } from '../sim'
 import type { GameState, Rider } from '../state'
@@ -67,7 +67,7 @@ export function welcomeAsker(s: GameState, r: Rider) {
   if (s.riders.some((x) => x.asks && x.phase !== 'gone')) return
   r.asks = true
   r.runsLeft = 8
-  if (!Number.isFinite(s.content.counters[DAY]) && tip(s, 'question')) s.news.push({ title: 'Quelqu’un cherche son chemin', text: 'Un visiteur hésite, un visage perplexe au-dessus de la tête. Touche-le sur la carte pour le renseigner.', img: ASK_IMG, minor: true })
+  if (!Number.isFinite(s.content.counters[DAY]) && tip(s, 'question')) s.news.push({ ...tipWords(s, 'question'), img: ASK_IMG, hint: true })
 }
 export const isAsking = (s: GameState, r: Rider) => !!r.asks && askToday(s)
 
