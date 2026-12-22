@@ -17,7 +17,7 @@ export const CHRONICLES_3: Record<WorldId, Chronicle> = {
     ],
   },
   canyon: {
-    title: 'La radio du désert', host: 'June, animatrice de nuit', img: 'ico-son',
+    title: 'La radio du désert', host: 'June, animatrice de nuit', img: 'histoires/radio',
     end: 'Chaque soir à vingt-deux heures, June ouvre l’antenne par ces mots : « Ici le canyon, tout va bien. »',
     chapters: [
       { title: 'Une voix dans la nuit', say: 'Ici June, sur la 98.6. J’ai trois auditeurs, dont ma mère. Il paraît qu’on roule de nuit, chez toi ? Je veux raconter ça.', goal: 'Éclairer 3 pistes', progress: lit(3), thanks: 'Sept auditeurs ! Ma mère a appelé pour dire qu’elle était émue.', out: { gems: 20, sat: [4, 5] } },

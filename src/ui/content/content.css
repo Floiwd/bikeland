@@ -11,6 +11,9 @@
 .story-modal { z-index: 12; }
 .card.story { width: min(92vw, 380px); max-height: 84dvh; overflow-y: auto; text-align: center; }
 .story-img { width: 92px; height: 92px; object-fit: contain; display: block; margin: 0 auto 6px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.22)); }
+/* les scènes peintes méritent de la place, sauf sur un petit écran */
+.story-img.scene { width: min(210px, 58vw); height: min(196px, 25dvh); }
+@media (max-height: 720px) { .story-img.scene { height: 128px; } }
 .card.story p { margin: 6px 0 12px; line-height: 1.4; font-size: 15px; }
 .choices { display: grid; gap: 8px; }
 .choice {
