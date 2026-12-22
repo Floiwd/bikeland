@@ -137,6 +137,92 @@ export const PUPILS: Pupil[] = [
     end: 'Bastien a son diplôme. Il l’a encadré au bureau, juste devant celui de sa grande école.',
     mention: 'Diplôme avec mention ! Bastien a déplacé toutes ses réunions de quinze heures. Définitivement.',
   },
+  {
+    id: 'fanny', name: 'Fanny', who: 'Danseuse, vingt-neuf ans. Elle tient sur un orteil, mais pas encore sur deux roues.',
+    lessons: [
+      {
+        ask: 'Ma première petite table de saut. En danse, on cherche la réception des yeux. Ici aussi ?',
+        tips: ['Fléchie, centrée, les yeux sur la réception', 'Assise, en tirant fort sur le guidon', 'Les yeux sur la roue avant, bras tendus'],
+        good: 'Elle a décollé de vingt centimètres et salué le public en l’air. Le public était un écureuil.', fall: 'Belle envolée. La réception, elle, était en deux actes.',
+        why: 'On aborde le saut debout, fléchi et centré, à vitesse régulière, et on regarde déjà l’endroit où les roues vont se poser.',
+      },
+      {
+        ask: 'Un virage tout plat, sans relevé. Je penche avec le vélo, comme une ballerine ?',
+        tips: ['Penche le vélo sous toi, appui sur le pied extérieur', 'Penche-toi seule et garde le vélo bien droit', 'Garde les deux pédales à la même hauteur et serre le guidon'],
+        good: 'Le vélo couché, elle au-dessus, la pédale extérieure bien basse. Trois riders ont applaudi avec un temps de retard.', fall: 'Le pneu a glissé doucement, Fanny a terminé en grand écart. Très bien noté.',
+        why: 'Sur un virage à plat, on incline le vélo plus que le corps et on appuie sur la pédale extérieure, en bas : les crampons du bord accrochent.',
+      },
+      {
+        ask: 'Il y a des cailloux partout. Je danse entre, ou je passe tout droit ?',
+        tips: ['Choisis ta ligne de loin, la plus régulière', 'Vise le plus gros, il sera plus stable', 'Décide au dernier moment, à l’instinct'],
+        good: 'Elle a dessiné sa ligne du regard avant de partir. On aurait dit que les cailloux s’écartaient.', fall: 'Elle a improvisé. Les cailloux aussi.',
+        why: 'On lit le terrain à l’avance et on choisit la ligne la plus fluide, pas toujours la plus courte. Hésiter au milieu fait perdre l’équilibre.',
+      },
+      {
+        ask: 'Ici, le sol est couvert de gravier. Mes freins font « shhh » et je continue. C’est normal ?',
+        tips: ['Freine avant, là où le sol est ferme', 'Freine plus fort dans le gravier', 'Freine seulement de l’avant, dans le virage'],
+        good: 'Elle ralentit sur la terre, elle traverse le gravier sur la pointe des pneus. Silence dans la salle.', fall: 'Une longue glissade, très élégante, jusqu’au fossé. Le fossé a rappelé.',
+        why: 'Le pneu accroche mal sur un sol meuble. On prend sa vitesse sur la partie ferme, puis on laisse rouler avec le moins de frein possible.',
+      },
+      {
+        ask: 'Au bout de trois minutes, mes mains brûlent. Je serre trop ?',
+        tips: ['Relâche les mains et respire, un doigt par frein', 'Serre encore plus, pour être sûre', 'Lâche une main, puis l’autre, en descendant'],
+        good: 'Épaules basses, doigts légers, elle respire. Même le vélo a l’air détendu.', fall: 'Ses mains ont démissionné avant l’arrivée. Elle a mangé sa glace avec les coudes.',
+        why: 'Serrer le guidon fatigue les avant-bras et raidit tout le corps. On tient sans écraser, un doigt sur chaque frein, et on respire.',
+      },
+      {
+        ask: 'La dernière montée est un mur, et ma roue avant se lève toute seule. C’est une figure ?',
+        tips: ['Avance sur le bec de selle, buste baissé, petite vitesse', 'Recule sur la selle et tire le guidon', 'Mets la plus grande vitesse et pousse'],
+        good: 'Buste bas, petite vitesse, elle monte comme un couplet. En haut, elle a fait une révérence.', fall: 'La roue s’est cabrée. Fanny a sauté sur ses pieds. Dix sur dix pour les pieds.',
+        why: 'Dans le raide, on avance sur la selle en baissant le buste pour garder du poids à l’avant, et on mouline sur une petite vitesse.',
+      },
+    ],
+    end: 'Fanny a son diplôme. Son prochain spectacle s’appelle « Dérailleur », et le chien demande sa part.',
+    mention: 'Diplôme avec mention ! Fanny a dansé toute la piste bleue sans poser un pied. Son professeur a réclamé un rappel.',
+  },
+  {
+    id: 'aldebert', name: 'Maître Aldebert', who: 'Le notaire des records. Il a tant compté les autres qu’il veut qu’on le compte.',
+    lessons: [
+      {
+        ask: 'Avant toute signature, on relit l’acte. Et avant une descente, relit-on le vélo ?',
+        tips: ['Freins, pneus, serrages, avant chaque sortie', 'Une fois par an, chez le mécano', 'Seulement s’il fait un bruit'],
+        good: 'Il a tout vérifié, puis il a tamponné la selle. Rien ne dépassait.', fall: 'Une roue mal serrée. Il a parlé d’un « vice caché ». Elle ne se cachait pas du tout.',
+        why: 'Freins, pression des pneus, axes de roues et guidon : une minute avant de partir évite la plupart des mauvaises surprises.',
+      },
+      {
+        ask: 'Je ne bois que lorsque j’ai soif. C’est une règle de famille. Est-elle valable ici ?',
+        tips: ['Buvez et mangez un peu, avant d’en avoir besoin', 'Attendez la fin de la journée', 'Un grand litre d’un coup au départ'],
+        good: 'Trois gorgées, un demi-biscuit, à heure fixe. Il a gardé les reçus.', fall: 'À quinze heures, il a proposé le mariage à un sandwich.',
+        why: 'La soif et la faim arrivent en retard. De petites gorgées et un en-cas réguliers gardent les jambes, et surtout l’attention.',
+      },
+      {
+        ask: 'Mon casque a heurté une branche assez fort. Il a une fente, minuscule. Je le garde ?',
+        tips: ['Remplacez-le, même si la fente est petite', 'Un peu de colle et il est neuf', 'Gardez-le pour les pistes faciles'],
+        good: 'Nouveau casque. L’ancien a été classé, avec un numéro et une pensée émue.', fall: 'La colle a tenu. Elle tient aussi à ses cheveux. L’atelier cherche une solution.',
+        why: 'La mousse d’un casque s’écrase pour protéger la tête, et une seule fois. Après un vrai choc, ou dès qu’il est fendu, on le change.',
+      },
+      {
+        ask: 'Le tonnerre gronde et j’ai encore deux descentes payées. Que dit le règlement ?',
+        tips: ['On quitte les crêtes et on redescend s’abriter', 'On finit, puisque c’est payé', 'On attend sous le grand arbre isolé'],
+        good: 'Il est rentré avant la première goutte. Il a fait constater l’éclair par deux témoins.', fall: 'Il a voulu finir. Il est revenu rincé, essoré, et beaucoup plus humble.',
+        why: 'L’orage frappe d’abord les crêtes et les arbres isolés. Dès que l’on entend le tonnerre, on descend et on s’abrite dans un bâtiment ou une voiture.',
+      },
+      {
+        ask: 'Ce virage est long. En coupant par l’herbe, je gagne onze mètres. Je les ai mesurés.',
+        tips: ['Restez sur la piste, même si c’est plus long', 'Coupez, si personne ne regarde', 'Coupez, mais lentement'],
+        good: 'Il a suivi toute la courbe. Il a trouvé les onze mètres très agréables.', fall: 'Il a coupé. L’herbe cachait un trou. Le trou n’était pas au cadastre.',
+        why: 'Couper un virage abîme les plantes, creuse la pente et ouvre un chemin à la pluie. On reste sur le tracé, il est fait pour ça.',
+      },
+      {
+        ask: 'Un rider est tombé devant moi et il ne se relève pas. Par quoi dois-je commencer ?',
+        tips: ['Protéger l’endroit, puis appeler les secours', 'Le relever vite pour dégager la piste', 'Descendre chercher quelqu’un sans rien signaler'],
+        good: 'Un vélo planté en travers plus haut, un appel clair, une main sur l’épaule. Le rider va bien. C’était un exercice, et Maître Aldebert l’a réussi.', fall: 'Il a voulu relever le mannequin. Le secouriste a levé les yeux au ciel, puis il a tout repris depuis le début.',
+        why: 'On prévient ceux qui arrivent en se plaçant plus haut, on ne déplace pas le blessé, on appelle les secours (112 en Europe) et on reste près de lui.',
+      },
+    ],
+    end: 'Maître Aldebert a son diplôme. Il l’a authentifié lui-même, en trois exemplaires.',
+    mention: 'Diplôme avec mention ! Maître Aldebert reçoit désormais ses clients en genouillères. Les héritages se passent beaucoup mieux.',
+  },
 ]
 export const LESSONS = PUPILS[0].lessons.length
 export const PUPIL_LEVEL = 3

@@ -98,6 +98,8 @@ export const PUPIL_SEEN: Record<string, string> = {
   suzon: 'Une petite avec deux tresses vient de me doubler. Elle m’a dit « talons bas, monsieur ».',
   honorine: 'Une dame m’a doublé en disant « à gauche, mon petit ». J’ai cinquante ans.',
   bastien: 'Le monsieur en cravate m’a expliqué les virages relevés. Avec un schéma.',
+  fanny: 'Une dame en jambières roses a pris le virage sur un air de violon. Il n’y avait pas de violon.',
+  aldebert: 'Un monsieur à moustache m’a doublé en précisant « sous toutes réserves ».',
 }
 
 /** La même liste, commencée à un endroit différent pour chaque rider : deux voisins ne disent pas la même chose. */

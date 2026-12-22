@@ -1381,7 +1381,7 @@ describe('les exploits', () => {
 
 describe('les élèves', () => {
   const ready = () => { const s = newGame(); s.xp = 1e6; return s }
-  it('un cours un jour sur deux, jusqu’aux trois diplômes, avec ou sans mention', () => {
+  it('un cours un jour sur deux, jusqu’au dernier diplôme, avec ou sans mention', () => {
     const none = newGame()
     expect(currentPupil(none)).toBeNull()
     expect(teach(none, 0)).toBeNull()
@@ -1397,8 +1397,8 @@ describe('les élèves', () => {
     }
     expect(taught).toBe(PUPILS.length * LESSONS)
     expect(graduates(s)).toHaveLength(PUPILS.length)
-    expect(PUPILS.map((p) => hasMention(s, p.id))).toEqual([true, false, true])
-    expect(s.gems - gems).toBe(2 * LESSONS * RIGHT_GEMS + 3 * DIPLOMA_GEMS + 2 * MENTION_GEMS)
+    expect(PUPILS.map((p) => hasMention(s, p.id))).toEqual(PUPILS.map((_, i) => i !== 1))
+    expect(s.gems - gems).toBe((PUPILS.length - 1) * (LESSONS * RIGHT_GEMS + MENTION_GEMS) + PUPILS.length * DIPLOMA_GEMS)
   })
   it('le bon conseil change de place, et les trois sont toujours proposés', () => {
     const s = ready(), places = new Set<number>()
