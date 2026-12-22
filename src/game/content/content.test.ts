@@ -1,3 +1,4 @@
+import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
 import { DARES, rogerSays } from './dares'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
@@ -2325,5 +2326,27 @@ describe('place des histoires', () => {
       s.content.followUps = s.content.followUps.filter((f) => dilemmaById(f.id)!.group)
     }
     expect(kinds).toEqual([true, false, true, false, true, false])
+  })
+})
+
+describe('vente du parc', () => {
+  it('chaque gérant a son au revoir, chaque repreneur son mot, et le repreneur annoncé reçoit les clés', () => {
+    expect(Object.keys(FAREWELL).sort()).toEqual(Object.keys(STAFF).sort())
+    expect(KEYS).toHaveLength(HEIRS.length)
+    const s = newGame()
+    expect(goodbyes(s)).toEqual([])
+    for (const id of ['caisse', 'cafe', 'snack', 'atelier'] as const) s.buildings[id].manager = true
+    s.buildings.atelier.mlv = 3
+    expect(goodbyes(s)).toHaveLength(3)
+    expect(goodbyes(s)[0]).toMatchObject({ id: 'atelier', follows: false })
+    s.prestige.talents.equipe = 1
+    expect(goodbyes(s).filter((g) => g.follows).map((g) => g.id)).toEqual(['caisse'])
+    for (let i = 0; i < 8; i++) {
+      const heir = nextHeir(s)
+      s.prestige.count++
+      s.news = []
+      handKeys(s)
+      expect(s.news[0].title).toContain(heir.name)
+    }
   })
 })

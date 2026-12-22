@@ -6,6 +6,7 @@ import {
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
 import { happyVisits, letterImg, visitLabel } from '../../game/content/letters'
+import { goodbyes, nextHeir } from '../../game/content/farewell'
 import { Letters } from '../content/Letters'
 import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
@@ -93,6 +94,12 @@ export function LabelSection() {
         ) : (
           <>
             <p className="small"><b>Tu perds</b> l’argent, le niveau, les pistes, les terrains et les bâtiments de cette montagne.<br /><b>Tu gardes</b> les étoiles, les talents, les gemmes, les trophées, les objectifs et les autres montagnes. Une copie de ta partie est faite avant.</p>
+            <div className="farewell">
+              <p className="heir"><img src={contentImg(nextHeir(s).img)} alt="" /><span><b>Repreneur : {nextHeir(s).name}</b><br /><span className="muted">{nextHeir(s).about}</span></span></p>
+              {goodbyes(s).map((g) => (
+                <p key={g.id} className="dare"><img src={contentImg('gerants/' + g.id)} alt="" /><span><b>{g.name}</b> {g.follows ? 'te suit' : 'reste au parc'}<br />« {g.line} »</span></p>
+              ))}
+            </div>
             <div className="row">
               <button className="btn gold" onClick={() => { void e.prestige(); setConfirm(false) }}>Vendre le parc</button>
               <button className="btn ghost" onClick={() => setConfirm(false)}>Annuler</button>
