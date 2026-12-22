@@ -73,6 +73,7 @@ import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, tourTotal, toursDone } from './tour'
 import { DAWN } from './dawnRides'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
+import { MORE_SHAPER } from './shapers2'
 import { SEEN_HERE, seenHere } from './seenHere'
 import { RANKS, newRank, rankOf } from './ranks'
 import { introduce } from './staff'
@@ -1904,7 +1905,9 @@ describe('portraits des gérants', () => {
     }
   })
   it('mot du shaper : trois voix, et il parle de l’état réel de la piste', () => {
-    const all = Object.values(SHAPERS).flatMap((x) => Object.values(x.says).flat())
+    const all = [...Object.values(SHAPERS).flatMap((x) => Object.values(x.says).flat()), ...Object.values(MORE_SHAPER).flatMap((x) => Object.values(x).flat())]
+    for (const x of Object.values(MORE_SHAPER)) expect(Object.keys(x)).toHaveLength(8)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(120)
     expect(new Set(all).size).toBe(all.length)
     for (const w of Object.keys(SHAPERS)) expect(files.has(`/public/art/shapers/${w}.png`), w).toBe(true)
     const s = newGame()
@@ -1917,7 +1920,10 @@ describe('portraits des gérants', () => {
     p.cond = 80
     p.slots[0] = 'virage'
     expect(trailMood(s, 'myrtilles')).toBe('reste')
-    for (let d = 0; d < 12; d++) { s.totalDays = d; expect(shaperWord(s, 'myrtilles').text).toBeTruthy() }
+    const said = new Set<string>()
+    for (let d = 0; d < 12; d++) { s.totalDays = d; said.add(shaperWord(s, 'myrtilles').text) }
+    expect(said.size).toBe(5)
+    expect(shaperWord(s, 'myrtilles').text).not.toBe('')
   })
   it('défi du jour : Roger a un mot pour chacun, et un autre quand il est gagné', () => {
     expect(Object.keys(DARES).sort()).toEqual(DAILIES.map((d) => d.id).sort())
