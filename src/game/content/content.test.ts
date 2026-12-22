@@ -60,6 +60,7 @@ import { TILL_FINDS, tillFind } from './tillFinds'
 import { KEEPERS, keeperLine } from './keepers'
 import { MONTH_TALES, announceMonth, monthPull } from './months'
 import { LANDMARKS, landmarksSeen, placesOf, touchLandmark } from './landmarks'
+import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3184,5 +3185,15 @@ describe('toucher le paysage', () => {
     s.xp = 1e6
     const r = riddle(s)!
     expect(touchLandmark(s, r.x, r.y)).toBeNull()
+  })
+})
+
+describe('avantages et talents racontés', () => {
+  it('trois phrases courtes chacun, selon le niveau', () => {
+    expect(Object.keys(PERK_TALES).sort()).toEqual(GEM_PERKS.map((p) => p.id).sort())
+    expect(Object.keys(TALENT_TALES).sort()).toEqual(TALENTS.map((t) => t.id).sort())
+    for (const t of [...Object.values(PERK_TALES), ...Object.values(TALENT_TALES)].flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+    const t = PERK_TALES.sponsor
+    expect([tale(t, 0, 10), tale(t, 4, 10), tale(t, 10, 10)]).toEqual(t)
   })
 })
