@@ -11,7 +11,7 @@ import { VOICES, starReview } from './starReviews'
 import { MILESTONES, checkMilestones } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
 import { CHRONICLES_3 } from './chronicles3'
-import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter } from './chronicles'
+import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { SEASON_THEMES, seasonTheme } from './seasons'
@@ -447,5 +447,14 @@ describe('avis des stars et visiteurs mémorables', () => {
     checkMilestones(s)
     expect(s.news.map((n) => n.title)).toEqual(['10 000 visiteurs'])
     expect(s.gems).toBe(gems + MILESTONES[3].gems)
+  })
+})
+
+describe('relire la chronique', () => {
+  it('ne montre que les chapitres terminés, tome par tome', () => {
+    const s = newGame()
+    expect(finishedTomes(s)).toEqual([])
+    s.content.counters.chronique = CHRONICLE_LENGTH + 2
+    expect(finishedTomes(s).map((x) => [x.chapters.length, x.over])).toEqual([[CHRONICLE_LENGTH, true], [2, false]])
   })
 })

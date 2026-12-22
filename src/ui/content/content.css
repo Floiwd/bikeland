@@ -54,6 +54,7 @@
 .skills i { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #fff; }
 .skills .flow { color: #1f6d9b; } .skills .saut { color: #a34f08; } .skills .technique { color: #5a3db3; }
 .chronicle { background: #f3e6cc; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+.past-tome + .past-tome { margin-top: 14px; }
 .chronicle-head { display: flex; align-items: center; gap: 10px; }
 .chronicle-head img { width: 72px; height: 72px; object-fit: contain; flex: none; }
 .reviews { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }

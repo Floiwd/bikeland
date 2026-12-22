@@ -74,3 +74,9 @@ export function finishChronicleChapter(s: GameState): Chapter | null {
   if (tome.chapters.at(-1) === c) addJournal(s, tome.title, tome.end, tome.img)
   return c
 }
+/** Tomes déjà commencés, avec leurs chapitres terminés : pour relire l'histoire. */
+export const finishedTomes = (s: GameState) =>
+  TOMES.map((tome, i) => {
+    const chapters = tome.chapters.slice(0, Math.max(0, stepsDone(s) - i * CHRONICLE_LENGTH))
+    return { tome, chapters, over: chapters.length === tome.chapters.length }
+  }).filter((x) => x.chapters.length > 0)
