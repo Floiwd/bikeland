@@ -1,7 +1,8 @@
 // L'enquête : de temps en temps, un petit mystère au parc. Quatre suspects, un indice par jour pendant trois jours.
 // Accuser tôt rapporte plus ; attendre rend sûr de soi. Chaque indice écarte exactement un suspect (`out`, vérifié par les tests).
-import { levelOf } from '../data'
+import { WORLD_ID, levelOf } from '../data'
 import type { GameState } from '../state'
+import { LOCAL_CASES, MORE_CASES } from './mystery2'
 import { addJournal, count } from './state'
 
 export const MYSTERY_LEVEL = 5
@@ -11,8 +12,7 @@ export const MYSTERY_GEMS = [9, 6, 3] // selon le nombre d'indices lus
 export const MYSTERY_IMG = 'histoires/moustache'
 export interface Suspect { name: string; trait: string }
 export interface Case { id: string; title: string; img: string; ask: string; suspects: [Suspect, Suspect, Suspect, Suspect]; clues: [string, string, string]; out: [number, number, number]; truth: string }
-/** Dans l'ordre où elles arrivent ; toute nouvelle affaire va à la fin. */
-export const CASES: Case[] = [
+const COMMON: Case[] = [
   { id: 'cafe', title: 'Qui a vidé la cafetière ?', img: 'histoires/cafetiere', ask: 'À huit heures, plus une goutte. L’équipe regarde le fond du pot, et le fond du pot la regarde.',
     suspects: [{ name: 'Le livreur', trait: 'Il arrive toujours à neuf heures pile.' }, { name: 'L’apprentie', trait: 'Première levée, elle siffle en rangeant.' }, { name: 'Le mécano', trait: 'Ses mains sont noires de cambouis dès l’aube.' }, { name: 'Le caissier', trait: 'Sans trois sucres, il ne boit rien.' }],
     clues: ['Un témoin est formel : la cafetière était déjà vide à huit heures.', 'La poignée est impeccable. Pas la moindre trace de doigt.', 'La boîte à sucre est restée fermée, avec son ruban.'], out: [0, 2, 3],
@@ -54,6 +54,9 @@ export const CASES: Case[] = [
     clues: ['La personne en avait besoin. Elle n’en a donc pas de vraie.', 'Autour de la pierre, pas une seule carte.', 'La moustache sent le café et le crayon taillé. Rien d’autre.'], out: [0, 1, 3],
     truth: 'C’était Hippolyte, l’enquêteur. Il enquêtait sur sa propre moustache depuis le début. Il range sa loupe, et il t’offre son chapeau.' },
 ]
+/** Dans l'ordre où elles arrivent, celles de la montagne parmi les autres. La dernière referme l'histoire d'Hippolyte. */
+const [HERE1, HERE2, HERE3] = LOCAL_CASES[WORLD_ID], [MORE1, MORE2, MORE3] = MORE_CASES
+export const CASES: Case[] = [...COMMON.slice(0, 3), HERE1, ...COMMON.slice(3, 6), HERE2, MORE1, ...COMMON.slice(6, 9), HERE3, MORE2, MORE3, ...COMMON.slice(9)]
 const K = 'enquete:'
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0 }
 const put = (s: GameState, k: string, v: number) => { s.content.counters[K + k] = v }
@@ -72,6 +75,11 @@ function close(s: GameState) {
 }
 export interface Verdict { right: boolean; gems: number; culprit: string; text: string; title: string }
 export const culprit = (c: Case) => [0, 1, 2, 3].find((i) => !c.out.includes(i))!
+/** L'ordre d'affichage : fixe pour une affaire, et le coupable passe par les quatre places d'une affaire à l'autre. */
+export const lineUp = (c: Case) => {
+  const place = Math.max(0, CASES.findIndex((x) => x.id === c.id)) * 7 + 2
+  return [0, 1, 2, 3].map((i) => (culprit(c) + i + 40 - (place + (place >> 2)) % 4) % 4)
+}
 export function accuse(s: GameState, who: number): Verdict | null {
   const now = openCase(s)
   if (!now || !now.file.suspects[who]) return null
