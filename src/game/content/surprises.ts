@@ -3,10 +3,11 @@ import { tip, tipWords } from './tips'
 import type { GameState } from '../state'
 import { PISTES, WORLD_ID, levelOf, pointDirAt, pathLength, type Pt, type WorldId } from '../data'
 import { addJournal } from './state'
+import { clueFor } from './clues'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
 
 export interface Surprise { id: string; name: string; size?: number; found: string; after: string; world?: WorldId } // world : seulement sur cette montagne
-/** Une nouvelle surprise va à la fin, avec son image dans art/surprises/. */
+/** Une nouvelle surprise va à la fin, avec son image dans art/surprises/ et ses deux annonces dans clues.ts. */
 export const SURPRISES: Surprise[] = [
   { id: 'tronc', name: 'Un tronc couché', found: 'Il est tombé cette nuit, sans prévenir et sans bruit. Le chef d’équipe le regarde comme un collègue parti trop tôt.', after: 'Il est devenu trois bancs, un porte-vélos et une cuillère en bois.' },
   { id: 'brebis', name: 'Une brebis décidée', found: 'Elle ne s’est pas perdue. Elle a choisi ce virage, elle le trouve bien, et elle attend tes arguments.', after: 'Il a fallu une carotte, une chanson et des excuses. Elle revient jeudi.' },
@@ -93,7 +94,7 @@ export function announceSurprise(s: GameState) {
   const nth = Math.floor(Math.abs(s.totalDays) / 2) // un objet un jour sur deux
   const words = tip(s, 'objet')
     ? tipWords(s, 'objet', now.piste)
-    : { title: SPOTTED_TITLES[nth % SPOTTED_TITLES.length], text: SPOTTED[nth % SPOTTED.length].replace('{x}', now.piste) }
+    : clueFor(now.item.id, num(s, now.item.id), now.piste) ?? { title: SPOTTED_TITLES[nth % SPOTTED_TITLES.length], text: SPOTTED[nth % SPOTTED.length].replace('{x}', now.piste) }
   s.news.push({ ...words, img: 'histoires/carnet', minor: true })
 }
 export function pickSurprise(s: GameState, x: number, y: number, reach: number): { item: Surprise; first: boolean; gems: number; title: string; text: string } | null {

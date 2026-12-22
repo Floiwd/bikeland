@@ -41,10 +41,12 @@ export const SUBJECTS: Subject[] = [
     ['Tout est ouvert. Il ne me reste plus que moi à inspecter.', 'J’ai descendu la plus raide. En pensée, mais jusqu’en bas.', 'Plus une barrière. Maman dit que c’est dommage.'],
   ] },
 ]
-export const VERDICTS: [Three, Three, Three] = [
+export const VERDICTS: string[][] = [
   ['Le parc fait des efforts. Peut encore sauter plus haut.', 'Je reviendrai. C’est une promesse, pas une menace.', 'Des débuts. Moi aussi, j’ai commencé avec des petites roues.'],
   ['Bon parc. Bavarde dans la file.', 'Sérieux et appliqué. Pourrait rêver davantage.', 'De bons résultats. Je l’ai dit à ma classe, la maîtresse a pris des notes.'],
-  ['Félicitations de l’inspectrice. Il n’y en a qu’une.', 'Excellent. J’ai dessiné un soleil, et je n’en dessine jamais.', 'Rien à signaler. J’ai signalé quand même un papillon.'],
+  ['Félicitations de l’inspectrice. Il n’y en a qu’une.', 'Excellent. J’ai dessiné un soleil, et je n’en dessine jamais.', 'Rien à signaler. J’ai signalé quand même un papillon.',
+    'Parc très bien tenu. J’ai cherché une faute pendant une heure. J’ai trouvé une fourmi.', 'Presque dix partout. Le presque, c’est pour que vous reveniez.', 'J’ai montré vos notes à mon doudou. Il n’a rien ajouté.',
+    'Continuez comme ça. Et si vous vous ennuyez, faites une bosse.', 'Je n’ai plus de place pour les compliments. J’écris dans la marge.', 'Très bien. Très, très bien. J’ai compté les « très », il en faut trois.'],
 ]
 const KEY = 'margaux:', WAS = 'margaux-avant:'
 const band = (g: number, top = 8) => (g < 5 ? 0 : g < top ? 1 : 2)
