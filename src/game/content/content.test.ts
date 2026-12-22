@@ -1,3 +1,4 @@
+import { PODIUM_NOTES, podiumImg } from './podiums'
 import { CONTRACTS } from '../contracts'
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MAP, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER, WORLDS } from '../data'
@@ -1272,6 +1273,9 @@ describe('cartes des anciens parcs', () => {
 describe('portraits des gérants', () => {
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
+    for (const f of FORMATS) { expect(files.has(`/public/art/${podiumImg(f.id)}.png`), f.id).toBe(true); expect(PODIUM_NOTES[f.id], f.id).toBeTruthy() }
+    for (const t of SEASON_THEMES) expect(files.has(`/public/art/histoires/an-${t.id}.png`), t.id).toBe(true)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(files.has(`/public/art/histoires/podium-classique-${w}.png`), w).toBe(true)
     for (const k of Object.keys(CONTRACTS)) expect(files.has(`/public/art/partenaires/${k}.png`), k).toBe(true)
   })
 })

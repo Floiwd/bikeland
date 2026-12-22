@@ -1,5 +1,6 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
+import { podiumImg } from './content/podiums'
 import {
   WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
   OFFLINE_EFFICIENCY, OPEN_MIN, PISTES, ROAD, ROAD_LEN, ROAD_PACE, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
@@ -220,7 +221,7 @@ function finishCompetition(s: GameState) {
   const mark = noteRecord(s, c.pisteId, c.format, order[0], winningMark(s, c.pisteId, c.format, order[0], c.tier))
   const { podium: [a, b, d], bonus, place, story, team } = recordRace(s, order, prize)
   const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
-  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: 'competition' })
+  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: podiumImg(formatOf(c.format).id) })
   if (prono) s.news.push({ ...prono, img: 'histoires/roger' })
   const call = phoneCall(s, order)
   announceFormat(s)
@@ -1138,8 +1139,8 @@ function startDay(s: GameState) {
     s.day = 1
     closeSeason(s, s.year)
     const page = writePage(s)
-    if (page) s.news.push({ title: page.title, text: `Saison ${page.year} : ${page.text} Une page de plus dans le livre du parc.`, img: 'calendrier' })
-    if (page?.awards?.length) s.news.push({ title: 'Les Casques d’or', text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Vie).`, img: 'trophee-or' })
+    if (page) s.news.push({ title: page.title, text: `Saison ${page.year} : ${page.text} Une page de plus dans le livre du parc.`, img: page.img.startsWith('ico-') ? 'histoires/carnet' : page.img })
+    if (page?.awards?.length) s.news.push({ title: 'Les Casques d’or', text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
     s.year++
     s.gems += 20
     for (const p of Object.values(s.pistes)) p.cond = 100

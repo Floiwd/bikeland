@@ -72,6 +72,9 @@
 .album li { background: var(--cream); border-radius: 12px; padding: 8px 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; overflow-wrap: anywhere; }
 .album li img { width: 56px; height: 46px; object-fit: contain; }
 .album li img.portrait { width: 46px; border-radius: 50%; object-fit: cover; }
+.album li img.scene { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; border-radius: 9px; }
+.album li.back:has(img.big) { flex-direction: row; gap: 12px; padding: 10px; }
+.album li.back img.big { width: 124px; height: 124px; flex: none; object-fit: cover; border-radius: 9px; }
 .album ul { grid-auto-flow: dense; }
 .album li button { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; min-height: 72px; color: inherit; }
 .album li.on { background: #fff3c4; box-shadow: inset 0 0 0 2px #c99a1d; }

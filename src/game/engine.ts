@@ -453,7 +453,7 @@ export class Engine {
     this.selection = null
     this.building.clear()
     this.showBanner('Nouveau parc !', `Ta renommée te suit : +${gain} étoiles à dépenser dans les talents.`)
-    if (page?.awards?.length) this.state.news.push({ title: 'Les Casques d’or', text: `Avant de partir, ton ancien parc a remis ses prix. ${page.awards[0].prize} : ${page.awards[0].winner}. La suite est dans le livre du parc (Gestion, onglet Vie).`, img: 'trophee-or' })
+    if (page?.awards?.length) this.state.news.push({ title: 'Les Casques d’or', text: `Avant de partir, ton ancien parc a remis ses prix. ${page.awards[0].prize} : ${page.awards[0].winner}. La suite est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
     this.state.news.push({ title: 'Un panneau à repeindre ?', text: 'Nouveau parc, même nom ou nouveau nom : il s’écrit en haut du Menu. L’ancien garde le sien, et t’enverra des cartes postales.', img: 'histoires/panneau' })
   }
   collect(b: BuildingId) {

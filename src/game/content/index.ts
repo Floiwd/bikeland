@@ -71,8 +71,8 @@ export function contentStartDay(s: GameState) {
   if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title} » À lire dans Gestion, onglet Vie.`, img: issue.img })
   const theme = seasonTheme(s)
   if (s.day === 1 && theme) {
-    s.news.push({ title: theme.name, text: `${theme.desc} ${theme.effect} toute la saison.`, img: theme.img })
-    addJournal(s, theme.name, theme.desc, 'ico-' + theme.img)
+    s.news.push({ title: theme.name, text: `${theme.desc} ${theme.effect} toute la saison.`, img: 'histoires/an-' + theme.id })
+    addJournal(s, theme.name, theme.desc, 'histoires/an-' + theme.id)
   }
 }
 /** À la fermeture, avant la remise à zéro de la journée. */
