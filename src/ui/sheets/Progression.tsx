@@ -40,7 +40,7 @@ export function PisteElements({ id }: { id: string }) {
   return (
     <details className="reinforce">
       <summary>Renforcer ou remplacer un élément</summary>
-      <ul className="upgrades">
+      <ul className="rows">
         {st.slots.map((el, i) => {
           if (!el) return null
           const lv = st.lv[i] ?? 0
@@ -95,7 +95,7 @@ export function LabelSection() {
         )}
       </div>
       {p.earned > 0 && (
-        <ul className="upgrades">
+        <ul className="rows">
           {TALENTS.map((t) => {
             const l = talent(s, t.id)
             const max = l >= t.max
@@ -165,7 +165,7 @@ export function Bookings() {
       {[...today, ...next].map((b) => (
         <p key={b.id} className="event-box"><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</p>
       ))}
-      <ul className="upgrades">
+      <ul className="rows">
         {s.bookings.offers.map((b) => (
           <li key={b.id}>
             <div className="grow">
@@ -192,7 +192,7 @@ export function Woes() {
     <>
       <h3 className="section">Ce qui a déplu hier</h3>
       {list.length === 0 && <p className="muted">Rien à signaler, les riders sont repartis contents.</p>}
-      <ul className="upgrades">
+      <ul className="rows">
         {list.map((w) => (
           <li key={w.key}>
             <div className="grow"><b>{w.label}</b><span className="muted">−{w.pts.toLocaleString('fr-FR')} points de satisfaction par rider · {w.fix}</span></div>

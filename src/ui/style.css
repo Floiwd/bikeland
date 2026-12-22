@@ -342,3 +342,5 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 .reinforce { margin: 8px 0; }
 .reinforce summary { font-weight: 600; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .link { background: none; border: 0; padding: 10px 0; font: inherit; font-size: 13px; text-align: left; text-decoration: underline; color: inherit; }
+.reinforce .rows li { background: var(--cream, #fff8e8); }
+.rows .grow > b, .rows .grow > .muted, .rows .grow > .up { display: block; }
