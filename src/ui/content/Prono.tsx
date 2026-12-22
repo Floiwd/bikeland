@@ -3,6 +3,7 @@ import type { Engine } from '../../game/engine'
 import { PRONO_PODIUM, PRONO_WIN, favourites, myProno, pronoScore, rogerProno } from '../../game/content/pronos'
 import { teamRider } from '../../game/content/team'
 import { haptic } from '../haptics'
+import { Face } from './Face'
 import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
@@ -22,6 +23,7 @@ export function Prono({ engine: e }: { engine: Engine }) {
       <div className="prono-list" role="group" aria-label="Ton vainqueur">
         {favourites(s, s.competition.format).map((p, i) => (
           <button key={p.name} className={'choice' + (mine === p.name ? ' on' : '')} aria-pressed={mine === p.name} onClick={() => { haptic('light'); e.setProno(p.name) }}>
+            <Face name={p.name} />
             <b>{p.name}</b>
             <span>{teamRider(p.name) ? 'ton équipe' : p.note}</span>
             <em>+{PRONO_WIN[i]} gemmes</em>

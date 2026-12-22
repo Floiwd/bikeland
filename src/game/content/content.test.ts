@@ -15,6 +15,7 @@ import { NAME_MAX, cleanName } from './state'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
+import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autographs'
 import { DAY_EVENTS } from './dayEvents'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
@@ -1183,5 +1184,34 @@ describe('scènes peintes', () => {
   it('chaque événement du jour et chaque décision a la sienne', () => {
     for (const e of DAY_EVENTS) expect(files.has(`/public/art/histoires/${e.scene}.png`), e.id).toBe(true)
     for (const d of DILEMMAS) expect(/^(histoires|portraits)\//.test(d.img), d.id).toBe(true)
+  })
+})
+
+describe('dédicaces', () => {
+  it('chaque coureur a son portrait et son mot, sous 110 caractères', () => {
+    expect(AUTOGRAPHS.map((a) => a.name)).toEqual(PROS.map((p) => p.name))
+    for (const a of AUTOGRAPHS) {
+      expect(files.has(`/public/art/coureurs/${a.id}.png`), a.id).toBe(true)
+      expect(a.note.length, a.id).toBeLessThanOrEqual(110)
+    }
+  })
+  it('une carte par coureur, puis on compte ses podiums', () => {
+    const s = newGame()
+    const gems = s.gems
+    signPodium(s, ['Noa Lambert', 'Inès Caron', 'Une star du parc'])
+    expect(s.gems - gems).toBe(2 * SIGN_GEMS)
+    expect(s.news.length).toBe(1)
+    signPodium(s, ['Noa Lambert', 'Inès Caron', 'Noa Lambert'])
+    expect(s.gems - gems).toBe(2 * SIGN_GEMS)
+    expect(s.news.length).toBe(1)
+    expect(signed(s, 'noa')).toBe(3)
+    expect(autographs(s).length).toBe(2)
+    s.content.counters['dedicace:noa'] = NaN
+    expect(signed(s, 'noa')).toBe(0)
+  })
+  it('chaque coureur monte sur le podium d’au moins un format', () => {
+    const seen = new Set<string>()
+    for (const f of FORMATS) for (let i = 0; i < 300; i++) runRace(f.id).slice(0, 3).forEach((p) => seen.add(p.name))
+    expect(PROS.filter((p) => !seen.has(p.name)).map((p) => p.name)).toEqual([])
   })
 })

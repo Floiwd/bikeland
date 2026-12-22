@@ -92,7 +92,9 @@ div.event-box { margin: 10px 0; }
 .souvenir img { width: 64px; height: 64px; object-fit: contain; flex: none; }
 .story .souvenir p { margin: 0; font-size: 14px; text-align: left; }
 
-.team-face { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+.face { background: #fbf1dc; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; }
+.prono-list .face { width: 44px; height: 44px; }
+.team-face { background: #fbf1dc; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
 
 /* gazette : du papier journal, pas une carte de plus */
 .gazette { background: linear-gradient(#fbf6e9, #f1e8d2); border: 1px solid #cdbd99; border-radius: 4px; padding: 12px 14px 14px; margin-bottom: 10px; color: #2c2418; box-shadow: 0 2px 0 #d9caa6, 0 4px 0 #cbbb95; font-size: 13.5px; line-height: 1.4; }

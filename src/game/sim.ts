@@ -16,6 +16,7 @@ import { parkTeam } from './content/team'
 import { writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
 import { settleProno } from './content/pronos'
+import { signPodium } from './content/autographs'
 import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
@@ -214,6 +215,7 @@ function finishCompetition(s: GameState) {
   const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
   s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}`, img: 'competition' })
   if (prono) s.news.push({ ...prono, img: 'histoires/roger' })
+  signPodium(s, [a, b, d])
 }
 
 /** Argent gagné par minute réelle de jeu (vitesse ×1), d'après la dernière journée complète. */

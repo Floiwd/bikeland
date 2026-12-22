@@ -5,6 +5,7 @@ import type { GameState } from '../state'
 import { isBuilt, pisteCombos } from '../sim'
 import { DILEMMAS, type Dilemma } from './dilemmas'
 import { SEASON_THEMES } from './seasons'
+import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
@@ -69,6 +70,11 @@ export const ALBUM: AlbumPage[] = [
   {
     id: 'stars', name: 'Riders stars', found: (s, k) => !!s.stars[k],
     items: STARS.map((st) => ({ key: st.id, name: st.name, img: st.file.replace('.png', ''), hint: 'Attends sa visite', back: (s: GameState) => s.stars[st.id]?.review && `« ${s.stars[st.id].review} »` })),
+  },
+  {
+    id: 'dedicaces', name: 'Dédicaces', found: (s, k) => signed(s, k) > 0,
+    note: `Un coureur qui monte sur le podium chez toi signe une carte : +${SIGN_GEMS} gemmes. Change de format de course pour voir d’autres vainqueurs.`,
+    items: AUTOGRAPHS.map((a) => ({ key: a.id, name: a.name, img: 'coureurs/' + a.id, hint: 'Sur le podium d’une course', back: (s: GameState) => `« ${a.note} » ${signed(s, a.id) > 1 ? `${signed(s, a.id)} podiums ici.` : 'Un podium ici.'}` })),
   },
   {
     id: 'evenements', name: 'Événements', found: lived,
