@@ -2927,6 +2927,25 @@ describe('les invitations à jouer', () => {
   })
 })
 
+describe('les invitations du matin', () => {
+  it('jamais plus de deux découvertes par une invitation, et aucune n’est perdue', () => {
+    const s = newGame(), met = new Set<string>()
+    for (const l of LOTS.slice(0, 3)) s.lots[l.id].owned = true
+    const [a, b] = LOTS; s.lots[a.id].building = 'snack'; s.lots[b.id].building = 'lavage'
+    for (s.totalDays = 3; s.totalDays < 16; s.totalDays++) {
+      s.news.length = 0
+      s.news.push({ title: 'x', text: 'x', hint: true })
+      contentStartDay(s)
+      const own = s.news.filter((n) => n.hint).map((n) => n.title)
+      const invited = own.filter((x) => ['snack', 'lavage'].some((k) => INVITES[k as 'snack']!.title === x))
+      invited.forEach((x) => met.add(x))
+      expect(invited.length).toBeLessThanOrEqual(1)
+      s.content.dilemma = null
+    }
+    expect(met.size).toBe(2)
+  })
+})
+
 describe('le bulletin de Margaux', () => {
   it('note le parc tous les quatorze jours, et voit les progrès', () => {
     const s = newGame()

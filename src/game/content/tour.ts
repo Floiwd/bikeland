@@ -11,7 +11,7 @@ export interface TourChapter { title: string; img: string; text: string }
 /** Un chapitre par carte pleine, dans l'ordre. */
 export const TOUR: TourChapter[] = [
   { title: 'Une bâche au fond de la réserve', img: 'histoires/inventaire', text: 'Tu cherchais un seau. Derrière les cartons, il y a une bâche, et sous la bâche, une forme. L’équipe est arrivée en courant. « C’est une table », ont dit deux personnes. « Une chaise », a dit la troisième.' },
-  { title: 'Le carnet oublié', img: 'histoires/carnet', text: 'Un carnet traîne près de la machine à café. Des mesures, des flèches, et une note soulignée : « Longueur des bras du patron ? » Quelqu’un l’a repris sans un mot, en marchant à reculons.' },
+  { title: 'Le carnet oublié', img: 'histoires/carnet', text: 'Un carnet traîne près de la machine à café. Des mesures, des flèches, et une note soulignée : « Longueur des bras de la direction ? » Quelqu’un l’a repris sans un mot, en marchant à reculons.' },
   { title: 'Un mètre ruban', img: 'histoires/mecanos', text: 'L’atelier t’a demandé de tendre les bras, « pour un sondage ». Puis de t’asseoir sur un tabouret, « pour le même sondage ». Tu as eu droit à un merci très professionnel et à un biscuit.' },
   { title: 'La boîte à sous', img: 'snack', text: 'Au snack, un bocal porte l’étiquette « Cornichons ». Il est plein de pièces. Il a fait « gling » quand tu es passé, et tout le monde s’est mis à tousser en même temps.' },
   { title: 'Une couleur qui sèche', img: 'atelier', text: 'Trois personnes ont le même vert sur les doigts. La première a repeint un volet. La deuxième, un volet aussi. Il n’y a pas de volets au parc.' },

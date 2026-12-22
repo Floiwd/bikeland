@@ -2,6 +2,9 @@
 import type { GameState } from '../state'
 
 export const TIP_MAX = 3
+/** Deux découvertes par matin : au-delà, on n'en lit plus aucune. */
+export const MORNING_HINTS = 2
+export const roomForHint = (s: GameState) => s.news.filter((n) => n?.hint).length < MORNING_HINTS
 const key = (id: string) => 'conseil:' + id
 /** Vrai les premières fois seulement, et compte chaque fois. */
 export function tip(s: GameState, id: string, max = TIP_MAX): boolean {
