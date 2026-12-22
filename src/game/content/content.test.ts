@@ -65,6 +65,7 @@ import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
 import { CREWS, crewNote } from './crewNotes'
 import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
 import { BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
+import { LOYAL_WORDS } from './loyalWords'
 import { TIP_MAX, tip } from './tips'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
@@ -917,7 +918,7 @@ describe('courrier des groupes', () => {
     expect(groupLetter(s, 'club', false)).toContain(LETTERS.club.bad)
     expect(happyVisits(s, 'club')).toBe(0)
     for (let i = 0; i < LOYAL_VISITS; i++) expect(groupLetter(s, 'club', true)).toContain(LETTERS.club.good[i])
-    expect(groupLetter(s, 'club', true)).toBe('')
+    expect(groupLetter(s, 'club', true)).toContain(LOYAL_WORDS.club.back[0])
     expect(s.gems).toBe(gems + LOYAL_GEMS)
     expect(s.content.journal.filter((j) => j.title.startsWith('Groupe fidèle'))).toHaveLength(1)
     expect(loyalGroups(s)).toBe(1)
@@ -3348,5 +3349,24 @@ describe('les modes d’emploi se taisent', () => {
   it('l’objet trouvé et la légende varient ensuite', () => {
     for (const t of SPOTTED) { expect(t).toContain('« {x} »'); expect(t.length, t).toBeLessThanOrEqual(110) }
     for (const w of Object.values(LEGENDS)) for (const l of Object.values(w)) for (const t of l) { expect(t.startsWith(teaser(t))).toBe(true); expect(teaser(t).length, t).toBeGreaterThan(5); expect(teaser(t).length, t).toBeLessThanOrEqual(170) }
+  })
+})
+
+describe('le mot des groupes fidèles', () => {
+  it('chaque groupe a les siens, courts et tous différents', () => {
+    expect(Object.keys(LOYAL_WORDS).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+    const all = Object.values(LOYAL_WORDS).flatMap((w) => [...w.back, w.bad])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(115)
+  })
+  it('ils se suivent sans jamais se répéter deux fois de suite, et le mauvais jour a deux versions', () => {
+    const s = newGame()
+    for (let i = 0; i < LOYAL_VISITS; i++) groupLetter(s, 'famille', true)
+    const said = Array.from({ length: 5 }, () => groupLetter(s, 'famille', true))
+    expect(new Set(said.slice(0, 4)).size).toBe(4)
+    expect(said[4]).toBe(said[0])
+    const bad = groupLetter(s, 'famille', false)
+    s.totalDays++
+    expect(groupLetter(s, 'famille', false)).not.toBe(bad)
   })
 })

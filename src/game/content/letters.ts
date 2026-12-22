@@ -1,4 +1,5 @@
 // Courrier des groupes : chaque groupe écrit après sa visite. Bien reçu, il revient, et ses lettres racontent la suite.
+import { LOYAL_WORDS } from './loyalWords'
 import { WORLD_ID } from '../data'
 import { GROUPS } from '../bookings'
 import type { GameState } from '../state'
@@ -147,13 +148,13 @@ export function visitLabel(s: GameState, id: string) {
   return n >= LOYAL_VISITS ? `Groupe fidèle, ${n} visites réussies` : `Déjà venu, ${n} visite${n > 1 ? 's' : ''} réussie${n > 1 ? 's' : ''} sur ${LOYAL_VISITS}`
 }
 
-/** Note la visite et renvoie la lettre reçue (vide quand le groupe a déjà tout dit). */
+/** Note la visite et renvoie la lettre reçue (un mot plus court quand le groupe a déjà tout écrit). */
 export function groupLetter(s: GameState, id: string, happy: boolean): string {
   const mail = LETTERS[id]
-  if (!happy) return ` « ${mail.bad} » ${mail.from}.`
+  if (!happy) return ` « ${s.totalDays % 2 ? mail.bad : LOYAL_WORDS[id].bad} » ${mail.from}.`
   count(s, KEY + id)
   const n = happyVisits(s, id)
-  if (n > LOYAL_VISITS) return ''
+  if (n > LOYAL_VISITS) { const { back } = LOYAL_WORDS[id]; return ` « ${back[(n - LOYAL_VISITS - 1) % back.length]} » ${mail.from}.` }
   const text = mail.good[n - 1]
   if (n < LOYAL_VISITS) return ` « ${text} » ${mail.from}.`
   s.gems += LOYAL_GEMS
