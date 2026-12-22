@@ -22,6 +22,7 @@ import { FIRST_DAYS, FIRST_MOMENTS, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
+import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { AHEAD, PLACE, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
@@ -1976,5 +1977,36 @@ describe('objets posés au bord des pistes', () => {
     }
     expect(surprisesFound(s)).toBe(SURPRISES.length)
     for (const x of SURPRISES) expect(files.has(`/public/art/surprises/${x.id}.png`), x.id).toBe(true)
+  })
+})
+
+describe('fêtes du vrai calendrier', () => {
+  it('un cadeau par jour réel du 15 décembre au 3 janvier, même en changeant d’année', () => {
+    expect(giftIndex(new Date(2026, 11, 14, 23))).toBe(-1)
+    expect(giftIndex(new Date(2026, 11, 15, 0, 5))).toBe(0)
+    expect(GIFTS[giftIndex(new Date(2026, 11, 25))]).toMatch(/^Joyeux Noël/)
+    expect(GIFTS[giftIndex(new Date(2027, 0, 1))]).toMatch(/^Bonne année/)
+    expect(giftIndex(new Date(2027, 0, 3, 23))).toBe(GIFTS.length - 1)
+    expect(giftIndex(new Date(2027, 0, 4))).toBe(-1)
+    const s = newGame(), gems = s.gems, noel = new Date(2026, 11, 25, 9)
+    expect(openGift(s, noel)!.gems).toBe(giftGems(10))
+    expect(openGift(s, new Date(2026, 11, 25, 22))).toBeNull()
+    expect(openGift(s, new Date(2026, 11, 26))).toBeTruthy()
+    expect(s.gems).toBe(gems + giftGems(10) + giftGems(11))
+  })
+  it('chaque date se fête une seule fois, jamais pendant les premiers jours, et a son image', () => {
+    const s = newGame(), day = new Date(2027, 5, 21, 12)
+    expect(greetDate(s, day)).toBe(false)
+    s.totalDays = 5
+    expect(greetDate(s, day)).toBe(true)
+    expect(greetDate(s, day)).toBe(false)
+    expect(greetDate(s, new Date(2027, 5, 22))).toBe(false)
+    expect(greetDate(s, new Date(2028, 5, 21))).toBe(true)
+    for (const h of HOLIDAYS) {
+      expect(files.has(`/public/art/${h.img}.png`), h.name).toBe(true)
+      expect(holidayOf(new Date(2027, h.month - 1, h.day))).toBe(h)
+      expect(giftIndex(new Date(2027, h.month - 1, h.day))).toBe(-1)
+    }
+    for (const w of WORLDS) expect(files.has(`/public/art/noel/${w.id}.png`), w.id).toBe(true)
   })
 })
