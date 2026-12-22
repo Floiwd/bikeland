@@ -8,6 +8,7 @@ import { wellTold } from './askers'
 import { EXCUSES, excusesHeard } from './excuses'
 import { GROUP_PHOTOS, groupPhotos } from './groupPhoto'
 import { toursDone } from './memoirs'
+import { MORE_MONTHS } from './monthGoals2'
 import { REGULARS, chaptersOf } from './regulars'
 
 export const MONTH_GEMS = 5
@@ -17,7 +18,7 @@ const MONTH = 'projet-mois', KIND = 'projet-genre', FROM = 'projet-depart', GOAL
 
 interface Kind {
   id: string; name: string; ask: (n: number) => string
-  /** pourquoi on s'y met, puis ce qu'on en dit une fois fait : deux versions, un mois sur deux */
+  /** pourquoi on s'y met, puis ce qu'on en dit une fois fait : deux versions ici, deux dans monthGoals2.ts */
   why: [string, string]; done: [string, string]
   when?: (s: GameState) => boolean
   goal: (s: GameState, days: number) => number
@@ -95,9 +96,9 @@ export function daysLeft(s: GameState): number {
 export function monthGoal(s: GameState) {
   const k = MONTH_KINDS[read(s, KIND)], goal = read(s, GOAL), from = read(s, FROM)
   if (!k || goal <= 0 || from < 0) return null
-  const alt = read(s, MONTH) % 2 ? 1 : 0
+  const alt = Math.max(0, read(s, MONTH)) % 4, more = MORE_MONTHS[k.id]
   const value = Math.min(goal, Math.max(0, k.value(s, from) - from))
-  return { id: k.id, name: k.name, ask: k.ask(goal), why: k.why[alt], done: k.done[alt], goal, value, reached: value >= goal, paid: read(s, PAID) === read(s, MONTH) }
+  return { id: k.id, name: k.name, ask: k.ask(goal), why: [...k.why, ...more.why][alt], done: [...k.done, ...more.done][alt], goal, value, reached: value >= goal, paid: read(s, PAID) === read(s, MONTH) }
 }
 export const monthGoalReady = (s: GameState) => { const g = monthGoal(s); return !!g && g.reached && !g.paid }
 export function claimMonthGoal(s: GameState): number {

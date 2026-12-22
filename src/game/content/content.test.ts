@@ -84,6 +84,7 @@ import { LANDMARKS, again, landmarksSeen, placesOf, touchLandmark } from './land
 import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
 import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
 import { CREWS, crewNote } from './crewNotes'
+import { MORE_MONTHS } from './monthGoals2'
 import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
 import { BOSS_TALK, BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
 import { LOYAL_WORDS } from './loyalWords'
@@ -2600,8 +2601,8 @@ describe('premiers jours ailleurs', () => {
       return s.news.map((x) => x.title)
     }
     expect(play(1)).toHaveLength(3)
-    expect(new Set([...play(1), ...play(2)]).size).toBe(6)
-    expect(play(3)).toEqual(play(1))
+    expect(new Set([1, 2, 3, 4, 5].flatMap(play)).size).toBe(NEW_PARK.length)
+    expect(play(6)).toEqual(play(1)) // cinq séries avant la première redite
   })
 })
 
@@ -3422,6 +3423,10 @@ describe('le projet du mois', () => {
     claimMonthGoal(s)
     expect(id()).not.toContain('projet')
     for (const k of MONTH_KINDS) for (const t of [...k.why, ...k.done]) expect(t.length, t).toBeLessThanOrEqual(90)
+    expect(Object.keys(MORE_MONTHS).sort()).toEqual(MONTH_KINDS.map((k) => k.id).sort())
+    const told = [...MONTH_KINDS, ...Object.values(MORE_MONTHS)].flatMap((k) => [...k.why, ...k.done])
+    expect(new Set(told).size).toBe(MONTH_KINDS.length * 8)
+    for (const t of told) expect(t.length, t).toBeLessThanOrEqual(90)
   })
   it('un projet fini mais oublié est payé, et deux mois de suite diffèrent', () => {
     const s = newGame()
