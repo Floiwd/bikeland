@@ -12,6 +12,7 @@ import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
 import { FEATS, featRank } from './feats'
+import { REGULARS, storyDone } from './regulars'
 import { HERE, found } from './surprises'
 import { PODIUM_NOTES, podiumImg, podiums } from './podiums'
 import { FORMATS } from './races'
@@ -86,6 +87,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'surprises', name: 'Posé là', found,
     note: 'Un jour sur deux, vers 10 h, quelque chose attend au bord d’une piste. Cherche sur la carte et touche l’objet.',
     items: HERE.map((x) => ({ key: x.id, name: x.name, img: 'surprises/' + x.id, hint: x.world ? 'Seulement sur cette montagne' : 'Au bord d’une piste', back: `${x.found} ${x.after}` })),
+  },
+  {
+    id: 'habitues', name: 'Les habitués', found: (s, id) => storyDone(s, REGULARS.find((x) => x.id === id)!),
+    note: 'Chaque jour, vers 10 h, un habitué arrive au parc, un cœur au-dessus de la tête. Touche-le : son histoire avance d’un chapitre.',
+    items: REGULARS.map((x) => ({ key: x.id, name: x.name, img: x.img, hint: `${x.who}. Cinq rencontres.`, back: x.chapters[x.chapters.length - 1] })),
   },
   {
     id: 'visiteurs', name: 'Visiteurs mémorables', found: (s, id) => milestonesSeen(s) >= Number(id),

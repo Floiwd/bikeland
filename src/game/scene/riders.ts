@@ -4,6 +4,7 @@ import { PISTES, pathLength, type BuildingId } from '../data'
 import type { Engine } from '../engine'
 import type { Rider } from '../state'
 import { isBuilt } from '../sim'
+import { isRegular } from '../content/regulars'
 import { hasStory } from '../content/excuses'
 import { sfx } from '../../ui/audio'
 import type { ViewRect } from './sky'
@@ -246,6 +247,8 @@ export class RidersLayer {
         this.setPose(v, v.joy > 0 ? 'victoire' : 'roule1')
         if (v.joy > 0) h = Math.abs(Math.sin(now * 9)) * 2
       }
+
+      if (r.regular && !r.fell && isRegular(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('coeur', v.x, v.y) } // l’habitué du jour se repère de loin
 
       v.h += (h - v.h) * (v.air ? 1 : Math.min(1, dt * 16))
       v.tilt += (tilt - v.tilt) * Math.min(1, dt * 8)

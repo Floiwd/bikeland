@@ -6,6 +6,7 @@ import { BUILDINGS, NIGHT_START, PISTES, WORLD_ID, type BuildingId } from '../da
 import { groupDef } from '../bookings'
 import { starDef } from '../events'
 import { RACER_TALK, racerOf } from './racerTalk'
+import { regularName } from './regulars'
 import { STAR_TALK } from './starTalk'
 import { fairPrice, isBuilt } from '../sim'
 import { freshParty, preparing } from './festival'
@@ -172,7 +173,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   if (WORLD_ID === 'ile') out.push('La mer d’un côté, le volcan de l’autre. Je regarde surtout la piste.')
   return out.length ? out : ARRIVE
 }
-export const riderName = (r: Rider) => (r.star ? starDef(r.star).name : r.pro ? racerOf(r).name : NAMES[r.id % NAMES.length])
+export const riderName = (r: Rider) => (r.star ? starDef(r.star).name : r.pro ? racerOf(r).name : r.regular ? regularName(r.regular) : NAMES[r.id % NAMES.length])
 /** `turn` : toucher plusieurs fois le même rider fait défiler ses pensées. */
 export function riderThought(s: GameState, r: Rider, turn = 0): string {
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
