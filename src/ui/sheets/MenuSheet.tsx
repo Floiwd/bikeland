@@ -66,7 +66,7 @@ function InstallCard() {
         <span><b>Installe BikeLand</b><br /><span className="muted">Plein écran, hors ligne, et ta partie est mieux protégée.</span></span></div>
       {pwa.canPrompt ? <button className="btn green" onClick={() => void install()}>Installer</button>
         : isIos() ? <details className="how"><summary>Comment faire</summary><ol className="steps"><li>Exporte ta partie (Sauvegarde, plus bas) : l’appli installée démarre avec sa propre partie.</li><li>Dans Safari, touche Partager, puis « Sur l’écran d’accueil ».</li><li>Ouvre BikeLand depuis l’icône et importe ta partie.</li></ol></details>
-        : <p className="muted small">Dans le menu du navigateur, choisis « Installer » ou « Ajouter à l’écran d’accueil ».</p>}
+        : <p className="muted small">Dans le menu du navigateur, choisis « Installer » ou « Ajouter à l’écran d’accueil ».</p>}
     </div>
   )
 }
