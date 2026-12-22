@@ -249,3 +249,9 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 
 .shaper-idea { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 10px 12px; background: #fff6dc; border: 2px dashed #d9a441; border-radius: 12px; }
 .shaper-idea p { flex: 1; margin: 0; font-size: 14px; line-height: 1.35; } .shaper-idea .btn { flex: none; }
+
+/* l'affiche du format de course choisi */
+.poster { display: grid; grid-template-columns: 112px 1fr; gap: 6px 12px; align-items: center; margin: 10px 0; padding: 12px; background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; }
+.poster > img { width: 112px; height: 112px; object-fit: contain; } .poster h4 { margin: 0 0 2px; font-size: 18px; } .poster p { margin: 0; font-size: 14px; line-height: 1.35; } .poster .poster-says { margin-top: 6px; }
+.poster .poster-foot, .poster-pros { grid-column: 1 / -1; font-size: 13.5px; } .poster-pros { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .poster-pros span { display: inline-flex; align-items: center; gap: 5px; }
+.tier-word { display: block; margin-top: 2px; }
