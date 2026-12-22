@@ -26,6 +26,18 @@ export const REPLIES: [Reply, Reply][] = [
   [{ say: 'Trop tard, je l’ai trouvée', back: 'Gardez-la. Elle m’obligeait à me lever le lundi.' }, { say: 'Où l’avez-vous vue pour la dernière fois ?', back: 'Au départ de la bleue, vers dix heures. Ensuite, il a fait nuit.' }],
   [{ say: 'Compris quoi ?', back: 'Les racines. J’ai compris les racines.' }, { say: 'Venez, je vous prête un vélo', back: 'Deux grandes roues, une selle, des freins ! Pourquoi personne ne m’en avait parlé ?' }],
   [{ say: 'Onze ? Pour combien de personnes ?', back: 'Deux. Ne posez pas la question à ma compagne, elle croit qu’il y en a neuf.' }, { say: 'J’ai un garage avec trois chambres', back: 'Je le prends sans visiter. Les vélos ont adoré les photos.' }],
+  [{ say: 'Et le sanglier ?', back: 'Il a gardé le matelas. Nous n’avons pas insisté.' }, { say: 'Je la prends pour le camping', back: 'Elle est à vous. Il y a une porte d’origine, et une autre, plus récente.' }],
+  [{ say: 'Je réponds dans une semaine', back: 'C’était très long. J’ai beaucoup appris. Combien vous dois-je ?' }, { say: 'Faites la queue à la navette', back: 'J’y suis depuis une heure. J’ai trois nouveaux amis et une recette de lasagnes.' }],
+  [{ say: 'Le parc a ce qu’il faut', back: 'Merci. Il est rose. Elle dit que je saute mieux avec. Elle a raison.' }, { say: 'Quel était le pari ?', back: 'Que je freinerais avant elle. J’ai freiné avant elle.' }],
+  [{ say: 'Sait-elle rouler ?', back: 'Elle vient de me doubler. Annonce annulée. Je garde la belle-mère.' }, { say: 'La place est à vous', back: 'Elle l’a prise. Elle vous remercie. Je monte à pied.' }],
+  [{ say: 'Quel genre de surprises ?', back: 'Un lac en trop. Et votre bureau est dans la rivière. Rien de personnel.' }, { say: 'Je l’affiche à l’entrée', back: 'Trois personnes ont trouvé un raccourci. Il n’existait pas. Il existe maintenant.' }],
+  [{ say: 'J’envoie une fanfare', back: 'Il est monté en quatre minutes, pour qu’elle s’arrête. Record personnel.' }, { say: 'Et s’il montait en navette ?', back: 'Il a pleuré de joie. La fanfare aussi, elle portait le tuba.' }],
+  [{ say: 'Je lance un appel au micro', back: 'Onze personnes se sont touché la mâchoire. Aucune n’a osé avancer.' }, { say: 'Au musée !', back: 'Théodule lui a fait une vitrine. L’étiquette dit : « Descente réussie, en partie. »' }],
+  [{ say: 'Et le silence tient ?', back: 'Presque. J’ai demandé une fois si la citronnade était bonne. Je m’en veux encore.' }, { say: 'J’y envoie les cuisses en feu', back: 'Ils sont neuf dans le hamac. Il est prévu pour un. Personne ne bouge, c’est magnifique.' }],
+  [{ say: 'Je le prends pour l’équipe', back: 'Méfiez-vous. Il a déjà réveillé un tracteur.' }, { say: 'Mettez-le dans la boîte à outils', back: 'Il sonne encore, mais on croit que c’est le vélo. Je dors enfin.' }],
+  [{ say: 'Que vous a-t-il dit ?', back: '« Votre boîtier a du jeu. » J’ai répondu que moi aussi, j’aimais jouer.' }, { say: 'Édouard traduit volontiers', back: 'Il a dit : « C’est cassé. » Quelle clarté, quel homme.' }],
+  [{ say: 'Par où commence-t-on ?', back: 'Par le sourire. Ensuite l’herbe. Jamais l’inverse.' }, { say: 'Je vous engage pour une démonstration', back: 'Fait ! Le public a noté 9 sur 10. Le dixième point est resté dans le buisson.' }],
+  [{ say: 'C’était peut-être moi', back: 'Alors sachez que j’y pense tous les matins, sous la douche.' }, { say: 'Belle trajectoire !', back: 'Ah ! … Merci. Je suis tranquille pour vingt ans.' }],
 ]
 export const REPLY_GEMS = 2
 const key = (g: Issue) => 'annonce:' + g.no
