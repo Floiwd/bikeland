@@ -15,6 +15,7 @@ import { introduce } from './content/staff'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
+import { answer, isAsking, question, type Question } from './content/askers'
 import { talkRegular } from './content/regulars'
 import { RACER_GEMS, meetRacer, racerOf, racersMet } from './content/racerTalk'
 import { STAR_GEMS, meetStar } from './content/starTalk'
@@ -246,6 +247,15 @@ export class Engine {
     return true
   }
   nameParc(name: string) { setParkName(this.state, name); this.notify(); this.save() }
+  question: (Question & { who: string }) | null = null // la question d'un visiteur, affichée en grand
+  answerQuestion(choice: number) {
+    const r = this.question && answer(this.state, this.question, choice)
+    if (!r) return null
+    haptic(r.good ? 'success' : 'light'); sfx(r.good ? 'coin' : 'error')
+    this.notify(); this.save()
+    return r
+  }
+  closeQuestion() { this.question = null; this.notify() }
   private greeted = { id: 0, turn: 0 }
   /** Un tap sur un rider : il dit ce qu'il pense. Renvoie faux si personne n'est sous le doigt. */
   /** Touche l'animal du jour sur la carte : une photo dans le carnet. */
@@ -329,6 +339,12 @@ export class Engine {
       const { who, chapter, gems } = story
       this.state.news.unshift({ title: !chapter ? `${who.name} passe te voir` : `${who.name}, ${chapter < who.chapters.length ? `chapitre ${chapter}` : 'dernier chapitre'}`, text: `« ${story.text} » +${gems} gemme${gems > 1 ? 's' : ''}.${chapter < who.chapters.length ? '' : ' Son histoire est dans l’album.'}`, img: who.img })
       this.notify(); this.save()
+      return true
+    }
+    if (isAsking(this.state, r)) {
+      haptic('light'); sfx('tap')
+      this.question = { ...question(this.state), who: riderName(r) }
+      this.notify()
       return true
     }
     const racer = r.pro ? meetRacer(this.state, r) : null

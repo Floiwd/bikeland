@@ -1,6 +1,7 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
 import { excusesHeard } from './content/excuses'
 import { species } from './content/animals'
+import { wellTold } from './content/askers'
 import { storiesDone } from './content/regulars'
 import { nightsSeen } from './content/nights'
 import { autographs } from './content/autographs'
@@ -120,6 +121,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'eleves3', title: 'Mène 3 élèves jusqu’au diplôme', progress: (s) => [Math.min(3, graduates(s).length), 3], money: 60000, gems: 25 },
   { id: 'animaux10', title: 'Photographie 10 espèces d’une même montagne', progress: (s) => [Math.min(10, species(s).length), 10], money: 70000, gems: 25 },
   { id: 'recits8', title: 'Vis 8 histoires de pistes', progress: (s) => [Math.min(8, Object.keys(s.content.seen).filter((k) => k.startsWith('piste-')).length), 8], money: 60000, gems: 25 },
+  { id: 'questions10', title: 'Renseigne bien 10 visiteurs', progress: (s) => [Math.min(10, wellTold(s)), 10], money: 40000, gems: 15 },
   { id: 'habitues1', title: 'Écoute l’histoire d’un habitué jusqu’au bout', progress: (s) => [Math.min(1, storiesDone(s)), 1], money: 30000, gems: 15 },
   { id: 'habitues6', title: 'Écoute les 6 histoires des habitués', progress: (s) => [storiesDone(s), 6], money: 80000, gems: 30 },
   { id: 'nuits10', title: 'Vis 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsSeen(s)), 10], money: 70000, gems: 25 },
