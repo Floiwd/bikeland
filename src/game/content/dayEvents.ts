@@ -2,6 +2,7 @@
 // Fichiers de données purs (types seulement), importé par data.ts.
 import { MORE_EVENTS } from './dayEvents2'
 import { ECHO_EVENTS } from './dayEvents3'
+import { BUILDING_EVENTS } from './dayEvents4'
 import type { BuildingId, Weather, WorldId } from '../data'
 
 export interface EventDef {
@@ -120,4 +121,5 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'cascade-pleine', scene: 'cascade', name: 'La cascade déborde', desc: 'Après la pluie, la baignade est magnifique. Les pauses s’allongent, les sourires aussi.', demand: 1.1, sat: 7, icon: 'star', world: ['ile'], weather: ['soleil', 'nuageux'] },
   ...MORE_EVENTS,
   ...ECHO_EVENTS,
+  ...BUILDING_EVENTS,
 ]

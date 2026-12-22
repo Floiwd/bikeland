@@ -193,6 +193,7 @@ import { consolation } from './partners'
 import { CHAR_COUNT, CRITERIA, GUIDE_DAYS, disguise, guideReport, isInspector, nextVisit, publishGuide, sapins, unmask, unmasked } from './guide'
 import { DEEDS, scheduleDeeds } from './deeds'
 import { DEED_DILEMMAS } from './deedDilemmas'
+import { isBuilt } from '../sim'
 import { DAY_EVENTS } from './dayEvents'
 import { ECHO_EVENTS } from './dayEvents3'
 import { NOTES, absenceNote } from './absence'
@@ -269,6 +270,12 @@ describe('événements du jour', () => {
       s.content.dilemma = e.after! // pas encore répondu
       expect(eventPossible(s, local), e.id).toBe(false)
     }
+  })
+  it('chaque bâtiment qu’on construit a son événement, qui l’attend', () => {
+    for (const b of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) if (b !== 'caisse') expect(EVENTS.some((e) => e.needs === b), b).toBe(true)
+    const s = newGame()
+    s.reputation = 100
+    for (const e of EVENTS.filter((x) => x.id.startsWith('bat-') && !isBuilt(s, x.needs!))) expect(eventPossible(s, { ...e, weather: undefined }), e.id).toBe(false)
   })
   it('un même événement ne revient pas avant six jours', () => {
     const s = newGame()
