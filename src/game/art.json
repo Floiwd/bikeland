@@ -2921,6 +2921,22 @@
    "name": "Solveig Dahl",
    "bio": "grandes traversées, 39 ans",
    "sprite": "star10"
+  },
+  "star11": {
+   "file": "portraits/star11.png",
+   "w": 256,
+   "h": 256,
+   "name": "Nour Haddad",
+   "bio": "trial, horlogère, 29 ans",
+   "sprite": null
+  },
+  "star12": {
+   "file": "portraits/star12.png",
+   "w": 256,
+   "h": 256,
+   "name": "Iñaki Etxeberria",
+   "bio": "descente guidée au son, 42 ans",
+   "sprite": null
   }
  },
  "worlds": {

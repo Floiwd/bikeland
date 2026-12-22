@@ -198,7 +198,7 @@ describe('histoires des stars', () => {
       lots[i].building = b
       for (const u of Object.keys(s.buildings[b].levels)) s.buildings[b].levels[u] = 3
     })
-    s.content.counters.races = 5
+    s.content.counters.races = 7
     s.lastDay = { ...s.today, riders: 400, satisfaction: 95 }
     for (const id of Object.keys(STORIES)) {
       s.stars[id] = { visits: 1 }
@@ -206,9 +206,9 @@ describe('histoires des stars', () => {
       expect(isAmbassador(s, id)).toBe(true)
       expect(finishChapter(s, id, id)).toBeNull()
     }
-    expect(ambassadors(s)).toBe(10)
+    expect(ambassadors(s)).toBe(STARS.length)
     s.content.effects = []
-    expect(contentDemand(s)).toBeCloseTo(1.3)
+    expect(contentDemand(s)).toBeCloseTo(1 + STARS.length * 0.03)
   })
 })
 
