@@ -14,7 +14,7 @@ import { REMATCH } from './rematch'
 import { REMATCH_MARGIN, RIVALS, RIVAL_EVERY, isBeaten, rivalToday, rivalsBeaten } from './rivals'
 import { ENCOUNTERS } from './encounters'
 import { AGAIN } from './encounters2'
-import { CLUES, FINISH, OUTCOMES, PILOT, hasMet, pilotRank, canDescend, cleanDescents, descent, descents, finishDescent, freshWin, lastDescent } from './descent'
+import { CLUES, FAST_FROM, FINISH, OUTCOMES, PILOT, fastOpen, hesitate, hasMet, pilotRank, canDescend, cleanDescents, descent, descents, finishDescent, freshWin, lastDescent } from './descent'
 import { GESTURES, PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './gestures'
 import { BRAVOS } from './bravos'
 import { HOUSE_NAMES, houseName, houseStage, noteHouse } from './houseNames'
@@ -3628,6 +3628,13 @@ describe('ce que les riders disent du parc', () => {
     s.content.counters['descente-or:' + id] = 20
     expect(pilotRank(s, id)).toBe(PILOT.length)
     for (const [, , l] of PILOT) expect(l.length, l).toBeLessThanOrEqual(100)
+    // « à fond » : ouvert à trois sans-faute, compte double, et un titre sauté d’un pas est quand même donné
+    s.content.counters['descente-or:' + id] = FAST_FROM - 1
+    expect(fastOpen(s)).toBe(false)
+    s.totalDays = 7
+    const fast = finishDescent(s, id, descent(s, id).map((p) => p.right), undefined, null, true)!
+    expect([fast.title, fast.gems, cleanDescents(s), fastOpen(s)]).toEqual([PILOT[1][1], 3, FAST_FROM + 1, true])
+    for (const p of descent(s, id)) expect(hesitate(p)).not.toBe(p.right)
   })
   it('les champions défient le patron : un chacun, un jour sur trois, les jamais battus d’abord', () => {
     expect(Object.keys(RIVALS).sort()).toEqual(RACERS.map((a) => a.id).sort())

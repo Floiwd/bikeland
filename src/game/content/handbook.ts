@@ -41,6 +41,7 @@ export const HANDBOOK: HelpPage[] = [
     ['La bonne photo', 'Une fois par jour, sur la fiche du studio photo : trouve le sujet décrit et cadre-le bien au milieu.'],
     ['Sous la boue', 'Une fois par jour, sur la fiche du lavage : frotte du doigt et reconnais l’objet, avec un seul seau.'],
     ['La frise', 'Une fois par jour, sur la fiche du musée : range trois vraies dates de l’histoire du vélo.'],
+    ['La descente à fond', 'Après trois sans-faute : neuf secondes par passage, et un sans-faute compte double pour la piste.'],
     ['Les versions corsées', 'Atelier, snack, studio, lavage, musée : dès ton deuxième titre, plus dur, mais ça compte double.'],
     ['Le fond du coffre', 'Une fois par jour, une récolte à la main cache une trouvaille.'],
     ['Les niveaux', 'Chaque niveau du parc en offre aussi.'],
