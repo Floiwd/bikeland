@@ -31,6 +31,7 @@ import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, las
 import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from './hosting'
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
+import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
@@ -1737,6 +1738,36 @@ describe('en rythme, au pumptrack', () => {
     expect(finishPump(s, all)).toMatchObject({ good: 3, gems: 3 })
     expect([pumpLaps(s), pumpDone(s), finishPump(s, all)]).toEqual([3, true, null])
     expect(new Set([...PUMPED.flat(), ...PUMPERS.map((x) => x.hello)]).size).toBe(PUMPED.flat().length + PUMPERS.length)
+  })
+})
+
+describe('la séance du ciel', () => {
+  it('chaque figure tient dans le cadre, tous ses points se relient, et la Polaire reste au bout du manche', () => {
+    for (const c of ALL_SKY) {
+      for (const [x, y] of figure(c)) { expect(Math.hypot(x - 0.5, y - 0.5), c.id).toBeLessThanOrEqual(0.4001); expect(Number.isFinite(x + y)).toBe(true) }
+      expect(new Set(c.links.flat()).size, c.id).toBe(c.stars.length)
+    }
+    // l'est à gauche, le nord en haut : dans Orion, Bételgeuse est en haut à gauche et Rigel en bas à droite
+    const [betelgeuse, , , , , , rigel] = figure(ALL_SKY.find((c) => c.id === 'orion')!)
+    expect(betelgeuse[0]).toBeLessThan(rigel[0]); expect(betelgeuse[1]).toBeLessThan(rigel[1])
+  })
+  it('une étoile de passage n’est jamais collée à une autre', () => {
+    for (const c of ALL_SKY) for (let day = 0; day < 40; day++) {
+      const dots = skyDots(c, day)
+      expect(dots.length, c.id + day).toBe(c.stars.length + FIELD)
+      for (const d of dots) expect(Math.min(d.x, d.y, 1 - d.x, 1 - d.y)).toBeGreaterThan(0.04)
+      for (const a of dots.filter((d) => d.at < 0)) for (const b of dots) if (a !== b) expect(Math.hypot(a.x - b.x, a.y - b.y), c.id).toBeGreaterThan(0.09)
+    }
+  })
+  it('tous les trois jours, une constellation nouvelle, puis on recommence pour une gemme', () => {
+    const s = newGame()
+    expect(finishSky(s, 0)).toBeNull()
+    Object.values(s.lots)[0].building = 'observatoire'; Object.values(s.lots)[0].buildLeft = 0
+    expect(finishSky(s, SKY_MISS)).toMatchObject({ found: false, gems: 0 })
+    expect([skyWait(s), finishSky(s, 0), tonight(s)]).toEqual([SKY_REST, null, SKY[0]])
+    for (const c of SKY) { s.totalDays += SKY_REST; expect(tonight(s)).toBe(c); expect(finishSky(s, 0)).toMatchObject({ first: true, gems: 4, text: c.tale }) }
+    s.totalDays += SKY_REST
+    expect([skyCount(s), finishSky(s, 1)!.gems]).toEqual([SKY.length, 1])
   })
 })
 

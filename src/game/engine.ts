@@ -27,6 +27,7 @@ import { AUTOGRAPHS } from './content/autographs'
 import { finishOrders, orders, type Order } from './content/orders'
 import { finishMud, lumps, type Lump } from './content/mud'
 import { finishPump } from './content/pump'
+import { finishSky } from './content/sky'
 import { facts, finishTimeline, type Fact } from './content/timeline'
 import { stampTour } from './content/tour'
 import { accuse } from './content/mystery'
@@ -410,6 +411,16 @@ export class Engine {
     return r
   }
   closePump() { this.pumping = false; this.notify() }
+  gazing = false // la séance du ciel, à l'observatoire
+  openSky() { this.gazing = true; this.notify() }
+  endSky(misses: number) {
+    const r = this.gazing ? finishSky(this.state, misses) : null
+    if (!r) return null
+    sfx(r.first ? 'level' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeSky() { this.gazing = false; this.notify() }
   closePhotos() { this.shooting = null; this.notify() }
   closeOrders() { this.serving = null; this.notify() }
   closeRepairs() { this.repairing = null; this.notify() }
