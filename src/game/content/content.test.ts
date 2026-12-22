@@ -42,6 +42,7 @@ import { RIDDLES, SAYS, shaperIdea } from './ideas'
 import { COMPET_TIERS } from '../events'
 import { POSTERS, TIER_WORDS } from './racePosters'
 import { HANDBOOK } from './handbook'
+import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
@@ -2813,5 +2814,27 @@ describe('petit guide', () => {
       expect(files, h.id).toContain(img(h.img))
       for (const [what, how] of h.rows) { expect(what.length).toBeLessThanOrEqual(40); expect(how.length, how).toBeLessThanOrEqual(120) }
     }
+  })
+})
+
+describe('habitués qui se croisent', () => {
+  it('une ronde par montagne, et une seule rencontre par paire', () => {
+    for (const list of [REGULARS, CANYON_REGULARS, ISLE_REGULARS]) {
+      const ids = list.map((x) => x.id)
+      expect(ids.map((i) => DUOS[i].with).sort()).toEqual([...ids].sort())
+      for (const x of list) {
+        const d = DUOS[x.id]
+        expect(d.with).not.toBe(x.id)
+        expect(d.text, x.id).toContain(x.name)
+        expect(d.text.length, d.text).toBeLessThanOrEqual(190)
+      }
+    }
+    const s = newGame(), gems = s.gems
+    s.content.counters['habitue:firmin'] = 3
+    expect(crossPaths(s, 'firmin')).toBeNull()
+    s.content.counters['habitue:odette'] = 2
+    expect(crossPaths(s, 'firmin')?.title).toBe(DUOS.firmin.title)
+    expect(crossPaths(s, 'firmin')).toBeNull()
+    expect([duoSeen(s, 'firmin'), s.gems - gems]).toEqual([true, DUO_GEMS])
   })
 })

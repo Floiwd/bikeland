@@ -1,4 +1,5 @@
 // Album : tout ce que le joueur a découvert, rangé par pages, avec une récompense tous les quarts de page.
+import { DUOS, duoSeen, duoWith } from './duos'
 import { MEMOIRS, chapterHeard } from './memoirs'
 import { COMBO_LINES } from './comboLines'
 import type { ContractKind } from '../contracts'
@@ -96,6 +97,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'habitues', name: 'Les habitués', found: (s, id) => storyDone(s, REGULARS.find((x) => x.id === id)!),
     note: 'Chaque jour, vers 10 h, un habitué arrive au parc, un cœur au-dessus de la tête. Touche-le : son histoire avance d’un chapitre.',
     items: REGULARS.map((x) => ({ key: x.id, name: x.name, img: x.img, hint: `${x.who}. Cinq rencontres.`, back: x.chapters[x.chapters.length - 1] })),
+  },
+  {
+    id: 'duos', name: 'Quand ils se croisent', found: duoSeen,
+    note: 'À partir de leur troisième chapitre, les habitués se rencontrent entre eux. Continue de leur parler.',
+    items: REGULARS.map((x) => ({ key: x.id, name: `${x.name} et ${duoWith(x.id).name}`, img: duoWith(x.id).img, hint: 'Parle souvent aux deux', back: `${DUOS[x.id].title}. ${DUOS[x.id].text}` })),
   },
   {
     id: 'groupes', name: 'Photos de groupe', found: (s, id) => groupPhotos(s, id) > 0,
