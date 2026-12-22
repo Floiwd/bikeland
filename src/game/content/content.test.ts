@@ -31,6 +31,7 @@ import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, las
 import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from './hosting'
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
+import { CLEAN, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff } from './leap'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
 import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from './echoes'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
@@ -1772,6 +1773,35 @@ describe('la séance du ciel', () => {
   })
 })
 
+describe('le grand saut', () => {
+  it('un tour est toujours possible, deux demandent un bon appel, et le vélo doit arriver droit', () => {
+    expect([takeoff(null), takeoff(0), takeoff(0.1), takeoff(-0.1), takeoff(0.9)]).toEqual([0, 1, 1, 1, 0])
+    expect(airTime(0) * SPIN).toBeGreaterThan(1 + CLEAN)
+    expect(airTime(0) * SPIN).toBeLessThan(2 - CLEAN)
+    expect(airTime(1) * SPIN).toBeGreaterThan(2 + CLEAN)
+    expect(airTime(1) * SPIN).toBeLessThan(2.5) // jamais trois
+    expect([0, 1, 2].map((turns) => landing({ push: 1, turns }).note)).toEqual([4, 7, 10])
+    expect(landing({ push: 1, turns: 0.5 })).toEqual({ how: 'plat', full: 0, note: 1 })
+    expect(landing({ push: 0.5, turns: 1.2 })).toEqual({ how: 'travers', full: 0, note: 3 })
+  })
+  it('une séance tous les trois jours, le meilleur cri compte, le record reste', () => {
+    const s = newGame(), l = Object.values(s.lots)[0], leaps = [{ push: 0, turns: 0.5 }, { push: 1, turns: 2.05 }, { push: 0.4, turns: 0.95 }]
+    s.totalDays = 9
+    expect(finishLeaps(s, leaps)).toBeNull()
+    l.building = 'airbag'; l.buildLeft = 0
+    expect(leaps).toHaveLength(LEAPS)
+    const gems = s.gems
+    expect(finishLeaps(s, leaps)).toMatchObject({ best: 10, turns: 3, gems: 4, record: true })
+    expect([s.gems - gems, leapWait(s), finishLeaps(s, leaps), leapBest(s), leapTurns(s)]).toEqual([4, LEAP_REST, null, 10, 3])
+    s.totalDays += LEAP_REST
+    expect(finishLeaps(s, [leaps[0]])).toMatchObject({ best: 1, gems: 0, record: false })
+    expect(leapBest(s)).toBe(10)
+    s.totalDays = -4; s.content.counters['saut-jour'] = NaN
+    expect([leapWait(s), !!leaper(s).hello]).toEqual([0, true])
+    for (const t of LEAP_TALK.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+})
+
 describe('ce que le parc retient', () => {
   it('les riders parlent de l’accueil, du ciel et de la série, seulement quand c’est frais', () => {
     const s = newGame()
@@ -1788,7 +1818,7 @@ describe('ce que le parc retient', () => {
     expect(said[0][0]).toContain('Gus Barbier'); expect(said[2][0]).toContain('18')
     s.totalDays += 2; s.starToday = null
     expect(echoes(s)).toEqual([])
-    expect(ECHO_NEWS.map((x) => x.when(s))).toEqual([false, false, true])
+    expect(ECHO_NEWS.filter((x) => x.when(s)).map((x) => x.id)).toEqual(['serie-capucine'])
     for (const t of [...HOSTED_TALK, ...CLUMSY_TALK, ...SKY_TALK, ...PUMP_TALK]) expect(t.length, t).toBeLessThanOrEqual(110)
   })
 })

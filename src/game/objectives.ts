@@ -147,6 +147,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'dates15', title: 'Range 15 dates sur la frise du musée', progress: (s) => [Math.min(15, datesPlaced(s)), 15], money: 50000, gems: 15 },
   { id: 'rythme15', title: 'Réussis 15 tours en rythme au pumptrack', progress: (s) => [Math.min(15, pumpLaps(s)), 15], money: 25000, gems: 15 },
   { id: 'ciel6', title: 'Trouve 6 constellations à l’observatoire', progress: counter('ciel-trouvees', 6), money: 60000, gems: 25 },
+  { id: 'sauts12', title: 'Pose 12 tours complets à l’airbag', progress: counter('saut-tours', 12), money: 40000, gems: 20 },
   { id: 'enquetes3', title: 'Résous 3 enquêtes d’Hippolyte', progress: counter('enquete:resolues', 3), money: 30000, gems: 15 },
   { id: 'accueil5', title: 'Réussis l’accueil parfait de 5 stars', progress: counter('accueil:amis', 5), money: 50000, gems: 20 },
   { id: 'tournee3', title: 'Remplis 3 cartes de tournée', progress: counter('tournee:cartes', 3), money: 50000, gems: 20 },

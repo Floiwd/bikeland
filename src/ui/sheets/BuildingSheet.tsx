@@ -19,6 +19,7 @@ import { MudCall } from '../content/Mud'
 import { TimelineCall } from '../content/Timeline'
 import { PumpCall } from '../content/Pump'
 import { SkyCall } from '../content/Sky'
+import { LeapCall } from '../content/Leap'
 import { PhotosCall } from '../content/Photos'
 import { RepairsCall } from '../content/Repairs'
 import { StaffCard } from '../content/StaffCard'
@@ -55,6 +56,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       {id === 'musee' && <TimelineCall engine={e} />}
       {id === 'pumptrack' && <PumpCall engine={e} />}
       {id === 'observatoire' && <SkyCall engine={e} />}
+      {id === 'airbag' && <LeapCall engine={e} />}
       {id === 'lavage' && <MudCall engine={e} />}
       {(id === 'atelier' || id === 'secours') && <RepairsCall engine={e} id={id} />}
       {def.managerCost && !bs.manager && (

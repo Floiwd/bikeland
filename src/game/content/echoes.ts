@@ -1,6 +1,7 @@
 // Ce que le parc retient de ce que le joueur a fait : l'accueil d'une star, la séance du ciel, les tours en rythme.
 import { starDef } from '../events'
 import type { GameState } from '../state'
+import { LEAP_REST, leapBest, leapTurns, leapWait } from './leap'
 import { HOST_TURNS, friends, hosting } from './hosting'
 import { pumpDone } from './pump'
 import { bestStreak, streak } from './pumpStreak'
@@ -30,17 +31,25 @@ export const PUMP_TALK = [
   'On t’entend crier « Pousse ! ». Mon grand-père a poussé la porte du snack. Elle se tire.',
   '{n} de suite, il paraît. Capucine marche en rond et elle marmonne des chiffres.',
 ]
+/** `{n}` : le record du cri. */
+export const LEAP_ECHO = [
+  'J’étais au parking quand j’ai entendu le cri. J’ai refermé la voiture et je suis revenu.',
+  'Ton record, c’est {n} sur 10 ? Moi, j’ai crié dans la file. Yolande a dit : « Pas ici. »',
+  'J’ai sauté sur l’airbag. J’ai fait un demi-tour. L’autre moitié est restée en haut.',
+]
 /** Une phrase de chaque souvenir encore frais, ou rien. */
 export function echoes(s: GameState): string[][] {
   const out: string[][] = [], host = hosting(s)
   if (host && !host.scene) out.push((host.good === HOST_TURNS ? HOSTED_TALK : CLUMSY_TALK).map((t) => t.replace('{x}', starDef(host.id).name)))
   if (skyWait(s) === SKY_REST || skyWait(s) === SKY_REST - 1) out.push(SKY_TALK)
   if (pumpDone(s) && bestStreak(s) >= 10) out.push(PUMP_TALK.map((t) => t.replace('{n}', String(Math.max(streak(s), bestStreak(s))))))
+  if (leapWait(s) >= LEAP_REST - 1) out.push(LEAP_ECHO.map((t) => t.replace('{n}', String(leapBest(s)))))
   return out
 }
 interface Une { id: string; img: string; weight: number; when: (s: GameState) => boolean; title: (s: GameState) => string; lead: (s: GameState) => string }
 export const ECHO_NEWS: Une[] = [
   { id: 'ami-des-stars', img: 'histoires/dedicaces', weight: 4, when: (s) => friends(s) >= 3, title: () => 'Les champions ont leur rond de serviette au parc', lead: (s) => `${friends(s)} célébrités s’y disent « comme à la maison ». L’une d’elles aurait même débarrassé la table. Nous n’avons pas pu obtenir de photo : elle essuyait.` },
   { id: 'carnet-du-ciel', img: 'histoires/telescope', weight: 4, when: (s) => skyCount(s) >= 4, title: () => 'Le patron connaît le ciel, il cherche encore ses clés', lead: (s) => `${skyCount(s)} constellations retrouvées à l’observatoire, sur ${SKY.length}. Les clés, elles, étaient dans la porte. Aïssatou parle d’un « classique de la profession ».` },
+  { id: 'cri-du-parc', img: 'histoires/airbag', weight: 4, when: (s) => leapBest(s) >= 9 && leapTurns(s) >= 4, title: (s) => `Un cri à ${leapBest(s)} sur 10 entendu jusqu’à la mairie`, lead: () => 'Le maire a d’abord cru à une sirène, puis à une bonne nouvelle. Yolande, qui note les cris au bord du coussin, refuse tout commentaire : « J’ai les oreilles qui sifflent. »' },
   { id: 'serie-capucine', img: 'portraits/star8', weight: 4, when: (s) => bestStreak(s) >= 18, title: (s) => `${bestStreak(s)} creux de suite : Capucine, onze ans, exige un recomptage`, lead: () => 'La championne conteste, trépigne, puis demande des conseils. « Ce n’est pas pour moi, c’est pour une amie. » L’amie n’a pas été retrouvée.' },
 ]
