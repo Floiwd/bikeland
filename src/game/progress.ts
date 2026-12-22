@@ -1,6 +1,6 @@
 // Progression longue : label (prestige) et talents permanents, trophées à paliers, niveaux de gérants,
 // renforcement des éléments de piste. Ce fichier ne dépend que des données et de l'état.
-import { elementById, levelOf, type BuildingId } from './data'
+import { OFFLINE_MAX_SECONDS, elementById, levelOf, type BuildingId } from './data'
 import type { GameState } from './state'
 
 type Result = { ok: true } | { ok: false; reason: string }
@@ -39,6 +39,29 @@ export function buyTalent(s: GameState, id: TalentId): Result {
   s.prestige.talents[id] = l + 1
   return { ok: true }
 }
+
+// ---------- Avantages permanents (achetés en gemmes, gardés pour toujours) ----------
+export type PerkId = 'horsligne' | 'groupes' | 'campagne' | 'sponsor'
+export interface GemPerkDef { id: PerkId; name: string; max: number; cost: (lvl: number) => number; effect: (lvl: number) => string }
+export const GEM_PERKS: GemPerkDef[] = [
+  { id: 'horsligne', name: 'Équipe de nuit', max: 8, cost: (l) => 40 + l * 30, effect: (l) => `Gains hors ligne pendant ${8 + l * 2} h au maximum` },
+  { id: 'sponsor', name: 'Sponsor maillot', max: 10, cost: (l) => 50 * (l + 1), effect: (l) => `+${l * 5} % sur toutes les recettes` },
+  { id: 'campagne', name: 'Agence de pub', max: 3, cost: (l) => 60 * (l + 1), effect: (l) => `Une campagne de pub dure ${2 + l} jours` },
+  { id: 'groupes', name: 'Service réservations', max: 2, cost: (l) => 120 + l * 180, effect: (l) => `${2 + l} groupes acceptés par jour` },
+]
+export const gemPerk = (s: GameState, id: PerkId) => s.gemPerks[id] ?? 0
+export function buyGemPerk(s: GameState, id: PerkId): Result {
+  const p = GEM_PERKS.find((x) => x.id === id)
+  if (!p) return fail('Inconnu')
+  const l = gemPerk(s, id)
+  if (l >= p.max) return fail('Niveau maximum')
+  if (s.gems < p.cost(l)) return fail('Pas assez de gemmes')
+  s.gems -= p.cost(l)
+  s.gemPerks[id] = l + 1
+  return { ok: true }
+}
+export const offlineMaxSeconds = (s: GameState) => OFFLINE_MAX_SECONDS + gemPerk(s, 'horsligne') * 2 * 3600
+export const campaignDays = (s: GameState) => 2 + gemPerk(s, 'campagne')
 
 // ---------- Label (prestige) ----------
 export const PRESTIGE_LEVEL = 15
@@ -126,7 +149,7 @@ export function claimTrophy(s: GameState, id: string): Result {
 // ---------- Multiplicateurs ----------
 /** Recettes : talents et trophées (partout), formation du gérant (dans son bâtiment). */
 export const revenueMult = (s: GameState, b?: BuildingId) =>
-  (1 + 0.15 * talent(s, 'partenaires')) * (1 + TROPHY_BONUS * trophyCount(s)) * (b && s.buildings[b].manager ? 1 + MANAGER_BONUS * s.buildings[b].mlv : 1)
+  (1 + 0.15 * talent(s, 'partenaires')) * (1 + 0.05 * gemPerk(s, 'sponsor')) * (1 + TROPHY_BONUS * trophyCount(s)) * (b && s.buildings[b].manager ? 1 + MANAGER_BONUS * s.buildings[b].mlv : 1)
 export const demandTalent = (s: GameState) => 1 + 0.08 * talent(s, 'renom')
 export const offlineTalent = (s: GameState) => 1 + 0.4 * talent(s, 'nuit')
 export const xpTalent = (s: GameState) => 1 + 0.1 * talent(s, 'formation')

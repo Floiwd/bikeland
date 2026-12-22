@@ -2,10 +2,10 @@
 import { useState } from 'react'
 import { BUILDINGS, elementById, levelOf, type BuildingId } from '../../game/data'
 import {
-  ELEMENT_MAX, MANAGER_BONUS, MANAGER_MAX, PRESTIGE_LEVEL, TALENTS, TROPHIES, TROPHY_BONUS, canPrestige, elementUpCost, managerCost,
+  GEM_PERKS, gemPerk, ELEMENT_MAX, MANAGER_BONUS, MANAGER_MAX, PRESTIGE_LEVEL, TALENTS, TROPHIES, TROPHY_BONUS, canPrestige, elementUpCost, managerCost,
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
-import { BOOKING_LEVEL, BOOKING_MAX, acceptedFor, bookingBonus, groupDef } from '../../game/bookings'
+import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
@@ -160,7 +160,7 @@ export function Bookings() {
   return (
     <>
       <h3 className="section">Réservations de groupes</h3>
-      <p className="muted small">{BOOKING_MAX} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>
+      <p className="muted small">{bookingMax(s)} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>
       {[...today, ...next].map((b) => (
         <p key={b.id} className="event-box"><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</p>
       ))}
@@ -172,7 +172,7 @@ export function Bookings() {
               <span className="muted">{eur(b.size * b.price)} + prime {eur(bookingBonus(b))} si {b.minSat} % de satisfaction</span>
               <span className="muted small">Demain {hour(groupDef(b).hour)} · veut {groupDef(b).wants}</span>
             </div>
-            <button className="btn green" disabled={next.length >= BOOKING_MAX} onClick={() => e.acceptBooking(b.id)}>Accepter</button>
+            <button className="btn green" disabled={next.length >= bookingMax(s)} onClick={() => e.acceptBooking(b.id)}>Accepter</button>
           </li>
         ))}
       </ul>
@@ -218,6 +218,36 @@ export function StoreBuilding({ id }: { id: BuildingId }) {
         <button className="btn gold" onClick={() => e.storeBuilding(id)}>Ranger</button>
         <button className="btn ghost" onClick={() => setConfirm(false)}>Annuler</button>
       </div>
+    </>
+  )
+}
+
+/** Avantages permanents achetés en gemmes. */
+export function GemPerks() {
+  const e = useEngine()
+  const s = e.state
+  return (
+    <>
+      <h3 className="section">Avantages permanents</h3>
+      <p className="muted small">Gardés pour toujours sur cette montagne, même dans un nouveau parc.</p>
+      <ul className="rows">
+        {GEM_PERKS.map((p) => {
+          const l = gemPerk(s, p.id)
+          const max = l >= p.max
+          return (
+            <li key={p.id}>
+              <div className="grow">
+                <b>{p.name} · {l}/{p.max}</b>
+                <span className="muted">{p.effect(l)}</span>
+                {!max && <span className="up small">{p.effect(l + 1)}</span>}
+              </div>
+              <button className="btn gem" disabled={max || s.gems < p.cost(l)} onClick={() => e.buyGemPerk(p.id)}>
+                {max ? 'Max' : <><img src={icon('gemme')} alt="gemmes" />{p.cost(l)}</>}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </>
   )
 }

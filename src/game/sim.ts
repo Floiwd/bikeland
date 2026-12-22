@@ -2,12 +2,12 @@
 // saison, météo, événements, progression.
 import {
   WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
-  OFFLINE_EFFICIENCY, OFFLINE_MAX_SECONDS, OPEN_MIN, PISTES, ROAD, ROAD_LEN, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
+  OFFLINE_EFFICIENCY, OPEN_MIN, PISTES, ROAD, ROAD_LEN, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
   DAY_REAL_SECONDS, LIFTS, WEATHER, COMBOS, STYLE, STYLE_NAME, elementById, levelOf, pathLength, pointAt, pointDirAt, smooth,
   type BuildingId, type LiftId, type Need, type Pt, type Weather,
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
-import { ELEMENT_BONUS, ELEMENT_MAX, MANAGER_MAX, buildTimeTalent, demandTalent, elementUpCost, managerCost, offlineTalent, revenueMult, talent, wearTalent, xpTalent } from './progress'
+import { campaignDays, offlineMaxSeconds, ELEMENT_BONUS, ELEMENT_MAX, MANAGER_MAX, buildTimeTalent, demandTalent, elementUpCost, managerCost, offlineTalent, revenueMult, talent, wearTalent, xpTalent } from './progress'
 import { acceptedFor, bookingBonus, groupDef, rollBookings, type Booking } from './bookings'
 import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './daily'
 import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
@@ -20,6 +20,7 @@ const WALK = 55
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
 const NAVETTE_SPEED = 160
 const NAVETTE_MAX_WAIT = 7
+const CRASH_TIME = 2.4 // s au sol après une chute
 const HALF_DAY_MIN = 13 * 60
 
 // ---------- Lectures ----------
@@ -395,7 +396,7 @@ export const BOOST_GEMS = 15
 export function buyBoost(s: GameState): Result {
   if (s.gems < BOOST_GEMS) return fail('Pas assez de gemmes')
   s.gems -= BOOST_GEMS
-  s.boost += 2
+  s.boost += campaignDays(s)
   return { ok: true }
 }
 export const cashForGems = (s: GameState) =>
@@ -421,13 +422,13 @@ export function setPriceHalf(s: GameState, price: number) {
   s.priceHalf = Math.max(3, Math.min(300, Math.round(price)))
 }
 
-/** Gains pendant l'absence : seulement les bâtiments qui ont un gérant, 8 h maximum. */
+/** Gains pendant l'absence : seulement les bâtiments qui ont un gérant, 8 h maximum (plus avec l'équipe de nuit). */
 export function offlineGains(s: GameState, elapsedSec: number): number {
-  const t = Math.min(elapsedSec, OFFLINE_MAX_SECONDS)
+  const t = Math.min(elapsedSec, offlineMaxSeconds(s))
   if (t < 60) return 0
   let total = 0
   for (const b of Object.values(s.buildings)) {
-    if (b.manager) total += b.lastDayRevenue * (t / DAY_REAL_SECONDS) * OFFLINE_EFFICIENCY
+    if (b.manager) total += (b.avgRevenue || b.lastDayRevenue) * (t / DAY_REAL_SECONDS) * OFFLINE_EFFICIENCY
   }
   return Math.floor(total * offlineTalent(s))
 }
@@ -658,7 +659,7 @@ function goRide(s: GameState, r: Rider) {
   }
 }
 
-function startRun(r: Rider, pisteId: string, from: Pt) {
+function startRun(s: GameState, r: Rider, pisteId: string, from: Pt) {
   const d = def(pisteId)
   r.phase = 'riding'
   r.pisteId = pisteId
@@ -667,6 +668,11 @@ function startRun(r: Rider, pisteId: string, from: Pt) {
   r.dist = -Math.random() * 40 // petit étalement au départ
   r.cur = 0
   r.speed = d.speed * (r.kind === 'confirme' ? 1.15 : 0.9) * (0.9 + Math.random() * 0.2)
+  // chute : plus fréquente sur piste abîmée et pour les débutants sur piste difficile
+  const crash = (s.pistes[pisteId].cond < 30 ? 0.15 : 0.03) + (r.kind === 'debutant' && d.level !== 'verte' ? 0.05 : 0)
+  r.crashAt = Math.random() < crash ? r.pathLen * (0.2 + Math.random() * 0.65) : undefined
+  r.fell = false
+  r.down = 0
 }
 
 function afterRun(s: GameState, r: Rider) {
@@ -680,9 +686,8 @@ function afterRun(s: GameState, r: Rider) {
   if (joy < 0) upset(s, r, 'ennui', -joy)
   if (sky < 0) upset(s, r, 'meteo', -sky)
   r.sat += Math.max(0, joy) + Math.max(0, sky) + (r.night ? 4 : 0) + (secours ? 0.5 + upgradeValue(s, 'secours', 'quad') * 0.3 : 0)
-  // chute : plus fréquente sur piste abîmée et pour les débutants sur piste difficile
-  const crash = (st.cond < 30 ? 0.15 : 0.03) + (r.kind === 'debutant' && def(r.pisteId!).level !== 'verte' ? 0.05 : 0)
-  if (Math.random() < crash) upset(s, r, 'chute', secours ? 8 / (1 + upgradeValue(s, 'secours', 'equipe')) : 10)
+  // chute tirée au départ de la descente (startRun)
+  if (r.crashAt !== undefined) upset(s, r, 'chute', secours ? 8 / (1 + upgradeValue(s, 'secours', 'equipe')) : 10)
   if (Math.random() < (st.cond < 40 ? 0.14 : 0.07)) r.needs.unshift('reparation')
   next(s, r)
 }
@@ -790,6 +795,9 @@ export function tick(s: GameState, dt: number) {
   for (const r of s.riders) {
     switch (r.phase) {
       case 'toCaisse': case 'toService': case 'toLocation': case 'toNavette': case 'toLift': case 'inLift': case 'toParking': case 'riding': {
+        // chute : le rider reste au sol un instant avant de repartir
+        if (r.phase === 'riding' && r.crashAt !== undefined && !r.fell && r.dist >= r.crashAt) { r.fell = true; r.down = CRASH_TIME; r.cur = 0 }
+        if (r.down) { r.down = Math.max(0, r.down - dt); break }
         let target = r.speed
         if (r.phase === 'riding' && r.dist > 0) {
           // ralentit dans les virages serrés, accélère dans les lignes droites
@@ -857,7 +865,7 @@ export function tick(s: GameState, dt: number) {
     r.phase = 'atCaisse'
     s.caisseServing.push({ id, t: CAISSE_SERVICE * loadOf(r) })
   }
-  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 7, y: 8 }, 16)
+  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 9, y: 9 }, 14, { x: 14, y: -5 })
 
   // --- services ---
   for (const [b, slots] of Object.entries(s.serviceSlots) as [BuildingId, { id: number; t: number; load?: number }[]][]) {
@@ -920,7 +928,7 @@ export function tick(s: GameState, dt: number) {
         const r = byId.get(id)
         if (!r) continue
         const pid = (r.pisteId && !def(r.pisteId).lift && s.pistes[r.pisteId].open && (!isNight(s) || s.pistes[r.pisteId].lit) ? r.pisteId : choosePisteNavette(s, r)) || choosePiste(s, { ...r, kind: 'confirme' }, false) || r.pisteId!
-        startRun(r, pid, SPOTS.navetteTop)
+        startRun(s, r, pid, SPOTS.navetteTop)
       }
       nav.passengers = []
       nav.phase = 'down'
@@ -939,13 +947,15 @@ export function tick(s: GameState, dt: number) {
   if (s.time >= closeMin(s)) endDay(s)
 }
 
-function layoutQueue(queue: number[], byId: Map<number, Rider>, front: Pt, step: Pt, perRow: number) {
+function layoutQueue(queue: number[], byId: Map<number, Rider>, front: Pt, step: Pt, perRow: number, rowStep: Pt = { x: 9, y: 4 }) {
   queue.forEach((id, i) => {
     const r = byId.get(id)
     if (!r) return
-    const row = Math.floor(i / perRow), col = i % perRow
-    r.tx = front.x + step.x * col + row * 9
-    r.ty = front.y + step.y * col + row * 4
+    const row = Math.floor(i / perRow)
+    // la file serpente : une rangée sur deux repart en sens inverse
+    const col = row % 2 ? perRow - 1 - (i % perRow) : i % perRow
+    r.tx = front.x + step.x * col + row * rowStep.x
+    r.ty = front.y + step.y * col + row * rowStep.y
   })
 }
 
@@ -1009,7 +1019,7 @@ function arrive(s: GameState, r: Rider) {
     }
     case 'inLift':
       r.lane = (Math.random() - 0.5) * 10
-      startRun(r, r.pisteId!, LIFTS[def(r.pisteId!).lift!].top)
+      startRun(s, r, r.pisteId!, LIFTS[def(r.pisteId!).lift!].top)
       break
     case 'riding':
       afterRun(s, r)
@@ -1067,6 +1077,8 @@ function endDay(s: GameState) {
   s.stats.bestDay = Math.max(s.stats.bestDay, revenue)
   for (const b of Object.values(s.buildings)) {
     b.lastDayRevenue = b.todayRevenue
+    // un jour d'orage ou de course ne décide pas à lui seul des gains hors ligne
+    b.avgRevenue = b.avgRevenue ? b.avgRevenue * 0.7 + b.todayRevenue * 0.3 : b.todayRevenue
     b.todayRevenue = 0
   }
   // équipe d'entretien : remet les pistes en état la nuit

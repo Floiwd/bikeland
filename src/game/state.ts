@@ -1,6 +1,6 @@
 import { mergeContent, newContent, type ContentState } from './content/state'
 import { GROUPS, type Booking } from './bookings'
-import { ELEMENT_MAX, MANAGER_MAX, TALENTS } from './progress'
+import { GEM_PERKS, ELEMENT_MAX, MANAGER_MAX, TALENTS } from './progress'
 import { BUILDINGS, ELEMENTS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
 
 export type Phase =
@@ -35,6 +35,9 @@ export interface Rider {
   n?: number // personnes représentées par ce rider quand l'affluence dépasse l'affichage (1 par défaut)
   sat: number
   pisteId?: string
+  crashAt?: number // distance de la chute pendant cette descente
+  fell?: boolean // chute déjà passée
+  down?: number // secondes restantes au sol
   lane: number // décalage latéral sur le tracé
   cur: number // vitesse actuelle (lissée)
   tx: number // cible quand le rider se place (file, terrasse)
@@ -47,6 +50,7 @@ export interface BuildingState {
   manager: boolean
   mlv: number // formation du gérant (0 = embauché)
   lastDayRevenue: number
+  avgRevenue: number // recette lissée sur plusieurs jours (gains hors ligne)
   todayRevenue: number
 }
 
@@ -115,6 +119,7 @@ export interface GameState {
   stats: { riders: number; revenue: number; bestDay: number; races: number; groups: number }
   prestige: { count: number; stars: number; earned: number; runRevenue: number; bestLevel: number; talents: Record<string, number> } // label et talents
   trophies: Record<string, number> // paliers obtenus
+  gemPerks: Record<string, number> // avantages permanents achetés en gemmes
   bookings: { offers: Booking[]; accepted: Booking[] } // réservations de groupes
   savedAt: number
   // runtime (non sauvegardé)
@@ -135,6 +140,7 @@ const building = (id: BuildingId): BuildingState => ({
   manager: false,
   mlv: 0,
   lastDayRevenue: 0,
+  avgRevenue: 0,
   todayRevenue: 0,
 })
 
@@ -180,6 +186,7 @@ export function newGame(): GameState {
     stats: { riders: 0, revenue: 0, bestDay: 0, races: 0, groups: 0 },
     prestige: { count: 0, stars: 0, earned: 0, runRevenue: 0, bestLevel: 1, talents: {} },
     trophies: {},
+    gemPerks: {},
     bookings: { offers: [], accepted: [] },
     savedAt: Date.now(),
     riders: [],
@@ -205,6 +212,7 @@ function sanitize(s: GameState, base: GameState) {
     b.levels = Object.fromEntries(BUILDINGS[id].upgrades.map((u) => [u.id, Math.floor(num(b.levels[u.id], 0, 0, u.costs.length))]))
     b.pending = num(b.pending, 0)
     b.lastDayRevenue = num(b.lastDayRevenue, 0)
+    b.avgRevenue = num(b.avgRevenue, 0) || b.lastDayRevenue // parties d'avant la moyenne
     b.todayRevenue = num(b.todayRevenue, 0)
     b.mlv = Math.floor(num(b.mlv, 0, 0, MANAGER_MAX))
     b.manager = b.manager === true
@@ -231,6 +239,7 @@ function sanitize(s: GameState, base: GameState) {
   for (const k of ['count', 'stars', 'earned', 'runRevenue'] as const) pr[k] = num(pr[k], 0)
   pr.bestLevel = num(pr.bestLevel, 1, 1)
   pr.talents = Object.fromEntries(TALENTS.map((t) => [t.id, Math.floor(num(pr.talents[t.id], 0, 0, t.max))]).filter(([, l]) => l))
+  s.gemPerks = Object.fromEntries(GEM_PERKS.map((p) => [p.id, Math.floor(num(s.gemPerks[p.id], 0, 0, p.max))]).filter(([, l]) => l))
   s.trophies = Object.fromEntries(Object.entries(s.trophies).map(([id, l]) => [id, Math.floor(num(l, 0))]))
   s.time = num(s.time, base.time, OPEN_MIN)
   s.reputation = num(s.reputation, base.reputation, 0, 100)
