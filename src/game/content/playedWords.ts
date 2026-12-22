@@ -35,12 +35,18 @@ export const PLAYED: Record<PlayId | 'descente', Record<Mood, [string, string, s
     1: ['Deux tirages partis en vitrine. Le troisième, je le garde pour rire.', 'Tu commences à voir les bords de l’image. C’est là que tout se joue.', 'Une dame a voulu acheter ta photo. J’ai dit que tu étais en voyage, ça fait monter le prix.'],
     2: ['Trois photos, trois bonnes. J’ai caché mon appareil, par prudence.', 'J’ai mis ton nom sous les tirages. En petit, mais bien droit.', 'Quelqu’un s’est arrêté devant ta photo sans rien dire. C’est le meilleur compliment.'],
   },
+  lavage: {
+    0: ['Tu as pris un nain pour un escarpin. Il l’a très bien vécu.', 'La boue t’a bien eu aujourd’hui. Elle s’en vante dans tout le bac.', 'J’ai essoré l’éponge. Elle m’a tout raconté.'],
+    1: ['Deux objets reconnus. Le troisième, je l’ai mis au sec, il se remet.', 'Tu frottes au bon endroit. Pas toujours, mais au bon.', 'Il restait un peu d’eau dans ton seau. Turbo a pris un bain.'],
+    2: ['Trois objets, trois noms. La boue n’a plus de secrets, la pauvre.', 'Avec un seul seau ! Moi, il m’en faut deux, et je triche.', 'J’ai rangé ton éponge à côté de la mienne. Voilà, c’est dit.'],
+  },
 }
 const SPEAKER = {
   atelier: { who: STAFF.atelier!.name, img: 'gerants/atelier' },
   snack: { who: STAFF.snack!.name, img: 'gerants/snack' },
   secours: { who: KEEPERS.secours!.name, img: 'histoires/secours' },
   photo: { who: STAFF.photo!.name, img: 'gerants/photo' },
+  lavage: { who: STAFF.lavage!.name, img: 'gerants/lavage' },
   descente: { who: SHAPERS[WORLD_ID].name, img: 'shapers/' + WORLD_ID },
 }
 /** Un soir sur deux au plus, et chacun son tour parmi ce qui a été joué. */
