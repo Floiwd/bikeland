@@ -98,3 +98,5 @@ export function groundOf(s: GameState, building: string): { name: string; story:
   const lot = lots.find((l) => s.lots[l.id]?.building === building), place = lot && placeOf(lot.id)
   return lot && place ? { ...place, visit: placeVisited(s, lot.id) ? placeAgain(lot.id) : null } : null
 }
+/** Le passé du terrain et la visite de ses anciens se relisent un jour sur deux. */
+export const groundWord = (g: { story: string; visit: string | null }, day: number) => (g.visit && day % 2 === 0 ? g.visit : g.story)
