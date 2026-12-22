@@ -161,7 +161,7 @@ import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
 import { PARCELS, SANTA_DAYS, SANTA_FIRST, SANTA_GEMS, guessSanta, santaDone, santaNext, santaOut, suspects } from './secretSanta'
-import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
+import { GIFTS, HOLIDAYS, MOVABLE, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { BACK } from './tripsAgain'
 import { lastTrip, BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
 import { MORE_AHEAD } from './ahead2'
@@ -3759,6 +3759,17 @@ describe('fêtes du vrai calendrier', () => {
     expect([santaDone(s, d(3, 0, 2027)), santaNext(s, d(3, 0, 2027))]).toEqual([13, -1])
     expect(s.gems - gems).toBe(SANTA_GEMS.second + 11 * SANTA_GEMS.first + SANTA_GEMS.last)
     expect(santaNext(s, d(22, 11, 2027))).toBe(0)
+  })
+  it('Pâques et Mardi gras tombent le bon jour', () => {
+    // dates publiées : 5 avril 2026, 28 mars 2027, 16 avril 2028 ; Mardi gras les 17, 9 et 29 février
+    const is = (y: number, m: number, d: number) => holidayOf(new Date(y, m - 1, d, 12))?.name
+    expect([is(2026, 4, 5), is(2027, 3, 28), is(2028, 4, 16)]).toEqual(Array(3).fill('Joyeuses Pâques'))
+    expect([is(2026, 2, 17), is(2027, 2, 9), is(2028, 2, 29)]).toEqual(Array(3).fill('C’est Mardi gras'))
+    expect(is(2027, 3, 29)).toBe('Le lundi du chocolat')
+    for (const m of MOVABLE) expect(files.has(`/public/art/${m.img}.png`), m.name).toBe(true)
+    const all = [...HOLIDAYS, ...MOVABLE]
+    expect(new Set(all.flatMap((h) => [h.name, h.text])).size).toBe(all.length * 2)
+    for (const h of all) { expect(h.text.length, h.text).toBeLessThanOrEqual(130); expect(h.text + h.name).not.toMatch(/['"]/) }
   })
   it('chaque date se fête une seule fois, jamais pendant les premiers jours, et a son image', () => {
     const s = newGame(), day = new Date(2027, 5, 21, 12)

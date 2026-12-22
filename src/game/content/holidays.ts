@@ -34,7 +34,22 @@ export const giftGems = (i: number) => BIG[i] ?? GIFT_GEMS
 
 export interface Holiday { month: number; day: number; name: string; img: string; text: string }
 export const HOLIDAY_GEMS = 5
+/** Dates vérifiées sur le calendrier des Nations unies (radio, eau, abeilles, océans, enseignants, poste, alimentation, toilettes, montagne) et des sites spécialisés (chat, chien). */
 export const HOLIDAYS: Holiday[] = [
+  { month: 1, day: 6, name: 'L’Épiphanie', img: 'objets/gateau', text: 'Quarante parts, une seule fève, et trois riders qui mâchent très lentement. La couronne va par-dessus le casque.' },
+  { month: 2, day: 13, name: 'Journée mondiale de la radio', img: 'objets/talkie', text: 'Toute l’équipe a parlé dans les talkies avec une voix grave. On n’a rien compris, mais on a tout écouté.' },
+  { month: 3, day: 14, name: 'Trois, un, quatre', img: 'objets/etoile', text: 'Le 14 du troisième mois : la fête du nombre pi. Ici, on le dit avec des roues. Elles étaient très émues.' },
+  { month: 3, day: 22, name: 'Journée mondiale de l’eau', img: 'gue', text: 'On a rempli toutes les gourdes, puis on a remercié le robinet. Il a goutté, de joie sans doute.' },
+  { month: 4, day: 22, name: 'Le jour de la Terre', img: 'histoires/terre', text: 'On l’a fêtée de près. Une centaine de riders l’ont même serrée dans leurs bras, surtout au troisième virage.' },
+  { month: 5, day: 20, name: 'Journée mondiale des abeilles', img: 'histoires/essaim', text: 'Un casque jaune et noir est resté posé sur la barrière. À midi, il avait onze admiratrices.' },
+  { month: 6, day: 8, name: 'Journée mondiale de l’océan', img: 'objets/coco', text: 'Quelqu’un est venu rouler en maillot de bain, avec un tuba. Il a trouvé qu’il y avait peu de fond.' },
+  { month: 8, day: 8, name: 'Journée internationale du chat', img: 'objets/coucou', text: 'Le chat du voisin a été invité. Il est venu, il a regardé la fête, il s’est assis sur le programme.' },
+  { month: 8, day: 26, name: 'Journée mondiale du chien', img: 'chien/calin', text: 'Descente ouverte aux chiens tenus en laisse, et aux maîtres aussi. Les plus sages n’étaient pas ceux que l’on croyait.' },
+  { month: 10, day: 5, name: 'La fête des enseignants', img: 'histoires/scolaire', text: 'Une maîtresse a descendu la verte pour la première fois. Vingt-quatre élèves lui ont mis une note. Elle a eu 19.' },
+  { month: 10, day: 9, name: 'La journée de la poste', img: 'histoires/carnet', text: 'Le facteur a fait sa tournée par la piste bleue. Le courrier est arrivé en avance, et un peu froissé.' },
+  { month: 10, day: 16, name: 'Journée mondiale de l’alimentation', img: 'objets/sandwich', text: 'Chacun a partagé son sandwich avec quelqu’un qu’il ne connaissait pas. Tout le monde a gagné au change, dit tout le monde.' },
+  { month: 11, day: 19, name: 'Journée mondiale des toilettes', img: 'toilettes', text: 'Oui, elle existe. Une minute de silence a été observée, porte fermée. Puis quelqu’un a frappé.' },
+  { month: 12, day: 11, name: 'Journée internationale de la montagne', img: 'histoires/panneau', text: 'On lui a souhaité une bonne fête d’en bas, puis d’en haut. L’écho a dit merci. Enfin, il a dit « fête ».' },
   { month: 2, day: 2, name: 'C’est la Chandeleur', img: 'histoires/cuisine', text: 'Concours de crêpes au parc. La plus haute est retombée sur un moniteur. Il a demandé du sucre.' },
   { month: 2, day: 14, name: 'La Saint-Valentin', img: 'histoires/duo', text: 'Aujourd’hui, on descend à deux. Un monsieur est venu avec son vélo. On les a laissés tranquilles.' },
   { month: 3, day: 20, name: 'Le printemps est là', img: 'histoires/essaim', text: 'La première abeille a fait trois fois le tour de la caisse. Maurice lui a trouvé un tarif réduit.' },
@@ -58,7 +73,26 @@ export function giftIndex(now: Date): number {
   return days >= 0 && days < GIFTS.length ? days : -1
 }
 export const giftWaiting = (s: GameState, now: Date) => giftIndex(now) >= 0 && num(s, 'cadeau') !== stamp(now)
-export const holidayOf = (now: Date) => HOLIDAYS.find((h) => h.month === now.getMonth() + 1 && h.day === now.getDate()) ?? null
+/** Le dimanche de Pâques d'une année (calcul grégorien), pour les fêtes qui se déplacent avec lui. */
+export function easter(year: number): Date {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7
+  const n = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114
+  return new Date(year, Math.floor(n / 31) - 1, (n % 31) + 1)
+}
+/** `shift` : jours à partir du dimanche de Pâques. */
+export const MOVABLE: { shift: number; name: string; img: string; text: string }[] = [
+  { shift: -47, name: 'C’est Mardi gras', img: 'objets/masque', text: 'Tout le monde est venu déguisé. Une carotte a gagné le concours. On cherche encore qui était dedans.' },
+  { shift: 0, name: 'Joyeuses Pâques', img: 'histoires/oeufs', text: 'Des œufs sont cachés le long de la verte. Les enfants en ont trouvé quarante. On en avait mis trente-six.' },
+  { shift: 1, name: 'Le lundi du chocolat', img: 'histoires/oeufs', text: 'Les quatre œufs en trop ont été goûtés, par prudence. Ils étaient excellents. L’enquête est close.' },
+]
+export function holidayOf(now: Date): Pick<Holiday, 'name' | 'img' | 'text'> | null {
+  const fixed = HOLIDAYS.find((h) => h.month === now.getMonth() + 1 && h.day === now.getDate())
+  if (fixed) return fixed
+  const e = easter(now.getFullYear())
+  return MOVABLE.find((m) => { const d = new Date(e.getFullYear(), e.getMonth(), e.getDate() + m.shift); return d.getMonth() === now.getMonth() && d.getDate() === now.getDate() }) ?? null
+}
 
 /** Une fois par jour réel : l'arbre rappelle qu'il y a un paquet, ou la date du jour se fête. Rien pendant les deux premiers jours de jeu. */
 export function greetDate(s: GameState, now: Date): boolean {
