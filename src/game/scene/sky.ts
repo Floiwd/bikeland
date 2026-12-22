@@ -1,8 +1,8 @@
-// Ciel et lumière : teinte selon l'heure et la météo, ombres de nuages, pluie, brume, éclairs, feuilles.
+// Ciel et lumière : teinte selon l'heure et la météo, ombres de nuages, pluie, brume, éclairs.
 import { Container, Graphics, Sprite, Texture } from 'pixi.js'
 import { MAP } from '../data'
 import type { GameState } from '../state'
-import { closeMin, monthIndex } from '../sim'
+import { closeMin } from '../sim'
 import type { Frames } from './atlas'
 import type { Particles } from './particles'
 
@@ -71,7 +71,6 @@ export class Sky {
   private flashT = 0
   private nextFlash = 6
   private splash = 0
-  private leaf = 0
 
   constructor(frames: Frames, private fx: Particles) {
     for (const c of [this.shadows, this.tint, this.screen]) c.eventMode = 'none'
@@ -159,14 +158,5 @@ export class Sky {
     const f = 0.5 - this.flashT
     this.flash.alpha = this.flashT <= 0 ? 0 : f < 0.08 ? 0.4 : f < 0.16 ? 0.08 : f < 0.22 ? 0.3 : Math.max(0, 0.25 - (f - 0.22))
     this.flash.visible = this.flash.alpha > 0
-
-    // feuilles d'automne
-    if (monthIndex(s) >= 5) {
-      this.leaf += dt * 1.6
-      if (this.leaf > 1) {
-        this.leaf = 0
-        this.fx.emit(Math.random() < 0.5 ? 'feuille1' : 'feuille2', view.x + Math.random() * view.w * 1.2, view.y + Math.random() * view.h * 0.6, { vx: -10 - Math.random() * 10, vy: 14 + Math.random() * 10 })
-      }
-    }
   }
 }

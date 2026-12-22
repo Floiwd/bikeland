@@ -119,6 +119,8 @@ export const priceFactor = (s: GameState) => demandAtPrice(s.price / fairPrice(s
 /** Après 13 h, les riders regardent le tarif demi-journée (ou nocturne, qui en dépend). */
 const priceFactorNow = (s: GameState) => (s.time >= HALF_DAY_MIN ? demandAtPrice(s.priceHalf / fairHalf(s)) : priceFactor(s))
 
+/** Avancement de la saison, de 0 (1er avril) à 7 (fin octobre). */
+export const seasonTime = (s: GameState) => ((s.day - 1) / SEASON_DAYS) * 7
 export const monthIndex = (s: GameState) => Math.min(6, Math.floor(((s.day - 1) / SEASON_DAYS) * 7))
 export const eventDef = (s: GameState) => EVENTS.find((e) => e.id === s.event)
 
@@ -876,7 +878,7 @@ export function tick(s: GameState, dt: number) {
     r.phase = 'atCaisse'
     s.caisseServing.push({ id, t: CAISSE_SERVICE * loadOf(r) })
   }
-  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 9, y: 9 }, 14, { x: 14, y: -5 })
+  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 12, y: 6 }, 8, { x: 12, y: -6 })
 
   // --- services ---
   for (const [b, slots] of Object.entries(s.serviceSlots) as [BuildingId, { id: number; t: number; load?: number }[]][]) {
