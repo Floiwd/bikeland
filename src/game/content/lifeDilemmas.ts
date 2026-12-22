@@ -7,7 +7,7 @@ const both = (a: string, b: string) => (s: GameState) => (s.content.stories[a] ?
 
 const LIFE: Dilemma[] = [
   {
-    id: 'gant', title: 'La caisse des objets trouvés', img: 'caisse',
+    id: 'gant', title: 'La caisse des objets trouvés', img: 'histoires/gants',
     text: 'Quarante et un gants, tous de la main gauche. Une chaussure. Un dentier. La caisse déborde et l’équipe attend tes consignes.',
     choices: [
       { label: 'Exposer le tout à l’entrée', text: 'Les gens s’arrêtent, rient, et repartent avec leur gant. Le dentier attend toujours.', out: { sat: [3, 3] } },
@@ -40,7 +40,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'vieux-rival', title: 'Deux chaises longues', img: 'histoires/roger', level: 3, once: true,
+    id: 'vieux-rival', title: 'Deux chaises longues', img: 'histoires/chaises', level: 3, once: true,
     text: 'Papi Roger et son rival de toujours, Marcel, ont installé deux chaises longues au bord de la piste. Ils commentent chaque passage, très fort.',
     choices: [
       { label: 'Leur donner un micro', cost: 0.04, text: 'Leurs commentaires deviennent une attraction. Les riders repassent exprès pour être critiqués.', out: { sat: [7, 5], demand: [8, 4], then: ['vieux-rival2', 7] } },
@@ -56,7 +56,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'essaim', title: 'Un essaim sur la caisse', img: 'caisse', months: [1, 2], weather: ['soleil', 'nuageux'],
+    id: 'essaim', title: 'Un essaim sur la caisse', img: 'histoires/essaim', months: [1, 2], weather: ['soleil', 'nuageux'],
     text: 'Vingt mille abeilles ont choisi l’enseigne de la caisse pour se reposer. La file d’attente a, elle, choisi de s’éloigner.',
     choices: [
       { label: 'Appeler une apicultrice', cost: 0.05, text: 'Elle les installe en lisière de forêt. Le premier pot de miel porte le nom du parc.', out: { rep: 3, sat: [3, 4] } },
@@ -64,7 +64,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'record-monde', title: 'Le plus long train de vélos', img: 'ico-riders', level: 6, once: true, months: [2, 3, 4, 5],
+    id: 'record-monde', title: 'Le plus long train de vélos', img: 'histoires/train', level: 6, once: true, months: [2, 3, 4, 5],
     text: 'Un club propose de battre un record : le plus long train de vélos en descente. Il faut trois cents personnes et aucun freinage brusque.',
     choices: [
       { label: 'Tenter le record', cost: 0.25, text: 'Trois cent douze ! L’officielle a levé le pouce avant de signer le certificat.', out: { demand: [30, 4], gems: 10, rep: 4 }, risk: { chance: 0.4, text: 'Le numéro 84 a voulu saluer sa mère. Pas de record, mais la photo du tas est splendide.', out: { demand: [15, 3], sat: [3, 2] } } },

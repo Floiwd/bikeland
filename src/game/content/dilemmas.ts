@@ -205,7 +205,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'cafe-gratuit', title: 'Machine à café en panne', img: 'cafe', needs: 'cafe',
+    id: 'cafe-gratuit', title: 'Machine à café en panne', img: 'histoires/cafetiere', needs: 'cafe',
     text: 'La machine a rendu l’âme en plein coup de feu. La file s’allonge et les regards se font lourds.',
     choices: [
       { label: 'En acheter une belle', cost: 0.2, text: 'Une machine italienne rutilante. Certains viennent juste pour le café.', out: { sat: [5, 6] } },
@@ -247,7 +247,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'drone', title: 'Un drone dans les arbres', img: 'drone', level: 2,
+    id: 'drone', title: 'Un drone dans les arbres', img: 'histoires/drone', level: 2,
     text: 'Un adolescent a perdu son drone dans un grand pin, juste au-dessus de la piste bleue.',
     choices: [
       { label: 'Envoyer un élagueur', cost: 0.06, text: 'Drone récupéré. Ses images aériennes du parc sont magnifiques, et il te les donne.', out: { demand: [8, 3] } },
@@ -255,7 +255,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'secheresse', title: 'Restriction d’eau', img: 'ico-soleil', months: [3, 4], weather: ['soleil'],
+    id: 'secheresse', title: 'Restriction d’eau', img: 'histoires/ruisseau', months: [3, 4], weather: ['soleil'],
     text: 'La préfecture limite l’arrosage. Sans eau, les pistes partent en poussière.',
     choices: [
       { label: 'Louer une citerne d’eau recyclée', cost: 0.25, text: 'Les pistes tiennent et la mairie cite le parc en exemple.', out: { cond: 20, rep: 4 } },

@@ -7,10 +7,12 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
+import { ELEMENT_MAX } from '../progress'
 import { VOICES, starReview } from './starReviews'
 import { MILESTONES, checkMilestones } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
 import { CHRONICLES_3 } from './chronicles3'
+import { CHRONICLES_4 } from './chronicles4'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { SOUVENIRS } from './souvenirs'
@@ -242,10 +244,46 @@ describe('livre d’or et chroniques', () => {
     expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
   })
   it('chaque montagne a sa chronique complète, avec image', () => {
-    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3)]) {
+    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3), ...Object.values(CHRONICLES_4)]) {
       expect(c.chapters).toHaveLength(CHRONICLE_LENGTH)
       expect(exists(c.img)).toBe(true)
       for (const ch of c.chapters) expect(ch.progress(newGame())[1]).toBeGreaterThan(0)
+    }
+  })
+  it('les buts du dernier tome sont tous atteignables dans un parc au maximum', () => {
+    const slotsOf = { verte: ['tunnel', 'baleine', 'virage', 'gue', 'bosses'], bleue: ['northshore', 'hip', 'bascule', 'stepdown', 'table', 'passerelle'], rouge: ['northshore', 'spirale', 'wallride', 'drop', 'hip', 'stepdown'], noire: ['rampe', 'gap', 'drop', 'northshore', 'spirale', 'wallride'] }
+    for (const c of Object.values(CHRONICLES_4)) for (const ch of c.chapters) {
+      // un aménagement varié, tout dans un seul style, ou le plus de combos possible
+      const best = Math.max(...[null, 'flow', 'saut', 'technique', 'combos'].map((style) => {
+        const s = newGame()
+        for (const p of PISTES) {
+          const st = s.pistes[p.id]
+          st.open = true; st.lit = true; st.cond = 100
+          const fits = ELEMENTS.filter((e) => e.levels.includes(p.level)).map((e) => e.id as string)
+          const styled = fits.filter((x) => STYLE[x] === style)
+          const list = styled.length ? styled : slotsOf[p.level].filter((x) => fits.includes(x))
+          st.slots = st.slots.map((_, i) => list[i % list.length])
+          if (style === 'combos') {
+            const named = () => sim.pisteCombos(s, p.id).filter((c) => COMBOS.some((x) => x.name === c.name)).length
+            st.slots = st.slots.map(() => null)
+            st.slots.forEach((_, i) => {
+              const scored = fits.map((x) => { st.slots[i] = x; return [named(), x] as const })
+              st.slots[i] = scored.reduce((a, b) => (b[0] > a[0] ? b : a))[1]
+            })
+          }
+          st.lv = st.lv.map(() => ELEMENT_MAX)
+        }
+        const lots = Object.values(s.lots).filter((l) => !l.building)
+        ;(['snack', 'atelier', 'secours', 'ecole', 'parcenfants', 'resto'] as const).forEach((b, i) => {
+          lots[i].building = b
+          for (const u of BUILDINGS[b].upgrades) s.buildings[b].levels[u.id] = u.costs.length
+        })
+        s.content.counters.races = 20
+        s.lastDay = { ...s.today, riders: 1600, satisfaction: 90 }
+        return ch.progress(s)[0]
+      }))
+      const goal = ch.progress(newGame())[1]
+      expect(best, `${ch.title} : ${best}/${goal}`).toBe(goal)
     }
   })
   it('terminer un chapitre avance l’histoire une seule fois', () => {
@@ -268,6 +306,9 @@ describe('livre d’or et chroniques', () => {
     expect(chronicleOf(again)).toBe(CHRONICLES_3.alpes)
     again.content.counters.chronique = CHRONICLE_LENGTH * 3
     expect(contentDemand(again)).toBeCloseTo(1.18)
+    expect(chronicleOf(again)).toBe(CHRONICLES_4.alpes)
+    again.content.counters.chronique = CHRONICLE_LENGTH * 4
+    expect(contentDemand(again)).toBeCloseTo(1.24)
     expect(chronicleReady(again)).toBe(false)
     expect(finishChronicleChapter(again)).toBeNull()
   })

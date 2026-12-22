@@ -78,7 +78,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'resto-surplus', title: 'Trente parts de trop', img: 'resto', needs: 'resto',
+    id: 'resto-surplus', title: 'Trente parts de trop', img: 'histoires/surplus', needs: 'resto',
     text: 'La pluie a fait annuler un groupe et le chef a trente repas prêts sur les bras.', weather: ['pluie', 'orage'],
     choices: [
       { label: 'Les offrir aux riders trempés', text: 'Une soupe chaude pour chacun, et une salle pleine de gens qui fument de vapeur.', out: { sat: [7, 2], rep: 2 } },
@@ -112,7 +112,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'telecabine-bloquee', title: 'Coincés à douze mètres', img: 'telecabine', needs: 'telecabine', weather: ['orage', 'pluie', 'nuageux'],
+    id: 'telecabine-bloquee', title: 'Coincés à douze mètres', img: 'histoires/cabine', needs: 'telecabine', weather: ['orage', 'pluie', 'nuageux'],
     text: 'La télécabine s’est arrêtée par sécurité. Huit personnes attendent là-haut depuis dix minutes. Aucun danger, mais le moral baisse.',
     choices: [
       { label: 'Leur parler à l’interphone', text: 'Tu racontes l’histoire du parc. À la remise en route, ils réclament la fin.', out: { rep: 3 } },
