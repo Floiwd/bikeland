@@ -9,7 +9,8 @@ import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos,
 import { CHANGES, COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
 import { AUTOGRAPHS as RACERS } from './autographs'
-import { RIVALS, RIVAL_EVERY, isBeaten, rivalToday, rivalsBeaten } from './rivals'
+import { REMATCH } from './rematch'
+import { REMATCH_MARGIN, RIVALS, RIVAL_EVERY, isBeaten, rivalToday, rivalsBeaten } from './rivals'
 import { ENCOUNTERS } from './encounters'
 import { AGAIN } from './encounters2'
 import { CLUES, FINISH, OUTCOMES, PILOT, hasMet, pilotRank, canDescend, cleanDescents, descent, descents, finishDescent, freshWin, lastDescent } from './descent'
@@ -3546,21 +3547,25 @@ describe('ce que les riders disent du parc', () => {
   })
   it('les champions défient le patron : un chacun, un jour sur trois, les jamais battus d’abord', () => {
     expect(Object.keys(RIVALS).sort()).toEqual(RACERS.map((a) => a.id).sort())
-    for (const r of Object.values(RIVALS)) for (const t of [r.dare, r.beaten, r.wins]) expect(t.length, t).toBeLessThanOrEqual(110)
+    expect(Object.keys(REMATCH).sort()).toEqual(Object.keys(RIVALS).sort())
+    for (const r of [...Object.values(RIVALS), ...Object.values(REMATCH)]) for (const t of [r.dare, r.beaten, r.wins]) expect(t.length, t).toBeLessThanOrEqual(110)
     const s = newGame(), id = PISTES[0].id
     s.pistes[id].slots = s.pistes[id].slots.map((_, i) => ['virage', 'bosses', 'table', 'racines'][i % 4])
     s.totalDays = 3
     expect(rivalToday(s)).toBeNull() // il faut d'abord un sans-faute
     s.content.counters['descente-or:' + id] = 1
-    for (let d = 1; d <= RACERS.length * RIVAL_EVERY; d++) {
+    let again = 0
+    for (let d = 1; d <= RACERS.length * RIVAL_EVERY * 1.5; d++) {
       s.totalDays = d
       const r = rivalToday(s), gems = s.gems
       expect(!!r, String(d)).toBe(d % RIVAL_EVERY === 0)
       const end = finishDescent(s, id, descent(s, id).map((p) => p.right))!
       expect(end.won).toBe(true); expect(s.gems - gems).toBe(end.gems)
+      if (r?.again) { again++; expect(r.dare).toBe(REMATCH[r.id].dare); expect(r.margin).toBeLessThanOrEqual(REMATCH_MARGIN) }
       if (r) { expect(isBeaten(s, r.id)).toBe(true); expect(end.text).toContain(r.beaten) }
     }
     expect(rivalsBeaten(s)).toBe(RACERS.length)
+    expect(again).toBeGreaterThanOrEqual(7)
     expect(freshWin(s)).toBe(RACERS[s.content.counters['champion-qui']].name)
     expect(lastDescent(s)).toEqual({ medal: 0, piste: PISTES[0].name })
     expect(ANGLES.find((a) => a.id === 'patron-champion')!.when(s, null as never)).toBe(true)

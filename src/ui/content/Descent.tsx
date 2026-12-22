@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { PISTES } from '../../game/data'
 import { LOST, PILOT, cleanOn, pilotRank, descent, descentDone, judge, outcomeText, type Outcome, type Passage, type Result } from '../../game/content/descent'
-import { RIVAL_GEMS, isBeaten, rivalToday } from '../../game/content/rivals'
+import { RIVAL_GEMS, rivalToday } from '../../game/content/rivals'
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
@@ -86,7 +86,7 @@ export function DescentCall({ engine: e, id }: { engine: Engine; id: string }) {
       {rival && <img className="rival" src={contentImg('coureurs/' + rival.id)} alt="" />}
       <p><b>Ta descente</b>{clean > 0 && <span className="muted"> · {clean} sans faute{goal ? ` sur ${goal}` : ''}</span>}<br />
         {rank && !rival && <><b>{fr(rank[1])}.</b> {done && fr(rank[2])}<br /></>}
-        {fr(done ? 'Tu as roulé aujourd’hui. Tes jambes demandent jusqu’à demain.' : n < 2 ? 'Pose au moins deux éléments, et tu pourras la descendre toi-même.' : rival ? `${rival.name}${isBeaten(s, rival.id) ? ', de retour,' : ''} te défie : « ${rival.dare} » +${RIVAL_GEMS} gemmes si tu fais mieux.` : `${n} passages, une rencontre, un chrono à battre. Jusqu’à 3 gemmes.`)}</p>
+        {fr(done ? 'Tu as roulé aujourd’hui. Tes jambes demandent jusqu’à demain.' : n < 2 ? 'Pose au moins deux éléments, et tu pourras la descendre toi-même.' : rival ? `${rival.name} ${rival.again ? 'veut sa revanche' : 'te défie'} : « ${rival.dare} » +${RIVAL_GEMS} gemmes si tu fais mieux.` : `${n} passages, une rencontre, un chrono à battre. Jusqu’à 3 gemmes.`)}</p>
       {!done && n >= 2 && <button className="btn gold" onClick={() => { haptic('light'); e.openDescent(id) }}>Rouler</button>}
     </div>
   )
