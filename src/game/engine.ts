@@ -276,7 +276,7 @@ export class Engine {
     }
     const r = riderAt(this.state, x, y, reach)
     if (!r) return false
-    this.greeted = { id: r.id, turn: this.greeted.id === r.id ? this.greeted.turn + 1 : r.id % 3 }
+    this.greeted = { id: r.id, turn: this.greeted.id === r.id ? this.greeted.turn + 1 : r.id % 2 ? 0 : r.id % 7 } // un rider sur deux parle d’abord de ce qui arrive sous ses roues
     if (isInspector(this.state, r)) {
       unmask(this.state)
       haptic('success'); sfx('level')
