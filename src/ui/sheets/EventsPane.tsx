@@ -1,3 +1,4 @@
+import { fr } from '../content/text'
 import { STARS, STAR_LEVEL, STAR_PERK } from '../../game/events'
 import * as sim from '../../game/sim'
 import { Bookings, Contracts } from './Progression'
@@ -28,7 +29,7 @@ export function EventsPane() {
               <div className="grow">
                 <b>{info || here ? st.name : '???'}</b>
                 <span className="muted">{info || here ? `${st.bio} · ${STAR_PERK[st.id].text}` : 'Pas encore venue au parc'}</span>
-                {info?.review && <i>« {info.review} »</i>}
+                {info?.review && <i>{fr(`« ${info.review} »`)}</i>}
                 {info && <span className="muted small">{info.visits} visite{info.visits > 1 ? 's' : ''}</span>}
                 <StarStory engine={e} id={st.id} name={st.name} />
               </div>
