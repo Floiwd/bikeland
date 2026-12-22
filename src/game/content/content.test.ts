@@ -35,6 +35,7 @@ import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, f
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
+import { TOY_TALES, toldToy } from './toys'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
 import { RECEIPTS, receipt, receiptText, signReceipt } from './receipts'
 import { INVITES, invitePlay } from './invites'
@@ -1929,6 +1930,23 @@ describe('le colis volant', () => {
     s.content.counters['colis-jour'] = NaN
     expect(parcelWait(s)).toBe(0)
     for (const t of POSTED.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+})
+
+describe('les explications des enfants', () => {
+  it('chaque objet a la sienne, une seule fois, et seulement s’il a été rangé', () => {
+    expect(Object.keys(TOY_TALES).sort()).toEqual(ALL_ITEMS.map((x) => x.id).sort())
+    expect(new Set(Object.values(TOY_TALES).map((x) => x.by)).size).toBe(ALL_ITEMS.length)
+    for (const x of Object.values(TOY_TALES)) expect(x.text.length, x.text).toBeLessThanOrEqual(150)
+    const s = newGame(), l = Object.values(s.lots)[0], page = ALBUM.find((p) => p.id === 'jouets')!
+    l.building = 'parcenfants'; l.buildLeft = 0
+    s.totalDays = 6
+    const { asked } = mess(6)
+    expect(finishTidy(s, 3, 0)!.tales).toBe(3)
+    expect(asked.map((a) => toldToy(s, a.id))).toEqual(asked.map((_, i) => i < 3))
+    s.content.counters['rangement-jour'] = 0
+    expect(finishTidy(s, ASKED, 10)!.tales).toBe(ASKED - 3)
+    expect(page.items.filter((i) => page.found(s, i.key))).toHaveLength(ASKED)
   })
 })
 

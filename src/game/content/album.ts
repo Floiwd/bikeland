@@ -7,6 +7,7 @@ import { hasMet } from './descent'
 import { LEAP_BOOK, bestOf } from './leap'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
 import { DELIVERIES } from './parcel'
+import { TOY_TALES, toldToy } from './toys'
 import { receipt, receiptText } from './receipts'
 import { ALL_KINDS, KINDS, WALL, markName, type RecordKind } from './wall'
 import { SKY as CONSTELLATIONS, skyFound } from './sky'
@@ -40,7 +41,7 @@ import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { MILESTONES, milestoneImg, milestonesSeen } from './milestones'
-import { LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
+import { ALL_ITEMS, LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
 export interface AlbumItem { key: string; name: string; img: string; hint: string; back?: string | ((s: GameState) => string | undefined); print?: { shot: Shot; at: (s: GameState) => Point | null }; sky?: string } // sky : une constellation à dessiner ; print : un tirage cadré par le joueur ; back : le verso, lu en touchant une carte trouvée
@@ -135,6 +136,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'cris', name: 'Le cahier des cris', found: (s, key) => { const [id, at] = key.split(':'); return bestOf(s, id) >= Number(at) },
     note: 'Tous les trois jours, à l’airbag, Yolande note le cri d’un élève différent. Un vrai tour ouvre sa page, un dix la termine.',
     items: LEAP_BOOK.map((x) => ({ key: `${x.id}:${x.at}`, name: x.title, img: x.img, hint: x.at === 10 ? `Un cri à 10 avec ${x.name}` : `Un tour bien posé avec ${x.name}`, back: `Yolande : ${x.text}` })),
+  },
+  {
+    id: 'jouets', name: 'En vrai, c’est quoi ?', found: toldToy,
+    note: 'Tous les trois jours, au parc enfants, le coffre à jouets se renverse. Pour chaque objet que tu ranges, un enfant t’explique à quoi il sert vraiment.',
+    items: ALL_ITEMS.map((x) => ({ key: x.id, name: x.name, img: 'objets/' + x.id, hint: 'À ranger dans le coffre', back: `${TOY_TALES[x.id].by} : « ${TOY_TALES[x.id].text.replace(/« /g, '“').replace(/ »/g, '”')} »` })),
   },
   {
     id: 'loge', name: 'Dans la loge', found: lodgeOpen,
