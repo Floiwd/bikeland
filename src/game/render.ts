@@ -1,7 +1,7 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
 import { Application, Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
-import { BG_FILE, BUILDINGS, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
+import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
 import { loadTextures } from './assets'
 import { Camera } from './camera'
 import type { Engine } from './engine'
@@ -34,6 +34,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const base = import.meta.env.BASE_URL + 'art/'
   const files: Record<string, string> = { background: base + BG_FILE }
   for (const [k, v] of Object.entries(art.sprites)) files[k] = base + v.file
+  for (const [id, f] of Object.entries(FRICHES)) files['friche-' + id] = base + f.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
   const tex = await loadTextures(files, ['background'], onProgress)
   parent.appendChild(app.canvas)
@@ -367,8 +368,14 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         sp.alpha = st.open ? 1 : 0.4
         world.addChildAt(sp, world.getChildIndex(overlay))
         overlaySprites.push(sp)
-      } else if (!st.open) {
-        overlay.poly(flat(def.path.slice(0, -1)), false).stroke({ width: 26, color: 0x1e2a1a, alpha: 0.5, join: 'round', cap: 'round' })
+      } else if (!st.open && FRICHES[def.id]) {
+        const f = FRICHES[def.id]
+        const sp = new Sprite(tex['friche-' + def.id])
+        sp.position.set(f.x, f.y)
+        sp.width = f.w
+        sp.height = f.h
+        world.addChildAt(sp, world.getChildIndex(overlay))
+        overlaySprites.push(sp)
       }
       const top = pointAt(def.path, 70)
       const sign = new Container()
