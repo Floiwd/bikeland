@@ -4,6 +4,7 @@ import type { GameState } from '../state'
 import { LEAP_REST, leapBest, leapTurns, leapWait } from './leap'
 import { ENCORE_REST, encoreBest, encoreWait } from './encore'
 import { TIDY_REST, tidyBest, tidyWait } from './tidy'
+import { PARCEL_REST, TOP, parcelBest, parcelWait } from './parcel'
 import { HOST_TURNS, friends, hosting } from './hosting'
 import { pumpDone } from './pump'
 import { bestStreak, streak } from './pumpStreak'
@@ -50,6 +51,11 @@ export const TIDY_TALK = [
   'Marius fait la sieste dans le coffre à jouets. Il a dit que c’était pour l’inventaire.',
   'Il paraît que tu retrouves tout. J’ai perdu une vis en 2009, si jamais.',
 ]
+export const PARCEL_TALK = [
+  'Un colis est passé au-dessus de moi. J’ai fait un vœu. On m’a dit que c’était un cactus.',
+  'J’ai demandé une livraison par le câble. On m’a répondu de rester immobile. J’hésite.',
+  'Quelqu’un roulait sur un fil, tout là-haut. J’ai décidé d’arrêter de me plaindre du vent.',
+]
 /** Une phrase de chaque souvenir encore frais, ou rien. */
 export function echoes(s: GameState): string[][] {
   const out: string[][] = [], host = hosting(s)
@@ -59,6 +65,7 @@ export function echoes(s: GameState): string[][] {
   if (leapWait(s) >= LEAP_REST - 1) out.push(LEAP_ECHO.map((t) => t.replace('{n}', String(leapBest(s)))))
   if (encoreWait(s) >= ENCORE_REST - 1) out.push(ENCORE_TALK)
   if (tidyWait(s) >= TIDY_REST - 1) out.push(TIDY_TALK)
+  if (parcelWait(s) >= PARCEL_REST - 1) out.push(PARCEL_TALK)
   return out
 }
 interface Une { id: string; img: string; weight: number; when: (s: GameState) => boolean; title: (s: GameState) => string; lead: (s: GameState) => string }
@@ -68,5 +75,6 @@ export const ECHO_NEWS: Une[] = [
   { id: 'cri-du-parc', img: 'histoires/airbag', weight: 4, when: (s) => leapBest(s) >= 9 && leapTurns(s) >= 4, title: (s) => `Un cri à ${leapBest(s)} sur 10 entendu jusqu’à la mairie`, lead: () => 'Le maire a d’abord cru à une sirène, puis à une bonne nouvelle. Yolande, qui note les cris au bord du coussin, refuse tout commentaire : « J’ai les oreilles qui sifflent. »' },
   { id: 'rappel-complet', img: 'histoires/sono', weight: 4, when: (s) => encoreBest(s) >= 7, title: () => 'Le patron rejoue tout de mémoire, sauf son code de carte bleue', lead: (s) => `${encoreBest(s)} notes répétées sans une erreur devant un public debout, faute de chaises. Un groupe local lui propose un contrat. Il est payé en jetons de vestiaire.` },
   { id: 'coffre-range', img: 'histoires/fillette', weight: 4, when: (s) => tidyBest(s) >= 15, title: () => 'Un coffre à jouets fermé pour la première fois de son histoire', lead: (s) => `Tout rangé, avec ${tidyBest(s)} secondes d’avance sur le goûter. Marius parle d’un « moment de silence très beau, et très court ». Il a duré le temps d’une brioche.` },
+  { id: 'poste-aerienne', img: 'gerants/tyrolienne', weight: 4, when: (s) => parcelBest(s) >= 8, title: () => 'La poste du parc arrive par le toit, et à l’heure', lead: (s) => `${parcelBest(s)} points sur ${TOP} pour la dernière tournée aérienne. Un habitant demande si l’on peut aussi envoyer sa belle-mère. Zacharie a répondu : « Avec un harnais, oui. »` },
   { id: 'serie-capucine', img: 'portraits/star8', weight: 4, when: (s) => bestStreak(s) >= 18, title: (s) => `${bestStreak(s)} creux de suite : Capucine, onze ans, exige un recomptage`, lead: () => 'La championne conteste, trépigne, puis demande des conseils. « Ce n’est pas pour moi, c’est pour une amie. » L’amie n’a pas été retrouvée.' },
 ]
