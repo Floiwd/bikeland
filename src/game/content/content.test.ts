@@ -67,6 +67,7 @@ import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { AWARDS, PRIZES, giveAwards } from './awards'
 import { writePage } from './yearbook'
 import { markLabel, noteRecord, recordBoard, winningMark } from './records'
+import { TRIP_DILEMMAS } from './tripDilemmas'
 import { GROUP_DILEMMAS } from './groupDilemmas'
 import { STAR_DILEMMAS } from './starDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
@@ -116,7 +117,7 @@ describe('décisions', () => {
       for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0]), o.then[0]).toBeTruthy()
     }
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
-    for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff && !d.deed) expect(linked.has(d.id), d.id).toBe(true)
+    for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff && !d.deed && !d.trip) expect(linked.has(d.id), d.id).toBe(true)
   })
   it('chaque issue s’applique sans casser l’état', () => {
     for (const d of DILEMMAS) d.choices.forEach((c, i) => {
@@ -1251,7 +1252,7 @@ describe('portraits des gérants', () => {
 describe('scènes peintes', () => {
   it('chaque événement du jour et chaque décision a la sienne', () => {
     for (const e of DAY_EVENTS) expect(files.has(`/public/art/histoires/${e.scene}.png`), e.id).toBe(true)
-    for (const d of DILEMMAS) expect(/^(histoires|portraits)\//.test(d.img), d.id).toBe(true)
+    for (const d of DILEMMAS) expect(/^(histoires|portraits|voyages)\//.test(d.img), d.id).toBe(true)
   })
 })
 
@@ -2057,6 +2058,18 @@ describe('minibus du club', () => {
     tickTrips(s)
     expect(s.gems - before).toBe(BAD_BAG_GEMS + FIRST_TRIP_GEMS)
     expect(tripRank(s, bad.id)).toBe(1)
+  })
+  it('un voyage réussi amène une visite de retour, une seule fois par destination', () => {
+    expect(TRIP_DILEMMAS.map((d) => d.trip)).toEqual(TRIPS.map((t) => t.id))
+    const s = ready(), trip = offers(s)[0]
+    const go = (bag: string) => { s.content.counters['voyage:no'] = TRIPS.indexOf(trip) + 1; s.content.counters['voyage:bagage'] = BAGS.findIndex((b) => b.id === bag); s.content.counters['voyage:retour'] = s.totalDays; tickTrips(s) }
+    const visits = () => s.content.followUps.filter((f) => f.id === 'visite-' + trip.id).length
+    go(BAGS.find((b) => b.id !== trip.bag)!.id)
+    expect(visits()).toBe(0)
+    go(trip.bag)
+    expect(visits()).toBe(1)
+    go(trip.bag)
+    expect(visits()).toBe(1)
   })
   it('toutes les destinations se visitent, chacune avec son image ; un numéro abîmé ne bloque rien', () => {
     const s = ready()

@@ -32,6 +32,7 @@ export const FIRST_TRIP_GEMS = 3
 export const GOOD_BAG_GEMS = 4
 export const BAD_BAG_GEMS = 1
 export const TRIP_DEMAND: [number, number] = [6, 2]
+export const RETURN_VISIT = 4 // jours entre un voyage réussi et la visite de retour
 const K = 'voyage:'
 
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? Math.floor(v) : 0 }
@@ -77,6 +78,7 @@ export function tickTrips(s: GameState) {
   c[K + 'reussi'] = good ? 1 : 0
   c[K + 'vu-' + trip.id] = Math.max(rank, good ? 2 : 1)
   s.gems += gems
+  if (good && rank < 2) s.content.followUps.push({ id: 'visite-' + trip.id, day: s.totalDays + RETURN_VISIT }) // quelqu'un de là-bas vient nous voir (tripDilemmas.ts)
   if (good) s.content.effects.push({ label: `Le récit du voyage : ${trip.name}`, demand: TRIP_DEMAND[0], until: s.totalDays + TRIP_DEMAND[1] })
   const text = good ? trip.good : trip.bad
   s.news.push({ title: `Le minibus est rentré : ${trip.name}`, text: `${text} +${gems} gemmes${good ? `, +${TRIP_DEMAND[0]} % d’affluence pendant ${TRIP_DEMAND[1]} jours` : ''}.`.replace('+1 gemmes', '+1 gemme'), img: 'voyages/' + trip.id })
