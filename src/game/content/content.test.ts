@@ -1119,15 +1119,16 @@ describe('Casques d’or', () => {
 })
 
 describe('mot laissé pendant l’absence', () => {
-  it('chaque gérant a trois mots, et seuls les gérants engagés écrivent', () => {
+  it('chaque gérant a sept mots, et seuls les gérants engagés écrivent', () => {
     expect(Object.keys(NOTES).sort()).toEqual(Object.keys(STAFF).sort())
     const all = Object.values(NOTES).flat()
-    expect(new Set(all).size).toBe(3 * Object.keys(NOTES).length)
+    expect(new Set(all).size).toBe(7 * Object.keys(NOTES).length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(130)
     const s = newGame()
     expect(absenceNote(s, 600)).toBeNull()
     s.buildings.caisse.manager = true
     s.buildings.cafe.manager = true // engagé, mais le café n'est pas construit
-    const seen = new Set([0, 1, 2, 3.7].map((n) => absenceNote(s, n)!.text))
+    const seen = new Set([0, 1, 2, 3.7, 4, 5, 6].map((n) => absenceNote(s, n)!.text))
     expect([...seen].sort()).toEqual([...NOTES.caisse!].sort())
   })
 })
