@@ -27,6 +27,7 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
+import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
 import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
@@ -2488,5 +2489,27 @@ describe('défis de terrain', () => {
     wins('mascotte', () => careDog(s, 'jouer'))
     wins('lecon', () => teach(s, 0))
     wins('chez-cafe', () => { s.buildings.cafe.todayRevenue = 600 })
+  })
+})
+
+describe('paroles de stars', () => {
+  it('chaque star a sa voix, courte et à elle', () => {
+    expect(Object.keys(STAR_TALK).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const all = Object.values(STAR_TALK).flatMap((t) => [t.hello, ...t.lines])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of Object.values(STAR_TALK)) {
+      expect(t.lines.length).toBeGreaterThanOrEqual(5)
+      for (const l of [t.hello, ...t.lines]) { expect(l.length, l).toBeLessThanOrEqual(130); expect(l, l).not.toMatch(/sapin|vache|neige/i) }
+    }
+  })
+  it('un seul bonjour récompensé par visite', () => {
+    const s = newGame()
+    const gems = s.gems
+    expect(meetStar(s, 'star2')).toEqual({ again: false, text: STAR_TALK.star2.hello })
+    expect(meetStar(s, 'star2')).toBeNull()
+    expect(s.gems).toBe(gems + STAR_GEMS)
+    s.totalDays += 9
+    expect(meetStar(s, 'star2')!.again).toBe(true)
+    expect(s.gems).toBe(gems + 2 * STAR_GEMS)
   })
 })

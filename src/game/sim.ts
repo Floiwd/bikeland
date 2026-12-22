@@ -802,7 +802,7 @@ export function tick(s: GameState, dt: number) {
     r.skin = starDef(id).sprite ?? id
     r.runsLeft = 4
     r.needs = ['pause']
-    s.news.push({ title: `${starDef(id).name} est au parc !`, text: `${starDef(id).bio}. Spécialité : ${STAR_PERK[id].text}. Son avis compte !`, img: 'portraits/' + id })
+    s.news.push({ title: `${starDef(id).name} est au parc !`, text: `${starDef(id).bio}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`, img: 'portraits/' + id })
   }
 
   // --- arrivées des nocturnes ---

@@ -14,6 +14,7 @@ import { openBuilding, openTrail } from './content/openings'
 import { introduce } from './content/staff'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
+import { STAR_GEMS, meetStar } from './content/starTalk'
 import { riderAt, riderName, riderThought } from './content/thoughts'
 import { claimDaily } from './daily'
 import { claimAlbum, noteAlbum } from './content/album'
@@ -309,6 +310,13 @@ export class Engine {
       unmask(this.state)
       haptic('success'); sfx('level')
       this.state.news.unshift({ title: 'Inspecteur démasqué !', text: UNMASKED, img: 'guide/demasque' })
+      this.notify(); this.save()
+      return true
+    }
+    const met = r.star ? meetStar(this.state, r.star) : null
+    if (met) {
+      haptic('success'); sfx('coin')
+      this.state.news.unshift({ title: met.again ? `${riderName(r)} te reconnaît` : `Tu rencontres ${riderName(r)}`, text: `« ${met.text} » +${STAR_GEMS} gemmes.`, img: 'portraits/' + r.star })
       this.notify(); this.save()
       return true
     }
