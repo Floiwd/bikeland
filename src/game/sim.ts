@@ -1,6 +1,8 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
 import { starArrives } from './content/starReturns'
+import { DARE_WON, RACE_ENDS, STAR_BACK, STAR_SAYS } from './content/headlines'
+import { inTurn } from './content/returning'
 import { tip } from './content/tips'
 import { rogerSays } from './content/dares'
 import { podiumImg } from './content/podiums'
@@ -229,7 +231,7 @@ function finishCompetition(s: GameState) {
   const mark = noteRecord(s, c.pisteId, c.format, order[0], winningMark(s, c.pisteId, c.format, order[0], c.tier))
   const { podium: [a, b, d], bonus, place, story, team } = recordRace(s, order, prize)
   const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
-  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: podiumImg(formatOf(c.format).id) })
+  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : ${inTurn(RACE_ENDS, (s.content.counters.races ?? 1) - 1)}`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: podiumImg(formatOf(c.format).id) })
   if (prono) s.news.push({ ...prono, img: 'histoires/roger' })
   const call = phoneCall(s, order)
   announceFormat(s)
@@ -624,7 +626,7 @@ function finishVisit(s: GameState, r: Rider) {
       s.gems += perk.gems ?? 0
     } else s.reputation = Math.max(0, s.reputation - 2)
     const extra = rev.good ? [perk.boost ? `+${perk.boost} j d’affluence` : '', perk.gems ? `+${perk.gems} gemmes` : '', `+${perk.rep} réputation`].filter(Boolean).join(', ') : 'Réputation −2'
-    s.news.push({ title: `Avis de ${starDef(r.star).name}`, text: `« ${rev.text} » ${extra}.`, img: 'portraits/' + r.star })
+    s.news.push({ title: inTurn(STAR_SAYS, s.totalDays).replace('{x}', starDef(r.star).name), text: `« ${rev.text} » ${extra}.`, img: 'portraits/' + r.star })
   }
   const sat = Math.max(0, Math.min(100, r.sat))
   s.reputation = s.reputation * 0.95 + sat * 0.05
@@ -817,7 +819,7 @@ export function tick(s: GameState, dt: number) {
     r.needs = ['pause']
     const known = starArrives(s, id)
     const care = tip(s, 'accueil') ? ' Soigne son accueil : Gestion, onglet Vie.' : ''
-    s.news.push({ title: known ? `${starDef(id).name} est de retour !` : `${starDef(id).name} est au parc !`, text: (known ? `${known} Spécialité : ${STAR_PERK[id].text}.` : `${starDef(id).bio}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`) + care, img: 'portraits/' + id })
+    s.news.push({ title: known ? inTurn(STAR_BACK, s.totalDays).replace('{x}', starDef(id).name) : `${starDef(id).name} est au parc !`, text: (known ? `${known} Spécialité : ${STAR_PERK[id].text}.` : `${starDef(id).bio}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`) + care, img: 'portraits/' + id })
   }
 
   // --- arrivées des nocturnes ---
@@ -1147,7 +1149,7 @@ function endDay(s: GameState) {
 function startDay(s: GameState) {
   // défi réussi mais pas encore réclamé (certains se valident à la fermeture) : on verse la récompense
   const roger = rogerSays(s)
-  if (claimDaily(s)) s.news.push({ title: 'Défi du jour réussi !', text: `${roger ? `« ${roger} » ` : ''}Récompense versée : +${dailyGems(s)} gemmes${dailyMoney(s) > 0 ? `, +${dailyMoney(s).toLocaleString('fr-FR')} €` : ''}.`, img: 'partenaires/roger' })
+  if (claimDaily(s)) s.news.push({ title: inTurn(DARE_WON, s.totalDays), text: `${roger ? `« ${roger} » ` : ''}Récompense versée : +${dailyGems(s)} gemmes${dailyMoney(s) > 0 ? `, +${dailyMoney(s).toLocaleString('fr-FR')} €` : ''}.`, img: 'partenaires/roger' })
   s.dayOver = 0
   s.day++
   s.totalDays++

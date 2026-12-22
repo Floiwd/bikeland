@@ -80,7 +80,7 @@ export const SPOTTED = [
   'Un débutant demande si cela fait partie du parcours, sur « {x} ». Bonne question.',
   'Trois appels, un dessin et un haussement d’épaules : c’est tout ce que l’on sait, sur « {x} ».',
 ]
-export const SPOTTED_TITLES = ['Il y a quelque chose sur la piste', 'Un objet au bord du chemin', 'Qui a laissé ça là ?', 'Ça brille, ou ça dépasse', 'On signale une trouvaille']
+export const SPOTTED_TITLES = ['Il y a quelque chose sur la piste', 'Un objet au bord du chemin', 'Qui a laissé ça là ?', 'Ça brille, ou ça dépasse', 'On signale une trouvaille', 'Tiens, ce n’était pas là hier', 'Quelqu’un a semé quelque chose', 'Une forme bizarre près d’un virage', 'Un rider a freiné, puis il a pointé du doigt', 'Regarde un peu par terre', 'Il manque quelque chose à quelqu’un', 'Un objet cherche son propriétaire']
 /** À dix heures, un rider signale l'objet. */
 export function announceSurprise(s: GameState) {
   const now = surprise(s)

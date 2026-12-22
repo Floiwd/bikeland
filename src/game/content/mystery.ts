@@ -2,6 +2,8 @@
 // Accuser tôt rapporte plus ; attendre rend sûr de soi. Chaque indice écarte exactement un suspect (`out`, vérifié par les tests).
 import { WORLD_ID, levelOf } from '../data'
 import type { GameState } from '../state'
+import { CASE_CLOSED, CASE_OPENS } from './headlines'
+import { inTurn } from './returning'
 import { LOCAL_CASES, MORE_CASES } from './mystery2'
 import { LATE_CASES } from './mystery3'
 import { addJournal, count } from './state'
@@ -99,7 +101,7 @@ export function tickMystery(s: GameState) {
     const now = openCase(s)
     if (now?.left) return
     if (now) {
-      s.news.push({ title: 'Affaire classée', text: `Hippolyte a trouvé tout seul. ${now.file.truth}`, img: MYSTERY_IMG, minor: true })
+      s.news.push({ title: inTurn(CASE_CLOSED, num(s, 'closes')), text: `Hippolyte a trouvé tout seul. ${now.file.truth}`, img: MYSTERY_IMG, minor: true })
       addJournal(s, now.file.title, now.file.truth, now.file.img)
     }
     return close(s)
@@ -107,5 +109,5 @@ export function tickMystery(s: GameState) {
   const next = CASES[num(s, 'closes')]
   if (!next || levelOf(s.xp) < MYSTERY_LEVEL || s.totalDays < Math.max(3, num(s, 'repos'))) return
   put(s, 'debut', s.totalDays)
-  s.news.push({ title: next.title, text: 'Hippolyte, détective du dimanche, ouvre une enquête. Quatre suspects, un premier indice : Gestion, onglet Vie.', img: MYSTERY_IMG })
+  s.news.push({ title: next.title, text: `${inTurn(CASE_OPENS, num(s, 'closes'))} : Gestion, onglet Vie.`, img: MYSTERY_IMG })
 }

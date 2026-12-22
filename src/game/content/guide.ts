@@ -4,6 +4,7 @@ import type { GameState, Rider } from '../state'
 import { isBuilt } from '../sim'
 import { bestFun, kinds, minCond, upgraded } from './stories'
 import { INSPECTOR_HERE, MORE_VERDICTS, MORE_WORDS, inTurn } from './returning'
+import { GUIDE_TITLES } from './headlines'
 import { addJournal } from './state'
 
 export const GUIDE_LEVEL = 4
@@ -52,7 +53,7 @@ export const UNMASKED = '« Moi, inspecteur ? Cette moustache est… Bon. D’ac
 
 export function announceGuide(s: GameState) {
   if (!inspection(s)) return
-  s.news.push({ title: 'Un inspecteur est au parc', text: `${inTurn(INSPECTOR_HERE, num(s, 'editions')).replace('{x}', disguise(s).clue)} Touche les riders pour le démasquer : un point de plus.`, img: 'guide/inspecteur' })
+  s.news.push({ title: inTurn(GUIDE_TITLES, num(s, 'editions')), text: `${inTurn(INSPECTOR_HERE, num(s, 'editions')).replace('{x}', disguise(s).clue)} Touche les riders pour le démasquer : un point de plus.`, img: 'guide/inspecteur' })
 }
 /** Le soir de sa visite, avant la remise à zéro de la journée. */
 export function publishGuide(s: GameState) {

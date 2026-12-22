@@ -1,5 +1,6 @@
 // Garde-fous : parties abîmées ou d'une autre version, exploits d'économie, longues parties, retour d'arrière-plan.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DARE_WON } from './content/headlines'
 import { BUILDINGS, PISTES } from './data'
 import * as sim from './sim'
 import { deserialize, newGame, serialize, type GameState } from './state'
@@ -104,7 +105,7 @@ describe('défi du jour', () => {
     const gems = s.gems
     runDay(s)
     expect(s.gems).toBe(gems + 4)
-    expect(s.news.some((n) => n.title.startsWith('Défi'))).toBe(true)
+    expect(s.news.some((n) => DARE_WON.includes(n.title))).toBe(true)
     expect(s.daily!.day).toBe(2)
   })
 })
