@@ -10,7 +10,7 @@ export const SIGNS: { img: string; name: string }[] = [
 export const DIALS = 4
 export const SAFE_REST = 4 // jours entre deux coffres
 export const SAFE_FAST = 5 // essais pour la pleine récompense
-export const SAFE_GEMS = { fast: 5, slow: 3 }
+export const SAFE_GEMS = { fast: 3, slow: 1 }
 export interface Safe { room: number; item: string; img: string; text: string }
 export const SAFES: Safe[] = [
   { room: 4, item: 'Une seule moufle', img: 'objets/moufle', text: 'Rangée dans du papier de soie, comme un bijou. Un mot : « L’autre est avec elle. »' },

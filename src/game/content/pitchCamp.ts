@@ -6,7 +6,7 @@ import { addJournal } from './state'
 /** `size` : le côté du pré ; `lamps` : les cases à lanterne ; `rows`, `cols` : les tentes attendues. */
 export interface Camp { size: number; lamps: number[]; rows: number[]; cols: number[] }
 export const CAMP_REST = 3 // jours entre deux camps
-export const CAMP_GEMS = 4
+export const CAMP_GEMS = 2
 export const SMALL_CAMPS = 4 // les premiers prés sont plus petits
 export interface Verse { by: string; img: string; lines: [string, string, string, string]; tale: string }
 /** Le livre de chansons d'Aristide : un couplet par camp monté, et ce qu'on sait de qui l'a écrit. */

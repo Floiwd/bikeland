@@ -32,7 +32,7 @@ export function PanelsCall({ engine: e }: { engine: Engine }) {
       <img className="story-img" src={contentImg(end.stored?.img ?? 'solaire')} alt="" />
       <h2>{fr(end.stored?.title ?? 'Tout est au soleil')}</h2>
       <p>{fr(end.stored?.text ?? `${WHO} a regardé les neuf panneaux, puis le soleil. Ils se sont salués, comme des collègues.`)}</p>
-      <p className="muted">{fr(`${end.moves} gestes, ${end.best} suffisaient. +${end.gems} gemmes. Histoires : ${done} sur ${STORED.length}.`)}</p>
+      <p className="muted">{fr(`${end.moves} gestes, ${end.best} suffisaient. +${end.gems} gemme${end.gems > 1 ? 's' : ''}. Histoires : ${done} sur ${STORED.length}.`)}</p>
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   ) : (

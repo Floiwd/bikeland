@@ -7,7 +7,7 @@ export const SIDE = 3
 export const PANELS = SIDE * SIDE
 export const PANEL_REST = 3 // jours entre deux réglages
 export const PANEL_SPARE = 4 // gestes de trop permis pour la pleine récompense
-export const PANEL_GEMS = { neat: 4, later: 2 }
+export const PANEL_GEMS = { neat: 2, later: 1 }
 /** À quoi a servi la lumière gardée ce jour-là. */
 export interface Stored { title: string; img: string; text: string }
 export const STORED: Stored[] = [

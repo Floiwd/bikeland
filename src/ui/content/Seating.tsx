@@ -48,7 +48,7 @@ export function SeatingCall({ engine: e }: { engine: Engine }) {
       <img className="story-img" src={contentImg('portraits/' + end.host)} alt="" />
       <h2>{fr(DINNERS[end.host].title)}</h2>
       <p>{fr(DINNERS[end.host].text)}</p>
-      <p className="muted">{fr(`+${end.gems} gemmes. ${end.first ? 'Une soirée de plus dans l’album' : 'Soirées dans l’album'} : ${told} sur ${STARS.length}.`)}</p>
+      <p className="muted">{fr(`+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ${end.first ? 'Une soirée de plus dans l’album' : 'Soirées dans l’album'} : ${told} sur ${STARS.length}.`)}</p>
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   ) : (
@@ -75,7 +75,7 @@ export function SeatingCall({ engine: e }: { engine: Engine }) {
   return (
     <div className="shaper-idea">
       <p><b>Le plan de table</b>{told > 0 && <span className="muted"> · {told} sur {STARS.length}</span>}<br />
-        {fr(wait ? `${WHO} repasse les nappes. Prochaine grande tablée ${inDays(wait)}.` : `Cinq stars dînent ce soir, chacune avec son vœu. ${dinnerTries(s) ? DINNER_GEMS.later : DINNER_GEMS.first} gemmes.`)}</p>
+        {fr(wait ? `${WHO} repasse les nappes. Prochaine grande tablée ${inDays(wait)}.` : `Cinq stars dînent ce soir, chacune avec son vœu. Jusqu’à ${DINNER_GEMS.first} gemmes.`)}</p>
       {!wait && <button className="btn gold" onClick={() => { haptic('light'); setOpen(true) }}>Placer</button>}
       {box && createPortal(box, document.querySelector('.app') ?? document.body)}
     </div>
