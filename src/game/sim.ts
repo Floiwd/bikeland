@@ -1,5 +1,7 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
+import { rogerSays } from './content/dares'
+import { podiumImg } from './content/podiums'
 import {
   WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
   OFFLINE_EFFICIENCY, OPEN_MIN, PISTES, ROAD, ROAD_LEN, ROAD_PACE, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
@@ -15,7 +17,15 @@ import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './dail
 import { parkTeam } from './content/team'
 import { writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
-import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
+import { phoneCall, startList } from './content/coach'
+import { announceSurprise } from './content/surprises'
+import { checkFeat } from './content/feats'
+import { nightMoment } from './content/nights'
+import { firstDays } from './content/firstdays'
+import { settleProno } from './content/pronos'
+import { LIVE_END, bellThanks, finalOrder, startFinal } from './content/raceLive'
+import { proFace, signPodium } from './content/autographs'
+import { announceFormat, closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
 import { themeDemand, themeSat, themeWear } from './content/seasons'
@@ -118,6 +128,8 @@ export const priceFactor = (s: GameState) => demandAtPrice(s.price / fairPrice(s
 /** Après 13 h, les riders regardent le tarif demi-journée (ou nocturne, qui en dépend). */
 const priceFactorNow = (s: GameState) => (s.time >= HALF_DAY_MIN ? demandAtPrice(s.priceHalf / fairHalf(s)) : priceFactor(s))
 
+/** Avancement de la saison, de 0 (1er avril) à 7 (fin octobre). */
+export const seasonTime = (s: GameState) => ((s.day - 1) / SEASON_DAYS) * 7
 export const monthIndex = (s: GameState) => Math.min(6, Math.floor(((s.day - 1) / SEASON_DAYS) * 7))
 export const eventDef = (s: GameState) => EVENTS.find((e) => e.id === s.event)
 
@@ -200,15 +212,22 @@ function finishCompetition(s: GameState) {
   s.gems += gems
   s.reputation = Math.min(100, s.reputation + 5 * (c.tier + 1))
   s.today.services += prize
-  c.done = true
-  count(s, 'races')
   s.stats.races++
   s.lastCompetition = s.totalDays
-  const order = runRace(c.format, Math.random, parkTeam(s))
+  const order = finalOrder(s) ?? runRace(c.format, Math.random, parkTeam(s), startList(s))
+  const thanks = bellThanks(s, order[0].name)
+  const prono = settleProno(s, order) // avant de clore : le pronostic porte sur la course en cours
+  c.done = true
+  count(s, 'races')
   const mark = noteRecord(s, c.pisteId, c.format, order[0], winningMark(s, c.pisteId, c.format, order[0], c.tier))
   const { podium: [a, b, d], bonus, place, story, team } = recordRace(s, order, prize)
   const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
-  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}`, img: 'competition' })
+  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: podiumImg(formatOf(c.format).id) })
+  if (prono) s.news.push({ ...prono, img: 'histoires/roger' })
+  const call = phoneCall(s, order)
+  announceFormat(s)
+  if (call) s.news.push({ ...call, img: proFace(s.content.championship.sponsored!) ?? 'competition', minor: true })
+  signPodium(s, [a, b, d])
 }
 
 /** Argent gagné par minute réelle de jeu (vitesse ×1), d'après la dernière journée complète. */
@@ -561,10 +580,10 @@ function settleGroup(s: GameState, b: Booking) {
     s.gems += 2
     s.stats.groups++
     s.reputation = Math.min(100, s.reputation + 1)
-    s.news.push({ title: `${name} : ravis !`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus. Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.${groupLetter(s, b.type, true)}`, img: letterImg(b.type) })
+    s.news.push({ title: `${name} : ravis !`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus. Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.${groupLetter(s, b.type, true)}`, img: letterImg(b.type), minor: true })
   } else {
     s.reputation = Math.max(0, s.reputation - 3)
-    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus : pas de prime, réputation −3.${groupLetter(s, b.type, false)}`, img: letterImg(b.type) })
+    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus : pas de prime, réputation −3.${groupLetter(s, b.type, false)}`, img: letterImg(b.type), minor: true })
   }
 }
 function spawnGroup(s: GameState, b: Booking) {
@@ -680,6 +699,7 @@ function startRun(s: GameState, r: Rider, pisteId: string, from: Pt) {
   const crash = (s.pistes[pisteId].cond < 30 ? 0.15 : 0.03) + (r.kind === 'debutant' && d.level !== 'verte' ? 0.05 : 0)
   r.crashAt = Math.random() < crash ? r.pathLen * (0.2 + Math.random() * 0.65) : undefined
   r.fell = false
+  r.told = false
   r.down = 0
 }
 
@@ -764,7 +784,12 @@ export function tick(s: GameState, dt: number) {
       goRide(s, r)
     }
   }
-  if (competToday(s) && s.time >= 16 * 60) {
+  startFinal(s)
+  firstDays(s)
+  nightMoment(s)
+  checkFeat(s)
+  announceSurprise(s)
+  if (competToday(s) && s.time >= LIVE_END) {
     for (const r of s.riders) if (r.pro && r.phase !== 'gone') r.runsLeft = 0
     finishCompetition(s)
   }
@@ -873,7 +898,7 @@ export function tick(s: GameState, dt: number) {
     r.phase = 'atCaisse'
     s.caisseServing.push({ id, t: CAISSE_SERVICE * loadOf(r) })
   }
-  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 9, y: 9 }, 14, { x: 14, y: -5 })
+  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 12, y: 6 }, 8, { x: 12, y: -6 })
 
   // --- services ---
   for (const [b, slots] of Object.entries(s.serviceSlots) as [BuildingId, { id: number; t: number; load?: number }[]][]) {
@@ -1053,6 +1078,7 @@ function endDay(s: GameState) {
   for (const r of s.riders) if (r.phase !== 'gone') finishVisit(s, r)
   for (const b of acceptedFor(s, s.totalDays)) settleGroup(s, b) // groupe perdu par un rechargement de la page
   checkDaily(s, true)
+  checkFeat(s, 'soir')
   const n = s.today.riders
   // moyenne sur les visites terminées (des riders disparaissent si la page est rechargée en pleine journée)
   s.today.satisfaction = s.today.visits ? Math.round(s.today.satisfaction / s.today.visits) : Math.round(s.reputation)
@@ -1105,7 +1131,8 @@ function endDay(s: GameState) {
 
 function startDay(s: GameState) {
   // défi réussi mais pas encore réclamé (certains se valident à la fermeture) : on verse la récompense
-  if (claimDaily(s)) s.news.push({ title: 'Défi du jour réussi !', text: `Récompense versée : +${dailyGems(s)} gemmes, +${dailyMoney(s).toLocaleString('fr-FR')} €.`, img: 'defi' })
+  const roger = rogerSays(s)
+  if (claimDaily(s)) s.news.push({ title: 'Défi du jour réussi !', text: `${roger ? `« ${roger} » ` : ''}Récompense versée : +${dailyGems(s)} gemmes, +${dailyMoney(s).toLocaleString('fr-FR')} €.`, img: 'partenaires/roger' })
   s.dayOver = 0
   s.day++
   s.totalDays++
@@ -1114,8 +1141,8 @@ function startDay(s: GameState) {
     s.day = 1
     closeSeason(s, s.year)
     const page = writePage(s)
-    if (page) s.news.push({ title: page.title, text: `Saison ${page.year} : ${page.text} Une page de plus dans le livre du parc.`, img: 'calendrier' })
-    if (page?.awards?.length) s.news.push({ title: 'Les Casques d’or', text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Bilan).`, img: 'trophee-or' })
+    if (page) s.news.push({ title: page.title, text: `Saison ${page.year} : ${page.text} Une page de plus dans le livre du parc.`, img: page.img.startsWith('ico-') ? 'histoires/carnet' : page.img })
+    if (page?.awards?.length) s.news.push({ title: 'Les Casques d’or', text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
     s.year++
     s.gems += 20
     for (const p of Object.values(s.pistes)) p.cond = 100
@@ -1135,6 +1162,9 @@ function startDay(s: GameState) {
   rollDaily(s)
   s.starToday = null
   if (parkLevel(s) >= STAR_LEVEL && Math.random() < 0.1 + s.reputation / 800 + Math.min(0.15, attractiveness(s) / 1500)) {
-    s.starToday = STARS[Math.floor(Math.random() * STARS.length)].id
+    // une fois sur deux, la place est gardée pour quelqu'un qui n'est jamais venu
+    const fresh = STARS.filter((x) => !s.stars[x.id]?.visits)
+    const from = fresh.length && Math.random() < 0.5 ? fresh : STARS
+    s.starToday = from[Math.floor(Math.random() * from.length)].id
   }
 }

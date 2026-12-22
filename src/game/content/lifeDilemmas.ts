@@ -130,6 +130,14 @@ const DUOS: Dilemma[] = [
       { label: 'Une lecture au coin du feu', text: 'Elle lit, il ne filme pas. Tout le monde s’en souvient mieux.', out: { sat: [8, 6] } },
     ],
   },
+  {
+    id: 'duo-nour-inaki', title: 'Le tic-tac et la clochette', img: 'portraits/star12', once: true, when: both('star11', 'star12'),
+    text: 'Nour a fabriqué pour Iñaki un petit boîtier à fixer sur chaque virage : il fait tic à gauche et tac à droite. Il reste à savoir combien en poser.',
+    choices: [
+      { label: 'Équiper toute une piste', cost: 0.3, text: 'De loin, la piste ressemble à un magasin de pendules. Iñaki l’a descendue sans clochette, sans guide et sans un mot. En bas, il a serré Nour très fort.', out: { rep: 9, sat: [6, 6], gems: 10 } },
+      { label: 'Commencer par un seul virage', text: 'Il l’a pris quarante fois dans la journée. La quarante et unième, Nour l’a pris derrière lui, les yeux fermés.', out: { rep: 4, sat: [6, 5] } },
+    ],
+  },
 ]
 
 export const LIFE_DILEMMAS: Dilemma[] = [...LIFE, ...DUOS]

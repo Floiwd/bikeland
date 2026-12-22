@@ -11,8 +11,12 @@ export const MILESTONES: { riders: number; title: string; text: string; gems: nu
   { riders: 100000, title: '100 000 visiteurs', text: 'Lucien, le tout premier centième, est revenu exprès. Il a laissé passer dix personnes dans la file pour tomber juste.', gems: 20 },
   { riders: 500000, title: 'Un demi-million de visiteurs', text: 'Jade a grandi, son casque aussi. Elle travaille à la caisse cet été et c’est elle qui a tendu le ticket.', gems: 30 },
   { riders: 1000000, title: 'Le millionième visiteur', text: 'Il a demandé si c’était une blague. Puis il a vu la fanfare, le gâteau et toute la vallée derrière la barrière.', gems: 50 },
+  { riders: 5000000, title: 'Cinq millions de visiteurs', text: 'Ils ont tous allumé leur lampe en même temps, du sommet au portail. Vu d’en haut, on aurait dit une rivière qui rentrait chez elle.', gems: 80 },
 ]
 const KEY = 'jalon'
+/** La scène peinte de chaque visiteur, dans l'ordre de la liste. */
+export const milestoneImg = (i: number) => `histoires/jalon-${i + 1}`
+export const milestonesSeen = (s: GameState) => { const n = s.content.counters[KEY]; return Number.isFinite(n) ? n : 0 }
 
 /** Le soir : annonce le dernier cap franchi. Une ancienne partie déjà loin n'en reçoit qu'un. */
 export function checkMilestones(s: GameState) {
@@ -21,6 +25,6 @@ export function checkMilestones(s: GameState) {
   s.content.counters[KEY] = reached
   const m = MILESTONES[reached - 1]
   s.gems += m.gems
-  s.news.push({ title: m.title, text: `${m.text} +${m.gems} gemmes.`, img: 'riders' })
-  addJournal(s, m.title, m.text, 'ico-riders')
+  s.news.push({ title: m.title, text: `${m.text} +${m.gems} gemmes.`, img: milestoneImg(reached - 1) })
+  addJournal(s, m.title, m.text, milestoneImg(reached - 1))
 }

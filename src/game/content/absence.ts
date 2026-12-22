@@ -85,6 +85,11 @@ export const NOTES: Partial<Record<BuildingId, [string, string, string]>> = {
     'Un directeur est passé. Petit « ah » poli. Puis il a repris trois tickets.',
     'Le vent a tourné à midi. J’ai fermé une heure et regardé les nuages. Ils n’ont pas de harnais, eux.',
   ],
+  observatoire: [
+    'Ciel couvert hier. J’ai raconté les étoiles de mémoire. Trois personnes ont applaudi un nuage.',
+    'Saturne a eu beaucoup de succès. Un monsieur a demandé si elle était livrée avec les anneaux.',
+    'Une chouette s’est installée dans la coupole. Elle regarde dans le télescope quand j’ai le dos tourné.',
+  ],
   spa: [
     'Tout le monde s’est endormi. J’ai chuchoté « on ferme » pendant une heure, sans résultat.',
     'Un rider a voulu entrer dans le bain avec son casque. Il a expliqué. C’était presque convaincant.',
@@ -92,10 +97,10 @@ export const NOTES: Partial<Record<BuildingId, [string, string, string]>> = {
   ],
 }
 /** `seed` : la durée d'absence, pour garder le même mot tant que la fenêtre est ouverte. */
-export function absenceNote(s: GameState, seed: number): { from: string; text: string } | null {
+export function absenceNote(s: GameState, seed: number): { id: BuildingId; from: string; text: string } | null {
   const ids = (Object.keys(NOTES) as BuildingId[]).filter((b) => s.buildings[b].manager && isBuilt(s, b))
   if (!ids.length) return null
   const n = Math.abs(Math.floor(seed))
   const id = ids[n % ids.length]
-  return { from: STAFF[id]!.name, text: NOTES[id]![Math.floor(n / ids.length) % 3] }
+  return { id, from: STAFF[id]!.name, text: NOTES[id]![Math.floor(n / ids.length) % 3] }
 }

@@ -10,7 +10,11 @@ import { APP_ICON, icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { bigText, setBigText } from '../textsize'
 import { SavePanel } from '../sheets/SavePanel'
+import { Postcard } from '../content/Postcard'
+import { ParkName } from '../content/ParkName'
 import { Mountains } from '../sheets/Mountains'
+
+const VERSION = '0.16'
 
 export function SoundToggles() {
   const [snd, setSnd] = useState(isSoundOn())
@@ -72,12 +76,14 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title={`BikeLand · ${WORLD.name}`} sub="Version 0.16 · sauvegarde automatique" img={icon('menu')} onClose={onClose}>
+    <Sheet title={s.content.parkName ?? `BikeLand · ${WORLD.name}`} sub={s.content.parkName ? `BikeLand ${VERSION} · ${WORLD.name}` : `Version ${VERSION} · sauvegarde automatique`} img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
         <div><b>{s.totalDays}</b><span>jours</span></div>
       </div>
+      <ParkName />
+      <Postcard />
       <Mountains />
       <InstallCard />
       <h3 className="section">Réglages</h3>
@@ -88,7 +94,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
       <button className="btn ghost wide" onClick={restartTutorial}>Revoir la prise en main</button>
       <details className="help">
         <summary>Comment jouer</summary>
-        <p>Fais glisser pour te déplacer, pince pour zoomer. Touche les bulles jaunes pour récolter, et un rider pour savoir ce qu’il pense. Achète des terrains (panneaux « À vendre ») et construis-y les bâtiments de ton choix. Aménage les pistes avec les pastilles +. Les riders ont faim, soif, besoin de pause ou de réparer : chaque service qui manque fait baisser la satisfaction. Surveille la météo, l’usure des pistes et le prix des forfaits.</p>
+        <p>Fais glisser pour te déplacer, pince pour zoomer. Touche les bulles jaunes pour récolter, et un rider pour savoir ce qu’il pense, ou ce qu’il a trouvé par terre. Achète des terrains (panneaux « À vendre ») et construis-y les bâtiments de ton choix. Aménage les pistes avec les pastilles +. Les riders ont faim, soif, besoin de pause ou de réparer : chaque service qui manque fait baisser la satisfaction. Surveille la météo, l’usure des pistes et le prix des forfaits.</p>
       </details>
       {!confirm ? (
         <button className="btn ghost wide" onClick={() => setConfirm(true)}>Recommencer une partie</button>

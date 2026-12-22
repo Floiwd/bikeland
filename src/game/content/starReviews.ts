@@ -87,6 +87,22 @@ export const VOICES: Record<string, Voice> = {
     meh: [(p) => `${p} est une jolie halte. Il lui manque une raison de poser le sac.`, () => 'J’ai pris un café, une photo, et j’ai regardé l’heure. Une bonne piste fait oublier l’heure.'],
     combo: [(p, c) => `Le « ${c} » sur ${p} : trois pages dans mon carnet, et un dessin raté.`],
   },
+  // Nour, trial : précise, pince-sans-rire
+  star11: {
+    worn: [(p) => `J’ai mesuré les trous de ${p}. Le plus profond fait onze centimètres et demi. Je peux fournir le relevé.`, () => 'Une piste, c’est comme une montre : si personne ne l’ouvre jamais, elle s’arrête.'],
+    great: [(p) => `${p} est réglée. Je ne dis pas « jolie », je dis réglée. C’est plus rare.`, (p) => `Je n’ai pas regardé l’heure une seule fois sur ${p}. Pour moi, c’est grave.`],
+    good: [(p) => `${p} tourne rond. Il manque une petite pièce, et je crois que vous savez où.`, (p) => `Bon mécanisme, ${p}. Encore un ou deux rouages, et on n’entendra plus que le vent.`],
+    meh: [(p) => `J’ai eu le temps de tenir en équilibre trois minutes au milieu de ${p}. Personne ne m’a dérangée. C’est le problème.`, () => 'Le boîtier est très beau. Maintenant, il faudrait mettre quelque chose dedans.'],
+    combo: [(p, c) => `Le « ${c} » de ${p} s’enclenche avec un petit clic. J’adore les petits clics.`],
+  },
+  // Iñaki, malvoyant : chaleureux, tout passe par l'oreille
+  star12: {
+    worn: [(p) => `${p} grince, claque et tousse. Je n’ai pas besoin de la voir pour savoir qu’elle est fatiguée.`, () => 'J’ai entendu chaque trou. Ma sœur les a entendus aussi : c’est moi qui les disais.'],
+    great: [(p) => `${p}, je peux vous la siffler du haut jusqu’en bas. C’est un air qui reste.`, (p) => `Sur ${p}, j’ai entendu les gens sourire. Si, si, ça s’entend.`],
+    good: [(p) => `${p} a un beau début et une belle fin. Au milieu, il manque un couplet.`, (p) => `Bon son, ${p}. La terre est ferme, les virages chantent. Ajoutez un instrument.`],
+    meh: [(p) => `${p} est très calme. J’ai entendu une vache mâcher. Elle aussi attendait quelque chose.`, () => 'Bel endroit, belles voix, bon café. La piste, elle, n’a encore rien dit.'],
+    combo: [(p, c) => `Le « ${c} » sur ${p} : trois notes, un silence, et le ventre qui remonte. On recommence ?`],
+  },
 }
 
 export function starReview(s: GameState, star: string, rnd: () => number = Math.random): { text: string; good: boolean } {

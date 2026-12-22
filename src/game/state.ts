@@ -33,12 +33,14 @@ export interface Rider {
   skin?: string // sprite particulier (pro, star)
   pro?: boolean // coureur d'une compétition
   star?: string // rider star
+  hi?: boolean // déjà salué par le joueur
   book?: number // réservation de groupe
   n?: number // personnes représentées par ce rider quand l'affluence dépasse l'affichage (1 par défaut)
   sat: number
   pisteId?: string
   crashAt?: number // distance de la chute pendant cette descente
   fell?: boolean // chute déjà passée
+  told?: boolean // a déjà raconté sa chute (content/excuses.ts)
   down?: number // secondes restantes au sol
   lane: number // décalage latéral sur le tracé
   cur: number // vitesse actuelle (lissée)
@@ -105,7 +107,7 @@ export interface GameState {
   lastCompetition: number // jour de la dernière course
   stars: Record<string, { visits: number; review?: string; day?: number; here?: boolean }> // riders stars venus au parc
   starToday: string | null // star présente aujourd'hui
-  news: { title: string; text: string; img?: string }[] // annonces à afficher (vidées par le moteur)
+  news: { title: string; text: string; img?: string; minor?: boolean }[] // annonces à afficher (vidées par le moteur) ; minor : regroupée en premier s'il y en a trop
   daily: { id: string; target: number; claimed: boolean; done: boolean; day: number; from?: number } | null // défi du jour
   buildings: Record<BuildingId, BuildingState>
   pistes: Record<string, PisteState>

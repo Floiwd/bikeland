@@ -1,8 +1,17 @@
 // Ce que pense un rider quand on le touche sur la carte : son prénom, et une phrase selon ce qu'il est en train de vivre.
-import { BUILDINGS, PISTES, WORLD_ID, elementById } from '../data'
+import { surprise } from './surprises'
+import { away } from './trips'
+import { attempt } from './feats'
+import { BUILDINGS, NIGHT_START, PISTES, WORLD_ID, type BuildingId } from '../data'
 import { groupDef } from '../bookings'
 import { starDef } from '../events'
 import { fairPrice, isBuilt } from '../sim'
+import { freshParty, preparing } from './festival'
+import { graduates } from './pupils'
+import { cluesFound, treasureDone } from './treasure'
+import { isLive } from './raceLive'
+import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
+import { seasonTheme } from './seasons'
 import type { GameState, Rider } from '../state'
 
 const NAMES = ['Alix', 'Camille', 'Sacha', 'Noa', 'Charlie', 'Lou', 'Maxence', 'Jade', 'Robin', 'Yanis', 'Inès', 'Andréa', 'Swann', 'Malo', 'Eden', 'Louison', 'Kim', 'Dominique', 'Ali', 'Capu', 'Claude', 'Maé', 'Gwen', 'Morgan', 'Sam', 'Élie', 'Ambre', 'Nour', 'Timéo', 'Frédérique', 'Pascal', 'Lena', 'Joss', 'Mika', 'Ange', 'Billie', 'Tao', 'Zélie', 'Rémi', 'Soline', 'Oscar', 'Leïla', 'Colombe', 'Stan', 'Vic', 'Marin', 'Philippine']
@@ -60,6 +69,7 @@ const SERVICE: Partial<Record<string, Lines>> = {
   atelier: ['Il a souri en voyant mon dérailleur. Un sourire triste.'],
   boutique: ['Il existe en vert ? Je prends le vert. Et le bleu.'],
   glacier: ['Trois boules. J’ai fait trois descentes, c’est logique.'],
+  observatoire: ['J’ai vu un cratère. Il est mieux shapé que ma ligne préférée.'],
   spa: ['Ne me parlez pas. Je suis une nouille.'],
   camping: ['J’ai planté la tente. Elle penche. Nous aussi.'],
   musee: ['Ils descendaient avec ça ? Sans suspension ? Et sans dentiste ?'],
@@ -86,10 +96,23 @@ const GROUP: Record<string, string> = {
   croisiere: 'Le sol ne bouge pas. C’est très perturbant.',
 }
 
+export const PUPIL_SEEN: Record<string, string> = {
+  suzon: 'Une petite avec deux tresses vient de me doubler. Elle m’a dit « talons bas, monsieur ».',
+  honorine: 'Une dame m’a doublé en disant « à gauche, mon petit ». J’ai cinquante ans.',
+  bastien: 'Le monsieur en cravate m’a expliqué les virages relevés. Avec un schéma.',
+  fanny: 'Une dame en jambières roses a pris le virage sur un air de violon. Il n’y avait pas de violon.',
+  aldebert: 'Un monsieur à moustache m’a doublé en précisant « sous toutes réserves ».',
+}
+
+/** La même liste, commencée à un endroit différent pour chaque rider : deux voisins ne disent pas la même chose. */
+const from = (list: Lines, r: Rider): Lines => list.map((_, i) => list[(i + r.id) % list.length])
+const seenIn = (s: GameState) => (Object.keys(SEEN) as BuildingId[]).filter((b) => isBuilt(s, b)).map((b) => SEEN[b]!)
+
 /** Toutes les phrases qui collent au moment, les plus précises d'abord. */
 export function thoughtsOf(s: GameState, r: Rider): Lines {
   const out: Lines = []
   if (r.pro) return ['Pas maintenant. Je visualise.', 'J’ai compté les virages cette nuit, à la place des moutons.']
+  if (isLive(s)) out.push('Chut, c’est la finale ! Enfin non, criez ! ALLEZ !', 'Le monsieur au micro n’a pas respiré depuis le départ. On s’inquiète un peu.')
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
   if (g && GROUP[g.type]) out.push(GROUP[g.type])
   if (r.down) return ['Je ne suis pas tombé. Je regarde le ciel.', 'Tout va bien ! C’était voulu ! Où est ma chaussure ?']
@@ -102,18 +125,31 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
     const st = p && s.pistes[p.id]
     if (p && st) {
       if (st.cond < 45) out.push(`${p.name}, c’est un marteau-piqueur avec une jolie vue.`)
-      const el = st.slots.filter(Boolean)[r.id % Math.max(1, st.slots.filter(Boolean).length)]
-      if (el) out.push(`${elementById(el).name} en vue… Je ferme un œil. Peut-être les deux.`)
-      else out.push(`${p.name} est belle, mais un peu sage. Il lui faudrait une bosse ou deux.`)
+      const el = st.slots.find((x, i) => x && p.slots[i] * r.pathLen > r.dist) // le prochain sous ses roues
+      if (el && AHEAD[el]) out.push(AHEAD[el][r.kind === 'debutant' ? 0 : 1])
+      else if (!st.slots.some(Boolean)) out.push(`${p.name} est belle, mais un peu sage. Il lui faudrait une bosse ou deux.`)
     }
-    out.push(...(r.kind === 'debutant' ? BEGINNER : EXPERT))
-  } else if (/^queue|^at(Caisse|Location)/.test(r.phase)) out.push(...QUEUE)
-  else if (r.phase === 'toParking') out.push(...(r.sat >= 35 ? HOME : []))
-  else if (r.phase === 'inLift' || r.phase === 'toLift' || r.phase === 'toNavette') out.push(...UP)
-  else if (!need || r.phase === 'toCaisse') out.push(...ARRIVE)
+    if (s.time >= NIGHT_START) out.push(...from(AT_NIGHT, r))
+    out.push(...from(r.kind === 'debutant' ? BEGINNER : EXPERT, r))
+  } else if (/^queue|^at(Caisse|Location)/.test(r.phase)) out.push(...from(QUEUE, r))
+  else if (r.phase === 'toParking') out.push(...(r.sat >= 35 ? [...from(seenIn(s), r).slice(0, 2), ...HOME] : []))
+  else if (r.phase === 'inLift' || r.phase === 'toLift' || r.phase === 'toNavette') out.push(...from(UP, r))
+  else if (!need || r.phase === 'toCaisse') out.push(...from(ARRIVE, r))
+  if (s.time < 10.5 * 60) out.push(...from(MORNING, r))
+  else if (s.time > 16.5 * 60 && s.time < NIGHT_START) out.push(...from(EVENING, r))
+  const theme = seasonTheme(s)
+  if (theme) out.push(THEME[theme.id])
+  out.push(...from(PLACE[WORLD_ID], r).slice(0, 2))
   if (s.price > fairPrice(s) * 1.2 && r.phase !== 'riding') out.push(`${s.price} € ! À ce prix-là, je garde le bracelet jusqu’à Noël.`)
   if (!isBuilt(s, 'toilettes') && r.phase !== 'riding') out.push('Où sont les toilettes ? Pardon ? Comment ça, dans la forêt ?')
   if (s.content.flags.mascotte) out.push('J’ai caressé le chien. J’ai donc réussi ma journée.')
+  if (preparing(s)) out.push('Il paraît qu’il y a une fête au parc. J’ai mis mon maillot propre. Enfin, le moins sale.')
+  if (away(s)) out.push(`Le club est parti rouler ailleurs. Destination : ${away(s)!.trip.name}. Moi, j’ai la même chose en plus près.`)
+  if (surprise(s)) out.push('Il y a quelque chose au bord de la piste. J’ai dit bonjour, dans le doute.')
+  if (attempt(s)?.today) out.push('On m’a dit de sourire au notaire. Lequel est le notaire ? Dans le doute, je souris à tout le monde.')
+  if (freshParty(s)) out.push('J’ai encore la musique de la fête dans la tête. Je pédale en rythme.')
+  if (cluesFound(s) > 0 && !treasureDone(s)) out.push('Il y a un trésor quelque part. Je regarde sous chaque caillou, surtout quand je tombe dessus.')
+  for (const p of graduates(s)) out.push(PUPIL_SEEN[p.id])
   out.push(...(WEATHER[s.weather] ?? []))
   if (WORLD_ID === 'canyon' && s.weather === 'soleil') out.push('J’ai du sable jusque dans mes projets.')
   if (WORLD_ID === 'ile') out.push('La mer d’un côté, le volcan de l’autre. Je regarde surtout la piste.')

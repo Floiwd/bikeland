@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { newRank } from '../../game/content/ranks'
+import { fr } from '../content/text'
 import { useEngine } from '../context'
 import { ART, icon, sprite } from '../format'
 import { Modal } from '../common/Modal'
@@ -9,11 +11,12 @@ import { unlocksBetween } from '../unlocks'
 export function LevelUp({ up }: { up: { from: number; to: number; gems: number } }) {
   const e = useEngine()
   const list = unlocksBetween(up.from, up.to)
+  const rank = newRank(up.from, up.to)
   const close = () => { haptic('light'); e.dismissLevelUp() }
   // niveau sans nouveauté : une annonce suffit, sans interrompre la partie
   useEffect(() => {
     if (list.length) return
-    e.showBanner(`Niveau ${up.to} !`, `+${up.gems} gemmes`)
+    e.showBanner(`Niveau ${up.to} !`, `${rank ? `${rank.name}. ${rank.word} ` : ''}+${up.gems} gemmes`)
     e.dismissLevelUp()
   }, [up])
   if (!list.length) return null
@@ -21,6 +24,7 @@ export function LevelUp({ up }: { up: { from: number; to: number; gems: number }
     <Modal label={`Niveau ${up.to} atteint`} className="level-up" onClose={close}>
       <div className="big-medal">{up.to}</div>
       <h2>Niveau {up.to} !</h2>
+      {rank && <p className="rank"><b>{rank.name}</b>{fr(rank.word)}</p>}
       <span className="gain"><img src={icon('gemme')} alt="" />+{up.gems} gemmes</span>
       {list.length > 0 && (
         <>

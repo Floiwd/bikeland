@@ -71,6 +71,14 @@ export const STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Leur ouvrir la piste pour eux seuls', text: 'Une piste, deux vélos, et toute l’équipe cachée dans les buissons pour applaudir. L’un des buissons a éternué.', out: { rep: 5, sat: [4, 5] } },
     ],
   }),
+  ask('observatoire', 'telescope', {
+    title: 'Le ciel d’Aïssatou',
+    text: 'Dans son ancien quartier, les enfants ne voient toujours que la Lune. Aïssatou voudrait en inviter une classe entière, une nuit, et elle a déjà compté les couvertures.',
+    choices: [
+      { label: 'Affréter un car', cost: 0.15, text: 'Vingt-huit enfants, allongés dans l’herbe, sans un bruit pendant six minutes. Leur maître n’avait jamais vu cela. Les étoiles non plus.', out: { rep: 7, sat: [6, 6] } },
+      { label: 'Envoyer un télescope là-bas', cost: 0.05, text: 'Ils l’ont installé sur le toit de l’école. Le mercredi, tout l’immeuble monte. Aïssatou commente au téléphone.', out: { rep: 6, demand: [10, 6] } },
+    ],
+  }),
 ]
 export const STAFF_LEVEL = 3
 const REST = 4 // jours entre deux visites de gérants

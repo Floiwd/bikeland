@@ -4,12 +4,17 @@ import { useState } from 'react'
 import { PISTES } from '../../game/data'
 import type { Engine } from '../../game/engine'
 import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
-import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, raceAllowed, standings } from '../../game/content/races'
+import { proFace } from '../../game/content/autographs'
+import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, formatOpen, nextFormat, raceAllowed, standings } from '../../game/content/races'
 import { markLabel, recordBoard } from '../../game/content/records'
 import { parkTeam, teamRider } from '../../game/content/team'
+import { Coach } from './Coach'
+import { Prono } from './Prono'
 import * as sim from '../../game/sim'
 import { eur, icon } from '../format'
+import { Face } from './Face'
 import { contentImg } from './img'
+import { fr } from './text'
 import './content.css'
 
 const pct = (n: number) => `${Math.round(n * 100)} %`
@@ -27,6 +32,7 @@ export function Races({ engine: e }: { engine: Engine }) {
     </>
   )
   const f = formatOf(format)
+  const soon = nextFormat(s)
   const ok = PISTES.filter((p) => !raceAllowed(s, p.id, format)).sort((a, b) => courseFit(s, b.id, format) - courseFit(s, a.id, format))
   const pick = ok.some((p) => p.id === picked) ? picked : ok[0]?.id ?? ''
   const c = s.competition && !s.competition.done ? s.competition : null
@@ -38,19 +44,21 @@ export function Races({ engine: e }: { engine: Engine }) {
   return (
     <>
       <h3 className="section">Compétitions</h3>
-      {c ? (
+      {c ? (<>
         <div className="compet-card on">
           <b>{formatOf(c.format).name}, {COMPET_TIERS[c.tier].name.toLowerCase()}, sur {PISTES.find((p) => p.id === c.pisteId)?.name}</b>
-          <span className="muted">{sim.competToday(s) ? 'C’est aujourd’hui ! Départ des pros à 10 h, podium à 16 h.' : 'Prévue demain.'} Gains des sponsors estimés : {eur(sim.competPrize(s))}.</span>
+          <span className="muted">{sim.competToday(s) ? 'C’est aujourd’hui ! Essais des pros à 10 h, finale en direct à 14 h 30, podium à 16 h.' : 'Prévue demain.'} Gains des sponsors estimés : {fr(eur(sim.competPrize(s)))}.</span>
         </div>
-      ) : cd > 0 ? (
+        <Prono engine={e} />
+      </>) : cd > 0 ? (
         <p className="muted">Les équipes récupèrent : prochaine course possible dans {cd} jour{cd > 1 ? 's' : ''}.</p>
       ) : (
         <>
           <div className="chips">
-            {FORMATS.map((x) => <button key={x.id} className={'pick' + (x.id === format ? ' on' : '')} onClick={() => setFormat(x.id)}>{x.name}</button>)}
+            {FORMATS.filter((x) => formatOpen(s, x)).map((x) => <button key={x.id} className={'pick' + (x.id === format ? ' on' : '')} onClick={() => setFormat(x.id)}>{x.name}</button>)}
           </div>
           <p className="muted">{f.desc} Les sponsors paient mieux avec {f.tip}.</p>
+          {soon && <p className="muted small">{fr(`Nouveau format dans ${soon.left} course${soon.left > 1 ? 's' : ''}.`)}</p>}
           {ok.length === 0 ? <p className="event-box">{f.lit ? 'Il te faut une piste éclairée, bleue, rouge ou noire.' : `Il te faut une piste ${f.levels.join(', ')} ouverte.`}</p> : (
             <>
               <div className="chips">
@@ -89,18 +97,19 @@ export function Races({ engine: e }: { engine: Engine }) {
       {table.length === 0 ? <p className="muted">Aucune course cette saison. Le premier au classement en octobre sera sacré champion du parc.</p> : (
         <ol className="standings">
           {table.slice(0, 5).map((x, i) => (
-            <li key={x.name} className={x.name === champ.sponsored || teamRider(x.name) ? 'mine' : ''}><b>{i + 1}</b><span className="grow">{x.name}</span><span>{x.points} pts</span></li>
+            <li key={x.name} className={x.name === champ.sponsored || teamRider(x.name) ? 'mine' : ''}><b>{i + 1}</b><Face name={x.name} /><span className="grow">{x.name}</span><span>{x.points} pts</span></li>
           ))}
         </ol>
       )}
       {champ.sponsored ? (
-        <p className="muted">Tu parraines <b>{champ.sponsored}</b> : une part des gains à chaque podium, et 30 gemmes en cas de titre.</p>
+        <Coach engine={e} />
       ) : !choosing ? (
         <button className="btn ghost wide" onClick={() => setChoosing(true)}>Parrainer un coureur · {eur(SPONSOR_COST)}</button>
       ) : (
         <ul className="pros">
           {PROS.map((p) => (
             <li key={p.name}>
+              <img className="team-face" src={contentImg(proFace(p.name)!)} alt="" loading="lazy" />
               <div className="grow"><b>{p.name}</b><span className="muted">{p.from}, {p.note}</span>
                 <span className="skills"><i className="flow">Flow {p.skill.flow}</i><i className="saut">Sauts {p.skill.saut}</i><i className="technique">Technique {p.skill.technique}</i></span></div>
               <Buy cost={SPONSOR_COST} onBuy={() => { if (s.money < SPONSOR_COST) return; e.sponsorPro(p.name); setChoosing(false) }} />

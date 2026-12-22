@@ -1,5 +1,17 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
+import { excusesHeard } from './content/excuses'
+import { species } from './content/animals'
+import { nightsSeen } from './content/nights'
+import { autographs } from './content/autographs'
+import { learned } from './content/dog'
+import { posters } from './content/festival'
+import { cluesFound, hunt, secondClues, sequel } from './content/treasure'
+import { PUPILS, graduates } from './content/pupils'
+import { LOST_ITEMS, isFound } from './content/lostfound'
 import { loyalGroups } from './content/letters'
+import { surprisesFound } from './content/surprises'
+import { tripsSeen } from './content/trips'
+import { featsDone } from './content/feats'
 import { BUILDINGS, PISTES, SEASON_DAYS, WORLD_ID, type BuildingId } from './data'
 import type { GameState } from './state'
 import { isBuilt, parkLevel } from './sim'
@@ -80,6 +92,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'resto', title: 'Ouvre le restaurant panoramique', progress: built('resto'), money: 15000, gems: 35 },
   { id: 'chapitres6', title: 'Termine 6 chapitres avec les riders stars', progress: (s) => [Math.min(6, s.content.counters.chapters ?? 0), 6], money: 15000, gems: 40 },
   { id: 'chronique6', title: 'Termine la première chronique de la montagne', progress: counter('chronique', CHRONICLE_LENGTH), money: 20000, gems: 50 },
+  { id: 'observatoire', title: 'Construis l’observatoire', progress: built('observatoire'), money: 25000, gems: 50 },
   { id: 'spa', title: 'Construis le Spa des Cimes', progress: built('spa'), money: 30000, gems: 60 },
   { id: 'souvenirs5', title: 'Rassemble 5 souvenirs dans la vitrine', progress: (s) => [Math.min(5, souvenirCount(s)), 5], money: 40000, gems: 50 },
   { id: 'telecabine', title: 'Lance la télécabine panoramique', progress: built('telecabine'), money: 50000, gems: 90 },
@@ -91,8 +104,28 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'groupe1', title: 'Reçois un groupe et rends-le heureux', progress: (s) => [Math.min(1, s.stats.groups), 1], money: 20000, gems: 20 },
   { id: 'fidele1', title: 'Rends un premier groupe fidèle (3 visites réussies)', progress: loyal(1), money: 25000, gems: 20 },
   { id: 'record1', title: 'Fais tomber un record de piste en course', progress: counter('records', 1), money: 30000, gems: 20 },
+  { id: 'chien3', title: 'Apprends 3 tours à la mascotte', progress: (s) => [Math.min(3, learned(s).length), 3], money: 25000, gems: 15 },
+  { id: 'objets5', title: 'Retrouve 5 objets perdus en touchant les riders', progress: (s) => [Math.min(5, LOST_ITEMS.filter((x) => isFound(s, x.id)).length), 5], money: 25000, gems: 15 },
+  { id: 'animaux4', title: 'Photographie 4 animaux sauvages sur la carte', progress: (s) => [Math.min(4, species(s).length), 4], money: 20000, gems: 15 },
+  { id: 'tresor', title: 'Retrouve le trésor de la carte déchirée', progress: (s) => [cluesFound(s), hunt.riddles.length], money: 50000, gems: 20 },
+  { id: 'excuses5', title: 'Écoute 5 excuses de riders tombés', progress: (s) => [Math.min(5, excusesHeard(s)), 5], money: 25000, gems: 15 },
+  { id: 'farfelus4', title: 'Fais homologuer 4 records farfelus', progress: (s) => [Math.min(4, featsDone(s)), 4], money: 40000, gems: 15 },
+  { id: 'annonces5', title: 'Réponds à 5 petites annonces de la gazette', progress: counter('annonces', 5), money: 40000, gems: 15 },
+  { id: 'surprises6', title: 'Ramasse 6 objets posés au bord des pistes', progress: (s) => [Math.min(6, surprisesFound(s)), 6], money: 40000, gems: 15 },
+  { id: 'course15', title: 'Organise 15 compétitions, et ouvre tous les formats', progress: (s) => [Math.min(15, s.content.counters.races ?? 0), 15], money: 90000, gems: 30 },
+  { id: 'tresor2', title: 'Retrouve le deuxième trésor, sous le premier', progress: (s) => [secondClues(s), sequel.riddles.length], money: 80000, gems: 25 },
+  { id: 'voyages6', title: 'Envoie le minibus du club vers 6 destinations', progress: (s) => [Math.min(6, tripsSeen(s)), 6], money: 60000, gems: 20 },
+  { id: 'affiche1', title: 'Réussis une fête du parc : 3 bons choix sur 3', progress: (s) => [Math.min(1, posters(s).length), 1], money: 40000, gems: 15 },
+  { id: 'eleves3', title: 'Mène 3 élèves jusqu’au diplôme', progress: (s) => [Math.min(3, graduates(s).length), 3], money: 60000, gems: 25 },
+  { id: 'animaux10', title: 'Photographie 10 espèces d’une même montagne', progress: (s) => [Math.min(10, species(s).length), 10], money: 70000, gems: 25 },
+  { id: 'recits8', title: 'Vis 8 histoires de pistes', progress: (s) => [Math.min(8, Object.keys(s.content.seen).filter((k) => k.startsWith('piste-')).length), 8], money: 60000, gems: 25 },
+  { id: 'nuits10', title: 'Vis 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsSeen(s)), 10], money: 70000, gems: 25 },
+  { id: 'eleves5', title: 'Mène tes 5 élèves jusqu’au diplôme', progress: (s) => [graduates(s).length, PUPILS.length], money: 150000, gems: 35 },
+  { id: 'guide3', title: 'Obtiens 3 sapins au Guide des Sentiers', progress: counter('guide:record', 3), money: 60000, gems: 30 },
+  { id: 'dedicaces9', title: 'Fais signer 9 coureurs après une course', progress: (s) => [Math.min(9, autographs(s).length), 9], money: 40000, gems: 20 },
   { id: 'duel1', title: 'Gagne un duel de la semaine contre Mega Ride', progress: counter('duel:gagnes', 1), money: 30000, gems: 15 },
   { id: 'renfort5', title: 'Renforce des éléments de piste 5 fois', progress: (s) => [Math.min(5, reinforced(s)), 5], money: 30000, gems: 25 },
+  { id: 'prono1', title: 'Trouve le vainqueur d’une course contre Papi Roger', progress: counter('prono:gagnes', 1), money: 40000, gems: 15 },
   { id: 'formation3', title: 'Forme un gérant jusqu’au niveau 3', progress: (s) => [Math.min(3, bestManager(s)), 3], money: 40000, gems: 30 },
   { id: 'ca100000', title: 'Encaisse 100 000 € en une journée', progress: (s) => [Math.min(1e5, dayRevenue(s)), 1e5], money: 80000, gems: 50 },
   { id: 'label1', title: 'Lance ton premier nouveau parc', progress: (s) => [Math.min(1, s.prestige.count), 1], money: 50000, gems: 100 },

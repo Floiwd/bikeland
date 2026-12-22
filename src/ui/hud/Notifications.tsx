@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { engine, useEngine } from '../context'
-import { ART, icon } from '../format'
+import type { BuildingId } from '../../game/data'
+import { ART, icon, sprite } from '../format'
 import { fr } from '../content/text'
 
 type BannerMsg = NonNullable<typeof engine.banner>
@@ -68,7 +69,7 @@ export function Banner() {
   const portrait = cur.img?.startsWith('portraits')
   return (
     <div role="status"><button className={'banner' + (out ? ' out' : '')} key={cur.id + cur.title} onPointerDown={next} onClick={next}>
-      <img className={portrait ? 'portrait' : cur.img?.startsWith('histoires') ? 'scene' : ''} src={cur.img ? (cur.img.includes('/') ? `${ART}${cur.img}.png` : icon(cur.img)) : icon('trophee-or')} alt="" />
+      <img className={portrait ? 'portrait' : /^(histoires|partenaires|gerants)/.test(cur.img ?? '') ? 'scene' : ''} src={cur.img ? cur.img.startsWith('b:') ? sprite(cur.img.slice(2) as BuildingId) : (cur.img.includes('/') ? `${ART}${cur.img}.png` : icon(cur.img)) : icon('trophee-or')} alt="" />
       <span><b>{fr(cur.title)}</b><span>{fr(cur.text)}</span></span>
     </button></div>
   )

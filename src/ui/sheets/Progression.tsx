@@ -5,10 +5,14 @@ import {
   GEM_PERKS, gemPerk, ELEMENT_MAX, MANAGER_BONUS, MANAGER_MAX, PRESTIGE_LEVEL, TALENTS, TROPHIES, TROPHY_BONUS, canPrestige, elementUpCost, managerCost,
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
-import { happyVisits, visitLabel } from '../../game/content/letters'
+import { happyVisits, letterImg, visitLabel } from '../../game/content/letters'
+import { goodbyes, nextHeir } from '../../game/content/farewell'
 import { Letters } from '../content/Letters'
 import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
+import { contentImg } from '../content/img'
+import { requestLine } from '../../game/content/requests'
+import { midwayLine, offerLine, PARTNERS, partnerImg } from '../../game/content/partners'
 import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
@@ -90,6 +94,12 @@ export function LabelSection() {
         ) : (
           <>
             <p className="small"><b>Tu perds</b> l’argent, le niveau, les pistes, les terrains et les bâtiments de cette montagne.<br /><b>Tu gardes</b> les étoiles, les talents, les gemmes, les trophées, les objectifs et les autres montagnes. Une copie de ta partie est faite avant.</p>
+            <div className="farewell">
+              <p className="heir"><img src={contentImg(nextHeir(s).img)} alt="" /><span><b>Repreneur : {nextHeir(s).name}</b><br /><span className="muted">{nextHeir(s).about}</span></span></p>
+              {goodbyes(s).map((g) => (
+                <p key={g.id} className="dare"><img src={contentImg('gerants/' + g.id)} alt="" /><span><b>{g.name}</b> {g.follows ? 'te suit' : 'reste au parc'}<br />« {g.line} »</span></p>
+              ))}
+            </div>
             <div className="row">
               <button className="btn gold" onClick={() => { void e.prestige(); setConfirm(false) }}>Vendre le parc</button>
               <button className="btn ghost" onClick={() => setConfirm(false)}>Annuler</button>
@@ -165,15 +175,17 @@ export function Bookings() {
       <h3 className="section">Réservations de groupes</h3>
       {s.bookings.offers.length > 0 && <p className="muted small">{bookingMax(s)} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>}
       {[...today, ...next].map((b) => (
-        <p key={b.id} className="event-box"><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</p>
+        <p key={b.id} className="event-box with-scene calm"><img className="group-pic" src={contentImg(letterImg(b.type))} alt="" /><span><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</span></p>
       ))}
-      <ul className="rows">
+      <ul className="rows partners">
         {s.bookings.offers.map((b) => (
           <li key={b.id}>
+            <img className="group-pic" src={contentImg(letterImg(b.type))} alt="" loading="lazy" />
             <div className="grow">
               <b>{groupDef(b).name} · {b.size} personnes</b>
               <span className="muted">{eur(b.size * b.price)} + prime {eur(bookingBonus(b))} si {b.minSat} % de satisfaction</span>
               <span className="muted small">Demain {hour(groupDef(b).hour)} · veut {groupDef(b).wants}</span>
+              <span className="muted small">« {requestLine(s, b.type)} »</span>
               {happyVisits(s, b.type) > 0 && <span className="muted small">{visitLabel(s, b.type)}</span>}
             </div>
             <button className="btn green" disabled={next.length >= bookingMax(s)} onClick={() => e.acceptBooking(b.id)}>Accepter</button>
@@ -269,25 +281,29 @@ export function Contracts() {
     <>
       <h3 className="section">Contrat</h3>
       {c ? (
-        <ul className="objectives">
+        <ul className="objectives partners">
           <li>
+            <img className="staff-face" src={contentImg(partnerImg(c.kind))} alt="" />
             <div className="grow">
               <b>{CONTRACTS[c.kind].partner} · {CONTRACTS[c.kind].title(c.target)}</b>
               <PBar v={v / c.target} />
               <span className="muted">{Math.floor(v).toLocaleString('fr-FR')} / {c.target.toLocaleString('fr-FR')} · encore {left} jour{left > 1 ? 's' : ''}</span>
               <span className="muted small">Prime : {eur(c.money)}, {c.gems} gemmes et 1 étoile</span>
+              <span className="muted small"><b>{PARTNERS[c.kind].who}</b> « {midwayLine(s, c.kind, v / c.target, (CONTRACT_DAYS - left) / CONTRACT_DAYS)} »</span>
             </div>
           </li>
         </ul>
       ) : s.contract.offers.length ? (
         <>
           <p className="muted small">Choisis un but pour {CONTRACT_DAYS} jours. Aucune pénalité si tu le manques.</p>
-          <ul className="rows">
+          <ul className="rows partners">
             {s.contract.offers.map((o) => (
               <li key={o.kind}>
+                <img className="staff-face" src={contentImg(partnerImg(o.kind))} alt="" loading="lazy" />
                 <div className="grow">
                   <b>{CONTRACTS[o.kind].title(o.target)}</b>
-                  <span className="muted">{CONTRACTS[o.kind].partner}</span>
+                  <span className="muted">{PARTNERS[o.kind].who}, {CONTRACTS[o.kind].partner}</span>
+                  <span className="muted small">« {offerLine(s, o.kind)} »</span>
                   <span className="up small">{eur(o.money)}, {o.gems} gemmes et 1 étoile</span>
                 </div>
                 <button className="btn gold" onClick={() => e.signContract(o.kind)}>Signer</button>

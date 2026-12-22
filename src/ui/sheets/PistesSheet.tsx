@@ -9,6 +9,10 @@ import { haptic } from '../haptics'
 import { closePanel } from '../panels'
 import { Buy } from '../common/Buy'
 import { PisteElements } from './Progression'
+import { shaperWord } from '../../game/content/shapers'
+import { contentImg } from '../content/img'
+import { fr } from '../content/text'
+import { TrailName } from '../content/TrailName'
 import { Legend } from '../content/Legend'
 import { PBar } from '../common/PBar'
 
@@ -33,6 +37,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
   const combos = st.open ? sim.pisteCombos(s, id) : []
   const filled = st.slots.filter(Boolean).length
   const unfolded = forced ?? true
+  const word = st.open && unfolded ? shaperWord(s, id) : null
   const locked = !st.open && lvl < def.parkLevel
   const Head = onToggle && st.open ? 'button' : 'div'
   return (
@@ -61,6 +66,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
           ) : (
             <p className="muted small">Enchaîne des éléments du même style ({STYLE_NAME.flow}, {STYLE_NAME.saut}, {STYLE_NAME.technique}) pour créer des combos.</p>
           )}
+          <p className="shaper-word"><img src={contentImg(word!.img)} alt="" /><span><b>{word!.name}</b>{fr(`« ${word!.text} »`)}</span></p>
           <PisteElements id={id} />
           <div className="cond">
             <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
@@ -71,6 +77,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
             : lvl < LIGHT_LEVEL ? <p className="muted small"><img className="inline" src={icon('nuit')} alt="" /> Éclairage nocturne au niveau {LIGHT_LEVEL}</p>
             : <Buy wide tone="night" cost={LIGHT_COST[def.level]} label="Éclairer pour les nocturnes" onBuy={() => e.lightPiste(id)} />}
           <Legend s={s} id={id} />
+          <TrailName key={id} id={id} />
           <button className="btn ghost wide" onClick={() => { const p = def.path[Math.floor(def.path.length / 2)]; e.select(null); closePanel(); e.focusOn(p.x, p.y) }}>Voir sur la carte</button>
         </>
       ) : !locked && <Buy wide tone="gold" cost={def.unlockCost} label="Ouvrir" onBuy={() => e.unlockPiste(id)} />}

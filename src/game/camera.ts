@@ -39,6 +39,9 @@ export class Camera {
 
   setBounds(b: Bounds) { this.bounds = b; this.resize(this.W, this.H, false) }
 
+  /** Hauteur cachée en bas de l'écran : la carte peut remonter d'autant. */
+  setInset(px: number) { if (px !== this.insetBottom) { this.insetBottom = px; this.clamp() } }
+
   /** Appelé au redimensionnement de l'écran. */
   resize(W: number, H: number, reset: boolean, focus?: { x: number; y: number; zoom: number }) {
     this.W = W; this.H = H

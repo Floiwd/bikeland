@@ -1032,6 +1032,20 @@
     0.55
    ]
   },
+  "observatoire": {
+   "file": "observatoire.png",
+   "hd": "hd/observatoire.png",
+   "w": 274,
+   "h": 220,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.614
+   ]
+  },
   "spa": {
    "file": "spa.png",
    "hd": "hd/spa.png",
@@ -1128,6 +1142,48 @@
    "footCenter": [
     0.486,
     0.565
+   ]
+  },
+  "tremplin": {
+   "file": "tremplin.png",
+   "hd": "hd/tremplin.png",
+   "w": 76,
+   "h": 55,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.5
+   ]
+  },
+  "toboggan": {
+   "file": "toboggan.png",
+   "hd": "hd/toboggan.png",
+   "w": 76,
+   "h": 56,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.5
+   ]
+  },
+  "cascade": {
+   "file": "cascade.png",
+   "hd": "hd/cascade.png",
+   "w": 76,
+   "h": 62,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.58
    ]
   }
  },
@@ -2921,6 +2977,22 @@
    "name": "Solveig Dahl",
    "bio": "grandes traversées, 39 ans",
    "sprite": "star10"
+  },
+  "star11": {
+   "file": "portraits/star11.png",
+   "w": 256,
+   "h": 256,
+   "name": "Nour Haddad",
+   "bio": "trial, horlogère, 29 ans",
+   "sprite": null
+  },
+  "star12": {
+   "file": "portraits/star12.png",
+   "w": 256,
+   "h": 256,
+   "name": "Iñaki Etxeberria",
+   "bio": "descente guidée au son, 42 ans",
+   "sprite": null
   }
  },
  "worlds": {
