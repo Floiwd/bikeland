@@ -65,6 +65,7 @@ import { WHISPERS, lockersDone } from './lockers'
 import { STORED, panelsDone } from './panels'
 import { CARVED, tablesSet } from './tilt'
 import { WORDS, wordKnown } from './lexicon'
+import { WHOLE, WOOD, pieceGot, wholeSeen } from './puzzleEnds'
 import { CRAVINGS, onMenu } from './flavors'
 import { KEEPSAKES, unearthed } from './capsule'
 import { EATERS, napkinUp } from './eaters'
@@ -197,6 +198,14 @@ export const ALBUM: AlbumPage[] = [
     id: 'lexique', name: 'Le lexique d’Eugénie', found: (s, k) => wordKnown(s, Number(k)),
     note: 'Au bureau, tous les trois jours, trois mots du métier dont les lettres se sont mélangées. Eugénie écrit dans les marges.',
     items: WORDS.map((x, i) => ({ key: String(i), name: x.word, img: x.img, hint: 'Un dossier à classer au bureau', back: `${x.clue} ${x.note}` })),
+  },
+  {
+    id: 'puzzle', name: 'Le puzzle en bois', found: (s, k) => (k === 'tout' ? wholeSeen(s) : pieceGot(s, k)),
+    note: 'Un morceau pour chaque collection de casse-tête terminée. Personne ne sait qui l’a peint.',
+    items: [
+      ...WOOD.map((x) => ({ key: x.at as string, name: x.shows, img: x.img, hint: 'Une collection de casse-tête à terminer', back: `De la part de ${x.from}. ${x.text}` })),
+      { key: 'tout', name: 'Le tableau entier', img: 'objets/carte', hint: 'Les huit morceaux', back: WHOLE.text },
+    ],
   },
   {
     id: 'parfums', name: 'La carte de Luigi', found: (s, k) => onMenu(s, Number(k)),
