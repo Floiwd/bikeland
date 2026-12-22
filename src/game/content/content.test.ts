@@ -253,6 +253,14 @@ describe('compétitions', () => {
 })
 
 describe('livre d’or et chroniques', () => {
+  it('les avis parlent des décisions prises, jamais de celles que le parc n’a pas vécues', () => {
+    const source = REVIEW_TEMPLATES.filter((x) => x.id.startsWith('d-'))
+    const s = newGame()
+    for (const x of source) expect(x.when(s), x.id).toBe(false)
+    s.content.counters.decisions = 20
+    for (const d of DILEMMAS) s.content.seen[d.id] = 1
+    for (const x of source) expect(x.when(s), x.id).toBe(true)
+  })
   it('trois avis chaque soir, liés à l’état du parc, sans répétition', () => {
     const s = newGame()
     expect(new Set(REVIEW_TEMPLATES.map((t) => t.id)).size).toBe(REVIEW_TEMPLATES.length)
@@ -533,6 +541,18 @@ describe('objectifs et défis du jour', () => {
     checkDaily(s)
     expect(s.daily.done).toBe(true)
     expect(deserialize(serialize(s))!.daily).toEqual(s.daily)
+  })
+  it('le défi « coffres » se perd dès qu’un coffre déborde, et se gagne le soir', () => {
+    const s = newGame()
+    s.daily = { id: 'coffres', target: 1, claimed: false, done: false, day: 1 }
+    checkDaily(s)
+    expect(s.daily.done).toBe(false)
+    s.today.lost = 5
+    checkDaily(s, true)
+    expect(s.daily.done).toBe(false)
+    s.today.lost = 0
+    checkDaily(s, true)
+    expect(s.daily.done).toBe(true)
   })
   it('le défi « sourires » se juge seulement le soir', () => {
     const s = newGame()
