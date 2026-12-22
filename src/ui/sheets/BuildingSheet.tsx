@@ -12,6 +12,7 @@ import { contentImg } from '../content/img'
 import { clientBook } from '../../game/content/clients'
 import { seenHere } from '../../game/content/seenHere'
 import { fr } from '../content/text'
+import { KEEPERS, keeperLine } from '../../game/content/keepers'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
 
@@ -25,6 +26,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
   const lot = sim.lotOf(s, id)
   const cap = def.managerCost ? sim.capOf(s, id) : 0
   const book = clientBook(s, id)
+  const keeper = KEEPERS[id]
   const queue = id === 'caisse' ? s.caisseQueue.length : id === 'navette' ? s.navetteQueue.length
     : s.liftQueues[id]?.length ?? (s.serviceSlots[id]?.length ?? 0)
   return (
@@ -66,6 +68,12 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           )
         })}
       </ul>
+      {keeper && (
+        <div className="client-book">
+          <b>{keeper.name}, {keeper.role}</b>
+          <span>{fr(`« ${keeperLine(s, id)} »`)}</span>
+        </div>
+      )}
       {book && book.total > 0 && (
         <div className="client-book">
           <b>{num(book.total)} client{book.total > 1 ? 's' : ''} servi{book.total > 1 ? 's' : ''}</b>
