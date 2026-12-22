@@ -17,6 +17,7 @@ import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
 import { answer, isAsking, question, type Question } from './content/askers'
 import { GROUP_PHOTO_GEMS, shootGroup } from './content/groupPhoto'
+import { lastPage } from './content/memoirs'
 import { claimRounds } from './content/rounds'
 import { talkRegular } from './content/regulars'
 import { RACER_GEMS, meetRacer, racerOf, racersMet } from './content/racerTalk'
@@ -459,7 +460,7 @@ export class Engine {
   exchangeGems() { this.apply(sim.exchangeGems(this.state), gesture('gemmes')) }
   claimRounds() {
     const gems = claimRounds(this.state)
-    if (gems) { haptic('success'); sfx('coin'); this.showToast(`Tour du parc terminé : +${gems} gemmes`); this.notify(); this.save() }
+    if (gems) { haptic('success'); sfx('coin'); this.showToast(`Tour du parc terminé : +${gems} gemmes${lastPage(this.state) ? ' et une page de mémoires' : ''}`); this.notify(); this.save() }
   }
   claimDaily() {
     if (claimDaily(this.state)) { haptic('success'); this.showToast(gesture('defi')); this.save() }

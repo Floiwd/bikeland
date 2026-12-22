@@ -3,6 +3,7 @@ import { GROUPS } from '../bookings'
 import { FAUNA_LEVEL, photoToday, sighting } from './animals'
 import { ASK_FROM, ASK_HOUR, askToday } from './askers'
 import { GROUP_PHOTOS, PHOTO_WAIT, groupPhotos, photoShot } from './groupPhoto'
+import { toursDone } from './memoirs'
 import { REGULAR_FROM, REGULAR_HOUR, regularDay, regularToday } from './regulars'
 import { SURPRISE_HOUR, SURPRISE_LEVEL } from './surprises'
 import { levelOf } from '../data'
@@ -36,11 +37,11 @@ export const roundsReady = (s: GameState) => { const l = rounds(s); return l.len
 export function claimRounds(s: GameState): number {
   if (!roundsReady(s)) return 0
   s.content.counters[DAY] = s.totalDays
-  s.content.counters.tours = (Number.isFinite(s.content.counters.tours) ? s.content.counters.tours : 0) + 1
+  s.content.counters.tours = toursDone(s) + 1
   s.gems += ROUND_GEMS
   return ROUND_GEMS
 }
-/** Le mot de Papi Roger une fois le tour fini. */
+/** Le mot de Papi Roger une fois le tour fini, quand ses mémoires sont terminés. */
 const WORDS = [
   'Tout vu, tout salué. Moi, à ta place, je m’assiérais. À la mienne aussi, d’ailleurs.',
   'Un parc, ça se visite tous les jours, comme une grand-mère.',
