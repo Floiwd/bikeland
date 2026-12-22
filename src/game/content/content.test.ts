@@ -94,6 +94,7 @@ import { LAST_DILEMMAS } from './lastDilemmas'
 import { HOLE_DILEMMAS } from './holeDilemmas'
 import { recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
+import { RESTARTS, RESTART_DILEMMAS } from './restartDilemmas'
 import { FIRSTS, FIRST_DAY, FIRST_DILEMMA, FIRST_DILEMMAS } from './firstDilemmas'
 import { TALES, taleDone, talePages, talePathsLeft } from './storybook'
 import { MORE_SEQUELS } from './sequelDilemmas2'
@@ -332,7 +333,7 @@ describe('décisions', () => {
       for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0]), o.then[0]).toBeTruthy()
     }
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
-    for (const d of DILEMMAS) if (d.followUp && !Object.values(FIRSTS).includes(d.id) && !d.group && !d.staff && !d.deed && !d.trip) expect(linked.has(d.id), d.id).toBe(true)
+    for (const d of DILEMMAS) if (d.followUp && !Object.values(FIRSTS).includes(d.id) && !RESTARTS.includes(d.id) && !d.group && !d.staff && !d.deed && !d.trip) expect(linked.has(d.id), d.id).toBe(true)
   })
   it('les suites lointaines arrivent des semaines après, jamais avant qu’on ait oublié', () => {
     for (const d of MORE_SEQUELS) {
@@ -421,6 +422,25 @@ describe('décisions', () => {
       if (w !== 'alpes') expect(d.world).toEqual([w])
     }
     for (const d of FIRST_DILEMMAS) for (const x of d.choices) expect(x.cost, x.label).toBeUndefined()
+  })
+  it('les trois parcs suivants commencent chacun par leur décision, une seule fois', () => {
+    RESTARTS.forEach((id, i) => {
+      const s = newGame(), c = s.content
+      s.prestige.count = i + 1; s.totalDays = 60; s.day = FIRST_DAY
+      planDilemma(s)
+      expect(c.dilemmaNext).toBe(id)
+      s.time = c.dilemmaAt; tickDilemma(s)
+      expect(resolveDilemma(s, i % 2)).not.toBeNull()
+      s.totalDays += 2; s.day += 2; planDilemma(s)
+      expect(c.dilemmaNext).toBe(dilemmaById(id)!.choices[i % 2].out.then![0])
+      c.dilemmaNext = null; s.day = FIRST_DAY
+      planDilemma(s)
+      expect(c.dilemmaNext).not.toBe(id)
+    })
+    for (const d of RESTART_DILEMMAS) for (const x of d.choices) expect(x.cost, x.label).toBeUndefined()
+    const s = newGame()
+    s.prestige.count = 1; s.year = 2; s.day = FIRST_DAY; s.totalDays = 60; planDilemma(s)
+    expect(s.content.dilemmaNext).not.toBe(RESTARTS[0])
   })
   it('chaque bâtiment qu’on construit amène au moins une décision', () => {
     for (const b of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) if (b !== 'caisse') expect(DILEMMAS.some((d) => d.needs === b && !d.followUp), b).toBe(true)
