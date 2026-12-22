@@ -125,6 +125,14 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'Je n’ai pas de vélo. Personne ne me l’a fait remarquer. On m’en a donné un, avec un carnet et une sonnette.' },
     { stars: 5, text: 'J’ai appris à cinquante-sept ans, sur un vélo jaune. Ma femme commence lundi. Elle a déjà choisi sa ligne à onze mètres.' },
   ], une: { title: 'Le vélo que personne ne vole', img: 'histoires/antivol', lead: 'Il dort dehors, sans antivol, et il est toujours là. Notre rédaction a laissé un parapluie à côté, pour comparer. Le parapluie a disparu.' } },
+  { id: 'dernier', when: (s) => s.content.seen.dernier5a !== undefined || s.content.seen.dernier5b !== undefined, talk: [
+    'Honoré m’a dit bonjour. J’ai répondu. J’ai perdu huit secondes et gagné ma journée.',
+    'J’ai fini avant-dernier. Mes parents m’ont demandé pourquoi je n’avais pas fait mieux.',
+    'La combinaison fluo se voit du parking. On sait tout de suite qu’il reste vingt minutes.',
+  ], reviews: [
+    { stars: 5, text: 'Arrivé bon dernier. Trois cents personnes m’attendaient. À mon mariage, ils étaient quarante.' },
+    { stars: 5, text: 'Un monsieur fluo m’a rendu mon gant, mon bouchon et ma bonne humeur. Il notait tout dans un carnet.' },
+  ], une: { title: 'Honoré, le dernier que l’on attend', img: 'histoires/retro', lead: 'Notre journaliste sportif a rangé son chronomètre et sorti un calendrier. Il écrit que c’était sa plus belle course, et qu’il en a raté le dîner.' } },
 ]
 /** L'histoire dont on parle aujourd'hui, ou rien : une seule par jour, chacune son tour. */
 export function sagaTalk(s: GameState): string[] {

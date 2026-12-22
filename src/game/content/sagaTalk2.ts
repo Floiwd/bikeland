@@ -91,4 +91,11 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'Le quatrième virage ne casse plus les œufs. J’en avais six. J’en ai toujours six.',
     'L’assureur a emprunté un vélo. Il a demandé trois fois où il fallait signer. Nulle part.',
   ],
+  dernier: [
+    'J’ai voulu battre le record d’Honoré. J’ai tenu une heure. C’est très dur, d’aller lentement.',
+    'Il ramasse tout ce qu’on perd. J’ai perdu mon courage au départ. Il me l’a rapporté.',
+    'Dernier, mais de bonne foi. Je l’ai fait broder sur mon maillot.',
+    'Au quatrième virage, plus personne ne perd ses dents. On y perd encore un peu ses mots.',
+    'Le premier a gagné une coupe. Honoré a gagné une lanterne. Le premier a proposé d’échanger.',
+  ],
 }
