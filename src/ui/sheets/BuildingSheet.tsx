@@ -14,6 +14,7 @@ import { upgradeTale } from '../../game/content/upgradeTales'
 import { seenHere } from '../../game/content/seenHere'
 import { fr } from '../content/text'
 import { KEEPERS, keeperLine } from '../../game/content/keepers'
+import { OrdersCall } from '../content/Orders'
 import { RepairsCall } from '../content/Repairs'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
@@ -44,6 +45,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
         <div><b>{queue}</b><span>{id === 'caisse' || id === 'navette' || id === 'telesiege' || id === 'teleski' ? 'en file' : 'clients'}</span></div>
       </div>
       <p className="seen-here">{fr(seenHere(s, id))}</p>
+      {id === 'snack' && <OrdersCall engine={e} />}
       {id === 'atelier' && <RepairsCall engine={e} />}
       {def.managerCost && !bs.manager && (
         <div className="pending">

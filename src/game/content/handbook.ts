@@ -35,6 +35,7 @@ export const HANDBOOK: HelpPage[] = [
     ['Les plaques et les clients', 'Chaque piste compte ses descentes, chaque service ses clients. Les grands nombres se fêtent le soir.'],
     ['Ta descente', 'Une fois par jour, dans Pistes : touche « Rouler », lis l’indice de chaque passage et choisis ton allure.'],
     ['Le diagnostic', 'Une fois par jour, sur la fiche de l’atelier : trois vélos à écouter, trois pannes à trouver.'],
+    ['Le coup de feu', 'Une fois par jour, sur la fiche du snack : retiens la commande de trois clients et sers-les de tête.'],
     ['Le fond du coffre', 'Une fois par jour, une récolte à la main cache une trouvaille.'],
     ['Les niveaux', 'Chaque niveau du parc en offre aussi.'],
   ] },

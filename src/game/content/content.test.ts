@@ -1,3 +1,4 @@
+import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
 import { AUTOGRAPHS as RACERS } from './autographs'
 import { RIVALS, RIVAL_EVERY, isBeaten, rivalToday, rivalsBeaten } from './rivals'
@@ -3563,5 +3564,25 @@ describe('ce que les riders disent du parc', () => {
     expect(finishRepairs(s, run, run.map((b) => b.right))).toMatchObject({ good: 3, gems: 3 })
     expect([s.gems - gems, bikesFixed(s), repairsDone(s)]).toEqual([3, 3, true])
     expect(finishRepairs(s, run, [0, 0, 0])).toBeNull()
+  })
+  it('le coup de feu : trois commandes de plus en plus longues, à servir de mémoire, une fois par jour', () => {
+    for (const x of EATERS) for (const t of [x.hello, x.happy, x.sorry]) expect(t.length, t).toBeLessThanOrEqual(85)
+    for (const t of SERVICE.flat()) expect(t.length, t).toBeLessThanOrEqual(90)
+    for (const c of COUNTER) expect(new Set(c.items).size).toBe(3)
+    const s = newGame(), texts = new Set<string>()
+    for (let d = 0; d < 40; d++) {
+      s.totalDays = d
+      const run = orders(s)
+      expect(run.map((o) => o.lines.length)).toEqual(ORDER_SIZES)
+      expect(new Set(run.map((o) => o.eater.who)).size).toBe(3)
+      for (const o of run) { texts.add(o.text); expect(new Set(o.lines.map((l) => l.items[0])).size).toBe(o.lines.length); for (const l of o.lines) expect(o.text).toContain(l.items[l.right]) }
+    }
+    expect(texts.size).toBeGreaterThan(80)
+    const run = orders(s), right = run.map((o) => o.lines.map((l) => l.right))
+    expect(finishOrders(s, run, right)).toBeNull() // pas de snack
+    Object.values(s.lots)[0].building = 'snack'; Object.values(s.lots)[0].buildLeft = 0
+    expect(orderRight(run[0], right[0].map((c) => (c + 1) % 3))).toBe(false)
+    expect(finishOrders(s, run, right)).toMatchObject({ good: 3, gems: 3 })
+    expect([ordersServed(s), ordersDone(s), finishOrders(s, run, right)]).toEqual([3, true, null])
   })
 })
