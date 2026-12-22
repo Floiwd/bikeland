@@ -148,6 +148,7 @@ export const BRAVOS: Record<string, string> = {
   faune12: 'Douze histoires complètes. Les animaux ont demandé à lire avant publication.',
   marcel20: 'Non. Enfin, si. Bravo. Ne le dis pas à Roger.',
   nuits2: 'Dix soirées sont revenues. Le hibou a pris un abonnement.',
+  serviettes24: 'Le mur est plein. On ne voit plus le menu, et personne ne s’en plaint.',
   surmesure6: 'Six excuses parfaites. Personne n’est jamais tombé, officiellement.',
   mots12: 'Douze mots remis. La Poste a demandé ton secret. Tu as répondu : « La pluie. »',
   lettres6: 'Six lettres dans le tiroir. On les relit quand il pleut.',

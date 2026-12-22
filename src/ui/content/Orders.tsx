@@ -31,7 +31,7 @@ function Service({ engine: e, run, picks, at, step }: NonNullable<Engine['servin
       <h2>{end.good} client{end.good > 1 ? 's' : ''} sur {run.length}</h2>
       {marks}
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
-      <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Commandes justes : ${ordersServed(e.state)}.`)}</p>
+      <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Commandes justes : ${ordersServed(e.state)}.${end.napkins ? ` ${end.napkins > 1 ? `${end.napkins} nouvelles serviettes` : 'Une nouvelle serviette'} au mur du snack : à lire dans l’album.` : ''}`)}</p>
       <Craft s={e.state} id="snack" good={end.good} hard={e.hard} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
