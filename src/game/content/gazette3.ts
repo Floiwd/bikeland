@@ -23,7 +23,7 @@ export const MORE_UNES: Record<string, [string, string][]> = {
   ],
   usee: [
     ['{piste} : prenez un coussin', 'Notre reporter y a dicté son article en roulant. Le texte est illisible, même à l’oral.'],
-    ['{piste} réclame un râteau', 'Les trous ont été recensés, puis baptisés. Le plus grand s’appelle Bernard. Il a déjà avalé deux gourdes.'],
+    ['Un râteau pour {piste}, et vite', 'Les trous ont été recensés, puis baptisés. Le plus grand s’appelle Bernard. Il a déjà avalé deux gourdes.'],
   ],
   nickel: [
     ['Pas un caillou qui dépasse', 'Un rider en a cherché un pour son fils, qui en fait collection. Il a dû l’apporter de chez lui.'],

@@ -81,6 +81,7 @@ import { ceremony, writePage } from './content/yearbook'
 import { UNMASKED, isInspector, unmask } from './content/guide'
 import { pickSurprise } from './content/surprises'
 import { greetDate, openGift } from './content/holidays'
+import { guessSanta } from './content/secretSanta'
 import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
 import { planParty, type Slot } from './content/festival'
@@ -581,6 +582,11 @@ export class Engine {
     haptic('success'); sfx('level')
     this.state.news.unshift({ title: 'Le cadeau du jour', text: `${g.text} +${g.gems} gemmes.`, img: 'noel/ouvert' })
     this.notify(); this.save()
+  }
+  guessSanta(id: BuildingId) {
+    const r = guessSanta(this.state, new Date(), id)
+    if (r) { haptic(r.ok ? 'success' : 'light'); sfx(r.ok ? 'level' : 'coin'); this.notify(); this.save() }
+    return r
   }
   pickSurprise(x: number, y: number, reach: number): boolean {
     const p = pickSurprise(this.state, x, y, reach)
