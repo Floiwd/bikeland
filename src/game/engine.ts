@@ -6,6 +6,7 @@ import * as sim from './sim'
 import { claim } from './objectives'
 import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
 import { openBuilding, openTrail } from './content/openings'
+import { introduce } from './content/staff'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { riderAt, riderName, riderThought } from './content/thoughts'
@@ -434,11 +435,11 @@ export class Engine {
   }
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
   buyUpgrade(b: BuildingId, up: string) { this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite') }
-  hireManager(b: BuildingId) { this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi') }
+  hireManager(b: BuildingId) { if (this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi')) introduce(this.state, b) }
   signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), 'Contrat signé : tu as 10 jours') }
   acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), 'Réservation acceptée : le groupe arrive demain') }
   storeBuilding(b: BuildingId) { if (this.apply(sim.storeBuilding(this.state, b), 'Bâtiment rangé : reconstruis-le où tu veux, ses améliorations sont gardées')) this.select(null) }
-  trainManager(b: BuildingId) { this.apply(sim.trainManager(this.state, b), 'Gérant formé') }
+  trainManager(b: BuildingId) { if (this.apply(sim.trainManager(this.state, b), 'Gérant formé')) introduce(this.state, b) }
   upgradeElement(pisteId: string, slot: number) { this.apply(sim.upgradeElement(this.state, pisteId, slot), 'Élément renforcé') }
   buyGemPerk(id: PerkId) { this.apply(buyGemPerk(this.state, id), 'Avantage permanent acheté') }
   buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), 'Talent amélioré') }

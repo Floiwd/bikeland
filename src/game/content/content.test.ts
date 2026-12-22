@@ -1,3 +1,5 @@
+import { RANKS, newRank, rankOf } from './ranks'
+import { introduce } from './staff'
 import { CONSTRUCTIBLES } from '../data'
 import { BUILDING_OPENINGS, REOPENINGS, TRAIL_OPENINGS, openBuilding, openTrail, trailOpeningImg } from './openings'
 import { EVENING_DOG, EVENING_PLAIN, EVENING_SCENES, EVENING_STAFF, eveningWord } from './evening'
@@ -1315,6 +1317,18 @@ describe('portraits des gérants', () => {
     expect(s.news.map((n) => n.text).slice(-3, -2)).toEqual([BUILDING_OPENINGS.cafe])
     expect(REOPENINGS).toContain(s.news.at(-2)!.text)
     expect(s.news.at(-1)!.img).toBe(trailOpeningImg('rouge'))
+  })
+  it('surnoms du parc : croissants, uniques, annoncés une seule fois', () => {
+    expect(RANKS.map((r) => r.level)).toEqual([...new Set(RANKS.map((r) => r.level))].sort((a, b) => a - b))
+    expect(new Set(RANKS.map((r) => r.name)).size).toBe(RANKS.length)
+    expect([rankOf(1).level, rankOf(17).level, rankOf(60).level]).toEqual([1, 16, 50])
+    expect([newRank(1, 2)?.level, newRank(16, 17), newRank(3, 7)?.level]).toEqual([2, null, 7])
+  })
+  it('un gérant se présente, puis se confie seulement aux étapes de sa formation', () => {
+    const s = newGame()
+    const told = Array.from({ length: 11 }, (_, i) => { s.buildings.cafe.mlv = i; return introduce(s, 'cafe') })
+    expect(told.flatMap((x, i) => (x ? [i] : []))).toEqual([0, 2, 5, 9])
+    expect(introduce(s, 'toilettes')).toBe(false)
   })
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)

@@ -1,5 +1,6 @@
 // Les gérants : chacun a un nom, un caractère, et une histoire qui avance quand on le forme.
 import type { BuildingId } from '../data'
+import type { GameState } from '../state'
 
 export interface Staff { name: string; lines: [string, string, string, string] }
 /** Niveaux de formation où le gérant raconte la suite. */
@@ -117,3 +118,12 @@ export const STAFF: Partial<Record<BuildingId, Staff>> = {
 /** Ce que le gérant a déjà raconté, selon sa formation. */
 export const staffLines = (id: BuildingId, mlv: number) => STAFF[id]?.lines.filter((_, i) => mlv >= STAFF_STEPS[i]) ?? []
 export const staffNext = (mlv: number) => STAFF_STEPS.find((n) => n > mlv)
+/** À l'embauche et à chaque formation qui débloque une confidence : le gérant prend la parole. */
+export function introduce(s: GameState, id: BuildingId) {
+  const who = STAFF[id]
+  const { mlv } = s.buildings[id]
+  const step = STAFF_STEPS.indexOf(mlv)
+  if (!who || step < 0) return false
+  s.news.push({ title: step ? `${who.name} se confie` : `${who.name} rejoint l’équipe`, text: `« ${who.lines[step]} »`, img: 'gerants/' + id })
+  return true
+}
