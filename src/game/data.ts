@@ -148,6 +148,7 @@ export interface ElementDef {
   cost: number
   fun: number
   levels: Level[]
+  parkLevel?: number // niveau du parc requis (1 par défaut)
 }
 export const ELEMENTS: ElementDef[] = [
   { id: 'virage', name: 'Virage relevé', cost: 250, fun: 2, levels: ['verte', 'bleue'] },
@@ -160,15 +161,24 @@ export const ELEMENTS: ElementDef[] = [
   { id: 'wallride', name: 'Wallride', cost: 2200, fun: 8, levels: ['rouge', 'noire'] },
   { id: 'drop', name: 'Drop', cost: 2600, fun: 9, levels: ['rouge', 'noire'] },
   { id: 'gap', name: 'Gap', cost: 3200, fun: 11, levels: ['noire'] },
+  { id: 'gue', name: 'Gué', cost: 500, fun: 3, levels: ['verte', 'bleue'] },
+  { id: 'baleine', name: 'Dos de baleine', cost: 650, fun: 4, levels: ['verte', 'bleue', 'rouge'], parkLevel: 2 },
+  { id: 'racines', name: 'Tapis de racines', cost: 800, fun: 4, levels: ['bleue', 'rouge', 'noire'], parkLevel: 2 },
+  { id: 'tunnel', name: 'Tunnel en tronc', cost: 1000, fun: 5, levels: ['verte', 'bleue', 'rouge'], parkLevel: 3 },
+  { id: 'bascule', name: 'Bascule', cost: 1500, fun: 6, levels: ['bleue', 'rouge'], parkLevel: 3 },
+  { id: 'hip', name: 'Hip', cost: 1900, fun: 7, levels: ['bleue', 'rouge', 'noire'], parkLevel: 4 },
+  { id: 'escalier', name: 'Escalier de granit', cost: 2400, fun: 8, levels: ['rouge', 'noire'], parkLevel: 5 },
+  { id: 'spirale', name: 'Spirale en bois', cost: 3000, fun: 10, levels: ['rouge', 'noire'], parkLevel: 6 },
+  { id: 'rampe', name: 'Grande rampe', cost: 3800, fun: 12, levels: ['noire'], parkLevel: 7 },
 ]
 export const elementById = (id: string) => ELEMENTS.find((e) => e.id === id)!
 
 // ---------- Combos : les bons enchaînements rapportent beaucoup plus ----------
 export type Style = 'flow' | 'saut' | 'technique'
 export const STYLE: Record<string, Style> = {
-  virage: 'flow', bosses: 'flow', wallride: 'flow',
-  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut',
-  passerelle: 'technique', rockgarden: 'technique', northshore: 'technique',
+  virage: 'flow', bosses: 'flow', wallride: 'flow', baleine: 'flow', tunnel: 'flow', spirale: 'flow',
+  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut', hip: 'saut', rampe: 'saut',
+  passerelle: 'technique', rockgarden: 'technique', northshore: 'technique', gue: 'technique', racines: 'technique', bascule: 'technique', escalier: 'technique',
 }
 export const STYLE_NAME: Record<Style, string> = { flow: 'Flow', saut: 'Sauts', technique: 'Technique' }
 /** Enchaînements nommés (élément puis élément suivant sur la piste). */
@@ -181,6 +191,15 @@ export const COMBOS: { a: string[]; b: string[]; name: string; bonus: number }[]
   { a: ['wallride'], b: ['drop', 'gap'], name: 'Wall & drop', bonus: 10 },
   { a: ['stepdown', 'table'], b: ['drop', 'gap'], name: 'Big line', bonus: 10 },
   { a: ['drop'], b: ['gap'], name: 'Ligne pro', bonus: 14 },
+  { a: ['gue'], b: ['baleine', 'tunnel'], name: 'Balade fraîcheur', bonus: 4 },
+  { a: ['racines'], b: ['gue', 'escalier'], name: 'Sentier sauvage', bonus: 6 },
+  { a: ['baleine'], b: ['table', 'hip'], name: 'Dos rond, grand saut', bonus: 7 },
+  { a: ['tunnel'], b: ['virage', 'wallride'], name: 'Sortie de tunnel', bonus: 6 },
+  { a: ['bascule'], b: ['passerelle', 'northshore'], name: 'Équilibriste', bonus: 8 },
+  { a: ['hip'], b: ['wallride', 'spirale'], name: 'Tout en appui', bonus: 9 },
+  { a: ['escalier'], b: ['drop', 'gap'], name: 'Marches du géant', bonus: 11 },
+  { a: ['spirale'], b: ['drop', 'stepdown'], name: 'Tire-bouchon', bonus: 12 },
+  { a: ['rampe'], b: ['gap', 'hip'], name: 'Lancement', bonus: 15 },
 ]
 
 // ---------- Bâtiments et améliorations (3 axes max) ----------

@@ -793,6 +793,132 @@
     0.5,
     1.0
    ]
+  },
+  "bascule": {
+   "file": "bascule.png",
+   "hd": "hd/bascule.png",
+   "w": 76,
+   "h": 52,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.635
+   ]
+  },
+  "tunnel": {
+   "file": "tunnel.png",
+   "hd": "hd/tunnel.png",
+   "w": 76,
+   "h": 56,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.661
+   ]
+  },
+  "racines": {
+   "file": "racines.png",
+   "hd": "hd/racines.png",
+   "w": 76,
+   "h": 54,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.648
+   ]
+  },
+  "baleine": {
+   "file": "baleine.png",
+   "hd": "hd/baleine.png",
+   "w": 76,
+   "h": 51,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.627
+   ]
+  },
+  "gue": {
+   "file": "gue.png",
+   "hd": "hd/gue.png",
+   "w": 76,
+   "h": 54,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.648
+   ]
+  },
+  "spirale": {
+   "file": "spirale.png",
+   "hd": "hd/spirale.png",
+   "w": 76,
+   "h": 60,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.683
+   ]
+  },
+  "hip": {
+   "file": "hip.png",
+   "hd": "hd/hip.png",
+   "w": 76,
+   "h": 52,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.635
+   ]
+  },
+  "escalier": {
+   "file": "escalier.png",
+   "hd": "hd/escalier.png",
+   "w": 76,
+   "h": 56,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.661
+   ]
+  },
+  "rampe": {
+   "file": "rampe.png",
+   "hd": "hd/rampe.png",
+   "w": 76,
+   "h": 63,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.698
+   ]
   }
  },
  "background": {

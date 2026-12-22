@@ -225,6 +225,7 @@ export function buyElement(s: GameState, pisteId: string, slot: number, elementI
   if (!piste || !el) return fail('Inconnu')
   if (!s.pistes[pisteId].open) return fail('Piste fermée')
   if (!el.levels.includes(piste.level)) return fail('Pas sur une piste ' + piste.level)
+  if (parkLevel(s) < (el.parkLevel ?? 1)) return fail(`Niveau ${el.parkLevel} du parc requis`)
   if (s.pistes[pisteId].slots[slot]) return fail('Emplacement déjà aménagé')
   if (s.money < el.cost) return fail('Pas assez d’argent')
   s.money -= el.cost

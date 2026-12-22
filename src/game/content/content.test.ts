@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EVENTS, MONTHS, PISTES, WEATHER } from '../data'
+import { COMBOS, ELEMENTS, EVENTS, LEVEL_XP, MONTHS, PISTES, STYLE, WEATHER } from '../data'
 import { deserialize, newGame, serialize } from '../state'
 import * as sim from '../sim'
 import { DILEMMAS, choiceCost, dilemmaById, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
@@ -138,5 +138,28 @@ describe('histoires des stars', () => {
     expect(ambassadors(s)).toBe(6)
     s.content.effects = []
     expect(contentDemand(s)).toBeCloseTo(1.18)
+  })
+})
+
+describe('éléments de piste', () => {
+  it('chaque élément a une image, un style, et entre dans au moins un combo', () => {
+    for (const e of ELEMENTS) {
+      expect(exists(e.id), e.id).toBe(true)
+      expect(STYLE[e.id], e.id).toBeTruthy()
+      expect(COMBOS.some((c) => c.a.includes(e.id) || c.b.includes(e.id)), e.id).toBe(true)
+    }
+    expect(new Set(COMBOS.map((c) => c.name)).size).toBe(COMBOS.length)
+    // chaque combo doit être possible sur au moins un niveau de piste
+    for (const c of COMBOS) expect((['verte', 'bleue', 'rouge', 'noire'] as const).some((l) =>
+      [c.a, c.b].every((side) => side.some((id) => ELEMENTS.find((e) => e.id === id)!.levels.includes(l)))), c.name).toBe(true)
+  })
+  it('un élément bloqué demande le bon niveau du parc', () => {
+    const s = newGame()
+    s.money = 1e5
+    expect(sim.buyElement(s, 'lac', 0, 'bascule').ok).toBe(false)
+    s.xp = LEVEL_XP[2]
+    expect(sim.buyElement(s, 'lac', 0, 'bascule').ok).toBe(true)
+    expect(sim.buyElement(s, 'lac', 1, 'northshore').ok).toBe(true)
+    expect(sim.pisteCombos(s, 'lac').map((c) => c.name)).toContain('Équilibriste')
   })
 })

@@ -34,3 +34,12 @@
 .chapter .goal { font-weight: 700; } .chapter .goal em { font-style: normal; color: #2f7d3c; }
 .chapter .btn { margin-top: 4px; }
 .star-card:has(.chapter) { align-items: flex-start; }
+
+/* roue d'aménagement : onglets de style au centre */
+.wheel-styles { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: grid; gap: 5px; width: 104px; z-index: 1; }
+.wheel-styles button { position: relative; min-height: 34px; border-radius: 999px; border: 2px solid #d6b67c; background: #fffaf0; font-weight: 700; font-size: 13px; color: #4a3209; }
+.wheel-styles button.on { color: #fff; border-color: #fff; }
+.wheel-styles .flow.on { background: #2a86ba; } .wheel-styles .saut.on { background: #c96410; } .wheel-styles .technique.on { background: #6a4bc6; }
+.wheel-styles i { position: absolute; top: -3px; right: 2px; width: 12px; height: 12px; border-radius: 50%; background: #ffbf1f; border: 2px solid #fff; }
+.wheel-lock { display: inline-flex; align-items: center; gap: 2px; }
+.wheel-item .wheel-lock img { width: 14px; height: 14px; }

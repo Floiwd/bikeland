@@ -32,7 +32,7 @@ def cut(cell):
     hole = Image.fromarray((same * 255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5))
     solid &= np.asarray(hole) == 0
     # un morceau de la case voisine peut dépasser : on ne garde que les gros blocs
-    m = Image.fromarray((solid * 255).astype('uint8'))
+    m = Image.fromarray((solid * 255).astype('uint8')).copy()
     keep = np.zeros_like(solid)
     for y in range(4, h, 12):
         for x in range(4, w, 12):
@@ -40,7 +40,7 @@ def cut(cell):
             ImageDraw.floodfill(m, (x, y), 128)
             blob = np.asarray(m) == 128
             if blob.sum() > 0.02 * w * h: keep |= blob
-            m = Image.fromarray(np.where(blob, 0, np.asarray(m)).astype('uint8'))
+            m = Image.fromarray(np.where(blob, 0, np.asarray(m)).astype('uint8')).copy()
     solid = keep
     # bord adouci, puis couleur du fond retirée des pixels à moitié transparents
     a = np.asarray(Image.fromarray((solid * 255).astype('uint8')).filter(ImageFilter.MinFilter(EDGE)).filter(ImageFilter.GaussianBlur(0.8))).astype('float32') / 255
