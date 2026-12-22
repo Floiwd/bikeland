@@ -2548,3 +2548,17 @@ describe('coureurs sur la carte', () => {
     expect(new Set([...Array(12)].map((_, i) => racerOf({ id: 40 + i }).name)).size).toBe(12)
   })
 })
+
+describe('variété des pensées', () => {
+  it('vingt riders au même endroit disent au moins huit choses différentes, sans se répéter', () => {
+    const s = newGame()
+    for (const [phase, weather] of [['queueCaisse', 'soleil'], ['toLift', 'soleil'], ['toParking', 'pluie'], ['riding', 'pluie']] as const) {
+      s.weather = weather
+      const said = [...Array(20)].map((_, i) => thoughtsOf(s, { id: i, phase, needs: [], sat: 70, kind: 'confirme' } as unknown as Rider))
+      expect(new Set(said.map((l) => l[0])).size, phase).toBeGreaterThanOrEqual(8)
+      for (const l of said) expect(new Set(l).size).toBe(l.length)
+    }
+    const down = [...Array(8)].map((_, i) => thoughtsOf(s, { id: i, phase: 'riding', down: 3, needs: [], sat: 70 } as unknown as Rider)[0])
+    expect(new Set(down).size).toBe(8)
+  })
+})
