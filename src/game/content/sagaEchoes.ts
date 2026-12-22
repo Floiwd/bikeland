@@ -42,7 +42,7 @@ export const SAGAS: Saga[] = [
     'Il paraît que quelqu’un a rapporté de la neige dans un bocal. J’ai peur de demander la suite.',
     'Depuis la visite de tes amis, tout le monde veut un râteau. Même ceux qui n’ont pas de jardin.',
   ], reviews: [
-    { stars: 5, text: 'À ma table, trois shapeurs venus de trois montagnes se disputaient sur un virage. J’ai mangé mon dessert, puis le leur.' },
+    { stars: 5, text: 'À ma table, trois shapers venus de trois montagnes se disputaient sur un virage. J’ai mangé mon dessert, puis le leur.' },
     { stars: 5, text: 'Un monsieur m’a posé un chapeau sur la tête et il est reparti chez lui, à l’autre bout du monde. J’ai gardé le chapeau.' },
   ], une: { title: 'Trois montagnes à la même table, une seule soupe', img: 'histoires/refuge', lead: 'Greta, Silas et Tavita ne s’étaient jamais vus. Notre journaliste devait rester dix minutes. Il est rentré à minuit, avec un chapeau et la recette.' } },
   { id: 'megaride-ami', when: (s) => friendWins(s) + friendLosses(s) > 0, talk: [

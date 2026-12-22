@@ -18,6 +18,7 @@ import { MORE_CROWD } from './crowdLines2'
 import { AT_SERVICE, GROUP_LINES, WANTS, from, shuffled } from './crowdLines'
 import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
 import { MORE_AHEAD } from './ahead2'
+import { realLine } from './realDays'
 import { LAST_AHEAD } from './ahead3'
 import { raceToday } from './raceTalk'
 import { MORE_SEEN, MORE_THEME, say } from './parkTalk'
@@ -191,10 +192,11 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   return out.length ? out : ARRIVE
 }
 export const riderName = (r: Rider) => (r.star ? starDef(r.star).name : r.pro ? racerOf(r).name : r.regular ? regularName(r.regular) : NAMES[r.id % NAMES.length])
-/** `turn` : toucher plusieurs fois le même rider fait défiler ses pensées. */
-export function riderThought(s: GameState, r: Rider, turn = 0): string {
+/** `turn` : toucher plusieurs fois le même rider fait défiler ses pensées. `now` : la vraie date, dont un rider sur six parle d'abord. */
+export function riderThought(s: GameState, r: Rider, turn = 0, now?: Date): string {
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
-  const list = r.star ? STAR_TALK[r.star].lines : thoughtsOf(s, r)
+  const today = now && !r.star && !r.pro && !r.down ? realLine(r, now) : null
+  const list = r.star ? STAR_TALK[r.star].lines : today ? [today, ...thoughtsOf(s, r)] : thoughtsOf(s, r)
   return `${riderName(r)}${g ? `, ${groupDef(g).name.toLowerCase()}` : ''} : « ${list[turn % list.length].replace(/« /g, '“').replace(/ »/g, '”')} »`
 }
 /** Le rider le plus proche d'un point de la carte, s'il est vraiment sous le doigt. */

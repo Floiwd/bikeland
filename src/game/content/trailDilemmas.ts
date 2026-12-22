@@ -173,10 +173,10 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
   },
   {
     id: 'piste-virage', title: 'Ovale ou pas ovale ?', img: 'histoires/virage', element: 'virage', once: true,
-    text: 'Deux shapeurs se disputent devant le virage relevé. L’un le voudrait plus rond, l’autre plus long. Ils ont apporté chacun leur mètre ruban.',
+    text: 'Deux shapers se disputent devant le virage relevé. L’un le voudrait plus rond, l’autre plus long. Ils ont apporté chacun leur mètre ruban.',
     choices: [
       { label: 'Les faire rouler dedans', text: 'Dix passages chacun. Ils ressortent d’accord sur un point : il faut encore dix passages.', out: { cond: 6, sat: [2, 2] } },
-      { label: 'Suivre les traces des riders', cost: 0.04, text: 'Les pneus ont déjà dessiné la bonne courbe. Les deux shapeurs déclarent l’avoir toujours dit.', out: { sat: [4, 5] } },
+      { label: 'Suivre les traces des riders', cost: 0.04, text: 'Les pneus ont déjà dessiné la bonne courbe. Les deux shapers déclarent l’avoir toujours dit.', out: { sat: [4, 5] } },
     ],
   },
   {
