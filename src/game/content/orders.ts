@@ -2,6 +2,7 @@
 import { WORLD_ID } from '../data'
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
+import { worth } from './crafts'
 import { ordersServed } from './ordersServed'
 import { keepNote } from './played'
 import { count } from './state'
@@ -86,9 +87,10 @@ const dice = (n: number, size: number) => { const x = Math.sin(n * 78.233) * 437
 
 export interface Order { eater: Eater; lines: { ask: string; items: string[]; right: number }[]; text: string }
 /** Les trois commandes du jour, toujours les mêmes pour un même jour : trois, quatre, puis cinq choses à retenir. Trois jours sur quatre, l'un des clients se ravise. */
-export function orders(s: GameState): Order[] {
+export function orders(s: GameState, hard = false): Order[] {
   const day = today(s)
-  return ORDER_SIZES.map((size, i) => {
+  return ORDER_SIZES.map((normal, i) => {
+    const size = normal + (hard ? 1 : 0)
     const eater = EATERS[(day * ORDERS_A_DAY + i) % EATERS.length], rest = [1, 2, 3, 4, 5], from = dice(day * 11 + i * 5, rest.length)
     const picked = [0, ...Array.from({ length: size - 1 }, (_, k) => rest[(from + k) % rest.length]).sort((a, b) => a - b)]
     const lines = picked.map((c, k) => {
@@ -97,20 +99,20 @@ export function orders(s: GameState): Order[] {
     })
     const said = lines.map((l) => l.items[l.right])
     let more = ''
-    if (day % 4 === i + 1) { // les jours 1, 2 et 3 sur quatre : le premier, le deuxième ou le troisième client
-      const k = dice(day * 17 + 3, size), l = lines[k]
-      said[k] = l.items[(l.right + 1 + dice(day * 23 + 5, 2)) % 3]
-      more = ` ${CHANGES[Math.floor(day / 4) % CHANGES.length]} ${l.items[l.right]}.`
+    if (hard ? day % 3 !== i : day % 4 === i + 1) { // un client trois jours sur quatre ; deux par jour en version corsée
+      const k = dice(day * 17 + i * 13 + 3, size), l = lines[k]
+      said[k] = l.items[(l.right + 1 + dice(day * 23 + i * 19 + 5, 2)) % 3]
+      more = ` ${CHANGES[(Math.floor(day / 4) + (hard ? i : 0)) % CHANGES.length]} ${l.items[l.right]}.`
     }
     return { eater, lines, text: `Je voudrais ${said.slice(0, -1).join(', ')} et ${said[size - 1]}.${more}` }
   })
 }
 export const orderRight = (o: Order, picks: number[]) => o.lines.every((l, k) => picks[k] === l.right)
-export function finishOrders(s: GameState, run: Order[], picks: number[][]): { good: number; gems: number; text: string } | null {
+export function finishOrders(s: GameState, run: Order[], picks: number[][], hard = false): { good: number; gems: number; text: string } | null {
   if (!ordersOpen(s) || ordersDone(s) || run.length !== ORDERS_A_DAY || run.some((o, i) => picks[i]?.length !== o.lines.length)) return null
   const good = run.filter((o, i) => orderRight(o, picks[i])).length, gems = ORDER_GEMS[good]
   s.content.counters[DAY] = s.totalDays
-  s.content.counters.commandes = ordersServed(s) + good
+  s.content.counters.commandes = ordersServed(s) + worth(good, hard)
   keepNote(s, 'snack', good)
   if (good === ORDERS_A_DAY) count(s, 'coup-de-feu-parfait')
   s.gems += gems

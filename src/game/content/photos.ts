@@ -2,6 +2,7 @@
 import { WORLD_ID, type WorldId } from '../data'
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
+import { worth } from './crafts'
 import { photosTaken } from './photosTaken'
 import { keepNote } from './played'
 import { count } from './state'
@@ -198,6 +199,7 @@ export const SHOT_GEMS = [0, 0, 1, 3]
 export const HALF = 17
 /** Écart permis entre le centre du viseur et le sujet, puis écart où le sujet est encore à moitié dedans. */
 export const SHARP = 9
+export const SHARP_HARD = 5
 export const CUT = 19
 
 /** Le viseur ne sort jamais de la scène : on ramène son centre au plus près. */
@@ -210,12 +212,13 @@ export function gap(shot: Shot, p: Point): number {
   const r = shot.scene.ratio, a = keepIn(p, r), b = keepIn(shot.subject, r)
   return Math.hypot(a.x - b.x, (a.y - b.y) * r)
 }
-export const framed = (shot: Shot, p: Point) => gap(shot, p) <= SHARP
+export const framed = (shot: Shot, p: Point, hard = false) => gap(shot, p) <= (hard ? SHARP_HARD : SHARP)
 
 /** Ce qu'Irma dit d'une photo manquée : où était le sujet, comme un vrai conseil de cadrage. */
 export function missed(shot: Shot, p: Point): string {
   const r = shot.scene.ratio, a = keepIn(p, r), b = keepIn(shot.subject, r), dx = b.x - a.x, dy = (b.y - a.y) * r
   const side = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'à droite' : 'à gauche') : dy > 0 ? 'en bas' : 'en haut'
+  if (framed(shot, p)) return `Une bonne photo, mais tu voulais du corsé : il fallait viser un peu plus ${side}.`
   return gap(shot, p) <= CUT ? `Presque. Le sujet dépasse du cadre, ${side}. On dirait qu’il s’en va.` : `Joli, mais ce n’est pas ce que je demandais. C’était plus ${side}.`
 }
 
@@ -254,11 +257,11 @@ export const PRINTS: string[][] = [
   ['Deux sur trois. Tu regardes avant d’appuyer, c’est rare.', 'Deux belles photos. La troisième est timide, voilà tout.'],
   ['Trois sur trois. Je les accroche en vitrine, à hauteur des yeux.', 'Rien à recadrer. Je déteste ça, je n’ai plus de travail.', 'Trois sujets nets, bien au centre. Tu me rends mon appareil, maintenant ?'],
 ]
-export function finishPhotos(s: GameState, run: Shot[], taken: Point[]): { good: number; gems: number; text: string } | null {
+export function finishPhotos(s: GameState, run: Shot[], taken: Point[], hard = false): { good: number; gems: number; text: string } | null {
   if (!photosOpen(s) || photosDone(s) || run.length !== SHOTS_A_DAY || taken.length !== run.length) return null
-  const good = run.filter((r, i) => framed(r, taken[i])).length, gems = SHOT_GEMS[good]
+  const good = run.filter((r, i) => framed(r, taken[i], hard)).length, gems = SHOT_GEMS[good]
   s.content.counters[DAY] = s.totalDays
-  s.content.counters.cliches = photosTaken(s) + good
+  s.content.counters.cliches = photosTaken(s) + worth(good, hard)
   keepNote(s, 'photo', good)
   run.forEach((r, i) => { if (framed(r, taken[i])) keepPhoto(s, r, taken[i]) })
   if (good === SHOTS_A_DAY) count(s, 'cliches-parfaits')

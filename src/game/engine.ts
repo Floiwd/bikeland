@@ -318,8 +318,9 @@ export class Engine {
     this.notify(); this.save()
     return r
   }
+  hard = false // la version corsée de l'activité ouverte
   serving: { run: Order[]; picks: number[][]; at: number; step: 'ecoute' | 'sert' | 'suite' } | null = null // le coup de feu, au snack
-  openOrders() { this.serving = { run: orders(this.state), picks: [[]], at: 0, step: 'ecoute' }; this.notify() }
+  openOrders(hard = false) { this.hard = hard; this.serving = { run: orders(this.state, hard), picks: [[]], at: 0, step: 'ecoute' }; this.notify() }
   hearOrder() { if (this.serving) this.serving.step = 'sert'; this.notify() }
   /** Pose une chose de plus sur le plateau ; le plateau plein part tout de suite. */
   serve(choice: number) {
@@ -331,14 +332,14 @@ export class Engine {
   }
   nextOrder() { const d = this.serving; if (d) { d.at++; d.picks.push([]); d.step = 'ecoute' } this.notify() }
   endOrders() {
-    const d = this.serving, r = d && finishOrders(this.state, d.run, d.picks)
+    const d = this.serving, r = d && finishOrders(this.state, d.run, d.picks, this.hard)
     if (!r) return null
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
     return r
   }
   shooting: { run: Shot[]; taken: Aim[]; shown: boolean } | null = null // la bonne photo, au studio
-  openPhotos() { this.shooting = { run: shots(this.state), taken: [], shown: false }; this.notify() }
+  openPhotos(hard = false) { this.hard = hard; this.shooting = { run: shots(this.state), taken: [], shown: false }; this.notify() }
   takePhoto(at: Aim) {
     const d = this.shooting
     if (!d || d.shown || d.taken.length >= d.run.length) return
@@ -347,14 +348,14 @@ export class Engine {
   }
   nextPhoto() { if (this.shooting) this.shooting.shown = false; this.notify() }
   endPhotos() {
-    const d = this.shooting, r = d && finishPhotos(this.state, d.run, d.taken)
+    const d = this.shooting, r = d && finishPhotos(this.state, d.run, d.taken, this.hard)
     if (!r) return null
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
     return r
   }
   washing: { run: Lump[]; picks: number[]; shown: boolean } | null = null // sous la boue, au lavage
-  openMud() { this.washing = { run: lumps(this.state), picks: [], shown: false }; this.notify() }
+  openMud(hard = false) { this.hard = hard; this.washing = { run: lumps(this.state), picks: [], shown: false }; this.notify() }
   nameLump(choice: number) {
     const d = this.washing
     if (!d || d.shown || d.picks.length >= d.run.length) return
@@ -363,7 +364,7 @@ export class Engine {
   }
   nextLump() { if (this.washing) this.washing.shown = false; this.notify() }
   endMud() {
-    const d = this.washing, r = d && finishMud(this.state, d.run, d.picks)
+    const d = this.washing, r = d && finishMud(this.state, d.run, d.picks, this.hard)
     if (!r) return null
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
@@ -371,7 +372,7 @@ export class Engine {
   }
   closeMud() { this.washing = null; this.notify() }
   dating: { run: Fact[]; picks: number[]; shown: boolean } | null = null // la frise, au musée
-  openTimeline() { this.dating = { run: facts(this.state), picks: [], shown: false }; this.notify() }
+  openTimeline(hard = false) { this.hard = hard; this.dating = { run: facts(this.state, hard), picks: [], shown: false }; this.notify() }
   placeFact(gap: number) {
     const d = this.dating
     if (!d || d.shown || d.picks.length >= d.run.length - 1) return
@@ -380,7 +381,7 @@ export class Engine {
   }
   nextFact() { if (this.dating) this.dating.shown = false; this.notify() }
   endTimeline() {
-    const d = this.dating, r = d && finishTimeline(this.state, d.run, d.picks)
+    const d = this.dating, r = d && finishTimeline(this.state, d.run, d.picks, this.hard)
     if (!r) return null
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()

@@ -2,6 +2,7 @@
 // Dates vérifiées le 22/12/2026 : Wikipédia (histoire du vélo, Repack, dérailleur, pédale, BMX, Rampage, Crankworx, tours du monde, courses, Campagnolo, casque), UCI, Bike Magazin, BikeRadar.
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
+import { worth } from './crafts'
 import { datesPlaced } from './datesPlaced'
 import { keepNote } from './played'
 import { count } from './state'
@@ -50,8 +51,13 @@ const DAY = 'frise-jour'
 const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 export const timelineOpen = (s: GameState) => isBuilt(s, 'musee')
 export const timelineDone = (s: GameState) => s.content.counters[DAY] === s.totalDays
+const CLOSE = [[2, 0, 4, 1], [3, 5, 1, 2], [1, 3, 0, 5], [4, 2, 3, 0], [0, 4, 5, 3]]
 /** La carte déjà posée, puis les trois à ranger. */
-export function facts(s: GameState): Fact[] {
+export function facts(s: GameState, hard = false): Fact[] {
+  if (hard) { // six dates qui se suivent, dont quatre tirées dans le désordre
+    const from = (today(s) * 5) % (FACTS.length - 5)
+    return CLOSE[today(s) % CLOSE.length].map((k) => FACTS[from + k])
+  }
   const out: Fact[] = []
   for (let k = 0; out.length < CARDS_A_DAY + 1; k++) {
     const f = FACTS[(today(s) * 5 + k * 7) % FACTS.length]
@@ -68,11 +74,11 @@ export const LABELS: string[][] = [
   ['Deux sur trois. J’ai sorti le bon chiffon pour ta vitrine.', 'Deux sur trois. Le grand-bi s’est redressé à ton passage.'],
   ['Trois sur trois. Je te confie les clés de la salle. Pas celles de la vitrine.', 'Aucune erreur. On dirait que tu y étais. Tu y étais ?', 'Parfait. Je vais écrire une étiquette à ton nom, avec une date.'],
 ]
-export function finishTimeline(s: GameState, run: Fact[], picks: number[]): { good: number; gems: number; text: string } | null {
+export function finishTimeline(s: GameState, run: Fact[], picks: number[], hard = false): { good: number; gems: number; text: string } | null {
   if (!timelineOpen(s) || timelineDone(s) || run.length !== CARDS_A_DAY + 1 || picks.length !== CARDS_A_DAY) return null
   const good = picks.filter((p, i) => p === rightGap(run, i + 1)).length, gems = DATE_GEMS[good]
   s.content.counters[DAY] = s.totalDays
-  s.content.counters['dates-justes'] = datesPlaced(s) + good
+  s.content.counters['dates-justes'] = datesPlaced(s) + worth(good, hard)
   keepNote(s, 'musee', good)
   if (good === CARDS_A_DAY) count(s, 'frise-parfaite')
   s.gems += gems

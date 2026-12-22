@@ -82,6 +82,16 @@ export function craftWon(s: GameState, id: PlayId, good: number): { title: strin
   const rank = craftRank(s, id), at = CRAFT_AT[rank - 1]
   return rank && CRAFT_TOTAL[id](s) - good < at ? { title: CRAFTS[id][rank - 1][0], line: CRAFTS[id][rank - 1][1] } : null
 }
+/** La version corsée, une fois le deuxième titre gagné : plus difficile, mêmes gemmes, mais chaque réussite compte double pour le titre suivant. */
+export const HARD: Partial<Record<PlayId, string>> = {
+  snack: 'une chose de plus par commande, et deux clients sur trois se ravisent',
+  photo: 'le sujet doit être presque au centre du viseur',
+  lavage: 'à peine plus d’un demi-seau par paquet',
+  musee: 'des dates très proches les unes des autres',
+}
+export const HARD_FROM = 2
+export const hardOpen = (s: GameState, id: PlayId) => !!HARD[id] && craftRank(s, id) >= HARD_FROM
+export const worth = (good: number, hard: boolean) => good * (hard ? 2 : 1)
 /** Où l'on en est, en une ligne. */
 export function craftGoal(s: GameState, id: PlayId): string {
   const next = CRAFT_AT[craftRank(s, id)], title = craftTitle(s, id), left = next - CRAFT_TOTAL[id](s)

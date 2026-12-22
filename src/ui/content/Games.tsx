@@ -1,7 +1,7 @@
 // « À toi de jouer », dans l'onglet Vie : une ligne par activité du jour, avec son bouton.
 import type { Engine } from '../../game/engine'
 import { gamesRest, gamesToday, type Game } from '../../game/content/games'
-import { craftGoal } from '../../game/content/crafts'
+import { craftGoal, hardOpen } from '../../game/content/crafts'
 import { haptic } from '../haptics'
 import { contentImg } from './img'
 import { fr } from './text'
@@ -10,14 +10,14 @@ import './content.css'
 export function Games({ engine: e }: { engine: Engine }) {
   const list = gamesToday(e.state)
   if (!list.length) return null
-  const play = (g: Game) => {
+  const play = (g: Game, hard = false) => {
     haptic('light')
     if (g.id === 'descente') e.openDescent(g.piste!)
     else if (g.id === 'atelier' || g.id === 'secours') e.openRepairs(g.id)
-    else if (g.id === 'photo') e.openPhotos()
-    else if (g.id === 'lavage') e.openMud()
-    else if (g.id === 'musee') e.openTimeline()
-    else e.openOrders()
+    else if (g.id === 'photo') e.openPhotos(hard)
+    else if (g.id === 'lavage') e.openMud(hard)
+    else if (g.id === 'musee') e.openTimeline(hard)
+    else e.openOrders(hard)
   }
   return (
     <section className="dog games">
@@ -30,7 +30,12 @@ export function Games({ engine: e }: { engine: Engine }) {
               <li key={g.id} className={g.done ? 'done' : ''}>
                 <img src={contentImg(g.img)} alt="" />
                 <span><b>{g.name}</b><small>{fr(g.done ? (g.id === 'descente' ? 'C’est fait. La suite demain.' : craftGoal(e.state, g.id)) : g.text)}</small></span>
-                {!g.done && <button className="btn gold" aria-label={`${g.go} : ${g.name}`} onClick={() => play(g)}>{g.go}</button>}
+                {!g.done && (
+                  <div className="play-go">
+                    <button className="btn gold" aria-label={`${g.go} : ${g.name}`} onClick={() => play(g)}>{g.go}</button>
+                    {g.id !== 'descente' && hardOpen(e.state, g.id) && <button className="btn ghost" aria-label={`Version corsée : ${g.name}`} onClick={() => play(g, true)}>Corsé</button>}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

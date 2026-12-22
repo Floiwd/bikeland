@@ -5,7 +5,7 @@ import { ORDERS_A_DAY, finishOrders, orderRight, ordersDone, ordersServed, type 
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
-import { Craft } from './Craft'
+import { Craft, Hard } from './Craft'
 import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
@@ -32,7 +32,7 @@ function Service({ engine: e, run, picks, at, step }: NonNullable<Engine['servin
       {marks}
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Commandes justes : ${ordersServed(e.state)}.`)}</p>
-      <Craft s={e.state} id="snack" good={end.good} />
+      <Craft s={e.state} id="snack" good={end.good} hard={e.hard} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )
@@ -85,6 +85,7 @@ export function OrdersCall({ engine: e }: { engine: Engine }) {
       <p><b>Le coup de feu</b>{n > 0 && <span className="muted"> · {n} commande{n > 1 ? 's' : ''} juste{n > 1 ? 's' : ''}</span>}<br />
         {fr(done ? 'Le service est fini. Le comptoir brille, on se voit dedans.' : `${ORDERS_A_DAY} clients, des commandes à retenir de tête. Jusqu’à 3 gemmes.`)}</p>
       {!done && <button className="btn gold" onClick={() => { haptic('light'); e.openOrders() }}>Servir</button>}
+      {!done && <Hard s={s} id="snack" onOpen={() => e.openOrders(true)} />}
     </div>
   )
 }
