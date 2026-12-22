@@ -1,3 +1,4 @@
+import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
 import { RANKS, newRank, rankOf } from './ranks'
 import { introduce } from './staff'
@@ -1339,6 +1340,22 @@ describe('portraits des gérants', () => {
     for (const id of Object.keys(SEEN_HERE) as (keyof typeof SEEN_HERE)[]) {
       expect(new Set([1, 2, 3, 4].map((d) => { s.totalDays = d; return seenHere(s, id) })).size, id).toBe(4)
     }
+  })
+  it('mot du shaper : trois voix, et il parle de l’état réel de la piste', () => {
+    const all = Object.values(SHAPERS).flatMap((x) => Object.values(x.says).flat())
+    expect(new Set(all).size).toBe(all.length)
+    for (const w of Object.keys(SHAPERS)) expect(files.has(`/public/art/shapers/${w}.png`), w).toBe(true)
+    const s = newGame()
+    s.weather = 'soleil'
+    const p = s.pistes.myrtilles
+    p.slots = p.slots.map(() => null)
+    expect(trailMood(s, 'myrtilles')).toBe('vide')
+    p.cond = 30
+    expect(trailMood(s, 'myrtilles')).toBe('usee')
+    p.cond = 80
+    p.slots[0] = 'virage'
+    expect(trailMood(s, 'myrtilles')).toBe('reste')
+    for (let d = 0; d < 12; d++) { s.totalDays = d; expect(shaperWord(s, 'myrtilles').text).toBeTruthy() }
   })
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
