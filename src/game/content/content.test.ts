@@ -1,7 +1,7 @@
 import { PLAYED, playedWord } from './playedWords'
 import { AID_WORDS, WOUNDS } from './firstAid'
 import { gamesRest, gamesToday, nextTrail } from './games'
-import { PRINTS, SCENES as VIEWS, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
+import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
 import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
 import { AUTOGRAPHS as RACERS } from './autographs'
@@ -3649,6 +3649,16 @@ describe('ce que les riders disent du parc', () => {
     expect(gamesToday(s).find((g) => g.id === 'photo')).toMatchObject({ done: false })
     expect(finishPhotos(s, run, right)).toMatchObject({ good: 3, gems: 3 })
     expect([photosTaken(s), photosDone(s), finishPhotos(s, run, right)]).toEqual([3, true, null])
+    // l'album garde le meilleur cadrage de chaque sujet
+    const page = ALBUM.find((p) => p.id === 'cliches')!, t = newGame()
+    Object.values(t.lots)[0].building = 'photo'; Object.values(t.lots)[0].buildLeft = 0
+    const [r] = shots(t), rest = shots(t).slice(1).map(() => ({ x: 50, y: 50 })), key = String(ALL_SHOTS.findIndex((x) => x.subject === r.subject))
+    const off = (d: number) => ({ x: keepIn(r.subject, r.scene.ratio).x + d, y: r.subject.y })
+    expect([page.items.length, page.found(t, key)]).toEqual([21, false])
+    finishPhotos(t, shots(t), [off(-7), ...rest]); const first = keptPhoto(t, r)!
+    expect(page.found(t, key)).toBe(true); expect(photoBack(t, r)).toContain('repasse me voir')
+    t.totalDays += 7; finishPhotos(t, shots(t), [off(-8), ...rest]); expect(keptPhoto(t, r)).toEqual(first)
+    t.totalDays += 7; finishPhotos(t, shots(t), [off(-1), ...rest]); expect(photoBack(t, r)).toContain('étoile')
   })
   it('le soir reparle de ce que l’on a joué dans la journée, selon le résultat', () => {
     const all = Object.values(PLAYED).flatMap((m) => Object.values(m).flat())

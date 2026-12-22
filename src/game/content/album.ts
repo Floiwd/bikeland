@@ -3,6 +3,7 @@ import { DUOS, duoSeen, duoWith } from './duos'
 import { MEMOIRS, chapterHeard } from './memoirs'
 import { ENCOUNTERS } from './encounters'
 import { hasMet } from './descent'
+import { ALL_SHOTS, keptPhoto, photoBack, type Point, type Shot } from './photos'
 import { COMBO_LINES } from './comboLines'
 import type { ContractKind } from '../contracts'
 import { dealsWith, PARTNERS, partnerImg } from './partners'
@@ -32,7 +33,7 @@ import { MILESTONES, milestoneImg, milestonesSeen } from './milestones'
 import { LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
-export interface AlbumItem { key: string; name: string; img: string; hint: string; back?: string | ((s: GameState) => string | undefined) } // back : le verso, lu en touchant une carte trouvée
+export interface AlbumItem { key: string; name: string; img: string; hint: string; back?: string | ((s: GameState) => string | undefined); print?: { shot: Shot; at: (s: GameState) => Point | null } } // print : un tirage cadré par le joueur ; back : le verso, lu en touchant une carte trouvée
 export interface AlbumPage { id: string; name: string; note?: string; items: AlbumItem[]; found: (s: GameState, key: string) => boolean }
 
 const levels = new Set(PISTES.map((p) => p.level))
@@ -114,6 +115,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'descente', name: 'Croisés sur ta ligne', found: hasMet,
     note: 'Un animal t’attend à chacune de tes descentes. Trouve la bonne réaction, et la scène entre ici.',
     items: ENCOUNTERS[WORLD_ID].map((x) => ({ key: x.img, name: x.name, img: x.img, hint: 'Pendant ta descente', back: `${x.clue} ${x.good}` })),
+  },
+  {
+    id: 'cliches', name: 'Tes photos au studio', found: (s, key) => !!keptPhoto(s, ALL_SHOTS[Number(key)]),
+    note: 'Une fois par jour, au studio photo, Irma te confie l’appareil. Ton meilleur cadrage de chaque sujet se range ici.',
+    items: ALL_SHOTS.map((shot, i) => ({ key: String(i), name: shot.subject.title, img: shot.scene.img, hint: 'Au studio photo', back: (s: GameState) => photoBack(s, shot), print: { shot, at: (s: GameState) => keptPhoto(s, shot) } })),
   },
   {
     id: 'memoires', name: 'Mémoires de Papi Roger', found: chapterHeard,

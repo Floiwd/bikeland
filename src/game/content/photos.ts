@@ -135,6 +135,23 @@ export function missed(shot: Shot, p: Point): string {
   return gap(shot, p) <= CUT ? `Presque. Le sujet dépasse du cadre, ${side}. On dirait qu’il s’en va.` : `Joli, mais ce n’est pas ce que je demandais. C’était plus ${side}.`
 }
 
+/** Le meilleur cadrage de chaque sujet est gardé pour l'album : x et y du viseur, dans un seul compteur. */
+const slot = (shot: Shot) => `cliche:${shot.scene.img.split('/')[1]}-${shot.scene.subjects.indexOf(shot.subject)}`
+export function keptPhoto(s: GameState, shot: Shot): Point | null {
+  const v = s.content.counters[slot(shot)]
+  return Number.isFinite(v) ? { x: Math.floor(v / 1000), y: v % 1000 } : null
+}
+function keepPhoto(s: GameState, shot: Shot, at: Point) {
+  const p = keepIn(at, shot.scene.ratio), now = { x: Math.round(p.x), y: Math.round(p.y) }, old = keptPhoto(s, shot)
+  if (!old || gap(shot, now) < gap(shot, old)) s.content.counters[slot(shot)] = now.x * 1000 + now.y
+}
+export const ALL_SHOTS: Shot[] = SCENES[WORLD_ID].flatMap((scene) => scene.subjects.map((subject) => ({ scene, subject })))
+/** Au dos du tirage : la demande d'Irma, et ce qu'elle pense du cadrage. */
+export function photoBack(s: GameState, shot: Shot): string {
+  const p = keptPhoto(s, shot), d = p ? gap(shot, p) : 0
+  return `La demande : « ${shot.subject.say} » ${d <= 3 ? 'Au dos, une étoile au crayon. Irma n’en donne pas souvent.' : d <= 6 ? 'Au dos : « Bien vu. Encore un petit pas de côté, un jour. »' : 'Au dos : « Bonne photo. Le sujet penche vers la sortie, repasse me voir. »'}`
+}
+
 const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 const DAY = 'cliche-jour'
 export const photosOpen = (s: GameState) => isBuilt(s, 'photo')
@@ -159,6 +176,7 @@ export function finishPhotos(s: GameState, run: Shot[], taken: Point[]): { good:
   s.content.counters[DAY] = s.totalDays
   s.content.counters.cliches = photosTaken(s) + good
   keepNote(s, 'photo', good)
+  run.forEach((r, i) => { if (framed(r, taken[i])) keepPhoto(s, r, taken[i]) })
   if (good === SHOTS_A_DAY) count(s, 'cliches-parfaits')
   s.gems += gems
   return { good, gems, text: PRINTS[good][today(s) % PRINTS[good].length] }
