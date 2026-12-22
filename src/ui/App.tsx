@@ -7,6 +7,7 @@ import { NavBar } from './hud/NavBar'
 import { Tracker } from './hud/Tracker'
 import { Banner, ComboPop, Toast } from './hud/Notifications'
 import { DayEnd } from './hud/DayEnd'
+import { LevelUp } from './hud/LevelUp'
 import { Welcome } from './hud/Welcome'
 import { Tutorial, useTutorial } from './hud/Tutorial'
 import { ElementWheel } from './sheets/ElementWheel'
@@ -44,6 +45,7 @@ export default function App() {
 
       {free && s.dayOver > 0 && s.lastDay && <DayEnd />}
       <Tutorial />
+      {free && s.dayOver <= 0 && !e.welcome && e.levelUp && <LevelUp up={e.levelUp} />}
       <Welcome />
 
       <ComboPop />

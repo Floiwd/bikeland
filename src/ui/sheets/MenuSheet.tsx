@@ -60,7 +60,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title={`BikeLand · ${WORLD.name}`} sub="Version 0.13 · sauvegarde automatique" img={icon('menu')} onClose={onClose}>
+    <Sheet title={`BikeLand · ${WORLD.name}`} sub="Version 0.14 · sauvegarde automatique" img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
