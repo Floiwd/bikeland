@@ -102,6 +102,6 @@ export function tellLegends(s: GameState) {
   s.content.counters[key(p.id)] = n
   s.gems += LEGEND_GEMS
   const text = LEGENDS[WORLD_ID][p.id][n]
-  s.news.push({ title: `La légende de la piste « ${p.name} »`, text: `Le chapitre ${n + 1} se raconte ce soir au coin du feu. À lire sur la fiche de la piste, +${LEGEND_GEMS} gemmes.`, img: 'histoires/lanternes' })
-  addJournal(s, `Légende : ${p.name}`, text, 'histoires/lanternes')
+  s.news.push({ title: `La légende de la piste « ${p.name} »`, text: `Le chapitre ${n + 1} se raconte ce soir au coin du feu. À lire sur la fiche de la piste, +${LEGEND_GEMS} gemmes.`, img: 'histoires/bougies' })
+  addJournal(s, `Légende : ${p.name}`, text, 'histoires/bougies')
 }
