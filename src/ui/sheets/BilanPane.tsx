@@ -7,6 +7,7 @@ import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
 import { contentImg } from '../content/img'
 import { fr } from '../content/text'
+import { Gazette } from '../content/Gazette'
 import { Guestbook } from '../content/Guestbook'
 import { Journal } from '../content/Journal'
 
@@ -50,6 +51,7 @@ export function BilanPane() {
         </div>
       )}
       <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
+      <Gazette s={s} />
       <Guestbook s={s} />
       <Journal s={s} />
     </>

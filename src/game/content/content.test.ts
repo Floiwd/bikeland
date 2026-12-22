@@ -16,6 +16,7 @@ import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES_4 } from './chronicles4'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
+import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
 import { LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
 import { GROUPS } from '../bookings'
 import { SOUVENIRS } from './souvenirs'
@@ -751,5 +752,42 @@ describe('courrier des groupes', () => {
     s.totalDays = 33
     planDilemma(s)
     expect(s.content.dilemmaNext).toBe('fidele-aines')
+  })
+})
+
+describe('gazette', () => {
+  const played = () => {
+    const s = newGame()
+    s.day = 8
+    s.totalDays = 8
+    s.history = Array.from({ length: 7 }, (_, i) => ({ day: i + 1, revenue: 1000, riders: 100, sat: 70 }))
+    return s
+  }
+  it('images présentes, textes uniques, et toujours de quoi faire une une', () => {
+    for (const a of ANGLES) expect(exists(a.img), a.id).toBe(true)
+    for (const l of [ADS, SAGA, TIPS]) expect(new Set(l).size).toBe(l.length)
+    expect(ANGLES.filter((a) => a.weight === 1 && a.when(newGame(), {} as never)).length).toBeGreaterThanOrEqual(4)
+  })
+  it('une édition par semaine, sans répéter la une ni les annonces, et gardée dans la sauvegarde', () => {
+    const s = played()
+    const seen: string[] = []
+    for (let w = 0; w < 12; w++) {
+      const g = writeGazette(s)!
+      expect(g.no).toBe(w + 1)
+      expect(Object.values(g).join(' ')).not.toMatch(/undefined|NaN/)
+      expect(seen.slice(-3)).not.toContain(g.title)
+      seen.push(g.title)
+      s.day++
+      expect(writeGazette(s)).toBeNull()
+      s.day = [8, 15, 22, 1][(w + 1) % 4]
+      s.totalDays += 7
+    }
+    expect(new Set(s.content.gazette.map((g) => g.ad)).size).toBe(12)
+    expect(deserialize(serialize(s))!.content.gazette).toEqual(s.content.gazette)
+  })
+  it('chaque une parle juste : aucun trou dans les textes', () => {
+    const s = played()
+    const w = { days: 7, riders: 700, sat: 70, top: s.history[0], before: { days: 7, riders: 400, sat: 60 } }
+    for (const a of ANGLES) expect(a.title(s, w) + a.lead(s, w), a.id).not.toMatch(/undefined|NaN/)
   })
 })
