@@ -2,6 +2,7 @@
 import type { GameState } from '../state'
 import { AUTOGRAPHS } from './autographs'
 import { cleanDescents } from './descent'
+import { REMATCH } from './rematch'
 
 /** `margin` : secondes laissées au-dessus du temps parfait. Sous 1,9, la moindre hésitation coûte la victoire. */
 export interface Rival { margin: number; dare: string; beaten: string; wins: string }
@@ -30,13 +31,18 @@ export const RIVAL_EVERY = 3 // un jour sur trois, à partir du premier sans-fau
 const key = (id: string) => 'battu:' + id
 export const isBeaten = (s: GameState, id: string) => Number.isFinite(s.content.counters[key(id)])
 export const rivalsBeaten = (s: GameState) => AUTOGRAPHS.filter((a) => isBeaten(s, a.id)).length
-/** Le champion du jour : d'abord ceux que l'on n'a jamais battus. */
-export type RivalToday = Rival & { id: string; name: string }
+/** Une revanche se joue sans la moindre hésitation : c'est le même écart que contre le shaper, au plus. */
+export const REMATCH_MARGIN = 1.2
+export const REMATCH_FROM = 3 // champions battus avant la première revanche
+/** Le champion du jour : ceux que l'on n'a jamais battus, et, un défi sur trois, la revanche de l'un des battus. */
+export type RivalToday = Rival & { id: string; name: string; again: boolean }
 export function rivalToday(s: GameState): RivalToday | null {
   const day = Math.abs(s.totalDays)
   if (day % RIVAL_EVERY || !cleanDescents(s)) return null
-  const left = AUTOGRAPHS.filter((a) => !isBeaten(s, a.id)), list = left.length ? left : AUTOGRAPHS
-  const a = list[(day / RIVAL_EVERY) % list.length]
-  return { id: a.id, name: a.name, ...RIVALS[a.id] }
+  const left = AUTOGRAPHS.filter((a) => !isBeaten(s, a.id)), won = AUTOGRAPHS.filter((a) => isBeaten(s, a.id)), n = day / RIVAL_EVERY
+  const again = !left.length || (won.length >= REMATCH_FROM && n % 3 === 2)
+  // une revanche sur trois défis : on compte en revanches, sinon les mêmes champions reviendraient toujours
+  const a = again ? won[(left.length ? Math.floor(n / 3) : n) % won.length] : left[n % left.length], r = RIVALS[a.id]
+  return { id: a.id, name: a.name, again, ...r, ...(again && { ...REMATCH[a.id], margin: Math.min(r.margin, REMATCH_MARGIN) }) }
 }
 export function beat(s: GameState, id: string) { s.content.counters[key(id)] = (isBeaten(s, id) ? s.content.counters[key(id)] : 0) + 1; s.gems += RIVAL_GEMS }
