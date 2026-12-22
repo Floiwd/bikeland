@@ -8,6 +8,8 @@ import { Buy } from '../common/Buy'
 import { ManagerTraining, StoreBuilding } from './Progression'
 import { STAFF } from '../../game/content/staff'
 import { contentImg } from '../content/img'
+import { seenHere } from '../../game/content/seenHere'
+import { fr } from '../content/text'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
 
@@ -33,6 +35,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
         <div><b>{eur(bs.lastDayRevenue)}</b><span>hier</span></div>
         <div><b>{queue}</b><span>{id === 'caisse' || id === 'navette' || id === 'telesiege' || id === 'teleski' ? 'en file' : 'clients'}</span></div>
       </div>
+      <p className="seen-here">{fr(seenHere(s, id))}</p>
       {def.managerCost && !bs.manager && (
         <div className="pending">
           <div><b>Coffre : {eur(bs.pending)}</b> <span className="muted">/ {eur(cap)}</span><PBar v={bs.pending / cap} color={bs.pending >= cap ? '#e5533d' : undefined} /></div>
