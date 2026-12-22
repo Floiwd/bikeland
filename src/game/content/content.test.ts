@@ -1,3 +1,4 @@
+import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
 import { AUTOGRAPHS as RACERS } from './autographs'
 import { RIVALS, RIVAL_EVERY, isBeaten, rivalToday, rivalsBeaten } from './rivals'
 import { ENCOUNTERS } from './encounters'
@@ -3543,5 +3544,24 @@ describe('ce que les riders disent du parc', () => {
     s.totalDays = 60
     const lost = finishDescent(s, id, descent(s, id).map((p) => (p.right ? 0 : 2)))!
     expect(lost.won).toBe(false); expect(lost.time).toBeGreaterThan(lost.shaper)
+  })
+  it('le diagnostic : trois vélos par jour, trente pannes en dix jours, la bonne réponse change de place', () => {
+    expect(new Set(FAULTS.map((f) => f.id)).size).toBe(FAULTS.length)
+    for (const f of FAULTS) {
+      expect(new Set(f.fix).size).toBe(3)
+      for (const t of f.fix) expect(t.length, t).toBeLessThanOrEqual(44)
+      for (const t of [f.say, f.why]) expect(t.length, t).toBeLessThanOrEqual(120)
+    }
+    for (const t of VERDICTS.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), seen = new Set<string>(), places = [0, 0, 0]
+    expect(finishRepairs(s, bikes(s), [0, 0, 0])).toBeNull() // pas d'atelier
+    Object.values(s.lots)[0].building = 'atelier'; Object.values(s.lots)[0].buildLeft = 0
+    for (let d = 0; d < FAULTS.length / BIKES_A_DAY; d++) { s.totalDays = d; for (const b of bikes(s)) { seen.add(b.fault.id); places[b.right]++; expect(b.options[b.right]).toBe(b.fault.fix[0]) } }
+    expect(seen.size).toBe(FAULTS.length)
+    for (const n of places) expect(n).toBeGreaterThanOrEqual(5)
+    const run = bikes(s), gems = s.gems
+    expect(finishRepairs(s, run, run.map((b) => b.right))).toMatchObject({ good: 3, gems: 3 })
+    expect([s.gems - gems, bikesFixed(s), repairsDone(s)]).toEqual([3, 3, true])
+    expect(finishRepairs(s, run, [0, 0, 0])).toBeNull()
   })
 })
