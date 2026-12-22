@@ -19,6 +19,7 @@ export const INVITES: Partial<Record<BuildingId, { day: string; title: string; l
   resto: { day: 'table-jour', title: 'Gontran a perdu son plan de table', line: 'Cinq stars à asseoir, cinq vœux à respecter, et une seule nappe propre.', here: true },
   camping: { day: 'camp-jour', title: 'Aristide a un pré vide', line: 'Une tente à côté de chaque lanterne, sans qu’elles se touchent. Tu plantes ?', here: true },
   hebergement: { day: 'coffre-jour', title: 'Un coffre fermé, et pas de code', line: 'Archibald a racheté douze coffres. Quatre dessins à trouver, sans perceuse.', here: true },
+  spa: { day: 'casier-jour', title: 'Pagaille silencieuse au spa', line: 'Douze casiers, six paires à retrouver de mémoire. Ondine compte sur toi.', here: true },
   glacier: { day: 'parfum-jour', title: 'Luigi cherche un parfum', line: 'Quelqu’un a une envie très précise. Trois couches à choisir, un cornet.', here: true },
   observatoire: { day: 'ciel-jour', title: 'Aïssatou ouvre la coupole', line: 'Une vraie constellation à retrouver, étoile par étoile.' },
 }
