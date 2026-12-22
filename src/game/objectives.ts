@@ -100,6 +100,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'niveau25', title: 'Atteins le niveau 25', progress: (s) => [Math.min(25, parkLevel(s)), 25], money: 1500000, gems: 200 },
   { id: 'gerantmax', title: 'Forme un gérant au maximum', progress: (s) => [Math.min(10, bestManager(s)), 10], money: 3000000, gems: 250 },
   { id: 'label7', title: 'Lance 7 nouveaux parcs', progress: (s) => [Math.min(7, s.prestige.count), 7], money: 5000000, gems: 300 },
+  { id: 'chronique18', title: 'Termine la troisième chronique de la montagne', progress: counter('chronique', 3 * CHRONICLE_LENGTH), money: 2000000, gems: 250 },
   { id: 'talents60', title: 'Apprends 60 niveaux de talents', progress: (s) => [Math.min(60, talentLevels(s)), 60], money: 10000000, gems: 400 },
   { id: 'saison25', title: 'Tiens 25 saisons', progress: (s) => [Math.min(25, Math.floor((s.totalDays - 1) / SEASON_DAYS)), 25], money: 20000000, gems: 500 },
 ]

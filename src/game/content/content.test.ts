@@ -8,6 +8,7 @@ import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDema
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { CHRONICLES_2 } from './chronicles2'
+import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
@@ -238,7 +239,7 @@ describe('livre d’or et chroniques', () => {
     expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
   })
   it('chaque montagne a sa chronique complète, avec image', () => {
-    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2)]) {
+    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3)]) {
       expect(c.chapters).toHaveLength(CHRONICLE_LENGTH)
       expect(exists(c.img)).toBe(true)
       for (const ch of c.chapters) expect(ch.progress(newGame())[1]).toBeGreaterThan(0)
@@ -260,6 +261,10 @@ describe('livre d’or et chroniques', () => {
     expect(contentDemand(again)).toBeCloseTo(1.06)
     again.content.counters.chronique = CHRONICLE_LENGTH * 2
     expect(contentDemand(again)).toBeCloseTo(1.12)
+    // une partie qui avait tout terminé reprend avec le troisième tome
+    expect(chronicleOf(again)).toBe(CHRONICLES_3.alpes)
+    again.content.counters.chronique = CHRONICLE_LENGTH * 3
+    expect(contentDemand(again)).toBeCloseTo(1.18)
     expect(chronicleReady(again)).toBe(false)
     expect(finishChronicleChapter(again)).toBeNull()
   })
