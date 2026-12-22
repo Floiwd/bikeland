@@ -18,8 +18,8 @@ const LIFE: Dilemma[] = [
     id: 'demande', title: 'Une demande très spéciale', img: 'histoires/maries', months: [1, 2, 3, 4], level: 2, once: true,
     text: 'Hugo veut demander Inaya en mariage à l’arrivée de la bleue. Il a une bague, un discours et un peu mal au ventre.',
     choices: [
-      { label: 'Mettre toute l’équipe dans le coup', cost: 0.06, text: 'Fanions, musique, silence, et un « oui » que l’on entend du parking. Même la mécano a pleuré.', out: { sat: [6, 3], demand: [10, 3] } },
-      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un sapin.', out: { sat: [3, 2], rep: 2 } },
+      { label: 'Mettre toute l’équipe dans le coup', cost: 0.06, text: 'Fanions, musique, silence, et un « oui » que l’on entend du parking. Même la mécano a pleuré.', out: { sat: [6, 3], demand: [10, 3], then: ['demande2', 28] } },
+      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un sapin.', out: { sat: [3, 2], rep: 2, then: ['demande2', 28] } },
     ],
   },
   {
@@ -32,11 +32,11 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'stagiaire', title: 'Le stagiaire de troisième', img: 'ico-calendrier', months: [0, 1, 6],
+    id: 'stagiaire', title: 'Le stagiaire de troisième', img: 'ico-calendrier', once: true, months: [0, 1, 6],
     text: 'Sacha, 14 ans, commence son stage d’observation. Il a déjà observé pendant une heure et s’ennuie beaucoup.',
     choices: [
-      { label: 'Lui confier les réseaux du parc', text: 'Sa vidéo de la navette, montée sur de l’opéra, a été vue deux cent mille fois.', out: { demand: [18, 3] }, risk: { chance: 0.3, text: 'Il a filmé ta sieste. Trois cent mille vues.', out: { demand: [12, 2], rep: -2 } } },
-      { label: 'Lui apprendre à shaper', text: 'Il rend un virage parfait et des ampoules magnifiques. Il reviendra l’été prochain.', out: { cond: 6, rep: 2 } },
+      { label: 'Lui confier les réseaux du parc', text: 'Sa vidéo de la navette, montée sur de l’opéra, a été vue deux cent mille fois.', out: { demand: [18, 3], then: ['stagiaire2', 25] }, risk: { chance: 0.3, text: 'Il a filmé ta sieste. Trois cent mille vues.', out: { demand: [12, 2], rep: -2, then: ['stagiaire2', 25] } } },
+      { label: 'Lui apprendre à shaper', text: 'Il rend un virage parfait et des ampoules magnifiques. Il reviendra l’été prochain.', out: { cond: 6, rep: 2, then: ['stagiaire2', 25] } },
     ],
   },
   {
