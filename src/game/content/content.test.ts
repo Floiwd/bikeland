@@ -51,6 +51,7 @@ import { PLAQUES, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwP
 import { CLIENTS, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClients } from './clients'
 import { eventEffects, eventText } from './eventEffects'
 import { crowdReasons } from './crowdReasons'
+import { COMPLAINTS, NOTHING_WRONG, complaint } from './complaints'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3031,5 +3032,20 @@ describe('pourquoi ce monde aujourd’hui', () => {
       expect(r.line, r.id).toBeTruthy()
       expect(files.has(`/public/art/ui/${r.img}.png`), r.img).toBe(true)
     }
+  })
+})
+
+describe('réclamations', () => {
+  it('toute cause de mécontentement a ses phrases, courtes et uniques', () => {
+    const services = Object.values(BUILDINGS).filter((b) => b.service)
+    const keys = ['chute', 'prix', 'meteo', 'ennui', 'file:caisse', 'file:navette', ...new Set(PISTES.filter((p) => p.lift).map((p) => 'file:' + p.lift)),
+      ...services.filter((b) => b.service!.missing > 0).map((b) => 'manque:' + b.id), ...services.map((b) => 'complet:' + b.id)]
+    for (const k of keys) expect(COMPLAINTS[k]?.length, k).toBe(3)
+    const all = [...Object.values(COMPLAINTS).flat(), ...NOTHING_WRONG]
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(100)
+    const s = newGame()
+    expect(complaint(s, 'chute')).not.toBe((s.totalDays++, complaint(s, 'chute')))
+    expect(complaint(s, 'inconnu')).toBe('')
   })
 })

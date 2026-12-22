@@ -1,4 +1,5 @@
 // Écrans de la progression longue : label et talents, trophées, formation des gérants, renforcement des éléments.
+import { fr } from '../content/text'
 import { useState } from 'react'
 import { BUILDINGS, elementById, levelOf, type BuildingId } from '../../game/data'
 import {
@@ -15,6 +16,7 @@ import { contentImg } from '../content/img'
 import { requestLine } from '../../game/content/requests'
 import { midwayLine, offerLine, PARTNERS, partnerImg } from '../../game/content/partners'
 import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
+import { complaint, nothingWrong } from '../../game/content/complaints'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
@@ -211,11 +213,11 @@ export function Woes() {
   return (
     <>
       <h3 className="section">Ce qui a déplu hier</h3>
-      {list.length === 0 && <p className="muted">Rien à signaler, les riders sont repartis contents.</p>}
+      {list.length === 0 && <p className="muted">{fr(nothingWrong(s))}</p>}
       <ul className="rows">
         {list.map((w) => (
           <li key={w.key}>
-            <div className="grow"><b>{w.label}</b><span className="muted">−{w.pts.toLocaleString('fr-FR')} points de satisfaction par rider · {w.fix}</span></div>
+            <div className="grow"><b>{w.label}</b>{complaint(s, w.key) && <span>{fr(`« ${complaint(s, w.key)} »`)}</span>}<span className="muted">−{w.pts.toLocaleString('fr-FR')} points de satisfaction par rider · {w.fix}</span></div>
             {w.building && <button className="btn green" onClick={() => e.select({ type: 'building', id: w.building! })}>Voir</button>}
           </li>
         ))}
