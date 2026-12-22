@@ -1,0 +1,56 @@
+// État du contenu (histoires, décisions, trophées…), rangé dans un seul champ de la sauvegarde.
+
+/** Effet temporaire d'une décision ou d'une histoire. */
+export interface TimedEffect {
+  label: string
+  demand?: number // % d'affluence
+  sat?: number // points de satisfaction à l'arrivée
+  until: number // dernier jour actif (totalDays)
+}
+export interface JournalEntry { day: number; year: number; title: string; text: string; img?: string }
+
+export interface ContentState {
+  dilemma: string | null // décision en attente de réponse
+  dilemmaAt: number // heure prévue aujourd'hui (minutes), 0 = aucune
+  dilemmaNext: string | null // décision prévue aujourd'hui
+  lastDilemma: number // jour de la dernière décision
+  seen: Record<string, number> // jour de la dernière apparition, par identifiant
+  followUps: { id: string; day: number }[] // suites programmées
+  flags: Record<string, true>
+  effects: TimedEffect[]
+  journal: JournalEntry[]
+  counters: Record<string, number>
+}
+
+export const newContent = (): ContentState => ({
+  dilemma: null, dilemmaAt: 0, dilemmaNext: null, lastDilemma: 0,
+  seen: {}, followUps: [], flags: {}, effects: [], journal: [], counters: {},
+})
+
+/** Fusion prudente avec une sauvegarde plus ancienne ou abîmée. */
+export function mergeContent(data: unknown): ContentState {
+  const base = newContent()
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return base
+  const out = base as unknown as Record<string, unknown>
+  for (const [k, b] of Object.entries(newContent())) {
+    const v = (data as Record<string, unknown>)[k]
+    if (v === undefined) continue
+    if (b === null) { if (v === null || typeof v === 'string') out[k] = v }
+    else if (Array.isArray(b)) { if (Array.isArray(v)) out[k] = v }
+    else if (typeof b === 'number') { if (typeof v === 'number' && Number.isFinite(v)) out[k] = v }
+    else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = v
+  }
+  return base
+}
+
+type WithContent = { content: ContentState; totalDays: number }
+const active = (s: WithContent) => s.content.effects.filter((e) => e.until >= s.totalDays)
+export const activeEffects = active
+export const contentDemand = (s: WithContent) => active(s).reduce((m, e) => m * (1 + (e.demand ?? 0) / 100), 1)
+export const contentSat = (s: WithContent) => active(s).reduce((n, e) => n + (e.sat ?? 0), 0)
+
+export const JOURNAL_MAX = 40
+export function addJournal(s: WithContent & { year: number }, title: string, text: string, img?: string) {
+  s.content.journal = [{ day: s.totalDays, year: s.year, title, text, img }, ...s.content.journal].slice(0, JOURNAL_MAX)
+}
+export const count = (s: WithContent, key: string, n = 1) => { s.content.counters[key] = (s.content.counters[key] ?? 0) + n }

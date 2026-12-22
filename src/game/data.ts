@@ -544,13 +544,7 @@ export const WEATHER: Record<Weather, { name: string; demand: number; sat: numbe
 }
 
 // ---------- Événements du jour ----------
-export interface EventDef { id: string; name: string; desc: string; demand: number; group?: { size: number; kind: 'debutant' | 'confirme'; at: number } }
-export const EVENTS: EventDef[] = [
-  { id: 'compet', name: 'Compétition locale', desc: 'Des riders confirmés viennent s’entraîner : +40 % d’affluence.', demand: 1.4 },
-  { id: 'ecole', name: 'Sortie scolaire', desc: 'Un groupe de 15 jeunes débutants arrive à 10 h.', demand: 1, group: { size: 15, kind: 'debutant', at: 10 * 60 } },
-  { id: 'club', name: 'Club VTT en visite', desc: 'Un club de 12 riders confirmés arrive à 11 h.', demand: 1, group: { size: 12, kind: 'confirme', at: 11 * 60 } },
-  { id: 'influence', name: 'Vidéo virale', desc: 'Une vidéo de ton parc tourne sur les réseaux : +25 % d’affluence.', demand: 1.25 },
-]
+export { DAY_EVENTS as EVENTS, type EventDef } from './content/dayEvents'
 
 // ---------- Temps ----------
 export const DAY_REAL_SECONDS = 240 // une journée = 4 min réelles

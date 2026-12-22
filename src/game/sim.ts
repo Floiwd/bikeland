@@ -8,6 +8,8 @@ import {
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
 import { checkDaily, rollDaily } from './daily'
+import { contentStartDay, contentTick, rollEvent } from './content'
+import { contentDemand, contentSat } from './content/state'
 import { COMPET_COOLDOWN, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, pickPodium, starDef, starReview } from './events'
 
 const WALK = 55
@@ -208,7 +210,7 @@ export function expectedRiders(s: GameState): number {
   const ev = eventDef(s)?.demand ?? 1
   const boost = s.boost > 0 ? 1.5 : 1
   return Math.round(
-    (20 + attractiveness(s) * 3) * (0.4 + s.reputation / 100) * priceFactor(s) * bikes * season * weather * ev * boost * demandPerk(s) * (competToday(s) ? 1.4 + 0.5 * s.competition!.tier : 1) * WORLD.demand * worldBonus(),
+    (20 + attractiveness(s) * 3) * (0.4 + s.reputation / 100) * priceFactor(s) * bikes * season * weather * ev * boost * demandPerk(s) * (competToday(s) ? 1.4 + 0.5 * s.competition!.tier : 1) * WORLD.demand * worldBonus() * contentDemand(s),
   )
 }
 
@@ -405,7 +407,7 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme') {
     needs,
     rents: k === 'debutant' && Math.random() < 0.6,
     half,
-    sat: Math.min(100, 70 + satPerk(s)),
+    sat: Math.max(20, Math.min(100, 70 + satPerk(s) + contentSat(s) + (eventDef(s)?.sat ?? 0))),
     lane: (Math.random() - 0.5) * 10,
     cur: 0,
     tx: 0,
@@ -534,7 +536,7 @@ function startRun(r: Rider, pisteId: string, from: Pt) {
 function afterRun(s: GameState, r: Rider) {
   r.runsLeft--
   const st = s.pistes[r.pisteId!]
-  st.cond = Math.max(0, st.cond - 0.35)
+  st.cond = Math.max(0, st.cond - 0.35 * (eventDef(s)?.wear ?? 1))
   const fun = pisteFun(s, r.pisteId!)
   const secours = isBuilt(s, 'secours')
   r.sat += fun * 1.2 - 3 + (r.night ? 4 : 0) + WEATHER[s.weather].sat + (secours ? 0.5 + upgradeValue(s, 'secours', 'quad') * 0.3 : 0)
@@ -565,6 +567,7 @@ export function tick(s: GameState, dt: number) {
     return
   }
   s.time += dt * GAME_MIN_PER_SEC
+  contentTick(s)
 
   // --- arrivées ---
   if (s.time < LAST_ARRIVAL_MIN) {
@@ -579,7 +582,10 @@ export function tick(s: GameState, dt: number) {
     const g = eventDef(s)?.group
     if (g && !s.groupDone && s.time >= g.at) {
       s.groupDone = true
-      for (let i = 0; i < g.size; i++) spawnRider(s, g.kind)
+      for (let i = 0; i < g.size; i++) {
+        const r = spawnRider(s, g.kind)
+        if (g.skin) r.skin = g.skin + (1 + (i % 3))
+      }
     }
   }
 
@@ -938,7 +944,8 @@ function startDay(s: GameState) {
   s.groupDone = false
   s.weather = s.forecast
   s.forecast = rollWeather(s)
-  s.event = Math.random() < 0.22 ? EVENTS[Math.floor(Math.random() * EVENTS.length)].id : null
+  s.event = rollEvent(s)
+  contentStartDay(s)
   s.today = emptyDay(s.day)
   rollDaily(s)
   s.starToday = null

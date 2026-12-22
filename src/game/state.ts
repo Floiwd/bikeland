@@ -1,3 +1,4 @@
+import { mergeContent, newContent, type ContentState } from './content/state'
 import { BUILDINGS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
 
 export type Phase =
@@ -103,6 +104,7 @@ export interface GameState {
   history: { day: number; revenue: number; riders: number; sat: number }[]
   objectives: Record<string, 'claimed'>
   stats: { riders: number; revenue: number; bestDay: number }
+  content: ContentState // histoires, décisions, journal (voir content/)
   savedAt: number
   // runtime (non sauvegardé)
   riders: Rider[]
@@ -163,6 +165,7 @@ export function newGame(): GameState {
     history: [],
     objectives: {},
     stats: { riders: 0, revenue: 0, bestDay: 0 },
+    content: newContent(),
     savedAt: Date.now(),
     riders: [],
     nextId: 1,
@@ -214,6 +217,7 @@ export function deserialize(json: string): GameState | null {
       s.day = ((data.day - 1) % 28) + 1
       s.totalDays = data.day
     }
+    s.content = mergeContent(data.content)
     s.today = { ...emptyDay(s.day), ...(data.today ?? {}) }
     s.stats = { ...base.stats, ...(data.stats ?? {}) }
     s.lastDay = data.lastDay ? { ...emptyDay(0), ...data.lastDay } : null

@@ -12,6 +12,8 @@ import { isMusicOn, isSoundOn, setMusic, setSound } from './audio'
 import { dailyDef, dailyGems, dailyMoney } from '../game/daily'
 import * as save from '../game/save'
 import { COMPET_LEVEL, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK } from '../game/events'
+import { Decision } from './content/Decision'
+import { Journal } from './content/Journal'
 
 const engine = new Engine()
 ;(window as unknown as { bikeland: Engine }).bikeland = engine
@@ -151,6 +153,7 @@ export default function App() {
         </div>
       )}
 
+      <Decision engine={e} hidden={!!sel || !!panel || s.dayOver > 0} />
       <ComboPop />
       <Banner />
       <Toast />
@@ -645,6 +648,7 @@ function BilanSheet({ onClose }: { onClose: () => void }) {
         </div>
       )}
       <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
+      <Journal s={s} />
     </Sheet>
   )
 }
@@ -971,7 +975,7 @@ function MenuSheet({ onClose }: { onClose: () => void }) {
       ) : (
         <button className="btn danger wide" onClick={() => { void e.reset(); setConfirm(false); onClose() }}>Confirmer : effacer cette montagne</button>
       )}
-      <p className="muted small-print">Événements possibles : {EVENTS.map((x) => x.name).join(', ')}.</p>
+      <p className="muted small-print">{EVENTS.length} événements possibles selon la saison, la météo et la montagne.</p>
     </Sheet>
   )
 }

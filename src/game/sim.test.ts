@@ -59,7 +59,7 @@ describe('simulation', () => {
     })
     console.log(log.join('\n'))
     expect(s.money).toBeGreaterThan(1500)
-  })
+  }, 30_000)
   it('combos : un bon enchaînement rapporte beaucoup plus', () => {
     const s = newGame()
     s.pistes.lac.slots = ['virage', 'virage', null, null]

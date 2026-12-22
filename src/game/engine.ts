@@ -5,6 +5,7 @@ import { clearSave, snapshotNow, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
 import { claim } from './objectives'
 import { claimDaily } from './daily'
+import { resolveDilemma, type Resolution } from './content/dilemmas'
 import { BUILDINGS, EVENTS, levelOf } from './data'
 import { haptic } from '../ui/haptics'
 import { setNight, sfx } from '../ui/audio'
@@ -119,13 +120,13 @@ export class Engine {
       this.structVersion++
       if (this.lastDay && s.event) {
         const ev = EVENTS.find((e) => e.id === s.event)
-        if (ev) this.showBanner(ev.name, ev.desc)
+        if (ev) this.showBanner(ev.name, ev.desc, ev.icon)
       }
       this.lastDay = s.totalDays
     }
   }
-  showBanner(title: string, text: string) {
-    this.banner = { title, text, id: Date.now() }
+  showBanner(title: string, text: string, img?: string) {
+    this.banner = { title, text, id: Date.now(), img }
     this.notify()
   }
 
@@ -192,6 +193,13 @@ export class Engine {
   claim(id: string) {
     if (claim(this.state, id)) { this.showToast('Récompense obtenue !'); this.save() }
     this.notify()
+  }
+  /** Répond à la décision en attente et renvoie ce qui s'est passé. */
+  decide(choice: number): Resolution | null {
+    const r = resolveDilemma(this.state, choice)
+    if (r) { haptic('success'); sfx('buy'); this.structVersion++; this.save() } else { haptic('light'); sfx('error') }
+    this.notify()
+    return r
   }
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
   buyUpgrade(b: BuildingId, up: string) { this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite') }
