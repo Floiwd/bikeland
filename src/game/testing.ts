@@ -35,7 +35,7 @@ export function runDay(s: GameState, each?: () => void, dt = 0.1) {
   }
 }
 
-/** Un joueur attentif : récolte, réclame ses récompenses et achète toujours le moins cher. */
+/** Un joueur attentif : récolte, réclame ses récompenses, achète le moins cher et économise pour ouvrir ses pistes. */
 export function playerTurn(s: GameState) {
   for (const b of REVENUE_BUILDINGS) sim.collect(s, b)
   claimDaily(s)
@@ -45,7 +45,7 @@ export function playerTurn(s: GameState) {
   for (const p of PISTES) {
     const st = s.pistes[p.id]
     if (!st.open) {
-      if (level >= p.parkLevel) options.push({ cost: p.unlockCost, buy: () => sim.unlockPiste(s, p.id) })
+      if (level >= p.parkLevel) options.push({ cost: p.unlockCost / 4, buy: () => sim.unlockPiste(s, p.id) })
       continue
     }
     if (st.cond < 55) options.push({ cost: sim.repairCost(s, p.id), buy: () => sim.repairPiste(s, p.id) })
