@@ -13,6 +13,7 @@ import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
 import { Crowd } from './scene/crowd'
+import { Seasons } from './scene/seasons'
 import { Sky } from './scene/sky'
 import { Wildlife } from './scene/wildlife'
 import type { Engine } from './engine'
@@ -245,6 +246,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const life = new BuildingLife(depth, frames, shadowTex, fx)
   const sky = new Sky(frames, fx)
   const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
+  const seasons = new Seasons(depth, frames, fx)
+  world.addChildAt(seasons.ground, world.getChildIndex(overlay))
   world.addChildAt(sky.shadows, world.getChildIndex(overlay))
   // la lumière du jour teinte la scène, puis viennent les halos, les étiquettes et les bulles
   const glowLayer = new Container()
@@ -415,6 +418,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       } else if (!st.open && FRICHES[def.id]) {
         const f = FRICHES[def.id]
         const sp = new Sprite(tex['friche-' + def.id])
+        sp.tint = seasons.tint
         sp.position.set(f.x, f.y)
         sp.width = f.w
         sp.height = f.h
@@ -593,6 +597,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     const z = world.scale.x
     const view = { x: -world.x / z, y: -world.y / z, w: app.screen.width / z, h: app.screen.height / z }
     sky.update(dt, s, view, app.screen.width, app.screen.height)
+    if (seasons.update(dt, now, s, view)) for (const sp of [bg, ...overlaySprites]) sp.tint = seasons.tint
     wildlife.update(dt, now, s, view, sky.night)
     crowd.update(now, s.dayOver <= 0)
     ceremony.update(dt, now, s.dayOver <= 0)

@@ -92,6 +92,27 @@ for n, im in zip(['note1', 'note2'], soir[6:]):
     frames[n] = (trim(im, 0.36), 0.5, 0.5)
 for n, im in zip(['chanteuse', 'guitariste', 'bassiste', 'batteur'], soir[8:]):
     frames[n] = (trim(im, 0.42), 0.5, 0.95)
+saison = cells('saisons', ys=(0, 300, 630, 960))
+
+
+def summer(im):
+    """Feuillage d'automne repeint en vert d'été (l'écorce, plus sombre et moins vive, change à peine)."""
+    hsv = np.asarray(im.convert('RGB').convert('HSV')).astype(np.int32).copy()
+    m = hsv[..., 1] > 120
+    hsv[..., 0][m] = (74 + (hsv[..., 0][m] * 360 // 255) * 0.25) * 255 / 360
+    hsv[..., 1][m] = hsv[..., 1][m] * 0.72
+    hsv[..., 2][m] = hsv[..., 2][m] * 0.5
+    out = Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGB')
+    out.putalpha(im.getchannel('A'))
+    return out
+
+
+for n, im in zip(['fleurs1', 'fleurs2', 'neige1', 'neige2', 'meleze', 'erable', 'myrtille', 'feuilles', 'cactus', 'genet', 'hibiscus', 'croton'], saison):
+    tall = n in ('meleze', 'erable')
+    ay = 0.96 if tall else 0.5 if n in ('neige1', 'neige2', 'feuilles') else 0.85
+    frames[n] = (trim(im, 0.5 if tall else 0.36), 0.5, ay)
+    if tall:
+        frames[n + '-ete'] = (trim(summer(im), 0.5), 0.5, ay)
 for n, im in zip(['poussiere1', 'poussiere2', 'poussiere3', 'terre', 'fumee1', 'fumee2', 'eau', 'boue', 'feuille1', 'feuille2', 'eclat', 'coeur'], cells('fx')):
     frames[n] = (trim(im, 0.34), 0.5, 0.95 if n in ('eau', 'boue', 'terre') else 0.5)
 for n, im in zip(['aigle1', 'aigle2', 'aigle3', 'aigle4', 'hirondelle1', 'hirondelle2', 'hirondelle3', 'hirondelle4', 'marmotte1', 'marmotte2', 'papillon1', 'papillon2'], cells('animals')):
