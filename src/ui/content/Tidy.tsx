@@ -72,6 +72,7 @@ function Session({ engine: e }: { engine: Engine }) {
       <h2>{end.found === ASKED ? 'Tout est rangé !' : `${end.found} objet${end.found > 1 ? 's' : ''} rangé${end.found > 1 ? 's' : ''} sur ${ASKED}`}</h2>
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}${end.record ? `Record : ${tidyBest(e.state)} secondes d’avance sur le goûter !` : tidyBest(e.state) ? `Ton record : ${tidyBest(e.state)} secondes d’avance.` : 'Range tout pour marquer un record.'}`)}</p>
+      {end.tales > 0 && <p>{fr(`Les enfants t’ont expliqué ${end.tales > 1 ? `${end.tales} objets` : 'un objet'}. C’est dans l’album, page « En vrai, c’est quoi ? ».`)}</p>}
       <Fallen s={e.state} kind="rangement" before={before} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>

@@ -3,6 +3,7 @@
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { ALL_ITEMS } from './lostfound'
+import { tellToys } from './toys'
 
 export const COLS = 5, ROWS = 6 // les objets étalés sur l'herbe
 export const ASKED = 8
@@ -58,7 +59,7 @@ export const TIDIED: string[][] = [
   ['Presque tout ! Les enfants ont demandé si tu pouvais venir dans leur chambre.', 'Il ne manque presque rien. Le presque m’a fait mal au pied.', 'On voit l’herbe. Je l’avais oubliée, elle est jolie.'],
   ['Tout est rangé. Ils ont renversé le coffre pour vérifier.', 'Tout, avant le goûter ! Ils t’ont élu ministre. Le président, c’est moi.', 'Tout rangé ! Il y a eu un grand silence. J’ai eu un peu peur.'],
 ]
-export interface TidyEnd { found: number; gems: number; record: boolean; text: string }
+export interface TidyEnd { found: number; gems: number; record: boolean; text: string; tales: number } // tales : les nouvelles explications des enfants
 /** `left` : secondes restantes si tout est rangé. */
 export function finishTidy(s: GameState, found: number, left: number): TidyEnd | null {
   if (!tidyOpen(s) || tidyWait(s)) return null
@@ -68,5 +69,6 @@ export function finishTidy(s: GameState, found: number, left: number): TidyEnd |
   c['rangement-objets'] = tidyCount(s) + n
   if (record) c['rangement-record'] = spare
   s.gems += gems
-  return { found: n, gems, record, text: lines[Math.floor(today(s) / TIDY_REST) % lines.length] }
+  const tales = tellToys(s, mess(today(s)).asked.slice(0, n).map((a) => a.id))
+  return { found: n, gems, record, tales, text: lines[Math.floor(today(s) / TIDY_REST) % lines.length] }
 }
