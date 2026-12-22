@@ -41,6 +41,7 @@ import { attempt, featsOpen } from '../../game/content/feats'
 import { readyToGo, tripsOpen } from '../../game/content/trips'
 import { duel } from '../../game/content/duel'
 import { SecretSanta } from '../content/SecretSanta'
+import { Vows } from '../content/Vows'
 import { hosting } from '../../game/content/hosting'
 import { formerParks } from '../../game/content/heirs'
 import { invited } from '../../game/content/visits'
@@ -83,6 +84,7 @@ export function ViePane() {
       {show('faire') && (
         <>
           <SecretSanta engine={e} />
+          <Vows engine={e} />
           <Rounds engine={e} />
           <Games engine={e} />
           {asked && <FormerParks engine={e} />}

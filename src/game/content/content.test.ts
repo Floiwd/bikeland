@@ -177,6 +177,7 @@ import { ELSEWHERE, FIRST_DAYS, FIRST_MOMENTS, NEW_PARK, firstDays } from './fir
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { CLUES_OF, clueFor } from './clues'
+import { VOWS, VOWS_A_YEAR, VOW_DAYS, VOW_GEMS, activeVow, checkVow, inviteVow, takeVow, vowChoices, vowCount, vowYear } from './vows'
 import { STAR_COMBOS } from './starCombos'
 import { SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
@@ -5853,5 +5854,53 @@ describe('ce que les riders disent du parc', () => {
     expect([...heard].filter((t) => PLAYED.secours[0].includes(t))).toHaveLength(3)
     s.totalDays = 26
     expect(playedWord(s)).toBeNull() // rien joué aujourd'hui
+  })
+})
+
+describe('les bonnes résolutions', () => {
+  const eve = new Date(2026, 11, 31), week = (s: GameState, ok: boolean) => { for (let i = 0; i < VOW_DAYS; i++) { s.totalDays++; s.today.satisfaction = ok || i < 4 ? 90 : 20; checkVow(s) } }
+  it('du 29 décembre au 17 janvier, annoncées une fois par hiver', () => {
+    expect([new Date(2026, 11, 28), new Date(2026, 11, 29), eve, new Date(2027, 0, 17, 23), new Date(2027, 0, 18), new Date(2027, 5, 1)].map(vowYear)).toEqual([0, 2027, 2027, 2027, 0, 0])
+    const s = newGame()
+    s.news = []
+    inviteVow(s, eve)
+    expect(s.news).toHaveLength(0)
+    s.totalDays = 4
+    inviteVow(s, eve)
+    inviteVow(s, new Date(2027, 0, 2))
+    expect(s.news).toHaveLength(1)
+    inviteVow(s, new Date(2028, 0, 2))
+    expect(s.news).toHaveLength(2)
+  })
+  it('une à la fois, trois par hiver, jamais deux fois la même, deux écarts permis', () => {
+    const s = newGame()
+    s.totalDays = 4
+    s.news = []
+    expect(takeVow(s, eve, 'chien')).toBe(false) // pas encore de chien
+    expect(takeVow(s, eve, 'sourire')).toBe(true)
+    expect(takeVow(s, eve, 'rateau')).toBe(false)
+    const gems = s.gems
+    week(s, true)
+    expect([activeVow(s), s.gems - gems, vowCount(s, eve)]).toEqual([null, VOW_GEMS.kept, { done: 1, kept: 1 }])
+    expect(vowChoices(s, eve).map((v) => v.id)).not.toContain('sourire')
+    expect(takeVow(s, eve, 'tirelire')).toBe(true)
+    for (let i = 0; i < VOW_DAYS; i++) { s.totalDays++; checkVow(s) } // l'argent n'a pas bougé
+    expect(vowCount(s, eve)).toEqual({ done: 2, kept: 1 })
+    expect(takeVow(s, eve, 'coffre')).toBe(true)
+    for (let i = 0; i < VOW_DAYS; i++) { s.totalDays++; s.today.lost = i < 2 ? 50 : 0; checkVow(s) }
+    expect(vowCount(s, new Date(2027, 1, 1))).toEqual({ done: VOWS_A_YEAR, kept: 2 })
+    expect(vowChoices(s, eve)).toEqual([])
+    expect(vowChoices(s, new Date(2027, 11, 30)).map((v) => v.id)).toContain('sourire')
+    expect(s.news.map((n) => n.title)).toEqual(['Résolution tenue', 'Une résolution qui a vécu', 'Résolution tenue'])
+  })
+  it('des textes pour toutes les montagnes, et une sauvegarde abîmée ne bloque rien', () => {
+    for (const v of VOWS) {
+      expect(files, v.id).toContain(img(v.img))
+      expect(v.name.length, v.name).toBeLessThanOrEqual(45)
+      for (const t of [v.name, v.rule, v.kept, v.missed]) { expect(t, t).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée/i); expect(t.length, t).toBeLessThanOrEqual(150) }
+    }
+    const s = newGame()
+    s.totalDays = 4
+    for (const x of [NaN, -3, 99, Infinity]) { s.content.counters['resolution:choix'] = x; checkVow(s); expect(activeVow(s)).toBeNull() }
   })
 })
