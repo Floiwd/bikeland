@@ -9,6 +9,7 @@ export const NICKNAMES: { at: number; name: string; word: string }[] = [
   { at: 6, name: 'Œil de lynx', word: 'Tu as vu la tache sur ma cravate avant ma femme. Je suis impressionné.' },
   { at: 10, name: 'Mémoire d’éléphant', word: 'Tu te souviens de tout. Alors, où ai-je posé ma loupe ?' },
   { at: 15, name: 'Terreur des coupables', word: 'Hier, quelqu’un a avoué en te voyant arriver. Tu venais chercher un café.' },
+  { at: 20, name: 'Loupe d’or', word: 'Il n’y en a que deux dans le métier. L’autre, c’est moi, et je l’ai perdue.' },
 ]
 export const nickname = (s: GameState) => NICKNAMES.filter((x) => casesSolved(s) >= x.at).at(-1) ?? null
 
