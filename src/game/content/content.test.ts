@@ -7,6 +7,8 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
+import { VOICES, starReview } from './starReviews'
+import { MILESTONES, checkMilestones } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
 import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter } from './chronicles'
@@ -417,5 +419,33 @@ describe('objectifs et défis du jour', () => {
     expect(s.daily.done).toBe(false)
     checkDaily(s, true)
     expect(s.daily.done).toBe(true)
+  })
+})
+
+describe('avis des stars et visiteurs mémorables', () => {
+  it('chaque star a sa voix, et l’avis suit l’état du parc', () => {
+    expect(Object.keys(VOICES).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const s = newGame()
+    for (const { id } of STARS) for (let i = 0; i < 20; i++) {
+      s.pistes.lac.slots = [null, null, null, null]
+      s.pistes.lac.cond = 100
+      expect(starReview(s, id)).toMatchObject({ good: false })
+      s.pistes.lac.slots = ['bosses', 'table', 'virage', 'bosses']
+      const r = starReview(s, id)
+      expect(r.good).toBe(true)
+      expect(r.text).not.toContain('undefined')
+      s.pistes.lac.cond = 20
+      expect(starReview(s, id).good).toBe(false)
+    }
+  })
+  it('un cap de visiteurs est fêté une seule fois, sans rattrapage en rafale', () => {
+    const s = newGame()
+    s.stats.riders = 12000
+    s.news = []
+    const gems = s.gems
+    checkMilestones(s)
+    checkMilestones(s)
+    expect(s.news.map((n) => n.title)).toEqual(['10 000 visiteurs'])
+    expect(s.gems).toBe(gems + MILESTONES[3].gems)
   })
 })

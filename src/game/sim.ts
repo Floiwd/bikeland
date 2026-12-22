@@ -15,7 +15,8 @@ import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, ru
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
 import { themeDemand, themeSat, themeWear } from './content/seasons'
-import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef, starReview } from './events'
+import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef } from './events'
+import { starReview } from './content/starReviews'
 
 const WALK = 55
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
@@ -579,7 +580,7 @@ function finishVisit(s: GameState, r: Rider) {
   r.phase = 'gone'
   if (r.pro) return
   if (r.star) {
-    const rev = starReview(s, (id) => pisteFun(s, id))
+    const rev = starReview(s, r.star)
     const perk = STAR_PERK[r.star]
     const st = s.stars[r.star] ?? { visits: 0 }
     s.stars[r.star] = { visits: st.visits + 1, review: rev.text, day: s.totalDays }
