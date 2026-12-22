@@ -387,6 +387,33 @@ describe('décisions des jours de course', () => {
   })
 })
 
+describe('rythme des décisions', () => {
+  it('une décision tous les deux ou trois jours, jamais deux jours de suite sans suite prévue, et du neuf d’abord', () => {
+    let total = 0
+    for (let game = 0; game < 20; game++) {
+      const s = newGame()
+      s.xp = LEVEL_XP[8]
+      const ids: string[] = []
+      let last = -9
+      for (s.totalDays = 1; s.totalDays <= 40; s.totalDays++) {
+        planDilemma(s)
+        const id = s.content.dilemmaNext
+        if (!id) continue
+        if (!dilemmaById(id)!.followUp) expect(s.totalDays - last).toBeGreaterThan(1)
+        last = s.totalDays
+        s.time = s.content.dilemmaAt
+        tickDilemma(s)
+        ids.push(id)
+        s.content.dilemma = null
+      }
+      expect(new Set(ids).size).toBe(ids.length)
+      total += ids.length
+    }
+    expect(total / 20).toBeGreaterThan(13)
+    expect(total / 20).toBeLessThan(20)
+  })
+})
+
 describe('objectifs et défis du jour', () => {
   it('objectifs uniques, calculables dès une partie neuve', () => {
     const s = newGame()

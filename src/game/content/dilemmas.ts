@@ -328,7 +328,7 @@ const eligible = (s: GameState, d: Dilemma) =>
   && (!d.missing || !isBuilt(s, d.missing))
   && (!d.when || d.when(s))
 
-const DILEMMA_GAP = 2 // jours de calme entre deux décisions
+const DILEMMA_GAP = 1 // jours de calme entre deux décisions
 /** Chaque matin : une décision est-elle prévue aujourd'hui ? */
 export function planDilemma(s: GameState) {
   const c = s.content
@@ -338,10 +338,12 @@ export function planDilemma(s: GameState) {
   const due = c.followUps.find((f) => f.day <= s.totalDays)
   let id = due?.id
   if (due) c.followUps = c.followUps.filter((f) => f !== due)
-  else if (s.totalDays >= 3 && s.totalDays - c.lastDilemma > DILEMMA_GAP && Math.random() < 0.6) {
+  else if (s.totalDays >= 3 && s.totalDays - c.lastDilemma > DILEMMA_GAP && Math.random() < 0.75) {
     const list = DILEMMAS.filter((d) => eligible(s, d))
     const first = list.filter((d) => d.priority)
-    const from = first.length ? first : list
+    // les histoires jamais vues passent avant celles qui se répètent
+    const fresh = list.filter((d) => s.content.seen[d.id] === undefined)
+    const from = first.length ? first : fresh.length ? fresh : list
     id = from[Math.floor(Math.random() * from.length)]?.id
   }
   if (!id || !dilemmaById(id)) return
