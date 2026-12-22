@@ -5,6 +5,7 @@ import { PISTES } from '../../game/data'
 import type { Engine } from '../../game/engine'
 import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
 import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, raceAllowed, standings } from '../../game/content/races'
+import { markLabel, recordBoard } from '../../game/content/records'
 import { parkTeam, teamRider } from '../../game/content/team'
 import * as sim from '../../game/sim'
 import { eur, icon } from '../format'
@@ -33,6 +34,7 @@ export function Races({ engine: e }: { engine: Engine }) {
   const champ = s.content.championship
   const table = standings(s)
   const team = parkTeam(s)
+  const board = recordBoard(s)
   return (
     <>
       <h3 className="section">Compétitions</h3>
@@ -110,6 +112,16 @@ export function Races({ engine: e }: { engine: Engine }) {
         <details className="help">
           <summary>Derniers résultats</summary>
           {champ.results.slice(0, 6).map((r, i) => <p key={i}><b>{r.format}, {r.piste}</b> (saison {r.year})<br />1. {r.podium[0]} · 2. {r.podium[1]} · 3. {r.podium[2]}{r.story && <><br /><span className="muted">{r.story}</span></>}</p>)}
+        </details>
+      )}
+      {board.length > 0 && (
+        <details className="help">
+          <summary>Records des pistes</summary>
+          {board.map((x) => (
+            <p key={x.piste.id}><b>{x.piste.name}</b>
+              {x.marks.map((m) => <span key={m.format}><br />{formatOf(m.format).name} : <b>{markLabel(m.format, m.value)}</b>, {m.name} (saison {m.year})</span>)}
+            </p>
+          ))}
         </details>
       )}
       {champ.palmares.length > 0 && (
