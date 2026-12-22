@@ -32,5 +32,14 @@ void start()
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {})
+    // premier lancement : les fichiers déjà chargés n'ont pas pu passer par le cache, on lui en donne la liste
+    if (navigator.serviceWorker.controller) return
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      // laisse le temps au jeu de finir de charger ses images
+      setTimeout(() => {
+        const urls = performance.getEntriesByType('resource').map((r) => r.name)
+        navigator.serviceWorker.controller?.postMessage({ type: 'garder', urls })
+      }, 5000)
+    }, { once: true })
   })
 }

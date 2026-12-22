@@ -63,3 +63,24 @@ self.addEventListener('fetch', (e) => {
   else if (ART[path]) e.respondWith(cacheFirst(e, IMAGES, artKey(path), { cache: 'no-cache' }))
   else e.respondWith(networkFirst(e, e.request.mode === 'navigate' ? ROOT : url.href, 4000))
 })
+
+// Premier lancement : on garde ce que la page a chargé avant nous, plus les icônes et portraits de l'interface.
+self.addEventListener('message', (e) => {
+  if (e.data?.type !== 'garder') return
+  e.waitUntil((async () => {
+    const todo = new Map([[ROOT, PAGES]])
+    for (const u of e.data.urls) {
+      const url = u.split(/[?#]/)[0]
+      if (!url.startsWith(ROOT)) continue
+      const path = url.slice(ROOT.length)
+      if (path.startsWith('assets/')) todo.set(url, ASSETS)
+      else if (ART[path]) todo.set(ROOT + path, IMAGES)
+    }
+    for (const path of Object.keys(ART)) if (/^art\/(ui|portraits)\//.test(path)) todo.set(ROOT + path, IMAGES)
+    await Promise.all([...todo].map(async ([url, name]) => {
+      const key = name === IMAGES ? artKey(url.slice(ROOT.length)) : url
+      if (await caches.match(key, { cacheName: name })) return
+      try { await store(name, key, await fetch(url, { cache: 'no-cache' })) } catch { /* au prochain lancement */ }
+    }))
+  })())
+})
