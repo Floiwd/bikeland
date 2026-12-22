@@ -1,3 +1,4 @@
+import { NO_MONEY, refusal } from '../../game/content/refusals'
 import { BUILDINGS, LIGHT_COST, LIGHT_LEVEL, PISTES, STYLE, STYLE_NAME, elementById, pathLength, pointAt } from '../../game/data'
 import type { Engine } from '../../game/engine'
 import * as sim from '../../game/sim'
@@ -8,11 +9,16 @@ import { Sheet } from '../common/Sheet'
 import { haptic } from '../haptics'
 import { closePanel } from '../panels'
 import { Buy } from '../common/Buy'
+import { crewNote } from '../../game/content/crewNotes'
+import { nightView } from '../../game/content/lights'
 import { PisteElements } from './Progression'
+import { shaperIdea } from '../../game/content/ideas'
 import { shaperWord } from '../../game/content/shapers'
 import { contentImg } from '../content/img'
 import { fr } from '../content/text'
 import { TrailName } from '../content/TrailName'
+import { DescentCall } from '../content/Descent'
+import { Plaque } from '../content/Plaque'
 import { Legend } from '../content/Legend'
 import { PBar } from '../common/PBar'
 
@@ -37,6 +43,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
   const combos = st.open ? sim.pisteCombos(s, id) : []
   const filled = st.slots.filter(Boolean).length
   const unfolded = forced ?? true
+  const idea = st.open && unfolded ? shaperIdea(s, id) : null
   const word = st.open && unfolded ? shaperWord(s, id) : null
   const locked = !st.open && lvl < def.parkLevel
   const Head = onToggle && st.open ? 'button' : 'div'
@@ -63,19 +70,27 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
           {combos.length > 0 ? (
             <div className="combos">{combos.map((c, i) => <span key={i} className="combo-chip">{c.name} <b>+{c.bonus}</b></span>)}
               {sim.fullBonus(s, id) > 1 && <span className="combo-chip gold">Piste complète <b>×1,2</b></span>}</div>
-          ) : (
+          ) : !idea && (
             <p className="muted small">Enchaîne des éléments du même style ({STYLE_NAME.flow}, {STYLE_NAME.saut}, {STYLE_NAME.technique}) pour créer des combos.</p>
           )}
           <p className="shaper-word"><img src={contentImg(word!.img)} alt="" /><span><b>{word!.name}</b>{fr(`« ${word!.text} »`)}</span></p>
+          {idea && (
+            <div className="shaper-idea">
+              <p><b>L’idée de {idea.name}</b> <span className="muted">{idea.known ? idea.combo : 'combo jamais essayé'} · +{idea.bonus}</span><br />{fr(`« ${idea.text} »`)}</p>
+              <button className="btn gold" onClick={() => { haptic('light'); openSlot(e, id, idea.slot) }}>Essayer</button>
+            </div>
+          )}
+          <DescentCall engine={e} id={id} />
           <PisteElements id={id} />
           <div className="cond">
             <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
             {st.cond < 99 && <Buy cost={rc} label="Réparer" onBuy={() => e.repairPiste(id)} />}
           </div>
           {st.lit
-            ? <p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p>
+            ? <><p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p><p className="muted small">{fr(nightView(id))}</p></>
             : lvl < LIGHT_LEVEL ? <p className="muted small"><img className="inline" src={icon('nuit')} alt="" /> Éclairage nocturne au niveau {LIGHT_LEVEL}</p>
             : <Buy wide tone="night" cost={LIGHT_COST[def.level]} label="Éclairer pour les nocturnes" onBuy={() => e.lightPiste(id)} />}
+          <Plaque s={s} id={id} />
           <Legend s={s} id={id} />
           <TrailName key={id} id={id} />
           <button className="btn ghost wide" onClick={() => { const p = def.path[Math.floor(def.path.length / 2)]; e.select(null); closePanel(); e.focusOn(p.x, p.y) }}>Voir sur la carte</button>
@@ -99,6 +114,7 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const [open, setOpen] = useState<string | null>(() => PISTES.find((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes(null))?.id ?? null)
+  const crew = crewNote(s)
   const worn = PISTES.filter((p) => s.pistes[p.id].open && s.pistes[p.id].cond < 90)
   const total = worn.reduce((a, p) => a + sim.repairCost(s, p.id), 0)
   return (
@@ -107,13 +123,13 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
         <div className="manager">
           <img src={icon('upgrade-outils')} alt="" />
           <p className="grow"><b>{worn.length} pistes à entretenir</b><br /><span className="muted">L’usure fait baisser le fun</span></p>
-          <Buy cost={total} label="Tout" onBuy={() => (s.money >= total ? worn.forEach((p) => e.repairPiste(p.id)) : e.showToast('Pas assez d’argent'))} />
+          <Buy cost={total} label="Tout" onBuy={() => (s.money >= total ? worn.forEach((p) => e.repairPiste(p.id)) : e.showToast(refusal(s, NO_MONEY)))} />
         </div>
       )}
       {PISTES.map((p) => <PisteCard key={p.id} id={p.id} open={open === p.id} onToggle={() => { haptic('light'); setOpen(open === p.id ? null : p.id) }} />)}
       <div className="manager">
         <img src={icon('personnel')} alt="" />
-        <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">{s.crew ? 'Répare chaque nuit' : 'Répare toutes les pistes chaque nuit'} · {eur(sim.CREW_DAILY)} par jour</span></p>
+        <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">{s.crew ? 'Répare chaque nuit' : 'Répare toutes les pistes chaque nuit'} · {eur(sim.CREW_DAILY)} par jour</span><br /><span className="small"><b>{crew.names}</b><br />{fr(`« ${crew.text} »`)}</span></p>
         {!s.crew && <Buy cost={sim.CREW_COST} onBuy={() => e.hireCrew()} />}
       </div>
     </Sheet>

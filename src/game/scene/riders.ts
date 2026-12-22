@@ -4,10 +4,14 @@ import { PISTES, pathLength, type BuildingId } from '../data'
 import type { Engine } from '../engine'
 import type { Rider } from '../state'
 import { isBuilt } from '../sim'
+import { waves } from '../content/groupPhoto'
+import { isAsking } from '../content/askers'
+import { isRegular } from '../content/regulars'
 import { hasStory } from '../content/excuses'
 import { sfx } from '../../ui/audio'
 import type { ViewRect } from './sky'
 import { lotOf } from '../sim'
+import { groupSpot } from '../queue'
 import type { Frames } from './atlas'
 import { Pals } from './pals'
 import type { Particles } from './particles'
@@ -93,6 +97,8 @@ export class RidersLayer {
     this.pals = new Pals(depth, frames, shadowTex, CHARS)
   }
   private pals: Pals
+  /** peloton de la finale : tant qu'il est en piste, les coureurs du matin lui laissent la place */
+  racers: Rider[] = []
 
   /** À appeler quand les pistes changent : repère les aménagements le long de chaque tracé. */
   rebuild() {
@@ -197,7 +203,8 @@ export class RidersLayer {
     seen.clear()
     this.pals.begin()
     for (const b in SEATS) this.terraces[b] = lotOf(s, b as BuildingId)
-    for (const r of s.riders) {
+    for (const list of [s.riders, this.racers]) for (const r of list) {
+      if (r.pro && this.racers.length) continue
       if (r.phase === 'inNavette' || r.phase === 'gone' || (r.phase === 'inLift' && r.pisteId === 'rouge')) continue
       seen.add(r.id)
       const v = this.viewOf(r)
@@ -232,10 +239,16 @@ export class RidersLayer {
           this.setPose(v, (up ? 'monte' : 'marche') + (Math.floor(v.step / 7) % 2 ? '1' : '2'))
           h = Math.abs(Math.sin((v.step / 7) * Math.PI)) * 1
         } else {
+          const chat = r.phase === 'queueCaisse' ? groupSpot(r.tx, r.ty) : undefined
           if (seat) this.sit(v)
           else this.setPose(v, 'debout')
           h = seat ? 0 : Math.max(0, Math.sin(now * 1.6 + r.id)) * 0.4 // respiration
           if (seat) v.dir = seat.dir
+          else if (chat) {
+            v.dir = chat.dir
+            // chacun parle à son tour : celui qui raconte s'anime
+            if (hash(r.id + Math.floor(now / 2.5 + hash(r.id) * 4) * 17) < 0.3) h = Math.abs(Math.sin(now * 7 + r.id)) * 1.6
+          }
           else if (r.phase !== 'queueCaisse' || hash(r.id) < 0.25) v.dir = hash(r.id * 3 + Math.floor(now / 5 + hash(r.id) * 5)) < 0.5 ? 1 : -1
         }
       } else if (r.phase === 'inLift') {
@@ -246,6 +259,10 @@ export class RidersLayer {
         this.setPose(v, v.joy > 0 ? 'victoire' : 'roule1')
         if (v.joy > 0) h = Math.abs(Math.sin(now * 9)) * 2
       }
+
+      if (r.book && !r.fell && waves(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('ico-sat-bon', v.x, v.y) } // le groupe attend sa photo
+      if (r.asks && !r.fell && isAsking(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('ico-sat-moyen', v.x, v.y) } // il cherche quelqu’un du parc
+      if (r.regular && !r.fell && isRegular(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('coeur', v.x, v.y) } // l’habitué du jour se repère de loin
 
       v.h += (h - v.h) * (v.air ? 1 : Math.min(1, dt * 16))
       v.tilt += (tilt - v.tilt) * Math.min(1, dt * 8)
@@ -280,7 +297,14 @@ export class RidersLayer {
     this.updateEmotes(dt)
   }
 
-  private inView(v: View) {
+  /** Bulle au-dessus d'un coureur de la finale. */
+  show(key: string, at: { x: number; y: number }) { this.emote(key, at.x, at.y) }
+  /** Son entendu seulement si l'endroit est à l'écran, plus fort de près. */
+  hear(kind: 'cheer' | 'bell', at: { x: number; y: number }, vol: number) {
+    if (this.inView(at)) sfx(kind, vol * (0.25 + this.near * 0.75))
+  }
+
+  private inView(v: { x: number; y: number }) {
     const q = this.view
     return v.x > q.x && v.x < q.x + q.w && v.y > q.y && v.y < q.y + q.h
   }

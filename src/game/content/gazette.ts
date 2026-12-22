@@ -1,4 +1,9 @@
 // La gazette locale : une édition par semaine, écrite d'après ce qui s'est vraiment passé au parc.
+import { CRAFT_NEWS, PLAYS, craftRank } from './crafts'
+import { descents, freshWin } from './descent'
+import { ECHO_NEWS } from './echoes'
+import { caseName, lastCase } from './detective'
+import { LOCALS, chaptersOf } from './regulars'
 import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { fairPrice, isBuilt, pisteFun } from '../sim'
@@ -87,7 +92,7 @@ export const ANGLES: Angle[] = [
   // toujours possibles
   { id: 'comptoir', img: 'histoires/cafetiere', weight: 1, when: () => true, title: () => 'Le café du parc, ce lieu de pouvoir', lead: () => 'C’est là, entre deux tartines, que se décide l’avenir des virages. Nous y avons passé la semaine, par pure conscience professionnelle.' },
   { id: 'direct', img: 'histoires/roger', weight: 9, when: (s) => s.totalDays - (s.content.counters['direct:jour'] ?? -99) <= 7, title: () => 'Papi Roger au micro : la sono a survécu', lead: (s) => `La finale commentée en direct a réveillé trois villages. ${s.content.championship.results[0]?.podium[0] ?? 'Le vainqueur'} a gagné, dit-on. Personne n’a entendu le nom, Roger criait.` },
-  { id: 'excuses', img: 'histoires/photochute', weight: 4, when: (s) => excusesHeard(s) >= 3, title: () => 'Chutes : ce n’était jamais leur faute', lead: (s) => `Le parc tient un livre des excuses. ${excusesHeard(s)} pages déjà. Les vaches du secteur ont pris un avocat.` },
+  { id: 'excuses', img: 'histoires/photochute', weight: 4, when: (s) => excusesHeard(s) >= 3, title: () => 'Chutes : ce n’était jamais leur faute', lead: (s) => `Le parc tient un livre des excuses. ${excusesHeard(s)} pages déjà. Les animaux du secteur ont pris un avocat.` },
   { id: 'riposte', img: 'histoires/directeur', weight: 6, when: (s) => (s.content.counters['duel:dejoues'] ?? 0) > 0, title: () => 'Mega Ride : un plan génial, encore raté', lead: () => 'Le directeur parle d’une fuite. Son stagiaire a tout raconté à la boulangerie, à la poste, puis à la boulangerie.' },
   { id: 'farfelus', img: 'histoires/critique', weight: 5, when: (s) => featsDone(s) >= 2, title: (s) => `${featsDone(s)} records, et un notaire épuisé`, lead: () => '« J’ai fait dix ans d’études pour compter des tutus », confie l’homme de loi. Il précise que ce sont ses meilleures années.' },
   { id: 'surprises', img: 'surprises/canard', weight: 5, when: (s) => surprisesFound(s) >= 3, title: () => 'Mais qui pose tout ça ?', lead: (s) => `${surprisesFound(s)} objets ramassés au bord des pistes. La gendarmerie n’a pas de piste. Le parc, si, et c’est bien le problème.` },
@@ -111,6 +116,19 @@ export const ANGLES: Angle[] = [
   { id: 'lucette', img: 'histoires/tirefesses2', weight: 5, when: (s) => told(s, 'saga-lucette4'), title: () => 'Lucette, 87 ans, reprend du service', lead: () => 'Le tire-fesses de 1958 tourne à nouveau. « Ne vous retournez pas », répète-t-elle à chacun. Tout le monde se retourne. Elle sourit.' },
   { id: 'dolores', img: 'histoires/radiopirate2', weight: 5, when: (s) => told(s, 'saga-radio4'), title: () => 'Radio Coyote : cinquante ans d’antenne, un auditeur', lead: () => 'Ils sont désormais des centaines. Dolores continue d’annoncer la météo de 1974. Nos services météo ont demandé à la rencontrer.' },
   { id: 'teva', img: 'histoires/bouteille2', weight: 5, when: (s) => told(s, 'saga-bouteille4'), title: () => 'Il a traversé la mer pour une pente', lead: () => 'Teva a descendu sa première piste, puis l’a remontée à pied pour vérifier. Il confirme : « Elle penche vraiment. »' },
+  { id: 'firmin', img: 'objets/montre', weight: 5, when: (s) => chaptersOf(s, 'firmin') >= 5, title: () => 'Ils avaient rendez-vous il y a trente et un ans', lead: () => 'L’un lisait 10 h 17, l’autre 17 h 10. Firmin et Lucien se sont enfin trouvés en bas des pistes. L’horloger du village parle d’« un cas très instructif ».' },
+  { id: 'odette', img: 'objets/gateau', weight: 5, when: (s) => chaptersOf(s, 'odette') >= 5, title: () => 'Le gâteau qui se prépare en descendant', lead: () => 'La recette d’Odette commence par « Prendre un vélo ». Trois lecteurs l’ont essayée. Deux gâteaux sont arrivés, et tous les lecteurs.' },
+  { id: 'wanda', img: 'objets/canard', weight: 5, when: (s) => chaptersOf(s, 'wanda') >= 5, title: () => 'Roue arrière : un canard entre au jury', lead: () => 'Dix-sept secondes pour Wanda, et un arbitre en plastique que personne n’ose contester. La fédération réfléchit. Le canard flotte.' },
+  { id: 'ulysse', img: 'objets/ukulele', weight: 5, when: (s) => chaptersOf(s, 'ulysse') >= 5, title: () => 'La grille des tarifs, en do majeur', lead: () => 'Chaque mardi, Ulysse et sa complice chantent les prix du parc dans la file. On vient de loin, et on repart avec le tarif réduit dans la tête.' },
+  { id: 'perle', img: 'objets/carte', weight: 5, when: (s) => chaptersOf(s, 'perle') >= 5, title: () => 'La carte des endroits où il ne se passe rien', lead: () => 'Perle y a mis des cailloux, un banc et un silence. La mairie voulait y ajouter la mairie. Perle a répondu qu’elle passerait écouter.' },
+  { id: 'kevin', img: 'objets/chaussette', weight: 5, when: (s) => chaptersOf(s, 'kevin') >= 5, title: () => 'La chaussette rayée est retrouvée, fin des recherches', lead: () => 'Elle était dans l’autre. Les neuf chaussettes confiées à Kévin cherchent toujours leur propriétaire. Se présenter au bureau, avec le pied.' },
+  ...LOCALS.map((x): Angle => ({ id: x.id, img: x.img, weight: 5, when: (s) => chaptersOf(s, x.id) >= 5, title: () => x.une.title, lead: () => x.une.lead })),
+  ...PLAYS.map((id): Angle => ({ id: 'metier-' + id, img: id, weight: 4, when: (s) => craftRank(s, id) >= 3, title: () => CRAFT_NEWS[id].title, lead: () => CRAFT_NEWS[id].lead })),
+  { id: 'patron-champion', img: 'histoires/victoire', weight: 6, when: (s) => !!freshWin(s), title: (s) => `Le patron du parc bat ${freshWin(s)} au chrono`, lead: () => 'Le chronomètre a été vérifié, puis pesé, puis vérifié. « Je connaissais un peu la piste », a déclaré le vainqueur, qui en est propriétaire.' },
+  { id: 'patron-roule', img: 'histoires/virage', weight: 3, when: (s) => descents(s) >= 3 && lately(s, 'descente-jour'), title: () => 'Mais qui est ce rider qui a les clés du portail ?', lead: () => 'On le voit chaque jour ou presque, seul, à lire le terrain comme un journal. Notre journal, justement, l’a reconnu : c’est le patron. Il roule. Et il range derrière lui.' },
+  ...ECHO_NEWS,
+  { id: 'enquete-ok', img: 'histoires/moustache', weight: 6, when: (s) => !!lastCase(s, 7)?.solved, title: (s) => `« ${caseName(s)} » : l’affaire est résolue`, lead: () => 'La direction du parc a trouvé avant la gendarmerie, qui n’était pas au courant. Hippolyte, détective du dimanche, parle d’une « belle collaboration ». Il tenait la loupe.' },
+  { id: 'enquete-non', img: 'histoires/moustache', weight: 4, when: (s) => lastCase(s, 7)?.solved === false, title: (s) => `« ${caseName(s)} » : la vérité éclate enfin`, lead: () => 'Le parc a cherché, puis Hippolyte a expliqué. « Je le savais depuis le début », dit-il. Son carnet, que nous avons vu, contient surtout une recette de soupe.' },
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },
   { id: 'dictionnaire', img: 'histoires/carnet', weight: 1, when: () => true, title: () => 'Parlez-vous le rider ?', lead: () => '« Ça passe » signifie « je n’ai pas regardé ». « Petite montée » signifie « prends à manger ». Notre lexique complet, à découper.' },
   { id: 'sondage', img: 'histoires/randonneurs', weight: 1, when: () => true, title: () => 'Sondage : 100 % des riders ont mal quelque part', lead: () => 'Parmi eux, 94 % reviennent le lendemain. Les 6 % restants sont revenus le soir même.' },
@@ -133,7 +151,7 @@ export const SAGA = [
   'À VENDRE tandem, un seul tour, à cause d’un heureux événement. Cherchons plutôt une remorque. R. et P.',
   // deuxième histoire : le nain de jardin de M. Bouvier
   'DISPARU nain de jardin, bonnet rouge, air sérieux. Récompense. M. Bouvier, 4, chemin du Lavoir.',
-  'REÇU une carte postale signée de mon nain. Il est au sommet de la noire. Il dit qu’il va bien. M. Bouvier.',
+  'REÇU une carte postale signée de mon nain. Il est au départ de la rouge. Il dit qu’il va bien. M. Bouvier.',
   'AU NAIN. Rentre, les géraniums te demandent. M. Bouvier.',
   'REÇU une photo : il porte maintenant un casque. Au moins, il est prudent. M. Bouvier.',
   'À CELUI QUI PROMÈNE MON NAIN. Il craint le gel. Il y a une petite écharpe sur ma boîte aux lettres. M. Bouvier.',
@@ -179,12 +197,12 @@ export const ADS = [
   'TROUVÉ chaussure droite sur le toit de la navette. Nous sommes inquiets pour la suite.',
   'CHERCHE le monsieur qui a dit « suivez-moi, je connais ». Nous sommes rentrés jeudi.',
   'VENDS compteur de vélo. Ses chiffres sont vexants.',
-  'À DONNER chaton très calme, élevé au bord d’une piste noire. Plus rien ne l’étonne.',
+  'À DONNER chaton très calme, élevé au bord d’une piste rouge. Plus rien ne l’étonne.',
   'REMPLACE selle dure par selle confortable. Urgent. Vraiment.',
   'CHERCHE témoins de mon saut de samedi. Personne ne me croit.',
   'VENDS remorque enfant. L’enfant a dix-neuf ans.',
   'RECHERCHE recette du cookie du snack. Offre en échange celle de ma grand-mère, qui n’est pas au courant.',
-  'ATELIER de respiration avant départ de piste noire. On inspire, on expire, on y va quand même.',
+  'ATELIER de respiration avant départ de piste rouge. On inspire, on expire, on y va quand même.',
   'PERDU la notion du temps, dimanche. Ne pas rapporter.',
   'VENDS trottinette. J’ai compris.',
   'CHERCHE maison près du parc, trois chambres, garage pour onze vélos.',
@@ -194,7 +212,7 @@ export const ADS = [
   'ÉCHANGE belle-mère très gentille contre place dans la navette de neuf heures.',
   'VENDS carte du parc dessinée de mémoire. Quelques surprises.',
   'CHERCHE groupe de musique pour encourager mon mari dans la montée. Durée : longue.',
-  'TROUVÉ dentier au bas de la noire. Il sourit encore.',
+  'TROUVÉ dentier au bas de la rouge. Il sourit encore.',
   'LOUE mon jardin aux riders fatigués. Hamac, citronnade, silence de ma part.',
   'VENDS réveil. Il gagne toujours.',
   'CHERCHE traducteur pour comprendre mon mécanicien.',

@@ -1,4 +1,5 @@
 // Écrans de la progression longue : label et talents, trophées, formation des gérants, renforcement des éléments.
+import { fr } from '../content/text'
 import { useState } from 'react'
 import { BUILDINGS, elementById, levelOf, type BuildingId } from '../../game/data'
 import {
@@ -6,7 +7,11 @@ import {
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
 import { happyVisits, letterImg, visitLabel } from '../../game/content/letters'
+import { nextParkTheme } from '../../game/content/seasons'
+import { lower } from '../../game/content/festival'
+import { crownAhead } from '../../game/content/crowns'
 import { goodbyes, nextHeir } from '../../game/content/farewell'
+import { TROPHY_TITLES, trophyTitle } from '../../game/content/trophyTitles'
 import { Letters } from '../content/Letters'
 import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
@@ -14,6 +19,10 @@ import { contentImg } from '../content/img'
 import { requestLine } from '../../game/content/requests'
 import { midwayLine, offerLine, PARTNERS, partnerImg } from '../../game/content/partners'
 import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
+import { complaint, nothingWrong } from '../../game/content/complaints'
+import { courseWord, nextCourse } from '../../game/content/courses'
+import { extraFun, workName } from '../../game/content/reinforce'
+import { PERK_TALES, TALENT_TALES, tale } from '../../game/content/perkTales'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
@@ -29,13 +38,18 @@ export function ManagerTraining({ id }: { id: BuildingId }) {
   const max = st.mlv >= MANAGER_MAX
   const cost = managerCost(base, st.mlv)
   const pct = (l: number) => Math.round(l * MANAGER_BONUS * 100)
+  const word = courseWord(id, st.mlv)
   return (
+    <>
     <div className="manager">
       <img src={icon('personnel')} alt="" />
       <p className="grow"><b>Formation · {st.mlv}/{MANAGER_MAX}</b><br />
-        <span className="muted">Recettes ici : +{pct(st.mlv)} %{!max && <> → <b className="up">+{pct(st.mlv + 1)} %</b></>}</span></p>
+        <span className="muted">Recettes ici : +{pct(st.mlv)} %{!max && <> → <b className="up">+{pct(st.mlv + 1)} %</b></>}</span>
+        {!max && <><br /><span className="muted">{fr(`Prochain stage : « ${nextCourse(st.mlv)} »`)}</span></>}</p>
       {max ? <span className="max">Max</span> : <Buy cost={cost} repeat onBuy={() => e.trainManager(id)} />}
     </div>
+    {word && <p className="small">{fr(`Son avis sur les stages : « ${word} »`)}</p>}
+    </>
   )
 }
 
@@ -59,7 +73,9 @@ export function PisteElements({ id }: { id: string }) {
               <img src={`${ART}${el}.png`} alt="" />
               <div className="grow">
                 <b>{elementById(el).name}</b>
-                <span className="muted">Renfort {lv}/{ELEMENT_MAX}</span>
+                <span className="muted">Renfort {lv}/{ELEMENT_MAX}{lv > 0 && fr(` · ${workName(el, lv)}`)}</span>
+                {lv > 0 && <span className="muted">{fr(`Plaisir : +${extraFun(lv)} %`)}</span>}
+                {!max && <span className="up small">{fr(`Ensuite : ${workName(el, lv + 1)}, +${extraFun(lv + 1)} % de plaisir`)}</span>}
                 <button className="link" onClick={() => e.select({ type: 'slot', pisteId: id, slot: i, sx: window.innerWidth / 2, sy: window.innerHeight / 2 })}>Remplacer</button>
               </div>
               {max ? <span className="max">Max</span> : <Buy cost={cost} repeat onBuy={() => e.upgradeElement(id, i)} />}
@@ -74,6 +90,8 @@ export function PisteElements({ id }: { id: string }) {
 export function LabelSection() {
   const e = useEngine()
   const s = e.state
+  const crown = crownAhead(s)
+  const year = nextParkTheme(s)
   const [confirm, setConfirm] = useState(false)
   const p = s.prestige
   const can = canPrestige(s)
@@ -96,6 +114,8 @@ export function LabelSection() {
             <p className="small"><b>Tu perds</b> l’argent, le niveau, les pistes, les terrains et les bâtiments de cette montagne.<br /><b>Tu gardes</b> les étoiles, les talents, les gemmes, les trophées, les objectifs et les autres montagnes. Une copie de ta partie est faite avant.</p>
             <div className="farewell">
               <p className="heir"><img src={contentImg(nextHeir(s).img)} alt="" /><span><b>Repreneur : {nextHeir(s).name}</b><br /><span className="muted">{nextHeir(s).about}</span></span></p>
+              {crown && <p className="heir"><img src={contentImg('histoires/casques-or')} alt="" /><span><b>Champion du parc : {crown.name}</b><br /><span className="muted">{fr(`${crown.points} points. Le titre est remis juste avant ton départ.`)}</span></span></p>}
+              <p className="heir"><img src={contentImg('histoires/an-' + year.id)} alt="" /><span><b>Ton prochain parc : {lower(year.name)}</b><br /><span className="muted">{fr(`${year.effect} pendant toute la première saison.`)}</span></span></p>
               {goodbyes(s).map((g) => (
                 <p key={g.id} className="dare"><img src={contentImg('gerants/' + g.id)} alt="" /><span><b>{g.name}</b> {g.follows ? 'te suit' : 'reste au parc'}<br />« {g.line} »</span></p>
               ))}
@@ -116,6 +136,7 @@ export function LabelSection() {
               <li key={t.id}>
                 <div className="grow">
                   <b>{t.name} · {l}/{t.max}</b>
+                  <span className="small">{fr(tale(TALENT_TALES[t.id], l, t.max))}</span>
                   {l > 0 && <span className="muted">{t.effect(l)}</span>}
                   {!max && <span className="up small">{l > 0 ? 'Ensuite : ' : ''}{t.effect(l + 1)}</span>}
                 </div>
@@ -145,15 +166,18 @@ export function TrophiesSection() {
           const v = t.value(s)
           const fmt = (n: number) => (t.money ? eur(n) : Math.floor(n).toLocaleString('fr-FR'))
           const ready = trophyReady(s, t)
+          const title = trophyTitle(t.id, tier)
           return (
-            <li key={t.id} className={ready ? 'done' : ''}>
+            <li key={t.id} className={'trophy' + (ready ? ' done' : '')}>
+              <img className={tier ? '' : 'off'} src={contentImg(TROPHY_TITLES[t.id].img)} alt="" loading="lazy" />
               <div className="grow">
                 <b>{t.name} · palier {tier}/{t.tiers.length}</b>
+                {title && <p className="small"><b>{title[0]}</b><br />{title[1]}</p>}
                 {goal !== undefined
                   ? <><PBar v={v / goal} /><span className="muted">{fmt(Math.min(v, goal))} / {fmt(goal)} {t.what} · {trophyGems(tier)} gemmes</span></>
                   : <span className="muted">Tous les paliers sont atteints</span>}
               </div>
-              {goal !== undefined && <button className="btn gold" disabled={!ready} onClick={() => e.claimTrophy(t.id)}>Prendre</button>}
+              {ready && <button className="btn gold" onClick={() => e.claimTrophy(t.id)}>Prendre</button>}
             </li>
           )
         })}
@@ -207,11 +231,11 @@ export function Woes() {
   return (
     <>
       <h3 className="section">Ce qui a déplu hier</h3>
-      {list.length === 0 && <p className="muted">Rien à signaler, les riders sont repartis contents.</p>}
+      {list.length === 0 && <p className="muted">{fr(nothingWrong(s))}</p>}
       <ul className="rows">
         {list.map((w) => (
           <li key={w.key}>
-            <div className="grow"><b>{w.label}</b><span className="muted">−{w.pts.toLocaleString('fr-FR')} points de satisfaction par rider · {w.fix}</span></div>
+            <div className="grow"><b>{w.label}</b>{complaint(s, w.key) && <span>{fr(`« ${complaint(s, w.key)} »`)}</span>}<span className="muted">−{w.pts.toLocaleString('fr-FR')} points de satisfaction par rider · {w.fix}</span></div>
             {w.building && <button className="btn green" onClick={() => e.select({ type: 'building', id: w.building! })}>Voir</button>}
           </li>
         ))}
@@ -255,6 +279,7 @@ export function GemPerks() {
             <li key={p.id}>
               <div className="grow">
                 <b>{p.name} · {l}/{p.max}</b>
+                <span className="small">{fr(tale(PERK_TALES[p.id], l, p.max))}</span>
                 <span className="muted">{p.effect(l)}</span>
                 {!max && <span className="up small">{p.effect(l + 1)}</span>}
               </div>

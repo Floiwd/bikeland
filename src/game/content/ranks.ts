@@ -9,7 +9,7 @@ export const RANKS: Rank[] = [
   { level: 6, name: 'Le détour qui vaut la peine', word: 'Le GPS te propose tout seul. Il insiste, même.' },
   { level: 7, name: 'Le repaire des mordus', word: 'On reconnaît tes habitués à leurs mollets et à leur bonne humeur.' },
   { level: 8, name: 'L’adresse qu’on se refile', word: 'Un rider a refusé de dire où il avait roulé. Son maillot l’a trahi.' },
-  { level: 9, name: 'La carte postale du coin', word: 'Ton parc est au présentoir de la gare, entre la vache et le coucher de soleil.' },
+  { level: 9, name: 'La carte postale du coin', word: 'Ton parc est au présentoir de la gare, entre le chaton et le coucher de soleil.' },
   { level: 10, name: 'Le grand parc', word: 'Plus personne ne dit « le petit parc ». Même ceux qui l’aimaient bien petit.' },
   { level: 11, name: 'La capitale du virage', word: 'Une école d’ingénieurs a mesuré tes virages. Elle a repris une deuxième part de tarte.' },
   { level: 12, name: 'Le rêve des écoliers', word: 'À la question du métier, trois enfants ont répondu : « Le bike park. »' },

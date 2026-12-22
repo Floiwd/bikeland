@@ -142,6 +142,15 @@ export class Camera {
   /** Centre doucement la vue sur un point du monde. */
   flyTo(x: number, y: number) { this.target = { x, y } }
 
+  /** Suit un point qui bouge, assez près pour bien le voir ; faux si le joueur a repris la main. */
+  chase(x: number, y: number, dtMs: number): boolean {
+    if (this.pointers.size) return false
+    const near = Math.min(this.maxZoom, this.minZoom * 3.4)
+    if (this.zoom < near) this.setZoom(Math.min(near, this.zoom * (1 + dtMs * 0.0011)), this.W / 2, this.H * 0.42)
+    this.target = { x, y }
+    return true
+  }
+
   /** Inertie après un lâcher. */
   update(dtMs: number) {
     if (this.target && !this.pointers.size) {

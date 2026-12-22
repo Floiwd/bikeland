@@ -33,6 +33,8 @@ export interface Rider {
   skin?: string // sprite particulier (pro, star)
   pro?: boolean // coureur d'une compétition
   star?: string // rider star
+  asks?: boolean // a une question à poser (content/askers.ts)
+  regular?: string // habitué du jour (content/regulars.ts)
   hi?: boolean // déjà salué par le joueur
   book?: number // réservation de groupe
   n?: number // personnes représentées par ce rider quand l'affluence dépasse l'affichage (1 par défaut)

@@ -1,12 +1,12 @@
 // L'arbre des fêtes à l'entrée du parc, du 15 décembre au 3 janvier : sapin, cactus ou palmier selon la montagne.
 import { Assets, Sprite, type Container, type Texture } from 'pixi.js'
 import { giftIndex, giftWaiting } from '../content/holidays'
-import { SPOTS, WORLD_ID } from '../data'
+import { WORLD_ID } from '../data'
+import { TREE } from '../queue'
 import type { GameState } from '../state'
 import type { Particles } from './particles'
 
 const HEIGHT = 92 // en unités du monde
-export const TREE = { x: SPOTS.caisse.x + 118, y: SPOTS.caisse.y - 22 }
 
 export class HolidayTree {
   private sp?: Sprite

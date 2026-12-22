@@ -6,6 +6,9 @@ import type { Engine } from '../../game/engine'
 import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
 import { proFace } from '../../game/content/autographs'
 import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, formatOpen, nextFormat, raceAllowed, standings } from '../../game/content/races'
+import { POSTERS, tierWord } from '../../game/content/racePosters'
+import { crownWords } from '../../game/content/crowns'
+import { favourites } from '../../game/content/pronos'
 import { markLabel, recordBoard } from '../../game/content/records'
 import { parkTeam, teamRider } from '../../game/content/team'
 import { Coach } from './Coach'
@@ -57,9 +60,18 @@ export function Races({ engine: e }: { engine: Engine }) {
           <div className="chips">
             {FORMATS.filter((x) => formatOpen(s, x)).map((x) => <button key={x.id} className={'pick' + (x.id === format ? ' on' : '')} onClick={() => setFormat(x.id)}>{x.name}</button>)}
           </div>
-          <p className="muted">{f.desc} Les sponsors paient mieux avec {f.tip}.</p>
+          <section className="poster">
+            <img src={contentImg('histoires/' + POSTERS[f.id][0])} alt="" />
+            <div>
+              <h4>{f.name}</h4>
+              <p>{fr(f.desc)}</p>
+              <p className="poster-says">{fr(`« ${POSTERS[f.id][1]} »`)} <span className="muted">Le speaker</span></p>
+            </div>
+            <p className="poster-foot"><b>Tracé idéal :</b> {f.tip}. Les sponsors paieront mieux.</p>
+            <div className="poster-pros"><b>À suivre :</b>{favourites(s, f.id).slice(0, 3).map((p) => <span key={p.name}><Face name={p.name} />{p.name.split(' ')[0]}</span>)}</div>
+          </section>
           {soon && <p className="muted small">{fr(`Nouveau format dans ${soon.left} course${soon.left > 1 ? 's' : ''}.`)}</p>}
-          {ok.length === 0 ? <p className="event-box">{f.lit ? 'Il te faut une piste éclairée, bleue, rouge ou noire.' : `Il te faut une piste ${f.levels.join(', ')} ouverte.`}</p> : (
+          {ok.length === 0 ? <p className="event-box">{f.lit ? 'Il te faut une piste éclairée, bleue, rouge ou noire.' : `Il te faut une piste ${f.levels.join(', ').replace(/, (?=[a-z]+$)/, ' ou ')} ouverte.`}</p> : (
             <>
               <div className="chips">
                 {ok.map((p) => (
@@ -71,7 +83,7 @@ export function Races({ engine: e }: { engine: Engine }) {
               {COMPET_TIERS.map((t, i) => (
                 <div className="manager" key={t.name}>
                   <img src={icon('competition')} alt="" />
-                  <p className="grow"><b>{t.name}</b><br /><span className="muted">{t.pros} pros · points ×{i + 1} · {lvl < t.level ? `niveau ${t.level}` : `gains ×${String(t.prize).replace('.', ',')}`}</span></p>
+                  <p className="grow"><b>{t.name}</b><br /><span className="muted">{t.pros} pros · points ×{i + 1} · {lvl < t.level ? `niveau ${t.level}` : `gains ×${String(t.prize).replace('.', ',')}`}</span>{lvl >= t.level && <span className="small tier-word">{fr(tierWord(i, s.totalDays))}</span>}</p>
                   {!pick || lvl < t.level ? <button className="btn gold" disabled>{eur(t.cost)}</button> : <Buy tone="gold" cost={t.cost} onBuy={() => e.organizeCompetition(pick, i, format)} />}
                 </div>
               ))}
@@ -136,7 +148,7 @@ export function Races({ engine: e }: { engine: Engine }) {
       {champ.palmares.length > 0 && (
         <details className="help">
           <summary>Palmarès</summary>
-          {champ.palmares.map((r) => <p key={r.year}>Saison {r.year} : <b>{r.name}</b>, {r.points} points{r.sponsored ? ', sous tes couleurs' : ''}</p>)}
+          {champ.palmares.map((r, i) => <p key={i}>{r.park && r.park > 1 ? `Parc n° ${r.park}, saison` : 'Saison'} {r.year} : <b>{r.name}</b>, {r.points} points{r.sponsored ? ', sous tes couleurs' : ''}{crownWords(r.name) && <><br /><span className="muted">{fr(`« ${crownWords(r.name)} »`)}</span></>}</p>)}
         </details>
       )}
     </>

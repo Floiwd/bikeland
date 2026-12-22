@@ -7,7 +7,7 @@ export const SEQUEL_DILEMMAS: Dilemma[] = [
     text: 'Ils reviennent à l’endroit de la demande, avec une remorque derrière le vélo. Dedans, Lison, cinq mois, dort à poings fermés.',
     choices: [
       { label: 'Lui offrir un forfait à vie', text: 'Numéro 0001, au nom de Lison. Elle bave dessus, ce qui vaut signature.', out: { rep: 5, sat: [4, 4] } },
-      { label: 'Planter un arbre à l’arrivée', cost: 0.05, text: 'Un petit mélèze, avec un ruban. Les habitués le contournent déjà avec un signe de tête.', out: { sat: [5, 6] } },
+      { label: 'Planter un arbre à l’arrivée', cost: 0.05, text: 'Un tout petit arbre, avec un grand ruban. Les habitués le contournent déjà avec un signe de tête.', out: { sat: [5, 6] } },
     ],
   },
   {

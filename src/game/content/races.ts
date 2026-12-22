@@ -1,4 +1,5 @@
 // Compétitions : formats, coureurs, résultats et championnat de la saison.
+import { crownWords } from './crowns'
 import { PISTES, STYLE, WORLD_ID, type Level, type Style, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { pisteFun } from '../sim'
@@ -81,13 +82,15 @@ export const PROS: Pro[] = [
   pro('Pablo Reyes', 'Medellín', 'part dernier, finit devant', 86, 76, 74),
   pro('Solène Dubois', 'Le Puy', 'répare plus vite que son ombre', 76, 66, 92),
 ]
+/** Tenue sur la piste : celle de la star du parc, ou une des trois tenues de course. */
+export const racerSkin = (name: string) => teamRider(name)?.id ?? `pro${1 + (Math.max(0, PROS.findIndex((p) => p.name === name)) % 3)}`
 export const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
 
 export interface RaceResult { day: number; year: number; format: string; tier: number; piste: string; podium: string[]; story?: string }
 export interface Championship {
   points: Record<string, number>
   results: RaceResult[]
-  palmares: { year: number; name: string; points: number; sponsored: boolean }[]
+  palmares: { year: number; park?: number; name: string; points: number; sponsored: boolean }[] // park : absent des titres anciens
   sponsored: string | null // coureur parrainé cette saison
 }
 
@@ -275,18 +278,20 @@ export function recordRace(s: GameState, order: Pro[], prize: number): { podium:
 export const standings = (s: GameState) =>
   Object.entries(s.content.championship.points).sort((a, b) => b[1] - a[1]).map(([name, points]) => ({ name, points }))
 
-/** Fin de saison : sacre le champion et remet les compteurs à zéro. */
-export function closeSeason(s: GameState, year: number) {
+/** Fin de saison, ou parc transmis (`handover`) : sacre le champion et remet les compteurs à zéro. */
+export function closeSeason(s: GameState, year: number, handover = false) {
   const c = s.content.championship
   const [first] = standings(s)
   if (first) {
     const sponsored = first.name === c.sponsored
-    c.palmares = [{ year, name: first.name, points: first.points, sponsored }, ...c.palmares].slice(0, 20)
+    c.palmares = [{ year, park: s.prestige.count + 1, name: first.name, points: first.points, sponsored }, ...c.palmares].slice(0, 20)
     const home = !sponsored && !!teamRider(first.name)
     if (sponsored || home) s.gems += 30
-    const text = `${first.name} remporte le championnat du parc avec ${first.points} points.${sponsored ? ' C’est ton coureur : +30 gemmes !' : home ? ' Le titre reste au parc : +30 gemmes !' : ''}`
-    s.news.push({ title: `Champion de la saison ${year}`, text, img: proFace(first.name) ?? (teamRider(first.name) ? 'portraits/' + teamRider(first.name)!.id : 'competition') })
-    addJournal(s, `Champion de la saison ${year}`, text, 'ico-trophee-or')
+    const words = crownWords(first.name)
+    const title = handover ? 'Un dernier podium avant de partir' : `Champion de la saison ${year}`
+    const text = `${first.name} remporte le championnat du parc avec ${first.points} points.${words ? ` « ${words} »` : ''}${sponsored ? ' C’est ton coureur : +30 gemmes !' : home ? ' Le titre reste au parc : +30 gemmes !' : ''}`
+    s.news.push({ title, text, img: proFace(first.name) ?? (teamRider(first.name) ? 'portraits/' + teamRider(first.name)!.id : 'competition') })
+    addJournal(s, title, text, 'ico-trophee-or')
   }
   c.points = {}
   c.sponsored = null

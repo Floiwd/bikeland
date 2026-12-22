@@ -1,4 +1,17 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { claimMonthGoal, monthGoal } from './content/monthGoals'
+import { upgradeTale } from './content/upgradeTales'
+import { touchLandmark } from './content/landmarks'
+import { tillFind } from './content/tillFinds'
+import { launchCampaign } from './content/campaigns'
+import { lightUp } from './content/lights'
+import { placeOf } from './content/places'
+import { workDone } from './content/reinforce'
+import { courseDone } from './content/courses'
+import { houseStage, noteHouse } from './content/houseNames'
+import { BRAVOS } from './content/bravos'
+import { PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './content/gestures'
+import { trophyTitle } from './content/trophyTitles'
 import { handKeys } from './content/farewell'
 import type { BuildingId, Constructible, Style } from './data'
 import { deserialize, newGame, serialize, type GameState } from './state'
@@ -10,6 +23,38 @@ import { openBuilding, openTrail } from './content/openings'
 import { introduce } from './content/staff'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
+import { AUTOGRAPHS } from './content/autographs'
+import { finishOrders, orders, type Order } from './content/orders'
+import { finishMud, lumps, type Lump } from './content/mud'
+import { finishPump } from './content/pump'
+import { finishSky } from './content/sky'
+import { takeTicket } from './content/show'
+import { ASKED, finishTidy } from './content/tidy'
+import { finishParcels, type Drop } from './content/parcel'
+import { keepRide, wheelRider } from './content/wheelRiders'
+import { finishRide, finishWheel, type Feat } from './content/freewheelRun'
+import { ROUNDS, finishEncore } from './content/encore'
+import { finishLeaps, type Leap } from './content/leap'
+import { facts, finishTimeline, type Fact } from './content/timeline'
+import { stampTour } from './content/tour'
+import { accuse } from './content/mystery'
+import { host } from './content/hosting'
+import { finishPhotos, shots, type Point as Aim, type Shot } from './content/photos'
+import { bikes, finishRepairs, type BenchId, type Bike } from './content/repairs'
+import { rivalToday, type RivalToday } from './content/rivals'
+import { descent, descentDone, finishDescent, type Passage } from './content/descent'
+import { answer, isAsking, question, type Question } from './content/askers'
+import { GROUP_PHOTO_GEMS, shootGroup } from './content/groupPhoto'
+import { lastPage } from './content/memoirs'
+import { refusal } from './content/refusals'
+import { markEnd } from './content/epilogues'
+import { eventText } from './content/eventEffects'
+import { rememberTalk } from './content/goodnights'
+import { DUO_GEMS, crossPaths } from './content/duos'
+import { claimRounds } from './content/rounds'
+import { talkRegular } from './content/regulars'
+import { RACER_GEMS, meetRacer, racerOf, racersMet } from './content/racerTalk'
+import { STAR_GEMS, meetStar } from './content/starTalk'
 import { riderAt, riderName, riderThought } from './content/thoughts'
 import { claimDaily } from './daily'
 import { claimAlbum, noteAlbum } from './content/album'
@@ -17,6 +62,8 @@ import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
 import { findItem } from './content/lostfound'
 import { setParkName } from './content/parkname'
+import { closeSeason } from './content/races'
+import { announceTheme } from './content/seasons'
 import { writePage } from './content/yearbook'
 import { UNMASKED, isInspector, unmask } from './content/guide'
 import { pickSurprise } from './content/surprises'
@@ -38,7 +85,7 @@ import { EXCUSES, EXCUSE_GEMS, excusesHeard, fallenAt, hearExcuse } from './cont
 import { counterPloy, ployOf } from './content/ploys'
 import { ring } from './content/raceLive'
 import { sponsorPro } from './content/races'
-import { starDef } from './events'
+import { STARS, starDef } from './events'
 import { resolveDilemma, type Resolution } from './content/dilemmas'
 import { BUILDINGS, EVENTS, PISTES, WORLD_ID, levelOf } from './data'
 import { fr } from '../ui/content/text'
@@ -77,6 +124,8 @@ export class Engine {
   private newsTimer = 0
   /** demande à la caméra de se centrer sur un point du monde */
   focus: { x: number; y: number; id: number } | null = null
+  /** la caméra suit le premier de la finale, jusqu'à ce que le joueur touche la carte */
+  chasing = false
   private uiTimer = 0
 
   constructor() {
@@ -203,10 +252,23 @@ export class Engine {
       this.structVersion++
       if (this.lastDay && s.event) {
         const ev = EVENTS.find((e) => e.id === s.event)
-        if (ev) this.showBanner(ev.name, ev.desc, ev.scene ? 'histoires/' + ev.scene : ev.icon)
+        if (ev) this.showBanner(ev.name, eventText(ev), ev.scene ? 'histoires/' + ev.scene : ev.icon)
       }
       this.lastDay = s.totalDays
     }
+  }
+  /** L'étiquette du jour, touchée : l'annonce du matin revient, sans attendre son tour. */
+  retellEvent() {
+    const ev = sim.eventDef(this.state)
+    if (ev) this.showBanner(ev.name, eventText(ev), ev.scene ? 'histoires/' + ev.scene : ev.icon)
+  }
+  /** L'étiquette de la star, touchée : la carte va vers elle si elle est là. */
+  findStar() {
+    const s = this.state, star = STARS.find((x) => x.id === s.starToday)
+    if (!star) return
+    const r = s.riders.find((x) => x.star === star.id && x.phase !== 'gone')
+    if (r) this.focusOn(r.x, r.y)
+    this.showToast(r ? `${star.name} est ici. Touche son vélo pour lui parler.` : `${star.name} n’est pas sur les pistes pour l’instant.`)
   }
   showBanner(title: string, text: string, img?: string) {
     this.banner = { title, text, id: Date.now(), img }
@@ -222,7 +284,7 @@ export class Engine {
       sfx('buy')
       if (okText) this.showToast(okText)
       this.save()
-    } else { haptic('light'); sfx('error'); this.showToast(r.reason) }
+    } else { haptic('light'); sfx('error'); this.showToast(refusal(this.state, r.reason)) }
     this.notify()
     return r.ok
   }
@@ -238,6 +300,196 @@ export class Engine {
     return true
   }
   nameParc(name: string) { setParkName(this.state, name); this.notify(); this.save() }
+  question: (Question & { who: string }) | null = null // la question d'un visiteur, affichée en grand
+  answerQuestion(choice: number) {
+    const r = this.question && answer(this.state, this.question, choice)
+    if (!r) return null
+    haptic(r.good ? 'success' : 'light'); sfx(r.good ? 'coin' : 'error')
+    this.notify(); this.save()
+    return r
+  }
+  closeQuestion() { this.question = null; this.notify() }
+  descending: { id: string; run: Passage[]; rival: RivalToday | null; picks: number[]; fast: boolean } | null = null // la descente du patron, figée au départ : minuit peut passer
+  openDescent(id: string, fast = false) { this.descending = { id, run: descent(this.state, id), rival: rivalToday(this.state), picks: [], fast }; this.notify() }
+  /** Un choix d'allure de plus. */
+  pickLine(choice: number) { this.descending?.picks.push(choice); this.notify() }
+  arrive() {
+    const d = this.descending, r = d && !descentDone(this.state) ? finishDescent(this.state, d.id, d.picks, d.run, d.rival, d.fast) : null
+    if (!r) return null
+    stampTour(this.state, 'descente', r.medal === 0)
+    haptic('success'); sfx(r.medal ? 'coin' : 'level')
+    this.notify(); this.save()
+    return r
+  }
+  repairing: { id: BenchId; run: Bike[]; picks: number[] } | null = null // les trois vélos de l'atelier, ou les trois blessés du poste
+  openRepairs(id: BenchId = 'atelier', hard = false) { this.hard = hard; this.repairing = { id, run: bikes(this.state, id, hard), picks: [] }; this.notify() }
+  pickFault(choice: number) { this.repairing?.picks.push(choice); this.notify() }
+  endRepairs() {
+    const d = this.repairing, r = d && finishRepairs(this.state, d.run, d.picks, d.id, this.hard)
+    if (!r) return null
+    stampTour(this.state, d.id, r.good === d.run.length)
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  hard = false // la version corsée de l'activité ouverte
+  serving: { run: Order[]; picks: number[][]; at: number; step: 'ecoute' | 'sert' | 'suite' } | null = null // le coup de feu, au snack
+  openOrders(hard = false) { this.hard = hard; this.serving = { run: orders(this.state, hard), picks: [[]], at: 0, step: 'ecoute' }; this.notify() }
+  hearOrder() { if (this.serving) this.serving.step = 'sert'; this.notify() }
+  /** Pose une chose de plus sur le plateau ; le plateau plein part tout de suite. */
+  serve(choice: number) {
+    const d = this.serving
+    if (!d || d.step !== 'sert') return
+    d.picks[d.at].push(choice)
+    if (d.picks[d.at].length === d.run[d.at].lines.length) d.step = 'suite'
+    this.notify()
+  }
+  nextOrder() { const d = this.serving; if (d) { d.at++; d.picks.push([]); d.step = 'ecoute' } this.notify() }
+  endOrders() {
+    const d = this.serving, r = d && finishOrders(this.state, d.run, d.picks, this.hard)
+    if (!r) return null
+    stampTour(this.state, 'snack', r.good === d.run.length)
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  shooting: { run: Shot[]; taken: Aim[]; shown: boolean } | null = null // la bonne photo, au studio
+  openPhotos(hard = false) { this.hard = hard; this.shooting = { run: shots(this.state), taken: [], shown: false }; this.notify() }
+  takePhoto(at: Aim) {
+    const d = this.shooting
+    if (!d || d.shown || d.taken.length >= d.run.length) return
+    d.taken.push(at); d.shown = true
+    this.notify()
+  }
+  nextPhoto() { if (this.shooting) this.shooting.shown = false; this.notify() }
+  endPhotos() {
+    const d = this.shooting, r = d && finishPhotos(this.state, d.run, d.taken, this.hard)
+    if (!r) return null
+    stampTour(this.state, 'photo', r.good === d.run.length)
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  washing: { run: Lump[]; picks: number[]; shown: boolean } | null = null // sous la boue, au lavage
+  openMud(hard = false) { this.hard = hard; this.washing = { run: lumps(this.state), picks: [], shown: false }; this.notify() }
+  nameLump(choice: number) {
+    const d = this.washing
+    if (!d || d.shown || d.picks.length >= d.run.length) return
+    d.picks.push(choice); d.shown = true
+    this.notify()
+  }
+  nextLump() { if (this.washing) this.washing.shown = false; this.notify() }
+  endMud() {
+    const d = this.washing, r = d && finishMud(this.state, d.run, d.picks, this.hard)
+    if (!r) return null
+    stampTour(this.state, 'lavage', r.good === d.run.length)
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeMud() { this.washing = null; this.notify() }
+  dating: { run: Fact[]; picks: number[]; shown: boolean } | null = null // la frise, au musée
+  openTimeline(hard = false) { this.hard = hard; this.dating = { run: facts(this.state, hard), picks: [], shown: false }; this.notify() }
+  placeFact(gap: number) {
+    const d = this.dating
+    if (!d || d.shown || d.picks.length >= d.run.length - 1) return
+    d.picks.push(gap); d.shown = true
+    this.notify()
+  }
+  nextFact() { if (this.dating) this.dating.shown = false; this.notify() }
+  endTimeline() {
+    const d = this.dating, r = d && finishTimeline(this.state, d.run, d.picks, this.hard)
+    if (!r) return null
+    stampTour(this.state, 'musee', r.good === 3)
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeTimeline() { this.dating = null; this.notify() }
+  pumping = false // en rythme, au pumptrack
+  openPump(hard = false) { this.hard = hard; this.pumping = true; this.notify() }
+  /** `hits` : les numéros des creux réussis. */
+  endPump(hits: number[]) {
+    const r = this.pumping ? finishPump(this.state, hits, this.hard) : null
+    if (!r) return null
+    stampTour(this.state, 'pumptrack', r.good === 3)
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closePump() { this.pumping = false; this.notify() }
+  gazing = false // la séance du ciel, à l'observatoire
+  openSky() { this.gazing = true; this.notify() }
+  endSky(misses: number) {
+    const r = this.gazing ? finishSky(this.state, misses) : null
+    if (!r) return null
+    takeTicket(this.state, 'ciel', r.found)
+    sfx(r.first ? 'level' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeSky() { this.gazing = false; this.notify() }
+  leaping = false // le grand saut, à l'airbag
+  openLeap() { this.leaping = true; this.notify() }
+  endLeap(leaps: Leap[]) {
+    const r = this.leaping ? finishLeaps(this.state, leaps) : null
+    if (!r) return null
+    takeTicket(this.state, 'saut', r.best >= 9)
+    haptic(r.gems ? 'success' : 'light'); sfx(r.best >= 9 ? 'level' : r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeLeap() { this.leaping = false; this.notify() }
+  encoring = false // le rappel, à la scène de concert
+  openEncore() { this.encoring = true; this.notify() }
+  endEncore(rounds: number) {
+    const r = this.encoring ? finishEncore(this.state, rounds) : null
+    if (!r) return null
+    takeTicket(this.state, 'rappel', r.rounds === ROUNDS)
+    haptic(r.gems ? 'success' : 'light'); if (r.gems) sfx(r.gems >= 4 ? 'level' : 'coin')
+    this.notify(); this.save()
+    return r
+  }
+  closeEncore() { this.encoring = false; this.notify() }
+  tidying = false // le grand rangement, au parc enfants
+  openTidy() { this.tidying = true; this.notify() }
+  endTidy(found: number, left: number) {
+    const r = this.tidying ? finishTidy(this.state, found, left) : null
+    if (!r) return null
+    takeTicket(this.state, 'rangement', r.found === ASKED)
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems >= 4 ? 'level' : r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeTidy() { this.tidying = false; this.notify() }
+  gliding = false // roue libre : le parc attend pendant ce temps
+  private glideFrom = false
+  openWheel() { if (this.gliding) return; this.glideFrom = this.paused; this.gliding = this.paused = true; this.notify() }
+  /** `line` : la piste roulée ; rien sur la pente du jour. */
+  endWheel(feat: Feat, line?: string) {
+    if (!this.gliding) return null
+    const r = line ? finishRide(this.state, line, feat.distance) : finishWheel(this.state, feat)
+    r.page = keepRide(this.state, wheelRider(this.state), feat.distance)
+    haptic('success'); sfx(r.gems || r.page ? 'level' : r.record ? 'combo' : 'coin')
+    this.notify(); this.save()
+    return r
+  }
+  closeWheel() { if (!this.gliding) return; this.gliding = false; this.paused = this.glideFrom; this.notify() }
+  posting = false // le colis volant, à la tyrolienne
+  openParcels() { this.posting = true; this.notify() }
+  endParcels(drops: Drop[]) {
+    const r = this.posting ? finishParcels(this.state, drops) : null
+    if (!r) return null
+    takeTicket(this.state, 'colis', r.points >= 8)
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems >= 4 ? 'level' : r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeParcels() { this.posting = false; this.notify() }
+  closePhotos() { this.shooting = null; this.notify() }
+  closeOrders() { this.serving = null; this.notify() }
+  closeRepairs() { this.repairing = null; this.notify() }
+  closeDescent() { this.descending = null; this.notify() }
   private greeted = { id: 0, turn: 0 }
   /** Un tap sur un rider : il dit ce qu'il pense. Renvoie faux si personne n'est sous le doigt. */
   /** Touche l'animal du jour sur la carte : une photo dans le carnet. */
@@ -263,6 +515,14 @@ export class Engine {
     haptic('success'); sfx(r.chest ? 'level' : 'coin')
     this.state.news.unshift({ title: r.chest ? 'Le trésor !' : `Trouvé : ${r.riddle.place.charAt(0).toLowerCase()}${r.riddle.place.slice(1)}`, text: `${r.chest ? r.chest.end : r.riddle.page} +${r.gems} gemmes.`, img: r.chest ? 'tresor/coffre-' + WORLD_ID : 'tresor/boite' })
     this.setHunting(false); this.save()
+    return true
+  }
+  touchLandmark(x: number, y: number): boolean {
+    const l = touchLandmark(this.state, x, y)
+    if (!l) return false
+    if (l.first) { haptic('success'); sfx('coin'); this.save() } else haptic('light')
+    this.showToast(l.text)
+    this.notify()
     return true
   }
   snapAnimal(x: number, y: number, reach: number): boolean {
@@ -308,6 +568,45 @@ export class Engine {
       this.notify(); this.save()
       return true
     }
+    const met = r.star ? meetStar(this.state, r.star) : null
+    if (met) {
+      haptic('success'); sfx('coin')
+      this.state.news.unshift({ title: met.again ? `${riderName(r)} te reconnaît` : `Tu rencontres ${riderName(r)}`, text: `« ${met.text} » +${STAR_GEMS} gemmes.`, img: 'portraits/' + r.star })
+      this.notify(); this.save()
+      return true
+    }
+    const photo = shootGroup(this.state, r)
+    if (photo) {
+      haptic('success'); sfx('coin')
+      this.state.news.unshift({ title: `Photo de groupe : ${photo.name}`, text: `${photo.text} +${GROUP_PHOTO_GEMS} gemmes, photo ${photo.n} sur 3.`, img: photo.img })
+      this.notify(); this.save()
+      return true
+    }
+    const story = talkRegular(this.state, r)
+    if (story) {
+      haptic('success'); sfx('coin')
+      const { who, chapter, gems } = story
+      rememberTalk(this.state, who.id)
+      if (chapter === who.chapters.length) markEnd(this.state, who.id)
+      const duo = crossPaths(this.state, who.id)
+      if (duo) this.state.news.unshift({ title: duo.title, text: `${duo.text} +${DUO_GEMS} gemmes.`, img: duo.img })
+      this.state.news.unshift({ title: !chapter ? `${who.name} passe te voir` : `${who.name}, ${chapter < who.chapters.length ? `chapitre ${chapter}` : 'dernier chapitre'}`, text: `« ${story.text} » +${gems} gemme${gems > 1 ? 's' : ''}.${chapter < who.chapters.length ? '' : ' Son histoire est dans l’album.'}`, img: who.img })
+      this.notify(); this.save()
+      return true
+    }
+    if (isAsking(this.state, r)) {
+      haptic('light'); sfx('tap')
+      this.question = { ...question(this.state), who: riderName(r) }
+      this.notify()
+      return true
+    }
+    const racer = r.pro ? meetRacer(this.state, r) : null
+    if (racer) {
+      haptic('success'); sfx('coin')
+      this.state.news.unshift({ title: `Tu rencontres ${riderName(r)}`, text: `« ${racer} » +${RACER_GEMS} gemme. Coureurs rencontrés : ${racersMet(this.state)} sur ${AUTOGRAPHS.length}.`, img: 'coureurs/' + racerOf(r).id })
+      this.notify(); this.save()
+      return true
+    }
     const item = r.star ? null : findItem(this.state)
     if (item) {
       haptic('success'); sfx('coin')
@@ -343,7 +642,7 @@ export class Engine {
     const key = (c: sim.ComboHit) => c.name + ':' + (c.at ?? '')
     const before = new Set(sim.pisteCombos(this.state, pisteId).map(key))
     const funBefore = sim.pisteFun(this.state, pisteId)
-    const ok = this.apply(sim.buyElement(this.state, pisteId, slot, elementId), 'Aménagement construit')
+    const ok = this.apply(sim.buyElement(this.state, pisteId, slot, elementId), gesture(elementGesture(elementId)))
     if (ok) {
       const fresh = sim.pisteCombos(this.state, pisteId).filter((c) => !before.has(key(c)))
       if (fresh.length) {
@@ -358,19 +657,21 @@ export class Engine {
     const ok = this.apply(sim.unlockPiste(this.state, id), 'Nouvelle piste ouverte !')
     if (ok) { this.select(null); openTrail(this.state, id) }
   }
-  buyLot(id: string) { this.apply(sim.buyLot(this.state, id), 'Emplacement acheté : choisis quoi y construire') }
+  buyLot(id: string) { this.apply(sim.buyLot(this.state, id), `${placeOf(id)?.name ?? 'L’emplacement'}, c’est à toi ! Choisis quoi y construire`) }
   construct(id: string, b: Constructible) {
-    const ok = this.apply(sim.construct(this.state, id, b), 'Chantier lancé !')
+    const ok = this.apply(sim.construct(this.state, id, b), gesture('chantier'))
     if (ok) sfx('build')
     if (ok) this.select({ type: 'building', id: b })
   }
-  rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }
+  rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), gesture('presse')) }
   careDog(id: Care) { const r = careDog(this.state, id); if (r) { this.notify(); this.save() } return r }
   planParty(slot: Slot, choice: number) { if (planParty(this.state, slot, choice)) { this.notify(); this.save() } }
   announceFeat(id: string, dare: number) { if (announce(this.state, id, dare)) { this.notify(); this.save() } }
   cancelFeat() { cancelFeat(this.state); this.notify(); this.save() }
   replyAd(i: number) { if (sendReply(this.state, i)) { this.notify(); this.save() } }
   sendBus(id: string, bag: Bag) { if (sendBus(this.state, id, bag)) { this.notify(); this.save() } }
+  accuse(who: number) { const r = accuse(this.state, who); if (r) { haptic(r.right ? 'success' : 'light'); sfx(r.right ? 'level' : 'tap'); this.notify(); this.save() } return r }
+  host(pick: number) { const r = host(this.state, pick); if (r) { haptic(r.right ? 'success' : 'light'); sfx(r.friend ? 'level' : 'tap'); this.notify(); this.save() } return r }
   teach(tip: number) { const r = teach(this.state, tip); if (r) { this.notify(); this.save() } return r }
   /** Un coup de cloche au bord de la piste, une fois par passage. */
   ringBell(): boolean {
@@ -386,6 +687,7 @@ export class Engine {
     const path = PISTES.find((p) => p.id === c.pisteId)?.path ?? []
     const at = pros[0] ?? path[Math.floor(path.length / 2)]
     if (at) this.focusOn(at.x, at.y)
+    this.chasing = true
   }
   setTraining(st: Style) { if (setTraining(this.state, st)) { this.notify(); this.save() } }
   counterPloy(i: number) {
@@ -396,18 +698,26 @@ export class Engine {
   }
   setProno(name: string) { if (setProno(this.state, name)) { this.notify(); this.save() } }
   sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }
-  organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), 'Course prévue demain ! Les riders vont affluer.') }
-  lightPiste(id: string) { this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') }
-  repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), 'Piste remise en état') }
-  hireCrew() { this.apply(sim.hireCrew(this.state), 'Équipe d’entretien engagée') }
-  buyBoost() { this.apply(sim.buyBoost(this.state), `Campagne lancée : +50 % d’affluence pendant ${campaignDays(this.state)} jours`) }
-  exchangeGems() { this.apply(sim.exchangeGems(this.state), 'Gemmes échangées') }
+  organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), gesture('course')) }
+  lightPiste(id: string) { if (this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') && lightUp(this.state, id)) this.save() }
+  repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), gesture('repare')) }
+  hireCrew() { this.apply(sim.hireCrew(this.state), gesture('equipe')) }
+  buyBoost() { if (this.apply(sim.buyBoost(this.state), `Campagne lancée : +50 % d’affluence pendant ${campaignDays(this.state)} jours`)) { launchCampaign(this.state); this.save() } }
+  exchangeGems() { this.apply(sim.exchangeGems(this.state), gesture('gemmes')) }
+  claimRounds() {
+    const gems = claimRounds(this.state)
+    if (gems) { haptic('success'); sfx('coin'); this.showToast(`Tour du parc terminé : +${gems} gemmes${lastPage(this.state) ? ' et une page de mémoires' : ''}`); this.notify(); this.save() }
+  }
+  claimMonth() {
+    const done = monthGoal(this.state)?.done, gems = claimMonthGoal(this.state)
+    if (gems) { haptic('success'); sfx('coin'); this.showToast(`${done} +${gems} gemmes`); this.notify(); this.save() }
+  }
   claimDaily() {
-    if (claimDaily(this.state)) { haptic('success'); this.showToast('Défi du jour réussi !'); this.save() }
+    if (claimDaily(this.state)) { haptic('success'); this.showToast(gesture('defi')); this.save() }
     this.notify()
   }
   claim(id: string) {
-    if (claim(this.state, id)) { this.showToast('Récompense obtenue !'); this.save() }
+    if (claim(this.state, id)) { this.showToast(BRAVOS[id] ?? 'Récompense obtenue !'); this.save() }
     this.notify()
   }
   /** Répond à la décision en attente et renvoie ce qui s'est passé. */
@@ -435,21 +745,40 @@ export class Engine {
     return c
   }
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
-  buyUpgrade(b: BuildingId, up: string) { this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite') }
+  buyUpgrade(b: BuildingId, up: string) {
+    const before = houseStage(this.state, b)
+    const r = sim.buyUpgrade(this.state, b, up)
+    const max = BUILDINGS[b].upgrades.find((u) => u.id === up)!.costs.length
+    const tale = r.ok ? upgradeTale(b, up, this.state.buildings[b].levels[up], max) : undefined
+    if (this.apply(r, tale ?? gesture(upgradeGesture(up)))) noteHouse(this.state, b, before)
+  }
   hireManager(b: BuildingId) { if (this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi')) introduce(this.state, b) }
-  signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), 'Contrat signé : tu as 10 jours') }
-  acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), 'Réservation acceptée : le groupe arrive demain') }
+  signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), gesture('contrat')) }
+  acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), gesture('groupe')) }
   storeBuilding(b: BuildingId) { if (this.apply(sim.storeBuilding(this.state, b), 'Bâtiment rangé : reconstruis-le où tu veux, ses améliorations sont gardées')) this.select(null) }
-  trainManager(b: BuildingId) { if (this.apply(sim.trainManager(this.state, b), 'Gérant formé')) introduce(this.state, b) }
-  upgradeElement(pisteId: string, slot: number) { this.apply(sim.upgradeElement(this.state, pisteId, slot), 'Élément renforcé') }
-  buyGemPerk(id: PerkId) { this.apply(buyGemPerk(this.state, id), 'Avantage permanent acheté') }
-  buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), 'Talent amélioré') }
-  claimTrophy(id: string) { this.apply(claimTrophy(this.state, id), 'Trophée obtenu : +1 % de recettes') }
+  trainManager(b: BuildingId) { if (this.applyTraining(b)) introduce(this.state, b) }
+  /** Le compte rendu dépend du niveau atteint : il s'écrit après l'achat. */
+  private applyTraining(b: BuildingId) {
+    const r = sim.trainManager(this.state, b)
+    return this.apply(r, r.ok ? courseDone(this.state, b) : undefined)
+  }
+  upgradeElement(pisteId: string, slot: number) {
+    const r = sim.upgradeElement(this.state, pisteId, slot)
+    const st = this.state.pistes[pisteId]
+    this.apply(r, r.ok ? workDone(st.slots[slot]!, st.lv[slot]) : undefined)
+  }
+  buyGemPerk(id: PerkId) { this.apply(buyGemPerk(this.state, id), PERK_LINES[id]) }
+  buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), TALENT_LINES[id]) }
+  claimTrophy(id: string) {
+    const title = trophyTitle(id, (this.state.trophies[id] ?? 0) + 1)
+    this.apply(claimTrophy(this.state, id), `${title ? `« ${title[0]} »` : 'Trophée obtenu'} : +1 % de recettes`)
+  }
   /** Vend le parc et repart de zéro avec des étoiles (une copie de la partie est faite avant). */
   async prestige() {
     if (!canPrestige(this.state).ok) return
     await snapshotNow(this.state, 'Avant le nouveau parc')
     const gain = prestigeStars(this.state)
+    closeSeason(this.state, this.state.year, true)
     const page = writePage(this.state, true)
     if (!this.apply(applyPrestige(this.state, newGame()))) return
     this.lastLevel = 1
@@ -457,12 +786,18 @@ export class Engine {
     this.building.clear()
     this.showBanner('Nouveau parc !', `Ta renommée te suit : +${gain} étoiles à dépenser dans les talents.`)
     handKeys(this.state)
+    announceTheme(this.state, true)
     if (page?.awards?.length) this.state.news.push({ title: 'Les Casques d’or', text: `Avant de partir, ton ancien parc a remis ses prix. ${page.awards[0].prize} : ${page.awards[0].winner}. La suite est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
     this.state.news.push({ title: 'Un panneau à repeindre ?', text: 'Nouveau parc, même nom ou nouveau nom : il s’écrit en haut du Menu. L’ancien garde le sien, et t’enverra des cartes postales.', img: 'histoires/panneau' })
   }
   collect(b: BuildingId) {
     const n = sim.collect(this.state, b)
-    if (n > 0) { this.collects++; haptic('light'); sfx('coin'); this.notify() }
+    if (n > 0) {
+      // La toute première récolte appartient au tutoriel.
+      const found = this.collects++ ? tillFind(this.state) : ''
+      if (found) this.showToast(found)
+      haptic('light'); sfx('coin'); this.notify()
+    }
     return n
   }
   setPrice(p: number) { this.state.autoPrice = false; sim.setPrice(this.state, p); this.notify() }

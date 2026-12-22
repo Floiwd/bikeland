@@ -1,6 +1,7 @@
 // Ouvertures : la petite cérémonie quand un bâtiment sort de terre ou qu'une piste est inaugurée.
 import { BUILDINGS, PISTES, WORLD_ID, type BuildingId, type WorldId } from '../data'
 import type { GameState } from '../state'
+import { invitation } from './invites'
 
 export const BUILDING_OPENINGS: Partial<Record<BuildingId, string>> = {
   telesiege: 'Premier siège, premier passager : un monsieur avec un parapluie. Il voulait juste voir.',
@@ -41,22 +42,20 @@ export const REOPENINGS = [
   'Même enseigne, nouvelle vue. Quelqu’un a remis la petite plante à côté de la porte.',
   'Tout était prêt en avance. On a quand même applaudi, par tradition.',
 ]
-type Opened = 'foret' | 'rouge' | 'noire'
-export const TRAIL_OPENINGS: Record<WorldId, Record<Opened, [string, string]>> = {
+/** Pistes à ouvrir de chaque montagne : le canyon et l'île en ont trois en tout (t1 est ouverte au départ). */
+export const TRAIL_OPENINGS: Record<WorldId, Record<string, [string, string]>> = {
   alpes: {
     foret: ['Le maire cherchait encore ses ciseaux. Un rider est passé sous le ruban, et la piste était ouverte.', 'Le maire a gardé ses ciseaux dans sa poche toute la semaine. Cette fois, il a été le plus rapide.'],
     rouge: ['Deux shapers tenaient le ruban trop haut, pour rire. Il a été franchi quand même, et largement.', 'Le ruban était encore plus haut. Il y a eu un silence, puis une ovation.'],
     noire: ['Trois volontaires, un ruban noir, et une longue hésitation. La marmotte, elle, est descendue sans discuter.', 'Les trois mêmes, au bord de la même pente. Ils ont laissé passer la marmotte, par politesse.'],
   },
   canyon: {
-    foret: ['Le ruban a été coupé avec des ciseaux à moutons. Les moutons ont reculé d’un pas.', 'Les ciseaux à moutons ont repris du service. Un mouton a tenu à être sur la photo.'],
-    rouge: ['Le premier rider a emporté le ruban. Un coyote a couru à côté jusqu’en bas, et personne n’a gagné.', 'Le coyote attendait déjà au départ. Il s’était échauffé.'],
-    noire: ['Le vautour s’est posé sur le poteau du départ. Les trois premiers riders ont trouvé cela peu délicat.', 'Le vautour est revenu avec un ami. Tout le monde est arrivé en bas, ils sont repartis vexés.'],
+    t2: ['Le ruban a été coupé avec des ciseaux à moutons. Les moutons ont reculé d’un pas.', 'Les ciseaux à moutons ont repris du service. Un mouton a tenu à être sur la photo.'],
+    t3: ['Le premier rider a emporté le ruban. Un coyote a couru à côté jusqu’en bas, et personne n’a gagné.', 'Le vautour s’est posé sur le poteau du départ. Les trois premiers riders ont trouvé cela peu délicat.'],
   },
   ile: {
-    foret: ['La doyenne a coupé le ruban à la machette, d’un seul geste. Les crabes ont traversé les premiers.', 'La doyenne a prêté sa machette. Elle a aussi donné quelques conseils de trajectoire.'],
-    rouge: ['Un perroquet a volé un bout du ruban, le premier rider a gardé l’autre. Ils sont arrivés ensemble.', 'Le perroquet connaissait le chemin. Il a commenté chaque virage, sans être tendre.'],
-    noire: ['Le volcan a fumé pendant le discours. Le discours a été raccourci.', 'Le volcan n’a rien dit. Tout le monde a trouvé cela encore plus impressionnant.'],
+    t2: ['La doyenne a coupé le ruban à la machette, d’un seul geste. Les crabes ont traversé les premiers.', 'La doyenne a prêté sa machette. Elle a aussi donné quelques conseils de trajectoire.'],
+    t3: ['Un perroquet a volé un bout du ruban, le premier rider a gardé l’autre. Ils sont arrivés ensemble.', 'Le volcan a fumé pendant le discours. Le discours a été raccourci.'],
   },
 }
 const visits = (s: GameState, key: string) => {
@@ -69,15 +68,16 @@ export function openBuilding(s: GameState, b: BuildingId) {
   const first = BUILDING_OPENINGS[b]
   if (!first) return false
   const n = visits(s, 'ouvert:' + b)
-  s.news.push({ title: `${BUILDINGS[b].name} : c’est ouvert !`, text: n ? REOPENINGS[(n + b.length) % REOPENINGS.length] : first, img: 'b:' + b })
+  s.news.push({ title: `${BUILDINGS[b].name} : c’est ouvert !`, text: (n ? REOPENINGS[(n + b.length) % REOPENINGS.length] : first) + invitation(s, b), img: 'b:' + b })
   return true
 }
-export const trailOpeningImg = (id: string, w: WorldId = WORLD_ID) => `histoires/ouvre-${w}-${id}`
+/** Les images portent le nom des pistes des Alpes. Ailleurs, la dernière piste a une autre scène quand on la rouvre. */
+export const trailOpeningImg = (id: string, w: WorldId = WORLD_ID, again = false) => `histoires/ouvre-${w}-${id === 't2' ? 'foret' : id === 't3' ? (again ? 'noire' : 'rouge') : id}`
 /** Une piste vient d'être achetée. */
 export function openTrail(s: GameState, id: string) {
-  const texts = TRAIL_OPENINGS[WORLD_ID][id as Opened]
+  const texts = TRAIL_OPENINGS[WORLD_ID][id]
   if (!texts) return false
   const n = visits(s, 'inauguree:' + id)
-  s.news.push({ title: `${PISTES.find((p) => p.id === id)!.name} : inauguration !`, text: texts[Math.min(n, 1)], img: trailOpeningImg(id) })
+  s.news.push({ title: `${PISTES.find((p) => p.id === id)!.name} : inauguration !`, text: texts[Math.min(n, 1)], img: trailOpeningImg(id, WORLD_ID, n > 0) })
   return true
 }

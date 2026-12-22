@@ -1,4 +1,5 @@
 // Livre d'or : chaque soir, quelques riders racontent leur journée. Leurs avis reflètent l'état réel du parc.
+import { LOCALS, chaptersOf } from './regulars'
 import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
 import { featRank, featsDone } from './feats'
 import { found } from './surprises'
@@ -27,6 +28,8 @@ const element = (s: GameState, id: string) => open(s).some((p) => s.pistes[p.id]
 const did = (id: string) => (s: GameState) => hasSouvenir(s, id)
 /** Cette décision a déjà été proposée. */
 const met = (id: string) => (s: GameState) => Number.isFinite(s.content.seen[id])
+/** L'histoire de cet habitué est finie. */
+const heard = (id: string) => (s: GameState) => chaptersOf(s, id) >= 5
 const here = (w: WorldId) => WORLD_ID === w
 
 const T: Template[] = [
@@ -39,7 +42,7 @@ const T: Template[] = [
   { id: 'worn', stars: 2, text: (s) => `${worst(s).name} est complètement défoncée. Mes poignets demandent une pause, et moi un râteau.`, when: (s) => s.pistes[worst(s).id].cond < 50, weight: 4 },
   { id: 'pricey', stars: 2, text: (s) => `${s.price} € la journée, tout de même. J’ai compté mes descentes pour rentabiliser.`, when: (s) => s.price > fairPrice(s) * 1.2, weight: 4 },
   { id: 'cheap', stars: 5, text: (s) => `${s.price} € pour tout ça ? N’en parlez à personne, ils vont augmenter.`, when: (s) => s.price < fairPrice(s) * 0.85, weight: 3 },
-  { id: 'empty-slots', stars: 3, text: (s) => `${best(s).name} a du potentiel, mais il manque encore des modules. On sent que ça va venir.`, when: (s) => !s.pistes[best(s).id].slots.every(Boolean), weight: 2 },
+  { id: 'empty-slots', stars: 3, text: (s) => `${best(s).name}, ça a du potentiel, mais il manque encore des modules. On sent que ça va venir.`, when: (s) => !s.pistes[best(s).id].slots.every(Boolean), weight: 2 },
   { id: 'wait-bus', stars: 2, text: 'La navette est sympa, mais je connais maintenant le prénom de toute la file d’attente.', when: (s) => (s.lastDay?.riders ?? 0) > 120 && s.buildings.navette.levels.places < 2, weight: 2 },
   { id: 'wait-desk', stars: 2, text: 'Un seul guichet pour autant de monde ! Ma glace a fondu, et je ne l’avais même pas encore achetée.', when: (s) => (s.lastDay?.riders ?? 0) > 90 && s.buildings.caisse.levels.guichets < 1, weight: 2 },
   // ce qui va bien
@@ -61,7 +64,7 @@ const T: Template[] = [
   { id: 'spirale', stars: 5, text: 'La spirale en bois donne le tournis juste ce qu’il faut.', when: (s) => element(s, 'spirale') },
   { id: 'jumps', stars: 4, text: 'Des sauts partout. Mon chirurgien vous passe le bonjour.', when: (s) => open(s).flatMap((p) => s.pistes[p.id].slots).filter((e) => e && STYLE[e] === 'saut').length >= 4 },
   { id: 'dog', stars: 5, text: 'Votre chien Dérailleur a dormi sur mes gants tout l’après-midi. Je n’ai pas osé les reprendre.', when: (s) => !!s.content.flags.mascotte, weight: 2 },
-  { id: 'b-glacier', stars: 4, text: 'Deux boules après la noire : la meilleure récupération connue de la science.', when: (s) => isBuilt(s, 'glacier') },
+  { id: 'b-glacier', stars: 4, text: 'Deux boules après la rouge : la meilleure récupération connue de la science.', when: (s) => isBuilt(s, 'glacier') },
   { id: 'b-photo', stars: 5, text: 'La photo de mon saut est au-dessus de la cheminée. Ma femme a choisi le cadre, et le grenier.', when: (s) => isBuilt(s, 'photo') },
   { id: 'b-airbag', stars: 5, text: 'Vingt-trois chutes sur l’airbag, zéro bleu. Je recommande cette façon d’échouer.', when: (s) => isBuilt(s, 'airbag') },
   { id: 'b-scene', stars: 4, text: 'Venu pour rouler, resté pour le concert, reparti sans voix.', when: (s) => isBuilt(s, 'scene') },
@@ -85,6 +88,12 @@ const T: Template[] = [
   { id: 'e-dalle', stars: 5, text: 'La dalle a trois cents millions d’années. Elle m’a trouvé crispé.', when: (s) => element(s, 'dalle') },
   { id: 'e-pont', stars: 5, text: 'Sur le pont suspendu, j’ai chanté pour me donner du courage. Le pont dansait. On a eu un beau moment.', when: (s) => element(s, 'pont') },
   { id: 'e-arete', stars: 5, text: 'L’arête de terre : on monte d’un côté, on redescend de l’autre, on vieillit un peu entre les deux.', when: (s) => element(s, 'arete') },
+  { id: 'r-firmin', stars: 5, text: 'Deux messieurs se sont disputé une chambre à air, puis se sont embrassés. J’ai proposé la mienne. Ils en avaient vingt-quatre.', when: heard('firmin'), weight: 2 },
+  { id: 'r-odette', stars: 5, text: 'Une dame m’a donné du gâteau en pleine descente. J’ai lâché une main. Je ne regrette rien.', when: heard('odette'), weight: 2 },
+  { id: 'r-wanda', stars: 5, text: 'Mon fils a été noté par un canard en plastique. Il a eu 12. Il s’entraîne tous les soirs.', when: heard('wanda'), weight: 2 },
+  { id: 'r-ulysse', stars: 5, text: 'On m’a chanté le prix du forfait, à deux voix. J’en ai pris un deuxième pour le refrain.', when: heard('ulysse'), weight: 2 },
+  { id: 'r-perle', stars: 5, text: 'Sur la carte de Perle, il y a un endroit marqué « ici ». J’y suis allé. C’est bien là.', when: heard('perle'), weight: 2 },
+  { id: 'r-kevin', stars: 4, text: 'Dix riders pieds nus dans leurs chaussures. J’ai demandé pourquoi. J’ai maintenant les pieds nus.', when: heard('kevin'), weight: 2 },
   { id: 'g-lucette', stars: 5, text: 'Une dame de quatre-vingt-sept ans m’a dit de tenir ma perche droite. J’ai tenu ma perche droite.', when: did('saga-lucette4') },
   { id: 'g-dolores', stars: 5, text: 'Descente de nuit avec Radio Coyote dans le casque. Dolores a salué « le rider qui freine trop ». C’était moi.', when: did('saga-radio4') },
   { id: 'g-teva', stars: 5, text: 'Mon fils a doublé un petit garçon nommé Teva, puis Teva l’a doublé. Ils s’écrivent. Par bouteille, évidemment.', when: did('saga-bouteille4') },
@@ -147,7 +156,7 @@ const T: Template[] = [
   { id: 'v-guide', stars: 5, text: 'Venus à cause du Guide des Sentiers, restés à cause du reste.', when: (s) => (guideReport(s)?.sapins ?? 0) >= 2, weight: 2 },
   { id: 'v-animaux', stars: 5, text: 'J’ai vu plus d’animaux ici qu’au zoo, et aucun n’avait l’air de vouloir ma gaufre. Sauf un.', when: (s) => species(s).length >= 3, weight: 2 },
   { id: 'v-cloche', stars: 5, text: 'Quelqu’un a sonné la cloche pendant toute la finale. Je n’entends plus rien, mais quelle course !', when: (s) => (s.content.counters.cloche ?? 0) >= 4, weight: 2 },
-  { id: 'v-excuses', stars: 5, text: 'Je suis tombé, et quelqu’un a noté mon excuse dans un livre. Elle est entre une vache et une banane. Très fier.', when: (s) => excusesHeard(s) >= 3, weight: 2 },
+  { id: 'v-excuses', stars: 5, text: 'Je suis tombé, et quelqu’un a noté mon excuse dans un livre. Elle est entre un drone et une banane. Très fier.', when: (s) => excusesHeard(s) >= 3, weight: 2 },
   { id: 'v-riposte', stars: 5, text: 'Le directeur d’en face m’a demandé si c’était mieux ici. J’ai répondu la bouche pleine de tarte. Il a pris une part.', when: (s) => (s.content.counters['duel:dejoues'] ?? 0) > 0, weight: 2 },
   { id: 'v-farfelu', stars: 5, text: 'J’ai participé à un record du monde en tutu. Mon fils ne me parle plus, mais il a gardé la photo.', when: (s) => featRank(s, 'tutu') > 0, weight: 2 },
   { id: 'v-notaire', stars: 4, text: 'Un notaire a compté mes virages. Il en manque un, il revient demain.', when: (s) => featsDone(s) >= 2, weight: 2 },
@@ -189,6 +198,7 @@ const T: Template[] = [
   { id: 'plain1', stars: 3, text: 'Un parc à taille humaine. Je reviendrai voir comment il grandit.', when: (s) => (s.lastDay?.riders ?? 0) < 80 },
   { id: 'plain2', stars: 4, text: 'Bonne journée, bon accueil, bonnes courbatures.', when: (s) => s.reputation >= 50 },
   { id: 'plain3', stars: 2, text: 'Pas convaincu. J’ai connu des journées plus organisées, y compris à la préfecture.', when: (s) => s.reputation < 50, weight: 3 },
+  ...LOCALS.map((x) => ({ id: 'r-' + x.id, stars: 5, text: x.review, when: heard(x.id), weight: 2 })),
 ]
 export const REVIEW_TEMPLATES = T
 const KEEP = 12

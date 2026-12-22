@@ -1,3 +1,4 @@
+import { comboLine } from '../../game/content/comboLines'
 import { useEffect, useState } from 'react'
 import { engine, useEngine } from '../context'
 import type { BuildingId } from '../../game/data'
@@ -9,13 +10,16 @@ type BannerMsg = NonNullable<typeof engine.banner>
 export function Toast() {
   const e = useEngine()
   const [visible, setVisible] = useState<{ text: string; id: number } | null>(null)
+  const [below, setBelow] = useState<number>()
   useEffect(() => {
     if (!e.toast) return
     setVisible(e.toast)
+    const card = document.querySelector('.banner')?.getBoundingClientRect().bottom
+    setBelow(card ? card + 8 : undefined) // une annonce est affichée : la bulle passe dessous au lieu d’être cachée
     const t = setTimeout(() => setVisible(null), 1600 + e.toast.text.length * 25)
     return () => clearTimeout(t)
   }, [e.toast?.id])
-  return <div className="toast-zone" role="status" aria-live="polite">{visible && <div className="toast" key={visible.id}>{visible.text}</div>}</div>
+  return <div className="toast-zone" style={{ top: below }} role="status" aria-live="polite">{visible && <div className="toast" key={visible.id}>{fr(visible.text)}</div>}</div>
 }
 
 export function ComboPop() {
@@ -24,7 +28,7 @@ export function ComboPop() {
   useEffect(() => {
     if (!e.combo) return
     setV(e.combo)
-    const t = setTimeout(() => setV(null), 2600)
+    const t = setTimeout(() => setV(null), 3600)
     return () => clearTimeout(t)
   }, [e.combo?.id])
   return v ? (
@@ -32,6 +36,7 @@ export function ComboPop() {
       <b>COMBO !</b>
       <span>{v.names.join(' · ')}</span>
       <em>+{v.gain} fun</em>
+      {comboLine(v.names) && <i>{comboLine(v.names)}</i>}
     </div>
   ) : null
 }

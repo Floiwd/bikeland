@@ -5,7 +5,7 @@ const H = (h: number) => h * 60
 
 export const ECHO_EVENTS: EventDef[] = [
   { id: 'echo-chauves', after: 'piste-chauves', scene: 'chauves', name: 'Comptage des chauves-souris', desc: 'Elles étaient onze, elles sont quatorze. Les trois petites applaudissent la tête en bas : +15 % d’affluence.', demand: 1.15, sat: 3, icon: 'star' },
-  { id: 'echo-fresque', after: 'piste-fresque', scene: 'fresque', name: 'Salomé expose au parc', desc: 'Dix toiles accrochées aux sapins. La plus chère représente un pneu, vue de l’intérieur : +20 % d’affluence.', demand: 1.2, sat: 3, icon: 'marketing' },
+  { id: 'echo-fresque', after: 'piste-fresque', scene: 'fresque', name: 'Salomé expose au parc', desc: 'Dix toiles accrochées aux arbres. La plus chère représente un pneu, vue de l’intérieur : +20 % d’affluence.', demand: 1.2, sat: 3, icon: 'marketing' },
   { id: 'echo-cadenas', after: 'piste-cadenas', scene: 'cadenas', name: 'La journée des couples', desc: 'Deux pour le prix de deux, mais main dans la main. Vingt amoureux arrivent à 14 h, à dix centimètres du sol.', demand: 1.1, sat: 4, group: { size: 20, kind: 'debutant', at: H(14) }, icon: 'sat-bon' },
   { id: 'echo-charpentier', after: 'piste-charpentier', scene: 'charpentier', name: 'Atelier de Maud et Augustin', desc: 'Chacun rabote une planche, puis roule dessus. Les pistes n’ont jamais été aussi bien vissées.', demand: 1.05, sat: 3, wear: 0.75, icon: 'upgrade-outils' },
   { id: 'echo-baleine', after: 'piste-baleine', scene: 'baleinepeinte', name: 'Les petits peintres reviennent', desc: 'La baleine a retrouvé des amis pendant la nuit. Seize enfants viennent vérifier qu’elle va bien, dès 10 h.', demand: 1.05, sat: 4, group: { size: 16, kind: 'debutant', at: H(10) }, icon: 'sat-bon' },

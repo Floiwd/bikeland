@@ -1,4 +1,5 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
+import { elementGlance, parkingGlance } from './content/glances'
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
 import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
@@ -13,6 +14,7 @@ import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
 import { Crowd } from './scene/crowd'
+import { Finale } from './scene/finale'
 import { Seasons } from './scene/seasons'
 import { Quality } from './scene/quality'
 import { Sky } from './scene/sky'
@@ -78,7 +80,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   files.solaire = base + 'solaire-mat.png' // les pales tournent à part
   for (const [id, f] of Object.entries(FRICHES)) files['friche-' + id] = base + f.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
-  for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent']) files[k] = `${base}ui/${k}.png`
+  for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent', 'ico-trophee-or']) files[k] = `${base}ui/${k}.png`
   // la barre de chargement compte aussi l'atlas des animations, sinon elle finit avant lui
   let texPart = 0, atlasPart = 0
   const progress = () => onProgress?.(texPart * 0.7 + atlasPart * 0.3)
@@ -128,6 +130,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     if (!engine.selection && engine.pickSurprise(at.x, at.y, 26 / world.scale.x)) return
     if (!engine.selection && tree.hit(at.x, at.y)) { engine.openGift(); return }
     if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
+    if (!engine.selection && engine.touchLandmark(at.x, at.y)) return
     engine.select(null)
   })
   world.addChild(bg)
@@ -219,7 +222,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           }
         }
         const b = st.building
-        onTap(c, () => (b === 'parking' ? engine.showToast('Parking : les riders arrivent ici') : engine.select({ type: 'building', id: b })))
+        onTap(c, () => (b === 'parking' ? engine.showToast(parkingGlance()) : engine.select({ type: 'building', id: b })))
       } else {
         // dalle libre : losange + panneau en bois
         const g = new Graphics()
@@ -254,8 +257,10 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   frames.piece = new Texture({ source: tex['ico-argent'].source, defaultAnchor: { x: 0.5, y: 0.5 } })
   const juice = new Juice(fx)
   let juiceState = engine.state
-  const crowd = new Crowd(depth, frames, shadowTex)
+  const crowd = new Crowd(depth, frames, shadowTex, fx)
   const ceremony = new Ceremony(depth, frames, fx)
+  const finale = new Finale(riders, fx)
+  riders.racers = finale.riders
   const life = new BuildingLife(depth, frames, shadowTex, fx)
   const sky = new Sky(frames, fx)
   const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
@@ -474,7 +479,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           sp.scale.set(size * (p.dx * natural < 0 ? -1 : 1), size)
           if (!OWN_COLOR.has(el)) sp.tint = SOIL.element
           sp.zIndex = el === 'tunnel' || el === 'cascade' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc et derrière l'eau
-          onTap(sp, () => engine.showToast(`${elementById(el).name} (+${elementById(el).fun} de fun)`))
+          onTap(sp, () => engine.showToast(elementGlance(el)))
           depth.addChild(sp)
           elementSprites.push(sp)
           placedSlots[`${def.id}-${i}`] = el
@@ -617,6 +622,9 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
     if (engine.focus && engine.focus.id !== lastFocus) { lastFocus = engine.focus.id; cam.flyTo(engine.focus.x, engine.focus.y) }
     cam.setInset(engine.hunting ? HUNT_BAR : BAR)
+    finale.update(engine.paused ? 0 : dt, s)
+    // entre deux manches, la caméra attend à l'arrivée ; elle lâche si le joueur touche la carte
+    if (engine.chasing) engine.chasing = finale.live && (!finale.leader || cam.chase(finale.leader.x, finale.leader.y, ticker.deltaMS))
     cam.update(ticker.deltaMS)
     const now = performance.now() / 1000
     const wet = s.weather === 'pluie' || s.weather === 'orage'
@@ -631,7 +639,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     animal.update(dt, now, s)
     surprise.update(dt, s)
     tree.update(dt, s)
-    crowd.update(now, s.dayOver <= 0)
+    crowd.update(dt, now, s.dayOver <= 0, finale.riders)
     ceremony.update(dt, now, s.dayOver <= 0)
     life.wind = sky.wind
     traffic.update(engine.paused ? 0 : dt, s, s.dayOver <= 0)
@@ -640,7 +648,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     riders.near = Math.max(0, Math.min(1, (z - 0.6) / 1.8))
     if ((soundT += dt) > 0.3) {
       soundT = 0
-      setScene({ weather: s.weather, hour: s.time / 60, near: riders.near, ...placeAt(s, view, s.dayOver <= 0 && !engine.paused, sky.night), race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
+      setScene({ weather: s.weather, hour: s.time / 60, near: riders.near, ...placeAt(s, view, s.dayOver <= 0 && !engine.paused, sky.night, engine.paused ? null : traffic.nearest(view.x + view.w / 2, view.y + view.h / 2)), race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
     }
 
     // sièges du télésiège : boucle montante

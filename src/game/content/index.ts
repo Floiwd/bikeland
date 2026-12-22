@@ -1,4 +1,6 @@
 // Point d'entrée du contenu : appelé par la simulation au fil des journées.
+import { startMonthGoal } from './monthGoals'
+import { announceMonth } from './months'
 import { checkFeat } from './feats'
 import { EVENTS, WORLD_ID, type EventDef } from '../data'
 import type { GameState } from '../state'
@@ -11,6 +13,9 @@ import { staffVisits } from './staffDilemmas'
 import { tellLegends } from './legends'
 import { overhear } from './banter'
 import { announceAnimal } from './animals'
+import { tickEpilogues } from './epilogues'
+import { screwPlaques } from './plaques'
+import { rememberClients } from './clients'
 import { tickTrips } from './trips'
 import { tickParty } from './festival'
 import { announceTreasure } from './treasure'
@@ -21,10 +26,13 @@ import { returnItem } from './lostfound'
 import { schedulePainter } from './parkname'
 import { tickCards } from './heirs'
 import { scheduleDog } from './dog'
+import { inviteDescent } from './descent'
+import { invitePlay } from './invites'
+import { inviteWheel } from './freewheelRun'
 import { tickDuel } from './duel'
+import { tickMystery } from './mystery'
 import { gazette, writeGazette } from './gazette'
-import { seasonTheme } from './seasons'
-import { addJournal } from './state'
+import { announceTheme } from './seasons'
 
 const EVENT_CHANCE = 0.4
 const EVENT_REST = 6 // jours avant qu'un même événement revienne
@@ -55,6 +63,7 @@ export function contentStartDay(s: GameState) {
   s.content.effects = s.content.effects.filter((e) => e.until >= s.totalDays)
   planDilemma(s)
   tickDuel(s)
+  tickMystery(s)
   tickCards(s)
   scheduleDog(s)
   schedulePainter(s, parkLevel(s))
@@ -63,17 +72,19 @@ export function contentStartDay(s: GameState) {
   announceAnimal(s)
   announcePupil(s)
   announceTreasure(s)
+  inviteDescent(s)
+  invitePlay(s)
+  inviteWheel(s)
   tickParty(s)
   tickTrips(s)
+  tickEpilogues(s)
   scheduleDeeds(s)
   announceGuide(s)
   const issue = writeGazette(s)
   if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title} » À lire dans Gestion, onglet Vie.`, img: issue.img })
-  const theme = seasonTheme(s)
-  if (s.day === 1 && theme) {
-    s.news.push({ title: theme.name, text: `${theme.desc} ${theme.effect} toute la saison.`, img: 'histoires/an-' + theme.id })
-    addJournal(s, theme.name, theme.desc, 'histoires/an-' + theme.id)
-  }
+  startMonthGoal(s)
+  announceMonth(s)
+  if (s.day === 1) announceTheme(s)
 }
 /** À la fermeture, avant la remise à zéro de la journée. */
 export function contentEndDay(s: GameState) {
@@ -82,6 +93,8 @@ export function contentEndDay(s: GameState) {
   writeReviews(s)
   checkMilestones(s)
   tellLegends(s)
+  screwPlaques(s)
+  rememberClients(s)
   staffVisits(s)
   publishGuide(s)
 }

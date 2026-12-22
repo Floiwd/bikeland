@@ -19,7 +19,7 @@ const LIFE: Dilemma[] = [
     text: 'Hugo veut demander Inaya en mariage à l’arrivée de la bleue. Il a une bague, un discours et un peu mal au ventre.',
     choices: [
       { label: 'Mettre toute l’équipe dans le coup', cost: 0.06, text: 'Fanions, musique, silence, et un « oui » que l’on entend du parking. Même la mécano a pleuré.', out: { sat: [6, 3], demand: [10, 3], then: ['demande2', 28] } },
-      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un sapin.', out: { sat: [3, 2], rep: 2, then: ['demande2', 28] } },
+      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un rocher.', out: { sat: [3, 2], rep: 2, then: ['demande2', 28] } },
     ],
   },
   {
@@ -59,7 +59,7 @@ const LIFE: Dilemma[] = [
     id: 'essaim', title: 'Un essaim sur la caisse', img: 'histoires/essaim', months: [1, 2], weather: ['soleil', 'nuageux'],
     text: 'Vingt mille abeilles ont choisi l’enseigne de la caisse pour se reposer. La file d’attente a, elle, choisi de s’éloigner.',
     choices: [
-      { label: 'Appeler une apicultrice', cost: 0.05, text: 'Elle les installe en lisière de forêt. Le premier pot de miel porte le nom du parc.', out: { rep: 3, sat: [3, 4] } },
+      { label: 'Appeler une apicultrice', cost: 0.05, text: 'Elle les installe à l’écart des pistes. Le premier pot de miel porte le nom du parc.', out: { rep: 3, sat: [3, 4] } },
       { label: 'Attendre qu’elles repartent', text: 'Elles partent à quatorze heures précises, comme prévu par personne.', out: { demand: [-5, 1] } },
     ],
   },
@@ -87,7 +87,7 @@ const DUOS: Dilemma[] = [
     text: 'Théo jure qu’il peut suivre Léa en descente. Léa jure qu’elle peut poser un saut de Théo. Ils te demandent d’arbitrer.',
     choices: [
       { label: 'Organiser la double épreuve', cost: 0.2, text: 'Léa pose le saut du premier coup. Théo finit la descente dans un buisson, hilare. La foule en redemande.', out: { demand: [28, 5], gems: 10 } },
-      { label: 'Leur faire donner un cours à deux', text: 'Vitesse le matin, figures l’après-midi. La liste d’attente est plus longue que la noire.', out: { sat: [8, 6], rep: 4 } },
+      { label: 'Leur faire donner un cours à deux', text: 'Vitesse le matin, figures l’après-midi. La liste d’attente est plus longue que la verte.', out: { sat: [8, 6], rep: 4 } },
     ],
   },
   {

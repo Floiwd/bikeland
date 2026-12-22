@@ -2,6 +2,7 @@
 import { levelOf } from '../data'
 import type { GameState } from '../state'
 import { addJournal } from './state'
+import { BACK } from './tripsAgain'
 
 export type Bag = 'pluie' | 'vivres' | 'outils' | 'lampes'
 export const BAGS: { id: Bag; label: string }[] = [
@@ -41,10 +42,14 @@ export const tripRank = (s: GameState, id: string) => Math.max(0, Math.min(2, nu
 export const tripsSeen = (s: GameState) => TRIPS.filter((t) => tripRank(s, t.id) > 0).length
 export const tripsOpen = (s: GameState) => levelOf(s.xp) >= TRIP_LEVEL || num(s, 'departs') > 0
 
+/** Ce qui attend le minibus cette fois : la première histoire jusqu'à sa réussite, puis une fois sur deux celle du retour. */
+const goesBack = (s: GameState, id: string) => tripRank(s, id) === 2 && num(s, 'fois-' + id) % 2 === 0
+const told = (trip: Trip, back: boolean): Trip => (back ? { ...trip, ...BACK[trip.id] } : trip)
+
 /** Le voyage en cours, avec le nombre de jours avant le retour. */
 export function away(s: GameState): { trip: Trip; left: number } | null {
   const trip = TRIPS[num(s, 'no') - 1]
-  return trip ? { trip, left: Math.max(1, Math.min(trip.days, num(s, 'retour') - s.totalDays)) } : null
+  return trip ? { trip: told(trip, num(s, 'version') === 1), left: Math.max(1, Math.min(trip.days, num(s, 'retour') - s.totalDays)) } : null
 }
 /** Jours de repos restants avant de pouvoir repartir. */
 export const resting = (s: GameState) => Math.max(0, Math.min(TRIP_REST, num(s, 'repos') - s.totalDays))
@@ -53,12 +58,12 @@ export const readyToGo = (s: GameState) => tripsOpen(s) && !away(s) && resting(s
 export function offers(s: GameState): Trip[] {
   const n = num(s, 'departs')
   const spin = TRIPS.map((_, i) => TRIPS[(i * 5 + n) % TRIPS.length])
-  return spin.map((t, i) => ({ t, i, r: tripRank(s, t.id) })).sort((a, b) => a.r - b.r || a.t.days - b.t.days || a.i - b.i).slice(0, 3).map((x) => x.t)
+  return spin.map((t, i) => ({ t, i, r: tripRank(s, t.id) })).sort((a, b) => a.r - b.r || a.t.days - b.t.days || a.i - b.i).slice(0, 3).map((x) => told(x.t, goesBack(s, x.t.id)))
 }
 export function sendBus(s: GameState, id: string, bag: Bag): boolean {
   const trip = offers(s).find((t) => t.id === id), b = BAGS.findIndex((x) => x.id === bag)
   if (!trip || b < 0 || !readyToGo(s)) return false
-  Object.assign(s.content.counters, { [K + 'no']: TRIPS.indexOf(trip) + 1, [K + 'bagage']: b, [K + 'retour']: s.totalDays + trip.days, [K + 'departs']: num(s, 'departs') + 1 })
+  Object.assign(s.content.counters, { [K + 'no']: TRIPS.findIndex((t) => t.id === id) + 1, [K + 'bagage']: b, [K + 'version']: goesBack(s, id) ? 1 : 0, [K + 'retour']: s.totalDays + trip.days, [K + 'departs']: num(s, 'departs') + 1 })
   return true
 }
 /** Chaque matin : le minibus rentre-t-il aujourd'hui ? */
@@ -68,13 +73,15 @@ export function tickTrips(s: GameState) {
     c[K + 'annonce'] = 1
     s.news.push({ title: 'Le minibus du club', text: 'Trois riders du parc veulent rouler ailleurs, et revenir raconter. Choisis leur destination et leur bagage dans Gestion, onglet Vie.', img: 'voyages/vosges' })
   }
-  const trip = TRIPS[num(s, 'no') - 1]
+  const known = TRIPS[num(s, 'no') - 1], back = num(s, 'version') === 1, trip = known && told(known, back) // l'histoire choisie au départ : un voyage en cours ne change pas de bagage
   if (!trip || (num(s, 'retour') > s.totalDays && num(s, 'retour') - s.totalDays <= trip.days)) return
   const good = BAGS[num(s, 'bagage')]?.id === trip.bag, rank = tripRank(s, trip.id)
   const gems = (good ? GOOD_BAG_GEMS : BAD_BAG_GEMS) + (rank ? 0 : FIRST_TRIP_GEMS)
   c[K + 'no'] = 0
   c[K + 'repos'] = s.totalDays + TRIP_REST
-  c[K + 'dernier'] = TRIPS.indexOf(trip) + 1
+  c[K + 'dernier'] = TRIPS.indexOf(known) + 1
+  c[K + 'encore'] = back ? 1 : 0
+  if (rank === 2) c[K + 'fois-' + trip.id] = num(s, 'fois-' + trip.id) + 1
   c[K + 'reussi'] = good ? 1 : 0
   c[K + 'vu-' + trip.id] = Math.max(rank, good ? 2 : 1)
   s.gems += gems
@@ -85,4 +92,4 @@ export function tickTrips(s: GameState) {
   addJournal(s, `Voyage du club : ${trip.name}`, text, 'voyages/' + trip.id)
 }
 /** Le dernier voyage raconté. */
-export const lastTrip = (s: GameState) => { const trip = TRIPS[num(s, 'dernier') - 1]; return trip ? { trip, good: num(s, 'reussi') === 1 } : null }
+export const lastTrip = (s: GameState) => { const trip = TRIPS[num(s, 'dernier') - 1]; return trip ? { trip: told(trip, num(s, 'encore') === 1), good: num(s, 'reussi') === 1 } : null }

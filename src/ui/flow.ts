@@ -54,16 +54,16 @@ export function missingNeeds(s: GameState): { need: Need; label: string; buildin
     .sort((a, b) => b.count - a.count)
 }
 
+export type Whereabout = 'arrivent' | 'attendent' | 'montent' | 'roulent' | 'services' | 'repartent'
+export function whereOf(r: Pick<Rider, 'phase'>): Whereabout {
+  if (r.phase === 'toCaisse') return 'arrivent'
+  if (r.phase === 'queueCaisse' || r.phase === 'atCaisse' || r.phase === 'queueNavette' || r.phase === 'queueLift') return 'attendent'
+  if (r.phase === 'inNavette' || r.phase === 'inLift' || r.phase === 'toNavette' || r.phase === 'toLift') return 'montent'
+  if (r.phase === 'riding') return 'roulent'
+  return r.phase === 'toParking' ? 'repartent' : 'services'
+}
 export function whereabouts(s: GameState) {
-  const at = { arrivent: 0, attendent: 0, montent: 0, roulent: 0, services: 0, repartent: 0 }
-  for (const r of s.riders) {
-    const n = r.n ?? 1
-    if (r.phase === 'toCaisse') at.arrivent += n
-    else if (r.phase === 'queueCaisse' || r.phase === 'atCaisse' || r.phase === 'queueNavette' || r.phase === 'queueLift') at.attendent += n
-    else if (r.phase === 'inNavette' || r.phase === 'inLift' || r.phase === 'toNavette' || r.phase === 'toLift') at.montent += n
-    else if (r.phase === 'riding') at.roulent += n
-    else if (r.phase === 'toParking') at.repartent += n
-    else at.services += n
-  }
+  const at: Record<Whereabout, number> = { arrivent: 0, attendent: 0, montent: 0, roulent: 0, services: 0, repartent: 0 }
+  for (const r of s.riders) at[whereOf(r)] += r.n ?? 1
   return at
 }

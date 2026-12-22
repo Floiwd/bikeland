@@ -1,0 +1,91 @@
+// Ce que le parc retient de ce que le joueur a fait : l'accueil d'une star, la séance du ciel, les tours en rythme.
+import { starDef } from '../events'
+import type { GameState } from '../state'
+import { LEAP_REST, leapBest, leapTurns, leapWait } from './leap'
+import { ENCORE_REST, encoreBest, encoreWait } from './encore'
+import { TIDY_REST, tidyBest, tidyWait } from './tidy'
+import { PARCEL_REST, TOP, parcelBest, parcelWait } from './parcel'
+import { daresMet, rodeLately, wheelBest } from './freewheelRun'
+import { HOST_TURNS, friends, hosting } from './hosting'
+import { pumpDone } from './pump'
+import { bestStreak, streak } from './pumpStreak'
+import { SKY, SKY_REST, skyCount, skyWait } from './sky'
+
+/** `{x}` : le nom de la star. */
+export const HOSTED_TALK = [
+  'J’ai vu comment tu as reçu {x}. Moi, on m’a donné un plan. Il était très bien, le plan.',
+  '{x} a dit du bien de toi dans la file. J’ai hoché la tête, comme si on se connaissait.',
+  'Tu connais {x} pour de vrai ? Tu peux lui dire que je roule en bleu ? Sans raison.',
+  '{x} rit avec l’équipe. J’ai ri aussi, de loin. Je n’avais pas entendu la blague.',
+]
+export const CLUMSY_TALK = [
+  'Avec {x}, tu as fait de ton mieux. On a tous fait semblant de regarder un oiseau.',
+  '{x} m’a demandé si tu étais toujours comme ça. J’ai dit oui, avec tendresse.',
+  'J’aurais fait pire avec {x}. J’ai déjà serré la main d’un mannequin de vitrine.',
+]
+export const SKY_TALK = [
+  'La nuit dernière, j’ai cherché la Polaire. J’ai trouvé un lampadaire. Très beau aussi.',
+  'On m’a montré une constellation. Je l’ai perdue, puis retrouvée, puis j’ai eu froid.',
+  'Il paraît que certaines étoiles sont doubles. Comme mon menton quand je lève la tête.',
+  'J’ai fait un vœu à une étoile. C’était un avion. Il l’a peut-être transmis.',
+]
+/** `{n}` : la série en cours ou le record. */
+export const PUMP_TALK = [
+  '{n} creux de suite ? Moi, mon record, c’est deux. Et je compte celui où je suis tombé.',
+  'On t’entend crier « Pousse ! ». Mon grand-père a poussé la porte du snack. Elle se tire.',
+  '{n} de suite, il paraît. Capucine marche en rond et elle marmonne des chiffres.',
+]
+/** `{n}` : le record du cri. */
+export const LEAP_ECHO = [
+  'J’étais au parking quand j’ai entendu le cri. J’ai refermé la voiture et je suis revenu.',
+  'Ton record, c’est {n} sur 10 ? Moi, j’ai crié dans la file. Yolande a dit : « Pas ici. »',
+  'J’ai sauté sur l’airbag. J’ai fait un demi-tour. L’autre moitié est restée en haut.',
+]
+export const ENCORE_TALK = [
+  'Je t’ai vu sur scène. J’ai applaudi au mauvais moment, mais très fort.',
+  'J’ai la musique d’hier dans la tête. Elle s’arrête toujours juste avant la fin.',
+  'Le groupe cherche un batteur. J’ai montré comment je freine. Ils réfléchissent.',
+  'Cyprien m’a laissé tenir un câble. Un câble important, il a dit.',
+]
+export const TIDY_TALK = [
+  'Mon fils range sa chambre en criant ton nom. Je ne sais pas si je dois te remercier.',
+  'Marius fait la sieste dans le coffre à jouets. Il a dit que c’était pour l’inventaire.',
+  'Il paraît que tu retrouves tout. J’ai perdu une vis en 2009, si jamais.',
+]
+export const PARCEL_TALK = [
+  'Un colis est passé au-dessus de moi. J’ai fait un vœu. On m’a dit que c’était un cactus.',
+  'J’ai demandé une livraison par le câble. On m’a répondu de rester immobile. J’hésite.',
+  'Quelqu’un roulait sur un fil, tout là-haut. J’ai décidé d’arrêter de me plaindre du vent.',
+]
+/** `{n}` : le record en mètres. */
+export const WHEEL_TALK = [
+  'Je t’ai vu en roue libre. Enfin, j’ai vu une ombre, puis un chapeau. C’était le mien.',
+  '{n} mètres sans pédaler ? Moi, je pédale même en vacances. Même assis.',
+  'Tu as attrapé un rayon de soleil, là-haut. Il paraît que ça brûle un peu, au début.',
+  'J’ai planté ma photo au bord de la pente. À quatre mètres du départ. On ne se moque pas.',
+]
+/** Une phrase de chaque souvenir encore frais, ou rien. */
+export function echoes(s: GameState): string[][] {
+  const out: string[][] = [], host = hosting(s)
+  if (host && !host.scene) out.push((host.good === HOST_TURNS ? HOSTED_TALK : CLUMSY_TALK).map((t) => t.replace('{x}', starDef(host.id).name)))
+  if (skyWait(s) === SKY_REST || skyWait(s) === SKY_REST - 1) out.push(SKY_TALK)
+  if (pumpDone(s) && bestStreak(s) >= 10) out.push(PUMP_TALK.map((t) => t.replace('{n}', String(Math.max(streak(s), bestStreak(s))))))
+  if (leapWait(s) >= LEAP_REST - 1) out.push(LEAP_ECHO.map((t) => t.replace('{n}', String(leapBest(s)))))
+  if (encoreWait(s) >= ENCORE_REST - 1) out.push(ENCORE_TALK)
+  if (tidyWait(s) >= TIDY_REST - 1) out.push(TIDY_TALK)
+  if (parcelWait(s) >= PARCEL_REST - 1) out.push(PARCEL_TALK)
+  if (rodeLately(s)) out.push(WHEEL_TALK.map((t) => t.replace('{n}', wheelBest(s).toLocaleString('fr-FR'))))
+  return out
+}
+interface Une { id: string; img: string; weight: number; when: (s: GameState) => boolean; title: (s: GameState) => string; lead: (s: GameState) => string }
+export const ECHO_NEWS: Une[] = [
+  { id: 'roue-libre', img: 'histoires/virage', weight: 4, when: (s) => wheelBest(s) >= 1000, title: (s) => `${wheelBest(s).toLocaleString('fr-FR')} mètres sans un coup de pédale`, lead: () => 'Les témoins parlent d’un vélo qui passait surtout par le haut. La chaîne, interrogée, dit qu’elle s’est ennuyée. Les genoux n’ont pas souhaité répondre.' },
+  { id: 'soleil-retarde', img: 'histoires/aube', weight: 4, when: (s) => daresMet(s) >= 8, title: () => 'La nuit tombe plus tard au bike park, et on sait pourquoi', lead: (s) => `${daresMet(s)} défis de roue libre réussis, et des rayons de soleil disparus au-dessus de la pente. La météo demande qu’on les rende après usage.` },
+  { id: 'ami-des-stars', img: 'histoires/dedicaces', weight: 4, when: (s) => friends(s) >= 3, title: () => 'Les champions ont leur rond de serviette au parc', lead: (s) => `${friends(s)} célébrités s’y disent « comme à la maison ». L’une d’elles aurait même débarrassé la table. Nous n’avons pas pu obtenir de photo : elle essuyait.` },
+  { id: 'carnet-du-ciel', img: 'histoires/telescope', weight: 4, when: (s) => skyCount(s) >= 4, title: () => 'Le patron connaît le ciel, il cherche encore ses clés', lead: (s) => `${skyCount(s)} constellations retrouvées à l’observatoire, sur ${SKY.length}. Les clés, elles, étaient dans la porte. Aïssatou parle d’un « classique de la profession ».` },
+  { id: 'cri-du-parc', img: 'histoires/airbag', weight: 4, when: (s) => leapBest(s) >= 9 && leapTurns(s) >= 4, title: (s) => `Un cri à ${leapBest(s)} sur 10 entendu jusqu’à la mairie`, lead: () => 'Le maire a d’abord cru à une sirène, puis à une bonne nouvelle. Yolande, qui note les cris au bord du coussin, refuse tout commentaire : « J’ai les oreilles qui sifflent. »' },
+  { id: 'rappel-complet', img: 'histoires/sono', weight: 4, when: (s) => encoreBest(s) >= 7, title: () => 'Le patron rejoue tout de mémoire, sauf son code de carte bleue', lead: (s) => `${encoreBest(s)} notes répétées sans une erreur devant un public debout, faute de chaises. Un groupe local lui propose un contrat. Il est payé en jetons de vestiaire.` },
+  { id: 'coffre-range', img: 'histoires/fillette', weight: 4, when: (s) => tidyBest(s) >= 15, title: () => 'Un coffre à jouets fermé pour la première fois de son histoire', lead: (s) => `Tout rangé, avec ${tidyBest(s)} secondes d’avance sur le goûter. Marius parle d’un « moment de silence très beau, et très court ». Il a duré le temps d’une brioche.` },
+  { id: 'poste-aerienne', img: 'gerants/tyrolienne', weight: 4, when: (s) => parcelBest(s) >= 8, title: () => 'La poste du parc arrive par le toit, et à l’heure', lead: (s) => `${parcelBest(s)} points sur ${TOP} pour la dernière tournée aérienne. Un habitant demande si l’on peut aussi envoyer sa belle-mère. Zacharie a répondu : « Avec un harnais, oui. »` },
+  { id: 'serie-capucine', img: 'portraits/star8', weight: 4, when: (s) => bestStreak(s) >= 18, title: (s) => `${bestStreak(s)} creux de suite : Capucine, onze ans, exige un recomptage`, lead: () => 'La championne conteste, trépigne, puis demande des conseils. « Ce n’est pas pour moi, c’est pour une amie. » L’amie n’a pas été retrouvée.' },
+]

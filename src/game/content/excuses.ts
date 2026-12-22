@@ -1,10 +1,11 @@
 // Le livre des excuses : un rider tombé est prêt à tout expliquer, si on le touche avant la fin de sa descente.
+import { WORLD_ID, type WorldId } from '../data'
 import type { GameState, Rider } from '../state'
 import { count } from './state'
 
 /** `img` : une scène de art/histoires. Les excuses gardent leur identifiant : l'ordre peut changer. */
 export interface Excuse { id: string; name: string; img: string; text: string }
-export const EXCUSES: Excuse[] = [
+const TOLD: Excuse[] = [
   { id: 'vache', name: 'La vache', img: 'vache', text: 'Une vache me regardait. J’ai soutenu son regard. Elle a gagné.' },
   { id: 'ane', name: 'La priorité à droite', img: 'ane', text: 'Il y avait un âne. Il avait la priorité. Il me l’a expliqué longuement.' },
   { id: 'marmottes', name: 'Le sifflet', img: 'marmottes', text: 'On a sifflé, je me suis arrêté. C’était une marmotte. Elle recommence dès que quelqu’un passe.' },
@@ -42,6 +43,22 @@ export const EXCUSES: Excuse[] = [
   { id: 'chaise', name: 'Le record', img: 'trophee', text: 'Je tentais le record de la plus longue glissade sur le dos. Vous avez bien noté la distance ?' },
   { id: 'cinema', name: 'La cascade', img: 'tournage', text: 'Je croyais qu’on filmait. J’ai fait la cascade en une prise. Il n’y avait personne. Je la referai.' },
 ]
+/** Au canyon et sur l'île, la vache et la marmotte laissent la place aux voisins du coin. Mêmes identifiants. */
+export const LOCAL_EXCUSES: Record<Exclude<WorldId, 'alpes'>, Record<string, Omit<Excuse, 'id'>>> = {
+  canyon: {
+    vache: { name: 'Le mustang', img: 'mustang', text: 'Un mustang galopait à côté de moi. J’ai voulu faire la course. Lui, il regardait devant.' },
+    marmottes: { name: 'La sonnette', img: 'crotale', text: 'J’ai entendu une sonnette, je me suis poussé. C’était un crotale. Très bien élevé, d’ailleurs.' },
+    champignons: { name: 'Le virevoltant', img: 'virevoltants', text: 'Un virevoltant m’a coupé la route sans clignotant. J’ai relevé son numéro. Il n’en avait pas.' },
+    neige: { name: 'La fleur', img: 'desert', text: 'Une fleur poussait au milieu de la piste. Je l’ai évitée. Elle va très bien, merci pour elle.' },
+  },
+  ile: {
+    vache: { name: 'La tortue', img: 'tortue', text: 'Une tortue m’a doublé pendant que je refaisais mon lacet. L’orgueil a fait le reste.' },
+    marmottes: { name: 'Le perroquet', img: 'perroquet', text: 'Quelqu’un a crié « freine ! ». C’était un perroquet. Il a trouvé ça très drôle, et il l’a répété.' },
+    champignons: { name: 'Le défilé', img: 'crabes', text: 'Deux cents crabes traversaient. J’en ai laissé passer cent quatre-vingt-dix-neuf.' },
+    neige: { name: 'La noix', img: 'cocotier', text: 'J’ai regardé la noix de coco, au cas où elle tomberait. Elle n’est pas tombée, elle.' },
+  },
+}
+export const EXCUSES: Excuse[] = TOLD.map((x) => (WORLD_ID === 'alpes' ? x : { ...x, ...LOCAL_EXCUSES[WORLD_ID][x.id] }))
 export const EXCUSE_DAILY = 2 // nouvelles excuses par jour
 export const EXCUSE_GEMS = 1
 export const EXCUSE_SAT = 8
