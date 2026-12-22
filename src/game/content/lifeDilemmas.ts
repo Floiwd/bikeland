@@ -1,0 +1,111 @@
+// La vie du parc, suite : l'équipe, les visiteurs, et les duos de stars devenues ambassadrices.
+import type { GameState } from '../state'
+import type { Dilemma } from './dilemmas'
+import { STORY_LENGTH } from './state'
+
+const both = (a: string, b: string) => (s: GameState) => (s.content.stories[a] ?? 0) >= STORY_LENGTH && (s.content.stories[b] ?? 0) >= STORY_LENGTH
+
+const LIFE: Dilemma[] = [
+  {
+    id: 'gant', title: 'La caisse des objets trouvés', img: 'caisse',
+    text: 'Quarante et un gants, tous de la main gauche. Une chaussure. Un dentier. La caisse déborde et l’équipe attend tes consignes.',
+    choices: [
+      { label: 'Exposer le tout à l’entrée', text: 'Les gens s’arrêtent, rient, et repartent avec leur gant. Le dentier attend toujours.', out: { sat: [3, 3] } },
+      { label: 'Une vente pour le club des jeunes', cost: 0.02, text: 'Le marché du gant unique existe. Le club s’offre des casques neufs.', out: { rep: 4 } },
+    ],
+  },
+  {
+    id: 'demande', title: 'Une demande très spéciale', img: 'histoires/maries', months: [1, 2, 3, 4], level: 2, once: true,
+    text: 'Hugo veut demander Inaya en mariage à l’arrivée de la bleue. Il a une bague, un discours et un peu mal au ventre.',
+    choices: [
+      { label: 'Mettre toute l’équipe dans le coup', cost: 0.06, text: 'Fanions, musique, silence, et un « oui » que l’on entend du parking. Même la mécano a pleuré.', out: { sat: [6, 3], demand: [10, 3] } },
+      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un sapin.', out: { sat: [3, 2], rep: 2 } },
+    ],
+  },
+  {
+    id: 'greve', title: 'L’équipe a une demande', img: 'histoires/benevoles', level: 5,
+    text: 'La saison est belle, mais longue. L’équipe te demande une journée de repos de plus, ou au moins une machine à café qui marche.',
+    choices: [
+      { label: 'Le jour de repos', cost: 0.35, text: 'Tout le monde revient reposé, et les pistes n’ont jamais été aussi bien peignées.', out: { cond: 20, sat: [4, 6] } },
+      { label: 'La machine à café', cost: 0.1, text: 'Elle fait aussi le chocolat chaud. L’affaire est classée.', out: { cond: 8, sat: [2, 3] } },
+      { label: 'Promettre d’y réfléchir', text: 'Un râteau est resté planté au milieu de la verte toute la journée. C’était un message.', out: { cond: -10 } },
+    ],
+  },
+  {
+    id: 'stagiaire', title: 'Le stagiaire de troisième', img: 'ico-calendrier', months: [0, 1, 6],
+    text: 'Sacha, 14 ans, commence son stage d’observation. Il a déjà observé pendant une heure et s’ennuie beaucoup.',
+    choices: [
+      { label: 'Lui confier les réseaux du parc', text: 'Sa vidéo de la navette, montée sur de l’opéra, a été vue deux cent mille fois.', out: { demand: [18, 3] }, risk: { chance: 0.3, text: 'Il a filmé ta sieste. Trois cent mille vues.', out: { demand: [12, 2], rep: -2 } } },
+      { label: 'Lui apprendre à shaper', text: 'Il rend un virage parfait et des ampoules magnifiques. Il reviendra l’été prochain.', out: { cond: 6, rep: 2 } },
+    ],
+  },
+  {
+    id: 'vieux-rival', title: 'Deux chaises longues', img: 'histoires/roger', level: 3, once: true,
+    text: 'Papi Roger et son rival de toujours, Marcel, ont installé deux chaises longues au bord de la piste. Ils commentent chaque passage, très fort.',
+    choices: [
+      { label: 'Leur donner un micro', cost: 0.04, text: 'Leurs commentaires deviennent une attraction. Les riders repassent exprès pour être critiqués.', out: { sat: [7, 5], demand: [8, 4], then: ['vieux-rival2', 7] } },
+      { label: 'Leur offrir un café et un peu de distance', text: 'Ils commentent maintenant le café.', out: { rep: 2 } },
+    ],
+  },
+  {
+    id: 'vieux-rival2', title: 'Marcel n’est pas venu', img: 'histoires/roger', followUp: true, once: true,
+    text: 'Une seule chaise longue ce matin. Marcel s’est cassé la cheville en descendant de la sienne. Roger regarde les pistes sans rien dire.',
+    choices: [
+      { label: 'Installer une liaison vidéo', cost: 0.08, text: 'Marcel commente depuis son lit d’hôpital, et tout le service écoute. Roger a retrouvé sa voix.', out: { rep: 6, sat: [4, 4] } },
+      { label: 'Emmener Roger lui rendre visite', text: 'Ils se sont disputés pendant deux heures. Ils étaient ravis.', out: { rep: 4 } },
+    ],
+  },
+  {
+    id: 'essaim', title: 'Un essaim sur la caisse', img: 'caisse', months: [1, 2], weather: ['soleil', 'nuageux'],
+    text: 'Vingt mille abeilles ont choisi l’enseigne de la caisse pour se reposer. La file d’attente a, elle, choisi de s’éloigner.',
+    choices: [
+      { label: 'Appeler une apicultrice', cost: 0.05, text: 'Elle les installe en lisière de forêt. Le premier pot de miel porte le nom du parc.', out: { rep: 3, sat: [3, 4] } },
+      { label: 'Attendre qu’elles repartent', text: 'Elles partent à quatorze heures précises, comme prévu par personne.', out: { demand: [-5, 1] } },
+    ],
+  },
+  {
+    id: 'record-monde', title: 'Le plus long train de vélos', img: 'ico-riders', level: 6, once: true, months: [2, 3, 4, 5],
+    text: 'Un club propose de battre un record : le plus long train de vélos en descente. Il faut trois cents personnes et aucun freinage brusque.',
+    choices: [
+      { label: 'Tenter le record', cost: 0.25, text: 'Trois cent douze ! L’officielle a levé le pouce avant de signer le certificat.', out: { demand: [30, 4], gems: 10, rep: 4 }, risk: { chance: 0.4, text: 'Le numéro 84 a voulu saluer sa mère. Pas de record, mais la photo du tas est splendide.', out: { demand: [15, 3], sat: [3, 2] } } },
+      { label: 'Préférer un train d’enfants', text: 'Quarante petits en file indienne, une sonnette chacun. On les entendait depuis le sommet.', out: { sat: [5, 3], rep: 3 } },
+    ],
+  },
+  {
+    id: 'panneau', title: 'La faute d’orthographe', img: 'panneau',
+    text: 'Le nouveau panneau annonce « Piste réservée aux conffirmés ». Une institutrice t’a déjà écrit deux fois.',
+    choices: [
+      { label: 'Le refaire', cost: 0.04, text: 'L’institutrice t’envoie un bon point, un vrai, en carton.', out: { rep: 2 } },
+      { label: 'Le garder et en rire', text: 'Le tee-shirt « Je suis conffirmé » devient le plus porté du parc.', out: { money: 0.15, sat: [2, 3] } },
+    ],
+  },
+]
+
+const DUOS: Dilemma[] = [
+  {
+    id: 'duo-lea-theo', title: 'Léa et Théo font un pari', img: 'portraits/star3', once: true, when: both('star1', 'star3'),
+    text: 'Théo jure qu’il peut suivre Léa en descente. Léa jure qu’elle peut poser un saut de Théo. Ils te demandent d’arbitrer.',
+    choices: [
+      { label: 'Organiser la double épreuve', cost: 0.2, text: 'Léa pose le saut du premier coup. Théo finit la descente dans un buisson, hilare. La foule en redemande.', out: { demand: [28, 5], gems: 10 } },
+      { label: 'Leur faire donner un cours à deux', text: 'Vitesse le matin, figures l’après-midi. La liste d’attente est plus longue que la noire.', out: { sat: [8, 6], rep: 4 } },
+    ],
+  },
+  {
+    id: 'duo-gus-malik', title: 'Le film de Gus', img: 'portraits/star5', once: true, when: both('star2', 'star5'),
+    text: 'Malik a retrouvé les cassettes de Gus, filmées en 1993. Il veut en faire un documentaire. Gus préférerait qu’on brûle celles où il porte du fluo.',
+    choices: [
+      { label: 'Tout garder, surtout le fluo', cost: 0.15, text: 'La salle rit, puis se tait, puis se lève. Gus aussi, en veste fluo.', out: { demand: [25, 6], rep: 6, gems: 10 } },
+      { label: 'Laisser Gus choisir les images', text: 'Il garde trois minutes. Ce sont les bonnes.', out: { rep: 8, sat: [4, 4] } },
+    ],
+  },
+  {
+    id: 'duo-claire-lea', title: 'L’école des championnes', img: 'portraits/star4', once: true, when: both('star1', 'star4'),
+    text: 'Claire et Léa veulent créer un stage pour les filles de la vallée. Il leur faut un lieu, des vélos et quelqu’un qui y croie.',
+    choices: [
+      { label: 'Financer la première année', cost: 0.5, text: 'Vingt inscrites le premier jour, soixante le troisième. L’une d’elles a déjà ton record sur la bleue.', out: { rep: 10, demand: [18, 10], gems: 10 } },
+      { label: 'Prêter les pistes le mercredi', text: 'Elles arrivent à huit heures et repartent quand on éteint les lumières.', out: { rep: 6, demand: [8, 8] } },
+    ],
+  },
+]
+
+export const LIFE_DILEMMAS: Dilemma[] = [...LIFE, ...DUOS]
