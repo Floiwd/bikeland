@@ -61,7 +61,7 @@ export const DINNER_TALK = [
 export const SONG_TALK = [
   'Je l’ai dans la tête depuis le camping : « {x} » Aide-moi.',
   'Ma tente est montée droite. Je tenais à le dire à quelqu’un. Voilà. Bonne journée.',
-  '« {x} » Toute la file chantait. Même le monsieur qui râlait. Surtout le monsieur qui râlait.',
+  '« {x} » La file chantait. Même le monsieur qui râlait. Surtout le monsieur qui râlait.',
 ]
 const oneOf = <T,>(list: T[], day: number): T => list[Math.floor(day / 7) % list.length]
 export function echoes2(s: GameState): string[][] {
