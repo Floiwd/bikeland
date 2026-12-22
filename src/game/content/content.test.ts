@@ -212,6 +212,7 @@ import { CHRONICLES_5 } from './chronicles5'
 import { CHRONICLES_6 } from './chronicles6'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, reviewText, writeReviews } from './guestbook'
+import { EVENT_REVIEWS, RACE_CROWD, raceToday } from './raceTalk'
 import { MORE_REVIEWS } from './reviews2'
 import { SAGAS, sagaTalk } from './sagaEchoes'
 import { LISTENERS, PIECES, TASTES, convinced, convincedCount, listenerNow, piecesNow, tailorToday, tell, whisper } from './tailored'
@@ -543,6 +544,26 @@ describe('livre d’or et chroniques', () => {
       expect(told.join(' '), id).not.toMatch(/undefined|[{}]/)
     }
     for (const t of REVIEW_TEMPLATES.filter((x) => x.id.startsWith('plain'))) expect(MORE_REVIEWS[t.id], t.id).toBeTruthy()
+  })
+  it('le public d’un jour de course parle du format couru, et l’écrit le soir', () => {
+    expect(Object.keys(RACE_CROWD).sort()).toEqual(FORMATS.map((f) => f.id).sort())
+    const flat = Object.values(RACE_CROWD).flatMap((x) => [...x.talk, x.review])
+    expect(new Set(flat).size).toBe(flat.length)
+    for (const x of flat) { expect(x.length, x).toBeLessThanOrEqual(130); expect(x).not.toMatch(/['"]/) }
+    const s = newGame()
+    for (const f of FORMATS) {
+      s.competition = { pisteId: PISTES[0].id, day: s.totalDays, tier: 0, format: f.id }
+      const heard = Array.from({ length: 30 }, (_, id) => dayTalk(s, { id })).flat()
+      for (const x of RACE_CROWD[f.id].talk) expect(heard, x).toContain(x)
+      expect(REVIEW_TEMPLATES.filter((t) => t.id.startsWith('jour-') && t.when(s)).map((t) => t.id)).toEqual(['jour-' + f.id])
+      s.competition.day++
+      expect(raceToday(s)).toBeNull()
+    }
+  })
+  it('un événement a son avis, et deux événements voisins n’ont pas le même', () => {
+    const s = newGame(), t = REVIEW_TEMPLATES.find((x) => x.id === 'event')!
+    const told = EVENTS.slice(0, EVENT_REVIEWS.length).map((e) => { s.event = e.id; return reviewText(s, t, 0).replace(e.name, '') })
+    expect(new Set(told).size).toBe(EVENT_REVIEWS.length)
   })
   it('dans un parc plein, tout le monde ne dit pas la même phrase', () => {
     for (const other of [6, 9, 12, 15]) { // ces tailles tombaient en cadence avec les trois phrases d’avant

@@ -10,6 +10,7 @@ import { caseTalk } from './detective'
 import { echoes } from './echoes'
 import { echoes2 } from './echoes2'
 import { EVENT_LINES } from './eventLines'
+import { raceToday } from './raceTalk'
 import { sagaTalk } from './sagaEchoes'
 
 /** `{x}` : le nom de l'événement, toujours entre guillemets. */
@@ -96,6 +97,8 @@ export function dayTalk(s: GameState, r: Pick<Rider, 'id'>): string[] {
   const out: string[] = []
   const ev = eventDef(s), came = s.today.riders, usual = expectedRiders(s)
   if (ev) out.push(from([...(EVENT_LINES[ev.id] ?? []), from(EVENT_TALK, r)[0].replace('{x}', ev.name)], r)[0])
+  const race = raceToday(s)
+  if (race) out.push(from(race.talk, r)[0])
   if (s.starToday) out.push(from(STAR_SEEN, r)[0].replace('{x}', starDef(s.starToday).name))
   const boss = lastDescent(s)
   if (boss) out.push(from(BOSS_TALK[boss.medal], r)[0].replace('{x}', boss.piste))

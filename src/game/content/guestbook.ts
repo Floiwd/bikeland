@@ -1,6 +1,6 @@
 // Livre d'or : chaque soir, quelques riders racontent leur journée. Leurs avis reflètent l'état réel du parc.
 import { LOCALS, chaptersOf } from './regulars'
-import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
+import { EVENTS, PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
 import { featRank, featsDone } from './feats'
 import { SAGAS } from './sagaEchoes'
 import { found } from './surprises'
@@ -14,6 +14,7 @@ import { guideReport } from './guide'
 import { graduated } from './pupils'
 import { cluesFound, secondClues, treasureDone } from './treasure'
 import { inTurn } from './returning'
+import { EVENT_REVIEWS, RACE_CROWD, raceToday } from './raceTalk'
 import { MORE_REVIEWS } from './reviews2'
 import { count } from './state'
 import { hasSouvenir, souvenirCount } from './souvenirs'
@@ -193,7 +194,8 @@ const T: Template[] = [
   { id: 'rain', stars: 4, text: 'Trempés, boueux, ravis. La machine à laver, elle, l’est moins.', when: (s) => s.weather === 'pluie', weight: 3 },
   { id: 'storm', stars: 2, text: 'L’orage nous a cloués sous un auvent pendant une heure. On a appris un jeu de cartes.', when: (s) => s.weather === 'orage', weight: 3 },
   { id: 'sun', stars: 5, text: 'Grand soleil, terre souple, zéro souci. Je signe pour toute la saison.', when: (s) => s.weather === 'soleil' && s.reputation > 60 },
-  { id: 'event', stars: 5, text: (s) => `Tombés par hasard sur « ${eventDef(s)!.name} » : quelle ambiance !`, when: (s) => !!eventDef(s) && (eventDef(s)!.sat ?? 0) > 0, weight: 3 },
+  { id: 'event', stars: 5, text: (s) => EVENT_REVIEWS[EVENTS.indexOf(eventDef(s)!) % EVENT_REVIEWS.length].replace('{x}', eventDef(s)!.name), when: (s) => !!eventDef(s) && (eventDef(s)!.sat ?? 0) > 0, weight: 3 },
+  ...Object.entries(RACE_CROWD).map(([id, x]): Template => ({ id: 'jour-' + id, stars: 5, text: x.review, when: (s) => raceToday(s) === x, weight: 5 })),
   // selon la montagne
   { id: 'alpes', stars: 5, text: 'Une marmotte m’a regardé tomber. Elle avait l’air d’avoir vu pire.', when: () => here('alpes') },
   { id: 'canyon', stars: 5, text: 'La roche rouge au coucher du soleil… J’ai du sable jusque dans mes souvenirs.', when: () => here('canyon') },
