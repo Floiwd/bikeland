@@ -12,6 +12,7 @@ import { Pals } from './pals'
 import type { Particles } from './particles'
 
 const SCALE = 0.25
+const TRICKS = ['whip', 'sansmains', 'superman', 'salto']
 const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
 /** Places assises, depuis le point au sol du bâtiment (unités du monde). */
 const SEATS: Partial<Record<string, [number, number][]>> = {
@@ -335,9 +336,15 @@ export class RidersLayer {
           h = f.deck * (1 - q * q) + 4 * q * (1 - q) * f.h * power
         } else h = 4 * u * (1 - u) * f.h * power
         air = true
-        const trick = f.trick && r.kind === 'confirme' && hash(r.id * 7 + f.i + r.runsLeft * 13) < 0.45
-        pose = trick && u > (f.deck ? 0.6 : 0.22) && u < 0.8 ? 'whip' : 'saut'
         tilt = v.dir * (0.16 - u * 0.4) // le nez monte puis plonge
+        const luck = hash(r.id * 7 + f.i + r.runsLeft * 13)
+        const from = f.deck ? 0.6 : 0.22
+        pose = 'saut'
+        if (f.trick && r.kind === 'confirme' && luck < 0.55 && u > from && u < 0.8) {
+          pose = this.trick(v.char, luck / 0.55, f.h)
+          // salto : le vélo passe par-dessus la tête, puis revient
+          if (pose === 'salto') tilt = v.dir * (0.9 - ((u - from) / (0.8 - from)) * 1.8)
+        }
         shadow = 0.9
       } else if (u >= 0 && u <= 1) {
         const ease = Math.sin(Math.min(1, u * 3.4, (1 - u) * 3.4) * (Math.PI / 2))
@@ -370,6 +377,12 @@ export class RidersLayer {
     }
     this.setPose(v, pose)
     return { h, tilt, shadow }
+  }
+
+  /** Figure choisie pour ce saut ; il faut de la hauteur pour un salto. */
+  private trick(char: string, luck: number, h: number) {
+    const t = TRICKS[Math.floor(luck * TRICKS.length)]
+    return (t === 'salto' && h < 16) || !this.frames[`${char}-${t}`] ? 'whip' : t
   }
 
   private land(v: View, wet: boolean) {

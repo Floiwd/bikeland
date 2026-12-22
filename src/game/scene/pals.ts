@@ -62,7 +62,7 @@ export class Pals {
     const h = a.h + (b.h - a.h) * k
     if (p.pose !== a.pose) {
       p.pose = a.pose
-      const t = this.frames[`${p.char}-${a.pose}`]
+      const t = this.frames[`${p.char}-${a.pose}`] ?? this.frames[`${p.char}-whip`]
       p.body.texture = t
       p.body.anchor.copyFrom(t.defaultAnchor!)
     }

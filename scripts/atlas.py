@@ -92,6 +92,11 @@ for n, im in zip(['note1', 'note2'], soir[6:]):
     frames[n] = (trim(im, 0.36), 0.5, 0.5)
 for n, im in zip(['chanteuse', 'guitariste', 'bassiste', 'batteur'], soir[8:]):
     frames[n] = (trim(im, 0.42), 0.5, 0.95)
+# figures en l'air : les riders sans image dédiée font un whip
+figures = cells('figures')
+for name, row, rng in [('rider1', 0, []), ('rider6', 0, [(165, 200, 110, 0.9, 0.9)]), ('rider4', 4, []), ('rider2', 8, [])]:
+    for n, im in zip(['sansmains', 'superman', 'salto'], figures[row:]):
+        frames[f'{name}-{n}'] = (trim(recolor(im, rng) if rng else im, 0.44), 0.5, 0.9)
 saison = cells('saisons', ys=(0, 300, 630, 960))
 
 

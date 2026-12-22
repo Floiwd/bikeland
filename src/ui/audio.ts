@@ -14,6 +14,8 @@ export interface SoundScene {
   /** personnes à pied à l'écran */
   people: number
   race: boolean
+  /** heure du parc, de 9 à 21 */
+  hour: number
   /** endroit regardé de près : concert, repas, feu de camp ou eau */
   place: 'concert' | 'repas' | 'feu' | 'eau' | null
   close: number
@@ -24,7 +26,7 @@ let master: GainNode, sfxBus: GainNode, musicBus: GainNode, ambBus: GainNode, re
 let soundOn = localStorage.getItem('bikeland-sound') !== 'off'
 let musicOn = localStorage.getItem('bikeland-music') !== 'off'
 let night = false
-let scene: SoundScene = { weather: 'soleil', near: 0, riding: 0, people: 0, race: false, place: null, close: 0 }
+let scene: SoundScene = { weather: 'soleil', near: 0, riding: 0, people: 0, race: false, hour: 12, place: null, close: 0 }
 const SFX_VOL = 0.9, AMB_VOL = 0.6, MUSIC_VOL = 0.5
 
 export const isSoundOn = () => soundOn
@@ -368,6 +370,24 @@ function whistle(midi: number, t: number, dur: number, vol: number) {
   o.start(t); vib.start(t); o.stop(t + dur + 0.05); vib.stop(t + dur + 0.05)
 }
 
+/** Nappe douce : l'accord tenu toute une mesure, pour le soir et les jours de pluie. */
+function pad(notes: number[], t: number, dur: number, vol: number) {
+  const c = ctx!
+  const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.linearRampToValueAtTime(vol, t + dur * 0.4)
+  g.gain.linearRampToValueAtTime(0.0001, t + dur * 1.15)
+  f.connect(g); g.connect(musicBus); g.connect(reverb)
+  notes.forEach((m, i) => {
+    const o = c.createOscillator(); o.type = 'sawtooth'
+    o.frequency.value = 440 * Math.pow(2, (m - 69) / 12)
+    o.detune.value = i % 2 ? 6 : -6
+    o.connect(f)
+    o.start(t); o.stop(t + dur * 1.2)
+  })
+}
+
 function marimba(midi: number, t: number, vol: number) {
   const f = 440 * Math.pow(2, (midi - 69) / 12)
   tone(f, t, 0.45, 'sine', vol, musicBus)
@@ -395,22 +415,28 @@ function startMusic() {
     if (next < ctx.currentTime) next = ctx.currentTime + 0.1
     while (musicOn && next < ctx.currentTime + 1) {
       const race = scene.race && !night
-      const eighth = 30 / (race ? STYLE.race : night ? STYLE.night : STYLE.tempo)
+      // la journée s'entend : matin dépouillé, après-midi entraînant, soirée chaude, pluie tranquille
+      const wet = scene.weather === 'pluie' || scene.weather === 'orage'
+      const morning = !race && !night && scene.hour < 10.5
+      const evening = !race && !night && scene.hour >= 16.5
+      const soft = night || (!race && (morning || wet))
+      const eighth = 30 / (race ? STYLE.race : night ? STYLE.night : STYLE.tempo - (wet ? 8 : morning ? 5 : 0))
       const inPart = step % 64, bar = Math.floor(inPart / 8), pos = inPart % 8
       if (inPart === 0) {
         part = step === 0 ? 0 : Math.floor(Math.random() * STYLE.parts.length)
         pick = PICKS[Math.floor(Math.random() * PICKS.length)]
-        sing = step > 0 && Math.random() < 0.7
+        sing = step > 0 && Math.random() < (evening ? 0.9 : morning ? 0.5 : 0.7)
         newMotif()
       }
       const chord = STYLE.parts[part][bar]
       const t = next + Math.random() * 0.012
+      if (pos === 0 && !race && (evening || wet || night)) pad(chord.notes, t, eighth * 8, 0.022)
       // guitare en arpèges
       if (STYLE.feel === 'tropical') {
         // ukulélé à contretemps
-        if (pos % 4 === 2 || (pos === 7 && !night)) chord.notes.forEach((m, i) => pluck(m + 12, t + i * 0.012, pos === 7 ? 0.08 : 0.15, [musicBus, reverb]))
-      } else if (!(night && pos % 2)) pluck(chord.notes[pick[pos]], t, (pos === 0 ? 0.34 : 0.22) * (0.85 + Math.random() * 0.3), [musicBus, reverb])
-      if (pos === 0 || (pos === 4 && !night)) pluck(pos ? chord.bass + 7 : chord.bass, t, 0.42, [musicBus])
+        if (pos % 4 === 2 || (pos === 7 && !soft)) chord.notes.forEach((m, i) => pluck(m + 12, t + i * 0.012, pos === 7 ? 0.08 : 0.15, [musicBus, reverb]))
+      } else if (!(soft && pos % 2)) pluck(chord.notes[pick[pos]], t, (pos === 0 ? 0.34 : 0.22) * (0.85 + Math.random() * 0.3), [musicBus, reverb])
+      if (pos === 0 || (pos === 4 && !soft)) pluck(pos ? chord.bass + 7 : chord.bass, t, 0.42, [musicBus])
       // mélodie : un motif de deux mesures, répété puis conclu, pour que l'oreille le reconnaisse
       if (sing && bar % 4 !== 3) {
         const m = motif.find((x) => x.at === inPart % 16)
@@ -421,9 +447,9 @@ function startMusic() {
         }
       }
       // percussions douces : œuf, et grosse caisse les jours de course
-      if (!night) burst(t, 0.045, 7000, pos % 2 ? 0.035 : 0.018, { type: 'highpass', bus: musicBus })
-      if (!night && STYLE.feel === 'western' && (pos % 4 === 0 || pos % 4 === 3)) burst(t, 0.05, pos % 4 ? 900 : 700, 0.12, { q: 6, bus: musicBus }) // sabots au pas
-      if (!night && STYLE.feel === 'tropical' && (pos === 3 || pos >= 6)) tone(pos === 7 ? 240 : 190, t, 0.16, 'sine', 0.16, musicBus, 130) // congas
+      if (!soft) burst(t, 0.045, 7000, pos % 2 ? 0.035 : 0.018, { type: 'highpass', bus: musicBus })
+      if (!soft && STYLE.feel === 'western' && (pos % 4 === 0 || pos % 4 === 3)) burst(t, 0.05, pos % 4 ? 900 : 700, 0.12, { q: 6, bus: musicBus }) // sabots au pas
+      if (!soft && STYLE.feel === 'tropical' && (pos === 3 || pos >= 6)) tone(pos === 7 ? 240 : 190, t, 0.16, 'sine', 0.16, musicBus, 130) // congas
       // près de la scène, la batterie du groupe se joint à la musique
       const drums = !race && scene.place === 'concert' ? scene.close * scene.near : 0
       if (drums > 0.05) {
