@@ -8,6 +8,7 @@ import { proFace } from '../../game/content/autographs'
 import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, raceAllowed, standings } from '../../game/content/races'
 import { markLabel, recordBoard } from '../../game/content/records'
 import { parkTeam, teamRider } from '../../game/content/team'
+import { Coach } from './Coach'
 import { Prono } from './Prono'
 import * as sim from '../../game/sim'
 import { eur, icon } from '../format'
@@ -99,7 +100,7 @@ export function Races({ engine: e }: { engine: Engine }) {
         </ol>
       )}
       {champ.sponsored ? (
-        <p className="muted">Tu parraines <b>{champ.sponsored}</b> : une part des gains à chaque podium, et 30 gemmes en cas de titre.</p>
+        <Coach engine={e} />
       ) : !choosing ? (
         <button className="btn ghost wide" onClick={() => setChoosing(true)}>Parrainer un coureur · {eur(SPONSOR_COST)}</button>
       ) : (

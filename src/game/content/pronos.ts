@@ -1,6 +1,7 @@
 // Le pronostic du comptoir : avant chaque course, le joueur et Papi Roger désignent chacun leur vainqueur. C'est gratuit.
 import type { Style } from '../data'
 import type { GameState } from '../state'
+import { finalStarted } from './coach'
 import { FORMATS, PROS, formatOf, type Pro } from './races'
 import { count } from './state'
 import { TEAM, parkTeam } from './team'
@@ -33,11 +34,9 @@ export function rogerProno(s: GameState): string | null {
   const f = favourites(s, c.format)
   return f[1 + ((c.day * 7 + FORMATS.findIndex((x) => x.id === formatOf(c.format).id) * 3) % (f.length - 1))].name
 }
-/** Une fois la finale partie, on ne change plus d'avis : le classement se voit en direct. */
-export const pronoClosed = (s: GameState) => s.content.counters['direct:jour'] === s.totalDays && race(s)?.day === s.totalDays
 export function setProno(s: GameState, name: string): boolean {
   const c = race(s), i = NAMES.indexOf(name)
-  if (!c || pronoClosed(s) || i < 0 || !favourites(s, c.format).some((p) => p.name === name)) return false
+  if (!c || finalStarted(s) || i < 0 || !favourites(s, c.format).some((p) => p.name === name)) return false
   s.content.counters['prono:jour'] = c.day
   s.content.counters['prono:choix'] = i
   return true

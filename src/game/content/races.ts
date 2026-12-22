@@ -3,6 +3,7 @@ import { PISTES, STYLE, WORLD_ID, type Level, type Style, type WorldId } from '.
 import type { GameState } from '../state'
 import { pisteFun } from '../sim'
 import { addJournal, count } from './state'
+import { resetCoach } from './coach'
 import { TEAM, teamRider } from './team'
 
 export type FormatId = 'descente' | 'slopestyle' | 'enduro' | 'xc' | 'nocturne' | 'fourcross' | 'relais' | 'classique'
@@ -90,10 +91,10 @@ export function raceAllowed(s: GameState, pisteId: string, format?: string): str
   return null
 }
 
-/** Classement complet d'une course : qualités du coureur selon le format, plus la forme du jour. `team` : les stars du parc qui prennent le départ. */
-export function runRace(format: string | undefined, rnd: () => number = Math.random, team: Pro[] = []): Pro[] {
+/** Classement complet d'une course : qualités du coureur selon le format, plus la forme du jour. `team` : les stars du parc qui prennent le départ ; `pros` : les professionnels, avec leur entraînement. */
+export function runRace(format: string | undefined, rnd: () => number = Math.random, team: Pro[] = [], pros: Pro[] = PROS): Pro[] {
   const w = formatOf(format).weights
-  return [...PROS, ...team]
+  return [...pros, ...team]
     .map((p) => ({ p, score: p.skill.flow * w.flow + p.skill.saut * w.saut + p.skill.technique * w.technique + (rnd() + rnd() - 1) * 16 }))
     .sort((a, b) => b.score - a.score)
     .map((x) => x.p)
@@ -107,6 +108,7 @@ export function sponsorPro(s: GameState, name: string): { ok: true } | { ok: fal
   if (s.money < SPONSOR_COST) return { ok: false, reason: 'Pas assez d’argent' }
   s.money -= SPONSOR_COST
   c.sponsored = name
+  resetCoach(s)
   return { ok: true }
 }
 

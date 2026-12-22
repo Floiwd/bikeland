@@ -135,7 +135,7 @@ div.event-box { margin: 10px 0; }
 .prono-head p { margin: 0; font-size: 14.5px; line-height: 1.35; } .prono-head b, .prono-head .muted { display: block; }
 .prono-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 .prono-list .choice { margin: 0; padding: 8px 10px; min-height: 44px; } .prono-list .choice b { font-size: 14.5px; } .prono-list .choice span { font-size: 12.5px; line-height: 1.25; } .prono-list em { display: block; font-style: normal; font-weight: 700; font-size: 12.5px; color: #5a3db3; margin-top: 2px; }
-.prono-list .choice.on { background: #ffe9ad; border-color: #c8901c; }
+.prono-list .choice.on, .coach-list .choice.on { background: #ffe9ad; border-color: #c8901c; }
 .prono > .muted { margin: 0; }
 
 /* Guide des Sentiers */
@@ -189,3 +189,4 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .race-bar li .face { width: 30px; height: 30px; flex: none; } .race-bar li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .race-bar p { margin: 0; font-size: 14px; line-height: 1.3; min-height: 2.6em; } .race-bar .race-mine { min-height: 0; margin-top: 2px; font-size: 13.5px; font-weight: 700; color: #2f6b2b; }
 .race-btns { display: flex; gap: 8px; margin-top: 7px; } .race-btns .btn { flex: 1; min-height: 44px; font-size: 14px; padding: 6px 10px; }
+.coach .face { width: 56px; height: 56px; } .coach-list { display: flex; gap: 8px; margin: 6px 0; } .coach-list .choice { flex: 1 1 0; min-width: 0; min-height: 52px; text-align: center; }

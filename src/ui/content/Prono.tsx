@@ -1,6 +1,7 @@
 // Avant la course : choisir son vainqueur contre Papi Roger.
 import type { Engine } from '../../game/engine'
-import { PRONO_PODIUM, PRONO_WIN, favourites, myProno, pronoClosed, pronoScore, rogerProno } from '../../game/content/pronos'
+import { PRONO_PODIUM, PRONO_WIN, favourites, myProno, pronoScore, rogerProno } from '../../game/content/pronos'
+import { finalStarted } from '../../game/content/coach'
 import { teamRider } from '../../game/content/team'
 import { haptic } from '../haptics'
 import { Face } from './Face'
@@ -14,7 +15,7 @@ export function Prono({ engine: e }: { engine: Engine }) {
   if (!s.competition || !roger) return null
   const mine = myProno(s)
   const score = pronoScore(s)
-  const closed = pronoClosed(s)
+  const closed = finalStarted(s)
   return (
     <section className="prono">
       <div className="prono-head">
