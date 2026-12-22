@@ -1,3 +1,4 @@
+import { SEEN_HERE, seenHere } from './seenHere'
 import { RANKS, newRank, rankOf } from './ranks'
 import { introduce } from './staff'
 import { CONSTRUCTIBLES } from '../data'
@@ -1329,6 +1330,15 @@ describe('portraits des gérants', () => {
     const told = Array.from({ length: 11 }, (_, i) => { s.buildings.cafe.mlv = i; return introduce(s, 'cafe') })
     expect(told.flatMap((x, i) => (x ? [i] : []))).toEqual([0, 2, 5, 9])
     expect(introduce(s, 'toilettes')).toBe(false)
+  })
+  it('vu sur place : quatre instants par bâtiment, un différent chaque jour', () => {
+    const s = newGame()
+    expect(Object.keys(SEEN_HERE).sort()).toEqual(Object.keys(BUILDINGS).sort())
+    const all = Object.values(SEEN_HERE).flat()
+    expect(new Set(all).size).toBe(all.length)
+    for (const id of Object.keys(SEEN_HERE) as (keyof typeof SEEN_HERE)[]) {
+      expect(new Set([1, 2, 3, 4].map((d) => { s.totalDays = d; return seenHere(s, id) })).size, id).toBe(4)
+    }
   })
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
