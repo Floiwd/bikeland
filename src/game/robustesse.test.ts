@@ -1,6 +1,6 @@
 // Garde-fous : parties abîmées ou d'une autre version, exploits d'économie, longues parties, retour d'arrière-plan.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PISTES } from './data'
+import { BUILDINGS, PISTES } from './data'
 import * as sim from './sim'
 import { deserialize, newGame, serialize, type GameState } from './state'
 import { fakeStorage, playerTurn, runDay, seeded } from './testing'
@@ -116,7 +116,7 @@ describe('rechargement', () => {
     expect(s.pistes[p].slots).toEqual([null, 'virage', null, null])
     expect(s.lots['l-sud-est'].building).toBeNull()
     expect(Object.values(s.lots).filter((l) => l.building === 'cafe')).toHaveLength(1)
-    expect(s.buildings.caisse.levels.guichets).toBe(3)
+    expect(s.buildings.caisse.levels.guichets).toBe(BUILDINGS.caisse.upgrades[0].costs.length)
     runDay(s)
     checkSane(s)
   })

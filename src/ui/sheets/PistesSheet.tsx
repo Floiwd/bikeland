@@ -8,6 +8,7 @@ import { Sheet } from '../common/Sheet'
 import { haptic } from '../haptics'
 import { closePanel } from '../panels'
 import { Buy } from '../common/Buy'
+import { PisteElements } from './Progression'
 import { PBar } from '../common/PBar'
 
 /** Ouvre la roue pour une pastille, depuis la liste : la carte vient se placer dessous. */
@@ -59,6 +60,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
           ) : (
             <p className="muted small">Enchaîne des éléments du même style ({STYLE_NAME.flow}, {STYLE_NAME.saut}, {STYLE_NAME.technique}) pour créer des combos.</p>
           )}
+          <PisteElements id={id} />
           <div className="cond">
             <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
             {st.cond < 99 && <Buy cost={rc} label="Réparer" onBuy={() => e.repairPiste(id)} />}

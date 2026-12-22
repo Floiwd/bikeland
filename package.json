@@ -8,6 +8,7 @@
     "build": "tsc -p . && vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
+    "balance": "vite build --ssr scripts/balance.ts --outDir /tmp/bikeland-balance --logLevel error && node /tmp/bikeland-balance/balance.js",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
