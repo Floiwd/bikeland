@@ -1,3 +1,4 @@
+import { EVENING_DOG, EVENING_PLAIN, EVENING_SCENES, EVENING_STAFF, eveningWord } from './evening'
 import { REQUESTS, requestLine } from './requests'
 import { PODIUM_NOTES, podiumImg } from './podiums'
 import { CONTRACTS } from '../contracts'
@@ -1279,6 +1280,24 @@ describe('portraits des gérants', () => {
       const said = [0, 1, 2, 3].map((n) => { s.content.counters['groupe:' + g.id] = n; return requestLine(s, g.id) })
       expect(new Set(said).size, g.id).toBe(3)
     }
+  })
+  it('mot du soir : court, illustré, chaque gérant a les siens, et il change d’un soir à l’autre', () => {
+    expect(Object.keys(EVENING_STAFF).sort()).toEqual(Object.keys(STAFF).sort())
+    const all = [...Object.values(EVENING_STAFF).flat(), ...EVENING_SCENES.flatMap((x) => x.lines), ...EVENING_PLAIN, ...EVENING_DOG]
+    expect(new Set(all).size).toBe(all.length)
+    for (const l of all) expect(l.length, l).toBeLessThan(125)
+    const s = newGame()
+    expect(eveningWord(s)).toBeNull()
+    s.lastDay = { ...s.today, riders: 40, satisfaction: 70 }
+    s.weather = 'soleil'
+    s.buildings.caisse.manager = true
+    const said = Array.from({ length: 24 }, (_, i) => { s.totalDays = i + 1; return eveningWord(s)! })
+    said.forEach((w, i) => { expect(files.has(`/public/art/${w.img}.png`), w.img).toBe(true); if (i) expect(w.text).not.toBe(said[i - 1].text) })
+    expect(said.some((w) => w.who === STAFF.caisse!.name)).toBe(true)
+    for (const x of EVENING_SCENES) expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true)
+    s.weather = 'orage'
+    s.totalDays = 1
+    expect(EVENING_SCENES.find((x) => x.id === 'orage')!.lines).toContain(eveningWord(s)!.text)
   })
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
