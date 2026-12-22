@@ -6,6 +6,7 @@ import { BIKES_A_DAY, bikesFixed, finishRepairs, repairsDone, type BenchId, type
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
+import { Craft } from './Craft'
 import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
@@ -43,6 +44,7 @@ function Bench({ engine: e, id, run, picks }: { engine: Engine; id: BenchId; run
       {marks}
       <p>{fr(`${look.who} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}${look.total} : ${bikesFixed(e.state, id)}.`)}</p>
+      <Craft s={e.state} id={id} good={end.good} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )

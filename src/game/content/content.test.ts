@@ -1,6 +1,8 @@
 import { PLAYED, playedWord } from './playedWords'
 import { AID_WORDS, WOUNDS } from './firstAid'
 import { gamesRest, gamesToday, nextTrail } from './games'
+import { NOTE } from './played'
+import { CRAFTS, CRAFT_AT, craftGoal, craftRank, craftTitle, craftWon } from './crafts'
 import { MUD, MUD_WRONG, WASHED, finishMud, lumps, mudDone, mudWashed } from './mud'
 import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
 import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
@@ -3679,6 +3681,20 @@ describe('ce que les riders disent du parc', () => {
     expect(gamesToday(s).find((g) => g.id === 'lavage')).toMatchObject({ done: false })
     expect(finishMud(s, run, right)).toMatchObject({ good: 3, gems: 3 })
     expect([mudWashed(s), mudDone(s), finishMud(s, run, right)]).toEqual([3, true, null])
+  })
+  it('les métiers du joueur : un titre par palier, annoncé une seule fois', () => {
+    expect(Object.keys(CRAFTS).sort()).toEqual(Object.keys(NOTE).sort())
+    const all = Object.values(CRAFTS).flat()
+    expect(new Set(all.map(([t]) => t)).size).toBe(all.length)
+    for (const [t, l] of all) { expect(t.length, t).toBeLessThanOrEqual(30); expect(l.length, l).toBeLessThanOrEqual(90) }
+    for (const list of Object.values(CRAFTS)) expect(list).toHaveLength(CRAFT_AT.length)
+    const s = newGame(), c = s.content.counters
+    expect([craftRank(s, 'photo'), craftTitle(s, 'photo'), craftWon(s, 'photo', 0)]).toEqual([0, null, null])
+    expect(craftGoal(s, 'photo')).toBe('Encore 5 réussites avant ton premier titre.')
+    c.cliches = 6
+    expect(craftWon(s, 'photo', 3)?.title).toBe(CRAFTS.photo[0][0]); expect(craftWon(s, 'photo', 1)).toBeNull()
+    c.cliches = 14; expect(craftGoal(s, 'photo')).toContain('Encore 1 réussite avant')
+    c.cliches = 999; expect(craftGoal(s, 'photo')).toContain(CRAFTS.photo[4][0])
   })
   it('le soir reparle de ce que l’on a joué dans la journée, selon le résultat', () => {
     const all = Object.values(PLAYED).flatMap((m) => Object.values(m).flat())

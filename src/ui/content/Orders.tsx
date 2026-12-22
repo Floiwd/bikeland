@@ -5,6 +5,7 @@ import { ORDERS_A_DAY, finishOrders, orderRight, ordersDone, ordersServed, type 
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
+import { Craft } from './Craft'
 import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
@@ -31,6 +32,7 @@ function Service({ engine: e, run, picks, at, step }: NonNullable<Engine['servin
       {marks}
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Commandes justes : ${ordersServed(e.state)}.`)}</p>
+      <Craft s={e.state} id="snack" good={end.good} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )

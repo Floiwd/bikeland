@@ -1,6 +1,7 @@
 // « À toi de jouer », dans l'onglet Vie : une ligne par activité du jour, avec son bouton.
 import type { Engine } from '../../game/engine'
 import { gamesRest, gamesToday, type Game } from '../../game/content/games'
+import { craftGoal } from '../../game/content/crafts'
 import { haptic } from '../haptics'
 import { contentImg } from './img'
 import { fr } from './text'
@@ -27,7 +28,7 @@ export function Games({ engine: e }: { engine: Engine }) {
             {list.map((g) => (
               <li key={g.id} className={g.done ? 'done' : ''}>
                 <img src={contentImg(g.img)} alt="" />
-                <span><b>{g.name}</b><small>{fr(g.done ? 'C’est fait. La suite demain.' : g.text)}</small></span>
+                <span><b>{g.name}</b><small>{fr(g.done ? (g.id === 'descente' ? 'C’est fait. La suite demain.' : craftGoal(e.state, g.id)) : g.text)}</small></span>
                 {!g.done && <button className="btn gold" aria-label={`${g.go} : ${g.name}`} onClick={() => play(g)}>{g.go}</button>}
               </li>
             ))}
