@@ -8,6 +8,7 @@ import { CRAFT_TALK, PLAYS, craftRank } from './crafts'
 import { lastDescent } from './descent'
 import { caseTalk } from './detective'
 import { echoes } from './echoes'
+import { echoes2 } from './echoes2'
 import { sagaTalk } from './sagaEchoes'
 
 /** `{x}` : le nom de l'événement, toujours entre guillemets. */
@@ -90,7 +91,7 @@ export function dayTalk(s: GameState, r: Pick<Rider, 'id'>): string[] {
   if (boss) out.push(from(BOSS_TALK[boss.medal], r)[0].replace('{x}', boss.piste))
   const gossip = caseTalk(s)
   if (gossip.length) out.push(from(gossip, r)[0])
-  for (const list of echoes(s)) out.push(from(list, r)[0])
+  for (const list of [...echoes(s), ...echoes2(s)]) out.push(from(list, r)[0])
   const saga = sagaTalk(s)
   if (saga.length) out.push(from(saga, r)[0])
   const known = PLAYS.filter((id) => craftRank(s, id) >= 2)

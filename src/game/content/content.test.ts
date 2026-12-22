@@ -58,6 +58,7 @@ import { SHOW_TOUR } from './showTour'
 import { DELIVERIES, DROPS, NEAR_ENOUGH, PARCEL_REST, POSTED, TOP, WIDE, courier, dropped, finishParcels, landsAt, parcelBest, parcelCount, parcelWait, round } from './parcel'
 import { ALL_KINDS, KINDS, WALL, fallen, markName, nextMark, wallDone } from './wall'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
+import { BURIED_TALK, DUE_TALK, ECHO_NEWS_2, NAPKIN_TALK, NOTEBOOK_TALK, PLACES_TALK, QUIZ_TALK, THANKS_TALK, echoes2 } from './echoes2'
 import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from './echoes'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, tourTotal, toursDone } from './tour'
 import { DAWN } from './dawnRides'
@@ -2494,6 +2495,27 @@ describe('ce que le parc retient', () => {
     expect(echoes(s)).toEqual([])
     expect(ECHO_NEWS.filter((x) => x.when(s)).map((x) => x.id)).toEqual(['serie-capucine'])
     for (const t of [...HOSTED_TALK, ...CLUMSY_TALK, ...SKY_TALK, ...PUMP_TALK]) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+  it('ils parlent aussi de la capsule, du grand jeu, des serviettes, des carnets et des terrains', () => {
+    const s = newGame()
+    s.totalDays = 40
+    expect([echoes2(s), ECHO_NEWS_2.filter((x) => x.when(s))]).toEqual([[], []])
+    bury(s, keepsakes(s)[0].i)
+    expect(echoes2(s).flat()[0]).toMatch(/ceci : la photo de l’équipe/)
+    s.totalDays += CAPSULE_DAYS
+    expect(echoes2(s)).toEqual([DUE_TALK])
+    digUp(s)
+    EATERS.forEach((_, i) => { s.content.counters['serviette:' + i] = 1 })
+    for (const f of [...FAULTS, ...WOUNDS]) s.content.counters['appris:' + f.id] = 1
+    for (const x of LOST_ITEMS) s.content.counters['merci:' + x.id] = 1
+    for (const l of LOTS) s.content.counters['avant:' + l.id] = 1
+    s.content.counters['jeu:bonnes'] = 20
+    const seen = new Set<string>()
+    for (let i = 0; i < 4; i++, s.totalDays++) for (const l of echoes2(s)) seen.add(l[0])
+    expect([NAPKIN_TALK, NOTEBOOK_TALK, PLACES_TALK, THANKS_TALK].every((l) => seen.has(l[0]))).toBe(true)
+    expect(ECHO_NEWS_2.every((x) => x.when(s))).toBe(true)
+    for (const x of ECHO_NEWS_2) { expect(x.title(s).length, x.id).toBeLessThanOrEqual(75); expect(x.lead(s)).not.toMatch(/undefined|NaN/); expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true) }
+    for (const t of [BURIED_TALK, DUE_TALK, QUIZ_TALK, NAPKIN_TALK, NOTEBOOK_TALK, PLACES_TALK, THANKS_TALK].flat()) { expect(t.length, t).toBeLessThanOrEqual(115); expect(t).not.toMatch(/['"]/) }
   })
 })
 
