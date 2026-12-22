@@ -176,6 +176,7 @@ import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from
 import { ELSEWHERE, FIRST_DAYS, FIRST_MOMENTS, NEW_PARK, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
+import { CLUES_OF, clueFor } from './clues'
 import { SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
 import { PARCELS, SANTA_DAYS, SANTA_FIRST, SANTA_GEMS, guessSanta, santaDone, santaNext, santaOut, suspects } from './secretSanta'
@@ -5353,6 +5354,20 @@ describe('les modes d’emploi se taisent', () => {
     expect(tip(s, 'question')).toBe(true)
     s.content.counters['conseil:photo'] = NaN
     expect(tip(s, 'photo')).toBe(true)
+  })
+  it('chaque objet a ses deux annonces, qui ne le nomment pas', () => {
+    expect(Object.keys(CLUES_OF).sort()).toEqual(SURPRISES.map((x) => x.id).sort())
+    const all = Object.values(CLUES_OF).flat()
+    expect(new Set(all.map((c) => c[0])).size).toBe(all.length)
+    for (const x of SURPRISES) for (const [title, text] of CLUES_OF[x.id]) {
+      expect(title.length, title).toBeLessThanOrEqual(45)
+      expect(text.length, text).toBeLessThanOrEqual(150)
+      expect(text).toContain('« {x} »')
+      expect(title + text, title).not.toMatch(/['"]|(de|à|que) « \{x\}/)
+      expect((title + ' ' + text).toLowerCase(), title).not.toContain(x.name.toLowerCase().replace(/très gros(se)? /, '').split(' ')[1])
+      if (!x.world) expect(title + text, title).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte|sommet/i)
+    }
+    expect([0, 1, 2, 3].map((n) => clueFor('piano', n, 'Test')?.title)).toEqual([CLUES_OF.piano[0][0], CLUES_OF.piano[1][0], undefined, CLUES_OF.piano[0][0]])
   })
   it('l’objet trouvé et la légende varient ensuite', () => {
     for (const t of SPOTTED) { expect(t).toContain('« {x} »'); expect(t.length, t).toBeLessThanOrEqual(110) }
