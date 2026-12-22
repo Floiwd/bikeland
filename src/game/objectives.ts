@@ -98,6 +98,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'chien3', title: 'Apprends 3 tours à la mascotte', progress: (s) => [Math.min(3, learned(s).length), 3], money: 25000, gems: 15 },
   { id: 'objets5', title: 'Retrouve 5 objets perdus en touchant les riders', progress: (s) => [Math.min(5, LOST_ITEMS.filter((x) => isFound(s, x.id)).length), 5], money: 25000, gems: 15 },
   { id: 'animaux4', title: 'Photographie 4 animaux sauvages sur la carte', progress: (s) => [Math.min(4, species(s).length), 4], money: 20000, gems: 15 },
+  { id: 'guide3', title: 'Obtiens 3 sapins au Guide des Sentiers', progress: counter('guide:record', 3), money: 60000, gems: 30 },
   { id: 'dedicaces9', title: 'Fais signer 9 coureurs après une course', progress: (s) => [Math.min(9, autographs(s).length), 9], money: 40000, gems: 20 },
   { id: 'duel1', title: 'Gagne un duel de la semaine contre Mega Ride', progress: counter('duel:gagnes', 1), money: 30000, gems: 15 },
   { id: 'renfort5', title: 'Renforce des éléments de piste 5 fois', progress: (s) => [Math.min(5, reinforced(s)), 5], money: 30000, gems: 25 },
