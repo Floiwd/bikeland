@@ -93,7 +93,7 @@ import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
 import { recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
-import { FIRST_DAY, FIRST_DILEMMA, FIRST_DILEMMAS } from './firstDilemmas'
+import { FIRSTS, FIRST_DAY, FIRST_DILEMMA, FIRST_DILEMMAS } from './firstDilemmas'
 import { TALES, taleDone, talePages, talePathsLeft } from './storybook'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
@@ -331,7 +331,7 @@ describe('décisions', () => {
       for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0]), o.then[0]).toBeTruthy()
     }
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
-    for (const d of DILEMMAS) if (d.followUp && d.id !== FIRST_DILEMMA && !d.group && !d.staff && !d.deed && !d.trip) expect(linked.has(d.id), d.id).toBe(true)
+    for (const d of DILEMMAS) if (d.followUp && !Object.values(FIRSTS).includes(d.id) && !d.group && !d.staff && !d.deed && !d.trip) expect(linked.has(d.id), d.id).toBe(true)
   })
   it('les suites lointaines arrivent des semaines après, jamais avant qu’on ait oublié', () => {
     for (const d of MORE_SEQUELS) {
@@ -414,6 +414,11 @@ describe('décisions', () => {
     const next = newGame() // un nouveau parc : on se connaît déjà
     next.totalDays = FIRST_DAY; next.prestige.count = 1; planDilemma(next)
     expect(next.content.dilemmaNext).toBeNull()
+    for (const [w, id] of Object.entries(FIRSTS)) {
+      const d = dilemmaById(id)!
+      for (const x of d.choices) expect(dilemmaById(x.out.then![0])!.world, id).toEqual(d.world)
+      if (w !== 'alpes') expect(d.world).toEqual([w])
+    }
     for (const d of FIRST_DILEMMAS) for (const x of d.choices) expect(x.cost, x.label).toBeUndefined()
   })
   it('chaque bâtiment qu’on construit amène au moins une décision', () => {
