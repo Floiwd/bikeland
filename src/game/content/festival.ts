@@ -1,6 +1,7 @@
 // La fête du parc : au milieu de chaque saison, on compose une soirée pour un public précis. Bien le lire vaut une affiche.
 import { levelOf } from '../data'
 import type { GameState } from '../state'
+import { PARTY_NEAR, inTurn } from './returning'
 import { addJournal } from './state'
 
 export type Slot = 'musique' | 'repas' | 'clou'
@@ -98,7 +99,8 @@ export const freshParty = (s: GameState) => { const r = partyReport(s); return r
 export function tickParty(s: GameState) {
   if (preparing(s) && num(s, 'annonce') !== seasonKey(s)) {
     put(s, 'annonce', seasonKey(s))
-    s.news.push({ title: 'La fête du parc approche', text: `Le soir du jour ${PARTY_DAY}, tu reçois ${lower(nextPublic(s).name)}. Compose la soirée dans Gestion, onglet Vie.`, img: 'fetes/preparation' })
+    s.news.push({ title: 'La fête du parc approche', text: `${inTurn(PARTY_NEAR, num(s, 'annonces')).replace('{x}', lower(nextPublic(s).name))} Compose la soirée du jour ${PARTY_DAY} dans Gestion, onglet Vie.`, img: 'fetes/preparation' })
+    put(s, 'annonces', num(s, 'annonces') + 1)
   }
   if (s.day <= PARTY_DAY || !programReady(s)) return
   const guests = nextPublic(s)

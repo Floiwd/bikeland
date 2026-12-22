@@ -92,7 +92,7 @@ import { TIP_MAX, tip } from './tips'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
-import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
+import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, boast, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
 import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
@@ -127,6 +127,8 @@ import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil,
 import { PUPIL_SEEN } from './thoughts'
 import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
 import type { Rider } from '../state'
+import { INSPECTOR_HERE, MORE_BOASTS, MORE_MISS, MORE_VERDICTS, MORE_WORDS, PARTY_NEAR, inTurn } from './returning'
+import { consolation } from './partners'
 import { CHAR_COUNT, CRITERIA, GUIDE_DAYS, disguise, guideReport, isInspector, nextVisit, publishGuide, sapins, unmask, unmasked } from './guide'
 import { DEEDS, scheduleDeeds } from './deeds'
 import { DEED_DILEMMAS } from './deedDilemmas'
@@ -1554,6 +1556,30 @@ describe('carnet nature', () => {
     announceAnimal(s)
     announceAnimal(s)
     expect(s.news.length).toBe(1)
+  })
+})
+
+describe('les rendez-vous qui reviennent', () => {
+  it('chaque liste est complète, sans doublon, et tient dans une annonce', () => {
+    expect(Object.keys(MORE_WORDS).sort()).toEqual(CRITERIA.map((c) => c.id).sort())
+    expect(MORE_VERDICTS.map((v) => v.length)).toEqual([5, 5, 5, 5])
+    const all = [...Object.values(MORE_BOASTS), ...MORE_VERDICTS, ...Object.values(MORE_WORDS), ...Object.values(MORE_MISS), INSPECTOR_HERE, PARTY_NEAR, DUEL_LOST].flat()
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(115)
+    for (const t of [...INSPECTOR_HERE, ...PARTY_NEAR]) expect(t).toContain('{x}')
+    expect([inTurn(['a', 'b'], NaN), inTurn(['a', 'b'], -3), inTurn(['a', 'b'], 3.6)]).toEqual(['a', 'a', 'b'])
+  })
+  it('deux duels sur le même terrain, deux contrats manqués et deux éditions du Guide ne disent pas la même chose', () => {
+    const s = newGame(), first = boast(s, 0)
+    s.content.counters['duel:gagnes'] = 3
+    expect(boast(s, 0)).not.toBe(first)
+    expect(new Set([1, 2, 3].map(() => consolation(s, 'sentiers'))).size).toBe(3)
+    s.xp = 8000; s.day = GUIDE_DAYS[0]
+    const read = (day: number) => { s.totalDays = day; publishGuide(s); return guideReport(s)! }
+    const one = read(10), two = read(24)
+    expect(two.verdict).not.toBe(one.verdict)
+    expect(s.news.at(-1)!.text).toContain(two.verdict)
+    two.lines.forEach((l, i) => expect(l.word).not.toBe(one.lines[i].word))
   })
 })
 

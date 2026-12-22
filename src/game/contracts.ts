@@ -2,7 +2,7 @@
 // remet le contrat à zéro, il doit donc tenir dedans). On en choisit un parmi trois ; réussi, il paie
 // une prime, des gemmes et une étoile ; manqué, il s'arrête sans pénalité.
 import { levelOf } from './data'
-import { celebrate, PARTNERS, partnerImg } from './content/partners'
+import { celebrate, consolation, PARTNERS, partnerImg } from './content/partners'
 import type { GameState } from './state'
 
 export const CONTRACT_LEVEL = 6
@@ -67,6 +67,6 @@ export function settleContract(s: GameState) {
     s.stats.contracts++
     s.news.push({ title: `Contrat réussi : ${PARTNERS[c.kind].who}`, text: `${celebrate(s, c.kind)} +${c.money.toLocaleString('fr-FR')} €, +${c.gems} gemmes et +1 étoile. De nouveaux contrats t’attendent demain.`, img: partnerImg(c.kind) })
   } else if (s.totalDays + 1 < c.until) return
-  else s.news.push({ title: `Contrat terminé : ${PARTNERS[c.kind].who}`, text: `${PARTNERS[c.kind].miss} Aucune pénalité, et de nouveaux contrats t’attendent demain.`, img: partnerImg(c.kind) })
+  else s.news.push({ title: `Contrat terminé : ${PARTNERS[c.kind].who}`, text: `${consolation(s, c.kind)} Aucune pénalité, et de nouveaux contrats t’attendent demain.`, img: partnerImg(c.kind) })
   s.contract.active = null
 }
