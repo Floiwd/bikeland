@@ -20,7 +20,7 @@ import { CROSSED_DILEMMAS, LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
 import { MARGAUX_DILEMMAS } from './margauxDilemmas'
 import { noteChoice } from './recall'
-import { FIRST_DAY, FIRST_DILEMMA, FIRST_DILEMMAS } from './firstDilemmas'
+import { FIRSTS, FIRST_DAY, FIRST_DILEMMAS } from './firstDilemmas'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { SEASON_DILEMMAS } from './seasonDilemmas'
 import { FAR_DILEMMAS } from './farDilemmas'
@@ -385,9 +385,9 @@ export function planDilemma(s: GameState) {
   c.dilemmaNext = null
   c.dilemmaAt = 0
   if (c.dilemma) return // une décision attend déjà
-  // la toute première partie : une décision dès le deuxième jour, avant midi
-  if (s.totalDays === FIRST_DAY && !s.prestige.count && WORLD_ID === 'alpes' && c.seen[FIRST_DILEMMA] === undefined) {
-    c.dilemmaNext = FIRST_DILEMMA
+  // le tout premier parc de chaque montagne : une décision dès le deuxième jour, avant midi
+  if (s.totalDays === FIRST_DAY && !s.prestige.count && c.seen[FIRSTS[WORLD_ID]] === undefined) {
+    c.dilemmaNext = FIRSTS[WORLD_ID]
     c.dilemmaAt = 11.25 * 60
     return
   }
