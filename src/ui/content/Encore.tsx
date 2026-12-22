@@ -106,12 +106,3 @@ export function EncoreCall({ engine: e }: { engine: Engine }) {
     </div>
   )
 }
-/** Dans l'onglet Vie, les jours de concert. */
-export function EncoreCard({ engine: e }: { engine: Engine }) {
-  return (
-    <section className="dog">
-      <div className="dog-head"><img src={contentImg('scene')} alt="" /><div><h3>Le rappel</h3><p>{fr(`Ce soir sur scène : ${onStage(e.state).name}. Il manque quelqu’un pour répéter le refrain.`)}</p></div></div>
-      <button className="btn gold wide" onClick={() => { haptic('light'); e.openEncore() }}>Monter sur scène</button>
-    </section>
-  )
-}

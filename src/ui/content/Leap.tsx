@@ -181,12 +181,3 @@ export function LeapCall({ engine: e }: { engine: Engine }) {
     </div>
   )
 }
-/** Dans l'onglet Vie, les jours de séance. */
-export function LeapCard({ engine: e }: { engine: Engine }) {
-  return (
-    <section className="dog">
-      <div className="dog-head"><img src={contentImg('histoires/airbag')} alt="" /><div><h3>Le grand saut</h3><p>{fr(`Le coussin est gonflé, ${leaper(e.state).name} aussi. ${WHO} a taillé son crayon.`)}</p></div></div>
-      <button className="btn gold wide" onClick={() => { haptic('light'); e.openLeap() }}>Sauter</button>
-    </section>
-  )
-}

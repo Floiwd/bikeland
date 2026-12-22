@@ -28,6 +28,7 @@ import { finishOrders, orders, type Order } from './content/orders'
 import { finishMud, lumps, type Lump } from './content/mud'
 import { finishPump } from './content/pump'
 import { finishSky } from './content/sky'
+import { finishTidy } from './content/tidy'
 import { finishEncore } from './content/encore'
 import { finishLeaps, type Leap } from './content/leap'
 import { facts, finishTimeline, type Fact } from './content/timeline'
@@ -443,6 +444,16 @@ export class Engine {
     return r
   }
   closeEncore() { this.encoring = false; this.notify() }
+  tidying = false // le grand rangement, au parc enfants
+  openTidy() { this.tidying = true; this.notify() }
+  endTidy(found: number, left: number) {
+    const r = this.tidying ? finishTidy(this.state, found, left) : null
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems >= 4 ? 'level' : r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeTidy() { this.tidying = false; this.notify() }
   closePhotos() { this.shooting = null; this.notify() }
   closeOrders() { this.serving = null; this.notify() }
   closeRepairs() { this.repairing = null; this.notify() }
