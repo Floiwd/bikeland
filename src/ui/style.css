@@ -43,7 +43,7 @@ img.inline { width: 18px; height: 18px; vertical-align: -3px; object-fit: contai
 /* Réglage « Texte plus grand » du menu */
 .grand :is(.sheet-body, .card) > * { zoom: 1.14; }
 .grand .row { flex-wrap: wrap; }
-@media (max-width: 374px) { .grand .world-card { aspect-ratio: 3 / 5; } .grand .weather-row { grid-template-columns: 1fr; } }
+@media (max-width: 374px) { .grand .world-card { aspect-ratio: auto; min-height: 170px; } .grand .weather-row { grid-template-columns: 1fr; } }
 
 /* ---------- Boutons, barres, pastilles ---------- */
 .btn {
