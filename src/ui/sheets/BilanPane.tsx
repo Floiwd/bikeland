@@ -8,6 +8,7 @@ import { PBar } from '../common/PBar'
 import { contentImg } from '../content/img'
 import { bulletin } from '../../game/content/bulletin'
 import { eventEffects } from '../../game/content/eventEffects'
+import { Reasons } from '../content/Reasons'
 import { fr } from '../content/text'
 
 export function BilanPane() {
@@ -37,6 +38,7 @@ export function BilanPane() {
           <p><b>{ev.name}</b> · {fr(ev.desc)}{eventEffects(ev) && <><br /><b>{fr(eventEffects(ev))}</b></>}</p>
         </div>
       )}
+      <Reasons s={s} />
       <Woes />
       <table className="stats">
         <tbody>

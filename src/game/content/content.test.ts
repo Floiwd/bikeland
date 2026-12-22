@@ -50,6 +50,7 @@ import { EPILOGUES, EPILOGUE_DAYS, EPILOGUE_GEMS, epiloguesRead, markEnd, tickEp
 import { PLAQUES, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwPlaques } from './plaques'
 import { CLIENTS, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClients } from './clients'
 import { eventEffects, eventText } from './eventEffects'
+import { crowdReasons } from './crowdReasons'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3002,5 +3003,33 @@ describe('effet de l’événement du jour', () => {
       expect(eventText(ev).length, ev.id).toBeLessThanOrEqual(230)
     }
     expect(eventEffects({ id: 'x', name: '', desc: '', demand: 0.8, sat: 1, wear: 1.5 })).toBe('−20 % d’affluence, +1 point de satisfaction, pistes usées 50 % plus vite.')
+  })
+})
+
+describe('pourquoi ce monde aujourd’hui', () => {
+  it('chaque raison annoncée correspond à ce que la simulation applique', () => {
+    const s = newGame()
+    s.price = Math.round(sim.fairPrice(s) * 1.5)
+    s.autoPrice = false
+    s.reputation = 90
+    const pct = (id: string) => crowdReasons(s).find((r) => r.id === id)?.pct ?? 0
+    const ratio = (change: () => void) => { const a = sim.expectedRiders(s); change(); return sim.expectedRiders(s) / a }
+    const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(0.05)
+    s.pistes[PISTES[0].id].slots[0] = 'virage'
+    s.weather = 'nuageux'
+    expect(pct('ciel')).toBe(0)
+    near(ratio(() => { s.weather = 'pluie' }), 1 + -0.4)
+    expect(pct('ciel')).toBe(-40)
+    near(ratio(() => { s.boost = 2 }), 1.5)
+    expect(pct('pub')).toBe(50)
+    const ev = EVENTS.find((e) => e.demand > 1.2)!
+    near(ratio(() => { s.event = ev.id }), ev.demand)
+    expect(pct('jour')).toBe(Math.round((ev.demand - 1) * 100))
+    expect(pct('avis')).toBe(30)
+    expect(pct('prix')).toBeLessThan(0)
+    for (const r of crowdReasons(s)) {
+      expect(r.line, r.id).toBeTruthy()
+      expect(files.has(`/public/art/ui/${r.img}.png`), r.img).toBe(true)
+    }
   })
 })
