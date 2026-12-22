@@ -226,9 +226,9 @@ export const ALBUM: AlbumPage[] = [
     items: PLAYS.flatMap((id) => CRAFTS[id].map(([name, line], i) => ({ key: `${id}:${i}`, name, img: 'b:' + id, hint: `${BUILDINGS[id].name} : ${CRAFT_AT[i]} réussites`, back: line }))),
   },
   {
-    id: 'memoires', name: 'Mémoires de Papi Roger', found: (s, k) => chapterHeard(s, k),
-    note: 'Chaque tour du parc terminé, dans Gestion puis Vie, vaut une page. Un chapitre en compte quatre.',
-    items: MEMOIRS.map((c, i) => ({ key: c.id, name: c.name, img: c.img, hint: `${(i + 1) * 4} tours du parc`, back: c.pages.join(' ') })),
+    id: 'memoires', name: 'Mémoires et corrections', found: (s, k) => chapterHeard(s, k),
+    note: 'Chaque tour du parc terminé, dans Gestion puis Vie, vaut une page. Un chapitre en compte quatre. Après les mémoires de Papi Roger, Marcel corrige.',
+    items: MEMOIRS.map((c, i) => ({ key: c.id, name: c.name, img: c.img, hint: c.marcel ? 'Corrigé par Marcel, après les mémoires' : `${(i + 1) * 4} tours du parc`, back: c.pages.join(' ') })),
   },
   {
     id: 'visiteurs', name: 'Visiteurs mémorables', found: (s, id) => milestonesSeen(s) >= Number(id),

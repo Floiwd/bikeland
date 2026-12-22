@@ -755,7 +755,7 @@ export class Engine {
   exchangeGems() { this.apply(sim.exchangeGems(this.state), gesture('gemmes')) }
   claimRounds() {
     const gems = claimRounds(this.state)
-    if (gems) { haptic('success'); sfx('coin'); this.showToast(`Tour du parc terminé : +${gems} gemmes${lastPage(this.state) ? ' et une page de mémoires' : ''}`); this.notify(); this.save() }
+    if (gems) { haptic('success'); sfx('coin'); this.showToast(`Tour du parc terminé : +${gems} gemmes${lastPage(this.state) ? ' et une page à lire' : ''}`); this.notify(); this.save() }
   }
   claimMonth() {
     const done = monthGoal(this.state)?.done, gems = claimMonthGoal(this.state)

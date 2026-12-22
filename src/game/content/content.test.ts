@@ -82,7 +82,7 @@ import { ASKS, ASK_FROM, ASK_GEMS, ASK_HOUR, ASK_IMG, answer, askToday, isAsking
 import { ALL_MORE } from './askers2'
 import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
 import { GROUP_PHOTOS, GROUP_PHOTO_GEMS, PHOTO_WAIT, groupPhotos, shootGroup, waves } from './groupPhoto'
-import { MEMOIRS, MEMOIR_PAGES, chapterHeard, lastPage } from './memoirs'
+import { MEMOIRS, MEMOIR_PAGES, ROGER_PAGES, chapterHeard, countTour, lastPage, marcelPages, pageLabel, pagesLeft } from './memoirs'
 import { HINTS, WARMUP, WARMUP_HERE, warmupLine } from './warmup'
 import { BROCHURES } from './brochure'
 import { PITCHES, pitchOf } from './pitches'
@@ -3816,7 +3816,7 @@ describe('tour du parc', () => {
 
 describe('mémoires de Papi Roger', () => {
   it('une page par tour, quatre par chapitre, dans l’ordre', () => {
-    expect(MEMOIR_PAGES).toHaveLength(20)
+    expect([MEMOIR_PAGES.length, ROGER_PAGES]).toEqual([40, 20])
     for (const c of MEMOIRS) {
       expect(c.pages, c.id).toHaveLength(4)
       expect(files, c.id).toContain(img(c.img))
@@ -3827,8 +3827,19 @@ describe('mémoires de Papi Roger', () => {
     s.content.counters.tours = 4
     expect(lastPage(s)).toMatchObject({ n: 4, text: MEMOIRS[0].pages[3] })
     expect([chapterHeard(s, 'poste'), chapterHeard(s, 'marcel')]).toEqual([true, false])
-    s.content.counters.tours = 21
-    expect(lastPage(s)).toBeNull()
+  })
+  it('puis les corrections de Marcel, depuis la première, même après cent tours', () => {
+    const s = newGame()
+    for (const before of [20, 100]) {
+      s.content.counters.tours = before
+      s.content.counters['tours-marcel'] = 0
+      expect([chapterHeard(s, 'cahier'), chapterHeard(s, 'rectif'), marcelPages(s), pagesLeft(s)]).toEqual([true, false, 0, 20])
+      for (let n = 1; n <= 20; n++) { countTour(s); expect(lastPage(s)).toMatchObject({ n: 20 + n, text: MEMOIR_PAGES[19 + n], chapter: { marcel: true } }) }
+      expect([chapterHeard(s, 'dix'), pagesLeft(s), s.content.counters.tours]).toEqual([true, 0, before + 20])
+      countTour(s); countTour(s)
+      expect(lastPage(s)).toBeNull()
+    }
+    expect(pageLabel(20)).toContain('page 20 sur 20'); expect(pageLabel(21)).toContain('Corrections de Marcel, page 1 sur 20')
   })
 })
 
