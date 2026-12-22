@@ -32,7 +32,7 @@ describe('progression longue', () => {
     delete old.prestige; delete old.trophies; delete old.stats.races
     for (const p of Object.values(old.pistes) as Record<string, unknown>[]) delete p.lv
     for (const b of Object.values(old.buildings) as Record<string, unknown>[]) delete b.mlv
-    old.stats.revenue = 4e6
+    old.stats.revenue = 6e6
     old.xp = LEVEL_XP[15]
     old.buildings.cafe.levels = { places: 3, qualite: 3, caisse: 3 }
     old.buildings.cafe.manager = true
