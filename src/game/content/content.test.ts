@@ -95,6 +95,7 @@ import { COW_DILEMMAS, ECHO_DILEMMAS, FAR_FIRSTS, ISLET_DILEMMAS } from './farSt
 import { HOLE_DILEMMAS } from './holeDilemmas'
 import { recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
+import { HERE as QUIET_HERE, INSTANTS, QUIET_HOUR, instants, noteTold, quietMoment } from './quietDays'
 import { STAR_REST, pickStar } from './starInvite'
 import { polish } from './polish'
 import { RESTARTS, RESTART_DILEMMAS } from './restartDilemmas'
@@ -434,6 +435,24 @@ describe('décisions', () => {
     expect(polish('Il paraît que Océane suit le chien de Hippolyte.')).toBe('Il paraît qu’Océane suit le chien d’Hippolyte.')
     for (const t of ['La canne à pêche de Hina', 'Le monde Idéal', 'Une borne de UCI', '« Un » et « deux »', '« pas fermé', 'Il dit « oui » « ']) expect(polish(t)).toBe(t)
     expect(polish('« Il m’a dit « bonjour ». » +3 gemmes.')).toBe('« Il m’a dit “bonjour”. » +3 gemmes.')
+  })
+  it('un jour sans annonce a son petit instant, un seul, jamais un jour animé', () => {
+    const all = [...INSTANTS, ...Object.values(QUIET_HERE).flat()]
+    expect(new Set(all.map((x) => x.text)).size).toBe(all.length)
+    for (const x of all) { expect(exists(x.img), x.img).toBe(true); expect(x.title.length).toBeLessThanOrEqual(45); expect(x.text.length, x.text).toBeLessThanOrEqual(170); expect(x.title + x.text).not.toMatch(/['"]/) }
+    for (const x of INSTANTS) expect(x.title + x.text).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte|montagne/)
+    for (const w of Object.values(QUIET_HERE)) expect(w.length).toBe(INSTANTS.length / 6)
+    expect(instants().length).toBe(INSTANTS.length * 7 / 6)
+    const s = newGame()
+    s.totalDays = 30; s.time = QUIET_HOUR * 60; s.starToday = null; s.event = null; s.news = []
+    quietMoment(s); quietMoment(s)
+    expect(s.news.map((n) => n.title)).toEqual([instants()[0].title])
+    s.news = []; s.totalDays++; noteTold(s); quietMoment(s)
+    expect(s.news).toEqual([])
+    s.totalDays++; s.starToday = STARS[0].id; quietMoment(s)
+    expect(s.news).toEqual([])
+    s.starToday = null; s.time = (QUIET_HOUR + 1) * 60; quietMoment(s)
+    expect(s.news).toEqual([])
   })
   it('une star ne revient pas avant une semaine', () => {
     const s = newGame()

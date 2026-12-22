@@ -1,4 +1,5 @@
 // Point d'entrée du contenu : appelé par la simulation au fil des journées.
+import { quietMoment } from './quietDays'
 import { startMonthGoal } from './monthGoals'
 import { announceMonth } from './months'
 import { checkFeat } from './feats'
@@ -114,4 +115,5 @@ export function contentEndDay(s: GameState) {
 }
 export function contentTick(s: GameState) {
   tickDilemma(s)
+  quietMoment(s)
 }
