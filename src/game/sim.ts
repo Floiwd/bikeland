@@ -1,5 +1,6 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
+import { tip } from './content/tips'
 import { rogerSays } from './content/dares'
 import { podiumImg } from './content/podiums'
 import {
@@ -792,7 +793,7 @@ export function tick(s: GameState, dt: number) {
       r.x += (Math.random() - 0.5) * 60
       goRide(s, r)
     }
-    if (racersMet(s) < AUTOGRAPHS.length) s.news.push({ title: 'Les coureurs repèrent la piste', text: 'Touche-les sur la carte pour faire connaissance avant le départ.', img: 'competition', minor: true })
+    if (racersMet(s) < AUTOGRAPHS.length && tip(s, 'coureurs')) s.news.push({ title: 'Les coureurs repèrent la piste', text: 'Touche-les sur la carte pour faire connaissance avant le départ.', img: 'competition', minor: true })
   }
   startFinal(s)
   firstDays(s)

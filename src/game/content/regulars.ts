@@ -1,4 +1,5 @@
 // Les habitués : six riders qui reviennent, un par jour. On les reconnaît au cœur au-dessus de leur tête ; les toucher fait avancer leur histoire.
+import { tip } from './tips'
 import type { GameState, Rider } from '../state'
 import { WORLD_ID } from '../data'
 import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
@@ -107,7 +108,7 @@ export function welcomeRegular(s: GameState, r: Rider) {
   r.needs = []
   r.rents = false
   r.runsLeft = 12
-  if (!chaptersOf(s, who.id)) s.news.push({ title: `Un visage à connaître : ${who.name}`, text: `${who.who}. Cherche le cœur au-dessus de sa tête et touche son vélo.`, img: who.img, minor: true })
+  if (!chaptersOf(s, who.id) && tip(s, 'habitue-' + who.id, 2)) s.news.push({ title: `Un visage à connaître : ${who.name}`, text: `${who.who}. Cherche le cœur au-dessus de sa tête et touche son vélo.`, img: who.img, minor: true })
 }
 export const isRegular = (s: GameState, r: Rider) => !!r.regular && regularToday(s)?.id === r.regular
 export const regularName = (id: string) => REGULARS.find((x) => x.id === id)!.name
