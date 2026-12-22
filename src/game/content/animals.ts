@@ -2,6 +2,7 @@
 import { WORLD_ID, levelOf, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { addJournal } from './state'
+import { ANIMAL_TALES, TALE_GEMS, TALE_PHOTOS } from './animalTales'
 
 /** Une nouvelle espèce va à la fin de sa liste : la sauvegarde garde un numéro. */
 export interface Animal { id: string; name: string; photo: string; rain?: boolean; size?: number } // rain : ne sort que les jours de pluie ou d'orage ; size : taille sur la carte (1 par défaut)
@@ -101,6 +102,11 @@ const num = (s: GameState, key: string) => {
 }
 export const photos = (s: GameState, id: string) => num(s, 'animal:' + id)
 export const species = (s: GameState) => ANIMALS.filter((a) => photos(s, a.id) > 0)
+/** Son histoire est complète : quatre photos différentes. */
+export const taleDone = (s: GameState, id: string) => photos(s, id) >= TALE_PHOTOS
+export const talesDone = (s: GameState) => ANIMALS.filter((a) => taleDone(s, a.id)).length
+/** La légende de la énième photo ; après la quatrième, on reprend depuis la première. */
+export const caption = (a: Animal, n: number) => [a.photo, ...ANIMAL_TALES[a.id]][(n - 1) % TALE_PHOTOS]
 const dice = (n: number) => { const x = Math.sin(n * 91.713 + 4.7) * 24634.6345; return x - Math.floor(x) }
 
 /** L'animal du jour et sa cachette : les mêmes toute la journée, une espèce encore inconnue d'abord. Rien une fois la photo prise. */
@@ -109,7 +115,10 @@ export function sighting(s: GameState): { animal: Animal; spot: Spot } | null {
   const wet = s.weather === 'pluie' || s.weather === 'orage'
   const pool = ANIMALS.filter((a) => wet || !a.rain)
   const fresh = pool.filter((a) => !photos(s, a.id))
-  const list = fresh.some((a) => a.rain) ? fresh.filter((a) => a.rain) : fresh.length ? fresh : pool
+  // tout est trouvé : d'abord ceux dont l'histoire avance le moins
+  const least = Math.min(TALE_PHOTOS, ...pool.map((a) => photos(s, a.id)))
+  const next = fresh.length ? fresh : least < TALE_PHOTOS ? pool.filter((a) => photos(s, a.id) === least) : pool
+  const list = next.some((a) => a.rain) && !next.every((a) => taleDone(s, a.id)) ? next.filter((a) => a.rain) : next
   return { animal: list[Math.floor(dice(s.totalDays) * list.length)], spot: SPOTS[Math.floor(dice(s.totalDays + 500) * SPOTS.length)] }
 }
 /** Le premier matin où un animal se montre, on explique le jeu, une seule fois. */
@@ -123,16 +132,18 @@ export function announceAnimal(s: GameState) {
 export const photoToday = (s: GameState) => (num(s, 'animal-jour') === s.totalDays ? ANIMALS[num(s, 'animal-dernier')] ?? null : null)
 
 /** Un doigt se pose sur la carte : photo si l'animal du jour est dessous. */
-export function snapAnimal(s: GameState, x: number, y: number, reach: number): { animal: Animal; first: boolean; gems: number } | null {
+export function snapAnimal(s: GameState, x: number, y: number, reach: number): { animal: Animal; first: boolean; last: boolean; text: string; gems: number } | null {
   const now = sighting(s)
   if (!now || Math.hypot(now.spot.x - x, now.spot.y - 14 - y) > Math.max(reach, 20)) return null
   const { animal } = now
   const first = !photos(s, animal.id)
-  const gems = first ? PHOTO_GEMS : AGAIN_GEMS
+  const nth = photos(s, animal.id) + 1, last = nth === TALE_PHOTOS, text = caption(animal, nth)
+  const gems = first ? PHOTO_GEMS : last ? TALE_GEMS : AGAIN_GEMS
   s.content.counters['animal-jour'] = s.totalDays
   s.content.counters['animal-dernier'] = ANIMALS.indexOf(animal)
-  s.content.counters['animal:' + animal.id] = photos(s, animal.id) + 1
+  s.content.counters['animal:' + animal.id] = nth
   s.gems += gems
   if (first) addJournal(s, `Photographié : ${animal.name.toLowerCase()}`, animal.photo, 'animaux/' + animal.id)
-  return { animal, first, gems }
+  if (last) addJournal(s, `Son histoire en quatre photos : ${animal.name.toLowerCase()}`, text, 'animaux/' + animal.id)
+  return { animal, first, last, text, gems }
 }

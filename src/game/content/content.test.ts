@@ -163,7 +163,8 @@ import { DIGEST, MAX_WAITING, condense } from './digest'
 import { CLAIMS, CLAIM_GEMS, MONITORS, MONITOR_GEMS, announceMonitors, claimWaiting, claimsDone, claimsRight, currentClaim, judge } from './monitors'
 import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
 import { PUPIL_SEEN } from './thoughts'
-import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
+import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species, talesDone } from './animals'
+import { ANIMAL_TALES, TALE_GEMS, TALE_PHOTOS } from './animalTales'
 import type { Rider } from '../state'
 import { INSPECTOR_HERE, MORE_BOASTS, MORE_MISS, MORE_VERDICTS, MORE_WORDS, PARTY_NEAR, inTurn } from './returning'
 import { consolation } from './partners'
@@ -1647,6 +1648,27 @@ describe('carnet nature', () => {
     s.totalDays = 13
     const again = sighting(s)!
     expect(snapAnimal(s, again.spot.x, again.spot.y, 20)).toMatchObject({ first: false, gems: AGAIN_GEMS })
+  })
+  it('chaque animal a son histoire en quatre photos, et le carnet finit par toutes les raconter', () => {
+    const everyone = Object.values(FAUNA).flatMap((f) => f.animals)
+    expect(Object.keys(ANIMAL_TALES).sort()).toEqual(everyone.map((x) => x.id).sort())
+    const texts = Object.values(ANIMAL_TALES).flat()
+    expect(new Set(texts).size).toBe(texts.length)
+    for (const x of texts) { expect(x.length, x).toBeLessThanOrEqual(150); expect(x).not.toMatch(/['"]/) }
+    const s = newGame(), said = new Set<string>()
+    s.xp = 5000
+    const gems = s.gems, all = FAUNA.alpes.animals
+    for (let d = 1; d <= all.length * TALE_PHOTOS; d++) {
+      s.totalDays = d
+      s.weather = d % 12 ? 'soleil' : 'pluie'
+      const { spot } = sighting(s)!, p = snapAnimal(s, spot.x, spot.y - 14, 20)!
+      expect(said.has(p.text), p.text).toBe(false)
+      said.add(p.text)
+    }
+    expect([talesDone(s), said.size]).toEqual([12, 48])
+    expect(s.gems - gems).toBe(12 * (PHOTO_GEMS + 2 * AGAIN_GEMS + TALE_GEMS))
+    s.totalDays++
+    expect(sighting(s)).not.toBeNull()
   })
   it('on explique une seule fois', () => {
     const s = newGame()

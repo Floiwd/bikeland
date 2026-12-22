@@ -561,7 +561,7 @@ export class Engine {
     const p = snapAnimal(this.state, x, y, reach)
     if (!p) return false
     haptic('success'); sfx('coin')
-    this.state.news.unshift({ title: `${p.first ? 'Première photo' : 'Encore une photo'} : ${p.animal.name.toLowerCase()}`, text: `${p.animal.photo} +${p.gems} gemme${p.gems > 1 ? 's' : ''}.`, img: 'animaux/' + p.animal.id })
+    this.state.news.unshift({ title: `${p.first ? 'Première photo' : p.last ? 'Son histoire est complète' : 'Encore une photo'} : ${p.animal.name.toLowerCase()}`, text: `${p.text} +${p.gems} gemme${p.gems > 1 ? 's' : ''}.`, img: 'animaux/' + p.animal.id })
     this.notify(); this.save()
     return true
   }
