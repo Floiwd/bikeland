@@ -1,3 +1,4 @@
+import { DARES, rogerSays } from './dares'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
 import { RANKS, newRank, rankOf } from './ranks'
@@ -1356,6 +1357,14 @@ describe('portraits des gérants', () => {
     p.slots[0] = 'virage'
     expect(trailMood(s, 'myrtilles')).toBe('reste')
     for (let d = 0; d < 12; d++) { s.totalDays = d; expect(shaperWord(s, 'myrtilles').text).toBeTruthy() }
+  })
+  it('défi du jour : Roger a un mot pour chacun, et un autre quand il est gagné', () => {
+    expect(Object.keys(DARES).sort()).toEqual(DAILIES.map((d) => d.id).sort())
+    const s = newGame()
+    s.daily = { id: 'riders', target: 1, claimed: false, done: false, day: 1 }
+    expect(DARES.riders.dare).toContain(rogerSays(s))
+    s.daily.done = true
+    expect(rogerSays(s)).toBe(DARES.riders.win)
   })
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
