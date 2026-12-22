@@ -46,6 +46,7 @@ import { GOODNIGHTS, goodnight, rememberTalk } from './goodnights'
 import { RECAP_MAX, recap } from './recap'
 import { ELEMENT_GLANCES, LOCAL_PARKING, PARKING_GLANCES, elementGlance, parkingGlance } from './glances'
 import { NO_GEMS, NO_MONEY, REFUSAL_WORDS, refusal, whereToFind } from './refusals'
+import { EPILOGUES, EPILOGUE_DAYS, EPILOGUE_GEMS, epiloguesRead, markEnd, tickEpilogues } from './epilogues'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -2917,5 +2918,28 @@ describe('achat refusé', () => {
     s.totalDays = 9 // habitué et question : le tour est ouvert
     expect(whereToFind(s, true)).toContain('tour du parc')
     expect(refusal(s, NO_GEMS).startsWith(NO_GEMS)).toBe(true)
+  })
+})
+
+describe('lettres après l’histoire', () => {
+  it('une lettre par habitué, quelques jours après la fin, une seule fois', () => {
+    expect(Object.keys(EPILOGUES).sort()).toEqual([...REGULARS, ...CANYON_REGULARS, ...ISLE_REGULARS].map((x) => x.id).sort())
+    for (const e of Object.values(EPILOGUES)) expect(e.text.length, e.text).toBeLessThanOrEqual(200)
+    const s = newGame(), gems = s.gems
+    s.totalDays = 20
+    tickEpilogues(s)
+    expect(epiloguesRead(s)).toEqual([])
+    s.content.counters['habitue:firmin'] = 5
+    markEnd(s, 'firmin')
+    tickEpilogues(s)
+    expect(epiloguesRead(s)).toEqual([])
+    s.totalDays += EPILOGUE_DAYS
+    tickEpilogues(s)
+    tickEpilogues(s)
+    expect(epiloguesRead(s).map((x) => x.from)).toEqual(['Lucien'])
+    expect([s.gems - gems, s.news.length]).toEqual([EPILOGUE_GEMS, 1])
+    s.content.counters['habitue:odette'] = 5 // partie plus ancienne : aucune date notée
+    tickEpilogues(s)
+    expect(epiloguesRead(s).length).toBe(2)
   })
 })
