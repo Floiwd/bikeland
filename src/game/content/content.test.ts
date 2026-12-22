@@ -92,6 +92,7 @@ import { TRACE_DILEMMAS } from './traceDilemmas'
 import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
 import { recall, toBeContinued } from './recall'
+import { FIRST_DAY, FIRST_DILEMMA, FIRST_DILEMMAS } from './firstDilemmas'
 import { TALES, taleDone, talePages, talePathsLeft } from './storybook'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
@@ -328,7 +329,7 @@ describe('décisions', () => {
       for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0]), o.then[0]).toBeTruthy()
     }
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
-    for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff && !d.deed && !d.trip) expect(linked.has(d.id), d.id).toBe(true)
+    for (const d of DILEMMAS) if (d.followUp && d.id !== FIRST_DILEMMA && !d.group && !d.staff && !d.deed && !d.trip) expect(linked.has(d.id), d.id).toBe(true)
   })
   it('les suites lointaines arrivent des semaines après, jamais avant qu’on ait oublié', () => {
     for (const d of MORE_SEQUELS) {
@@ -398,6 +399,20 @@ describe('décisions', () => {
     expect(talePages(s, t)[1].label).toBeUndefined()
     expect(taleDone(s, t)).toBe(true)
     expect(talePathsLeft(s, t)).toBe(3)
+  })
+  it('une nouvelle partie a sa première décision dès le deuxième jour, et sa suite deux jours après', () => {
+    const s = newGame(), c = s.content
+    s.totalDays = FIRST_DAY
+    planDilemma(s)
+    expect(c.dilemmaNext).toBe(FIRST_DILEMMA)
+    s.time = c.dilemmaAt; tickDilemma(s)
+    expect(resolveDilemma(s, 0)).not.toBeNull()
+    s.totalDays += 2; planDilemma(s)
+    expect(c.dilemmaNext).toBe('margaux2a')
+    const next = newGame() // un nouveau parc : on se connaît déjà
+    next.totalDays = FIRST_DAY; next.prestige.count = 1; planDilemma(next)
+    expect(next.content.dilemmaNext).toBeNull()
+    for (const d of FIRST_DILEMMAS) for (const x of d.choices) expect(x.cost, x.label).toBeUndefined()
   })
   it('chaque bâtiment qu’on construit amène au moins une décision', () => {
     for (const b of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) if (b !== 'caisse') expect(DILEMMAS.some((d) => d.needs === b && !d.followUp), b).toBe(true)

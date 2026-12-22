@@ -19,6 +19,7 @@ import { TRACE_DILEMMAS } from './traceDilemmas'
 import { CROSSED_DILEMMAS, LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
 import { noteChoice } from './recall'
+import { FIRST_DAY, FIRST_DILEMMA, FIRST_DILEMMAS } from './firstDilemmas'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { SEASON_DILEMMAS } from './seasonDilemmas'
 import { FAR_DILEMMAS } from './farDilemmas'
@@ -336,7 +337,7 @@ export const DILEMMAS: Dilemma[] = [
   },
   ...BUILDING_DILEMMAS, ...MORE_BUILDING_DILEMMAS, ...TRAIL_DILEMMAS, ...MOUNTAIN_SAGAS,
   ...LONG_DILEMMAS,
-  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...MORE_SEQUELS, ...MARTHE_DILEMMAS, ...TRACE_DILEMMAS, ...LOAN_DILEMMAS, ...CROSSED_DILEMMAS, ...LAST_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS, ...LOCAL_DILEMMAS,
+  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...MORE_SEQUELS, ...MARTHE_DILEMMAS, ...TRACE_DILEMMAS, ...LOAN_DILEMMAS, ...CROSSED_DILEMMAS, ...LAST_DILEMMAS, ...FIRST_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS, ...LOCAL_DILEMMAS,
   ...PENPAL_DILEMMAS, ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, ...DEED_DILEMMAS, ...TRIP_DILEMMAS, NAME_DILEMMA,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
@@ -383,6 +384,12 @@ export function planDilemma(s: GameState) {
   c.dilemmaNext = null
   c.dilemmaAt = 0
   if (c.dilemma) return // une décision attend déjà
+  // la toute première partie : une décision dès le deuxième jour, avant midi
+  if (s.totalDays === FIRST_DAY && !s.prestige.count && WORLD_ID === 'alpes' && c.seen[FIRST_DILEMMA] === undefined) {
+    c.dilemmaNext = FIRST_DILEMMA
+    c.dilemmaAt = 11.25 * 60
+    return
+  }
   const list = DILEMMAS.filter((d) => eligible(s, d))
   // après une demande qui pouvait attendre, une histoire du parc passe d'abord : sinon elles n'arrivent presque jamais
   const story = c.counters['decision-attente'] === 1 ? pick(list.filter((d) => !d.priority && c.seen[d.id] === undefined)) : undefined
