@@ -5,6 +5,7 @@ import { ENCOUNTERS } from './encounters'
 import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
 import { LEAP_BOOK, bestOf } from './leap'
+import { FIRST_CARDS, PENPALS, POSTCARDS, cardSays, cardsFrom, penName } from './postcards'
 import { dozers, jumpedOver } from './wheelJumps'
 import { WHEEL_BOOK, riderBest } from './wheelRiders'
 import { RACE_BOOK, RACE_M, raceBest } from './wheelRaces'
@@ -22,7 +23,7 @@ import { ALL_SHOTS, keptPhoto, photoBack, type Point, type Shot } from './photos
 import { COMBO_LINES } from './comboLines'
 import type { ContractKind } from '../contracts'
 import { dealsWith, PARTNERS, partnerImg } from './partners'
-import { elementById, BUILDINGS, COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, MONTHS, PISTES, WORLD_ID, type BuildingId, type Weather } from '../data'
+import { elementById, BUILDINGS, COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, MONTHS, PISTES, WORLD_ID, type BuildingId, type Weather, type WorldId } from '../data'
 import { STARS } from '../events'
 import type { GameState } from '../state'
 import { isBuilt, pisteCombos } from '../sim'
@@ -110,6 +111,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'surprises', name: 'Posé là', found: (s, k) => found(s, k),
     note: 'Un jour sur deux, vers 10 h, quelque chose attend au bord d’une piste. Cherche sur la carte et touche l’objet.',
     items: HERE.map((x) => ({ key: x.id, name: x.name, img: 'surprises/' + x.id, hint: x.world ? 'Seulement sur cette montagne' : 'Au bord d’une piste', back: `${x.found} ${x.after}` })),
+  },
+  {
+    id: 'cartes', name: 'Cartes postales', found: (s, k) => { const [w, n] = k.split(':'); return cardsFrom(s, w as WorldId) > Number(n) },
+    note: 'Les autres montagnes t’écrivent. Après deux cartes, il faut y avoir ouvert un parc pour recevoir la suite.',
+    items: PENPALS.flatMap((w) => POSTCARDS[w].map((x, i) => ({ key: `${w}:${i}`, name: x.title, img: 'histoires/' + x.img, hint: `${penName(w)}, ${i < FIRST_CARDS ? 'par la poste' : 'une fois ton parc ouvert là-bas'}`, back: `${penName(w)} : ${cardSays(x)}` }))),
   },
   {
     id: 'habitues', name: 'Les habitués', found: (s, id) => storyDone(s, REGULARS.find((x) => x.id === id)!),

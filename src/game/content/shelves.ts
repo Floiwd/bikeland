@@ -1,4 +1,4 @@
-// Les rayons de l'album : trente-six pages, rangées par ce que l'on faisait quand on les a remplies.
+// Les rayons de l'album : rangées par ce que l'on faisait quand on les a remplies.
 import type { GameState } from '../state'
 import { ALBUM, albumReady, pageCount, type AlbumPage } from './album'
 
@@ -8,7 +8,7 @@ export const SHELVES: { id: string; name: string; pages: string[] }[] = [
   { id: 'carte', name: 'Sur la carte', pages: ['habitues', 'animaux', 'surprises', 'objets', 'excuses', 'groupes', 'duos', 'nuits'] },
   { id: 'jouer', name: 'À jouer', pages: ['descente', 'roue', 'coudes', 'sautes', 'carnets', 'eleves', 'titres', 'cliches', 'ciel', 'cris', 'loge', 'jouets', 'accuses', 'mur'] },
   { id: 'champions', name: 'Champions', pages: ['stars', 'podiums', 'dedicaces', 'voyages', 'farfelus'] },
-  { id: 'recits', name: 'Récits', pages: ['histoires', 'evenements', 'enquetes', 'memoires', 'saga'] },
+  { id: 'recits', name: 'Récits', pages: ['histoires', 'evenements', 'enquetes', 'cartes', 'memoires', 'saga'] },
 ]
 export const shelfPages = (id: string): AlbumPage[] => SHELVES.find((x) => x.id === id)!.pages.map((p) => ALBUM.find((a) => a.id === p)!)
 export const shelfReady = (s: GameState, id: string) => shelfPages(id).filter((p) => albumReady(s, p)).length

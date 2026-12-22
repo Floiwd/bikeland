@@ -31,6 +31,8 @@ import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, las
 import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from './hosting'
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
+import { CARD_EVERY as POST_EVERY, FIRST_CARDS, PENPALS, POSTCARDS, cardsFrom } from './postcards'
+import { tickPostcards } from './postbox'
 import { inviteRace, lastBeaten, RACE_BOOK, RACE_GEMS, RACE_M, finishRace, raceNext, raceSlope, raceTrace, racesWon } from './wheelRaces'
 import { DOZERS, DOZER_KINDS, jumpedOver } from './wheelJumps'
 import { RIDER_WAY, WHEEL_BOOK, keepRide, pickRider, riderBest, wheelRider } from './wheelRiders'
@@ -2077,6 +2079,33 @@ describe('la roue libre', () => {
       expect(finishWheel(s, f)).toMatchObject({ gems: 0, dare: null })
     }
     expect(asked.size).toBeGreaterThanOrEqual(20)
+  })
+})
+
+describe('les cartes postales', () => {
+  it('deux invitations par montagne, puis la suite une fois un parc ouvert là-bas', () => {
+    const all = Object.values(POSTCARDS).flat()
+    expect(new Set(all.map((c) => c.text)).size).toBe(24)
+    for (const c of all) {
+      expect(files.has(`/public/art/histoires/${c.img}.png`), c.img).toBe(true)
+      expect(c.text.length, c.text).toBeLessThanOrEqual(185)
+    }
+    expect(PENPALS).toEqual(['canyon', 'ile'])
+    const s = newGame(), run = (levels: Record<string, number>, days: number) => { for (let i = 0; i < days; i++) { s.totalDays++; tickPostcards(s, levels) } }
+    run({ alpes: 9 }, 30)
+    expect(PENPALS.map((w) => cardsFrom(s, w))).toEqual([0, 0]) // le parc est encore trop petit
+    s.xp = 1e6
+    const gems = s.gems
+    s.news = []
+    run({ alpes: 9 }, POST_EVERY + 1)
+    expect(s.news.map((n) => n.title)).toEqual(['Une carte de Silas', 'Une carte de Tavita'])
+    run({ alpes: 9 }, 60)
+    expect(PENPALS.map((w) => cardsFrom(s, w))).toEqual([FIRST_CARDS, FIRST_CARDS])
+    run({ alpes: 9, ile: 1 }, 60)
+    expect(PENPALS.map((w) => cardsFrom(s, w))).toEqual([FIRST_CARDS, 8])
+    expect(s.gems - gems).toBe(FIRST_CARDS + 8)
+    const page = ALBUM.find((p) => p.id === 'cartes')!
+    expect(page.items.filter((x) => page.found(s, x.key))).toHaveLength(FIRST_CARDS + 8)
   })
 })
 
