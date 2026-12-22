@@ -2570,6 +2570,7 @@ describe('habitués', () => {
     expect(new Set(REGULARS.map((x) => x.skin)).size).toBe(6)
     for (const x of REGULARS) {
       expect(x.chapters).toHaveLength(5)
+      expect(x.after).toHaveLength(3)
       expect(files, x.id).toContain(img(x.img))
       for (const c of x.chapters) { expect(c.length, c).toBeLessThanOrEqual(190); expect(c, c).not.toMatch(/sapin|vache|neige/i) }
     }
@@ -2592,7 +2593,14 @@ describe('habitués', () => {
       expect(visitor(12).regular).toBeUndefined()
     }
     for (const x of REGULARS) expect([chaptersOf(s, x.id), storyDone(s, x)]).toEqual([5, true])
-    s.totalDays++
-    expect(regularToday(s)).toBeNull()
+    const said = new Set<string>(), gems = s.gems
+    for (let d = 0; d < 18; d++) {
+      s.totalDays++
+      s.riders = []
+      const t = talkRegular(s, visitor(20))!
+      expect(t.chapter).toBe(0)
+      said.add(t.text)
+    }
+    expect([said.size, s.gems - gems]).toEqual([18, 18]) // leurs dix-huit mots d’après, sans répétition
   })
 })

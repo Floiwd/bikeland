@@ -2,6 +2,7 @@
 import { acceptedFor } from './bookings'
 import { levelOf, type BuildingId } from './data'
 import { sighting } from './content/animals'
+import { regularDay, regularToday } from './content/regulars'
 import { caredToday, hasDog } from './content/dog'
 import { lessonsDone, lessonWaiting } from './content/pupils'
 import type { GameState } from './state'
@@ -60,6 +61,7 @@ export const DAILIES: DailyDef[] = [
   { id: 'bonjour', title: (t) => `Dis bonjour à ${t} riders : touche-les sur la carte`, value: (s) => Math.max(0, greeted(s) - (s.daily?.from ?? 0)), from: greeted, target: (s) => Math.min(12, Math.max(5, Math.round(riders(s) * 0.15))), gems: 5, when: (s) => s.totalDays > 1 },
   { id: 'cliche', title: () => 'Photographie l’animal du jour : il se cache sur la carte', value: today('animal-jour'), target: () => 1, gems: 5, when: (s) => !!sighting(s) },
   { id: 'trouvaille', title: () => 'Ramasse l’objet posé au bord d’une piste, à partir de 10 h', value: today('surprise:jour'), target: () => 1, gems: 5, when: (s) => levelOf(s.xp) >= 3 && s.totalDays % 2 === 1 },
+  { id: 'habitue', title: () => 'Parle à l’habitué du jour : un cœur flotte au-dessus de sa tête', value: today(regularDay), target: () => 1, gems: 4, when: (s) => !!regularToday(s) },
   { id: 'mascotte', title: () => 'Occupe-toi de la mascotte (Gestion, onglet Vie)', value: (s) => (caredToday(s) ? 1 : 0), target: () => 1, gems: 3, when: hasDog },
   { id: 'lecon', title: () => 'Donne son cours à ton élève (Gestion, onglet Vie)', value: (s) => Math.max(0, lessonsDone(s) - (s.daily?.from ?? 0)), from: lessonsDone, target: () => 1, gems: 4, when: lessonWaiting },
   shop('cafe', (t) => `Fais ${t} au café aujourd’hui`),
