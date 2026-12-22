@@ -19,7 +19,7 @@ const LIFE: Dilemma[] = [
     text: 'Hugo veut demander Inaya en mariage à l’arrivée de la bleue. Il a une bague, un discours et un peu mal au ventre.',
     choices: [
       { label: 'Mettre toute l’équipe dans le coup', cost: 0.06, text: 'Fanions, musique, silence, et un « oui » que l’on entend du parking. Même la mécano a pleuré.', out: { sat: [6, 3], demand: [10, 3], then: ['demande2', 28] } },
-      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un sapin.', out: { sat: [3, 2], rep: 2, then: ['demande2', 28] } },
+      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un rocher.', out: { sat: [3, 2], rep: 2, then: ['demande2', 28] } },
     ],
   },
   {
