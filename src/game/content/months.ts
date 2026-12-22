@@ -1,4 +1,6 @@
 // Le mois qui commence : ce qu'il change sur la montagne, et l'affluence à en attendre.
+import { MONTH_TITLES } from './headlines'
+import { inTurn } from './returning'
 import { MONTHS, MONTH_DEMAND, WORLD_ID, type WorldId } from '../data'
 import { monthIndex } from '../sim'
 import type { GameState } from '../state'
@@ -46,5 +48,5 @@ export const monthTale = (s: GameState) => {
 export function announceMonth(s: GameState) {
   if (s.day <= 1 ? s.year <= 1 : monthIndex(s) === monthIndex({ ...s, day: s.day - 1 })) return
   const t = monthTale(s)
-  s.news.push({ title: `${t.name} commence`, text: `${t.text} ${t.pull}`, img: t.img })
+  s.news.push({ title: inTurn(MONTH_TITLES, s.year - 1 + s.prestige.count + monthIndex(s)).replace('{x}', t.name), text: `${t.text} ${t.pull}`, img: t.img })
 }
