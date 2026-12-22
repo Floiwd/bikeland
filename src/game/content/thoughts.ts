@@ -161,7 +161,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   else if (!need || r.phase === 'toCaisse') out.push(...from(ARRIVE, r))
   if (s.time < 10.5 * 60) out.push(...from(MORNING, r))
   else if (s.time > 16.5 * 60 && s.time < NIGHT_START) out.push(...from(EVENING, r))
-  out.push(...(r.id % 3 === 2 ? day.slice(2) : day), ...monthTalk(s))
+  out.push(...(r.id % 3 === 2 ? day.slice(2) : day), ...monthTalk(s, shuffled(r)))
   const theme = seasonTheme(s)
   if (theme) out.push(from([THEME[theme.id], ...MORE_THEME[theme.id]], r)[0])
   out.push(...from(PLACE[WORLD_ID], r).slice(0, 2))
