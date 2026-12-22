@@ -42,6 +42,7 @@ import { RIDDLES, SAYS, shaperIdea } from './ideas'
 import { COMPET_TIERS } from '../events'
 import { POSTERS, TIER_WORDS } from './racePosters'
 import { HANDBOOK } from './handbook'
+import { GOODNIGHTS, goodnight, rememberTalk } from './goodnights'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -2836,5 +2837,26 @@ describe('habitués qui se croisent', () => {
     expect(crossPaths(s, 'firmin')?.title).toBe(DUOS.firmin.title)
     expect(crossPaths(s, 'firmin')).toBeNull()
     expect([duoSeen(s, 'firmin'), s.gems - gems]).toEqual([true, DUO_GEMS])
+  })
+})
+
+describe('au revoir des habitués', () => {
+  it('chacun a ses trois phrases, dites le soir où on lui a parlé', () => {
+    const all = Object.values(GOODNIGHTS).flat()
+    expect(Object.keys(GOODNIGHTS).sort()).toEqual([...REGULARS, ...CANYON_REGULARS, ...ISLE_REGULARS].map((x) => x.id).sort())
+    expect([all.length, new Set(all).size]).toEqual([54, 54])
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(75)
+    const s = newGame()
+    s.totalDays = 7
+    s.lastDay = { ...s.today, riders: 10, satisfaction: 70 }
+    expect(goodnight(s)).toBeNull()
+    s.content.counters['habitue-jour'] = 7
+    expect(goodnight(s)).toBeNull()
+    rememberTalk(s, 'odette')
+    expect(eveningWord(s)).toEqual({ who: 'Odette', img: 'objets/gateau', text: GOODNIGHTS.odette[1] })
+    s.weather = 'orage'
+    expect(eveningWord(s)!.who).toBe('')
+    s.totalDays = 8
+    expect(goodnight(s)).toBeNull()
   })
 })

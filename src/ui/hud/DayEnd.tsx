@@ -25,7 +25,7 @@ export function DayEnd() {
       <h2>Fin du jour {d.day}</h2>
       {record && <span className="record">Record de recette !</span>}
       <span className="dayend-grid">
-        <span><img src={icon('riders')} alt="" /><b>{d.riders}</b><span>riders <Delta now={d.riders} prev={prev?.riders} /></span></span>
+        <span><img src={icon('riders')} alt="" /><b>{d.riders}</b><span>{d.riders > 1 ? 'riders' : 'rider'} <Delta now={d.riders} prev={prev?.riders} /></span></span>
         <span><img src={icon('argent')} alt="" /><b>{eur(rev)}</b><span>recette <Delta now={rev} prev={prev?.revenue} /></span></span>
         <span><img src={satIcon(d.satisfaction)} alt="" /><b>{d.satisfaction} %</b><span>satisfaction</span></span>
         <span><img src={icon('star')} alt="" /><b>+{d.xp}</b><span>XP</span></span>

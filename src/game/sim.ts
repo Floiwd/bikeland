@@ -1140,7 +1140,7 @@ function endDay(s: GameState) {
 function startDay(s: GameState) {
   // défi réussi mais pas encore réclamé (certains se valident à la fermeture) : on verse la récompense
   const roger = rogerSays(s)
-  if (claimDaily(s)) s.news.push({ title: 'Défi du jour réussi !', text: `${roger ? `« ${roger} » ` : ''}Récompense versée : +${dailyGems(s)} gemmes, +${dailyMoney(s).toLocaleString('fr-FR')} €.`, img: 'partenaires/roger' })
+  if (claimDaily(s)) s.news.push({ title: 'Défi du jour réussi !', text: `${roger ? `« ${roger} » ` : ''}Récompense versée : +${dailyGems(s)} gemmes${dailyMoney(s) > 0 ? `, +${dailyMoney(s).toLocaleString('fr-FR')} €` : ''}.`, img: 'partenaires/roger' })
   s.dayOver = 0
   s.day++
   s.totalDays++

@@ -4,6 +4,7 @@ import type { BuildingId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt } from '../sim'
 import { hasDog } from './dog'
+import { goodnight } from './goodnights'
 import { STAFF } from './staff'
 
 export const EVENING_STAFF: Partial<Record<BuildingId, string[]>> = {
@@ -50,6 +51,9 @@ export function eveningWord(s: GameState): Evening | null {
   const pick = (list: string[], turn = n) => list[turn % list.length]
   const scene = EVENING_SCENES.find((x) => (!x.often || n % 3 === 1) && x.when(s))
   const staff = (Object.keys(EVENING_STAFF) as BuildingId[]).filter((b) => s.buildings[b]?.manager && isBuilt(s, b))
+  // un habitué rencontré aujourd'hui passe avant tout, sauf un soir rare (course, record, orage…)
+  const bye = !scene || scene.often ? goodnight(s) : null
+  if (bye) return bye
   // un soir sur trois au moins reste aux gérants, même par temps de pluie
   if (scene && (!staff.length || n % 3)) return { who: '', img: scene.img, text: pick(scene.lines) }
   const talkers = staff.length + (hasDog(s) ? 1 : 0)
