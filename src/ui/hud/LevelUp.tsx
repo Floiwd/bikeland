@@ -1,5 +1,5 @@
 import { useEngine } from '../context'
-import { icon, sprite } from '../format'
+import { ART, icon, sprite } from '../format'
 import { haptic } from '../haptics'
 import { openPanel } from '../panels'
 import { unlocksBetween } from '../unlocks'
@@ -18,7 +18,7 @@ export function LevelUp({ up }: { up: { from: number; to: number; gems: number }
           <>
             <p className="muted">Débloqué dans ton parc</p>
             <div className="unlocks">
-              {list.map((u) => <div key={u.key}><img src={u.building ? sprite(u.building) : icon(u.icon!)} alt="" /><b>{u.name}</b><span>{u.kind}</span></div>)}
+              {list.map((u) => <div key={u.key}><img src={u.building ? sprite(u.building) : u.element ? `${ART}${u.element}.png` : icon(u.icon!)} alt="" /><b>{u.name}</b><span>{u.kind}</span></div>)}
             </div>
           </>
         )}

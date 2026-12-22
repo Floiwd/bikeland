@@ -9,6 +9,8 @@ import { contentImg, isPortrait } from './img'
 import './content.css'
 
 const eur = (n: number) => `${Math.floor(n).toLocaleString('fr-FR')} €`
+/** Pas de « ? » ou de « ! » seul en début de ligne. */
+const fr = (t: string) => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')
 const Pic = ({ k }: { k: string }) => <img className={'story-img' + (isPortrait(k) ? ' portrait' : '')} src={contentImg(k)} alt="" />
 const Chips = ({ s, out }: { s: GameState; out: Outcome }) => (
   <span className="chips-out">{outcomeChips(s, out).map((c) => <i key={c.text} className={c.good ? 'good' : 'bad'}>{c.text}</i>)}</span>
@@ -25,8 +27,8 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
     <div className="modal story-modal">
       <div className="card story" role="dialog" aria-label={done.title}>
         <Pic k={done.img} />
-        <h2>{done.title}</h2>
-        <p>{done.text}</p>
+        <h2>{fr(done.title)}</h2>
+        <p>{fr(done.text)}</p>
         <Chips s={s} out={done.out} />
         <button className="btn gold wide" onClick={() => { setDone(null); setOpen(false) }}>Continuer</button>
       </div>
@@ -43,14 +45,14 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
     <div className="modal story-modal">
       <div className="card story" role="dialog" aria-label={d.title}>
         <Pic k={d.img} />
-        <h2>{d.title}</h2>
-        <p>{d.text}</p>
+        <h2>{fr(d.title)}</h2>
+        <p>{fr(d.text)}</p>
         <div className="choices">
           {d.choices.map((c, i) => {
             const cost = choiceCost(s, c)
             return (
               <button key={i} className="choice" disabled={s.money < cost} onClick={() => { const r = engine.decide(i); if (r) setDone(r) }}>
-                <b>{c.label}</b>
+                <b>{fr(c.label)}</b>
                 <span>{cost ? eur(cost) : 'Gratuit'}{c.risk && <em> · issue incertaine</em>}</span>
               </button>
             )
