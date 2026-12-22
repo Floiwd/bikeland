@@ -1,3 +1,4 @@
+import { BULLETIN, bulletin, priceMood, tillTalk, TILL_TALK } from './bulletin'
 import { TROPHY_TITLES, trophyTitle } from './trophyTitles'
 import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
@@ -2361,5 +2362,16 @@ describe('titres des trophées', () => {
     for (const [name, line] of all) { expect(name.length).toBeLessThanOrEqual(34); expect(line.length).toBeGreaterThan(10) }
     for (const t of Object.values(TROPHY_TITLES)) expect(files.has(img(t.img)), t.img).toBe(true)
     expect(trophyTitle('riders', 0)).toBeUndefined()
+  })
+})
+
+describe('bulletin et caisse', () => {
+  it('chaque montagne a son bulletin pour chaque temps, et la caisse suit le prix', () => {
+    const lines = Object.values(BULLETIN).flatMap((p) => Object.values(p.says).flatMap((w) => { expect(files.has(img(w.img)), w.img).toBe(true); return w.lines }))
+    expect(new Set(lines).size).toBe(36)
+    const s = newGame()
+    for (const w of Object.keys(WEATHER) as (keyof typeof WEATHER)[]) { s.forecast = w; expect(BULLETIN.ile.says[w].lines).toContain(bulletin(s, 'ile').line) }
+    const fair = sim.fairPrice(s)
+    for (const [d, mood] of [[-6, 'bas'], [0, 'juste'], [6, 'haut']] as const) { s.price = fair + d; expect(priceMood(s)).toBe(mood); expect(TILL_TALK[mood]).toContain(tillTalk(s)) }
   })
 })
