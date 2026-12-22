@@ -55,6 +55,7 @@ import { COMPLAINTS, NOTHING_WRONG, complaint } from './complaints'
 import { COURSES, COURSE_WORDS, courseDone, courseWord, nextCourse } from './courses'
 import { MATTER, WORKS, workDone, workName } from './reinforce'
 import { ALL_LIT, LIGHTS, LIGHT_IMG, RELIGHT, lightUp } from './lights'
+import { CAMPAIGNS, launchCampaign, nextCampaign, runningCampaign } from './campaigns'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3092,5 +3093,29 @@ describe('éclairage des pistes', () => {
     lightUp(s, 'lac'); lightUp(s, 'lac')
     expect(s.news.map((n) => n.text)).toEqual([LIGHTS.alpes.lac[0], ALL_LIT, expect.any(String), ALL_LIT])
     expect(RELIGHT).toContain(s.news[2].text)
+  })
+})
+
+describe('campagnes de pub', () => {
+  it('chaque campagne a son affiche et ses échos', () => {
+    const all = Object.values(CAMPAIGNS).flat()
+    const texts = all.flatMap((c) => [c.name, c.slogan, ...c.heard])
+    expect(new Set(texts).size).toBe(texts.length)
+    for (const c of all) expect(exists(c.img), c.img).toBe(true)
+    for (const t of texts) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+  it('court le temps payé, puis laisse la place à la suivante', () => {
+    const s = newGame()
+    s.gems = 100
+    const first = nextCampaign(s)
+    s.boost = 2
+    expect(runningCampaign(s)).toBeNull()
+    s.boost = 0
+    expect(sim.buyBoost(s).ok).toBe(true)
+    launchCampaign(s)
+    expect(runningCampaign(s)).toBe(first)
+    expect(nextCampaign(s)).not.toBe(first)
+    s.totalDays += s.boost
+    expect(runningCampaign(s)).toBeNull()
   })
 })
