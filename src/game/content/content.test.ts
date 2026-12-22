@@ -20,6 +20,7 @@ import { BANTER, BANTER_EVERY, overhear, overheard } from './banter'
 import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from './trailnames'
 import { FIRST_DAYS, FIRST_MOMENTS, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
+import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
@@ -1840,5 +1841,67 @@ describe('carnet de nuit', () => {
     for (let i = 0; i < 30; i++) { s.totalDays++; nightMoment(s, () => 0) }
     expect(nightsSeen(s)).toBe(NIGHTS.length)
     for (const n of NIGHTS) expect(files.has(`/public/art/${n.img}.png`), n.id).toBe(true)
+  })
+})
+
+describe('records farfelus', () => {
+  const ready = () => {
+    const s = newGame()
+    s.xp = 9000
+    s.totalDays = 10
+    s.history = [7, 8, 9].map((day) => ({ day, revenue: 1000, riders: 40, sat: 70 }))
+    s.lastDay = { ...s.today, riders: 40, forfaits: 700, services: 300, satisfaction: 70 }
+    return s
+  }
+  it('chaque record a trois objectifs croissants et une image', () => {
+    const s = ready()
+    expect(featsOpen(s)).toBe(true)
+    expect(featsOpen(newGame())).toBe(false)
+    for (const f of FEATS) {
+      const [a, b, c] = f.targets(s)
+      expect(a > 0 && b > a && c > b, f.id).toBe(true)
+      expect(files.has(`/public/art/${f.img}.png`), f.id).toBe(true)
+    }
+  })
+  it('se joue le lendemain, et un meilleur palier ne paie que la différence', () => {
+    const s = ready(), g = s.gems
+    expect(announce(s, 'tutu', 0)).toBe(true)
+    s.today.riders = 999
+    checkFeat(s)
+    expect(featRank(s, 'tutu')).toBe(0) // la veille ne compte pas
+    s.totalDays++
+    checkFeat(s)
+    expect(featRank(s, 'tutu')).toBe(1)
+    expect(attempt(s)).toBeNull()
+    expect(announce(s, 'tutu', 0)).toBe(false)
+    expect(announce(s, 'tutu', 2)).toBe(true)
+    s.totalDays++
+    checkFeat(s)
+    expect(s.gems - g).toBe(FEAT_GEMS[2])
+  })
+  it('le pyjama s’arrête à midi, le sourire se juge le soir, les travaux partent de zéro', () => {
+    const s = ready()
+    announce(s, 'pyjama', 0)
+    s.totalDays++
+    s.time = 12 * 60
+    s.today.riders = 999
+    checkFeat(s)
+    expect(attempt(s)).toBeNull()
+    expect(featRank(s, 'pyjama')).toBe(0)
+    announce(s, 'sourire', 0)
+    s.totalDays++
+    s.today.visits = 10
+    s.today.satisfaction = 900
+    checkFeat(s)
+    expect(featRank(s, 'sourire')).toBe(0)
+    checkFeat(s, 'soir')
+    expect(featRank(s, 'sourire')).toBe(1)
+    announce(s, 'pelle', 0)
+    s.totalDays++
+    checkFeat(s)
+    expect(attempt(s)!.feat.value(s)).toBe(0)
+    s.pistes[PISTES[0].id].lv = s.pistes[PISTES[0].id].lv.map(() => 3)
+    checkFeat(s)
+    expect(featRank(s, 'pelle')).toBe(1)
   })
 })

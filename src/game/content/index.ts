@@ -1,4 +1,5 @@
 // Point d'entrée du contenu : appelé par la simulation au fil des journées.
+import { checkFeat } from './feats'
 import { EVENTS, WORLD_ID, type EventDef } from '../data'
 import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
@@ -70,6 +71,7 @@ export function contentStartDay(s: GameState) {
 }
 /** À la fermeture, avant la remise à zéro de la journée. */
 export function contentEndDay(s: GameState) {
+  checkFeat(s, 'nuit')
   noteAlbum(s)
   writeReviews(s)
   checkMilestones(s)
