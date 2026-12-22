@@ -13,6 +13,7 @@ import { FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, re
 import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
+import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
@@ -1107,5 +1108,33 @@ describe('pronostic du comptoir', () => {
     for (let i = 0; i < 2000; i++) if (runRace('descente')[0].name === name) won++
     expect(won / 2000).toBeGreaterThan(0.08)
     expect(won / 2000).toBeLessThan(0.5)
+  })
+})
+
+describe('carnet de Dérailleur', () => {
+  it('un soin par jour, le bon compte double, et tous les tours s’apprennent', () => {
+    const s = newGame()
+    expect(careDog(s, 'jouer')).toBeNull() // pas encore adopté
+    s.content.flags.mascotte = true
+    const gems = s.gems, moods = new Set<string>()
+    for (let d = 0; d < 60; d++) {
+      s.totalDays++
+      const want = dogMood(s).id, before = dogBond(s)
+      moods.add(want)
+      const id = d % 2 ? want : CARES.find((c) => c.id !== want)!.id
+      expect(careDog(s, id)!.right).toBe(id === want)
+      expect(dogBond(s) - before).toBe(id === want ? 2 : 1)
+      expect(careDog(s, want)).toBeNull()
+    }
+    expect(moods.size).toBe(CARES.length)
+    expect(learned(s)).toHaveLength(TRICKS.length)
+    expect(s.gems - gems).toBe(TRICKS.length * TRICK_GEMS)
+  })
+  it('chaque envie et chaque tour a son dessin, et Dérailleur se présente une seule fois', () => {
+    for (const x of [...CARES, ...TRICKS]) expect(files.has(`/public/art/chien/${x.img}.png`), x.img).toBe(true)
+    const s = newGame()
+    s.totalDays = 7
+    scheduleDog(s); scheduleDog(s)
+    expect(s.content.followUps).toEqual([{ id: 'chien', day: 8 }])
   })
 })
