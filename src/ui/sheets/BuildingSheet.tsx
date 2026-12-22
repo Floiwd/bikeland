@@ -15,6 +15,7 @@ import { seenHere } from '../../game/content/seenHere'
 import { fr } from '../content/text'
 import { KEEPERS, keeperLine } from '../../game/content/keepers'
 import { OrdersCall } from '../content/Orders'
+import { PhotosCall } from '../content/Photos'
 import { RepairsCall } from '../content/Repairs'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
@@ -46,6 +47,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       </div>
       <p className="seen-here">{fr(seenHere(s, id))}</p>
       {id === 'snack' && <OrdersCall engine={e} />}
+      {id === 'photo' && <PhotosCall engine={e} />}
       {(id === 'atelier' || id === 'secours') && <RepairsCall engine={e} id={id} />}
       {def.managerCost && !bs.manager && (
         <div className="pending">

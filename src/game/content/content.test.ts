@@ -1,6 +1,7 @@
 import { PLAYED, playedWord } from './playedWords'
 import { AID_WORDS, WOUNDS } from './firstAid'
 import { gamesRest, gamesToday, nextTrail } from './games'
+import { PRINTS, SCENES as VIEWS, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
 import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
 import { AUTOGRAPHS as RACERS } from './autographs'
@@ -3622,9 +3623,36 @@ describe('ce que les riders disent du parc', () => {
     expect(finishRepairs(s, run, right, 'secours')).toMatchObject({ good: 3, gems: 3 })
     expect([bikesFixed(s, 'secours'), bikesFixed(s), repairsDone(s, 'secours'), repairsDone(s)]).toEqual([3, 0, true, false])
   })
+  it('la bonne photo : trois sujets par jour à trouver et à cadrer, au studio', () => {
+    for (const [world, list] of Object.entries(VIEWS)) {
+      const all = list.flatMap((x) => x.subjects)
+      expect(new Set(all.map((x) => x.title)).size, world).toBe(21)
+      for (const x of all) { expect(x.say.length, x.say).toBeLessThanOrEqual(75); expect(x.title.length, x.title).toBeLessThanOrEqual(40) }
+      for (const scene of list) {
+        expect(exists(scene.img), scene.img).toBe(true)
+        // un même cadrage ne doit jamais convenir à deux demandes
+        for (const a of scene.subjects) for (const b of scene.subjects) if (a !== b) expect(framed({ scene, subject: a }, b), a.say).toBe(false)
+      }
+    }
+    for (const t of PRINTS.flat()) expect(t.length, t).toBeLessThanOrEqual(90)
+    const s = newGame(), seen = new Set<string>()
+    for (let d = 0; d < 7; d++) { s.totalDays = d; const run = shots(s); expect(new Set(run.map((r) => r.scene.img)).size).toBe(3); for (const r of run) seen.add(r.subject.title) }
+    expect(seen.size).toBe(21)
+    expect(keepIn({ x: -5, y: NaN }, 1)).toEqual({ x: 17, y: 50 })
+    const run = shots(s), right = run.map((r) => ({ x: r.subject.x, y: r.subject.y }))
+    expect(gap(run[0], right[0])).toBe(0)
+    const shot = { scene: VIEWS.alpes[0], subject: { x: 50, y: 50, say: '', title: '' } }
+    expect(missed(shot, { x: 36, y: 50 })).toContain('dépasse du cadre, à droite')
+    expect(missed(shot, { x: 50, y: 82 })).toContain('plus en haut')
+    expect(finishPhotos(s, run, right)).toBeNull() // pas de studio
+    Object.values(s.lots)[0].building = 'photo'; Object.values(s.lots)[0].buildLeft = 0
+    expect(gamesToday(s).find((g) => g.id === 'photo')).toMatchObject({ done: false })
+    expect(finishPhotos(s, run, right)).toMatchObject({ good: 3, gems: 3 })
+    expect([photosTaken(s), photosDone(s), finishPhotos(s, run, right)]).toEqual([3, true, null])
+  })
   it('le soir reparle de ce que l’on a joué dans la journée, selon le résultat', () => {
     const all = Object.values(PLAYED).flatMap((m) => Object.values(m).flat())
-    expect(new Set(all).size).toBe(36)
+    expect(new Set(all).size).toBe(45)
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(110)
     const s = newGame(), heard = new Set<string>()
     s.totalDays = 2
