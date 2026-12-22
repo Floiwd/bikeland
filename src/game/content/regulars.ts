@@ -1,10 +1,12 @@
 // Les habitués : six riders qui reviennent, un par jour. On les reconnaît au cœur au-dessus de leur tête ; les toucher fait avancer leur histoire.
 import type { GameState, Rider } from '../state'
+import { WORLD_ID } from '../data'
+import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
 import { addJournal } from './state'
 
 export interface Regular { id: string; name: string; who: string; img: string; skin: string; chapters: string[]; after: string[] } // after : ce qu'il dit une fois son histoire finie
-/** La sauvegarde garde le nombre de chapitres vus : ne pas en retirer. */
-export const REGULARS: Regular[] = [
+/** Ceux des Alpes. La sauvegarde garde le nombre de chapitres vus : ne pas en retirer. */
+export const ALPINE_REGULARS: Regular[] = [
   { id: 'firmin', name: 'Firmin', who: 'Il attend quelqu’un, toujours à la même heure', img: 'objets/montre', skin: 'rider1', chapters: [
     'J’ai rendez-vous ici à dix heures dix-sept. Avec Lucien. On s’est donné rendez-vous il y a trente et un ans.',
     'Lucien n’est pas venu. Ce n’est pas grave, il a toujours été en retard. En attendant, je roule un peu.',
@@ -72,6 +74,10 @@ export const REGULARS: Regular[] = [
     'Je suis tombé à droite ! À droite ! C’est nouveau, je suis ravi.',
   ] },
 ]
+/** Ceux du canyon ou de l'île, avec leur avis et leur une ; vide dans les Alpes, où ils sont écrits dans guestbook.ts et gazette.ts. */
+export const LOCALS = WORLD_ID === 'canyon' ? CANYON_REGULARS : WORLD_ID === 'ile' ? ISLE_REGULARS : []
+/** Ceux de la montagne où l'on joue. */
+export const REGULARS: Regular[] = LOCALS.length ? LOCALS : ALPINE_REGULARS
 export const REGULAR_FROM = 2 // premier jour (compteur de jours) où l'on en croise un
 export const REGULAR_HOUR = 9.75 * 60
 export const REGULAR_GEMS = 1
