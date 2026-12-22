@@ -2,7 +2,7 @@
 // saison, météo, événements, progression.
 import {
   WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
-  OFFLINE_EFFICIENCY, OPEN_MIN, PISTES, ROAD, ROAD_LEN, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
+  OFFLINE_EFFICIENCY, OPEN_MIN, PISTES, ROAD, ROAD_LEN, ROAD_PACE, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
   DAY_REAL_SECONDS, LIFTS, WEATHER, COMBOS, STYLE, STYLE_NAME, elementById, levelOf, pathLength, pointAt, pointDirAt, smooth,
   type BuildingId, type LiftId, type Need, type Pt, type Weather,
 } from './data'
@@ -923,7 +923,7 @@ export function tick(s: GameState, dt: number) {
       nav.phase = 'up'; nav.dist = 0; nav.wait = 0
     }
   } else if (nav.phase === 'up') {
-    nav.dist += NAVETTE_SPEED * vit * dt
+    nav.dist += NAVETTE_SPEED * ROAD_PACE * vit * dt
     if (nav.dist >= ROAD_LEN) {
       for (const id of nav.passengers) {
         const r = byId.get(id)
@@ -935,7 +935,7 @@ export function tick(s: GameState, dt: number) {
       nav.phase = 'down'
     }
   } else {
-    nav.dist -= NAVETTE_SPEED * vit * 1.4 * dt
+    nav.dist -= NAVETTE_SPEED * ROAD_PACE * vit * 1.4 * dt
     if (nav.dist <= 0) { nav.dist = 0; nav.phase = 'loading'; nav.wait = 0 }
   }
   for (const id of nav.passengers) {
