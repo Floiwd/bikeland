@@ -5,6 +5,7 @@ import { attempt } from './feats'
 import { BUILDINGS, NIGHT_START, PISTES, WORLD_ID, type BuildingId } from '../data'
 import { groupDef } from '../bookings'
 import { starDef } from '../events'
+import { STAR_TALK } from './starTalk'
 import { fairPrice, isBuilt } from '../sim'
 import { freshParty, preparing } from './festival'
 import { graduates } from './pupils'
@@ -159,7 +160,7 @@ export const riderName = (r: Rider) => (r.star ? starDef(r.star).name : NAMES[r.
 /** `turn` : toucher plusieurs fois le même rider fait défiler ses pensées. */
 export function riderThought(s: GameState, r: Rider, turn = 0): string {
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
-  const list = r.star ? ['Chut. Aujourd’hui, je suis ici incognito.', 'Je dirai ce que j’en pense ce soir. Et je dis toujours ce que je pense.'] : thoughtsOf(s, r)
+  const list = r.star ? STAR_TALK[r.star].lines : thoughtsOf(s, r)
   return `${riderName(r)}${g ? `, ${groupDef(g).name.toLowerCase()}` : ''} : « ${list[turn % list.length]} »`
 }
 /** Le rider le plus proche d'un point de la carte, s'il est vraiment sous le doigt. */
