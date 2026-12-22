@@ -195,6 +195,10 @@ export function writeSave(s: GameState) {
   }
 }
 export const lastSavedAt = () => lastSaved
+/** Vrai si un autre onglet a sauvegardé cette montagne après nous : notre partie en mémoire est dépassée. */
+export function savedElsewhere(): boolean {
+  try { return JSON.parse(ls.get(legacyKey(WORLD_ID)) ?? '{}').savedAt > lastSaved } catch { return false }
+}
 
 async function addSnapshot(s: GameState, json: string, reason: string, special: boolean) {
   const d = await db()

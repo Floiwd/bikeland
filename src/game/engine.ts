@@ -1,7 +1,7 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
 import type { BuildingId, Constructible } from './data'
 import { deserialize, newGame, serialize, type GameState } from './state'
-import { clearSave, snapshotNow, takePreloaded, writeSave } from './save'
+import { clearSave, savedElsewhere, snapshotNow, suspendSaves, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
 import { claim } from './objectives'
 import { claimDaily } from './daily'
@@ -69,6 +69,11 @@ export class Engine {
   }
   pageVisible() {
     if (!this.hiddenAt) return
+    if (savedElsewhere()) { // jouée dans un autre onglet entre-temps : on reprend cette partie-là
+      suspendSaves()
+      location.reload()
+      return
+    }
     const seconds = (Date.now() - this.hiddenAt) / 1000
     this.hiddenAt = 0
     this.creditAbsence(seconds)
