@@ -109,6 +109,14 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'On m’a raconté Marthe pendant toute la montée. En bas, j’avais envie d’apprendre le vélo à quelqu’un.' },
     { stars: 5, text: 'Un sentier de 1931, un vélo de 2020, des genoux de 1958. Tout le monde est arrivé en bas.' },
   ], une: { title: 'Le sentier oublié sentait encore le pain', img: 'histoires/carnet', lead: 'Quatre-vingt-dix ans sous les ronces, et pas un virage de travers. La boulangerie a retrouvé la recette, et une file d’attente qui commence à cinq heures du matin.' } },
+  { id: 'trace', when: (s) => s.content.seen.trace4a !== undefined || s.content.seen.trace4b !== undefined, talk: [
+    'Je suis arrivé tôt. Il y avait déjà une trace. J’ai roulé à côté, par respect.',
+    'Une dame m’a doublé à l’aube, sans un bruit. En bas, elle m’a offert un biscuit au citron.',
+    'Il paraît qu’il faut deux cents grammes de patience. Je n’en ai jamais eu plus de cinquante.',
+  ], reviews: [
+    { stars: 5, text: 'Je travaille de nuit. Ici, quelqu’un a pensé à nous. J’ai dormi comme un caillou, pour la première fois depuis mars.' },
+    { stars: 5, text: 'Descente au lever du jour, café, silence, café. J’ai rarement si peu parlé pour dire autant de bien d’un endroit.' },
+  ], une: { title: 'Qui descend la piste avant le soleil ?', img: 'histoires/aube', lead: 'Notre journaliste a voulu enquêter à cinq heures du matin. Il a dormi. Une couverture était posée sur ses genoux, et un biscuit sur son carnet.' } },
 ]
 /** L'histoire dont on parle aujourd'hui, ou rien : une seule par jour, chacune son tour. */
 export function sagaTalk(s: GameState): string[] {

@@ -77,4 +77,11 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'En 1931, elle descendait ça sans suspension, avec trente pains. Moi, j’ai mal avec une banane.',
     'Le carnet dit « Continue ». Je voulais m’arrêter là, mais on ne discute pas avec Marthe.',
   ],
+  trace: [
+    'Je mets mon réveil à cinq heures. Lui, il se lève. Moi, je négocie.',
+    'Mon voisin est veilleur de nuit. Il roule quand je dors, et il me laisse ses traces à lire.',
+    'Un vélo de vingt-huit ans, une ligne parfaite. Mon vélo neuf a baissé le guidon.',
+    'J’ai laissé un mot au départ. J’ai eu une réponse, un biscuit et une remarque sur mes freins.',
+    'Ma cousine est infirmière. Elle dit que cette piste-là, elle la descend sans penser. C’est son luxe.',
+  ],
 }

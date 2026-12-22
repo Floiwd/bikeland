@@ -88,6 +88,7 @@ import { deserialize, newGame, serialize, type GameState } from '../state'
 import * as sim from '../sim'
 import { LOCAL_DILEMMAS } from './localDilemmas'
 import { MARTHE_DILEMMAS } from './martheDilemmas'
+import { TRACE_DILEMMAS } from './traceDilemmas'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { PENPAL_DILEMMAS } from './penpalDilemmas'
@@ -333,17 +334,21 @@ describe('décisions', () => {
       expect(d.text + d.choices.map((c) => c.label + c.text).join(), d.id).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/)
     }
   })
-  it('le sentier de Marthe va toujours jusqu’au bout, quels que soient les choix', () => {
-    const ends = new Set<string>()
-    const walk = (id: string, steps: number) => {
-      const d = MARTHE_DILEMMAS.find((x) => x.id === id)!
-      const outs = d.choices.flatMap((c) => [c.out, ...(c.risk ? [c.risk.out] : [])])
-      if (outs.every((o) => !o.then)) { expect(steps).toBe(6); ends.add(id); return }
-      for (const o of outs) walk(o.then![0], steps + 1)
+  it('les histoires à embranchements vont toujours jusqu’au bout, quels que soient les choix', () => {
+    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']]] as const) {
+      const ends = new Set<string>(), met = new Set<string>()
+      const walk = (id: string, steps: number) => {
+        met.add(id)
+        const d = story.find((x) => x.id === id)!
+        const outs = d.choices.flatMap((c) => [c.out, ...(c.risk ? [c.risk.out] : [])])
+        if (outs.every((o) => !o.then)) { expect(steps, id).toBe(length); ends.add(id); return }
+        for (const o of outs) walk(o.then![0], steps + 1)
+      }
+      walk(first, 1)
+      expect([...ends].sort()).toEqual(last)
+      expect(met.size).toBe(story.length)
+      expect(story.map((d) => d.title + d.text + d.choices.map((c) => c.label + c.text)).join()).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/)
     }
-    walk('marthe1', 1)
-    expect([...ends].sort()).toEqual(['marthe6a', 'marthe6b'])
-    expect(MARTHE_DILEMMAS.map((d) => d.title + d.text + d.choices.map((c) => c.label + c.text)).join()).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/)
   })
   it('chaque bâtiment qu’on construit amène au moins une décision', () => {
     for (const b of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) if (b !== 'caisse') expect(DILEMMAS.some((d) => d.needs === b && !d.followUp), b).toBe(true)

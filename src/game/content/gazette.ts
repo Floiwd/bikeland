@@ -291,7 +291,7 @@ export function writeGazette(s: GameState, rnd: () => number = Math.random): Iss
   const m = moment(s, s.totalDays - 7)
   const issue: Issue = {
     no: no + 1, day: s.totalDays, title, lead, img: angle.img,
-    story: m ? `${m.title}. ${m.text}` : '',
+    story: m ? `${m.title}${/[!?…]$/.test(m.title) ? '' : '.'} ${m.text}` : '',
     saga: SAGA[no % SAGA.length], ad: ADS[(no * 7) % ADS.length], tip: TIPS[no % TIPS.length],
   }
   c.gazette = [issue, ...c.gazette].slice(0, KEEP)
