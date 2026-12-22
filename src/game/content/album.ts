@@ -64,6 +64,7 @@ import { SAFES, safesOpened } from './safes'
 import { WHISPERS, lockersDone } from './lockers'
 import { STORED, panelsDone } from './panels'
 import { CARVED, tablesSet } from './tilt'
+import { WORDS, wordKnown } from './lexicon'
 import { CRAVINGS, onMenu } from './flavors'
 import { KEEPSAKES, unearthed } from './capsule'
 import { EATERS, napkinUp } from './eaters'
@@ -191,6 +192,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'gravures', name: 'Gravé sous la table', found: (s, k) => tablesSet(s) > Number(k),
     note: 'À l’aire de pique-nique, tous les trois jours, une table à remettre à plat. En ramassant sa serviette, on lit dessous.',
     items: CARVED.map((x, i) => ({ key: String(i), name: x.words, img: x.img, hint: 'Une table à équilibrer', back: x.tale })),
+  },
+  {
+    id: 'lexique', name: 'Le lexique d’Eugénie', found: (s, k) => wordKnown(s, Number(k)),
+    note: 'Au bureau, tous les trois jours, trois mots du métier dont les lettres se sont mélangées. Eugénie écrit dans les marges.',
+    items: WORDS.map((x, i) => ({ key: String(i), name: x.word, img: x.img, hint: 'Un dossier à classer au bureau', back: `${x.clue} ${x.note}` })),
   },
   {
     id: 'parfums', name: 'La carte de Luigi', found: (s, k) => onMenu(s, Number(k)),
