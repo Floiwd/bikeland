@@ -69,4 +69,15 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'croisiere', name: 'Paquebot au port', desc: 'Vingt-deux croisiéristes tentent le VTT à 10 h 30. Certains sont en sandales.', demand: 1.1, group: { size: 22, kind: 'debutant', at: H(10.5) }, icon: 'riders', world: ['ile'] },
   { id: 'volcan', name: 'Le volcan fume', desc: 'Sans danger d’après l’observatoire. Tout le monde veut voir ça : +30 % d’affluence.', demand: 1.3, sat: 2, icon: 'nuage', world: ['ile'] },
   { id: 'alizes', name: 'Alizés', desc: 'Un vent frais balaie l’île. Conditions idéales : +15 % d’affluence.', demand: 1.15, sat: 4, icon: 'soleil', world: ['ile'], weather: ['soleil', 'nuageux'] },
+  // --- selon les bâtiments ---
+  { id: 'glace-gratuite', name: 'Journée de la glace', desc: 'Une boule offerte avec chaque forfait : +20 % d’affluence et des moustaches au chocolat.', demand: 1.2, sat: 4, icon: 'soleil', needs: 'glacier', months: [2, 3, 4], weather: ['soleil'] },
+  { id: 'expo-photo', name: 'Exposition en plein air', desc: 'Les meilleurs clichés de la saison bordent les pistes : +15 % d’affluence.', demand: 1.15, sat: 3, icon: 'star', needs: 'photo', level: 3 },
+  { id: 'session-airbag', name: 'Session figures', desc: 'Dix jeunes viennent apprendre le backflip sur l’airbag à 14 h.', demand: 1.05, group: { size: 10, kind: 'confirme', at: H(14) }, icon: 'riders', needs: 'airbag' },
+  { id: 'festival', name: 'Festival au pied des pistes', desc: 'Trois groupes sur scène jusqu’au soir : +45 % d’affluence.', demand: 1.45, sat: 5, icon: 'son', needs: 'scene', months: [2, 3, 4, 5], weather: ['soleil', 'nuageux'] },
+  { id: 'nuit-musees', name: 'Journée du patrimoine', desc: 'Le musée du vélo est cité dans le journal : +20 % d’affluence.', demand: 1.2, sat: 3, icon: 'star', needs: 'musee', months: [1, 5] },
+  { id: 'scolaire-musee', name: 'Visite scolaire au musée', desc: 'Dix-huit élèves découvrent le grand-bi à 10 h, puis filent sur les pistes.', demand: 1, group: { size: 18, kind: 'debutant', at: H(10) }, icon: 'riders', needs: 'musee', months: [0, 1, 2, 5, 6] },
+  { id: 'banquet', name: 'Banquet d’entreprise', desc: 'Seize collègues déjeunent au restaurant panoramique, puis descendent, prudemment.', demand: 1.05, group: { size: 16, kind: 'debutant', at: H(13) }, icon: 'riders', needs: 'resto' },
+  { id: 'tyro-nuit', name: 'Défi de la tyrolienne', desc: 'Le meilleur cri de la journée gagne un forfait. On vous entend de loin : +15 % d’affluence.', demand: 1.15, sat: 4, icon: 'son', needs: 'tyrolienne' },
+  { id: 'cure', name: 'Week-end récupération', desc: 'Massages et bains chauds après la descente : les riders repartent ravis.', demand: 1.1, sat: 7, icon: 'sat-bon', needs: 'spa', months: [0, 1, 5, 6] },
+  { id: 'vue-cabine', name: 'Mer de nuages', desc: 'Le sommet dépasse du brouillard et la télécabine offre le spectacle : +25 % d’affluence.', demand: 1.25, sat: 4, icon: 'nuage', needs: 'telecabine', weather: ['nuageux'] },
 ]

@@ -3,6 +3,7 @@ import { PISTES, WORLD_ID, type BuildingId, type Weather, type WorldId } from '.
 import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
 import { addJournal, count } from './state'
+import { BUILDING_DILEMMAS } from './buildingDilemmas'
 
 /** Conséquences. L'argent est une fraction d'une journée de recette, pour rester juste à tous les niveaux. */
 export interface Outcome {
@@ -294,6 +295,7 @@ export const DILEMMAS: Dilemma[] = [
       { label: 'Vendre des tee-shirts « J’ai survécu »', text: 'Rupture de stock en deux heures.', out: { money: 0.25 }, risk: { chance: 0.3, text: 'Mauvais goût, disent certains. Il reste quatre cartons.', out: { money: -0.1, rep: -2 } } },
     ],
   },
+  ...BUILDING_DILEMMAS,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
