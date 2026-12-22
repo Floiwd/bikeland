@@ -18,6 +18,7 @@ import { EXCUSES, EXCUSE_DAILY, excusesHeard, fallenAt, hasStory, hearExcuse } f
 import { PLOYS, counterPloy, ployOf } from './ploys'
 import { BANTER, BANTER_EVERY, overhear, overheard } from './banter'
 import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from './trailnames'
+import { FIRST_DAYS, FIRST_MOMENTS, firstDays } from './firstdays'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
@@ -1782,5 +1783,33 @@ describe('nom des pistes', () => {
     expect(new Set(TRAIL_IDEAS).size).toBe(TRAIL_IDEAS.length)
     for (const n of TRAIL_IDEAS) expect(cleanName(n)).toBe(n)
     expect(TRAIL_IDEAS).toContain(trailIdea())
+  })
+})
+
+describe('les premiers jours', () => {
+  it('le premier jour a ses moments, jamais deux à la fois ni deux fois le même', () => {
+    const s = newGame(), titles = new Set(FIRST_MOMENTS.map((m) => m.title)), seen: string[] = []
+    for (let i = 0; i < 9000 && s.totalDays <= FIRST_DAYS; i++) {
+      sim.tick(s, 0.1)
+      const now = s.news.filter((n) => titles.has(n.title)).map((n) => n.title)
+      expect(now.length).toBeLessThanOrEqual(1)
+      seen.push(...now)
+      s.news = []
+    }
+    expect(new Set(seen).size).toBe(seen.length)
+    expect(seen).toEqual(expect.arrayContaining(['La toute première descente', 'Papi Roger pousse le portail', 'Le facteur ralentit']))
+  })
+  it('se tait ensuite, et dans les parcs suivants', () => {
+    const s = newGame()
+    s.time = 12 * 60
+    s.totalDays = FIRST_DAYS + 1
+    firstDays(s)
+    s.totalDays = 1
+    s.prestige.count = 1
+    firstDays(s)
+    expect(s.news).toHaveLength(0)
+  })
+  it('chaque moment a son image', () => {
+    for (const m of FIRST_MOMENTS) expect(files.has(`/public/art/${m.img}.png`), m.id).toBe(true)
   })
 })

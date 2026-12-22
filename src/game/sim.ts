@@ -16,6 +16,7 @@ import { parkTeam } from './content/team'
 import { writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
 import { phoneCall, startList } from './content/coach'
+import { firstDays } from './content/firstdays'
 import { settleProno } from './content/pronos'
 import { LIVE_END, bellThanks, finalOrder, startFinal } from './content/raceLive'
 import { proFace, signPodium } from './content/autographs'
@@ -778,6 +779,7 @@ export function tick(s: GameState, dt: number) {
     }
   }
   startFinal(s)
+  firstDays(s)
   if (competToday(s) && s.time >= LIVE_END) {
     for (const r of s.riders) if (r.pro && r.phase !== 'gone') r.runsLeft = 0
     finishCompetition(s)
