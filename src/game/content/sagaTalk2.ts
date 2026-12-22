@@ -105,4 +105,11 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'Le préposé aux cailloux m’a rendu le mien. Il ne le trouvait pas assez rond.',
     'Je freine avant le virage. Pas par prudence : elle regarde.',
   ],
+  trou: [
+    'Le cuisinier compte ses cuillères deux fois par jour. Il en a une de trop, maintenant.',
+    'Chez moi, un trou, c’est un trou. Ici, il a un planning et une boîte à idées.',
+    'Le spécialiste des taupes est toujours là. Il dit qu’il attend le dessert.',
+    'Mon fils creuse au fond du jardin. Je lui ai demandé où il allait. « Voir quelqu’un. »',
+    'J’ai dit bonjour au talus, au cas où quelqu’un serait au bout.',
+  ],
 }

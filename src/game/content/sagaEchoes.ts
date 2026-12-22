@@ -141,6 +141,14 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'Contrôlé par une inspectrice de la taille de ma roue avant. Contrôle réussi. J’ai le tampon sur la main.' },
     { stars: 4, text: 'Une enfant m’a noté sept sur dix en politesse. J’ai demandé une deuxième chance. Elle est très juste.' },
   ], une: { title: 'Notre journal noté par Margaux : peut mieux faire', img: 'histoires/fillette', lead: 'L’inspectrice des bosses a relu notre dernier numéro au crayon rouge. Elle juge les mots croisés solides, et le rédacteur en chef un peu bavard.' } },
+  { id: 'trou', when: (s) => s.content.seen.trou5a !== undefined || s.content.seen.trou5b !== undefined, talk: [
+    'J’ai demandé où menait ce trou. On m’a dit « loin ». On m’a tendu une cuillère.',
+    'Félix m’a expliqué la Terre. C’est rond, c’est grand, et il y a des gens qu’on aime de l’autre côté.',
+    'J’ai appelé ma sœur, ce soir. Elle habite à deux rues. Ça faisait longtemps.',
+  ], reviews: [
+    { stars: 5, text: 'Mon fils est rentré avec de la terre dans les oreilles et une amie à l’autre bout du monde. Belle journée.' },
+    { stars: 5, text: 'J’ai laissé une cuillère. On m’a remercié très officiellement, avec un casque.' },
+  ], une: { title: 'Le trou du deuxième virage mène plus loin que prévu', img: 'histoires/pelle', lead: 'Notre envoyé spécial y est descendu avec une lampe, un carnet et une mousse au chocolat. Il a perdu la cuillère. Un enfant la lui a rendue.' } },
 ]
 /** L'histoire dont on parle aujourd'hui, ou rien : une seule par jour, chacune son tour. */
 export function sagaTalk(s: GameState): string[] {

@@ -14,6 +14,7 @@ export const TALES: Tale[] = [
   { first: 'trace1', name: 'La trace du matin', hint: 'Il faudrait se lever plus tôt que tout le monde.' },
   { first: 'pret1', name: 'Le vélo de personne', hint: 'Garde un œil sur le râtelier.' },
   { first: 'dernier1', name: 'Le meilleur des derniers', hint: 'Après deux courses, regarde qui arrive en dernier.' },
+  { first: 'trou1', name: 'Le trou', hint: 'Il se passe quelque chose au bord du deuxième virage.' },
 ]
 export const tales = () => TALES.filter((t) => !t.world || t.world === WORLD_ID)
 
