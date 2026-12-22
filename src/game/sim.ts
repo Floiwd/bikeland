@@ -8,14 +8,19 @@ import {
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
 import { campaignDays, offlineMaxSeconds, ELEMENT_BONUS, ELEMENT_MAX, MANAGER_MAX, buildTimeTalent, demandTalent, elementUpCost, managerCost, offlineTalent, revenueMult, talent, wearTalent, xpTalent } from './progress'
+import { groupLetter, letterImg } from './content/letters'
 import { acceptedFor, bookingBonus, groupDef, rollBookings, type Booking } from './bookings'
 import { rollContracts, settleContract } from './contracts'
 import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './daily'
+import { parkTeam } from './content/team'
+import { writePage } from './content/yearbook'
+import { noteRecord, winningMark } from './content/records'
 import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
 import { themeDemand, themeSat, themeWear } from './content/seasons'
-import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef, starReview } from './events'
+import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef } from './events'
+import { starReview } from './content/starReviews'
 
 const WALK = 55
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
@@ -199,9 +204,11 @@ function finishCompetition(s: GameState) {
   count(s, 'races')
   s.stats.races++
   s.lastCompetition = s.totalDays
-  const { podium: [a, b, d], bonus, place } = recordRace(s, runRace(c.format), prize)
+  const order = runRace(c.format, Math.random, parkTeam(s))
+  const mark = noteRecord(s, c.pisteId, c.format, order[0], winningMark(s, c.pisteId, c.format, order[0], c.tier))
+  const { podium: [a, b, d], bonus, place, story, team } = recordRace(s, order, prize)
   const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
-  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}`, img: 'competition' })
+  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}`, img: 'competition' })
 }
 
 /** Argent gagné par minute réelle de jeu (vitesse ×1), d'après la dernière journée complète. */
@@ -554,10 +561,10 @@ function settleGroup(s: GameState, b: Booking) {
     s.gems += 2
     s.stats.groups++
     s.reputation = Math.min(100, s.reputation + 1)
-    s.news.push({ title: `${name} : ravis !`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus. Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.`, img: 'riders' })
+    s.news.push({ title: `${name} : ravis !`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus. Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.${groupLetter(s, b.type, true)}`, img: letterImg(b.type) })
   } else {
     s.reputation = Math.max(0, s.reputation - 3)
-    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus : pas de prime, réputation −3.`, img: 'riders' })
+    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus : pas de prime, réputation −3.${groupLetter(s, b.type, false)}`, img: letterImg(b.type) })
   }
 }
 function spawnGroup(s: GameState, b: Booking) {
@@ -579,7 +586,7 @@ function finishVisit(s: GameState, r: Rider) {
   r.phase = 'gone'
   if (r.pro) return
   if (r.star) {
-    const rev = starReview(s, (id) => pisteFun(s, id))
+    const rev = starReview(s, r.star)
     const perk = STAR_PERK[r.star]
     const st = s.stars[r.star] ?? { visits: 0 }
     s.stars[r.star] = { visits: st.visits + 1, review: rev.text, day: s.totalDays }
@@ -1106,6 +1113,9 @@ function startDay(s: GameState) {
     // nouvelle saison : bonus de gemmes, les pistes sont refaites pendant l'hiver
     s.day = 1
     closeSeason(s, s.year)
+    const page = writePage(s)
+    if (page) s.news.push({ title: page.title, text: `Saison ${page.year} : ${page.text} Une page de plus dans le livre du parc.`, img: 'calendrier' })
+    if (page?.awards?.length) s.news.push({ title: 'Les Casques d’or', text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Bilan).`, img: 'trophee-or' })
     s.year++
     s.gems += 20
     for (const p of Object.values(s.pistes)) p.cond = 100

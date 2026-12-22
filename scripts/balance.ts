@@ -1,5 +1,6 @@
 // Banc d'équilibrage : un joueur automatique (achète toujours le moins cher disponible) joue N jours.
 // Lancer : npm run balance -- [jours] [graine] [sans] (« sans » = ne jamais lancer de nouveau parc)
+// CHOIX=0, 1, 2 ou alea : répond aux décisions (toujours le même rang, ou au hasard) ; sans CHOIX, elles restent sans réponse.
 import { BUILDINGS, CONSTRUCTIBLES, DAY_REAL_SECONDS, ELEMENTS, LIGHT_COST, LIGHT_LEVEL, LOTS, PISTES, type BuildingId } from '../src/game/data'
 import { newGame, type GameState } from '../src/game/state'
 import * as sim from '../src/game/sim'
@@ -10,6 +11,7 @@ import { topWoes } from '../src/game/woes'
 import { signContract } from '../src/game/contracts'
 import { claimDaily } from '../src/game/daily'
 import { COMPET_TIERS } from '../src/game/events'
+import { dilemmaById, resolveDilemma } from '../src/game/content/dilemmas'
 
 const days = Number(process.argv[2] ?? 60)
 let seed = Number(process.argv[3] ?? 1)
@@ -62,7 +64,23 @@ function options(s: GameState): Buy[] {
   return out.sort((a, b) => a.cost - b.cost)
 }
 
+const CHOIX = process.env.CHOIX
+let asked = 0, spent = 0
+const seen = new Set<string>()
+function decide(s: GameState) {
+  const d = dilemmaById(s.content.dilemma)
+  if (!d || CHOIX === undefined) return
+  const n = d.choices.length
+  const first = CHOIX === 'alea' ? Math.floor(Math.random() * n) : Math.min(Number(CHOIX), n - 1)
+  // trop cher : on essaie les autres réponses
+  for (let i = 0; i < n; i++) {
+    const r = resolveDilemma(s, (first + i) % n)
+    if (r) { asked++; seen.add(d.id); spent += r.cost; return }
+  }
+}
+
 function play(s: GameState) {
+  decide(s)
   for (const id of Object.keys(s.buildings) as BuildingId[]) sim.collect(s, id)
   for (const o of activeObjectives(s)) if (isDone(s, o)) claim(s, o.id)
   claimDaily(s)
@@ -111,4 +129,5 @@ while (s.totalDays <= days) {
 }
 console.log('objectifs en cours :', activeObjectives(s).map((o) => o.title).join(' ; '))
 console.log(`contrats réussis : ${s.stats.contracts}, étoiles gagnées : ${s.prestige.earned}`)
+if (CHOIX !== undefined) console.log(`décisions : ${asked} (${seen.size} différentes), ${Math.round(spent)} € dépensés`)
 console.log(`pic de riders simultanés : ${peak} ; journée = ${DAY_REAL_SECONDS} s`)

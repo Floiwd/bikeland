@@ -3,7 +3,7 @@ import type { Dilemma } from './dilemmas'
 
 export const BUILDING_DILEMMAS: Dilemma[] = [
   {
-    id: 'glace-parfum', title: 'Un parfum à inventer', img: 'glacier', needs: 'glacier', months: [1, 2, 3, 4], once: true,
+    id: 'glace-parfum', title: 'Un parfum à inventer', img: 'histoires/glacier', needs: 'glacier', months: [1, 2, 3, 4], once: true,
     text: 'Le glacier veut lancer un parfum maison. Il hésite entre une valeur sûre et une idée venue d’un enfant de six ans.',
     choices: [
       { label: 'Myrtille du coin', cost: 0.05, text: 'Simple et très bon. La file ne désemplit pas de l’après-midi.', out: { sat: [4, 4], money: 0.1 } },
@@ -11,7 +11,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'glace-parfum2', title: 'La glace qui voyage', img: 'glacier', followUp: true, once: true,
+    id: 'glace-parfum2', title: 'La glace qui voyage', img: 'histoires/glacier', followUp: true, once: true,
     text: 'Une chaîne de magasins veut vendre la « Terre de piste » dans toute la région, avec le nom du parc sur le pot.',
     choices: [
       { label: 'Vendre la recette', text: 'Le chèque est joli. La glace du supermarché, un peu moins.', out: { money: 1.2, rep: -1 } },
@@ -19,7 +19,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'photo-chute', title: 'La photo de trop', img: 'photo', needs: 'photo',
+    id: 'photo-chute', title: 'La photo de trop', img: 'histoires/photochute', needs: 'photo',
     text: 'Le studio a saisi une chute magnifique : le rider, le vélo et la chaussure partent dans trois directions. Personne n’est blessé.',
     choices: [
       { label: 'Lui demander son accord', text: 'Il éclate de rire et signe tout de suite. Il veut même le poster.', out: { demand: [12, 3], rep: 1 }, risk: { chance: 0.35, text: 'Il préfère oublier. Tu lui offres le tirage et l’affaire s’arrête là.', out: { rep: 2 } } },
@@ -28,7 +28,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'airbag-record', title: 'Premier backflip', img: 'airbag', needs: 'airbag', once: true,
+    id: 'airbag-record', title: 'Premier backflip', img: 'histoires/airbag', needs: 'airbag', once: true,
     text: 'Inès, 14 ans, s’entraîne sur l’airbag depuis des semaines. Aujourd’hui, elle veut poser son premier backflip sur la terre.',
     choices: [
       { label: 'Lui prêter un coach', cost: 0.12, text: 'Encore vingt essais sur l’airbag, puis elle le pose. Tout le bas de piste hurle.', out: { rep: 5, demand: [12, 3], then: ['airbag-record2', 9] } },
@@ -36,7 +36,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'airbag-record2', title: 'Inès cherche un club', img: 'airbag', followUp: true, once: true,
+    id: 'airbag-record2', title: 'Inès cherche un club', img: 'histoires/airbag', followUp: true, once: true,
     text: 'Depuis son backflip, douze ados réclament un entraînement. Inès propose de monter une équipe aux couleurs du parc.',
     choices: [
       { label: 'Financer les maillots', cost: 0.3, text: 'L’équipe s’appelle « Les Retournés ». Leurs parents mangent sur place tous les mercredis.', out: { demand: [15, 8], gems: 5, flag: 'equipe' } },
@@ -44,7 +44,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'scene-programme', title: 'Qui jouera ce week-end ?', img: 'scene', needs: 'scene', weather: ['soleil', 'nuageux'],
+    id: 'scene-programme', title: 'Qui jouera ce week-end ?', img: 'histoires/groupes', needs: 'scene', weather: ['soleil', 'nuageux'],
     text: 'Deux groupes sont libres. Le premier fait du folk tranquille. Le second s’appelle « Pignon Fixe » et demande une prise de 32 ampères.',
     choices: [
       { label: 'Le folk tranquille', cost: 0.1, text: 'Les gens restent dîner, les enfants s’endorment sur les tables.', out: { sat: [5, 3], money: 0.15 } },
@@ -53,7 +53,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'musee-don', title: 'Un vélo dans une bâche', img: 'musee', needs: 'musee', once: true,
+    id: 'musee-don', title: 'Un vélo dans une bâche', img: 'histoires/prototype', needs: 'musee', once: true,
     text: 'Une vieille dame apporte le vélo de son mari : un prototype de 1981 soudé dans leur garage. Elle voudrait qu’il serve à quelque chose.',
     choices: [
       { label: 'Le restaurer et l’exposer', cost: 0.3, text: 'Il trône à l’entrée, avec une photo du garage. Elle vient le voir chaque dimanche.', out: { rep: 6, sat: [4, 5], then: ['musee-don2', 8] } },
@@ -62,7 +62,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'musee-don2', title: 'L’expert a appelé', img: 'musee', followUp: true, once: true,
+    id: 'musee-don2', title: 'L’expert a appelé', img: 'histoires/prototype', followUp: true, once: true,
     text: 'Le prototype de 1981 serait l’un des trois premiers vélos de descente au monde. Un musée étranger propose de l’emprunter un mois.',
     choices: [
       { label: 'Le prêter', text: 'Il revient avec une plaque et le nom de ton parc en quatre langues.', out: { gems: 8, demand: [15, 6] } },
@@ -70,7 +70,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'resto-critique', title: 'Un client qui prend des notes', img: 'resto', needs: 'resto',
+    id: 'resto-critique', title: 'Un client qui prend des notes', img: 'histoires/critique', needs: 'resto',
     text: 'Table 7, un homme seul goûte tout et écrit beaucoup. Le chef est persuadé que c’est un critique gastronomique.',
     choices: [
       { label: 'Sortir le grand jeu', cost: 0.15, text: 'C’en était un. Son article parle de « la meilleure tartiflette servie à des gens couverts de boue ».', out: { rep: 5, demand: [15, 4] }, risk: { chance: 0.45, text: 'C’était un professeur qui corrigeait des copies. Il a très bien mangé.', out: { sat: [2, 1] } } },
@@ -78,7 +78,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'resto-surplus', title: 'Trente parts de trop', img: 'resto', needs: 'resto',
+    id: 'resto-surplus', title: 'Trente parts de trop', img: 'histoires/surplus', needs: 'resto',
     text: 'La pluie a fait annuler un groupe et le chef a trente repas prêts sur les bras.', weather: ['pluie', 'orage'],
     choices: [
       { label: 'Les offrir aux riders trempés', text: 'Une soupe chaude pour chacun, et une salle pleine de gens qui fument de vapeur.', out: { sat: [7, 2], rep: 2 } },
@@ -86,7 +86,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'tyro-mamie', title: 'Quatre-vingts ans aujourd’hui', img: 'tyrolienne', needs: 'tyrolienne', once: true,
+    id: 'tyro-mamie', title: 'Quatre-vingts ans aujourd’hui', img: 'histoires/mamie', needs: 'tyrolienne', once: true,
     text: 'Odile fête ses 80 ans et veut faire la tyrolienne. Sa famille est contre, son cardiologue est pour.',
     choices: [
       { label: 'L’équiper et l’applaudir', text: 'Elle crie de joie du début à la fin, puis demande à recommencer sans les mains.', out: { rep: 4, demand: [14, 4] } },
@@ -95,7 +95,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'spa-panne', title: 'Le jacuzzi est froid', img: 'spa', needs: 'spa',
+    id: 'spa-panne', title: 'Le jacuzzi est froid', img: 'histoires/chaudiere', needs: 'spa',
     text: 'La chaudière du spa a lâché. Le technicien peut venir tout de suite au tarif urgence, ou demain au tarif normal.',
     choices: [
       { label: 'Tarif urgence', cost: 0.25, text: 'L’eau fume de nouveau à 16 h. Personne n’a rien vu.', out: { sat: [3, 2] } },
@@ -112,7 +112,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'telecabine-bloquee', title: 'Coincés à douze mètres', img: 'telecabine', needs: 'telecabine', weather: ['orage', 'pluie', 'nuageux'],
+    id: 'telecabine-bloquee', title: 'Coincés à douze mètres', img: 'histoires/cabine', needs: 'telecabine', weather: ['orage', 'pluie', 'nuageux'],
     text: 'La télécabine s’est arrêtée par sécurité. Huit personnes attendent là-haut depuis dix minutes. Aucun danger, mais le moral baisse.',
     choices: [
       { label: 'Leur parler à l’interphone', text: 'Tu racontes l’histoire du parc. À la remise en route, ils réclament la fin.', out: { rep: 3 } },
@@ -121,7 +121,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'ecole-peur', title: 'Tom ne veut plus descendre', img: 'ecole', needs: 'ecole',
+    id: 'ecole-peur', title: 'Tom ne veut plus descendre', img: 'histoires/peur', needs: 'ecole',
     text: 'Au milieu d’un cours, Tom, 9 ans, s’est assis au bord de la piste. Le groupe attend et le moniteur te demande quoi faire.',
     choices: [
       { label: 'Descendre à pied avec lui', text: 'Vous parlez de dinosaures jusqu’en bas. Le lendemain, il redemande un cours.', out: { rep: 4 } },
@@ -129,7 +129,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'camping-guitare', title: 'Une guitare à deux heures du matin', img: 'camping', needs: 'camping', months: [1, 2, 3, 4],
+    id: 'camping-guitare', title: 'Une guitare à deux heures du matin', img: 'histoires/guitare', needs: 'camping', months: [1, 2, 3, 4],
     text: 'Au camping, un groupe chante tous les soirs. Les tentes voisines ont des cernes, mais connaissent maintenant toutes les paroles.',
     choices: [
       { label: 'Couvre-feu à 22 h', text: 'Le silence revient. On entend enfin les grenouilles, qui chantent aussi.', out: { sat: [3, 3] } },
@@ -138,7 +138,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'boutique-collection', title: 'Le maillot du parc', img: 'boutique', needs: 'boutique', once: true, level: 4,
+    id: 'boutique-collection', title: 'Le maillot du parc', img: 'histoires/maillots', needs: 'boutique', once: true, level: 4,
     text: 'La boutique veut sortir un maillot officiel. Il faut décider combien en commander avant ce soir.',
     choices: [
       { label: 'Une petite série numérotée', cost: 0.2, text: 'Épuisé en un jour. Le numéro 1 est accroché dans l’atelier.', out: { money: 0.4, rep: 2 } },
@@ -147,7 +147,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'pumptrack-ages', title: 'Bouchon au pumptrack', img: 'pumptrack', needs: 'pumptrack',
+    id: 'pumptrack-ages', title: 'Bouchon au pumptrack', img: 'histoires/pumpages', needs: 'pumptrack',
     text: 'Les ados tournent trop vite pour les petits, et les petits tournent trop lentement pour les ados.',
     choices: [
       { label: 'Des créneaux par âge', text: 'Un panneau, deux horaires, plus une larme.', out: { sat: [4, 3] } },

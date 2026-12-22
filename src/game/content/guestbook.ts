@@ -1,17 +1,20 @@
 // Livre d'or : chaque soir, quelques riders racontent leur journée. Leurs avis reflètent l'état réel du parc.
 import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
 import type { GameState } from '../state'
+import { hasSouvenir, souvenirCount } from './souvenirs'
 import { eventDef, fairPrice, isBuilt, pisteCombos, pisteFun } from '../sim'
 
 export interface Review { id: string; name: string; stars: number; text: string; day: number }
 interface Template { id: string; stars: number; text: string | ((s: GameState) => string); when: (s: GameState) => boolean; weight?: number }
 
-const NAMES = ['Camille, 34 ans', 'Hugo, 12 ans', 'Bernard, 66 ans', 'Sarah et Tom', 'Nadia, 41 ans', 'La famille Roche', 'Enzo, 19 ans', 'Mireille, 58 ans', 'Karim, 29 ans', 'Les cousins Vasseur', 'Agathe, 23 ans', 'Paul, 47 ans', 'Ingrid, 37 ans', 'Louis, 8 ans et demi', 'Fatou, 31 ans', 'Le club de Vif', 'Marco, 52 ans', 'Chloé, 16 ans', 'Yves, 70 ans', 'Priya, 27 ans']
+const NAMES = ['Camille, 34 ans', 'Hugo, 12 ans', 'Bernard, 66 ans', 'Sarah et Tom', 'Nadia, 41 ans', 'La famille Roche', 'Enzo, 19 ans', 'Mireille, 58 ans', 'Karim, 29 ans', 'Les cousins Vasseur', 'Agathe, 23 ans', 'Paul, 47 ans', 'Ingrid, 37 ans', 'Louis, 8 ans et demi', 'Fatou, 31 ans', 'Le club de Vif', 'Marco, 52 ans', 'Chloé, 16 ans', 'Yves, 70 ans', 'Priya, 27 ans', 'Odile, 80 ans', 'Les trois Julien', 'Samira, 38 ans', 'Kenji, 25 ans', 'Mamie Jo', 'Basile, 10 ans', 'Ana et Luís', 'Un groupe de facteurs', 'Rosa, 45 ans', 'Tim, 14 ans', 'Yvonne et Maurice', 'Anouk, 15 ans', 'Le club de belote', 'Farid, 38 ans', 'Domitille, 27 ans', 'Papa de Malo', 'Gaston, 72 ans', 'Les sœurs Pham', 'Ulysse, 9 ans', 'Brigitte, 63 ans', 'Oumar, 25 ans', 'Une maîtresse épuisée']
 
 const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
 const best = (s: GameState) => open(s).reduce((a, p) => (pisteFun(s, p.id) > pisteFun(s, a.id) ? p : a), open(s)[0])
 const worst = (s: GameState) => open(s).reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a), open(s)[0])
 const element = (s: GameState, id: string) => open(s).some((p) => s.pistes[p.id].slots.includes(id))
+/** La décision a été prise. */
+const did = (id: string) => (s: GameState) => hasSouvenir(s, id)
 const here = (w: WorldId) => WORLD_ID === w
 
 const T: Template[] = [
@@ -56,6 +59,62 @@ const T: Template[] = [
   { id: 'b-spa', stars: 5, text: 'Descente, spa, sieste. J’ai enfin compris le triathlon.', when: (s) => isBuilt(s, 'spa') },
   { id: 'b-telecabine', stars: 5, text: 'Monter au chaud avec son vélo et un café : le luxe tient à peu de chose.', when: (s) => isBuilt(s, 'telecabine') },
   { id: 'equipe', stars: 5, text: 'Ma fille court pour « Les Retournés ». Elle dort avec le maillot.', when: (s) => !!s.content.flags.equipe, weight: 2 },
+  // éléments, courses et vie du parc
+  { id: 'e-baleine', stars: 5, text: 'Le dos de baleine : on monte, on flotte, on sourit bêtement. J’ai la vidéo.', when: (s) => element(s, 'baleine') },
+  { id: 'e-racines', stars: 4, text: 'Le tapis de racines a remis en place une vertèbre que mon ostéo cherchait depuis mars.', when: (s) => element(s, 'racines') },
+  { id: 'e-bascule', stars: 4, text: 'La bascule m’a appris la patience, puis la gravité, dans cet ordre.', when: (s) => element(s, 'bascule') },
+  { id: 'e-hip', stars: 5, text: 'Posé le hip en travers, comme à la télé. À la télé, ils tombent moins après.', when: (s) => element(s, 'hip') },
+  { id: 'e-escalier', stars: 4, text: 'L’escalier de granit. Je l’ai descendu à vélo, ma mère l’a remonté à pied. Elle a gagné.', when: (s) => element(s, 'escalier') },
+  { id: 'e-rampe', stars: 5, text: 'La grande rampe : j’ai eu le temps de penser à ma vie. Bilan plutôt positif.', when: (s) => element(s, 'rampe') },
+  { id: 'e-rondin', stars: 4, text: 'Le rondin est très large. Vu de dessus, il l’est beaucoup moins.', when: (s) => element(s, 'rondin') },
+  { id: 'e-bol', stars: 5, text: 'Je suis entré dans le bol à midi. J’en suis sorti à midi vingt, sans avoir pédalé.', when: (s) => element(s, 'bol') },
+  { id: 'e-quarter', stars: 5, text: 'Le quarter m’a renvoyé exactement d’où je venais. C’est rare, les choses honnêtes.', when: (s) => element(s, 'quarter') },
+  { id: 'e-dalle', stars: 5, text: 'La dalle a trois cents millions d’années. Elle m’a trouvé crispé.', when: (s) => element(s, 'dalle') },
+  { id: 'e-pont', stars: 5, text: 'Sur le pont suspendu, j’ai chanté pour me donner du courage. Le pont dansait. On a eu un beau moment.', when: (s) => element(s, 'pont') },
+  { id: 'e-arete', stars: 5, text: 'L’arête de terre : on monte d’un côté, on redescend de l’autre, on vieillit un peu entre les deux.', when: (s) => element(s, 'arete') },
+  { id: 'e-gap', stars: 5, text: 'J’ai enfin passé le gap. J’ai appelé tout mon répertoire, même mon dentiste.', when: (s) => element(s, 'gap') },
+  { id: 'race-fan', stars: 5, text: 'On a crié si fort pendant la course que les coureurs nous ont demandé si ça allait.', when: (s) => (s.content.counters.races ?? 0) >= 1 && s.totalDays - s.lastCompetition <= 2, weight: 4 },
+  { id: 'star-seen', stars: 5, text: 'J’ai mangé une glace à côté d’une championne. Je n’ai rien osé dire. La glace a coulé sur ma chaussure.', when: (s) => !!s.starToday, weight: 3 },
+  { id: 'regular', stars: 5, text: 'Dixième visite. Le caissier connaît mon prénom, mon vélo et mes excuses.', when: (s) => s.totalDays > 20 },
+  { id: 'old-days', stars: 4, text: 'Je venais ici quand il n’y avait qu’une piste et une caisse. Je le dis à tout le monde, très souvent.', when: (s) => s.totalDays > 40 && open(s).length >= 3, weight: 2 },
+  { id: 'crowd', stars: 3, text: 'Plus de monde que dans le métro, mais ici, au moins, les gens sourient.', when: (s) => (s.lastDay?.riders ?? 0) > 500, weight: 2 },
+  { id: 'huge', stars: 5, text: 'Un parc immense, et pourtant quelqu’un a pris le temps de regonfler le pneu de ma fille.', when: (s) => (s.lastDay?.riders ?? 0) > 800 && s.reputation > 70, weight: 2 },
+  { id: 'second-parc', stars: 5, text: 'J’avais aimé votre parc précédent. On reconnaît la patte : les virages sont polis.', when: (s) => s.prestige.count > 0, weight: 2 },
+  // ce que tes décisions ont laissé derrière elles
+  { id: 'd-souvenirs', stars: 5, text: 'La vitrine à l’entrée, on y passe dix minutes. Mon fils veut maintenant perdre quelque chose de célèbre.', when: (s) => souvenirCount(s) >= 3, weight: 2 },
+  { id: 'd-bague', stars: 5, text: 'J’ai vu l’histoire de l’alliance dans la vitrine. J’ai vérifié la mienne. Deux fois.', when: did('bague2'), weight: 2 },
+  { id: 'd-ane', stars: 5, text: 'Un âne m’a doublé dans la montée. Il portait une roue. Il ne s’est pas retourné.', when: did('ane2'), weight: 2 },
+  { id: 'd-retro', stars: 4, text: 'J’avais exactement le même vélo rose en 1995. Je l’ai dit à onze personnes. Aucune n’était née.', when: did('retro2'), weight: 2 },
+  { id: 'd-classe', stars: 5, text: 'Je suis venu avec ma classe et la maîtresse a dit que je pouvais écrire dans le livre. Voilà.', when: did('classe-verte'), weight: 2 },
+  { id: 'd-cloche', stars: 5, text: 'On finit la descente, la cloche sonne là-haut, et tout le monde se tait une seconde. J’y pense encore.', when: did('cloche2'), weight: 2 },
+  { id: 'd-champignons', stars: 4, text: 'J’ai demandé à un monsieur avec un panier où étaient les cèpes. Il m’a montré le ciel.', when: did('champignons'), weight: 2 },
+  { id: 'd-nuit', stars: 5, text: 'J’étais là pour les vingt-quatre heures de Solène. J’ai roulé une heure et dormi deux jours.', when: did('vingt-quatre'), weight: 2 },
+  { id: 'd-chaises', stars: 5, text: 'Deux messieurs en chaise longue ont noté ma descente. 4 sur 10. J’y retourne demain.', when: did('vieux-rival'), weight: 2 },
+  { id: 'd-demande', stars: 5, text: 'On nous a montré l’endroit de la demande en mariage. Mon ami a regardé ses chaussures pendant un long moment.', when: did('demande'), weight: 2 },
+  { id: 'd-perdu', stars: 5, text: 'J’avais perdu mon mari. L’annonce au micro a été très digne. Lui, un peu moins.', when: did('perdu'), weight: 2 },
+  { id: 'd-mustang', stars: 5, text: 'Rouler au lever du jour à côté de douze chevaux. Je n’ai pas de blague. C’était juste ça.', when: did('mustang2'), weight: 2 },
+  { id: 'd-chili', stars: 3, text: 'J’ai tenu quatre bouchées. Mon casque avait de la buée.', when: did('chili'), weight: 2 },
+  { id: 'd-orpailleur', stars: 5, text: 'Clarence a expertisé mon caillou. « Très beau caillou », a-t-il conclu. Il est sur mon bureau.', when: did('orpailleur'), weight: 2 },
+  { id: 'd-chapeaux', stars: 5, text: 'Mama Léontine a regardé mon chapeau du commerce. Elle n’a rien dit. J’ai acheté le sien.', when: did('chapeaux'), weight: 2 },
+  { id: 'd-cascade', stars: 5, text: 'Mon chrono sur la bleue : une heure dix, dont une heure de baignade. Record personnel.', when: did('cascade'), weight: 2 },
+  { id: 'd-phare', stars: 5, text: 'Le soir, la lampe du phare passe sur les pistes comme une main sur une épaule.', when: did('phare2'), weight: 2 },
+  { id: 'd-rival', stars: 4, text: 'Je viens de chez Mega Ride. Là-bas, il y a un écran géant. Ici, il y a des gens.', when: did('concurrent'), weight: 2 },
+  { id: 'd-decisions', stars: 5, text: 'On sent que quelqu’un réfléchit, ici. Et parfois qu’il a tiré à pile ou face.', when: (s) => (s.content.counters.decisions ?? 0) >= 15 },
+  // la saga des parcs
+  { id: 'l-ambre', stars: 5, text: 'Je viens de la colline d’Ambre. Elle dit que tout ce qu’elle sait vient d’ici. J’ai vérifié : même café froid.', when: did('ambre2'), weight: 2 },
+  { id: 'l-duel', stars: 5, text: 'J’étais au duel des collines. J’ai perdu ma voix, mon bob et mon sens de la mesure.', when: did('ambre3'), weight: 2 },
+  { id: 'l-banc', stars: 5, text: 'Je me suis assis sur le vieux banc. Il a grincé. Mon grand-père a dit : « Ah, il va bien. »', when: did('banc-premier'), weight: 2 },
+  { id: 'l-passeport', stars: 5, text: 'Passeport tamponné ! Le vrai, celui pour l’avion, aussi. Ma femme n’était pas d’accord.', when: did('passeport'), weight: 2 },
+  { id: 'l-virage', stars: 4, text: 'J’ai mesuré le fameux virage avec mes bras. Trois fois et demie moi.', when: did('virage-copie'), weight: 2 },
+  { id: 'l-sacha', stars: 5, text: 'Je travaille aux remontées avec Sacha. Il nous parle de son stage ici comme d’autres parlent du service militaire.', when: did('sacha-chef'), weight: 2 },
+  { id: 'l-ecole', stars: 5, text: 'Dans mon école, on range les vélos avant les cartables. C’est écrit dans le règlement. C’est moi qui l’ai écrit.', when: did('ecole-nom'), weight: 2 },
+  { id: 'l-maquette', stars: 5, text: 'J’ai vu la maquette au musée, puis le vrai parc. Le vrai est plus grand. Je le signale au musée.', when: did('maquette'), weight: 2 },
+  // stars et équipe du parc
+  { id: 't-win', stars: 5, text: 'L’équipe du parc a gagné ! J’ai embrassé un inconnu, un poteau, puis ma femme.', when: (s) => (s.content.counters['equipe-victoires'] ?? 0) > 0 && s.totalDays - s.lastCompetition <= 3, weight: 4 },
+  { id: 't-marguerite', stars: 5, text: 'Une dame de 67 ans m’a corrigé ma position et mon orthographe. Merci madame Lenoir.', when: (s) => !!s.stars.star7, weight: 2 },
+  { id: 't-capucine', stars: 4, text: 'Doublé par une petite à tresses. Elle a dit « pardon monsieur ». C’est le « monsieur » qui fait mal.', when: (s) => !!s.stars.star8, weight: 2 },
+  { id: 't-samuel', stars: 5, text: 'J’ai suivi un gars sur la rouge. En bas, il a réajusté sa jambe. J’ai arrêté de me plaindre de mon genou.', when: (s) => !!s.stars.star9, weight: 2 },
+  { id: 't-solveig', stars: 5, text: 'Une Norvégienne m’a raconté vingt pays pendant la montée. J’ai raté l’arrêt. Exprès.', when: (s) => !!s.stars.star10, weight: 2 },
   // météo et événements
   { id: 'rain', stars: 4, text: 'Trempés, boueux, ravis. La machine à laver, elle, l’est moins.', when: (s) => s.weather === 'pluie', weight: 3 },
   { id: 'storm', stars: 2, text: 'L’orage nous a cloués sous un auvent pendant une heure. On a appris un jeu de cartes.', when: (s) => s.weather === 'orage', weight: 3 },

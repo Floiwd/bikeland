@@ -5,8 +5,11 @@ import { PISTES } from '../../game/data'
 import type { Engine } from '../../game/engine'
 import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
 import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, raceAllowed, standings } from '../../game/content/races'
+import { markLabel, recordBoard } from '../../game/content/records'
+import { parkTeam, teamRider } from '../../game/content/team'
 import * as sim from '../../game/sim'
 import { eur, icon } from '../format'
+import { contentImg } from './img'
 import './content.css'
 
 const pct = (n: number) => `${Math.round(n * 100)} %`
@@ -30,6 +33,8 @@ export function Races({ engine: e }: { engine: Engine }) {
   const cd = sim.competCooldown(s)
   const champ = s.content.championship
   const table = standings(s)
+  const team = parkTeam(s)
+  const board = recordBoard(s)
   return (
     <>
       <h3 className="section">Compétitions</h3>
@@ -67,11 +72,24 @@ export function Races({ engine: e }: { engine: Engine }) {
         </>
       )}
 
+      <h3 className="section">L’équipe du parc</h3>
+      {team.length === 0 ? <p className="muted">Termine l’histoire d’un rider star : il ou elle courra ensuite sous tes couleurs.</p> : (
+        <ul className="pros">
+          {team.map((p) => (
+            <li key={p.id}>
+              <img className="team-face" src={contentImg('portraits/' + p.id)} alt="" />
+              <div className="grow"><b>{p.name}</b><span className="muted">{p.note}</span>
+                <span className="skills"><i className="flow">Flow {p.skill.flow}</i><i className="saut">Sauts {p.skill.saut}</i><i className="technique">Technique {p.skill.technique}</i></span></div>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <h3 className="section">Championnat, saison {s.year}</h3>
       {table.length === 0 ? <p className="muted">Aucune course cette saison. Le premier au classement en octobre sera sacré champion du parc.</p> : (
         <ol className="standings">
           {table.slice(0, 5).map((x, i) => (
-            <li key={x.name} className={x.name === champ.sponsored ? 'mine' : ''}><b>{i + 1}</b><span className="grow">{x.name}</span><span>{x.points} pts</span></li>
+            <li key={x.name} className={x.name === champ.sponsored || teamRider(x.name) ? 'mine' : ''}><b>{i + 1}</b><span className="grow">{x.name}</span><span>{x.points} pts</span></li>
           ))}
         </ol>
       )}
@@ -93,7 +111,17 @@ export function Races({ engine: e }: { engine: Engine }) {
       {champ.results.length > 0 && (
         <details className="help">
           <summary>Derniers résultats</summary>
-          {champ.results.slice(0, 6).map((r, i) => <p key={i}><b>{r.format}, {r.piste}</b> (saison {r.year})<br />1. {r.podium[0]} · 2. {r.podium[1]} · 3. {r.podium[2]}</p>)}
+          {champ.results.slice(0, 6).map((r, i) => <p key={i}><b>{r.format}, {r.piste}</b> (saison {r.year})<br />1. {r.podium[0]} · 2. {r.podium[1]} · 3. {r.podium[2]}{r.story && <><br /><span className="muted">{r.story}</span></>}</p>)}
+        </details>
+      )}
+      {board.length > 0 && (
+        <details className="help">
+          <summary>Records des pistes</summary>
+          {board.map((x) => (
+            <p key={x.piste.id}><b>{x.piste.name}</b>
+              {x.marks.map((m) => <span key={m.format}><br />{formatOf(m.format).name} : <b>{markLabel(m.format, m.value)}</b>, {m.name} (saison {m.year})</span>)}
+            </p>
+          ))}
         </details>
       )}
       {champ.palmares.length > 0 && (

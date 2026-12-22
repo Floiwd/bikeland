@@ -864,6 +864,90 @@
     0.648
    ]
   },
+  "rondin": {
+   "file": "rondin.png",
+   "hd": "hd/rondin.png",
+   "w": 76,
+   "h": 54,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.5
+   ]
+  },
+  "bol": {
+   "file": "bol.png",
+   "hd": "hd/bol.png",
+   "w": 76,
+   "h": 54,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.5
+   ]
+  },
+  "quarter": {
+   "file": "quarter.png",
+   "hd": "hd/quarter.png",
+   "w": 76,
+   "h": 62,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.565
+   ]
+  },
+  "dalle": {
+   "file": "dalle.png",
+   "hd": "hd/dalle.png",
+   "w": 76,
+   "h": 55,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.505
+   ]
+  },
+  "pont": {
+   "file": "pont.png",
+   "hd": "hd/pont.png",
+   "w": 76,
+   "h": 61,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.555
+   ]
+  },
+  "arete": {
+   "file": "arete.png",
+   "hd": "hd/arete.png",
+   "w": 76,
+   "h": 55,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.5
+   ]
+  },
   "spirale": {
    "file": "spirale.png",
    "hd": "hd/spirale.png",
@@ -2805,6 +2889,38 @@
    "name": "Yuna Sato",
    "bio": "cross-country, 26 ans",
    "sprite": null
+  },
+  "star7": {
+   "file": "portraits/star7.png",
+   "w": 256,
+   "h": 256,
+   "name": "Marguerite Lenoir",
+   "bio": "débutante, 67 ans",
+   "sprite": "star7"
+  },
+  "star8": {
+   "file": "portraits/star8.png",
+   "w": 256,
+   "h": 256,
+   "name": "Capucine Petit",
+   "bio": "pumptrack, 11 ans",
+   "sprite": "star8"
+  },
+  "star9": {
+   "file": "portraits/star9.png",
+   "w": 256,
+   "h": 256,
+   "name": "Samuel Costa",
+   "bio": "descente handisport, 35 ans",
+   "sprite": "star9"
+  },
+  "star10": {
+   "file": "portraits/star10.png",
+   "w": 256,
+   "h": 256,
+   "name": "Solveig Dahl",
+   "bio": "grandes traversées, 39 ans",
+   "sprite": "star10"
   }
  },
  "worlds": {

@@ -5,6 +5,10 @@ import { useEngine } from '../context'
 import { icon, eur, WEATHER_ICON } from '../format'
 import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
+import { contentImg } from '../content/img'
+import { fr } from '../content/text'
+import { Duel } from '../content/Duel'
+import { Gazette } from '../content/Gazette'
 import { Guestbook } from '../content/Guestbook'
 import { Journal } from '../content/Journal'
 
@@ -24,7 +28,13 @@ export function BilanPane() {
         <div><img src={icon(WEATHER_ICON[s.forecast])} alt="" /><span>Demain<br /><b>{WEATHER[s.forecast].name}</b></span></div>
       </div>
       {theme && <p className="event-box"><b>{theme.name}</b> · {theme.effect} toute la saison</p>}
-      {ev && <p className="event-box"><b>{ev.name}</b> · {ev.desc}</p>}
+      {ev && (
+        <div className={'event-box' + (ev.scene ? ' with-scene' : '')}>
+          {ev.scene && <img src={contentImg('histoires/' + ev.scene)} alt="" />}
+          <p><b>{ev.name}</b> · {fr(ev.desc)}</p>
+        </div>
+      )}
+      <Duel s={s} />
       <Woes />
       <table className="stats">
         <tbody>
@@ -43,6 +53,7 @@ export function BilanPane() {
         </div>
       )}
       <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
+      <Gazette s={s} />
       <Guestbook s={s} />
       <Journal s={s} />
     </>

@@ -121,6 +121,44 @@ describe('rechargement', () => {
     checkSane(s)
   })
 
+  it('n’importe quel champ abîmé ou absent : la partie se charge et la journée se termine', () => {
+    const played = newGame()
+    played.money = 1e6
+    played.xp = 1e5
+    for (let d = 0; d < 6; d++) runDay(played, () => playerTurn(played))
+    const json = serialize(played)
+    const paths: string[][] = []
+    const walk = (o: Record<string, unknown>, at: string[]) => {
+      for (const [k, v] of Object.entries(o)) {
+        paths.push([...at, k])
+        // deux entrées suffisent pour une liste
+        if (v && typeof v === 'object') walk((Array.isArray(v) ? v.slice(0, 2) : v) as Record<string, unknown>, [...at, k])
+      }
+    }
+    walk(JSON.parse(json), [])
+    const broken: string[] = []
+    for (const path of paths) for (const value of [null, 'x', -5, undefined]) {
+      if (path[0] === 'version') continue
+      const d = JSON.parse(json)
+      const parent = path.slice(0, -1).reduce((o, k) => o[k], d)
+      parent[path.at(-1)!] = value // undefined : champ absent du JSON
+      try {
+        const s = deserialize(JSON.stringify(d))!
+        if (s.day < 1) continue // copie refusée par validate (save.ts)
+        const day = s.totalDays
+        for (let i = 0; i < 20; i++) sim.tick(s, 0.1)
+        s.time = 25 * 60 // fermeture, puis lendemain
+        for (let i = 0; i < 80 && s.totalDays === day; i++) {
+          s.dayOver = Math.min(s.dayOver, 0.1)
+          sim.tick(s, 0.1)
+        }
+        expect(s.totalDays).toBe(day + 1)
+        checkSane(s)
+      } catch (err) { broken.push(`${path.join('.')} = ${value} : ${(err as Error).message}`) }
+    }
+    expect(broken).toEqual([])
+  }, 120_000)
+
   it('importer une sauvegarde complète garde les pistes des autres montagnes', async () => {
     vi.stubGlobal('localStorage', fakeStorage({ 'bikeland-world': 'canyon' }))
     vi.resetModules()

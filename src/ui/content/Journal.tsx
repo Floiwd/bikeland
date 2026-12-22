@@ -1,13 +1,16 @@
 // Journal du parc : effets en cours et histoires passées.
 import { activeEffects } from '../../game/content/state'
 import type { GameState } from '../../game/state'
+import { eur } from '../format'
 import { contentImg, isPortrait } from './img'
+import { fr } from './text'
 import './content.css'
 
 export function Journal({ s }: { s: GameState }) {
   const fx = activeEffects(s)
   const log = s.content.journal
-  if (!fx.length && !log.length) return null
+  const book = s.content.yearbook
+  if (!fx.length && !log.length && !book.length) return null
   const sign = (n: number) => (n > 0 ? '+' : '−') + Math.abs(n)
   return (
     <>
@@ -29,6 +32,26 @@ export function Journal({ s }: { s: GameState }) {
           </li>
         ))}
       </ul>
+      {book.length > 0 && (
+        <details className="help">
+          <summary>Le livre du parc, {book.length} page{book.length > 1 ? 's' : ''}</summary>
+          <ul className="journal">
+            {book.map((p, i) => (
+              <li key={i}>
+                <img className={isPortrait(p.img) ? 'portrait' : ''} src={contentImg(p.img)} alt="" loading="lazy" />
+                <div className="grow"><b>{p.title}</b><span>{p.text}</span><span className="muted small">{p.park > 1 ? `Parc n° ${p.park} · ` : ''}Saison {p.year} · {eur(p.revenue)} de recette</span>
+                  {!!p.awards?.length && (
+                    <details className="awards">
+                      <summary>Les Casques d’or</summary>
+                      {p.awards.map((a, k) => <p key={k}><b>{a.prize}</b>{fr(`${a.winner}. ${a.word}`)}</p>)}
+                    </details>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </>
   )
 }

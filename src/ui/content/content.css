@@ -11,6 +11,9 @@
 .story-modal { z-index: 12; }
 .card.story { width: min(92vw, 380px); max-height: 84dvh; overflow-y: auto; text-align: center; }
 .story-img { width: 92px; height: 92px; object-fit: contain; display: block; margin: 0 auto 6px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.22)); }
+/* les scènes peintes méritent de la place, sauf sur un petit écran */
+.story-img.scene { width: min(210px, 58vw); height: min(196px, 25dvh); }
+@media (max-height: 720px) { .story-img.scene { height: 128px; } }
 .card.story p { margin: 6px 0 12px; line-height: 1.4; font-size: 15px; }
 .choices { display: grid; gap: 8px; }
 .choice {
@@ -51,6 +54,7 @@
 .skills i { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #fff; }
 .skills .flow { color: #1f6d9b; } .skills .saut { color: #a34f08; } .skills .technique { color: #5a3db3; }
 .chronicle { background: #f3e6cc; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+.past-tome + .past-tome { margin-top: 14px; }
 .chronicle-head { display: flex; align-items: center; gap: 10px; }
 .chronicle-head img { width: 72px; height: 72px; object-fit: contain; flex: none; }
 .reviews { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
@@ -68,6 +72,51 @@
 .album li { background: var(--cream); border-radius: 12px; padding: 8px 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; overflow-wrap: anywhere; }
 .album li img { width: 56px; height: 46px; object-fit: contain; }
 .album li img.portrait { width: 46px; border-radius: 50%; object-fit: cover; }
+.album ul { grid-auto-flow: dense; }
+.album li button { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; min-height: 72px; color: inherit; }
+.album li.on { background: #fff3c4; box-shadow: inset 0 0 0 2px #c99a1d; }
+.album li.back { grid-column: 1 / -1; background: #fffaf0; border: 2px solid #e2c48f; padding: 10px 14px; text-align: left; align-items: stretch; }
+.album li.back p { margin: 0; font-size: 14.5px; line-height: 1.4; } .album li.back b { display: block; font-size: 15px; margin-bottom: 3px; }
 .album li b { font-size: 13px; font-weight: 600; line-height: 1.15; }
 .album li span { font-size: 12px; color: var(--ink-2); line-height: 1.15; }
 .album li.todo img:not([src*='cadenas']) { filter: brightness(0); opacity: .28; }
+
+/* événement du jour illustré */
+.event-box > p { margin: 0; }
+div.event-box { margin: 10px 0; }
+.event-box.with-scene { display: flex; align-items: center; gap: 12px; }
+.event-box.with-scene img { width: 104px; flex: none; }
+
+/* souvenir gagné après une décision */
+.souvenir { display: flex; align-items: center; gap: 12px; background: #ffe9ad; border-radius: 14px; padding: 8px 12px; margin: 10px 0; text-align: left; }
+.souvenir img { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.story .souvenir p { margin: 0; font-size: 14px; text-align: left; }
+
+.team-face { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+
+/* gazette : du papier journal, pas une carte de plus */
+.gazette { background: linear-gradient(#fbf6e9, #f1e8d2); border: 1px solid #cdbd99; border-radius: 4px; padding: 12px 14px 14px; margin-bottom: 10px; color: #2c2418; box-shadow: 0 2px 0 #d9caa6, 0 4px 0 #cbbb95; font-size: 13.5px; line-height: 1.4; }
+.gazette header { text-align: center; border-bottom: 3px double #6d5d43; padding-bottom: 6px; margin-bottom: 8px; }
+.gazette header b { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 25px; line-height: 1.1; }
+.gazette header span { font-size: 12px; color: #6d5d43; }
+.gazette h4 { font-family: Georgia, 'Times New Roman', serif; font-size: 19px; line-height: 1.15; margin: 0 0 6px; }
+.gazette .une { width: 112px; height: 104px; object-fit: contain; float: right; margin: 0 -4px 4px 8px; }
+.gazette p { margin: 0 0 8px; }
+.gazette .rub { clear: both; margin-top: 9px; border-top: 1px solid #b9a884; padding-top: 7px; }
+.gazette .rub b { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 14.5px; }
+.gazette .rub p:last-child { margin: 0; }
+
+/* le mot du gérant */
+.staff-word { background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 10px 14px; margin: 8px 0; font-size: 14.5px; line-height: 1.4; }
+.staff-word p { margin: 0 0 4px; }
+.staff-word summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+
+/* Casques d'or, dans le livre du parc */
+.awards summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.awards p { margin: 0 0 8px; line-height: 1.4; } .awards p b { display: block; }
+.staff-word.left { text-align: left; margin: 4px 0 14px; }
+
+/* duel contre Mega Ride */
+.duel { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; align-items: center; background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 10px 14px 12px; margin: 10px 0; }
+.duel > img { width: 92px; height: 92px; object-fit: contain; } .duel h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.2; } .duel p { margin: 0; font-size: 14px; line-height: 1.35; }
+.duel .scores { grid-column: 1 / -1; } .duel .scores p:not(.muted) { display: flex; justify-content: space-between; margin: 6px 0 3px; } .duel .scores .muted { margin-top: 8px; }

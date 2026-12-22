@@ -1,16 +1,22 @@
 // Riders animés : poses selon la direction et le terrain, sauts, chutes, marche à pied, émotions.
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { PISTES, pathLength } from '../data'
+import { PISTES, pathLength, type BuildingId } from '../data'
 import type { Engine } from '../engine'
 import type { Rider } from '../state'
 import { isBuilt } from '../sim'
 import { sfx } from '../../ui/audio'
 import type { ViewRect } from './sky'
+import { lotOf } from '../sim'
 import type { Frames } from './atlas'
 import type { Particles } from './particles'
 
 const SCALE = 0.25
 const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
+/** Places assises, depuis le point au sol du bâtiment (unités du monde). */
+const SEATS: Partial<Record<string, [number, number][]>> = {
+  cafe: [[-16, 9], [9, 9], [20, 5], [40, 5], [49, -11], [69, -10]],
+  snack: [[-42, 6], [-20, 8], [8, 2], [29, 3], [50, -4], [70, -4]],
+}
 const ON_FOOT = new Set<Rider['phase']>(['toCaisse', 'queueCaisse', 'atCaisse', 'toService', 'atService', 'toLocation', 'atLocation'])
 
 /** Comportement sur chaque aménagement : hauteur du saut, demi-longueur de la zone (unités du monde). */
@@ -35,6 +41,12 @@ const FEATURES: Record<string, Feature> = {
   escalier: { type: 'bump', h: 4, half: 24 },
   spirale: { type: 'wood', h: 17, half: 24 },
   rampe: { type: 'jump', h: 9, half: 34, trick: true, deck: 24 },
+  rondin: { type: 'wood', h: 9, half: 24 },
+  bol: { type: 'berm', h: 2, half: 24 },
+  quarter: { type: 'jump', h: 8, half: 32, trick: true, deck: 20 },
+  dalle: { type: 'roll', h: 12, half: 24 },
+  pont: { type: 'wood', h: 8, half: 24 },
+  arete: { type: 'jump', h: 22, half: 32, trick: true },
 }
 interface Spot extends Feature { rem: number; i: number }
 
@@ -117,6 +129,31 @@ export class RidersLayer {
     v.body.anchor.copyFrom(t.defaultAnchor!)
   }
 
+  private seats = new Map<number, { b: string; n: number }>()
+  private terraces: Partial<Record<string, { x: number; y: number }>> = {}
+  /** Place assise d'un client du café ou du snack ; rien si tout est pris (il reste debout). */
+  private seatOf(r: Rider) {
+    const b = r.phase === 'atService' ? r.service : undefined
+    const at = b && this.terraces[b]
+    if (!b || !at) { this.seats.delete(r.id); return null }
+    let n = this.seats.get(r.id)?.n
+    if (n === undefined) {
+      const used = new Set([...this.seats.values()].filter((x) => x.b === b).map((x) => x.n))
+      n = SEATS[b]!.findIndex((_, i) => !used.has(i))
+      if (n < 0) return null
+      this.seats.set(r.id, { b, n })
+    }
+    const [dx, dy] = SEATS[b]![n]
+    return { x: at.x + dx, y: at.y + dy, dir: n % 2 ? 1 : -1, z: at.y + 1 + n * 0.1 }
+  }
+  private sit(v: View) {
+    if (v.pose === 'assis') return
+    v.pose = 'assis'
+    const f = this.frames[`assis${1 + (v.id % 4)}`]
+    v.body.texture = f
+    v.body.anchor.copyFrom(f.defaultAnchor!)
+  }
+
   private emote(key: string, x: number, y: number) {
     if (this.emoteList.length > 24) return
     let e = this.emoteFree.pop()
@@ -148,6 +185,7 @@ export class RidersLayer {
     const k = 1 - Math.exp(-dt * 18)
     const seen = this.seen
     seen.clear()
+    for (const b in SEATS) this.terraces[b] = lotOf(s, b as BuildingId)
     for (const r of s.riders) {
       if (r.phase === 'inNavette' || r.phase === 'gone' || (r.phase === 'inLift' && r.pisteId === 'rouge')) continue
       seen.add(r.id)
@@ -155,7 +193,9 @@ export class RidersLayer {
       if (v.phase !== r.phase) { this.onPhase(r, v, v.phase); v.phase = r.phase }
       // gros saut (embarquement, changement de lieu) : on recale sans glisser à travers la carte
       if (Math.hypot(r.x - v.x, r.y - v.y) > 60) { v.x = r.x; v.y = r.y; v.vx = v.vy = 0 }
-      const nx = v.x + (r.x - v.x) * k, ny = v.y + (r.y - v.y) * k
+      const seat = this.seatOf(r)
+      const gx = seat ? seat.x : r.x, gy = seat ? seat.y : r.y, kk = seat ? 1 - Math.exp(-dt * 5) : k
+      const nx = v.x + (gx - v.x) * kk, ny = v.y + (gy - v.y) * kk
       const inv = 1 / Math.max(dt, 1e-3), kv = Math.min(1, dt * 10)
       v.vx += ((nx - v.x) * inv - v.vx) * kv
       v.vy += ((ny - v.y) * inv - v.vy) * kv
@@ -179,9 +219,11 @@ export class RidersLayer {
           this.setPose(v, (up ? 'monte' : 'marche') + (Math.floor(v.step / 7) % 2 ? '1' : '2'))
           h = Math.abs(Math.sin((v.step / 7) * Math.PI)) * 1
         } else {
-          this.setPose(v, 'debout')
-          h = Math.max(0, Math.sin(now * 1.6 + r.id)) * 0.4 // respiration
-          if (r.phase !== 'queueCaisse' || hash(r.id) < 0.25) v.dir = hash(r.id * 3 + Math.floor(now / 5 + hash(r.id) * 5)) < 0.5 ? 1 : -1
+          if (seat) this.sit(v)
+          else this.setPose(v, 'debout')
+          h = seat ? 0 : Math.max(0, Math.sin(now * 1.6 + r.id)) * 0.4 // respiration
+          if (seat) v.dir = seat.dir
+          else if (r.phase !== 'queueCaisse' || hash(r.id) < 0.25) v.dir = hash(r.id * 3 + Math.floor(now / 5 + hash(r.id) * 5)) < 0.5 ? 1 : -1
         }
       } else if (r.phase === 'inLift') {
         this.setPose(v, 'dos')
@@ -205,8 +247,9 @@ export class RidersLayer {
       v.shadow.scale.set(sh)
       v.c.position.set(v.x, v.y)
       v.c.alpha = v.alpha
-      v.c.zIndex = v.y
+      v.c.zIndex = seat ? Math.max(v.y, seat.z) : v.y
     }
+    for (const id of this.seats.keys()) if (!seen.has(id)) this.seats.delete(id)
     for (const [id, v] of this.views) {
       if (seen.has(id)) continue
       v.c.visible = false

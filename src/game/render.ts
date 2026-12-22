@@ -6,6 +6,8 @@ import { loadTextures } from './assets'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
 import { SOIL } from './scene/soil'
+import { BuildingLife, glowsOf, placeAt } from './scene/life'
+import { Ceremony, PODIUM_SCALE, podiumSpot, raceDay } from './scene/ceremony'
 import { Particles } from './scene/particles'
 import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
@@ -30,7 +32,7 @@ const ELEMENT_SCALE = 0.23
 /** aménagements dessinés vers la gauche, à retourner quand la piste part à droite */
 const LEFTWARD = new Set(['gap', 'northshore', 'baleine', 'bascule', 'escalier', 'rampe'])
 /** bois et eau : pas de teinte du sol */
-const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe'])
+const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe', 'rondin', 'quarter', 'dalle', 'pont'])
 const BUILDING_SCALE = 0.72 // bâtiments un peu agrandis : le village a de la place
 
 /** Ombre douce au sol, étirée vers le bas à droite comme sur la planche de style. */
@@ -108,7 +110,14 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     obj.cursor = 'pointer'
     obj.on('pointertap', (e) => { e.stopPropagation(); if (!cam.dragged) fn() })
   }
-  bg.on('pointertap', (e) => { if (!cam.dragged) { engine.select(null); cam.tap(e.global.x, e.global.y, (e.nativeEvent as Event).timeStamp) } })
+  bg.on('pointertap', (e) => {
+    if (cam.dragged) return
+    const at = world.toLocal(e.global)
+    // 22 px d'écran autour du doigt : assez pour attraper un rider qui roule, sans gêner la carte
+    if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
+    engine.select(null)
+    cam.tap(e.global.x, e.global.y, (e.nativeEvent as Event).timeStamp)
+  })
   engine.camera = cam
   world.addChild(bg)
 
@@ -168,12 +177,13 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       } else if (st.building) {
         const key = st.building as SpriteKey
         // fenêtres éclairées à la tombée de la nuit
-        for (const [dx, dy, w, h] of st.building === 'parking' ? [] : [[-28, -22, 62, 50], [26, -16, 62, 50], [0, 8, 130, 54]]) {
+        for (const [dx, dy, w, h, color] of glowsOf(st.building)) {
           const g = new Sprite(glowTex)
           g.anchor.set(0.5)
           g.position.set(def.x + dx, def.y + dy)
           g.width = w; g.height = h
           g.alpha = 0.6
+          if (color) g.tint = color
           g.blendMode = 'add'
           glowLayer.addChild(g)
           windowGlows.push(g)
@@ -248,6 +258,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const juice = new Juice(fx)
   let juiceState = engine.state
   const crowd = new Crowd(depth, frames, shadowTex)
+  const ceremony = new Ceremony(depth, frames, fx)
+  const life = new BuildingLife(depth, frames, shadowTex, fx)
   const sky = new Sky(frames, fx)
   const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
   world.addChildAt(sky.shadows, world.getChildIndex(overlay))
@@ -356,7 +368,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     for (const sp of lampSprites.splice(0)) sp.destroy()
     for (const g of glowLayer.children.filter((c) => !headlamps.includes(c as Sprite) && !windowGlows.includes(c as Sprite))) g.destroy()
     // décor de course le jour d'une compétition
-    if (s.competition && !s.competition.done && s.competition.day === s.totalDays) {
+    if (raceDay(s)) {
       const def = PISTES.find((p) => p.id === s.competition!.pisteId)!
       const a = def.path[0], z = def.path[def.path.length - 1]
       const len = pathLength(def.path)
@@ -370,7 +382,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       const near = pointAt(def.path, len - 40)
       add('arrivee', near.x, near.y + 4)
       add('tribune', near.x + 70, near.y + 20, ART_SCALE * 0.6)
-      add('podium', near.x - 75, near.y + 26, ART_SCALE * 0.55)
+      const pod = podiumSpot(s)
+      add('podium', pod.x, pod.y, PODIUM_SCALE)
       const mid = pointAt(def.path, len * 0.5)
       add('banderole', mid.x + 26, mid.y, ART_SCALE * 0.7)
       const mid2 = pointAt(def.path, len * 0.3)
@@ -483,6 +496,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     drawLifts()
     riders.rebuild()
     crowd.rebuild(s)
+    ceremony.rebuild(s)
+    life.rebuild(s)
     drawnVersion = engine.structVersion
   }
 
@@ -566,14 +581,23 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   let soundT = 0
   sky.onThunder = () => sfx('thunder')
   // ---------- Boucle ----------
-  app.ticker.add((ticker) => {
+  // Une erreur d'affichage arrêterait la boucle de Pixi, donc toute la partie : on la signale et on continue.
+  const reported = new Set<string>()
+  const safely = (draw: () => void) => {
+    try { draw() } catch (err) {
+      const text = String(err)
+      if (!reported.has(text)) { reported.add(text); console.error(err) }
+    }
+  }
+  app.ticker.add((ticker) => safely(() => {
     const dt = ticker.deltaMS / 1000
     engine.update(dt)
     const s = engine.state
     if (drawnVersion !== engine.structVersion || drawnRace !== competToday(s)) {
       drawnRace = competToday(s)
+      drawnVersion = engine.structVersion // même si un dessin échoue, on ne recommence pas à chaque image
       if (juiceState !== s) { juiceState = s; juice.forget() }
-      drawPistes(); drawLots()
+      safely(drawPistes); safely(drawLots)
       juice.buildings(s, (id) => lotBodies[id])
     }
 
@@ -590,11 +614,13 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     sky.update(dt, s, view, app.screen.width, app.screen.height)
     wildlife.update(dt, now, s, view, sky.night)
     crowd.update(now, s.dayOver <= 0)
+    ceremony.update(dt, now, s.dayOver <= 0)
+    life.update(engine.paused ? 0 : dt, s.dayOver <= 0, view, sky.night)
     riders.view = view
     riders.near = Math.max(0, Math.min(1, (z - 0.6) / 1.8))
     if ((soundT += dt) > 0.3) {
       soundT = 0
-      setScene({ weather: s.weather, near: riders.near, race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
+      setScene({ weather: s.weather, near: riders.near, ...placeAt(s, view, s.dayOver <= 0 && !engine.paused, sky.night), race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
     }
 
     // sièges du télésiège : boucle montante
@@ -709,7 +735,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       g.position.set(x - dir * 15, y + 4)
     })
     for (; lamp < headlamps.length; lamp++) headlamps[lamp].visible = false
-  })
+  }))
 
   return () => {
     cam.destroy()

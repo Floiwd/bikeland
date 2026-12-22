@@ -1,0 +1,49 @@
+// Souvenirs : certaines histoires laissent un objet dans la vitrine du parc. Les visiteurs viennent le voir, pour toujours.
+import type { WorldId } from '../data'
+
+export interface Souvenir {
+  from: string // décision qui le donne, quel que soit le choix
+  name: string
+  img: string // souvenirs/*.png
+  hint: string
+  world?: WorldId[]
+}
+export const SOUVENIR_DEMAND = 1 // % d'affluence permanent par souvenir
+
+export const SOUVENIRS: Souvenir[] = [
+  { from: 'bague2', name: 'La photo de l’alliance', img: 'alliance', hint: 'Quelqu’un a perdu gros dans les graviers' },
+  { from: 'retro2', name: 'Le casque de 1995', img: 'casque', hint: 'Un cadre rose et turquoise' },
+  { from: 'pelle', name: 'La pelle du chef', img: 'pelle', hint: 'Une affaire d’équipe' },
+  { from: 'classe-verte', name: 'Le dessin de la classe', img: 'dessin', hint: 'Un car s’est trompé de parc' },
+  { from: 'docu3', name: 'Le clap du documentaire', img: 'clap', hint: 'Une histoire en trois épisodes' },
+  { from: 'vingt-quatre', name: 'La lampe de Solène', img: 'lampe', hint: 'Une très longue nuit' },
+  { from: 'banc-premier', name: 'Le premier banc', img: 'banc', hint: 'Il vient de ton tout premier parc' },
+  { from: 'passeport2', name: 'Le passeport de Nino', img: 'carnetpasseport', hint: 'Un tampon dans chacun de tes parcs' },
+  { from: 'an-retro', name: 'Les lunettes fluo', img: 'lunettes', hint: 'Une année très, très colorée' },
+  { from: 'an-anciens', name: 'L’album des premiers', img: 'albumphoto', hint: 'L’année des retrouvailles' },
+  { from: 'vieux-rival', name: 'Le micro de Roger', img: 'micro', hint: 'Deux commentateurs très assis' },
+  { from: 'demande2', name: 'Le bonnet de Lison', img: 'bonnet', hint: 'Un oui, puis un peu de patience' },
+  { from: 'cloche2', name: 'La petite cloche', img: 'cloche', hint: 'On l’entend depuis la chapelle', world: ['alpes'] },
+  { from: 'champignons', name: 'Le panier de Fernand', img: 'panier', hint: 'Un secret de cinquante ans', world: ['alpes'] },
+  { from: 'refuge2', name: 'La clé du refuge', img: 'cle', hint: 'Là où la soupe est bonne', world: ['alpes'] },
+  { from: 'fromage', name: 'La tomme d’honneur', img: 'tomme', hint: 'Onze candidates, un juré', world: ['alpes'] },
+  { from: 'ane2', name: 'Le collier d’Ouragan', img: 'collier', hint: 'Il ne bouge pas facilement', world: ['alpes', 'canyon'] },
+  { from: 'fossile', name: 'Le moulage de l’os', img: 'os', hint: 'Sous un coup de pelle', world: ['canyon'] },
+  { from: 'puits2', name: 'La lettre du puits', img: 'lettre', hint: 'Tout au fond', world: ['canyon'] },
+  { from: 'mustang2', name: 'Le fer du mustang', img: 'fer', hint: 'Il est revenu avec des amis', world: ['canyon'] },
+  { from: 'orpailleur', name: 'La pépite de Clarence', img: 'pepite', hint: 'Dans une main fermée', world: ['canyon'] },
+  { from: 'telescope', name: 'La longue-vue d’Odile', img: 'longuevue', hint: 'Il faut éteindre la lumière', world: ['canyon'] },
+  { from: 'rodeo', name: 'La boucle du rodéo', img: 'boucle', hint: 'Neuf secondes, pas plus', world: ['canyon'] },
+  { from: 'phare2', name: 'La lanterne du phare', img: 'lanterne', hint: 'Une nuit très éclairée', world: ['ile'] },
+  { from: 'epave2', name: 'La carte de l’épave', img: 'lettre', hint: 'Dans les filets', world: ['ile'] },
+  { from: 'chapeaux2', name: 'Le chapeau de Léontine', img: 'chapeau', hint: 'Il n’y en a pas deux pareils', world: ['ile'] },
+  { from: 'cacao2', name: 'La première tablette', img: 'chocolat', hint: 'Elle a poussé sur le volcan', world: ['ile'] },
+  { from: 'pirogue', name: 'La pagaie du village', img: 'pagaie', hint: 'L’équipe sait-elle ramer ?', world: ['ile'] },
+  { from: 'bateau', name: 'Le flotteur du naufrage', img: 'flotteur', hint: 'Quatorze vélos, une vague', world: ['ile'] },
+]
+type WithSeen = { content: { seen: Record<string, number>; dilemma: string | null; flags: Record<string, true> } }
+/** Acquis dès que la décision a été prise (les anciennes parties retrouvent donc leurs souvenirs). */
+export const hasSouvenir = (s: WithSeen, from: string) => 
+  !!s.content.flags['souvenir-' + from] || (s.content.seen[from] !== undefined && s.content.dilemma !== from)
+export const souvenirCount = (s: WithSeen) => SOUVENIRS.filter((x) => hasSouvenir(s, x.from)).length
+export const souvenirOf = (id: string) => SOUVENIRS.find((x) => x.from === id)
