@@ -2,7 +2,6 @@ import { haptic } from '../haptics'
 import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, eur } from '../format'
-import { Sheet } from '../common/Sheet'
 
 export function PriceControl({ label, value, fair, set }: { label: string; value: number; fair: number; set: (n: number) => void }) {
   const diff = value - fair
@@ -18,11 +17,11 @@ export function PriceControl({ label, value, fair, set }: { label: string; value
   )
 }
 
-export function ForfaitsSheet({ onClose }: { onClose: () => void }) {
+export function ForfaitsPane() {
   const e = useEngine()
   const s = e.state
   return (
-    <Sheet title="Forfaits et marketing" img={icon('forfait')} onClose={onClose}>
+    <>
       <label className="toggle-row">
         <span><b>Tarif automatique</b><br /><span className="muted">Suit tout seul le prix juste, au meilleur compromis entre recette et satisfaction. Touche − ou + pour reprendre la main.</span></span>
         <input type="checkbox" role="switch" checked={s.autoPrice} onChange={(ev) => { e.setAutoPrice(ev.target.checked); haptic('success') }} />
@@ -40,6 +39,6 @@ export function ForfaitsSheet({ onClose }: { onClose: () => void }) {
         <p className="grow"><b>Échanger des gemmes</b><br /><span className="muted">10 gemmes → {eur(sim.cashForGems(s))}</span></p>
         <button className="btn gem" disabled={s.gems < 10} onClick={() => e.exchangeGems()}><img src={icon('gemme')} alt="" />10</button>
       </div>
-    </Sheet>
+    </>
   )
 }

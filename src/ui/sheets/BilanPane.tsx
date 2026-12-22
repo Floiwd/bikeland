@@ -2,10 +2,9 @@ import { MONTHS, SEASON_DAYS, WEATHER } from '../../game/data'
 import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, eur, WEATHER_ICON } from '../format'
-import { Sheet } from '../common/Sheet'
 import { PBar } from '../common/PBar'
 
-export function BilanSheet({ onClose }: { onClose: () => void }) {
+export function BilanPane() {
   const e = useEngine()
   const s = e.state
   const d = s.lastDay
@@ -13,7 +12,7 @@ export function BilanSheet({ onClose }: { onClose: () => void }) {
   const max = Math.max(1, ...hist.map((h) => h.revenue))
   const ev = sim.eventDef(s)
   return (
-    <Sheet title="Bilan" sub={`Saison ${s.year} · ${MONTHS[sim.monthIndex(s)]}`} img={icon('bilan')} onClose={onClose}>
+    <>
       <div className="season"><span className="muted">Jour {s.day}/{SEASON_DAYS}</span><PBar v={s.day / SEASON_DAYS} /></div>
       <div className="weather-row">
         <div><img src={icon(WEATHER_ICON[s.weather])} alt="" /><span>Aujourd’hui<br /><b>{WEATHER[s.weather].name}</b></span></div>
@@ -31,12 +30,12 @@ export function BilanSheet({ onClose }: { onClose: () => void }) {
       </table>
       {hist.length > 0 && (
         <div className="chart" aria-label="Recette des derniers jours">
-          {hist.map((h) => (
-            <div key={h.day} title={`J${h.day} : ${eur(h.revenue)}`}><i style={{ height: `${(h.revenue / max) * 100}%` }} /><span>{h.day}</span></div>
+          {hist.map((h, k) => (
+            <div key={h.day} title={`J${h.day} : ${eur(h.revenue)}`}><i style={{ height: `${(h.revenue / max) * 100}%` }} /><span>{k % 2 === (hist.length - 1) % 2 ? h.day : ''}</span></div>
           ))}
         </div>
       )}
       <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
-    </Sheet>
+    </>
   )
 }

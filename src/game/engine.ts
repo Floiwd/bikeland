@@ -190,6 +190,13 @@ export class Engine {
     this.selection = sel
     this.notify()
   }
+  /** position à l'écran d'un point du monde (fournie par la scène), pour les bulles d'aide */
+  toScreen: ((x: number, y: number) => { x: number; y: number }) | null = null
+  /** nombre de récoltes à la main depuis l'ouverture du jeu (tutoriel) */
+  collects = 0
+  setPaused(p: boolean) { this.paused = p; this.notify() }
+  /** passe directement au matin suivant */
+  skipDayEnd() { if (this.state.dayOver > 0.05) { this.state.dayOver = 0.05; haptic('light'); this.notify() } }
   focusOn(x: number, y: number) { this.focus = { x, y, id: Date.now() } }
 
   /** dernier combo réalisé, affiché en grand */
@@ -238,7 +245,7 @@ export class Engine {
   hireManager(b: BuildingId) { this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi') }
   collect(b: BuildingId) {
     const n = sim.collect(this.state, b)
-    if (n > 0) { haptic('light'); sfx('coin'); this.notify() }
+    if (n > 0) { this.collects++; haptic('light'); sfx('coin'); this.notify() }
     return n
   }
   setPrice(p: number) { this.state.autoPrice = false; sim.setPrice(this.state, p); this.notify() }
