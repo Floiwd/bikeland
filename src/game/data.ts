@@ -614,6 +614,8 @@ if (WART) {
   }
 }
 export const ROAD_LEN = pathLength(ROAD)
+/** Rythme de la navette : la route repeinte est plus sinueuse, la durée d'un trajet reste celle d'avant. */
+export const ROAD_PACE = ROAD_LEN / { alpes: 1533, canyon: 1378, ile: 1175 }[WORLD_ID]
 
 /** Point et direction unitaire à une distance donnée le long du tracé. */
 export function pointDirAt(path: Pt[], dist: number): { x: number; y: number; dx: number; dy: number } {
