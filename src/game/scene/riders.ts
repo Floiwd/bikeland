@@ -4,6 +4,10 @@ import { PISTES, pathLength, type BuildingId } from '../data'
 import type { Engine } from '../engine'
 import type { Rider } from '../state'
 import { isBuilt } from '../sim'
+import { waves } from '../content/groupPhoto'
+import { isAsking } from '../content/askers'
+import { isRegular } from '../content/regulars'
+import { hasStory } from '../content/excuses'
 import { sfx } from '../../ui/audio'
 import type { ViewRect } from './sky'
 import { lotOf } from '../sim'
@@ -49,6 +53,9 @@ const FEATURES: Record<string, Feature> = {
   dalle: { type: 'roll', h: 12, half: 24 },
   pont: { type: 'wood', h: 8, half: 24 },
   arete: { type: 'jump', h: 22, half: 32, trick: true },
+  tremplin: { type: 'jump', h: 10, half: 26 },
+  toboggan: { type: 'berm', h: 4, half: 24 },
+  cascade: { type: 'tunnel', h: 0, half: 22, splash: true },
 }
 interface Spot extends Feature { rem: number; i: number }
 
@@ -58,7 +65,7 @@ interface View {
   x: number; y: number; vx: number; vy: number
   dir: number; tilt: number; alpha: number; h: number
   step: number; dust: number; air: boolean; lean: number; joy: number
-  phase: Rider['phase'] | ''; fell: boolean
+  phase: Rider['phase'] | ''; fell: boolean; call: number
 }
 interface Emote { sp: Sprite; life: number }
 
@@ -89,6 +96,8 @@ export class RidersLayer {
     this.pals = new Pals(depth, frames, shadowTex, CHARS)
   }
   private pals: Pals
+  /** peloton de la finale : tant qu'il est en piste, les coureurs du matin lui laissent la place */
+  racers: Rider[] = []
 
   /** À appeler quand les pistes changent : repère les aménagements le long de chaque tracé. */
   rebuild() {
@@ -120,7 +129,7 @@ export class RidersLayer {
     const skin = r.skin && this.frames[`${r.skin}-roule1`] ? r.skin : CHARS[r.id % CHARS.length]
     Object.assign(v, {
       id: r.id, char: skin, pose: '', x: r.x, y: r.y, vx: 0, vy: 0, dir: 1, tilt: 0, alpha: 0, h: 0,
-      step: hash(r.id) * 10, dust: 0, air: false, lean: 0, joy: 0, phase: '', fell: false,
+      step: hash(r.id) * 10, dust: 0, air: false, lean: 0, joy: 0, phase: '', fell: false, call: 0,
     } satisfies Partial<View>)
     v.c.visible = true
     this.views.set(r.id, v)
@@ -193,7 +202,8 @@ export class RidersLayer {
     seen.clear()
     this.pals.begin()
     for (const b in SEATS) this.terraces[b] = lotOf(s, b as BuildingId)
-    for (const r of s.riders) {
+    for (const list of [s.riders, this.racers]) for (const r of list) {
+      if (r.pro && this.racers.length) continue
       if (r.phase === 'inNavette' || r.phase === 'gone' || (r.phase === 'inLift' && r.pisteId === 'rouge')) continue
       seen.add(r.id)
       const v = this.viewOf(r)
@@ -220,6 +230,8 @@ export class RidersLayer {
           this.setPose(v, 'chute')
           this.helper(r.id, v, r.down)
         } else ({ h, tilt, shadow } = this.ride(r, v, speed, now, wet))
+        // un rider tombé a quelque chose à raconter : son visage revient au-dessus de lui jusqu'à ce qu'on le touche
+        if (r.fell && hasStory(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('ico-sat-mauvais', v.x, v.y) }
       } else if (ON_FOOT.has(r.phase) || (r.phase === 'toParking' && r.rents)) {
         if (moving) {
           const up = v.vy < -speed * 0.25
@@ -240,6 +252,10 @@ export class RidersLayer {
         this.setPose(v, v.joy > 0 ? 'victoire' : 'roule1')
         if (v.joy > 0) h = Math.abs(Math.sin(now * 9)) * 2
       }
+
+      if (r.book && !r.fell && waves(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('ico-sat-bon', v.x, v.y) } // le groupe attend sa photo
+      if (r.asks && !r.fell && isAsking(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('ico-sat-moyen', v.x, v.y) } // il cherche quelqu’un du parc
+      if (r.regular && !r.fell && isRegular(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('coeur', v.x, v.y) } // l’habitué du jour se repère de loin
 
       v.h += (h - v.h) * (v.air ? 1 : Math.min(1, dt * 16))
       v.tilt += (tilt - v.tilt) * Math.min(1, dt * 8)
@@ -274,7 +290,14 @@ export class RidersLayer {
     this.updateEmotes(dt)
   }
 
-  private inView(v: View) {
+  /** Bulle au-dessus d'un coureur de la finale. */
+  show(key: string, at: { x: number; y: number }) { this.emote(key, at.x, at.y) }
+  /** Son entendu seulement si l'endroit est à l'écran, plus fort de près. */
+  hear(kind: 'cheer' | 'bell', at: { x: number; y: number }, vol: number) {
+    if (this.inView(at)) sfx(kind, vol * (0.25 + this.near * 0.75))
+  }
+
+  private inView(v: { x: number; y: number }) {
     const q = this.view
     return v.x > q.x && v.x < q.x + q.w && v.y > q.y && v.y < q.y + q.h
   }
@@ -351,13 +374,13 @@ export class RidersLayer {
         if (f.type === 'berm') { pose = 'penche'; tilt = 0; h = f.h * ease }
         else if (f.type === 'wood') h = f.h * ease
         else if (f.type === 'roll') h = f.h * Math.sin(u * Math.PI)
-        else if (f.type === 'tunnel') { pose = 'bas'; tilt = 0 } // on baisse la tête dans le tronc
+        else if (f.type === 'tunnel') { pose = 'bas'; tilt = 0 } // on baisse la tête dans le tronc ou sous l'eau
         else {
           const wave = Math.sin(u * Math.PI * 6)
           h = Math.max(0, wave) * f.h
           if (wave < 0) pose = 'bas'
-          if (f.splash && Math.random() < dt60(speed)) this.fx.emit('eau', v.x + (Math.random() - 0.5) * 8, v.y, { vx: v.dir * 10, vy: -16, size: 0.8 })
         }
+        if (f.splash && Math.random() < dt60(speed)) this.fx.emit('eau', v.x + (Math.random() - 0.5) * 8, v.y, { vx: v.dir * 10, vy: -16, size: 0.8 })
       }
       break
     }

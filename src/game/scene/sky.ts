@@ -1,6 +1,6 @@
 // Ciel et lumière : teinte selon l'heure et la météo, ombres de nuages, pluie, brume, éclairs.
 import { Container, Graphics, Sprite, Texture } from 'pixi.js'
-import { MAP } from '../data'
+import { MAP, WORLD_ID } from '../data'
 import type { GameState } from '../state'
 import { closeMin } from '../sim'
 import type { Frames } from './atlas'
@@ -71,6 +71,14 @@ export class Sky {
   private flashT = 0
   private nextFlash = 6
   private splash = 0
+  /** force du vent, 1 par beau temps */
+  wind = 1
+  private bolt: Sprite
+  private rainbow: Sprite
+  private devil: Sprite
+  private devilT = 12
+  private wasWet = false
+  private rainbowT = 0
 
   constructor(frames: Frames, private fx: Particles) {
     for (const c of [this.shadows, this.tint, this.screen]) c.eventMode = 'none'
@@ -106,6 +114,18 @@ export class Sky {
     this.flash.rect(0, 0, 4000, 4000).fill(0xdfe8ff)
     this.flash.alpha = 0
     this.screen.addChild(this.flash)
+    const make = (key: string, to: Container) => {
+      const sp = new Sprite(frames[key])
+      sp.anchor.copyFrom(frames[key].defaultAnchor!)
+      sp.visible = false
+      to.addChild(sp)
+      return sp
+    }
+    this.bolt = make('eclair', this.screen)
+    this.rainbow = make('arcenciel', this.shadows)
+    this.rainbow.position.set(MAP.x + MAP.w * 0.5, 210)
+    this.rainbow.scale.set(4)
+    this.devil = make('tourbillon', this.tint)
   }
 
   update(dt: number, s: GameState, view: ViewRect, W: number, H: number) {
@@ -131,15 +151,41 @@ export class Sky {
       c.sp.visible = c.sp.alpha > 0.01
     }
 
-    // pluie
+    // arc-en-ciel quand la pluie vient de laisser place au beau temps
+    if (this.wasWet && !wet) this.rainbowT = 45
+    this.wasWet = wet
+    this.rainbowT = wet ? 0 : Math.max(0, this.rainbowT - dt)
+    this.rainbow.alpha = 0.75 * Math.min(1, this.rainbowT / 8, (45 - this.rainbowT) / 4) * (1 - this.night)
+    this.rainbow.visible = this.rainbow.alpha > 0.01
+
+    // tourbillon de sable qui traverse le canyon
+    if (WORLD_ID === 'canyon') {
+      this.devilT -= dt
+      const u = -this.devilT / 16
+      if (u > 1) this.devilT = 25 + Math.random() * 30
+      this.devil.visible = u > 0 && u < 1 && !wet && this.night < 0.4
+      if (this.devil.visible) {
+        const now = -this.devilT
+        this.devil.position.set(-120 + u * 960, 1330 + Math.sin(now * 0.7) * 50)
+        this.devil.scale.set((Math.floor(now * 7) % 2 ? 1 : -1) * 0.42, 0.42 + Math.sin(now * 5) * 0.03)
+        this.devil.skew.x = Math.sin(now * 1.7) * 0.12
+        this.devil.alpha = 0.85 * Math.min(1, u * 8, (1 - u) * 8)
+        if (Math.random() < dt * 5) this.fx.emit('poussiere3', this.devil.x, this.devil.y, { vx: -14, vy: -4 })
+      }
+    }
+
+    // pluie, couchée par le vent quand l'orage gronde
+    this.wind += ((s.weather === 'orage' ? 3 : wet ? 1.7 : 1) - this.wind) * Math.min(1, dt)
+    const slant = 0.08 + this.wind * 0.08
     this.rain += ((wet ? (s.weather === 'orage' ? 1 : 0.65) : 0) - this.rain) * Math.min(1, dt * 1.5)
     const active = Math.round(this.rain * this.drops.length)
     this.drops.forEach((d, i) => {
       d.sp.visible = i < active
       if (i >= active) return
       d.sp.y += d.v * dt
-      d.sp.x -= d.v * 0.16 * dt
-      if (d.sp.y > H) { d.sp.y = -60 - Math.random() * 60; d.sp.x = Math.random() * (W + 160) }
+      d.sp.x -= d.v * slant * dt
+      d.sp.rotation = slant
+      if (d.sp.y > H) { d.sp.y = -60 - Math.random() * 60; d.sp.x = Math.random() * (W + H * slant) }
     })
     if (this.rain > 0.2) {
       this.splash += dt * 14 * this.rain
@@ -152,11 +198,18 @@ export class Sky {
     // éclairs : double flash, puis le tonnerre
     if (s.weather === 'orage' && s.dayOver <= 0) {
       this.nextFlash -= dt
-      if (this.nextFlash <= 0) { this.nextFlash = 7 + Math.random() * 12; this.flashT = 0.5; this.onThunder?.() }
+      if (this.nextFlash <= 0) { this.nextFlash = 7 + Math.random() * 12; this.flashT = 0.5; this.onThunder?.()
+        // l'éclair tombe à l'écran, du haut jusque vers le milieu
+        const size = (H * (0.4 + Math.random() * 0.2)) / this.bolt.texture.height
+        this.bolt.scale.set(Math.random() < 0.5 ? size : -size, size)
+        this.bolt.position.set(W * (0.15 + Math.random() * 0.7), -10)
+      }
     }
     this.flashT = Math.max(0, this.flashT - dt)
     const f = 0.5 - this.flashT
     this.flash.alpha = this.flashT <= 0 ? 0 : f < 0.08 ? 0.4 : f < 0.16 ? 0.08 : f < 0.22 ? 0.3 : Math.max(0, 0.25 - (f - 0.22))
     this.flash.visible = this.flash.alpha > 0
+    this.bolt.alpha = Math.min(1, this.flash.alpha * 3.2)
+    this.bolt.visible = this.flash.visible
   }
 }

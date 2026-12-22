@@ -1,15 +1,32 @@
 // Album : tout ce que le joueur a découvert, rangé par pages, avec une récompense tous les quarts de page.
-import { BUILDINGS, COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, MONTHS, PISTES, WORLD_ID, type BuildingId, type Weather } from '../data'
+import { DUOS, duoSeen, duoWith } from './duos'
+import { MEMOIRS, chapterHeard } from './memoirs'
+import { COMBO_LINES } from './comboLines'
+import type { ContractKind } from '../contracts'
+import { dealsWith, PARTNERS, partnerImg } from './partners'
+import { elementById, BUILDINGS, COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, MONTHS, PISTES, WORLD_ID, type BuildingId, type Weather } from '../data'
 import { STARS } from '../events'
 import type { GameState } from '../state'
 import { isBuilt, pisteCombos } from '../sim'
-import { DILEMMAS, type Dilemma } from './dilemmas'
+import { DILEMMAS, dilemmaById, type Dilemma } from './dilemmas'
 import { SEASON_THEMES } from './seasons'
 import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
+import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
+import { FEATS, featRank } from './feats'
+import { GROUPS } from '../bookings'
+import { GROUP_PHOTOS, groupPhotos } from './groupPhoto'
+import { letterImg } from './letters'
+import { REGULARS, storyDone } from './regulars'
+import { HERE, found } from './surprises'
+import { PODIUM_NOTES, podiumImg, podiums } from './podiums'
+import { FORMATS } from './races'
+import { TRIPS, tripRank } from './trips'
+import { NIGHTS, hasSeenNight } from './nights'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
+import { MILESTONES, milestoneImg, milestonesSeen } from './milestones'
 import { LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
@@ -26,11 +43,13 @@ const noted = (s: GameState, key: string) => !!s.content.album[key]
 
 const SKY: Record<Weather, string> = { soleil: 'de grand soleil', nuageux: 'nuageux', pluie: 'de pluie', orage: 'd’orage' }
 /** Un indice honnête sur ce qu'il faut pour vivre une histoire ou un événement. */
-export function clue(d: { needs?: BuildingId; weather?: Weather[]; months?: number[]; level?: number; priority?: boolean; parks?: number; theme?: string; star?: string }): string {
+export function clue(d: { needs?: BuildingId; weather?: Weather[]; months?: number[]; level?: number; priority?: boolean; parks?: number; theme?: string; star?: string; element?: string; after?: string }): string {
   if (d.parks) return d.parks > 1 ? `Après ${d.parks} nouveaux parcs` : 'Après un nouveau parc'
   if (d.star) return `Finis l’histoire de ${STARS.find((x) => x.id === d.star)!.name}`
   if (d.theme) return SEASON_THEMES.find((t) => t.id === d.theme)!.name
   if (d.priority) return 'Un jour de course'
+  if (d.after) return `Après « ${dilemmaById(d.after)!.title} »`
+  if (d.element) return `Sur une piste : ${elementById(d.element).name}`
   if (d.needs) return `Avec : ${BUILDINGS[d.needs].name}`
   if (d.weather?.length === 1) return `Un jour ${SKY[d.weather[0]]}`
   if (d.months) {
@@ -60,6 +79,61 @@ export const ALBUM: AlbumPage[] = [
     items: ANIMALS.map((a) => ({ key: a.id, name: a.name, img: 'animaux/' + a.id, hint: a.rain ? 'Un jour de pluie' : 'Quelque part sur la carte', back: a.photo })),
   },
   {
+    id: 'excuses', name: 'Le livre des excuses', found: hasExcuse,
+    note: `Un rider qui vient de tomber a un visage au-dessus de la tête. Touche-le avant la fin de sa descente : il t’expliquera tout. ${EXCUSE_DAILY} nouvelles excuses par jour au plus.`,
+    items: EXCUSES.map((x) => ({ key: x.id, name: x.name, img: 'histoires/' + x.img, hint: 'Après une chute', back: `« ${x.text} »` })),
+  },
+  {
+    id: 'nuits', name: 'Carnet de nuit', found: hasSeenNight,
+    note: 'Éclaire une piste : certains soirs, vers 19 h, il se passe quelque chose que le jour ne voit pas.',
+    items: NIGHTS.map((n) => ({ key: n.id, name: n.name, img: n.img, hint: n.clear ? 'Un soir de ciel dégagé' : n.rain ? 'Un soir de pluie' : 'Un soir de nocturne', back: n.text })),
+  },
+  {
+    id: 'surprises', name: 'Posé là', found,
+    note: 'Un jour sur deux, vers 10 h, quelque chose attend au bord d’une piste. Cherche sur la carte et touche l’objet.',
+    items: HERE.map((x) => ({ key: x.id, name: x.name, img: 'surprises/' + x.id, hint: x.world ? 'Seulement sur cette montagne' : 'Au bord d’une piste', back: `${x.found} ${x.after}` })),
+  },
+  {
+    id: 'habitues', name: 'Les habitués', found: (s, id) => storyDone(s, REGULARS.find((x) => x.id === id)!),
+    note: 'Chaque jour, vers 10 h, un habitué arrive au parc, un cœur au-dessus de la tête. Touche-le : son histoire avance d’un chapitre.',
+    items: REGULARS.map((x) => ({ key: x.id, name: x.name, img: x.img, hint: `${x.who}. Cinq rencontres.`, back: x.chapters[x.chapters.length - 1] })),
+  },
+  {
+    id: 'duos', name: 'Quand ils se croisent', found: duoSeen,
+    note: 'À partir de leur troisième chapitre, les habitués se rencontrent entre eux. Continue de leur parler.',
+    items: REGULARS.map((x) => ({ key: x.id, name: `${x.name} et ${duoWith(x.id).name}`, img: duoWith(x.id).img, hint: 'Parle souvent aux deux', back: `${DUOS[x.id].title}. ${DUOS[x.id].text}` })),
+  },
+  {
+    id: 'groupes', name: 'Photos de groupe', found: (s, id) => groupPhotos(s, id) > 0,
+    note: 'Un peu après son arrivée, un groupe réservé fait signe sur la carte, un visage souriant au-dessus de la tête. Touche-le pour prendre la photo. Trois photos par groupe, une par visite.',
+    items: GROUPS.filter((g) => !g.world || g.world === WORLD_ID).map((g) => ({ key: g.id, name: g.name, img: letterImg(g.id), hint: `Réservation dès le niveau ${g.level}`, back: (s: GameState) => GROUP_PHOTOS[g.id][Math.max(0, groupPhotos(s, g.id) - 1)] })),
+  },
+  {
+    id: 'memoires', name: 'Mémoires de Papi Roger', found: chapterHeard,
+    note: 'Chaque tour du parc terminé, dans Gestion puis Vie, vaut une page. Un chapitre en compte quatre.',
+    items: MEMOIRS.map((c, i) => ({ key: c.id, name: c.name, img: c.img, hint: `${(i + 1) * 4} tours du parc`, back: c.pages.join(' ') })),
+  },
+  {
+    id: 'visiteurs', name: 'Visiteurs mémorables', found: (s, id) => milestonesSeen(s) >= Number(id),
+    note: 'Le centième, le millième… Chaque cap amène quelqu’un qui a une histoire à raconter.',
+    items: MILESTONES.map((m, i) => ({ key: String(i + 1), name: m.title, img: milestoneImg(i), hint: `${m.riders.toLocaleString('fr-FR')} visiteurs depuis l’ouverture`, back: m.text })),
+  },
+  {
+    id: 'partenaires', name: 'Carnet d’adresses', found: (s, k) => dealsWith(s, k as ContractKind) > 0,
+    note: 'Dans Gestion, chaque contrat est signé par quelqu’un. Réussis-en un, et cette personne te laisse son numéro.',
+    items: (Object.keys(PARTNERS) as ContractKind[]).map((k) => ({ key: k, name: PARTNERS[k].who, img: partnerImg(k), hint: PARTNERS[k].job, back: PARTNERS[k].note })),
+  },
+  {
+    id: 'voyages', name: 'Voyages du club', found: (s, id) => tripRank(s, id) > 0,
+    note: 'Dans Gestion, onglet Vie, envoie le minibus rouler ailleurs. Le bon bagage fait les bonnes histoires.',
+    items: TRIPS.map((t) => ({ key: t.id, name: t.name, img: 'voyages/' + t.id, hint: 'Une destination du minibus', back: t.good })),
+  },
+  {
+    id: 'farfelus', name: 'Records farfelus', found: (s, id) => featRank(s, id) > 0,
+    note: 'Dans Gestion, onglet Vie, annonce un record la veille. Le notaire vient compter.',
+    items: FEATS.map((f) => ({ key: f.id, name: f.name, img: f.img, hint: 'Un record à annoncer', back: f.win })),
+  },
+  {
     id: 'eleves', name: 'Carnet de pilotage', found: (s, k) => lessonsDone(s) > LESSON_CARDS.findIndex((c) => c.key === k),
     note: `Un jour sur deux, un élève te demande conseil dans l’onglet Vie. Chaque diplôme rapporte au moins ${DIPLOMA_GEMS} gemmes.`,
     items: LESSON_CARDS.map((c) => ({ key: c.key, name: c.lesson.tips[0], img: `eleves/${c.pupil.id}-${c.pose}`, hint: `Une leçon de ${c.pupil.name}`, back: (s: GameState) => (c.last ? `${c.lesson.why} ${farewell(s, c.pupil)}` : c.lesson.why) })),
@@ -82,12 +156,17 @@ export const ALBUM: AlbumPage[] = [
     // un combo se devine : on donne le premier élément, pas le second
     items: COMBOS.filter((c) => c.a.some((x) => elIds.has(x)) && c.b.some((x) => elIds.has(x))).map((c) => {
       const first = c.a.find((x) => elIds.has(x))!
-      return { key: 'co-' + c.name, name: c.name, img: first, hint: `Commence par : ${elName(first).toLowerCase()}`, back: recipe(c) }
+      return { key: 'co-' + c.name, name: c.name, img: first, hint: `Commence par : ${elName(first).toLowerCase()}`, back: `${recipe(c)} ${COMBO_LINES[c.name]}` }
     }),
   },
   {
     id: 'stars', name: 'Riders stars', found: (s, k) => !!s.stars[k],
     items: STARS.map((st) => ({ key: st.id, name: st.name, img: st.file.replace('.png', ''), hint: 'Attends sa visite', back: (s: GameState) => s.stars[st.id]?.review && `« ${s.stars[st.id].review} »` })),
+  },
+  {
+    id: 'podiums', name: 'Photos de podium', found: (s, id) => podiums(s, id) > 0,
+    note: 'Une photo par format de course. Les formats les plus étranges s’ouvrent quand le parc a déjà bien couru.',
+    items: FORMATS.filter((f) => f.levels.some((l) => levels.has(l))).map((f) => ({ key: f.id, name: f.name, img: podiumImg(f.id), hint: `Course : ${f.name}`, back: (s: GameState) => `${PODIUM_NOTES[f.id]} ${podiums(s, f.id) > 1 ? `${podiums(s, f.id)} podiums ici.` : ''}` })),
   },
   {
     id: 'dedicaces', name: 'Dédicaces', found: (s, k) => signed(s, k) > 0,

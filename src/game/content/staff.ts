@@ -1,5 +1,6 @@
 // Les gérants : chacun a un nom, un caractère, et une histoire qui avance quand on le forme.
 import type { BuildingId } from '../data'
+import type { GameState } from '../state'
 
 export interface Staff { name: string; lines: [string, string, string, string] }
 /** Niveaux de formation où le gérant raconte la suite. */
@@ -101,6 +102,12 @@ export const STAFF: Partial<Record<BuildingId, Staff>> = {
     'J’ai le vertige. Voilà, c’est dit. Je vis à trente mètres du sol parce que d’en haut, je vois arriver ceux qui ont peur, et je sais quoi leur dire.',
     'J’ai sauté, hier, à la fermeture. Personne ne regardait. J’ai fait le petit « ah » poli.',
   ] },
+  observatoire: { name: 'Aïssatou', lines: [
+    'Lampe rouge, voix basse, et on ne souffle pas sur Jupiter. Pour le reste, installez-vous.',
+    'Un rider m’a demandé à quoi servaient les étoiles. J’ai répondu : « À remonter le soir sans se plaindre. » Il a noté.',
+    'J’ai enseigné trente ans dans une ville où l’on ne voyait que la Lune. Mes élèves dessinaient les autres de mémoire. La mienne.',
+    'Ils sont venus, hier. Onze de mes anciens élèves, avec des cheveux gris. J’ai éteint toutes les lampes et je n’ai rien dit. Ils ont compté à voix haute.',
+  ] },
   spa: { name: 'Ondine', lines: [
     'Ici, on chuchote. Même les mollets, au bout d’un moment, arrêtent de se plaindre.',
     'Un champion s’est endormi dans le bain froid. Nous l’avons laissé. Il a gagné le lendemain, et réservé pour la vie.',
@@ -111,3 +118,12 @@ export const STAFF: Partial<Record<BuildingId, Staff>> = {
 /** Ce que le gérant a déjà raconté, selon sa formation. */
 export const staffLines = (id: BuildingId, mlv: number) => STAFF[id]?.lines.filter((_, i) => mlv >= STAFF_STEPS[i]) ?? []
 export const staffNext = (mlv: number) => STAFF_STEPS.find((n) => n > mlv)
+/** À l'embauche et à chaque formation qui débloque une confidence : le gérant prend la parole. */
+export function introduce(s: GameState, id: BuildingId) {
+  const who = STAFF[id]
+  const { mlv } = s.buildings[id]
+  const step = STAFF_STEPS.indexOf(mlv)
+  if (!who || step < 0) return false
+  s.news.push({ title: step ? `${who.name} se confie` : `${who.name} rejoint l’équipe`, text: `« ${who.lines[step]} »`, img: 'gerants/' + id })
+  return true
+}

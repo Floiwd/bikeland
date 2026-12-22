@@ -19,7 +19,7 @@ const LIFE: Dilemma[] = [
     text: 'Hugo veut demander Inaya en mariage à l’arrivée de la bleue. Il a une bague, un discours et un peu mal au ventre.',
     choices: [
       { label: 'Mettre toute l’équipe dans le coup', cost: 0.06, text: 'Fanions, musique, silence, et un « oui » que l’on entend du parking. Même la mécano a pleuré.', out: { sat: [6, 3], demand: [10, 3], then: ['demande2', 28] } },
-      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un sapin.', out: { sat: [3, 2], rep: 2, then: ['demande2', 28] } },
+      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un rocher.', out: { sat: [3, 2], rep: 2, then: ['demande2', 28] } },
     ],
   },
   {
@@ -87,7 +87,7 @@ const DUOS: Dilemma[] = [
     text: 'Théo jure qu’il peut suivre Léa en descente. Léa jure qu’elle peut poser un saut de Théo. Ils te demandent d’arbitrer.',
     choices: [
       { label: 'Organiser la double épreuve', cost: 0.2, text: 'Léa pose le saut du premier coup. Théo finit la descente dans un buisson, hilare. La foule en redemande.', out: { demand: [28, 5], gems: 10 } },
-      { label: 'Leur faire donner un cours à deux', text: 'Vitesse le matin, figures l’après-midi. La liste d’attente est plus longue que la noire.', out: { sat: [8, 6], rep: 4 } },
+      { label: 'Leur faire donner un cours à deux', text: 'Vitesse le matin, figures l’après-midi. La liste d’attente est plus longue que la verte.', out: { sat: [8, 6], rep: 4 } },
     ],
   },
   {
@@ -128,6 +128,14 @@ const DUOS: Dilemma[] = [
     choices: [
       { label: 'Produire le film', cost: 0.3, text: 'Quatre-vingt-dix minutes de silence, de pluie et de chemins. La salle est restée assise jusqu’à la dernière ligne du générique.', out: { demand: [28, 6], rep: 5, gems: 10 } },
       { label: 'Une lecture au coin du feu', text: 'Elle lit, il ne filme pas. Tout le monde s’en souvient mieux.', out: { sat: [8, 6] } },
+    ],
+  },
+  {
+    id: 'duo-nour-inaki', title: 'Le tic-tac et la clochette', img: 'portraits/star12', once: true, when: both('star11', 'star12'),
+    text: 'Nour a fabriqué pour Iñaki un petit boîtier à fixer sur chaque virage : il fait tic à gauche et tac à droite. Il reste à savoir combien en poser.',
+    choices: [
+      { label: 'Équiper toute une piste', cost: 0.3, text: 'De loin, la piste ressemble à un magasin de pendules. Iñaki l’a descendue sans clochette, sans guide et sans un mot. En bas, il a serré Nour très fort.', out: { rep: 9, sat: [6, 6], gems: 10 } },
+      { label: 'Commencer par un seul virage', text: 'Il l’a pris quarante fois dans la journée. La quarante et unième, Nour l’a pris derrière lui, les yeux fermés.', out: { rep: 4, sat: [6, 5] } },
     ],
   },
 ]

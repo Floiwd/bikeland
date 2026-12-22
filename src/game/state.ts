@@ -35,12 +35,16 @@ export interface Rider {
   star?: string // rider star
   online?: boolean // forfait acheté en ligne : passe devant la caisse
   offPeak?: boolean // arrivé aux heures creuses : forfait réduit
+  asks?: boolean // a une question à poser (content/askers.ts)
+  regular?: string // habitué du jour (content/regulars.ts)
+  hi?: boolean // déjà salué par le joueur
   book?: number // réservation de groupe
   n?: number // personnes représentées par ce rider quand l'affluence dépasse l'affichage (1 par défaut)
   sat: number
   pisteId?: string
   crashAt?: number // distance de la chute pendant cette descente
   fell?: boolean // chute déjà passée
+  told?: boolean // a déjà raconté sa chute (content/excuses.ts)
   down?: number // secondes restantes au sol
   lane: number // décalage latéral sur le tracé
   cur: number // vitesse actuelle (lissée)

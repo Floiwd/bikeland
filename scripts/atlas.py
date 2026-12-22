@@ -70,6 +70,8 @@ CHARS = {n: (n, []) for n in base} | {
     'star8': ('rider5', [(200, 245, 356, 0.95, 1.05), (60, 100, 45, 1.0, 1.05)]),
     'star9': ('rider4', [(*YEL, 105, 0.75, 0.75)]),
     'star10': ('rider1', [(*TEAL, 356, 1.05, 1.15)]),
+    'star11': ('rider3', [(*RED, 176, 0.9, 0.72), (*EDGE, 176, 0.9, 0.72), (*BLUE, 178, 0.75, 1.05)]),
+    'star12': ('rider4', [(*YEL, 344, 0.95, 0.6)]),
 }
 for name, (src, rng) in CHARS.items():
     for pose, im in list(zip(POSES, base[src])) + [('debout', idle[src])] + list(zip(['monte1', 'monte2'], back[src])):
@@ -97,6 +99,14 @@ figures = cells('figures')
 for name, row, rng in [('rider1', 0, []), ('rider6', 0, [(165, 200, 110, 0.9, 0.9)]), ('rider4', 4, []), ('rider2', 8, [])]:
     for n, im in zip(['sansmains', 'superman', 'salto'], figures[row:]):
         frames[f'{name}-{n}'] = (trim(recolor(im, rng) if rng else im, 0.44), 0.5, 0.9)
+trafic = cells('trafic', ys=(0, 320, 620, 960))
+for i, n in enumerate(['suv', 'break', 'fourgon', 'combi']):
+    frames[f'{n}-dos'] = (trim(trafic[i], 0.4), 0.5, 0.86)
+    frames[f'{n}-face'] = (trim(trafic[4 + i], 0.4), 0.5, 0.86)
+frames['rotor'] = (trim(trafic[8], 0.6), 0.5, 0.634)
+frames['eclair'] = (trim(trafic[9], 0.9), 0.5, 0)
+frames['arcenciel'] = (trim(trafic[10], 0.8), 0.5, 1)
+frames['tourbillon'] = (trim(trafic[11], 0.6), 0.5, 0.95)
 saison = cells('saisons', ys=(0, 300, 630, 960))
 
 
@@ -133,7 +143,7 @@ for n, im in zip(['navette-dos', 'navette-face', 'navette-haut'], transport[3:])
 art = json.loads((ROOT / 'src/game/art.json').read_text())['sprites']
 for n in ['virage', 'bosses', 'passerelle', 'table', 'stepdown', 'rockgarden', 'drop', 'wallride', 'gap', 'northshore',
           'gue', 'baleine', 'racines', 'tunnel', 'bascule', 'hip', 'escalier', 'spirale', 'rampe',
-          'rondin', 'bol', 'quarter', 'dalle', 'pont', 'arete']:
+          'rondin', 'bol', 'quarter', 'dalle', 'pont', 'arete', 'tremplin', 'toboggan', 'cascade']:
     im = Image.open(HD / f'{n}.png').convert('RGBA')
     im = im.resize((330, round(im.height * 330 / im.width)), Image.LANCZOS)
     big = Image.new('RGBA', (im.width + 20, im.height + 20))

@@ -84,4 +84,20 @@ export const STAR_DILEMMAS: Dilemma[] = [
       { label: 'Lui poser la question', text: '« Partir ? Je vais chercher du pain. » Elle est revenue quatre jours plus tard, avec du pain d’un autre pays.', out: { sat: [6, 5], rep: 2 } },
     ],
   }),
+  back('star11', {
+    title: 'Nour arrête l’horloge',
+    text: 'L’horloge du départ s’est arrêtée à midi. Nour l’a ouverte, l’a regardée longtemps et l’a refermée. « Elle n’a rien. Elle avait envie de rester. » Que faire ?',
+    choices: [
+      { label: 'La laisser à midi', text: 'Il est toujours midi au départ de la navette. Les gens mangent un peu plus, courent un peu moins et rentrent plus tard.', out: { sat: [7, 6], demand: [10, 5] } },
+      { label: 'Lui commander une horloge neuve', cost: 0.12, text: 'Elle y a caché un petit vélo de laiton qui descend une pente à chaque heure pleine. On vient de loin pour voir quatorze heures.', out: { rep: 5, gems: 8 } },
+    ],
+  }),
+  back('star12', {
+    title: 'Maialen prend un jour de congé',
+    text: 'Maialen veut rouler seule, une fois, sans clochette. Iñaki est d’accord. Il cherche quelqu’un pour le guider, et il a demandé à tout le parc de ne pas se battre.',
+    choices: [
+      { label: 'Tirer un guide au sort', text: 'C’est le comptable. Il a annoncé chaque virage avec deux décimales. Iñaki dit qu’il n’a jamais été aussi bien informé.', out: { sat: [6, 5], rep: 4 } },
+      { label: 'Former dix guides pour toujours', cost: 0.2, text: 'Dix clochettes, dix guides, et des riders malvoyants qui viennent de toute l’Europe. Maialen a pris goût aux jours de congé.', out: { rep: 9, demand: [16, 7] } },
+    ],
+  }),
 ]

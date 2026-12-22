@@ -72,6 +72,9 @@
 .album li { background: var(--cream); border-radius: 12px; padding: 8px 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; overflow-wrap: anywhere; }
 .album li img { width: 56px; height: 46px; object-fit: contain; }
 .album li img.portrait { width: 46px; border-radius: 50%; object-fit: cover; }
+.album li img.scene { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; border-radius: 9px; }
+.album li.back:has(img.big) { flex-direction: row; gap: 12px; padding: 10px; }
+.album li.back img.big { width: 124px; height: 124px; flex: none; object-fit: cover; border-radius: 9px; }
 .album ul { grid-auto-flow: dense; }
 .album li button { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; min-height: 72px; color: inherit; }
 .album li.on { background: #fff3c4; box-shadow: inset 0 0 0 2px #c99a1d; }
@@ -108,6 +111,22 @@ div.event-box { margin: 10px 0; }
 .gazette .rub b { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 14.5px; }
 .gazette .rub p:last-child { margin: 0; }
 
+/* plaques d'une piste */
+.plaque { display: flex; align-items: center; gap: 12px; margin: 10px 0; text-align: left; font-size: 14.5px; line-height: 1.35; }
+.plaque > img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; flex: none; }
+.plaque span { display: block; margin: 2px 0 5px; }
+
+/* clients mémorables d'un service */
+.client-book { text-align: left; font-size: 14.5px; line-height: 1.35; margin: 8px 0 12px; }
+.client-book span { display: block; margin-top: 3px; }
+
+/* pourquoi ce monde aujourd'hui */
+.reasons ul { list-style: none; margin: 0; padding: 0; }
+.reasons li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14.5px; line-height: 1.3; }
+.reasons li img { width: 34px; height: 34px; object-fit: contain; flex: none; }
+.reasons li .muted { display: block; font-size: 13.5px; }
+.reasons li > b { white-space: nowrap; } .reasons .good { color: #2b6b34; } .reasons .bad { color: #a5301f; }
+
 /* le mot du gérant */
 .staff-word { background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 10px 14px; margin: 8px 0; font-size: 14.5px; line-height: 1.4; }
 .staff-word p { margin: 0 0 4px; }
@@ -116,6 +135,14 @@ div.event-box { margin: 10px 0; }
 /* Casques d'or, dans le livre du parc */
 .awards summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 .awards p { margin: 0 0 8px; line-height: 1.4; } .awards p b { display: block; }
+.card.welcome-back { max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 24px); overflow-y: auto; }
+.welcome-back .btn.wide { position: sticky; bottom: 0; }
+@media (max-height: 720px) { .welcome-back img.staff-face.big { width: 64px; height: 64px; } .welcome-back h2 { margin: 6px 0; } .welcome-back .staff-word.left { margin: 0 0 6px; } .welcome-back .recap { margin-bottom: 6px; } }
+.recap { list-style: none; margin: 0 0 14px; padding: 0; text-align: left; font-size: 14.5px; line-height: 1.35; }
+.recap li { display: flex; align-items: center; gap: 12px; padding: 7px 4px; }
+.recap li + li { border-top: 1px solid #ecd9b4; }
+@media (max-height: 600px) { .recap li:nth-child(n + 2) { display: none; } }
+.recap img { width: 38px; height: 38px; object-fit: contain; flex: none; border-radius: 9px; }
 .staff-word.left { text-align: left; margin: 4px 0 14px; }
 
 /* duel contre Mega Ride */
@@ -135,7 +162,7 @@ div.event-box { margin: 10px 0; }
 .prono-head p { margin: 0; font-size: 14.5px; line-height: 1.35; } .prono-head b, .prono-head .muted { display: block; }
 .prono-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 .prono-list .choice { margin: 0; padding: 8px 10px; min-height: 44px; } .prono-list .choice b { font-size: 14.5px; } .prono-list .choice span { font-size: 12.5px; line-height: 1.25; } .prono-list em { display: block; font-style: normal; font-weight: 700; font-size: 12.5px; color: #5a3db3; margin-top: 2px; }
-.prono-list .choice.on { background: #ffe9ad; border-color: #c8901c; }
+.prono-list .choice.on, .coach-list .choice.on { background: #ffe9ad; border-color: #c8901c; }
 .prono > .muted { margin: 0; }
 
 /* Guide des Sentiers */
@@ -167,7 +194,7 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 
 /* la fête du parc */
 .party fieldset { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; } .party legend { padding: 0; font-weight: 700; font-size: 15px; }
-.party-picks { display: grid; gap: 6px; } .party-picks .btn { min-height: 44px; font-size: 14px; padding: 6px 14px; text-align: left; justify-content: flex-start; }
+.party-picks { display: grid; gap: 6px; } .party-picks .btn { min-height: 44px; font-size: 14px; padding: 6px 14px; text-align: left; justify-content: flex-start; white-space: normal; min-width: 0; }
 .party-picks .btn[aria-pressed='true'] { background: #2f8f4e; color: #fff; }
 .party.calm .dog-head img { width: 84px; height: 84px; }
 .party-notes { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; } .party-notes li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
@@ -180,3 +207,79 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .hunt-bar img { width: 46px; height: 46px; object-fit: contain; flex: none; } .hunt-bar div { flex: 1; min-width: 0; }
 .hunt-bar p { margin: 0; font-size: 14px; line-height: 1.3; } .hunt-bar .small { margin-top: 3px; font-size: 13.5px; font-weight: 700; color: #a34f08; }
 .hunt-bar .btn { flex: none; min-height: 44px; font-size: 13.5px; padding: 6px 12px; }
+
+/* La finale en direct */
+.race-bar { position: absolute; z-index: 3; left: calc(var(--safe-l) + 8px); right: calc(var(--safe-r) + 8px); bottom: var(--above-bar); max-width: 480px; margin: 0 auto; padding: 9px 12px 10px; background: #fffaf0; border: 2px solid #e2c48f; border-radius: 16px; box-shadow: 0 6px 18px rgba(29, 43, 31, .3); }
+.race-top { display: flex; align-items: center; gap: 8px; font-size: 13.5px; } .race-top b { background: #c0392b; color: #fff; border-radius: 8px; padding: 2px 8px; } .race-top span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .race-top .race-steps { flex: none; font-weight: 700; }
+.race-bar ol { list-style: none; margin: 7px 0 5px; padding: 0; display: flex; gap: 6px; }
+.race-bar li { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 3px 6px; border-radius: 12px; background: #f3e6cc; font-size: 13.5px; font-weight: 700; } .race-bar li.mine { background: #cfe8c4; }
+.race-bar li .face { width: 30px; height: 30px; flex: none; } .race-bar li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.race-bar p { margin: 0; font-size: 14px; line-height: 1.3; min-height: 2.6em; } .race-bar .race-mine { min-height: 0; margin-top: 2px; font-size: 13.5px; font-weight: 700; color: #2f6b2b; }
+.race-btns { display: flex; gap: 8px; margin-top: 7px; } .race-btns .btn { flex: 1; min-height: 44px; font-size: 14px; padding: 6px 10px; }
+.coach .face { width: 56px; height: 56px; } .coach-list { display: flex; gap: 8px; margin: 6px 0; } .coach-list .choice { flex: 1 1 0; min-width: 0; min-height: 52px; text-align: center; }
+.ploy { grid-column: 1 / -1; flex-basis: 100%; } .ploy p { margin: 4px 0; } .ploy > div { display: grid; gap: 6px; } .ploy .choice { min-height: 44px; margin: 0; padding: 8px 12px; } .ploy .choice b { font-size: 14.5px; }
+
+/* Conversations de l'équipe */
+.talk { background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 8px 12px 10px; margin: 8px 0; } .talk > .muted { margin: 0 0 4px; }
+.talk .say { display: flex; align-items: flex-end; gap: 8px; margin: 6px 0 0; } .talk .say.right { flex-direction: row-reverse; } .talk .say img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none; background: #fbf1dc; }
+.talk .say span { max-width: 78%; padding: 7px 11px; border-radius: 14px 14px 14px 4px; background: #f3e6cc; font-size: 14px; line-height: 1.3; } .talk .say.right span { border-radius: 14px 14px 4px 14px; background: #dcebcf; }
+.trail-name { flex-wrap: wrap; } .trail-name label { flex: 1 1 100%; } .trail-name div { display: flex; gap: 8px; width: 100%; } .trail-name .btn { flex: 1; min-height: 44px; font-size: 14.5px; }
+.postcard .park-name img { display: block; } .postcard p { margin: 0; } .postcard p span { display: block; } .postcard .card-view { display: block; width: 100%; border-radius: 10px; box-shadow: 0 4px 14px rgba(29, 43, 31, .3); margin: 8px 0; } .postcard .row { display: flex; gap: 8px; } .postcard .row .btn { flex: 1; min-height: 48px; }
+.feats .party-picks .btn { font-weight: 500; gap: 10px; line-height: 1.3; } .feats .party-picks img { width: 44px; height: 44px; object-fit: contain; flex: none; } .feats > .btn { width: 100%; margin-top: 10px; }
+.ad-reply { display: grid; gap: 6px; margin-top: 8px; } .ad-reply .btn { min-height: 44px; font-size: 14px; padding: 6px 14px; } .ad-back { border-left: 3px solid #c8901c; padding-left: 10px; }
+/* partenaires des contrats : le portrait reste en haut quand le texte est long */
+.partners > li { align-items: flex-start; flex-wrap: wrap; } .partners > li > .grow { flex: 1 1 0; min-width: 60%; } .partners > li > .btn { flex: 1 1 100%; margin-top: 4px; }
+.rows li img.group-pic, .event-box.with-scene img.group-pic { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; }
+.partners > li img.staff-face { width: 64px; height: 64px; }
+/* le mot du soir, sur l'écran de fin de journée */
+.evening { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-size: 14.5px; line-height: 1.3; }
+.evening img { width: 62px; height: 62px; border-radius: 12px; object-fit: cover; flex: none; } .evening b { display: block; }
+.rank { margin: 2px 0 6px; font-size: 14.5px; line-height: 1.35; text-align: center; } .rank b { display: block; font-size: 17px; color: #2a6334; }
+/* vu sur place : l'instant du jour, sur la fiche d'un bâtiment */
+.seen-here { margin: 8px 2px; padding-left: 10px; border-left: 3px solid #c9a46a; font-size: 14.5px; line-height: 1.35; font-style: normal; color: var(--ink-2); }
+/* le mot du shaper, sur la fiche d'une piste */
+.shaper-word { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14.5px; line-height: 1.35; }
+.shaper-word img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #c9a46a; flex: none; } .shaper-word b { display: block; }
+.dare { display: flex; align-items: center; gap: 10px; margin: 4px 0; font-size: 14.5px; line-height: 1.35; } .dare img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid #a582ff; background: #fbf1dc; }
+.farewell { margin: 10px 0; } .farewell p { margin: 8px 0; } .heir { display: flex; align-items: center; gap: 12px; } .heir img { width: 104px; height: 104px; object-fit: cover; border-radius: 12px; flex: none; }
+.trophy > img { width: 62px; height: 62px; border-radius: 10px; object-fit: cover; flex: none; align-self: flex-start; } .trophy > img.off { filter: grayscale(1); opacity: .5; } .trophy p { margin: 3px 0 5px; }
+.combo-pop i { font-style: normal; font-size: 15.5px; line-height: 1.3; color: #fff; background: rgba(40, 24, 6, .8); padding: 6px 14px; border-radius: 14px; width: max-content; max-width: 280px; margin-top: 4px; }
+.house-name { margin: 0 0 6px; font-weight: 600; font-size: 16px; color: var(--gold-text); }
+
+/* le tour du parc : la liste de ce qui se touche sur la carte aujourd'hui */
+.rounds ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.rounds li { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; font-size: 14.5px; line-height: 1.25; }
+.rounds li small { display: block; font-size: 12.5px; opacity: .75; }
+.rounds li em { font-style: normal; font-size: 12.5px; opacity: .75; white-space: nowrap; }
+.rounds li .tick { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #c9a468; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; }
+.rounds li.done .tick { background: #3f9a4a; border-color: #2f7a39; }
+.rounds .btn { margin-top: 10px; }
+.rounds .dog-head img { border-radius: 12px; }
+.overheard { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px 12px; background: #fffaf0; border: 2px solid #e2c48f; border-radius: 12px; }
+.overheard img { width: 34px; height: 34px; flex: none; } .overheard p { margin: 0; flex: 1; font-size: 14.5px; line-height: 1.35; } .overheard .btn { flex: none; }
+
+/* le dépliant de la montagne choisie, sous les trois cartes */
+.world-card.seen { outline: 3px solid var(--gold-deep); outline-offset: 1px; }
+.brochure ul { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.brochure li { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 12.5px; line-height: 1.25; }
+.brochure li img { width: 100%; max-width: 110px; aspect-ratio: 1; object-fit: contain; }
+.brochure .dog-head img { width: 76px; height: 76px; border-radius: 50%; } .brochure .btn { margin-top: 6px; }
+
+/* choisir un bâtiment : sa fiche reste en bas du panneau pendant qu'on parcourt la grille */
+.build-card.picked { border-color: var(--gold-deep); background: #fff6dc; }
+.pitch { position: sticky; bottom: -16px; z-index: 2; margin: 10px -14px -16px; padding: 12px 14px 14px; background: #fffaf0; border-top: 2px solid #e2c48f; box-shadow: 0 -6px 14px rgba(90,60,20,.14); }
+.pitch-head { display: flex; gap: 12px; align-items: center; } .pitch-head img { width: 64px; height: 64px; object-fit: contain; flex: none; } .pitch-head img.who { border-radius: 50%; object-fit: cover; }
+.pitch h3 { margin: 0 0 2px; font-size: 17px; } .pitch p { margin: 0; font-size: 14px; line-height: 1.35; } .pitch .pitch-says { margin: 8px 0 10px; }
+
+.shaper-idea { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 10px 12px; background: #fff6dc; border: 2px dashed #d9a441; border-radius: 12px; }
+.shaper-idea p { flex: 1; margin: 0; font-size: 14px; line-height: 1.35; } .shaper-idea .btn { flex: none; }
+
+/* l'affiche du format de course choisi */
+.poster { display: grid; grid-template-columns: 112px 1fr; gap: 6px 12px; align-items: center; margin: 10px 0; padding: 12px; background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; }
+.poster > img { width: 112px; height: 112px; object-fit: contain; } .poster h4 { margin: 0 0 2px; font-size: 18px; } .poster p { margin: 0; font-size: 14px; line-height: 1.35; } .poster .poster-says { margin-top: 6px; }
+.poster .poster-foot, .poster-pros { grid-column: 1 / -1; font-size: 13.5px; } .poster-pros { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .poster-pros span { display: inline-flex; align-items: center; gap: 5px; }
+.tier-word { display: block; margin-top: 2px; }
+
+/* le petit guide, dans le menu */
+.help.guide { padding: 2px 12px; } .guide summary { gap: 10px; min-height: 48px; } .guide summary img { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.guide dl { margin: 0 0 10px; } .guide dt { font-weight: 600; font-size: 14.5px; } .guide dd { margin: 0 0 8px; font-size: 14px; line-height: 1.35; }

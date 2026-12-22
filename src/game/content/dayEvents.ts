@@ -1,5 +1,7 @@
 // Événements du jour : ce qui rend chaque journée de la saison différente.
-// Fichier de données pur (types seulement), importé par data.ts.
+// Fichiers de données purs (types seulement), importé par data.ts.
+import { MORE_EVENTS } from './dayEvents2'
+import { ECHO_EVENTS } from './dayEvents3'
 import type { BuildingId, Weather, WorldId } from '../data'
 
 export interface EventDef {
@@ -18,6 +20,7 @@ export interface EventDef {
   level?: number // niveau du parc minimum
   world?: WorldId[]
   needs?: BuildingId // bâtiment requis
+  after?: string // décision déjà vécue : l'événement en est l'écho (dayEvents3.ts)
   weight?: number // fréquence relative (1 par défaut)
 }
 
@@ -44,7 +47,9 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'paques', scene: 'oeufs', name: 'Vacances de Pâques', desc: 'Une chasse aux œufs sur la piste verte attire les familles : +20 % d’affluence.', demand: 1.2, sat: 2, icon: 'sat-bon', months: [0], weight: 1.5 },
   { id: 'neige-tardive', scene: 'neige', name: 'Neige au sommet', desc: 'Dix centimètres sont tombés cette nuit. Beau, mais le départ est boueux.', demand: 0.8, sat: -1, wear: 1.6, icon: 'nuage', months: [0], world: ['alpes'] },
   { id: 'pont-mai', scene: 'vacanciers', name: 'Pont du mois de mai', desc: 'Tout le monde a posé son vendredi : +35 % d’affluence.', demand: 1.35, icon: 'calendrier', months: [1], weight: 2 },
-  { id: 'nature', scene: 'marmottes', name: 'Fête de la nature', desc: 'Un garde du parc naturel fait découvrir marmottes et rapaces. Les visiteurs repartent ravis.', demand: 1.1, sat: 4, icon: 'soleil', months: [1], weather: ['soleil', 'nuageux'] },
+  { id: 'nature', scene: 'marmottes', name: 'Fête de la nature', desc: 'Un garde du parc naturel fait découvrir marmottes et rapaces. Les visiteurs repartent ravis.', demand: 1.1, sat: 4, icon: 'soleil', months: [1], weather: ['soleil', 'nuageux'], world: ['alpes'] },
+  { id: 'nature-canyon', scene: 'mustang', name: 'Fête du désert', desc: 'Une garde du parc naturel montre où dorment les mustangs et ce que boivent les cactus. Les visiteurs repartent ravis, et assoiffés.', demand: 1.1, sat: 4, icon: 'soleil', months: [1], weather: ['soleil', 'nuageux'], world: ['canyon'] },
+  { id: 'nature-ile', scene: 'tortue', name: 'Fête du lagon', desc: 'Un garde de la réserve présente les tortues par leur prénom. Elles répondent, avec un peu de retard.', demand: 1.1, sat: 4, icon: 'soleil', months: [1], weather: ['soleil', 'nuageux'], world: ['ile'] },
   // --- été ---
   { id: 'musique', scene: 'concert', name: 'Fête de la musique', desc: 'Un groupe du village joue au pied des pistes : +20 % d’affluence et belle ambiance.', demand: 1.2, sat: 4, icon: 'son', months: [2], weather: ['soleil', 'nuageux'], weight: 1.5 },
   { id: 'canicule', scene: 'canicule', name: 'Canicule', desc: '36 degrés à l’ombre : 15 % de riders en moins, et la terre s’effrite.', demand: 0.85, sat: -2, wear: 1.5, icon: 'soleil', months: [2, 3, 4], weather: ['soleil'] },
@@ -79,6 +84,7 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'scolaire-musee', scene: 'scolaire', name: 'Visite scolaire au musée', desc: 'Dix-huit élèves découvrent le grand-bi à 10 h, puis filent sur les pistes.', demand: 1, group: { size: 18, kind: 'debutant', at: H(10) }, icon: 'riders', needs: 'musee', months: [0, 1, 2, 5, 6] },
   { id: 'banquet', scene: 'banquet', name: 'Banquet d’entreprise', desc: 'Seize collègues déjeunent au restaurant panoramique, puis descendent, prudemment.', demand: 1.05, group: { size: 16, kind: 'debutant', at: H(13) }, icon: 'riders', needs: 'resto' },
   { id: 'tyro-nuit', scene: 'mamie', name: 'Défi de la tyrolienne', desc: 'Le meilleur cri de la journée gagne un forfait. On vous entend de loin : +15 % d’affluence.', demand: 1.15, sat: 4, icon: 'son', needs: 'tyrolienne' },
+  { id: 'coupole-ouverte', scene: 'telescope', name: 'La grande nuit des étoiles', desc: 'L’observatoire ouvre sa coupole à tout le monde ce soir. On vient tôt pour avoir une chaise longue : +20 % d’affluence.', demand: 1.2, sat: 5, icon: 'nuit', needs: 'observatoire', weather: ['soleil', 'nuageux'] },
   { id: 'cure', scene: 'bains', name: 'Week-end récupération', desc: 'Massages et bains chauds après la descente : les riders repartent ravis.', demand: 1.1, sat: 7, icon: 'sat-bon', needs: 'spa', months: [0, 1, 5, 6] },
   { id: 'vue-cabine', scene: 'aube', name: 'Mer de nuages', desc: 'Le sommet dépasse du brouillard et la télécabine offre le spectacle : +25 % d’affluence.', demand: 1.25, sat: 4, icon: 'nuage', needs: 'telecabine', weather: ['nuageux'] },
   // --- petits riens et grands jours ---
@@ -111,4 +117,6 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'marche-plage', scene: 'chapeaux', name: 'Marché sur la plage', desc: 'Chapeaux tressés, mangues et musique au pied des pistes : +20 % d’affluence.', demand: 1.2, sat: 4, icon: 'star', world: ['ile'] },
   { id: 'arrivage', scene: 'bateau', name: 'Le bateau des vélos', desc: 'Une cargaison de vélos neufs débarque. Tout le port veut les essayer : +20 %.', demand: 1.2, sat: 2, icon: 'riders', world: ['ile'] },
   { id: 'cascade-pleine', scene: 'cascade', name: 'La cascade déborde', desc: 'Après la pluie, la baignade est magnifique. Les pauses s’allongent, les sourires aussi.', demand: 1.1, sat: 7, icon: 'star', world: ['ile'], weather: ['soleil', 'nuageux'] },
+  ...MORE_EVENTS,
+  ...ECHO_EVENTS,
 ]

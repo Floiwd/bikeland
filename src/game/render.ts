@@ -1,5 +1,6 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
-import { Application, Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
+import { elementGlance, parkingGlance } from './content/glances'
+import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
 import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
 import { loadTextures } from './assets'
@@ -13,10 +14,14 @@ import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
 import { Crowd } from './scene/crowd'
+import { Finale } from './scene/finale'
 import { Seasons } from './scene/seasons'
 import { Quality } from './scene/quality'
 import { Sky } from './scene/sky'
+import { Traffic } from './scene/traffic'
+import { HolidayTree } from './scene/noel'
 import { Sighting } from './scene/sighting'
+import { SurpriseView } from './scene/surprise'
 import { Wildlife } from './scene/wildlife'
 import type { Engine } from './engine'
 import { capOf, competToday, isBuilt, lotOf, parkLevel, tick, upgradeValue } from './sim'
@@ -28,6 +33,7 @@ const flat = (pts: { x: number; y: number }[]) => pts.flatMap((p) => [p.x, p.y])
 
 type SpriteKey = keyof typeof art.sprites
 const ART_SCALE = 0.5 // sprites dessinés à l'échelle du fond (×2)
+const FREE_LOT = 'terrain libre' // masqué sur les photos
 const CABLE_H = 38 // hauteur du câble du télésiège
 const CABLE_GAP = 11 // écart entre câble montant et descendant
 const SEAT_SCALE = 0.19
@@ -35,7 +41,7 @@ const ELEMENT_SCALE = 0.23
 /** aménagements dessinés vers la gauche, à retourner quand la piste part à droite */
 const LEFTWARD = new Set(['gap', 'northshore', 'baleine', 'bascule', 'escalier', 'rampe'])
 /** bois et eau : pas de teinte du sol */
-const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe', 'rondin', 'quarter', 'dalle', 'pont'])
+const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe', 'rondin', 'quarter', 'dalle', 'pont', 'tremplin', 'cascade'])
 const BUILDING_SCALE = 0.72 // bâtiments un peu agrandis : le village a de la place
 
 /** Ombre douce au sol, étirée vers le bas à droite comme sur la planche de style. */
@@ -71,9 +77,10 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const base = import.meta.env.BASE_URL + 'art/'
   const files: Record<string, string> = { background: base + BG_FILE }
   for (const [k, v] of Object.entries(art.sprites)) if (!SKIP.test(k)) files[k] = base + v.file
+  files.solaire = base + 'solaire-mat.png' // les pales tournent à part
   for (const [id, f] of Object.entries(FRICHES)) files['friche-' + id] = base + f.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
-  for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent']) files[k] = `${base}ui/${k}.png`
+  for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent', 'ico-trophee-or']) files[k] = `${base}ui/${k}.png`
   // la barre de chargement compte aussi l'atlas des animations, sinon elle finit avant lui
   let texPart = 0, atlasPart = 0
   const progress = () => onProgress?.(texPart * 0.7 + atlasPart * 0.3)
@@ -120,7 +127,10 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     if (!engine.selection && engine.digAt(at.x, at.y)) return
     // 22 px d'écran autour du doigt : assez pour attraper un rider qui roule, sans gêner la carte
     if (!engine.selection && engine.snapAnimal(at.x, at.y, 26 / world.scale.x)) return
+    if (!engine.selection && engine.pickSurprise(at.x, at.y, 26 / world.scale.x)) return
+    if (!engine.selection && tree.hit(at.x, at.y)) { engine.openGift(); return }
     if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
+    if (!engine.selection && engine.touchLandmark(at.x, at.y)) return
     engine.select(null)
   })
   world.addChild(bg)
@@ -212,11 +222,12 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           }
         }
         const b = st.building
-        onTap(c, () => (b === 'parking' ? engine.showToast('Parking : les riders arrivent ici') : engine.select({ type: 'building', id: b })))
+        onTap(c, () => (b === 'parking' ? engine.showToast(parkingGlance()) : engine.select({ type: 'building', id: b })))
       } else {
         // dalle libre : losange + panneau en bois
         const g = new Graphics()
         const w = 62, h = 32
+        c.label = FREE_LOT
         const locked = !st.owned && parkLevel(s) < def.level
         g.poly([0, -h, w, 0, 0, h, -w, 0]).fill({ color: st.owned ? 0xffe9a8 : 0xffffff, alpha: st.owned ? 0.35 : 0.15 })
           .stroke({ width: 2.5, color: st.owned ? 0xffd23f : 0xffffff, alpha: locked ? 0.4 : 0.9 })
@@ -246,12 +257,17 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   frames.piece = new Texture({ source: tex['ico-argent'].source, defaultAnchor: { x: 0.5, y: 0.5 } })
   const juice = new Juice(fx)
   let juiceState = engine.state
-  const crowd = new Crowd(depth, frames, shadowTex)
+  const crowd = new Crowd(depth, frames, shadowTex, fx)
   const ceremony = new Ceremony(depth, frames, fx)
+  const finale = new Finale(riders, fx)
+  riders.racers = finale.riders
   const life = new BuildingLife(depth, frames, shadowTex, fx)
   const sky = new Sky(frames, fx)
   const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
   const animal = new Sighting(depth, shadowTex, fx)
+  const tree = new HolidayTree(depth, shadowTex, fx)
+  const surprise = new SurpriseView(depth, shadowTex, fx)
+  const traffic = new Traffic(depth, frames, shadowTex)
   const seasons = new Seasons(depth, frames, fx)
   world.addChildAt(seasons.ground, world.getChildIndex(overlay))
   world.addChildAt(sky.shadows, world.getChildIndex(overlay))
@@ -462,8 +478,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           const natural = LEFTWARD.has(el) ? -1 : 1
           sp.scale.set(size * (p.dx * natural < 0 ? -1 : 1), size)
           if (!OWN_COLOR.has(el)) sp.tint = SOIL.element
-          sp.zIndex = el === 'tunnel' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc
-          onTap(sp, () => engine.showToast(`${elementById(el).name} (+${elementById(el).fun} de fun)`))
+          sp.zIndex = el === 'tunnel' || el === 'cascade' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc et derrière l'eau
+          onTap(sp, () => engine.showToast(elementGlance(el)))
           depth.addChild(sp)
           elementSprites.push(sp)
           placedSlots[`${def.id}-${i}`] = el
@@ -566,6 +582,14 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   layout()
   app.renderer.on('resize', layout)
 
+  engine.photo = () => {
+    const hidden = [bubbles, floaters, slotsLayer, labels, ...lotViews.filter((c) => c.label === FREE_LOT)].filter((c) => c.visible)
+    for (const c of hidden) c.visible = false
+    try {
+      const z = world.scale.x, w = app.screen.width / z, h = app.screen.height / z
+      return app.renderer.extract.canvas({ target: world, frame: new Rectangle(-world.x / z, -world.y / z, w, h), resolution: Math.min(4, 1100 / w) }) as HTMLCanvasElement
+    } finally { for (const c of hidden) c.visible = true }
+  }
   engine.toScreen = (x, y) => ({ x: world.x + x * cam.zoom, y: world.y + y * cam.zoom })
 
   let lastFocus = 0
@@ -598,6 +622,9 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
     if (engine.focus && engine.focus.id !== lastFocus) { lastFocus = engine.focus.id; cam.flyTo(engine.focus.x, engine.focus.y) }
     cam.setInset(engine.hunting ? HUNT_BAR : BAR)
+    finale.update(engine.paused ? 0 : dt, s)
+    // entre deux manches, la caméra attend à l'arrivée ; elle lâche si le joueur touche la carte
+    if (engine.chasing) engine.chasing = finale.live && (!finale.leader || cam.chase(finale.leader.x, finale.leader.y, ticker.deltaMS))
     cam.update(ticker.deltaMS)
     const now = performance.now() / 1000
     const wet = s.weather === 'pluie' || s.weather === 'orage'
@@ -610,14 +637,18 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     if (seasons.update(dt, now, s, view)) for (const sp of [bg, ...overlaySprites]) sp.tint = seasons.tint
     wildlife.update(dt, now, s, view, sky.night)
     animal.update(dt, now, s)
-    crowd.update(now, s.dayOver <= 0)
+    surprise.update(dt, s)
+    tree.update(dt, s)
+    crowd.update(dt, now, s.dayOver <= 0, finale.riders)
     ceremony.update(dt, now, s.dayOver <= 0)
+    life.wind = sky.wind
+    traffic.update(engine.paused ? 0 : dt, s, s.dayOver <= 0)
     life.update(engine.paused ? 0 : dt, s.dayOver <= 0, view, sky.night)
     riders.view = view
     riders.near = Math.max(0, Math.min(1, (z - 0.6) / 1.8))
     if ((soundT += dt) > 0.3) {
       soundT = 0
-      setScene({ weather: s.weather, hour: s.time / 60, near: riders.near, ...placeAt(s, view, s.dayOver <= 0 && !engine.paused, sky.night), race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
+      setScene({ weather: s.weather, hour: s.time / 60, near: riders.near, ...placeAt(s, view, s.dayOver <= 0 && !engine.paused, sky.night, engine.paused ? null : traffic.nearest(view.x + view.w / 2, view.y + view.h / 2)), race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
     }
 
     // sièges du télésiège : boucle montante

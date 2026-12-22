@@ -2,6 +2,7 @@
 // Mega Ride copie chaque jour ce que le parc a fait la veille, plus ou moins bien : on le bat en progressant.
 import type { GameState } from '../state'
 import { parkLevel } from '../sim'
+import { PLOY_CUT, foiled } from './ploys'
 import { addJournal, count } from './state'
 
 export const DUEL_DAYS = 7
@@ -66,14 +67,16 @@ export function duel(s: GameState): Duel | null {
     rival += copy(kind, eve, h.day, duelWins(s))
   }
   const by = kind === 1 ? Math.max(1, days.length) : 1 // la satisfaction est une moyenne
-  return { kind, from, day: days.length, score: score / by, rival: rival / by }
+  rival /= by
+  if (foiled(s, from)) rival = kind === 1 ? rival - PLOY_CUT / 2 : rival * (1 - PLOY_CUT / 100)
+  return { kind, from, day: days.length, score: score / by, rival: Math.max(0, rival) }
 }
 
 function start(s: GameState) {
   const kind = (duelWins(s) + duelLosses(s)) % DUEL_KINDS.length
-  set(s, 'debut', s.totalDays); set(s, 'terrain', kind)
+  set(s, 'debut', s.totalDays); set(s, 'terrain', kind); set(s, 'riposte', 0)
   const k = DUEL_KINDS[kind]
-  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `Mega Ride te défie. ${k.rule} Le score est dans Gestion, onglet Vie.`, img: IMG })
+  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `Mega Ride te défie. ${k.rule} Une rumeur court sur son plan : elle t’attend dans Gestion, onglet Vie.`, img: IMG })
 }
 
 function finish(s: GameState, d: Duel) {

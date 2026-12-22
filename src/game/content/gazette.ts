@@ -1,8 +1,14 @@
 // La gazette locale : une édition par semaine, écrite d'après ce qui s'est vraiment passé au parc.
+import { LOCALS, chaptersOf } from './regulars'
 import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { fairPrice, isBuilt, pisteFun } from '../sim'
 import { species } from './animals'
+import { featsDone } from './feats'
+import { surprisesFound } from './surprises'
+import { tripsSeen } from './trips'
+import { nightsSeen } from './nights'
+import { excusesHeard } from './excuses'
 import { partyReport, lower } from './festival'
 import { guideReport } from './guide'
 import { graduates } from './pupils'
@@ -46,6 +52,8 @@ interface Angle { id: string; img: string; weight: number; when: (s: GameState, 
 
 /** Ce qui date de moins d'une semaine, d'après un compteur de jour. */
 const lately = (s: GameState, key: string) => { const d = s.content.counters[key]; return Number.isFinite(d) && s.totalDays - d >= 0 && s.totalDays - d <= 7 }
+/** Cette décision s'est présentée dans la semaine. */
+const told = (s: GameState, id: string) => { const d = s.content.seen[id]; return Number.isFinite(d) && s.totalDays - d >= 0 && s.totalDays - d <= 7 }
 const party = (s: GameState) => (lately(s, 'fete:jour') ? partyReport(s) : null)
 const note = (s: GameState) => (lately(s, 'guide:jour') ? guideReport(s) : null)
 
@@ -79,6 +87,38 @@ export const ANGLES: Angle[] = [
   { id: 'megaride', img: 'histoires/victoire', weight: 6, when: (s) => (s.content.counters['duel:gagnes'] ?? 0) > 0, title: () => 'Mega Ride : « Nous n’avons pas perdu, nous avons partagé »', lead: () => 'Le directeur du parc voisin a commenté sa défaite pendant quarante minutes. Notre dictaphone a demandé une pause.' },
   // toujours possibles
   { id: 'comptoir', img: 'histoires/cafetiere', weight: 1, when: () => true, title: () => 'Le café du parc, ce lieu de pouvoir', lead: () => 'C’est là, entre deux tartines, que se décide l’avenir des virages. Nous y avons passé la semaine, par pure conscience professionnelle.' },
+  { id: 'direct', img: 'histoires/roger', weight: 9, when: (s) => s.totalDays - (s.content.counters['direct:jour'] ?? -99) <= 7, title: () => 'Papi Roger au micro : la sono a survécu', lead: (s) => `La finale commentée en direct a réveillé trois villages. ${s.content.championship.results[0]?.podium[0] ?? 'Le vainqueur'} a gagné, dit-on. Personne n’a entendu le nom, Roger criait.` },
+  { id: 'excuses', img: 'histoires/photochute', weight: 4, when: (s) => excusesHeard(s) >= 3, title: () => 'Chutes : ce n’était jamais leur faute', lead: (s) => `Le parc tient un livre des excuses. ${excusesHeard(s)} pages déjà. Les animaux du secteur ont pris un avocat.` },
+  { id: 'riposte', img: 'histoires/directeur', weight: 6, when: (s) => (s.content.counters['duel:dejoues'] ?? 0) > 0, title: () => 'Mega Ride : un plan génial, encore raté', lead: () => 'Le directeur parle d’une fuite. Son stagiaire a tout raconté à la boulangerie, à la poste, puis à la boulangerie.' },
+  { id: 'farfelus', img: 'histoires/critique', weight: 5, when: (s) => featsDone(s) >= 2, title: (s) => `${featsDone(s)} records, et un notaire épuisé`, lead: () => '« J’ai fait dix ans d’études pour compter des tutus », confie l’homme de loi. Il précise que ce sont ses meilleures années.' },
+  { id: 'surprises', img: 'surprises/canard', weight: 5, when: (s) => surprisesFound(s) >= 3, title: () => 'Mais qui pose tout ça ?', lead: (s) => `${surprisesFound(s)} objets ramassés au bord des pistes. La gendarmerie n’a pas de piste. Le parc, si, et c’est bien le problème.` },
+  { id: 'voyages', img: 'voyages/ligurie', weight: 5, when: (s) => tripsSeen(s) >= 2, title: () => 'Ils sont partis à trois, ils reviennent avec onze histoires', lead: (s) => `${tripsSeen(s)} destinations au compteur du minibus du club. Le compteur, lui, est resté bloqué quelque part après la première.` },
+  { id: 'nuits', img: 'histoires/nuit', weight: 5, when: (s) => nightsSeen(s) >= 2, title: () => 'Que font-ils là-haut, le soir ?', lead: () => 'Des lumières, des rires, un accordéon. Notre journaliste est monté vérifier à dix-neuf heures. Il n’a pas rendu son article.' },
+  { id: 'nuits2', img: 'nuits/pleinelune', weight: 5, when: (s) => nightsSeen(s) >= 10, title: () => 'La montagne ne ferme pas, elle baisse la lumière', lead: (s) => `${nightsSeen(s)} soirées déjà racontées dans le carnet du parc. Notre journaliste a demandé un horaire de nuit. Le journal a demandé un journaliste de jour.` },
+  { id: 'parrain', img: 'histoires/maillots', weight: 7, when: (s) => !!s.content.championship.sponsored && (s.content.counters['coach:place'] ?? 0) > 0, title: (s) => `Dans la roue de ${s.content.championship.sponsored}`, lead: () => 'Notre journaliste a suivi une séance d’entraînement aux couleurs du parc. Il a tenu quatre minutes, dont trois à lacer ses chaussures.' },
+  { id: 'manuel', img: 'histoires/scolaire', weight: 1, when: () => true, title: () => 'Le vélo entre au programme de l’école', lead: () => 'Lecture, calcul, dérapage. Les parents demandent des cours du soir. Les enfants proposent de les donner.' },
+  { id: 'meteo', img: 'histoires/buse', weight: 1, when: () => true, title: () => 'Météo : nous nous excusons pour samedi', lead: () => 'Nous avions annoncé un grand soleil. Notre spécialiste regardait la mauvaise fenêtre. Il a été changé de bureau.' },
+  { id: 'statue', img: 'histoires/plaque', weight: 1, when: () => true, title: () => 'Une statue pour l’inventeur de la pause', lead: () => 'La souscription est ouverte. Le sculpteur s’est arrêté à mi-hauteur, par respect pour le sujet.' },
+  { id: 'chronique-genou', img: 'histoires/secours', weight: 1, when: () => true, title: () => 'La chronique du genou', lead: () => 'Le gauche sent la pluie, le droit sent le vent. Le docteur du village envisage de remplacer la station météo.' },
+  { id: 'formats', img: 'histoires/sprint', weight: 4, when: (s) => (s.content.counters.races ?? 0) >= 3, title: (s) => `${n(s.content.counters.races ?? 0)} courses, et toujours pas de perdant`, lead: () => 'Tous les coureurs battus ont une explication. Nous les publierons dans un numéro spécial, en trois volumes.' },
+  { id: 'gadoue', img: 'histoires/boue', weight: 4, when: (s) => (s.content.counters.races ?? 0) >= 15, title: () => 'Gadoue : la teinturière demande une trêve', lead: () => 'Elle a rendu quarante maillots de la même couleur. Leurs propriétaires se les sont échangés sans rien dire.' },
+  { id: 'saluts', img: 'histoires/duo', weight: 4, when: (s) => (s.content.counters.saluts ?? 0) >= 30, title: () => 'Ici, on vous dit bonjour, et on le pense', lead: (s) => `Déjà ${n(s.content.counters.saluts ?? 0)} riders salués en personne. Certains redescendent exprès pour l’être une deuxième fois.` },
+  { id: 'fresque', img: 'histoires/fresque', weight: 4, when: (s) => told(s, 'piste-fresque'), title: () => 'Un mur, un oiseau, zéro contravention', lead: () => 'La fresque du wallride attire les curieux. « Je la comprends mieux à trente à l’heure », assure un critique d’art, casque sur la tête.' },
+  { id: 'cadenas', img: 'histoires/cadenas', weight: 4, when: (s) => told(s, 'piste-cadenas'), title: () => 'L’amour pèse deux cents kilos', lead: () => 'Le pont suspendu a été pesé, avec ses cadenas. Un plongeur propose de remonter les clés du ravin. Certains couples ont refusé.' },
+  { id: 'rocher', img: 'histoires/rocher', weight: 4, when: (s) => told(s, 'piste-rocher'), title: () => 'Affaire du rocher : un suspect très bien fleuri', lead: () => 'Il pesait quatre-vingt-dix kilos et répondait au nom de Gérard. Ses proches, une trentaine de cailloux, attendent son retour.' },
+  { id: 'chauves', img: 'histoires/chauves', weight: 4, when: (s) => told(s, 'piste-chauves'), title: () => 'Elles vivent la tête en bas et ne se plaignent pas', lead: () => 'Les chauves-souris du tunnel ont été recensées : onze, toutes de bonne humeur. Notre reporter a crié une fois. Il s’en excuse.' },
+  { id: 'telescope', img: 'histoires/telescope', weight: 3, when: (s) => isBuilt(s, 'observatoire'), title: () => 'La Lune, vue du parc : « Des virages intéressants »', lead: () => 'Depuis l’ouverture de l’observatoire, les shapeurs veulent tous copier le même cratère. Il fait quatre-vingts kilomètres de large.' },
+  { id: 'cascade', img: 'histoires/arcenciel', weight: 3, when: (s) => PISTES.some((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes('cascade')), title: () => 'Propres avant même la station de lavage', lead: () => 'Le passage sous la cascade rend les vélos impeccables pendant onze secondes. Puis vient la terre. Les riders se disent comblés.' },
+  { id: 'lucette', img: 'histoires/tirefesses2', weight: 5, when: (s) => told(s, 'saga-lucette4'), title: () => 'Lucette, 87 ans, reprend du service', lead: () => 'Le tire-fesses de 1958 tourne à nouveau. « Ne vous retournez pas », répète-t-elle à chacun. Tout le monde se retourne. Elle sourit.' },
+  { id: 'dolores', img: 'histoires/radiopirate2', weight: 5, when: (s) => told(s, 'saga-radio4'), title: () => 'Radio Coyote : cinquante ans d’antenne, un auditeur', lead: () => 'Ils sont désormais des centaines. Dolores continue d’annoncer la météo de 1974. Nos services météo ont demandé à la rencontrer.' },
+  { id: 'teva', img: 'histoires/bouteille2', weight: 5, when: (s) => told(s, 'saga-bouteille4'), title: () => 'Il a traversé la mer pour une pente', lead: () => 'Teva a descendu sa première piste, puis l’a remontée à pied pour vérifier. Il confirme : « Elle penche vraiment. »' },
+  { id: 'firmin', img: 'objets/montre', weight: 5, when: (s) => chaptersOf(s, 'firmin') >= 5, title: () => 'Ils avaient rendez-vous il y a trente et un ans', lead: () => 'L’un lisait 10 h 17, l’autre 17 h 10. Firmin et Lucien se sont enfin trouvés en bas des pistes. L’horloger du village parle d’« un cas très instructif ».' },
+  { id: 'odette', img: 'objets/gateau', weight: 5, when: (s) => chaptersOf(s, 'odette') >= 5, title: () => 'Le gâteau qui se prépare en descendant', lead: () => 'La recette d’Odette commence par « Prendre un vélo ». Trois lecteurs l’ont essayée. Deux gâteaux sont arrivés, et tous les lecteurs.' },
+  { id: 'wanda', img: 'objets/canard', weight: 5, when: (s) => chaptersOf(s, 'wanda') >= 5, title: () => 'Roue arrière : un canard entre au jury', lead: () => 'Dix-sept secondes pour Wanda, et un arbitre en plastique que personne n’ose contester. La fédération réfléchit. Le canard flotte.' },
+  { id: 'ulysse', img: 'objets/ukulele', weight: 5, when: (s) => chaptersOf(s, 'ulysse') >= 5, title: () => 'La grille des tarifs, en do majeur', lead: () => 'Chaque mardi, Ulysse et sa complice chantent les prix du parc dans la file. On vient de loin, et on repart avec le tarif réduit dans la tête.' },
+  { id: 'perle', img: 'objets/carte', weight: 5, when: (s) => chaptersOf(s, 'perle') >= 5, title: () => 'La carte des endroits où il ne se passe rien', lead: () => 'Perle y a mis des cailloux, un banc et un silence. La mairie voulait y ajouter la mairie. Perle a répondu qu’elle passerait écouter.' },
+  { id: 'kevin', img: 'objets/chaussette', weight: 5, when: (s) => chaptersOf(s, 'kevin') >= 5, title: () => 'La chaussette rayée est retrouvée, fin des recherches', lead: () => 'Elle était dans l’autre. Les neuf chaussettes confiées à Kévin cherchent toujours leur propriétaire. Se présenter au bureau, avec le pied.' },
+  ...LOCALS.map((x): Angle => ({ id: x.id, img: x.img, weight: 5, when: (s) => chaptersOf(s, x.id) >= 5, title: () => x.une.title, lead: () => x.une.lead })),
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },
   { id: 'dictionnaire', img: 'histoires/carnet', weight: 1, when: () => true, title: () => 'Parlez-vous le rider ?', lead: () => '« Ça passe » signifie « je n’ai pas regardé ». « Petite montée » signifie « prends à manger ». Notre lexique complet, à découper.' },
   { id: 'sondage', img: 'histoires/randonneurs', weight: 1, when: () => true, title: () => 'Sondage : 100 % des riders ont mal quelque part', lead: () => 'Parmi eux, 94 % reviennent le lendemain. Les 6 % restants sont revenus le soir même.' },
@@ -101,7 +141,7 @@ export const SAGA = [
   'À VENDRE tandem, un seul tour, à cause d’un heureux événement. Cherchons plutôt une remorque. R. et P.',
   // deuxième histoire : le nain de jardin de M. Bouvier
   'DISPARU nain de jardin, bonnet rouge, air sérieux. Récompense. M. Bouvier, 4, chemin du Lavoir.',
-  'REÇU une carte postale signée de mon nain. Il est au sommet de la noire. Il dit qu’il va bien. M. Bouvier.',
+  'REÇU une carte postale signée de mon nain. Il est au départ de la rouge. Il dit qu’il va bien. M. Bouvier.',
   'AU NAIN. Rentre, les géraniums te demandent. M. Bouvier.',
   'REÇU une photo : il porte maintenant un casque. Au moins, il est prudent. M. Bouvier.',
   'À CELUI QUI PROMÈNE MON NAIN. Il craint le gel. Il y a une petite écharpe sur ma boîte aux lettres. M. Bouvier.',
@@ -112,6 +152,28 @@ export const SAGA = [
   'RETROUVÉ ! Il m’attendait sur le banc du bas, avec son casque et une gaufre. M. Bouvier.',
   'À CELUI QUI L’A PROMENÉ. Reprenez-le quand vous voulez. Moi aussi, d’ailleurs. M. Bouvier.',
   'À DONNER géraniums, à qui saura leur parler. Le nain et moi sommes en descente jusqu’à dimanche. M. Bouvier.',
+  // troisième histoire : la boîte à livres
+  'QUI a posé une boîte à livres en haut de la bleue ? Il n’y a qu’un livre dedans, sur les poules. La navette.',
+  'RENDEZ le livre sur les poules. Je n’avais pas fini. Une lectrice.',
+  'LE LIVRE est revenu. Il manque la page 112. Quelqu’un sait-il ce que fait la poule ? Une lectrice.',
+  'À LA LECTRICE. La poule s’en va. Je n’ai pas supporté, j’ai arraché la page. Pardon. Un rider.',
+  'AU RIDER. Où va-t-elle ? Une lectrice.',
+  'À LA LECTRICE. Page 113, elle traverse la route. Personne ne dit pourquoi. Un rider.',
+  'NOUS SOMMES quarante à lire ce livre. Merci de noter votre page au crayon, et de cesser de raconter la fin. La navette.',
+  'L’AUTEURE du livre est venue au parc. Elle ne savait pas qu’elle avait des lecteurs. Elle a pleuré, puis elle a pris la bleue. La navette.',
+  'L’AUTEURE écrit une suite. La poule a un vélo. Une lectrice, très émue.',
+  'LA BOÎTE À LIVRES est pleine. Nous en posons une deuxième. Elle ne contient qu’un livre, sur les canards. La navette.',
+  // quatrième histoire : la cloche du maire
+  'DISPARUE cloche de la mairie, bronze, quatre-vingts kilos. Le village vit sans heure depuis lundi. Le maire.',
+  'NOUS CHERCHONS quelqu’un de très fort, ou quatre personnes moyennes. La gendarmerie.',
+  'DEPUIS que la cloche a disparu, je dors très bien. Ce n’est pas un aveu. Un voisin de la mairie.',
+  'ENTENDU un « dong » en bas de la rouge, à midi. Puis un autre, à midi cinq. Un rider inquiet.',
+  'LE « DONG » vient d’un vélo. Il passe trop vite pour qu’on l’arrête. Très bon pilote. La gendarmerie.',
+  'À CELUI QUI ROULE AVEC MA CLOCHE. Comment freinez-vous ? Sincèrement. Le maire.',
+  'AU MAIRE. Je ne freine pas. J’avais demandé une sonnette au magasin, on m’a dit « prenez plus gros ». Le pilote.',
+  'AU PILOTE. Rendez-la et je vous offre une sonnette normale, et la médaille du village. Le maire.',
+  'LA CLOCHE est revenue. Elle sonne l’heure, la demie, et chaque fois que quelqu’un gagne au parc. Le maire.',
+  'JE NE DORS PLUS, mais je connais tous les résultats. Un voisin de la mairie.',
 ]
 export const ADS = [
   'VENDS vélo de course, jamais servi en descente, jamais servi en montée non plus.',
@@ -125,15 +187,27 @@ export const ADS = [
   'TROUVÉ chaussure droite sur le toit de la navette. Nous sommes inquiets pour la suite.',
   'CHERCHE le monsieur qui a dit « suivez-moi, je connais ». Nous sommes rentrés jeudi.',
   'VENDS compteur de vélo. Ses chiffres sont vexants.',
-  'À DONNER chaton très calme, élevé au bord d’une piste noire. Plus rien ne l’étonne.',
+  'À DONNER chaton très calme, élevé au bord d’une piste rouge. Plus rien ne l’étonne.',
   'REMPLACE selle dure par selle confortable. Urgent. Vraiment.',
   'CHERCHE témoins de mon saut de samedi. Personne ne me croit.',
   'VENDS remorque enfant. L’enfant a dix-neuf ans.',
   'RECHERCHE recette du cookie du snack. Offre en échange celle de ma grand-mère, qui n’est pas au courant.',
-  'ATELIER de respiration avant départ de piste noire. On inspire, on expire, on y va quand même.',
+  'ATELIER de respiration avant départ de piste rouge. On inspire, on expire, on y va quand même.',
   'PERDU la notion du temps, dimanche. Ne pas rapporter.',
   'VENDS trottinette. J’ai compris.',
   'CHERCHE maison près du parc, trois chambres, garage pour onze vélos.',
+  'VENDS tente deux places. Nous étions deux. Le sanglier aussi.',
+  'CHERCHE professeur de patience. Répondre vite.',
+  'PERDU pari contre ma fille de six ans. Cherche tutu, taille XXL.',
+  'ÉCHANGE belle-mère très gentille contre place dans la navette de neuf heures.',
+  'VENDS carte du parc dessinée de mémoire. Quelques surprises.',
+  'CHERCHE groupe de musique pour encourager mon mari dans la montée. Durée : longue.',
+  'TROUVÉ dentier au bas de la rouge. Il sourit encore.',
+  'LOUE mon jardin aux riders fatigués. Hamac, citronnade, silence de ma part.',
+  'VENDS réveil. Il gagne toujours.',
+  'CHERCHE traducteur pour comprendre mon mécanicien.',
+  'DONNE cours de chute. Vingt ans d’expérience, aucun jour de repos.',
+  'RECHERCHE le nom de la personne qui m’a dit « belle trajectoire » en 1998.',
 ]
 export const TIPS = [
   'BÉLIER. Vous foncerez. Le virage aussi.',
@@ -148,6 +222,18 @@ export const TIPS = [
   'CAPRICORNE. Vous monterez sans vous plaindre. Vos amis se plaindront pour vous.',
   'VERSEAU. Gourde pleine, cœur léger. Attention à l’inverse.',
   'POISSONS. Le gué vous appelle. Ne répondez pas.',
+  'BÉLIER. Vous arriverez premier à la buvette, et c’est bien là l’essentiel.',
+  'TAUREAU. On vous proposera un raccourci. Prenez un sandwich.',
+  'GÉMEAUX. L’un de vous voudra la bleue, l’autre la rouge. Prenez deux vélos.',
+  'CANCER. Vous reculerez pour mieux sauter. Puis vous reculerez encore.',
+  'LION. Votre casque cache vos cheveux. Le monde s’en remettra.',
+  'VIERGE. Vous compterez vos rayons. Il en manque un. Il n’en manque pas.',
+  'BALANCE. Vous pèserez le pour, le contre, et votre sac. Trop lourd.',
+  'SCORPION. Un vieil ennemi vous tendra la main. Prenez-la, vous êtes dans le fossé.',
+  'SAGITTAIRE. Votre selle est trop basse depuis mars. Tout s’explique.',
+  'CAPRICORNE. Le sommet vous appartient. La navette est fermée.',
+  'VERSEAU. Averse localisée. Localisée sur vous.',
+  'POISSONS. Vous nagerez dans le bonheur, puis dans la flaque du quatrième virage.',
 ]
 
 /** Le fait illustré de la semaine, raconté au journal du parc. */

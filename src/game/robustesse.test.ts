@@ -59,6 +59,25 @@ describe('autres montagnes', () => {
   }, 120_000)
 })
 
+// Les autres montagnes n'ont que trois pistes, avec d'autres identifiants : tout récit rangé par piste doit les connaître.
+describe('récits des pistes hors des Alpes', () => {
+  for (const world of ['canyon', 'ile']) it(world, async () => {
+    vi.stubGlobal('localStorage', fakeStorage({ 'bikeland-world': world }))
+    vi.resetModules()
+    const s = (await import('./state')).newGame()
+    const { PISTES } = await import('./data')
+    const { openTrail } = await import('./content/openings')
+    const { lightUp, nightView } = await import('./content/lights')
+    const legends = (await import('./content/legends')).LEGENDS[world as 'ile']
+    for (const p of PISTES) {
+      expect(openTrail(s, p.id), p.id).toBe(p.unlockCost > 0)
+      expect(lightUp(s, p.id), p.id).toBe(true)
+      expect(nightView(p.id)).not.toBe('')
+      expect(legends[p.id].length).toBeGreaterThan(0)
+    }
+  })
+})
+
 describe('exploits de prix', () => {
   const earn = (price?: [number, number]) => {
     const s = newGame()

@@ -3,9 +3,12 @@ import { PISTES, STYLE, WORLD_ID, type Level, type Style, type WorldId } from '.
 import type { GameState } from '../state'
 import { pisteFun } from '../sim'
 import { addJournal, count } from './state'
+import { proFace } from './autographs'
+import { resetCoach } from './coach'
+import { notePodium } from './podiums'
 import { TEAM, teamRider } from './team'
 
-export type FormatId = 'descente' | 'slopestyle' | 'enduro' | 'xc' | 'nocturne' | 'fourcross' | 'relais' | 'classique'
+export type FormatId = 'descente' | 'slopestyle' | 'enduro' | 'xc' | 'nocturne' | 'fourcross' | 'relais' | 'classique' | 'eliminatoire' | 'epoque' | 'duo' | 'gadoue'
 export interface RaceFormat {
   id: FormatId
   name: string
@@ -15,6 +18,8 @@ export interface RaceFormat {
   weights: Record<Style, number> // qualités récompensées chez les coureurs
   lit?: boolean
   crowd: number // multiplicateur du billet spectateur
+  after?: number // courses organisées avant de pouvoir le choisir
+  img?: string // annonce du nouveau format, dans art/histoires
 }
 /** La course mythique de chaque montagne. */
 const CLASSICS: Record<WorldId, Pick<RaceFormat, 'name' | 'desc' | 'weights'>> = {
@@ -31,7 +36,27 @@ export const FORMATS: RaceFormat[] = [
   { id: 'fourcross', name: 'Quatre de front', desc: 'Quatre coureurs, une seule trajectoire. Les coudes parlent.', tip: 'autant de sauts que d’éléments de flow', levels: ['bleue', 'rouge'], weights: { flow: 0.45, saut: 0.45, technique: 0.1 }, crowd: 1.2 },
   { id: 'relais', name: 'Relais des clubs', desc: 'Un tour chacun, un bidon en guise de témoin, et beaucoup de cris.', tip: 'des éléments tous différents', levels: ['verte', 'bleue'], weights: { flow: 0.4, saut: 0.2, technique: 0.4 }, crowd: 1.15 },
   { ...CLASSICS[WORLD_ID], id: 'classique', tip: 'une piste en parfait état', levels: ['rouge', 'noire'], crowd: 1.3 },
+  // Formats gagnés en organisant des courses. Toujours ajouter à la fin : le favori de Roger dépend de la place.
+  { id: 'eliminatoire', name: 'Dernier dehors', desc: 'À chaque manche, le dernier rentre à la buvette. À la fin, la buvette est pleine et il reste un coureur.', tip: 'autant de flow que de sauts et de technique', levels: ['bleue', 'rouge', 'noire'], weights: { flow: 0.34, saut: 0.33, technique: 0.33 }, crowd: 1.25, after: 3, img: 'sprint' },
+  { id: 'epoque', name: 'Vélos d’époque', desc: 'Des vélos sans suspension, des freins sans conviction, des combinaisons fluo réglementaires.', tip: 'beaucoup d’éléments, mais aucun saut', levels: ['verte', 'bleue'], weights: { flow: 0.35, saut: 0, technique: 0.65 }, crowd: 1.2, after: 6, img: 'an-retro' },
+  { id: 'duo', name: 'La Course en duo', desc: 'Un champion, un enfant du club, et interdiction d’arriver l’un sans l’autre. Seul le champion est classé. L’enfant conteste.', tip: 'des éléments posés exactement par deux', levels: ['verte', 'bleue', 'rouge'], weights: { flow: 0.6, saut: 0.1, technique: 0.3 }, crowd: 1.25, after: 10, img: 'duo' },
+  { id: 'gadoue', name: 'La Grande Gadoue', desc: 'La seule course où l’on supplie les shapers de ne rien réparer.', tip: 'une piste en très mauvais état', levels: ['bleue', 'rouge', 'noire'], weights: { flow: 0.15, saut: 0.15, technique: 0.7 }, crowd: 1.35, after: 15, img: 'boue' },
 ]
+const racesRun = (s: GameState) => { const n = s.content.counters.races; return Number.isFinite(n) ? n : 0 }
+export const formatOpen = (s: GameState, f: RaceFormat) => racesRun(s) >= (f.after ?? 0)
+/** Le prochain format à gagner, et les courses qu'il reste à organiser. */
+export function nextFormat(s: GameState): { left: number } | null {
+  const f = FORMATS.find((x) => !formatOpen(s, x))
+  return f ? { left: f.after! - racesRun(s) } : null
+}
+/** Après une course : annonce le format qu'elle vient d'ouvrir. */
+export function announceFormat(s: GameState) {
+  const f = FORMATS.find((x) => x.after && x.after === racesRun(s))
+  if (!f) return
+  const text = `${f.desc} Les sponsors paient mieux avec ${f.tip}.`
+  s.news.push({ title: `Nouveau format de course : ${f.name}`, text, img: 'histoires/' + f.img })
+  addJournal(s, `Nouveau format : ${f.name}`, f.desc, 'histoires/' + f.img)
+}
 export const formatOf = (id?: string) => FORMATS.find((f) => f.id === id) ?? FORMATS[0]
 
 export interface Pro { name: string; from: string; note: string; skill: Record<Style, number> }
@@ -56,6 +81,8 @@ export const PROS: Pro[] = [
   pro('Pablo Reyes', 'Medellín', 'part dernier, finit devant', 86, 76, 74),
   pro('Solène Dubois', 'Le Puy', 'répare plus vite que son ombre', 76, 66, 92),
 ]
+/** Tenue sur la piste : celle de la star du parc, ou une des trois tenues de course. */
+export const racerSkin = (name: string) => teamRider(name)?.id ?? `pro${1 + (Math.max(0, PROS.findIndex((p) => p.name === name)) % 3)}`
 export const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
 
 export interface RaceResult { day: number; year: number; format: string; tier: number; piste: string; podium: string[]; story?: string }
@@ -77,6 +104,10 @@ export function courseFit(s: GameState, pisteId: string, format?: string): numbe
   if (f.id === 'fourcross') return Math.min(1, Math.min(share('saut'), share('flow')) * 2 * 0.75 + fun * 0.25)
   if (f.id === 'relais') return Math.min(1, (new Set(slots.filter(Boolean)).size / slots.length) * 0.75 + fun * 0.25)
   if (f.id === 'classique') return Math.min(1, (s.pistes[pisteId].cond / 100) * 0.5 + fun * 0.5)
+  if (f.id === 'eliminatoire') return Math.min(1, Math.min(share('flow'), share('saut'), share('technique')) * 3 * 0.75 + fun * 0.25)
+  if (f.id === 'epoque') return Math.min(1, Math.max(0, share('flow') + share('technique') - share('saut')) * 0.75 + fun * 0.25)
+  if (f.id === 'duo') return Math.min(1, (slots.filter((e) => e && slots.filter((x) => x === e).length === 2).length / slots.length) * 0.75 + fun * 0.25)
+  if (f.id === 'gadoue') return Math.max(0, Math.min(1, 1 - s.pistes[pisteId].cond / 100))
   if (f.id === 'xc') return Math.min(1, share('flow') * 1.3 * 0.75 + fun * 0.25)
   return fun
 }
@@ -85,15 +116,16 @@ export const fitPrize = (fit: number) => 0.7 + 0.8 * fit
 export function raceAllowed(s: GameState, pisteId: string, format?: string): string | null {
   const f = formatOf(format)
   const p = PISTES.find((x) => x.id === pisteId)
+  if (!formatOpen(s, f)) return `${f.name} : organise d’abord ${f.after} courses`
   if (!p || !s.pistes[pisteId]?.open || !f.levels.includes(p.level)) return `${f.name} : choisis une piste ${f.levels.join(', ')} ouverte`
   if (f.lit && !s.pistes[pisteId].lit) return `${f.name} : la piste doit être éclairée`
   return null
 }
 
-/** Classement complet d'une course : qualités du coureur selon le format, plus la forme du jour. `team` : les stars du parc qui prennent le départ. */
-export function runRace(format: string | undefined, rnd: () => number = Math.random, team: Pro[] = []): Pro[] {
+/** Classement complet d'une course : qualités du coureur selon le format, plus la forme du jour. `team` : les stars du parc qui prennent le départ ; `pros` : les professionnels, avec leur entraînement. */
+export function runRace(format: string | undefined, rnd: () => number = Math.random, team: Pro[] = [], pros: Pro[] = PROS): Pro[] {
   const w = formatOf(format).weights
-  return [...PROS, ...team]
+  return [...pros, ...team]
     .map((p) => ({ p, score: p.skill.flow * w.flow + p.skill.saut * w.saut + p.skill.technique * w.technique + (rnd() + rnd() - 1) * 16 }))
     .sort((a, b) => b.score - a.score)
     .map((x) => x.p)
@@ -107,6 +139,7 @@ export function sponsorPro(s: GameState, name: string): { ok: true } | { ok: fal
   if (s.money < SPONSOR_COST) return { ok: false, reason: 'Pas assez d’argent' }
   s.money -= SPONSOR_COST
   c.sponsored = name
+  resetCoach(s)
   return { ok: true }
 }
 
@@ -128,11 +161,74 @@ const WINS: Record<Style, ((a: string) => string)[]> = {
     (a) => `${a} avait reconnu la piste à pied, trois fois. Cela s’est vu.`,
   ],
 }
+/** Ce qui n'arrive que dans ce format-là : une victoire sur deux est racontée ainsi. */
+export const SCENES: Record<FormatId, ((a: string) => string)[]> = {
+  descente: [
+    (a) => `${a} a franchi la ligne avant son propre bruit.`,
+    (a) => `Le chronométreur a cligné des yeux. ${a} était en bas.`,
+    (a) => `${a} a descendu la piste si vite que le speaker en était encore à son prénom.`,
+  ],
+  slopestyle: [
+    (a) => `${a} a tenté une figure sans nom. Les juges ont demandé une minute, puis un café.`,
+    (a) => `Un juge a levé son carton pour ${a}, puis s’est levé aussi.`,
+    (a) => `${a} a tellement tourné que le public a eu le vertige à sa place.`,
+  ],
+  enduro: [
+    (a) => `${a} a fini avec trois rayons, une pédale et la victoire.`,
+    (a) => `${a} a réparé sa chaîne avec un lacet, puis gagné avec une seule chaussure serrée.`,
+    (a) => `À mi-course, ${a} a doublé quelqu’un qui dormait. C’était un spectateur.`,
+  ],
+  xc: [
+    (a) => `${a} a gagné au souffle, et en a gardé assez pour remercier tout le monde.`,
+    (a) => `Une grand-mère a tendu un bidon à ${a}. C’était de la soupe. Cela a marché.`,
+    (a) => `${a} a attaqué dans la seule montée. Personne n’avait envie de suivre.`,
+  ],
+  nocturne: [
+    (a) => `On a d’abord vu la lampe de ${a}, puis plus rien, puis le podium.`,
+    (a) => `${a} a gagné dans le noir, devant une chouette très impressionnée.`,
+    (a) => `Les projecteurs ont suivi ${a}. Ils avaient un virage de retard.`,
+  ],
+  fourcross: [
+    (a) => `Quatre au premier virage, trois au deuxième, puis ${a} et beaucoup de poussière.`,
+    (a) => `${a} a doublé à l’intérieur, là où il n’y avait pas d’intérieur.`,
+    (a) => `${a} a demandé pardon à chaque dépassement. Cela a fait trois pardons.`,
+  ],
+  relais: [
+    (a) => `Le bidon est passé de main en main, et ${a} l’a bu avant la ligne.`,
+    (a) => `${a} a pris le dernier relais avec du retard, et l’a rendu avec la coupe.`,
+    (a) => `Le club de ${a} a crié si fort que la buvette a perdu deux verres.`,
+  ],
+  classique: [
+    (a) => `Le nom de ${a} ira sur la plaque. Il reste de la place : la plaque est très grande.`,
+    (a) => `Les anciens ont hoché la tête au passage de ${a}. Chez eux, c’est une ovation.`,
+    (a) => `${a} gagne la course dont on parle toute l’année, et qu’on raconte ensuite toute la vie.`,
+  ],
+  eliminatoire: [
+    (a) => `La buvette s’est remplie manche après manche, et ${a} n’a jamais pu s’asseoir.`,
+    (a) => `Il ne restait plus que ${a}. Même le speaker avait été éliminé.`,
+    (a) => `${a} n’a gagné aucune manche, sauf la dernière. C’est celle qui compte.`,
+  ],
+  epoque: [
+    (a) => `${a} a gagné sur un vélo plus vieux que le parc, et plus lourd que la caisse.`,
+    (a) => `Les freins de ${a} n’ont pas marché une seule fois. C’est sans doute le secret.`,
+    (a) => `La combinaison fluo de ${a} se voyait depuis la vallée. Les commissaires ont mis des lunettes.`,
+  ],
+  duo: [
+    (a) => `${a} voulait passer à gauche. L’enfant du club a dit « à droite ». C’était à droite.`,
+    (a) => `${a} a levé les bras à l’arrivée. À côté, on demandait déjà une glace.`,
+    (a) => `${a} gagne en duo. Le plus petit des deux a signé le plus d’autographes.`,
+  ],
+  gadoue: [
+    (a) => `On a reconnu ${a} à son numéro, une fois passé au jet.`,
+    (a) => `${a} a perdu une chaussure au départ. Un spectateur l’a retrouvée au podium, avec une grenouille dedans.`,
+    (a) => `Personne ne sait vraiment qui a gagné. Tout le monde s’est mis d’accord sur ${a}.`,
+  ],
+}
 const CHASERS: ((b: string, d: string) => string)[] = [
   (b, d) => `${b} échoue à deux dixièmes, ${d} à un souffle.`,
   (b, d) => `${b} termine avec un pneu à plat, et ${d} avec le sourire.`,
   (b, d) => `${b} promet une revanche, ${d} promet une tournée.`,
-  (b, d) => `${d} menait à mi-course, puis ${b} a pris les commandes.`,
+  (b, d) => `${b} a tout gardé pour la fin, ${d} avait tout donné au départ.`,
   (b, d) => `${b} et ${d} ont franchi la ligne presque ensemble, en riant.`,
   (b, d) => `${b} a perdu un gant, ${d} l’a rapporté au podium.`,
 ]
@@ -141,7 +237,8 @@ export function raceStory(format: string | undefined, order: Pro[], rnd: () => n
   const w = formatOf(format).weights
   const a = order[0]
   const best = (Object.keys(w) as Style[]).reduce((x, y) => (a.skill[y] * w[y] > a.skill[x] * w[x] ? y : x))
-  return `${pick(WINS[best])(a.name)} ${pick(CHASERS)(order[1].name, order[2].name)}`
+  const win = rnd() < 0.5 ? pick(SCENES[formatOf(format).id]) : pick(WINS[best])
+  return `${win(a.name)} ${pick(CHASERS)(order[1].name, order[2].name)}`
 }
 
 export const TEAM_WIN = { gems: 8, demand: 12, days: 2 }
@@ -166,6 +263,7 @@ export function recordRace(s: GameState, order: Pro[], prize: number): { podium:
   const c = s.content.championship
   order.forEach((p, i) => { if (POINTS[i]) c.points[p.name] = (c.points[p.name] ?? 0) + POINTS[i] * (comp.tier + 1) })
   const podium = order.slice(0, 3).map((p) => p.name)
+  notePodium(s, formatOf(comp.format).id)
   const piste = PISTES.find((p) => p.id === comp.pisteId)?.name ?? ''
   const story = raceStory(comp.format, order)
   c.results = [{ day: s.totalDays, year: s.year, format: formatOf(comp.format).name, tier: comp.tier, piste, podium, story }, ...c.results].slice(0, 12)
@@ -189,7 +287,7 @@ export function closeSeason(s: GameState, year: number) {
     const home = !sponsored && !!teamRider(first.name)
     if (sponsored || home) s.gems += 30
     const text = `${first.name} remporte le championnat du parc avec ${first.points} points.${sponsored ? ' C’est ton coureur : +30 gemmes !' : home ? ' Le titre reste au parc : +30 gemmes !' : ''}`
-    s.news.push({ title: `Champion de la saison ${year}`, text, img: 'competition' })
+    s.news.push({ title: `Champion de la saison ${year}`, text, img: proFace(first.name) ?? (teamRider(first.name) ? 'portraits/' + teamRider(first.name)!.id : 'competition') })
     addJournal(s, `Champion de la saison ${year}`, text, 'ico-trophee-or')
   }
   c.points = {}
