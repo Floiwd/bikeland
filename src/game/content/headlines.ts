@@ -23,3 +23,13 @@ export const CASE_OPENS = [
 export const RACE_ENDS = ['podium !', 'le classement', 'voilà les trois meilleurs', 'c’est plié', 'le verdict du chrono', 'on sort les médailles', 'la ligne est passée']
 /** Hippolyte a trouvé tout seul. */
 export const CASE_CLOSED = ['Affaire classée', 'Hippolyte range sa loupe', 'Le mystère n’en est plus un', 'Hippolyte a tout compris', 'Dossier refermé', 'La vérité éclate, doucement', 'Hippolyte sourit dans son écharpe']
+/** Un mois commence, `{x}` : son nom, avec sa majuscule. */
+export const MONTH_TITLES = ['{x} commence', '{x} pointe son nez', '{x}, nous voilà', '{x} est arrivé', '{x} pose ses valises', 'Au calendrier : {x}']
+/** Le projet du mois est fini, `{x}`. */
+export const GOAL_DONE = ['Projet réussi : {x}', 'C’est fait : {x}', 'Rayé de la liste : {x}', '{x} : c’est gagné', 'Projet bouclé : {x}', 'On peut trinquer : {x}']
+/** Le Guide des Sentiers publie sa note, `{x}` ; puis quand il n'en donne pas. */
+export const GUIDE_SAYS = ['{x} au Guide des Sentiers', 'Le Guide a tranché : {x}', 'Le Guide est arrivé : {x}', 'Au Guide, en gras : {x}', 'Le Guide t’accorde {x}', 'On a relu deux fois : {x}']
+export const GUIDE_NONE = ['Pas encore de sapin au Guide', 'Le Guide a passé son tour', 'Le Guide garde ses sapins', 'Au Guide, une ligne et un point']
+/** Une semaine de duel gagnée, puis perdue. */
+export const DUEL_UP = ['Duel gagné contre Mega Ride', 'Mega Ride s’incline', 'La semaine est à toi', 'Mega Ride recompte, et perd encore', 'Duel remporté, burgers compris']
+export const DUEL_DOWN = ['Mega Ride gagne la semaine', 'Mega Ride fait un tour d’honneur', 'Duel perdu, de peu ou pas', 'Mega Ride a loué une fanfare', 'Cette semaine, c’est Mega Ride', 'Mega Ride sort le trophée en plâtre']

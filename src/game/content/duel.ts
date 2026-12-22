@@ -1,5 +1,6 @@
 // Le duel contre Mega Ride : une semaine pour faire mieux que le parc voisin, sur trois terrains à tour de rôle.
 // Mega Ride copie chaque jour ce que le parc a fait la veille, plus ou moins bien : on le bat en progressant.
+import { DUEL_DOWN, DUEL_UP } from './headlines'
 import type { GameState } from '../state'
 import { parkLevel } from '../sim'
 import { FRIEND_BOASTS, FRIEND_GEMS, FRIEND_LOST, FRIEND_REST, FRIEND_WON } from './friendly'
@@ -112,7 +113,7 @@ function finish(s: GameState, d: Duel) {
   const last = won && n >= DUEL_WINS
   const gems = won ? (last ? DUEL_FINAL_GEMS : DUEL_GEMS) : 0
   s.gems += gems
-  const title = last ? 'Mega Ride dépose les armes' : won ? 'Duel gagné contre Mega Ride' : 'Mega Ride gagne la semaine'
+  const title = last ? 'Mega Ride dépose les armes' : inTurn(won ? DUEL_UP : DUEL_DOWN, n - 1)
   const img = last ? 'histoires/burgers' : won ? 'histoires/victoire' : IMG
   s.news.push({ title, text: `« ${text} »${gems ? ` +${gems} gemmes.` : ''}`, img })
   addJournal(s, title, text, img)

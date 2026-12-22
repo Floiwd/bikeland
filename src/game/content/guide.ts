@@ -4,7 +4,7 @@ import type { GameState, Rider } from '../state'
 import { isBuilt } from '../sim'
 import { bestFun, kinds, minCond, upgraded } from './stories'
 import { INSPECTOR_HERE, MORE_VERDICTS, MORE_WORDS, inTurn } from './returning'
-import { GUIDE_TITLES } from './headlines'
+import { GUIDE_NONE, GUIDE_SAYS, GUIDE_TITLES } from './headlines'
 import { addJournal } from './state'
 
 export const GUIDE_LEVEL = 4
@@ -69,7 +69,7 @@ export function publishGuide(s: GameState) {
   set(s, 'record', Math.max(num(s, 'record'), n))
   s.gems += GUIDE_GEMS[n]
   if (n) s.content.effects.push({ label: `Guide des Sentiers : ${n} sapin${n > 1 ? 's' : ''}`, demand: GUIDE_DEMAND[n], until: s.totalDays + SEASON_DAYS / 2 })
-  const title = n ? `${n} sapin${n > 1 ? 's' : ''} au Guide des Sentiers` : 'Pas encore de sapin au Guide'
+  const title = inTurn(n ? GUIDE_SAYS : GUIDE_NONE, num(s, 'editions') - 1).replace('{x}', `${n} sapin${n > 1 ? 's' : ''}`)
   const img = n ? 'guide/sapin' + n : 'guide/livre'
   s.news.push({ title, text: `« ${said} »${n ? ` +${GUIDE_GEMS[n]} gemmes, +${GUIDE_DEMAND[n]} % d’affluence pendant deux semaines.` : ''} Le détail est dans Gestion, onglet Vie.`, img })
   addJournal(s, title, `« ${said} »`, img)

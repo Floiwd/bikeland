@@ -6,19 +6,21 @@ import { expectedRiders, isBuilt, monthIndex } from '../sim'
 import type { GameState } from '../state'
 import { wellTold } from './askers'
 import { EXCUSES, excusesHeard } from './excuses'
+import { GOAL_DONE } from './headlines'
 import { GROUP_PHOTOS, groupPhotos } from './groupPhoto'
 import { toursDone } from './memoirs'
 import { MORE_MONTHS } from './monthGoals2'
 import { REGULARS, chaptersOf } from './regulars'
+import { inTurn } from './returning'
 
 export const MONTH_GEMS = 5
 /** Une journée réussie, pour le projet « bonne humeur ». */
 export const GOOD_DAY = 80
-const MONTH = 'projet-mois', KIND = 'projet-genre', FROM = 'projet-depart', GOAL = 'projet-but', PAID = 'projet-paye', SEEN = 'projet-vu-'
+const MONTH = 'projet-mois', KIND = 'projet-genre', FROM = 'projet-depart', GOAL = 'projet-but', PAID = 'projet-paye', SEEN = 'projet-vu-', TIMES = 'projet-fois-'
 
 interface Kind {
   id: string; name: string; ask: (n: number) => string
-  /** pourquoi on s'y met, puis ce qu'on en dit une fois fait : deux versions ici, deux dans monthGoals2.ts */
+  /** pourquoi on s'y met, puis ce qu'on en dit une fois fait : deux versions ici, quatre dans monthGoals2.ts */
   why: [string, string]; done: [string, string]
   when?: (s: GameState) => boolean
   goal: (s: GameState, days: number) => number
@@ -96,9 +98,10 @@ export function daysLeft(s: GameState): number {
 export function monthGoal(s: GameState) {
   const k = MONTH_KINDS[read(s, KIND)], goal = read(s, GOAL), from = read(s, FROM)
   if (!k || goal <= 0 || from < 0) return null
-  const alt = Math.max(0, read(s, MONTH)) % 4, more = MORE_MONTHS[k.id]
+  // compté par projet : compté par mois, le tour des versions pouvait tomber en cadence avec celui des projets et redire toujours la même
+  const n = read(s, TIMES + MONTH_KINDS.indexOf(k)) - 1, more = MORE_MONTHS[k.id]
   const value = Math.min(goal, Math.max(0, k.value(s, from) - from))
-  return { id: k.id, name: k.name, ask: k.ask(goal), why: [...k.why, ...more.why][alt], done: [...k.done, ...more.done][alt], goal, value, reached: value >= goal, paid: read(s, PAID) === read(s, MONTH) }
+  return { id: k.id, name: k.name, ask: k.ask(goal), why: inTurn([...k.why, ...more.why], n), done: inTurn([...k.done, ...more.done], n), goal, value, reached: value >= goal, paid: read(s, PAID) === read(s, MONTH) }
 }
 export const monthGoalReady = (s: GameState) => { const g = monthGoal(s); return !!g && g.reached && !g.paid }
 export function claimMonthGoal(s: GameState): number {
@@ -114,7 +117,7 @@ export function startMonthGoal(s: GameState) {
   const key = monthKey(s), c = s.content.counters
   if (read(s, MONTH) === key) return
   const old = monthGoal(s)
-  if (old && claimMonthGoal(s)) s.news.push({ title: `Projet réussi : ${old.name}`, text: `${old.done} +${MONTH_GEMS} gemmes.`, img: 'ico-objectifs' })
+  if (old && claimMonthGoal(s)) s.news.push({ title: inTurn(GOAL_DONE, Math.max(0, read(s, 'projets')) - 1).replace('{x}', old.name), text: `${old.done} +${MONTH_GEMS} gemmes.`, img: 'ico-objectifs' })
   const last = read(s, KIND)
   // remplir le parc reste toujours possible : la liste peut donc être vide, jamais le projet
   const list = MONTH_KINDS.map((k, i) => ({ k, i })).filter(({ k, i }) => i !== last && (!k.when || k.when(s)))
@@ -122,6 +125,7 @@ export function startMonthGoal(s: GameState) {
   const from = list.length ? Math.abs(key) % list.length : 0
   const { k, i } = [...list.slice(from), ...list.slice(0, from)].reduce<{ k: Kind; i: number } | undefined>((a, x) => (!a || read(s, SEEN + x.i) < read(s, SEEN + a.i) ? x : a), undefined) ?? { k: MONTH_KINDS[0], i: 0 }
   c[SEEN + i] = s.totalDays
+  c[TIMES + i] = Math.max(0, read(s, TIMES + i)) + 1
   c[MONTH] = key
   c[KIND] = i
   c[FROM] = k.start ? k.start(s) : k.value(s, 0)
