@@ -31,7 +31,7 @@ import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
 import { BELL_GEMS, BELL_GOAL, LIVE_END, LIVE_START, LIVE_STEPS, PASSAGE, bellThanks, canRing, finalOrder, followed, isLive, livePassage, ring, startFinal } from './raceLive'
 import { STYLES, TRAIN_AGAIN, TRAIN_FULL, VOICES as PRO_VOICES, lastWord, phoneCall, setTraining, startList, training } from './coach'
-import { EXCUSES, EXCUSE_DAILY, excusesHeard, fallenAt, hasStory, hearExcuse } from './excuses'
+import { LOCAL_EXCUSES, EXCUSES, EXCUSE_DAILY, excusesHeard, fallenAt, hasStory, hearExcuse } from './excuses'
 import { PLOYS, counterPloy, ployOf } from './ploys'
 import { BANTER, BANTER_EVERY, overhear, overheard } from './banter'
 import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from './trailnames'
@@ -2429,5 +2429,16 @@ describe('premiers jours ailleurs', () => {
     expect(play(1)).toHaveLength(3)
     expect(new Set([...play(1), ...play(2)]).size).toBe(6)
     expect(play(3)).toEqual(play(1))
+  })
+})
+
+describe('textes de chaque montagne', () => {
+  it('les excuses du canyon et de l’île remplacent les mêmes, avec leur scène', () => {
+    const ids = EXCUSES.map((x) => x.id)
+    for (const w of Object.values(LOCAL_EXCUSES)) for (const [id, x] of Object.entries(w)) {
+      expect(ids).toContain(id)
+      expect(files.has(img('histoires/' + x.img)), x.img).toBe(true)
+    }
+    for (const lines of Object.values(PLACE)) expect(new Set(lines).size).toBe(10)
   })
 })

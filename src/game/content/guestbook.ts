@@ -147,7 +147,7 @@ const T: Template[] = [
   { id: 'v-guide', stars: 5, text: 'Venus à cause du Guide des Sentiers, restés à cause du reste.', when: (s) => (guideReport(s)?.sapins ?? 0) >= 2, weight: 2 },
   { id: 'v-animaux', stars: 5, text: 'J’ai vu plus d’animaux ici qu’au zoo, et aucun n’avait l’air de vouloir ma gaufre. Sauf un.', when: (s) => species(s).length >= 3, weight: 2 },
   { id: 'v-cloche', stars: 5, text: 'Quelqu’un a sonné la cloche pendant toute la finale. Je n’entends plus rien, mais quelle course !', when: (s) => (s.content.counters.cloche ?? 0) >= 4, weight: 2 },
-  { id: 'v-excuses', stars: 5, text: 'Je suis tombé, et quelqu’un a noté mon excuse dans un livre. Elle est entre une vache et une banane. Très fier.', when: (s) => excusesHeard(s) >= 3, weight: 2 },
+  { id: 'v-excuses', stars: 5, text: 'Je suis tombé, et quelqu’un a noté mon excuse dans un livre. Elle est entre un drone et une banane. Très fier.', when: (s) => excusesHeard(s) >= 3, weight: 2 },
   { id: 'v-riposte', stars: 5, text: 'Le directeur d’en face m’a demandé si c’était mieux ici. J’ai répondu la bouche pleine de tarte. Il a pris une part.', when: (s) => (s.content.counters['duel:dejoues'] ?? 0) > 0, weight: 2 },
   { id: 'v-farfelu', stars: 5, text: 'J’ai participé à un record du monde en tutu. Mon fils ne me parle plus, mais il a gardé la photo.', when: (s) => featRank(s, 'tutu') > 0, weight: 2 },
   { id: 'v-notaire', stars: 4, text: 'Un notaire a compté mes virages. Il en manque un, il revient demain.', when: (s) => featsDone(s) >= 2, weight: 2 },

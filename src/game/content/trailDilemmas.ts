@@ -71,7 +71,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     id: 'piste-bol', title: 'Soixante-deux tours', img: 'histoires/habitues', element: 'bol', once: true,
     text: 'Odile, soixante-huit ans, tourne dans le bol depuis ce matin. Elle vise le record du monde, elle en est à soixante-deux tours, et la file s’allonge.',
     choices: [
-      { label: 'Fermer le bol pour elle', text: 'Cent quatre tours. Odile sort du bol, fait trois pas de côté et salue un sapin.', out: { rep: 4, demand: [8, 3], sat: [-1, 1] } },
+      { label: 'Fermer le bol pour elle', text: 'Cent quatre tours. Odile sort du bol, fait trois pas de côté et salue un piquet.', out: { rep: 4, demand: [8, 3], sat: [-1, 1] } },
       { label: 'La laisser finir ce soir', cost: 0.03, text: 'Après la fermeture, à la lampe, avec quinze personnes qui comptent tout haut. Cent onze.', out: { rep: 3, sat: [3, 3] } },
     ],
   },
@@ -200,7 +200,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     text: 'Quelqu’un a pris le nom au sérieux. Une nappe, quatre couverts et un gratin attendent sur la table de saut.',
     choices: [
       { label: 'Servir le dessert', cost: 0.02, text: 'Vingt minutes de pause, un gratin partagé en trente. Les sauts de l’après-midi sont plus bas, mais plus heureux.', out: { sat: [5, 3], rep: 1 } },
-      { label: 'Montrer les vraies tables', text: 'Ils déménagent avec dignité. La nappe reste trois jours dans un sapin.', out: { sat: [1, 2] } },
+      { label: 'Montrer les vraies tables', text: 'Ils déménagent avec dignité. La nappe reste trois jours dans un arbre.', out: { sat: [1, 2] } },
     ],
   },
   {

@@ -58,7 +58,7 @@ export const AT_NIGHT = [
   'La nuit, tous les cailloux ont l’air de dormir. Aucun ne dort.',
   'Un hibou m’a regardé passer. Il a noté quelque chose.',
   'On entend tout, la nuit : la rivière, les roues, et mon cœur qui dépasse la limite.',
-  'J’ai éteint ma lampe pour voir les étoiles. J’ai surtout vu un sapin, de très près.',
+  'J’ai éteint ma lampe pour voir les étoiles. J’ai surtout vu un arbre, de très près.',
   'La nuit, je roule plus doucement et je raconte que j’allais plus vite.',
   'Quelqu’un me suit depuis le départ. C’est mon ombre. Elle freine mieux que moi.',
   'Deux petits yeux verts au bord du virage. Je leur ai laissé la priorité.',
@@ -71,7 +71,7 @@ export const MORNING = [
 export const EVENING = [
   'La lumière est dorée, mes jambes sont en bois. Une petite dernière ?',
   'On avait dit une dernière il y a trois dernières.',
-  'Les ombres des sapins sont sur la piste. Je saute par-dessus, c’est gratuit.',
+  'De grandes ombres traversent la piste. Je saute par-dessus, c’est gratuit.',
 ]
 /** Une phrase par saison à thème (testé). */
 export const THEME: Record<string, string> = {
@@ -88,7 +88,10 @@ export const THEME: Record<string, string> = {
 }
 /** Le décor de chaque montagne. */
 export const PLACE: Record<string, string[]> = {
-  alpes: ['Il y a une marmotte sur le bord. Elle juge les trajectoires.', 'L’air sent la résine et le reblochon. Je ne me plains pas.', 'Un sommet enneigé, un lac, et moi au milieu avec un pneu mou.'],
-  canyon: ['Tout est rouge ici. Même moi, mais c’est le soleil.', 'Le silence est si grand que j’entends ma gourde penser.', 'Un lézard m’a regardé tomber sans faire un geste.'],
-  ile: ['Il y a un perroquet qui imite mon frein. Il le fait mieux que mon frein.', 'Le volcan fume un peu. On m’a dit que c’était normal. On m’a dit ça en courant.', 'J’ai du sable, du sel et de la mangue partout. Je reste.'],
+  alpes: ['Il y a une marmotte sur le bord. Elle juge les trajectoires.', 'L’air sent la résine et le reblochon. Je ne me plains pas.', 'Un sommet enneigé, un lac, et moi au milieu avec un pneu mou.',
+    'Les cloches des vaches donnent le tempo. Aujourd’hui, elles sont pressées.', 'J’ai demandé mon chemin à un berger. Il m’a montré le ciel, puis il a souri.', 'Une pomme de pin est tombée devant moi. J’ai fait un écart digne d’un championnat.', 'Le lac est là, tout en bas. Il attend que je rate un virage.', 'Un chamois est passé sur la même ligne, sans vélo, et plus vite.', 'Il fait frais à l’ombre et chaud au soleil. Je change de saison à chaque virage.', 'L’écho m’a répondu « encore ». Je n’avais rien demandé, mais d’accord.'],
+  canyon: ['Tout est rouge ici. Même moi, mais c’est le soleil.', 'Le silence est si grand que j’entends ma gourde penser.', 'Un lézard m’a regardé tomber sans faire un geste.',
+    'J’ai de la poussière dans des endroits dont j’ignorais l’existence.', 'Une arche de pierre, un virage, et l’impression de rouler dans un vieux film.', 'J’ai salué un cactus de loin. De loin, il ressemblait à mon oncle.', 'La roche garde la chaleur. Mes pneus aussi. On cuit tous ensemble, gentiment.', 'Le vent a effacé mes traces. J’ai donc le droit de recommencer.', 'Trois vautours tournent là-haut. Je pédale avec beaucoup d’entrain.', 'On voit si loin que j’aperçois déjà ma fatigue de demain.'],
+  ile: ['Il y a un perroquet qui imite mon frein. Il le fait mieux que mon frein.', 'Le volcan fume un peu. On m’a dit que c’était normal. On m’a dit ça en courant.', 'J’ai du sable, du sel et de la mangue partout. Je reste.',
+    'La terre est noire, la mer est bleue, et mon maillot n’a plus de couleur du tout.', 'Une averse de trois minutes. Je suis trempé, puis sec, puis content.', 'Les fougères me frappent les bras. Je les remercie à chaque fois, par politesse.', 'J’entends la cascade avant de la voir. Je l’ai sentie avant de l’entendre.', 'Un crabe a pris l’intérieur du virage. Trajectoire parfaite.', 'En bas, il y a la plage. C’est la meilleure ligne d’arrivée du monde.', 'Le sol est tiède. C’est le volcan qui chauffe la piste, quelle attention.'],
 }
