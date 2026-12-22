@@ -10,6 +10,8 @@ import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
+import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
+import { NAME_MAX, cleanName } from './state'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
@@ -1036,5 +1038,30 @@ describe('objets trouvés', () => {
   })
   it('chaque objet a son dessin', () => {
     for (const x of LOST_ITEMS) expect(files.has(`/public/art/objets/${x.id}.png`), x.id).toBe(true)
+  })
+})
+
+describe('nom du parc', () => {
+  it('nettoie ce que le joueur écrit, sans couper un émoji en deux', () => {
+    expect(cleanName('  «Les\n Mille   Virages» ')).toBe('Les Mille Virages')
+    expect(cleanName('   ')).toBeNull()
+    expect([...cleanName('🚵'.repeat(60))!]).toHaveLength(NAME_MAX)
+  })
+  it('le peintre passe une seule fois, et son choix est gardé dans la sauvegarde', () => {
+    const s = newGame()
+    s.totalDays = 5
+    schedulePainter(s, 1)
+    expect(s.content.followUps).toEqual([])
+    schedulePainter(s, 2); schedulePainter(s, 2)
+    expect(s.content.followUps).toEqual([{ id: 'enseigne', day: 6 }])
+    s.content.dilemma = NAME_DILEMMA.id
+    resolveDilemma(s, 0, 0.5)
+    expect(`« ${s.content.parkName} »`).toBe(NAME_DILEMMA.choices[0].label)
+    expect(deserialize(serialize(s))!.content.parkName).toBe(s.content.parkName)
+    setParkName(s, '')
+    expect(s.content.parkName).toBeNull()
+  })
+  it('un nom proposé tient toujours sur le panneau', () => {
+    for (const c of NAME_DILEMMA.choices) if (c.out.name) expect(cleanName(c.out.name)).toBe(c.out.name)
   })
 })

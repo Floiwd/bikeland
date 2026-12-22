@@ -21,7 +21,7 @@ export function Welcome() {
     <Modal label="Bon retour" onClose={close}>
       <img className="card-ico" src={icon('gerant')} alt="" />
       <h2>Bon retour !</h2>
-      <p>En {span(e.welcome.seconds)} d’absence, tes gérants ont encaissé</p>
+      <p>En {span(e.welcome.seconds)} d’absence, {e.state.content.parkName ? fr(`les gérants de « ${e.state.content.parkName} »`) : 'tes gérants'} ont encaissé</p>
       <p className="big">{eur(e.welcome.gain)}</p>
       {note && <div className="staff-word left"><p>{fr(`« ${note.text} »`)}</p><p className="muted small">Mot de {note.from}, laissé sur ton bureau</p></div>}
       <button className="btn gold wide" onClick={close}>Super !</button>

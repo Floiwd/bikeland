@@ -13,6 +13,7 @@ import { claimAlbum, noteAlbum } from './content/album'
 import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
 import { findItem } from './content/lostfound'
+import { setParkName } from './content/parkname'
 import { writePage } from './content/yearbook'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
@@ -203,6 +204,7 @@ export class Engine {
     this.toast = { text, id: Date.now() }
     this.notify()
   }
+  nameParc(name: string) { setParkName(this.state, name); this.notify(); this.save() }
   private greeted = { id: 0, turn: 0 }
   /** Un tap sur un rider : il dit ce qu'il pense. Renvoie faux si personne n'est sous le doigt. */
   greetRider(x: number, y: number, reach: number): boolean {

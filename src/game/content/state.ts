@@ -20,6 +20,7 @@ export interface ContentState {
   dilemma: string | null // décision en attente de réponse
   dilemmaAt: number // heure prévue aujourd'hui (minutes), 0 = aucune
   dilemmaNext: string | null // décision prévue aujourd'hui
+  parkName: string | null // nom choisi par le joueur
   lastDilemma: number // jour de la dernière décision
   seen: Record<string, number> // jour de la dernière apparition, par identifiant
   followUps: { id: string; day: number }[] // suites programmées
@@ -38,11 +39,16 @@ export interface ContentState {
 }
 
 export const newContent = (): ContentState => ({
-  dilemma: null, dilemmaAt: 0, dilemmaNext: null, lastDilemma: 0,
+  dilemma: null, dilemmaAt: 0, dilemmaNext: null, parkName: null, lastDilemma: 0,
   seen: {}, followUps: [], flags: {}, stories: {}, effects: [], journal: [], counters: {},
   championship: { points: {}, results: [], palmares: [], sponsored: null },
   guestbook: [], gazette: [], yearbook: [], album: {}, albumClaimed: {}, records: {},
 })
+
+export const NAME_MAX = 24
+/** Nom écrit par le joueur : une seule ligne, sans guillemets (le jeu les ajoute), assez court pour le panneau. */
+export const cleanName = (raw: string): string | null =>
+  [...raw.replace(/[\p{C}«»"<>]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('').trim() || null
 
 /** Fusion prudente avec une sauvegarde plus ancienne ou abîmée. */
 export function mergeContent(data: unknown): ContentState {
@@ -57,8 +63,10 @@ export function mergeContent(data: unknown): ContentState {
     else if (typeof b === 'number') { if (typeof v === 'number' && Number.isFinite(v)) out[k] = v }
     else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = v
   }
+  if (base.parkName) base.parkName = cleanName(base.parkName)
   base.championship = { ...newContent().championship, ...base.championship }
   for (const [k, r] of Object.entries(base.records)) if (!r || typeof r !== 'object' || !Number.isFinite(r.value) || typeof r.name !== 'string' || !Number.isFinite(r.year)) delete base.records[k]
+  for (const p of base.yearbook) if (p.name !== undefined && typeof p.name !== 'string') delete p.name
   base.yearbook = base.yearbook.filter((p) => [p.title, p.text, p.img].every((x) => typeof x === 'string') && [p.park, p.year, p.days, p.riders, p.revenue, p.races].every(Number.isFinite))
   for (const p of base.yearbook) if (p.awards && !(Array.isArray(p.awards) && p.awards.every((a) => a && [a.prize, a.winner, a.word].every((x) => typeof x === 'string')))) delete p.awards
   base.gazette = base.gazette.filter((g) => [g.title, g.lead, g.img, g.story, g.saga, g.ad, g.tip].every((x) => typeof x === 'string') && [g.no, g.day].every(Number.isFinite))

@@ -10,7 +10,10 @@ import { APP_ICON, icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { bigText, setBigText } from '../textsize'
 import { SavePanel } from '../sheets/SavePanel'
+import { ParkName } from '../content/ParkName'
 import { Mountains } from '../sheets/Mountains'
+
+const VERSION = '0.16'
 
 export function SoundToggles() {
   const [snd, setSnd] = useState(isSoundOn())
@@ -72,12 +75,13 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
   const s = e.state
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet title={`BikeLand · ${WORLD.name}`} sub="Version 0.16 · sauvegarde automatique" img={icon('menu')} onClose={onClose}>
+    <Sheet title={s.content.parkName ?? `BikeLand · ${WORLD.name}`} sub={s.content.parkName ? `BikeLand ${VERSION} · ${WORLD.name}` : `Version ${VERSION} · sauvegarde automatique`} img={icon('menu')} onClose={onClose}>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
         <div><b>{s.totalDays}</b><span>jours</span></div>
       </div>
+      <ParkName />
       <Mountains />
       <InstallCard />
       <h3 className="section">Réglages</h3>
