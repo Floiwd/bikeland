@@ -32,6 +32,7 @@ import { RACER_TALK, meetRacer, racerOf, racersMet } from './racerTalk'
 import { REGULARS, REGULAR_FROM, REGULAR_HOUR, chaptersOf, regularToday, storyDone, talkRegular, welcomeRegular } from './regulars'
 import { ASKS, ASK_FROM, ASK_GEMS, ASK_HOUR, ASK_IMG, answer, askToday, isAsking, question, welcomeAsker, wellTold } from './askers'
 import { ALL_MORE } from './askers2'
+import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
@@ -2568,9 +2569,10 @@ describe('variété des pensées', () => {
 
 describe('habitués', () => {
   it('six histoires de cinq chapitres, avec leur image', () => {
-    expect(REGULARS).toHaveLength(6)
-    expect(new Set(REGULARS.map((x) => x.skin)).size).toBe(6)
-    for (const x of REGULARS) {
+    const all = [REGULARS, CANYON_REGULARS, ISLE_REGULARS]
+    for (const l of all) expect([l.length, new Set(l.map((x) => x.skin)).size]).toEqual([6, 6])
+    expect(new Set(all.flat().map((x) => x.id)).size).toBe(18)
+    for (const x of all.flat()) {
       expect(x.chapters).toHaveLength(5)
       expect(x.after).toHaveLength(3)
       expect(files, x.id).toContain(img(x.img))
