@@ -17,6 +17,8 @@ export const SOUVENIRS: Souvenir[] = [
   { from: 'classe-verte', name: 'Le dessin de la classe', img: 'dessin', hint: 'Un car s’est trompé de parc' },
   { from: 'docu3', name: 'Le clap du documentaire', img: 'clap', hint: 'Une histoire en trois épisodes' },
   { from: 'vingt-quatre', name: 'La lampe de Solène', img: 'lampe', hint: 'Une très longue nuit' },
+  { from: 'banc-premier', name: 'Le premier banc', img: 'banc', hint: 'Il vient de ton tout premier parc' },
+  { from: 'passeport2', name: 'Le passeport de Nino', img: 'carnetpasseport', hint: 'Un tampon dans chacun de tes parcs' },
   { from: 'vieux-rival', name: 'Le micro de Roger', img: 'micro', hint: 'Deux commentateurs très assis' },
   { from: 'demande2', name: 'Le bonnet de Lison', img: 'bonnet', hint: 'Un oui, puis un peu de patience' },
   { from: 'cloche2', name: 'La petite cloche', img: 'cloche', hint: 'On l’entend depuis la chapelle', world: ['alpes'] },
