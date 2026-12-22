@@ -113,5 +113,5 @@ export const MORE_LOYAL: Record<string, [string, string, string, string, string,
     'On entend la corne de brume à dix-sept heures. Aujourd’hui, il a fallu sonner quatre fois.',
   ],
 }
-/** La fin du titre quand un groupe repart content : le premier reste le plus fréquent. */
-export const HAPPY_TITLES = ['ravis !', 'ils en redemandent', 'une belle journée', 'ravis !', 'ils repartent en chantant', 'mission réussie']
+/** La fin du titre quand un groupe repart content. */
+export const HAPPY_TITLES = ['ravis !', 'ils en redemandent', 'une belle journée', 'ils repartent en chantant', 'mission réussie', 'le départ a pris du retard', 'personne ne voulait partir', 'des sourires pleins de boue', 'ravis !', 'déjà la prochaine date', 'ils ont tout raconté au goûter', 'photo de groupe réussie']

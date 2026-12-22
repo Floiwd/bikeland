@@ -32,6 +32,7 @@ import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
 import { CARD_EVERY as POST_EVERY, FIRST_CARDS, PENPALS, POSTCARDS, cardsFrom } from './postcards'
+import * as HEADLINES from './headlines'
 import { tickPostcards } from './postbox'
 import { inviteRace, lastBeaten, RACE_BOOK, RACE_GEMS, RACE_M, finishRace, raceNext, raceSlope, raceTrace, racesWon } from './wheelRaces'
 import { DOZERS, DOZER_KINDS, jumpedOver } from './wheelJumps'
@@ -135,7 +136,7 @@ import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from
 import { ELSEWHERE, FIRST_DAYS, FIRST_MOMENTS, NEW_PARK, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
-import { HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
+import { SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
 import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { BACK } from './tripsAgain'
 import { lastTrip, BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
@@ -1643,7 +1644,7 @@ describe('les enquêtes', () => {
   it('une affaire oubliée se dénoue toute seule, et la dernière ne recommence pas', () => {
     const s = start()
     for (let d = 0; d < MYSTERY_DAYS; d++) { s.totalDays++; tickMystery(s) }
-    expect(s.news.at(-1)!.title).toBe('Affaire classée')
+    expect(HEADLINES.CASE_CLOSED).toContain(s.news.at(-1)!.title)
     expect([openCase(s), casesClosed(s), casesSolved(s)]).toEqual([null, 1, 0])
     for (let d = 0; d < 300; d++) { s.totalDays++; tickMystery(s) }
     expect([openCase(s), casesClosed(s)]).toEqual([null, CASES.length])
@@ -2079,6 +2080,16 @@ describe('la roue libre', () => {
       expect(finishWheel(s, f)).toMatchObject({ gems: 0, dare: null })
     }
     expect(asked.size).toBeGreaterThanOrEqual(20)
+  })
+})
+
+describe('les titres des annonces', () => {
+  it('sont courts et tous différents', () => {
+    const { CASE_OPENS, ...titles } = HEADLINES, all = [...Object.values(titles).flat(), ...SPOTTED_TITLES]
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.replace('{x}', 'Marguerite Lenoir').length, t).toBeLessThanOrEqual(45)
+    expect(new Set(CASE_OPENS).size).toBe(CASE_OPENS.length)
+    for (const t of CASE_OPENS) expect(t, t).toMatch(/[^.!?]$/) // la phrase continue par « : Gestion, onglet Vie. »
   })
 })
 
