@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { GameState } from '../../game/state'
 import { outcomeChips } from '../../game/content/dilemmas'
 import type { Chapter } from '../../game/content/stories'
+import { fr } from './text'
 import './content.css'
 
 export function ChapterCard({ s, chapter: c, step, total, end, onFinish }: {
@@ -14,7 +15,7 @@ export function ChapterCard({ s, chapter: c, step, total, end, onFinish }: {
   if (thanks) return (
     <div className="chapter done">
       <b>{thanks.title}</b>
-      <span>« {thanks.thanks} »</span>
+      <span>{fr(`« ${thanks.thanks} »`)}</span>
       <span className="chips-out left">{outcomeChips(s, thanks.out).map((x) => <i key={x.text} className="good">{x.text}</i>)}</span>
       <button className="btn ghost" onClick={() => setThanks(null)}>{c ? 'La suite' : 'Fermer'}</button>
     </div>
@@ -25,8 +26,8 @@ export function ChapterCard({ s, chapter: c, step, total, end, onFinish }: {
     <div className={'chapter' + (a >= b ? ' ready' : '')}>
       <span className="muted small">Chapitre {step + 1} sur {total}</span>
       <b>{c.title}</b>
-      <span>« {c.say} »</span>
-      <span className="goal">{c.goal} <em>{a}/{b}</em></span>
+      <span>{fr(`« ${c.say} »`)}</span>
+      <span className="goal">{fr(c.goal)} <em>{a}/{b}</em></span>
       <div className="pbar"><i style={{ width: `${(a / b) * 100}%` }} /></div>
       {a >= b && <button className="btn gold" onClick={() => setThanks(onFinish())}>Terminer le chapitre</button>}
     </div>
