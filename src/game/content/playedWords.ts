@@ -30,11 +30,17 @@ export const PLAYED: Record<PlayId | 'descente', Record<Mood, [string, string, s
     1: ['Deux bons gestes aujourd’hui. J’ai dormi sept minutes, assise. Un luxe.', 'Tu ne trembles plus en ouvrant la trousse. Je l’ai remarqué.', 'Un blessé t’a appelé « docteur ». Je n’ai pas corrigé tout de suite.'],
     2: ['Trois bons gestes. Ce soir, je ferme la trousse sans la recompter.', 'La petite au pansement voulait te dire bonne nuit. Je transmets.', 'Avec toi au poste, je pourrais prendre un dimanche. Je ne saurais pas quoi en faire.'],
   },
+  photo: {
+    0: ['J’ai développé tes photos. Il y a un très beau pouce sur la deuxième.', 'Tu as photographié tout ce qu’il y avait autour. C’est un style, on m’a dit.', 'Le sujet te cherche encore. Demain, attends-le.'],
+    1: ['Deux tirages partis en vitrine. Le troisième, je le garde pour rire.', 'Tu commences à voir les bords de l’image. C’est là que tout se joue.', 'Une dame a voulu acheter ta photo. J’ai dit que tu étais en voyage, ça fait monter le prix.'],
+    2: ['Trois photos, trois bonnes. J’ai caché mon appareil, par prudence.', 'J’ai mis ton nom sous les tirages. En petit, mais bien droit.', 'Quelqu’un s’est arrêté devant ta photo sans rien dire. C’est le meilleur compliment.'],
+  },
 }
 const SPEAKER = {
   atelier: { who: STAFF.atelier!.name, img: 'gerants/atelier' },
   snack: { who: STAFF.snack!.name, img: 'gerants/snack' },
   secours: { who: KEEPERS.secours!.name, img: 'histoires/secours' },
+  photo: { who: STAFF.photo!.name, img: 'gerants/photo' },
   descente: { who: SHAPERS[WORLD_ID].name, img: 'shapers/' + WORLD_ID },
 }
 /** Un soir sur deux au plus, et chacun son tour parmi ce qui a été joué. */

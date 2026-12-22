@@ -25,6 +25,7 @@ import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
 import { finishOrders, orders, type Order } from './content/orders'
+import { finishPhotos, shots, type Point as Aim, type Shot } from './content/photos'
 import { bikes, finishRepairs, type BenchId, type Bike } from './content/repairs'
 import { rivalToday, type RivalToday } from './content/rivals'
 import { descent, descentDone, finishDescent, type Passage } from './content/descent'
@@ -334,6 +335,23 @@ export class Engine {
     this.notify(); this.save()
     return r
   }
+  shooting: { run: Shot[]; taken: Aim[]; shown: boolean } | null = null // la bonne photo, au studio
+  openPhotos() { this.shooting = { run: shots(this.state), taken: [], shown: false }; this.notify() }
+  takePhoto(at: Aim) {
+    const d = this.shooting
+    if (!d || d.shown || d.taken.length >= d.run.length) return
+    d.taken.push(at); d.shown = true
+    this.notify()
+  }
+  nextPhoto() { if (this.shooting) this.shooting.shown = false; this.notify() }
+  endPhotos() {
+    const d = this.shooting, r = d && finishPhotos(this.state, d.run, d.taken)
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closePhotos() { this.shooting = null; this.notify() }
   closeOrders() { this.serving = null; this.notify() }
   closeRepairs() { this.repairing = null; this.notify() }
   closeDescent() { this.descending = null; this.notify() }

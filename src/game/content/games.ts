@@ -3,10 +3,11 @@ import { PISTES } from '../data'
 import type { GameState } from '../state'
 import { canDescend, cleanOn, descent, descentDone, descents } from './descent'
 import { ordersDone, ordersOpen } from './orders'
+import { photosDone, photosOpen } from './photos'
 import { repairsDone, repairsOpen } from './repairs'
 import { rivalToday } from './rivals'
 
-export interface Game { id: 'descente' | 'atelier' | 'snack' | 'secours'; img: string; name: string; text: string; go: string; done: boolean; piste?: string }
+export interface Game { id: 'descente' | 'atelier' | 'snack' | 'secours' | 'photo'; img: string; name: string; text: string; go: string; done: boolean; piste?: string }
 
 /** La piste proposée : celle où il reste le plus à prouver, puis la plus longue. */
 export function nextTrail(s: GameState): string | null {
@@ -22,6 +23,7 @@ export function gamesToday(s: GameState): Game[] {
   if (repairsOpen(s)) out.push({ id: 'atelier', img: 'atelier', name: 'Le diagnostic', text: 'Trois vélos font du bruit. Trouve la panne.', go: 'Écouter', done: repairsDone(s) })
   if (ordersOpen(s)) out.push({ id: 'snack', img: 'snack', name: 'Le coup de feu', text: 'Trois clients ont faim, et tu n’as pas de carnet.', go: 'Servir', done: ordersDone(s) })
   if (repairsOpen(s, 'secours')) out.push({ id: 'secours', img: 'secours', name: 'Le bon geste', text: 'Trois blessés à la porte. Que fais-tu ?', go: 'Soigner', done: repairsDone(s, 'secours') })
+  if (photosOpen(s)) out.push({ id: 'photo', img: 'photo', name: 'La bonne photo', text: 'Irma décrit, tu cherches, tu cadres.', go: 'Cadrer', done: photosDone(s) })
   return out
 }
 /** Quand tout est joué : un mot, qui change chaque jour. */

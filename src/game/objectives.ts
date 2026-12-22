@@ -3,6 +3,7 @@ import { cleanDescents, descents } from './content/descent'
 import { rivalsBeaten } from './content/rivals'
 import { bikesFixed } from './content/bikesFixed'
 import { ordersServed } from './content/ordersServed'
+import { photosTaken } from './content/photosTaken'
 import { landmarksSeen } from './content/landmarks'
 import { toursDone } from './content/memoirs'
 import { excusesHeard } from './content/excuses'
@@ -138,6 +139,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'velos15', title: 'Trouve 15 pannes à l’établi de l’atelier', progress: (s) => [Math.min(15, bikesFixed(s)), 15], money: 40000, gems: 15 },
   { id: 'commandes15', title: 'Sers 15 commandes justes au snack', progress: (s) => [Math.min(15, ordersServed(s)), 15], money: 30000, gems: 15 },
   { id: 'gestes15', title: 'Fais 15 bons gestes au poste de secours', progress: (s) => [Math.min(15, bikesFixed(s, 'secours')), 15], money: 50000, gems: 15 },
+  { id: 'photos15', title: 'Réussis 15 photos au studio', progress: (s) => [Math.min(15, photosTaken(s)), 15], money: 40000, gems: 15 },
   { id: 'lieux12', title: 'Touche les 12 endroits du paysage', progress: (s) => [landmarksSeen(s), 12], money: 60000, gems: 20 },
   { id: 'animaux10', title: 'Photographie 10 espèces d’une même montagne', progress: (s) => [Math.min(10, species(s).length), 10], money: 70000, gems: 25 },
   { id: 'plaques8', title: 'Fais visser 8 plaques au départ des pistes', progress: (s) => [Math.min(8, plaquesTotal(s)), 8], money: 50000, gems: 20 },
