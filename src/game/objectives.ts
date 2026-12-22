@@ -1,6 +1,7 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
 import { cleanDescents, descents } from './content/descent'
 import { rivalsBeaten } from './content/rivals'
+import { bikesFixed } from './content/bikesFixed'
 import { landmarksSeen } from './content/landmarks'
 import { toursDone } from './content/memoirs'
 import { excusesHeard } from './content/excuses'
@@ -133,6 +134,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'descente5', title: 'Descends toi-même 5 fois, depuis la fiche d’une piste', progress: (s) => [Math.min(5, descents(s)), 5], money: 25000, gems: 10 },
   { id: 'descente-or5', title: 'Réussis 5 descentes sans faute', progress: (s) => [Math.min(5, cleanDescents(s)), 5], money: 70000, gems: 25 },
   { id: 'champions6', title: 'Bats le chrono de 6 champions sur tes pistes', progress: (s) => [Math.min(6, rivalsBeaten(s)), 6], money: 60000, gems: 20 },
+  { id: 'velos15', title: 'Trouve 15 pannes à l’établi de l’atelier', progress: (s) => [Math.min(15, bikesFixed(s)), 15], money: 40000, gems: 15 },
   { id: 'lieux12', title: 'Touche les 12 endroits du paysage', progress: (s) => [landmarksSeen(s), 12], money: 60000, gems: 20 },
   { id: 'animaux10', title: 'Photographie 10 espèces d’une même montagne', progress: (s) => [Math.min(10, species(s).length), 10], money: 70000, gems: 25 },
   { id: 'plaques8', title: 'Fais visser 8 plaques au départ des pistes', progress: (s) => [Math.min(8, plaquesTotal(s)), 8], money: 50000, gems: 20 },

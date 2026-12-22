@@ -24,6 +24,7 @@ import { introduce } from './content/staff'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
+import { bikes, finishRepairs, type Bike } from './content/repairs'
 import { rivalToday, type RivalToday } from './content/rivals'
 import { descent, descentDone, finishDescent, type Passage } from './content/descent'
 import { answer, isAsking, question, type Question } from './content/askers'
@@ -303,6 +304,17 @@ export class Engine {
     this.notify(); this.save()
     return r
   }
+  repairing: { run: Bike[]; picks: number[] } | null = null // les trois vélos du jour, à l'atelier
+  openRepairs() { this.repairing = { run: bikes(this.state), picks: [] }; this.notify() }
+  pickFault(choice: number) { this.repairing?.picks.push(choice); this.notify() }
+  endRepairs() {
+    const d = this.repairing, r = d && finishRepairs(this.state, d.run, d.picks)
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeRepairs() { this.repairing = null; this.notify() }
   closeDescent() { this.descending = null; this.notify() }
   private greeted = { id: 0, turn: 0 }
   /** Un tap sur un rider : il dit ce qu'il pense. Renvoie faux si personne n'est sous le doigt. */
