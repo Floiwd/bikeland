@@ -1,7 +1,8 @@
 // La descente du patron : un passage après l'autre, un indice, trois allures, puis le chrono.
 import { useState } from 'react'
-import { PISTES, WORLD_ID } from '../../game/data'
+import { PISTES } from '../../game/data'
 import { LOST, PILOT, cleanOn, pilotRank, descent, descentDone, judge, outcomeText, type Outcome, type Passage, type Result } from '../../game/content/descent'
+import { RIVAL_GEMS, isBeaten, rivalToday } from '../../game/content/rivals'
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
@@ -31,7 +32,7 @@ function Run({ engine: e, id, run, picks }: { engine: Engine; id: string; run: P
   )
   if (end) return (
     <Modal key="fin" label="Ton chrono" className="story descent" onClose={close}>
-      <img className="story-img portrait" src={contentImg('shapers/' + WORLD_ID)} alt="" />
+      <img className="story-img portrait" src={contentImg(end.img)} alt="" />
       <h2>{MEDAL[end.medal]}</h2>
       {marks}
       <p className="descent-times"><span>Toi <b>{secs(end.time)}</b></span><span>{end.name} <b>{secs(end.shaper)}</b></span></p>
@@ -79,11 +80,13 @@ function Run({ engine: e, id, run, picks }: { engine: Engine; id: string; run: P
 export function DescentCall({ engine: e, id }: { engine: Engine; id: string }) {
   const s = e.state, n = descent(s, id).filter((p) => !p.meet).length, done = descentDone(s), clean = cleanOn(s, id)
   const rank = PILOT[pilotRank(s, id) - 1], goal = PILOT[pilotRank(s, id)]?.[0]
+  const rival = !done && n >= 2 ? rivalToday(s) : null
   return (
-    <div className="shaper-idea">
+    <div className={'shaper-idea' + (rival ? ' dared' : '')}>
+      {rival && <img className="rival" src={contentImg('coureurs/' + rival.id)} alt="" />}
       <p><b>Ta descente</b>{clean > 0 && <span className="muted"> · {clean} sans faute{goal ? ` sur ${goal}` : ''}</span>}<br />
-        {rank && <><b>{fr(rank[1])}.</b> {done && fr(rank[2])}<br /></>}
-        {fr(done ? 'Tu as roulé aujourd’hui. Tes jambes demandent jusqu’à demain.' : n < 2 ? 'Pose au moins deux éléments, et tu pourras la descendre toi-même.' : `${n} passages, une rencontre, un chrono à battre. Jusqu’à 3 gemmes.`)}</p>
+        {rank && !rival && <><b>{fr(rank[1])}.</b> {done && fr(rank[2])}<br /></>}
+        {fr(done ? 'Tu as roulé aujourd’hui. Tes jambes demandent jusqu’à demain.' : n < 2 ? 'Pose au moins deux éléments, et tu pourras la descendre toi-même.' : rival ? `${rival.name}${isBeaten(s, rival.id) ? ', de retour,' : ''} te défie : « ${rival.dare} » +${RIVAL_GEMS} gemmes si tu fais mieux.` : `${n} passages, une rencontre, un chrono à battre. Jusqu’à 3 gemmes.`)}</p>
       {!done && n >= 2 && <button className="btn gold" onClick={() => { haptic('light'); e.openDescent(id) }}>Rouler</button>}
     </div>
   )

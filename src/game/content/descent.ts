@@ -3,6 +3,7 @@ import { PISTES, STYLE, WORLD_ID, type Style } from '../data'
 import type { GameState } from '../state'
 import { ENCOUNTERS, type Encounter } from './encounters'
 import { RIDDLES } from './ideas'
+import { RIVAL_GEMS, beat, rivalToday, type RivalToday } from './rivals'
 import { SHAPERS } from './shapers'
 import { addJournal } from './state'
 import { tip } from './tips'
@@ -109,9 +110,9 @@ export function outcomeText(s: GameState, p: Passage, choice: number, i: number)
   return list[(Math.abs(s.totalDays) + i) % list.length]
 }
 
-export interface Result { time: number; shaper: number; name: string; medal: 0 | 1 | 2; gems: number; text: string; first: boolean; title: string | null }
+export interface Result { time: number; shaper: number; name: string; medal: 0 | 1 | 2; gems: number; text: string; first: boolean; title: string | null; img: string; won: boolean }
 /** Fin de la descente : le chrono, la médaille et les gemmes. Rien si le jour est déjà pris ou si la descente n'est pas finie. */
-export function finishDescent(s: GameState, id: string, choices: number[], run = descent(s, id)): Result | null {
+export function finishDescent(s: GameState, id: string, choices: number[], run = descent(s, id), rival: RivalToday | null = rivalToday(s)): Result | null {
   if (descentDone(s) || run.length < DESCENT_MIN || choices.length !== run.length || choices.some((c) => ![0, 1, 2].includes(c))) return null
   const all = run.map((p, i) => judge(p, choices[i])), lost = all.reduce((n, o) => n + LOST[o], 0)
   const t = PISTES.findIndex((p) => p.id === id), perfect = 38 + t * 5.3 + run.length * 6.4
@@ -124,10 +125,12 @@ export function finishDescent(s: GameState, id: string, choices: number[], run =
   if (medal === 0) c['descente-or:' + id] = cleanOn(s, id) + 1
   run.forEach((p, i) => { if (p.meet && all[i] === 'juste') c['rencontre:' + p.meet.img] = num(s, 'rencontre:' + p.meet.img) + 1 })
   const rank = pilotRank(s, id), title = medal === 0 && PILOT[rank - 1]?.[0] === cleanOn(s, id) ? PILOT[rank - 1] : null
-  const gems = DESCENT_GEMS[medal]
-  s.gems += gems
-  const words = FINISH[medal], text = words[Math.abs(s.totalDays) % words.length].replaceAll('{shaper}', name)
+  // une seule hésitation suffit à laisser la victoire au shaper ; un champion a sa propre marge
+  const won = lost < (rival?.margin ?? 1.2)
+  s.gems += DESCENT_GEMS[medal]
+  if (rival && won) beat(s, rival.id)
+  const gems = DESCENT_GEMS[medal] + (rival && won ? RIVAL_GEMS : 0)
+  const words = FINISH[medal], text = rival ? `${rival.name.split(' ')[0]} : « ${won ? rival.beaten : rival.wins} »` : words[Math.abs(s.totalDays) % words.length].replaceAll('{shaper}', name)
   if (first) addJournal(s, `Première descente sans faute : ${PISTES[t].name}`, `Le patron a battu le temps de ${name}. ${name} demande à voir la vidéo.`, 'shapers/' + WORLD_ID)
-  // une seule hésitation suffit à laisser la victoire au shaper
-  return { time: perfect + lost, shaper: perfect + 1.2, name, medal, gems, text, first, title: title && title[1] }
+  return { time: perfect + lost, shaper: perfect + (rival?.margin ?? 1.2), name: rival ? rival.name.split(' ')[0] : name, img: rival ? 'coureurs/' + rival.id : 'shapers/' + WORLD_ID, won, medal, gems, text, first, title: title && title[1] }
 }
