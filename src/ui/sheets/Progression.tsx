@@ -7,7 +7,7 @@ import {
 } from '../../game/progress'
 import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
-import { CONTRACTS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
+import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
@@ -253,17 +253,17 @@ export function GemPerks() {
   )
 }
 
-/** Contrat de saison : avancement, ou trois propositions. */
+/** Contrat : avancement, ou trois propositions. */
 export function Contracts() {
   const e = useEngine()
   const s = e.state
-  if (levelOf(s.xp) < CONTRACT_LEVEL) return <p className="muted small"><img className="inline" src={icon('cadenas')} alt="" /> Les contrats de saison arrivent au niveau {CONTRACT_LEVEL}.</p>
+  if (levelOf(s.xp) < CONTRACT_LEVEL) return <p className="muted small"><img className="inline" src={icon('cadenas')} alt="" /> Les contrats arrivent au niveau {CONTRACT_LEVEL}.</p>
   const c = s.contract.active
   const v = contractProgress(s)
   const left = contractDaysLeft(s)
   return (
     <>
-      <h3 className="section">Contrat de saison</h3>
+      <h3 className="section">Contrat</h3>
       {c ? (
         <ul className="objectives">
           <li>
@@ -277,7 +277,7 @@ export function Contracts() {
         </ul>
       ) : s.contract.offers.length ? (
         <>
-          <p className="muted small">Choisis un but pour 28 jours. Aucune pénalité si tu le manques.</p>
+          <p className="muted small">Choisis un but pour {CONTRACT_DAYS} jours. Aucune pénalité si tu le manques.</p>
           <ul className="rows">
             {s.contract.offers.map((o) => (
               <li key={o.kind}>

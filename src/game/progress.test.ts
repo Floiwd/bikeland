@@ -185,7 +185,7 @@ describe('progression longue', () => {
     expect(sim.offlineGains(s, 8 * 3600)).toBe(before)
   })
 
-  it('contrat de saison : signé, suivi, payé une seule fois, ou clos sans pénalité', () => {
+  it('contrat : signé, suivi, payé une seule fois, ou clos sans pénalité', () => {
     const s = rich()
     s.history = [{ day: 1, revenue: 10000, riders: 100, sat: 80 }]
     rollContracts(s)
@@ -203,7 +203,7 @@ describe('progression longue', () => {
     expect(s).toMatchObject({ money: money + 5000, contract: { active: null }, stats: { contracts: 1 }, prestige: { stars: 1 } })
     s.contract.offers = [{ kind: 'courses', target: 4, money: 5000, gems: 40 }]
     signContract(s, 'courses')
-    s.totalDays += 27
+    s.totalDays += 9
     settleContract(s)
     expect(s).toMatchObject({ money: money + 5000, contract: { active: null }, stats: { contracts: 1 } })
   })

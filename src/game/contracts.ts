@@ -1,9 +1,11 @@
-// Contrats de saison : un partenaire fixe un but sur 28 jours. On en choisit un parmi trois ; réussi, il paie
+// Contrats : un partenaire fixe un but sur 10 jours (un nouveau parc revient tous les 12 à 25 jours et
+// remet le contrat à zéro, il doit donc tenir dedans). On en choisit un parmi trois ; réussi, il paie
 // une prime, des gemmes et une étoile ; manqué, il s'arrête sans pénalité.
-import { SEASON_DAYS, levelOf } from './data'
+import { levelOf } from './data'
 import type { GameState } from './state'
 
 export const CONTRACT_LEVEL = 6
+export const CONTRACT_DAYS = 10
 export type ContractKind = 'riders' | 'recette' | 'satisfaction' | 'groupes' | 'courses'
 export interface ContractOffer { kind: ContractKind; target: number; money: number; gems: number }
 export interface ActiveContract extends ContractOffer { from: number; until: number; base: number; days: number }
@@ -14,11 +16,11 @@ const avg = (s: GameState, k: 'revenue' | 'riders') => { const h = recent(s); re
 const round2 = (n: number) => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1); return Math.ceil(n / p) * p }
 export const SAT_GOAL = 80
 export const CONTRACTS: Record<ContractKind, KindDef> = {
-  riders: { name: 'Objectif affluence', partner: 'Office du tourisme', title: (n) => `Accueille ${n.toLocaleString('fr-FR')} riders`, value: (s) => s.stats.riders, target: (s) => round2(avg(s, 'riders') * SEASON_DAYS * 1.25), share: 3, gems: 30 },
-  recette: { name: 'Objectif recette', partner: 'Banque de la vallée', title: (n) => `Encaisse ${n.toLocaleString('fr-FR')} €`, value: (s) => s.stats.revenue, target: (s) => round2(avg(s, 'revenue') * SEASON_DAYS * 1.4), share: 4, gems: 30 },
-  satisfaction: { name: 'Label qualité', partner: 'Fédération de cyclisme', title: (n) => `Termine ${n} jours à ${SAT_GOAL} % de satisfaction ou plus`, value: (s) => s.contract.active?.days ?? 0, target: () => 18, share: 3.5, gems: 40 },
-  groupes: { name: 'Tourisme de groupe', partner: 'Agences de voyage', title: (n) => `Rends ${n} groupes heureux`, value: (s) => s.stats.groups, target: () => 12, share: 3.5, gems: 40 },
-  courses: { name: 'Saison de courses', partner: 'Marque de vélos', title: (n) => `Organise ${n} courses`, value: (s) => s.stats.races, target: () => 4, share: 3, gems: 35 },
+  riders: { name: 'Objectif affluence', partner: 'Office du tourisme', title: (n) => `Accueille ${n.toLocaleString('fr-FR')} riders`, value: (s) => s.stats.riders, target: (s) => round2(avg(s, 'riders') * CONTRACT_DAYS * 1.25), share: 1.5, gems: 10 },
+  recette: { name: 'Objectif recette', partner: 'Banque de la vallée', title: (n) => `Encaisse ${n.toLocaleString('fr-FR')} €`, value: (s) => s.stats.revenue, target: (s) => round2(avg(s, 'revenue') * CONTRACT_DAYS * 1.4), share: 2, gems: 10 },
+  satisfaction: { name: 'Label qualité', partner: 'Fédération de cyclisme', title: (n) => `Termine ${n} jours à ${SAT_GOAL} % de satisfaction ou plus`, value: (s) => s.contract.active?.days ?? 0, target: () => 7, share: 1.8, gems: 15 },
+  groupes: { name: 'Tourisme de groupe', partner: 'Agences de voyage', title: (n) => `Rends ${n} groupes heureux`, value: (s) => s.stats.groups, target: () => 4, share: 1.8, gems: 15 },
+  courses: { name: 'Saison de courses', partner: 'Marque de vélos', title: (n) => `Organise ${n} courses`, value: (s) => s.stats.races, target: () => 2, share: 1.5, gems: 12 },
 }
 /** Avancement du contrat en cours, borné au but. */
 export const contractProgress = (s: GameState) => {
@@ -40,7 +42,7 @@ export function rollContracts(s: GameState) {
 export function signContract(s: GameState, kind: ContractKind): { ok: true } | { ok: false; reason: string } {
   const o = s.contract.offers.find((x) => x.kind === kind)
   if (!o || s.contract.active) return { ok: false, reason: 'Ce contrat n’est plus proposé' }
-  s.contract.active = { ...o, from: s.totalDays, until: s.totalDays + SEASON_DAYS, days: 0, base: kind === 'satisfaction' ? 0 : CONTRACTS[kind].value(s) }
+  s.contract.active = { ...o, from: s.totalDays, until: s.totalDays + CONTRACT_DAYS, days: 0, base: kind === 'satisfaction' ? 0 : CONTRACTS[kind].value(s) }
   s.contract.offers = []
   return { ok: true }
 }

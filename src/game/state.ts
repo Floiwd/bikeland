@@ -118,7 +118,7 @@ export interface GameState {
   stats: { riders: number; revenue: number; bestDay: number; races: number; groups: number; contracts: number }
   prestige: { count: number; stars: number; earned: number; runRevenue: number; bestLevel: number; talents: Record<string, number> } // label et talents
   trophies: Record<string, number> // paliers obtenus
-  contract: { offers: ContractOffer[]; active: ActiveContract | null } // contrats de saison
+  contract: { offers: ContractOffer[]; active: ActiveContract | null } // contrat en cours et propositions
   gemPerks: Record<string, number> // avantages permanents achetés en gemmes
   bookings: { offers: Booking[]; accepted: Booking[] } // réservations de groupes
   savedAt: number
