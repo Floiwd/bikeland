@@ -2,6 +2,7 @@
 
 import type { Review } from './guestbook'
 import type { Championship } from './races'
+import { SOUVENIR_DEMAND, souvenirCount } from './souvenirs'
 
 /** Effet temporaire d'une décision ou d'une histoire. */
 export interface TimedEffect {
@@ -65,7 +66,7 @@ export const CHRONICLE_LENGTH = 6
 export const CHRONICLE_DEMAND = 6 // % d'affluence permanent par chronique terminée
 const chroniclesDone = (s: WithContent) => Math.floor((s.content.counters[CHRONICLE_KEY] ?? 0) / CHRONICLE_LENGTH)
 export const contentDemand = (s: WithContent) =>
-  active(s).reduce((m, e) => m * (1 + (e.demand ?? 0) / 100), 1) * (1 + (ambassadors(s) * AMBASSADOR_DEMAND + chroniclesDone(s) * CHRONICLE_DEMAND) / 100)
+  active(s).reduce((m, e) => m * (1 + (e.demand ?? 0) / 100), 1) * (1 + (ambassadors(s) * AMBASSADOR_DEMAND + chroniclesDone(s) * CHRONICLE_DEMAND + souvenirCount(s) * SOUVENIR_DEMAND) / 100)
 export const contentSat = (s: WithContent) => active(s).reduce((n, e) => n + (e.sat ?? 0), 0)
 
 export const JOURNAL_MAX = 40

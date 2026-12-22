@@ -13,6 +13,7 @@ import { CHRONICLES_2 } from './chronicles2'
 import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
+import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { SEASON_THEMES, seasonTheme } from './seasons'
 import { FORMATS, PROS, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
@@ -317,7 +318,7 @@ describe('album', () => {
       for (const i of p.items) if (!i.img.startsWith('b:')) expect(exists(i.img), i.img).toBe(true)
     }
     const s = newGame()
-    const page = ALBUM[0]
+    const page = ALBUM.find((p) => p.id === 'elements')!
     expect(claimAlbum(s, page.id)).toBe(0)
     const slots = s.pistes[PISTES[0].id].slots
     for (const i of page.items) { slots[0] = i.key.slice(3); noteAlbum(s) }
@@ -384,6 +385,35 @@ describe('décisions des jours de course', () => {
     expect(race.length).toBeGreaterThan(50)
     expect(race.every((d) => d.priority)).toBe(true)
     expect(picks(false).some((d) => d.priority)).toBe(false)
+  })
+})
+
+describe('souvenirs', () => {
+  it('chaque souvenir a son image, et aucun choix ne le fait manquer', () => {
+    const outs = (id: string) => dilemmaById(id)!.choices.flatMap((c) => (c.risk ? [c.out, c.risk.out] : [c.out]))
+    for (const x of SOUVENIRS) {
+      expect(exists('souvenirs/' + x.img), x.img).toBe(true)
+      let d = dilemmaById(x.from)!
+      expect(d, x.from).toBeTruthy()
+      while (d.followUp) {
+        const id = d.id
+        const src = DILEMMAS.find((y) => outs(y.id).some((o) => o.then?.[0] === id))!
+        // une histoire refusée doit au moins pouvoir se représenter
+        expect(!src.once || outs(src.id).every((o) => o.then?.[0] === id), `${src.id} mène toujours à ${id}`).toBe(true)
+        d = src
+      }
+    }
+  })
+  it('se gagne une seule fois, après la réponse, et attire du monde', () => {
+    const s = newGame()
+    s.content.dilemma = 'classe-verte'
+    s.content.seen['classe-verte'] = 1
+    expect(contentDemand(s)).toBe(1)
+    expect(resolveDilemma(s, 1)?.souvenir?.img).toBe('dessin')
+    expect(contentDemand(s)).toBeCloseTo(1.01)
+    s.content.dilemma = 'classe-verte'
+    expect(resolveDilemma(s, 1)?.souvenir).toBeUndefined()
+    expect(contentDemand(s)).toBeCloseTo(1.01)
   })
 })
 

@@ -35,6 +35,7 @@ export function Album() {
                 ? <button className="btn gold" onClick={() => e.claimAlbum(p.id)}>Prendre</button>
                 : <button className="btn ghost" aria-label={`${on ? 'Fermer' : 'Voir'} la page ${p.name}`} onClick={() => { haptic('light'); setOpen(on ? null : p.id) }}>{on ? 'Fermer' : 'Voir'}</button>}
             </div>
+            {on && p.note && <p className="muted">{p.note}</p>}
             {on && (
               <ul>
                 {p.items.map((i) => {

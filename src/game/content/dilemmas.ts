@@ -3,6 +3,7 @@ import { PISTES, WORLD_ID, type BuildingId, type Weather, type WorldId } from '.
 import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
 import { addJournal, count } from './state'
+import { souvenirOf, type Souvenir } from './souvenirs'
 import { BUILDING_DILEMMAS } from './buildingDilemmas'
 import { LONG_DILEMMAS } from './longDilemmas'
 import { LIFE_DILEMMAS } from './lifeDilemmas'
@@ -377,7 +378,7 @@ export function applyOutcome(s: GameState, o: Outcome, label: string) {
   if (o.then) s.content.followUps.push({ id: o.then[0], day: s.totalDays + o.then[1] })
 }
 
-export interface Resolution { title: string; img: string; text: string; out: Outcome; cost: number }
+export interface Resolution { title: string; img: string; text: string; out: Outcome; cost: number; souvenir?: Souvenir }
 /** Répond à la décision en attente. Renvoie ce qui s'est passé, ou null si c'est impossible. */
 export function resolveDilemma(s: GameState, choice: number, rnd = Math.random()): Resolution | null {
   const d = dilemmaById(s.content.dilemma)
@@ -386,12 +387,15 @@ export function resolveDilemma(s: GameState, choice: number, rnd = Math.random()
   const cost = choiceCost(s, c)
   if (cost > 0 && s.money < cost) return null
   s.money -= cost
+  // une histoire qui se répète ne redonne pas son souvenir
+  const souvenir = s.content.flags['souvenir-' + d.id] ? undefined : souvenirOf(d.id)
+  if (souvenir) s.content.flags['souvenir-' + d.id] = true
   const r = c.risk && rnd < c.risk.chance ? c.risk : c
   applyOutcome(s, r.out, d.title)
   s.content.dilemma = null
   count(s, 'decisions')
   addJournal(s, d.title, r.text, d.img)
-  return { title: d.title, img: d.img, text: r.text, out: r.out, cost }
+  return { title: d.title, img: d.img, text: r.text, out: r.out, cost, souvenir }
 }
 
 /** Résumé court des conséquences, pour l'affichage. */
