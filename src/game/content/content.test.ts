@@ -76,7 +76,8 @@ import { CAMPAIGNS, launchCampaign, nextCampaign, runningCampaign } from './camp
 import { TILL_FINDS, tillFind } from './tillFinds'
 import { KEEPERS, keeperLine } from './keepers'
 import { MONTH_TALES, announceMonth, monthPull, monthTale } from './months'
-import { LANDMARKS, landmarksSeen, placesOf, touchLandmark } from './landmarks'
+import { MOMENTS } from './landmarks2'
+import { LANDMARKS, again, landmarksSeen, placesOf, touchLandmark } from './landmarks'
 import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
 import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
 import { CREWS, crewNote } from './crewNotes'
@@ -3231,10 +3232,19 @@ describe('le mois qui commence', () => {
 
 describe('toucher le paysage', () => {
   it('chaque endroit peint a ses deux phrases', () => {
-    const all = Object.values(LANDMARKS).flat(2)
+    const all = [...Object.values(LANDMARKS).flat(2), ...Object.values(MOMENTS).flat().flatMap((m) => Object.values(m))]
     expect(new Set(all).size).toBe(all.length)
-    for (const w of ['alpes', 'canyon', 'ile'] as const) expect(LANDMARKS[w].length).toBe(placesOf(w).length)
+    for (const w of ['alpes', 'canyon', 'ile'] as const) expect([LANDMARKS[w].length, MOMENTS[w].length]).toEqual([placesOf(w).length, placesOf(w).length])
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(120)
+  })
+  it('change avec la pluie et la fin de journée', () => {
+    const s = newGame(), [a] = MOMENTS.alpes, plain = LANDMARKS.alpes[0][1]
+    s.weather = 'soleil'; s.time = 12 * 60
+    expect([2, 3, 4, 5, 6].map((n) => again(s, 0, n))).toEqual([plain, a.encore, plain, a.encore, plain])
+    s.time = 17.5 * 60
+    expect([again(s, 0, 2), again(s, 0, 3)]).toEqual([a.soir, a.encore])
+    s.weather = 'pluie'
+    expect(again(s, 0, 2)).toBe(a.pluie)
   })
   it('une gemme la première fois, puis une autre phrase, et rien ailleurs', () => {
     const s = newGame()
