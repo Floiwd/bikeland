@@ -177,6 +177,7 @@ import { ELSEWHERE, FIRST_DAYS, FIRST_MOMENTS, NEW_PARK, firstDays } from './fir
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { CLUES_OF, clueFor } from './clues'
+import { STAR_COMBOS } from './starCombos'
 import { SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
 import { PARCELS, SANTA_DAYS, SANTA_FIRST, SANTA_GEMS, guessSanta, santaDone, santaNext, santaOut, suspects } from './secretSanta'
@@ -1259,6 +1260,24 @@ describe('avis des stars et visiteurs mémorables', () => {
       expect(text).not.toContain('{p}')
       s.stars[id] = { visits: i + 1, review: last = text, day: i }
     }
+  })
+  it('une star qui revient parle d’une autre piste et d’un autre enchaînement', () => {
+    expect(Object.keys(STAR_COMBOS).sort()).toEqual(Object.keys(VOICES).sort())
+    for (const t of Object.values(STAR_COMBOS).flat()) {
+      expect(t, t).toContain('{p}')
+      expect(t, t).toContain('“{c}”')
+      expect(t, t).not.toMatch(/'|(de|à|que) \{p\}/)
+      expect(t.length, t).toBeLessThanOrEqual(130)
+    }
+    const s = newGame()
+    for (const id of ['myrtilles', 'lac']) { s.pistes[id].open = true; s.pistes[id].cond = 100; s.pistes[id].slots = ['bosses', 'table', 'virage', 'bosses'] }
+    const names = PISTES.filter((p) => s.pistes[p.id].open).map((p) => p.name), told = new Set<string>()
+    for (let i = 0; i < 12; i++) {
+      s.stars.star3 = { visits: i }
+      const { text } = starReview(s, 'star3', () => 0)
+      for (const n of names) if (text.includes(n)) told.add(n)
+    }
+    expect(told.size).toBe(names.length)
   })
   it('un cap de visiteurs est fêté une seule fois, sans rattrapage en rafale', () => {
     const s = newGame()
