@@ -1,3 +1,4 @@
+import { APP_ICON } from './format'
 import { useEffect, useRef, useState } from 'react'
 import { createScene } from '../game/render'
 import { engine } from './context'
@@ -34,7 +35,7 @@ export function GameCanvas() {
       {failed && <CrashScreen text="Les images n’ont pas pu se charger. Vérifie ta connexion." />}
       {!failed && progress < 1 && (
         <div className="loading">
-          <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" />
+          <img src={APP_ICON} alt="" />
           <b>BikeLand</b>
           <span>Le parc se prépare…</span>
           <div className="loadbar"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>

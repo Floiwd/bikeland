@@ -3,6 +3,8 @@ import * as sim from '../game/sim'
 import { engine } from './context'
 
 export const ART = import.meta.env.BASE_URL + 'art/'
+/** icône de l'appli, celle déclarée dans index.html */
+export const APP_ICON = document.querySelector<HTMLLinkElement>('link[rel=icon]')?.href ?? ''
 export const icon = (k: string) => `${ART}ui/ico-${k}.png`
 export const SPRITE_OF: Partial<Record<BuildingId, string>> = { telesiege: 'telesiege-bas', teleski: 'teleski-bas' }
 export const sprite = (b: BuildingId) => `${ART}${SPRITE_OF[b] ?? b}.png`

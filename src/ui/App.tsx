@@ -1,3 +1,4 @@
+import { APP_ICON } from './format'
 import { useEngine } from './context'
 import { GameCanvas } from './GameCanvas'
 import { closePanel, usePanel } from './panels'
@@ -48,7 +49,7 @@ export default function App() {
       <ComboPop />
       <Banner />
       <Toast />
-      <div className="rotate"><img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" /><b>Tourne ton téléphone</b><span>BikeLand se joue en portrait.</span></div>
+      <div className="rotate"><img src={APP_ICON} alt="" /><b>Tourne ton téléphone</b><span>BikeLand se joue en portrait.</span></div>
     </div>
   )
 }

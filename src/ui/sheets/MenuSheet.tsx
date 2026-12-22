@@ -5,7 +5,7 @@ import { WORLD, EVENTS } from '../../game/data'
 import { haptic, hapticsOn, setHaptics } from '../haptics'
 import { isMusicOn, isSoundOn, setMusic, setSound } from '../audio'
 import { useEngine } from '../context'
-import { icon, eur } from '../format'
+import { APP_ICON, icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { SavePanel } from '../sheets/SavePanel'
 import { Mountains } from '../sheets/Mountains'
@@ -46,7 +46,7 @@ function InstallCard() {
   if (isStandalone()) return null
   return (
     <div className="savebox">
-      <div className="savebox-head"><img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" className="app-ico" />
+      <div className="savebox-head"><img src={APP_ICON} alt="" className="app-ico" />
         <span><b>Installe BikeLand</b><br /><span className="muted">Plein écran, hors ligne, et ta partie est mieux protégée.</span></span></div>
       {pwa.canPrompt ? <button className="btn green" onClick={() => void install()}>Installer</button>
         : isIos() ? <ol className="steps"><li>Exporte ta partie (Sauvegarde, plus bas) : l’appli installée démarre avec sa propre partie.</li><li>Dans Safari, touche Partager, puis « Sur l’écran d’accueil ».</li><li>Ouvre BikeLand depuis l’icône et importe ta partie.</li></ol>
