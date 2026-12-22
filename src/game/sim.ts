@@ -10,7 +10,11 @@ import { emptyDay, type GameState, type Rider } from './state'
 import { campaignDays, offlineMaxSeconds, ELEMENT_BONUS, ELEMENT_MAX, MANAGER_MAX, buildTimeTalent, demandTalent, elementUpCost, managerCost, offlineTalent, revenueMult, talent, wearTalent, xpTalent } from './progress'
 import { acceptedFor, bookingBonus, groupDef, rollBookings, type Booking } from './bookings'
 import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './daily'
-import { COMPET_COOLDOWN, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, pickPodium, starDef, starReview } from './events'
+import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
+import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
+import { contentDemand, contentSat, count } from './content/state'
+import { themeDemand, themeSat, themeWear } from './content/seasons'
+import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef, starReview } from './events'
 
 const WALK = 55
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
@@ -163,23 +167,23 @@ export function lightPiste(s: GameState, pisteId: string): Result {
 // ---------- Compétitions ----------
 export const competToday = (s: GameState) => !!s.competition && s.competition.day === s.totalDays && !s.competition.done
 export const competCooldown = (s: GameState) => Math.max(0, s.lastCompetition + COMPET_COOLDOWN - s.totalDays)
-export function organizeCompetition(s: GameState, pisteId: string, tier: number): Result {
+export function organizeCompetition(s: GameState, pisteId: string, tier: number, format = 'descente'): Result {
   const t = COMPET_TIERS[tier]
-  const d = def(pisteId)
   if (!t) return fail('Inconnu')
   if (s.competition && !s.competition.done) return fail('Une course est déjà prévue')
   if (parkLevel(s) < t.level) return fail(`Niveau ${t.level} du parc requis`)
   if (competCooldown(s) > 0) return fail(`Prochaine course possible dans ${competCooldown(s)} jour(s)`)
-  if (!s.pistes[pisteId].open || !COMPET_PISTE_OK.includes(d.level)) return fail('Choisis une piste bleue, rouge ou noire ouverte')
+  const no = raceAllowed(s, pisteId, format)
+  if (no) return fail(no)
   if (s.money < t.cost) return fail('Pas assez d’argent')
   s.money -= t.cost
-  s.competition = { pisteId, day: s.totalDays + 1, tier }
+  s.competition = { pisteId, day: s.totalDays + 1, tier, format }
   return { ok: true }
 }
 export const competPrize = (s: GameState) => {
   const c = s.competition
   if (!c) return 0
-  return Math.round(((2500 + pisteFun(s, c.pisteId) * 60) * COMPET_TIERS[c.tier].prize) / 50) * 50
+  return Math.round(((2500 + pisteFun(s, c.pisteId) * 60) * COMPET_TIERS[c.tier].prize * fitPrize(courseFit(s, c.pisteId, c.format))) / 50) * 50
 }
 function finishCompetition(s: GameState) {
   const c = s.competition!
@@ -191,10 +195,12 @@ function finishCompetition(s: GameState) {
   s.reputation = Math.min(100, s.reputation + 5 * (c.tier + 1))
   s.today.services += prize
   c.done = true
+  count(s, 'races')
   s.stats.races++
   s.lastCompetition = s.totalDays
-  const [a, b, d] = pickPodium()
-  s.news.push({ title: `${t.name} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.`, img: 'competition' })
+  const { podium: [a, b, d], bonus, place } = recordRace(s, runRace(c.format), prize)
+  const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
+  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}`, img: 'competition' })
 }
 
 /** Argent gagné par minute réelle de jeu (vitesse ×1), d'après la dernière journée complète. */
@@ -230,7 +236,7 @@ export function expectedRiders(s: GameState, atPrice = priceFactor(s)): number {
   const base = raw <= 400 ? raw : 400 * Math.sqrt(raw / 400)
   const race = competToday(s) ? 1.4 + 0.5 * s.competition!.tier : 1
   return Math.round(
-    base * (0.4 + s.reputation / 100) * atPrice * bikes * season * weather * ev * boost * race * WORLD.demand * worldBonus() * demandTalent(s),
+    base * (0.4 + s.reputation / 100) * atPrice * bikes * season * weather * ev * boost * race * WORLD.demand * worldBonus() * demandTalent(s) * contentDemand(s) * themeDemand(s),
   )
 }
 
@@ -244,6 +250,7 @@ export function buyElement(s: GameState, pisteId: string, slot: number, elementI
   if (!piste || !el) return fail('Inconnu')
   if (!s.pistes[pisteId].open) return fail('Piste fermée')
   if (!el.levels.includes(piste.level)) return fail('Pas sur une piste ' + piste.level)
+  if (parkLevel(s) < (el.parkLevel ?? 1)) return fail(`Niveau ${el.parkLevel} du parc requis`)
   if (s.pistes[pisteId].slots[slot] === elementId) return fail('Cet élément est déjà là')
   if (s.money < el.cost) return fail('Pas assez d’argent')
   s.money -= el.cost
@@ -467,7 +474,8 @@ function upset(s: GameState, r: Rider, why: string, pts: number) {
 /** Humeur à l'arrivée : les équipements aident de moins en moins, et un parc connu est attendu au tournant. */
 export function arrivalSat(s: GameState): number {
   const perk = satPerk(s)
-  return 70 + (25 * perk) / (perk + 25) - Math.min(15, parkLevel(s) * 0.4)
+  const base = 70 + (25 * perk) / (perk + 25) - Math.min(15, parkLevel(s) * 0.4)
+  return Math.max(20, Math.min(100, base + contentSat(s) + themeSat(s) + (eventDef(s)?.sat ?? 0))) // décisions et événement du jour
 }
 /** Place prise par un rider dans les files, la navette et les services : un groupe nombreux en prend plus. */
 const loadOf = (r: Rider) => Math.pow(r.n ?? 1, 0.3)
@@ -503,14 +511,14 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme', crowd = 1) {
   walkTo(r, { x: SPOTS.caisseFront.x - 30, y: SPOTS.caisseFront.y + 30 })
   // jour de course : chaque visiteur achète aussi un billet spectateur
   if (competToday(s)) {
-    const ticket = 4 + 4 * s.competition!.tier
+    const ticket = Math.round((4 + 4 * s.competition!.tier) * formatOf(s.competition!.format).crowd)
     s.today.forfaits += earn(s, 'caisse', ticket * r.n!)
   }
   // ventes des bâtiments à effet (école, lavage, e-bike…)
   for (const b of PERK_BUILDINGS) {
     const sale = b.perk!.sale
     if (!sale || !isBuilt(s, b.id)) continue
-    if (Math.random() * 100 < upgradeValue(s, b.id, sale.chance)) {
+    if (Math.random() * 100 < upgradeValue(s, b.id, sale.chance) * (sale.weather?.[s.weather] ?? 1)) {
       const price = upgradeValue(s, b.id, sale.price)
       s.today.services += earn(s, b.id, price * r.n!)
     }
@@ -670,7 +678,7 @@ function startRun(s: GameState, r: Rider, pisteId: string, from: Pt) {
 function afterRun(s: GameState, r: Rider) {
   r.runsLeft--
   const st = s.pistes[r.pisteId!]
-  st.cond = Math.max(0, st.cond - 0.35 * wearTalent(s))
+  st.cond = Math.max(0, st.cond - 0.35 * (eventDef(s)?.wear ?? 1) * themeWear(s) * wearTalent(s))
   const fun = pisteFun(s, r.pisteId!)
   const secours = isBuilt(s, 'secours')
   const joy = (16 * fun) / (fun + 40) - 3
@@ -704,6 +712,7 @@ export function tick(s: GameState, dt: number) {
     return
   }
   s.time += dt * GAME_MIN_PER_SEC
+  contentTick(s)
 
   // --- arrivées ---
   if (s.time < LAST_ARRIVAL_MIN) {
@@ -723,7 +732,10 @@ export function tick(s: GameState, dt: number) {
       s.groupDone = true
       // un groupe aussi regarde le prix : trop cher, une partie reste chez elle
       const size = Math.round(g.size * Math.min(1, priceFactorNow(s)))
-      for (let i = 0; i < size; i++) spawnRider(s, g.kind)
+      for (let i = 0; i < size; i++) {
+        const r = spawnRider(s, g.kind)
+        if (g.skin) r.skin = g.skin + (1 + (i % 3))
+      }
     }
   }
 
@@ -1057,6 +1069,7 @@ function endDay(s: GameState) {
       s.today.services += Math.round(amount)
     }
   }
+  contentEndDay(s)
   const revenue = s.today.forfaits + s.today.services
   s.history = [...s.history, { day: s.totalDays, revenue, riders: n, sat: s.today.satisfaction }].slice(-28)
   s.stats.revenue += revenue
@@ -1090,6 +1103,7 @@ function startDay(s: GameState) {
   if (s.day > SEASON_DAYS) {
     // nouvelle saison : bonus de gemmes, les pistes sont refaites pendant l'hiver
     s.day = 1
+    closeSeason(s, s.year)
     s.year++
     s.gems += 20
     for (const p of Object.values(s.pistes)) p.cond = 100
@@ -1100,7 +1114,8 @@ function startDay(s: GameState) {
   s.groupDone = false
   s.weather = s.forecast
   s.forecast = rollWeather(s)
-  s.event = Math.random() < 0.22 ? EVENTS[Math.floor(Math.random() * EVENTS.length)].id : null
+  s.event = rollEvent(s)
+  contentStartDay(s)
   s.today = emptyDay(s.day)
   s.gems += talent(s, 'mecene')
   rollBookings(s, parkLevel(s), Math.max(30, s.lastDay?.riders ?? 0), fairPrice(s))

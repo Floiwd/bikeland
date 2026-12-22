@@ -7,6 +7,11 @@ import { claim } from './objectives'
 import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
 import { acceptBooking } from './bookings'
 import { claimDaily } from './daily'
+import { finishChronicleChapter } from './content/chronicles'
+import { finishChapter, type Chapter } from './content/stories'
+import { sponsorPro } from './content/races'
+import { starDef } from './events'
+import { resolveDilemma, type Resolution } from './content/dilemmas'
 import { BUILDINGS, EVENTS, levelOf } from './data'
 import { haptic } from '../ui/haptics'
 import { setNight, sfx } from '../ui/audio'
@@ -165,13 +170,13 @@ export class Engine {
       this.structVersion++
       if (this.lastDay && s.event) {
         const ev = EVENTS.find((e) => e.id === s.event)
-        if (ev) this.showBanner(ev.name, ev.desc)
+        if (ev) this.showBanner(ev.name, ev.desc, ev.icon)
       }
       this.lastDay = s.totalDays
     }
   }
-  showBanner(title: string, text: string) {
-    this.banner = { title, text, id: Date.now() }
+  showBanner(title: string, text: string, img?: string) {
+    this.banner = { title, text, id: Date.now(), img }
     this.notify()
   }
 
@@ -236,7 +241,8 @@ export class Engine {
     if (ok) this.select({ type: 'building', id: b })
   }
   rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }
-  organizeCompetition(pisteId: string, tier: number) { this.apply(sim.organizeCompetition(this.state, pisteId, tier), 'Course prévue demain ! Les riders vont affluer.') }
+  sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }
+  organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), 'Course prévue demain ! Les riders vont affluer.') }
   lightPiste(id: string) { this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') }
   repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), 'Piste remise en état') }
   hireCrew() { this.apply(sim.hireCrew(this.state), 'Équipe d’entretien engagée') }
@@ -249,6 +255,25 @@ export class Engine {
   claim(id: string) {
     if (claim(this.state, id)) { this.showToast('Récompense obtenue !'); this.save() }
     this.notify()
+  }
+  /** Répond à la décision en attente et renvoie ce qui s'est passé. */
+  decide(choice: number): Resolution | null {
+    const r = resolveDilemma(this.state, choice)
+    if (r) { haptic('success'); sfx('buy'); this.structVersion++; this.save() } else { haptic('light'); sfx('error') }
+    this.notify()
+    return r
+  }
+  finishChronicle(): Chapter | null {
+    const c = finishChronicleChapter(this.state)
+    if (c) { haptic('heavy'); sfx('cheer'); this.save() }
+    this.notify()
+    return c
+  }
+  finishStory(id: string): Chapter | null {
+    const c = finishChapter(this.state, id, starDef(id).name)
+    if (c) { haptic('heavy'); sfx('cheer'); this.save() }
+    this.notify()
+    return c
   }
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
   buyUpgrade(b: BuildingId, up: string) { this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite') }

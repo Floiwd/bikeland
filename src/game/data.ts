@@ -148,6 +148,7 @@ export interface ElementDef {
   cost: number
   fun: number
   levels: Level[]
+  parkLevel?: number // niveau du parc requis (1 par défaut)
 }
 export const ELEMENTS: ElementDef[] = [
   { id: 'virage', name: 'Virage relevé', cost: 250, fun: 2, levels: ['verte', 'bleue'] },
@@ -160,15 +161,24 @@ export const ELEMENTS: ElementDef[] = [
   { id: 'wallride', name: 'Wallride', cost: 2200, fun: 8, levels: ['rouge', 'noire'] },
   { id: 'drop', name: 'Drop', cost: 2600, fun: 9, levels: ['rouge', 'noire'] },
   { id: 'gap', name: 'Gap', cost: 3200, fun: 11, levels: ['noire'] },
+  { id: 'gue', name: 'Gué', cost: 500, fun: 3, levels: ['verte', 'bleue'] },
+  { id: 'baleine', name: 'Dos de baleine', cost: 650, fun: 4, levels: ['verte', 'bleue', 'rouge'], parkLevel: 2 },
+  { id: 'racines', name: 'Tapis de racines', cost: 800, fun: 4, levels: ['bleue', 'rouge', 'noire'], parkLevel: 2 },
+  { id: 'tunnel', name: 'Tunnel en tronc', cost: 1000, fun: 5, levels: ['verte', 'bleue', 'rouge'], parkLevel: 3 },
+  { id: 'bascule', name: 'Bascule', cost: 1500, fun: 6, levels: ['bleue', 'rouge'], parkLevel: 3 },
+  { id: 'hip', name: 'Hip', cost: 1900, fun: 7, levels: ['bleue', 'rouge', 'noire'], parkLevel: 4 },
+  { id: 'escalier', name: 'Escalier de granit', cost: 2400, fun: 8, levels: ['rouge', 'noire'], parkLevel: 5 },
+  { id: 'spirale', name: 'Spirale en bois', cost: 3000, fun: 10, levels: ['rouge', 'noire'], parkLevel: 6 },
+  { id: 'rampe', name: 'Grande rampe', cost: 3800, fun: 12, levels: ['noire'], parkLevel: 7 },
 ]
 export const elementById = (id: string) => ELEMENTS.find((e) => e.id === id)!
 
 // ---------- Combos : les bons enchaînements rapportent beaucoup plus ----------
 export type Style = 'flow' | 'saut' | 'technique'
 export const STYLE: Record<string, Style> = {
-  virage: 'flow', bosses: 'flow', wallride: 'flow',
-  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut',
-  passerelle: 'technique', rockgarden: 'technique', northshore: 'technique',
+  virage: 'flow', bosses: 'flow', wallride: 'flow', baleine: 'flow', tunnel: 'flow', spirale: 'flow',
+  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut', hip: 'saut', rampe: 'saut',
+  passerelle: 'technique', rockgarden: 'technique', northshore: 'technique', gue: 'technique', racines: 'technique', bascule: 'technique', escalier: 'technique',
 }
 export const STYLE_NAME: Record<Style, string> = { flow: 'Flow', saut: 'Sauts', technique: 'Technique' }
 /** Enchaînements nommés (élément puis élément suivant sur la piste). */
@@ -181,11 +191,21 @@ export const COMBOS: { a: string[]; b: string[]; name: string; bonus: number }[]
   { a: ['wallride'], b: ['drop', 'gap'], name: 'Wall & drop', bonus: 10 },
   { a: ['stepdown', 'table'], b: ['drop', 'gap'], name: 'Big line', bonus: 10 },
   { a: ['drop'], b: ['gap'], name: 'Ligne pro', bonus: 14 },
+  { a: ['gue'], b: ['baleine', 'tunnel'], name: 'Balade fraîcheur', bonus: 4 },
+  { a: ['racines'], b: ['gue', 'escalier'], name: 'Sentier sauvage', bonus: 6 },
+  { a: ['baleine'], b: ['table', 'hip'], name: 'Dos rond, grand saut', bonus: 7 },
+  { a: ['tunnel'], b: ['virage', 'wallride'], name: 'Sortie de tunnel', bonus: 6 },
+  { a: ['bascule'], b: ['passerelle', 'northshore'], name: 'Équilibriste', bonus: 8 },
+  { a: ['hip'], b: ['wallride', 'spirale'], name: 'Tout en appui', bonus: 9 },
+  { a: ['escalier'], b: ['drop', 'gap'], name: 'Marches du géant', bonus: 11 },
+  { a: ['spirale'], b: ['drop', 'stepdown'], name: 'Tire-bouchon', bonus: 12 },
+  { a: ['rampe'], b: ['gap', 'hip'], name: 'Lancement', bonus: 15 },
 ]
 
 // ---------- Bâtiments et améliorations (3 axes max) ----------
 export type BuildingId = 'caisse' | 'navette' | 'cafe' | 'location' | 'snack' | 'toilettes' | 'atelier' | 'boutique' | 'secours' | 'hebergement' | 'telesiege' | 'teleski'
   | 'ecole' | 'pumptrack' | 'lavage' | 'camping' | 'bureau' | 'solaire' | 'parking2' | 'piquenique' | 'ebike' | 'parcenfants'
+  | 'glacier' | 'photo' | 'airbag' | 'scene' | 'musee' | 'resto' | 'tyrolienne' | 'spa' | 'telecabine'
 export type Need = 'pause' | 'faim' | 'toilettes' | 'reparation' | 'shopping'
 export interface UpgradeDef {
   id: string
@@ -217,7 +237,7 @@ export interface BuildingDef {
 export interface PerkDef {
   demand?: string | number // % d'affluence en plus
   sat?: string | number // points de satisfaction à l'arrivée
-  sale?: { chance: string; price: string } // % des riders qui achètent, et prix
+  sale?: { chance: string; price: string; weather?: Partial<Record<Weather, number>> } // % des riders qui achètent, prix, effet de la météo
   nightly?: { count: string; price: string } // nuitées vendues chaque soir
   daily?: string // € gagnés chaque soir
 }
@@ -485,6 +505,124 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     build: { cost: 6000, time: 40, level: 8 },
     perk: { demand: 'jeux', sat: 'animateurs' },
   },
+  // ---------- Loisirs et détente ----------
+  glacier: {
+    id: 'glacier',
+    name: 'Camion à glaces',
+    desc: 'Myrtille, génépi ou piment. Les ventes s’envolent au soleil et fondent sous la pluie.',
+    upgrades: [
+      { id: 'parfums', name: 'Parfums', values: [22, 30, 38, 48], costs: [600, 1800, 4500], unit: ' % des riders' },
+      { id: 'cornet', name: 'Prix du cornet', values: [3, 4, 5, 7], costs: [500, 1500, 4000], unit: ' €' },
+      TIROIR([300, 800, 2000, 5000]),
+    ],
+    managerCost: 1500,
+    managerName: 'Glacier',
+    build: { cost: 900, time: 15, level: 2 },
+    perk: { sale: { chance: 'parfums', price: 'cornet', weather: { soleil: 1.5, pluie: 0.35, orage: 0.2 } } },
+  },
+  photo: {
+    id: 'photo',
+    name: 'Studio photo',
+    desc: 'Un photographe attend les riders au meilleur saut. Peu résistent à leur propre exploit.',
+    upgrades: [
+      { id: 'appareils', name: 'Appareils', values: [16, 24, 32, 42], costs: [1500, 4500, 11000], unit: ' % des riders' },
+      { id: 'tirage', name: 'Prix du tirage', values: [8, 11, 14, 18], costs: [1200, 3600, 9000], unit: ' €' },
+      TIROIR([600, 1500, 4000, 10000]),
+    ],
+    managerCost: 3500,
+    managerName: 'Photographe',
+    build: { cost: 3000, time: 30, level: 3 },
+    perk: { sale: { chance: 'appareils', price: 'tirage' } },
+  },
+  airbag: {
+    id: 'airbag',
+    name: 'Airbag',
+    desc: 'Un énorme coussin d’air pour apprendre les figures sans se faire mal. Les jeunes en raffolent.',
+    upgrades: [
+      { id: 'taille', name: 'Taille', values: [8, 12, 16, 22], costs: [3000, 8000, 18000], unit: ' % d’affluence' },
+      { id: 'coach', name: 'Coachs', values: [2, 4, 6, 8], costs: [2500, 7000, 15000], unit: ' pts de satisfaction' },
+    ],
+    build: { cost: 5500, time: 35, level: 4 },
+    perk: { demand: 'taille', sat: 'coach' },
+  },
+  scene: {
+    id: 'scene',
+    name: 'Scène de concert',
+    desc: 'Des groupes du coin jouent en fin de journée. On vient pour rouler, on reste pour danser.',
+    upgrades: [
+      { id: 'affiche', name: 'Programmation', values: [7, 11, 16, 22], costs: [4000, 11000, 24000], unit: ' % d’affluence' },
+      { id: 'sono', name: 'Sonorisation', values: [3, 5, 7, 10], costs: [3000, 8000, 18000], unit: ' pts de satisfaction' },
+    ],
+    build: { cost: 8000, time: 45, level: 5 },
+    perk: { demand: 'affiche', sat: 'sono' },
+  },
+  musee: {
+    id: 'musee',
+    name: 'Musée du vélo',
+    desc: 'Grands-bis, prototypes et la fourche de 1996 de Gus. Idéal les jours de pluie.',
+    upgrades: [
+      { id: 'collection', name: 'Collection', values: [18, 26, 34, 44], costs: [4500, 12000, 26000], unit: ' % des riders' },
+      { id: 'billet', name: 'Prix du billet', values: [7, 9, 12, 15], costs: [3500, 9000, 20000], unit: ' €' },
+      TIROIR([1000, 2500, 6000, 15000]),
+    ],
+    managerCost: 6000,
+    managerName: 'Conservateur',
+    build: { cost: 9000, time: 50, level: 6 },
+    perk: { demand: 4, sale: { chance: 'collection', price: 'billet', weather: { pluie: 1.8, orage: 2 } } },
+  },
+  resto: {
+    id: 'resto',
+    name: 'Restaurant panoramique',
+    desc: 'Une grande terrasse face aux sommets. La réservation est vivement conseillée.',
+    upgrades: [
+      { id: 'tables', name: 'Tables', values: [12, 17, 22, 30], costs: [7000, 18000, 38000], unit: ' % des riders' },
+      { id: 'carte', name: 'Prix du menu', values: [24, 30, 37, 46], costs: [6000, 15000, 32000], unit: ' €' },
+      TIROIR([2500, 6500, 15000, 36000]),
+    ],
+    managerCost: 9000,
+    managerName: 'Chef de salle',
+    build: { cost: 12000, time: 55, level: 7 },
+    perk: { sat: 3, sale: { chance: 'tables', price: 'carte' } },
+  },
+  tyrolienne: {
+    id: 'tyrolienne',
+    name: 'Tour et tyrolienne',
+    desc: 'Vingt-cinq mètres de haut, quatre cents mètres de câble et beaucoup de cris.',
+    upgrades: [
+      { id: 'cables', name: 'Câbles', values: [14, 20, 27, 36], costs: [8000, 20000, 42000], unit: ' % des riders' },
+      { id: 'ticket', name: 'Prix du passage', values: [16, 20, 25, 32], costs: [7000, 18000, 38000], unit: ' €' },
+      TIROIR([2500, 6500, 15000, 36000]),
+    ],
+    managerCost: 10000,
+    managerName: 'Chef de tour',
+    build: { cost: 15000, time: 60, level: 8 },
+    perk: { demand: 7, sale: { chance: 'cables', price: 'ticket' } },
+  },
+  spa: {
+    id: 'spa',
+    name: 'Spa des Cimes',
+    desc: 'Bains chauds et sauna pour les muscles fatigués. Personne n’a jamais voulu en sortir.',
+    upgrades: [
+      { id: 'bains', name: 'Bains', values: [10, 14, 19, 26], costs: [11000, 27000, 56000], unit: ' % des riders' },
+      { id: 'soin', name: 'Prix du soin', values: [38, 48, 60, 75], costs: [10000, 24000, 50000], unit: ' €' },
+      TIROIR([4000, 10000, 24000, 55000]),
+    ],
+    managerCost: 14000,
+    managerName: 'Responsable du spa',
+    build: { cost: 20000, time: 65, level: 10 },
+    perk: { sat: 5, sale: { chance: 'bains', price: 'soin' } },
+  },
+  telecabine: {
+    id: 'telecabine',
+    name: 'Télécabine panoramique',
+    desc: 'Les promeneurs montent admirer la vue, même sans vélo. Un nouveau public pour le parc.',
+    upgrades: [
+      { id: 'cabines', name: 'Cabines', values: [14, 20, 27, 36], costs: [18000, 42000, 85000], unit: ' % d’affluence' },
+      { id: 'panorama', name: 'Billet promeneur', values: [600, 1100, 1800, 3000], costs: [16000, 38000, 78000], unit: ' € par jour' },
+    ],
+    build: { cost: 34000, time: 80, level: 12 },
+    perk: { demand: 'cabines', daily: 'panorama' },
+  },
 }
 // ---------- Améliorations longues ----------
 // Chaque amélioration est décrite avec ses premiers niveaux ; la suite est calculée ici, jusqu'à UPGRADE_STEPS.
@@ -511,7 +649,7 @@ function extendUpgrade(u: UpgradeDef) {
 }
 for (const b of Object.values(BUILDINGS)) b.upgrades.forEach(extendUpgrade)
 
-export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement', 'ecole', 'lavage', 'camping', 'ebike']
+export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement', 'ecole', 'lavage', 'camping', 'ebike', 'glacier', 'photo', 'musee', 'resto', 'tyrolienne', 'spa']
 export const SERVICE_BY_NEED: Record<Need, BuildingId> = {
   pause: 'cafe', faim: 'snack', toilettes: 'toilettes', reparation: 'atelier', shopping: 'boutique',
 }
@@ -546,7 +684,29 @@ export const LOTS: LotDef[] = [
   { id: 'l-x5', ...LP(302, 3404), price: 12000, level: 7 },
   { id: 'l-x6', ...LP(312, 3792), price: 16000, level: 8 },
   { id: 'l-x7', ...LP(394, 2685), price: 22000, level: 9 },
+  // les hauteurs
+  { id: 'l-x8', ...LP(790, 1690), price: 30000, level: 10 },
+  { id: 'l-x9', ...LP(2385, 2262), price: 38000, level: 11 },
+  { id: 'l-x10', ...LP(1175, 1960), price: 48000, level: 12 },
+  { id: 'l-x11', ...LP(700, 2130), price: 60000, level: 13 },
+  { id: 'l-x12', ...LP(2320, 1370), price: 75000, level: 14 },
 ]
+/** Les autres montagnes n'ont pas le même relief : terrains déplacés hors de l'eau, des falaises et des maisons. */
+const LOT_MOVES: Partial<Record<WorldId, Record<string, [number, number]>>> = {
+  canyon: {
+    'l-sud-ouest': [1000, 3215], 'l-x5': [425, 3338], 'l-x6': [2400, 3575], 'l-x7': [250, 2640],
+    'l-x8': [2650, 3640], 'l-x9': [2480, 3270], 'l-x10': [162, 2925], 'l-x11': [430, 3130], 'l-x12': [2700, 1900],
+  },
+  ile: {
+    'l-ouest': [1000, 3075], 'l-est': [1850, 2675], 'l-sud-ouest': [1275, 3062], 'l-x1': [1162, 3775], 'l-x2': [2600, 2925],
+    'l-x3': [1862, 3725], 'l-x4': [2175, 3738], 'l-x6': [200, 3838], 'l-x7': [210, 2400],
+    'l-x8': [2450, 1925], 'l-x9': [2875, 2825], 'l-x10': [212, 2800], 'l-x11': [2262, 3475], 'l-x12': [2687, 1837],
+  },
+}
+for (const l of LOTS) {
+  const to = LOT_MOVES[WORLD_ID]?.[l.id]
+  if (to) Object.assign(l, LP(...to))
+}
 
 // ---------- Progression : niveaux du parc ----------
 export const LEVEL_XP = [0, 250, 800, 1800, 3500, 6000, 9500, 14000, 20000, 28000, 40000, 55000, 75000, 100000, 130000, 170000, 220000]
@@ -571,13 +731,7 @@ export const WEATHER: Record<Weather, { name: string; demand: number; sat: numbe
 }
 
 // ---------- Événements du jour ----------
-export interface EventDef { id: string; name: string; desc: string; demand: number; group?: { size: number; kind: 'debutant' | 'confirme'; at: number } }
-export const EVENTS: EventDef[] = [
-  { id: 'compet', name: 'Compétition locale', desc: 'Des riders confirmés viennent s’entraîner : +40 % d’affluence.', demand: 1.4 },
-  { id: 'ecole', name: 'Sortie scolaire', desc: 'Un groupe de 15 jeunes débutants arrive à 10 h.', demand: 1, group: { size: 15, kind: 'debutant', at: 10 * 60 } },
-  { id: 'club', name: 'Club VTT en visite', desc: 'Un club de 12 riders confirmés arrive à 11 h.', demand: 1, group: { size: 12, kind: 'confirme', at: 11 * 60 } },
-  { id: 'influence', name: 'Vidéo virale', desc: 'Une vidéo de ton parc tourne sur les réseaux : +25 % d’affluence.', demand: 1.25 },
-]
+export { DAY_EVENTS as EVENTS, type EventDef } from './content/dayEvents'
 
 // ---------- Temps ----------
 export const DAY_REAL_SECONDS = 240 // une journée = 4 min réelles

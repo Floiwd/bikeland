@@ -1,6 +1,6 @@
 // Compétitions et riders stars.
 import art from './art.json'
-import { PISTES, type Level } from './data'
+import { PISTES } from './data'
 import type { GameState } from './state'
 
 // ---------- Compétitions ----------
@@ -11,9 +11,6 @@ export const COMPET_TIERS = [
   { name: 'Coupe nationale', cost: 12000, level: 7, prize: 2.5, pros: 9 },
   { name: 'Coupe du monde', cost: 40000, level: 11, prize: 6, pros: 12 },
 ]
-export const COMPET_PISTE_OK: Level[] = ['bleue', 'rouge', 'noire']
-const PRO_NAMES = ['Noa Lambert', 'Jules Ferrand', 'Inès Caron', 'Sam Okafor', 'Lou Garnier', 'Matteo Bruni', 'Ava Lindqvist', 'Kenji Mori', 'Rafa Ortiz', 'Elsa Brun', 'Tom Ricard', 'Maya Petit']
-export const pickPodium = () => [...PRO_NAMES].sort(() => Math.random() - 0.5).slice(0, 3)
 
 // ---------- Riders stars ----------
 type Portrait = { file: string; name: string; bio: string; sprite: string | null }

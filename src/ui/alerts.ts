@@ -1,5 +1,6 @@
 // Ce qui mérite l'attention du joueur, du plus urgent au moins urgent, avec l'action pour régler le problème.
 import { BUILDINGS, PISTES, REVENUE_BUILDINGS } from '../game/data'
+import { storiesReady } from '../game/content/stories'
 import type { GameState } from '../game/state'
 import * as sim from '../game/sim'
 import { engine } from './context'
@@ -28,6 +29,9 @@ export function alerts(s: GameState): Alert[] {
   const miss = missingNeeds(s)[0]
   if (miss && miss.count >= 4 && lvl >= (BUILDINGS[miss.building].build?.level ?? 1)) {
     out.push({ id: 'besoin-' + miss.need, level: 'conseil', icon: 'sat-moyen', text: `${miss.count} riders cherchent ${miss.label}`, action: 'Construire', run: () => openPanel('construire') })
+  }
+  if (storiesReady(s) > 0) {
+    out.push({ id: 'star', level: 'conseil', icon: 'star', text: 'Un défi de rider star est réussi', action: 'Voir', run: () => openPanel('gestion', 'courses') })
   }
   if (!s.autoPrice && s.price > sim.fairPrice(s) * 1.25) {
     out.push({ id: 'prix', level: 'conseil', icon: 'forfait', text: 'Ton forfait est bien plus cher que le prix juste', action: 'Régler', run: () => openPanel('gestion', 'forfaits') })

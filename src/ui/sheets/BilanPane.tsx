@@ -1,9 +1,12 @@
 import { MONTHS, SEASON_DAYS, WEATHER } from '../../game/data'
+import { seasonTheme } from '../../game/content/seasons'
 import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, eur, WEATHER_ICON } from '../format'
 import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
+import { Guestbook } from '../content/Guestbook'
+import { Journal } from '../content/Journal'
 
 export function BilanPane() {
   const e = useEngine()
@@ -12,6 +15,7 @@ export function BilanPane() {
   const hist = s.history.slice(-14)
   const max = Math.max(1, ...hist.map((h) => h.revenue))
   const ev = sim.eventDef(s)
+  const theme = seasonTheme(s)
   return (
     <>
       <div className="season"><span className="muted">Jour {s.day}/{SEASON_DAYS}</span><PBar v={s.day / SEASON_DAYS} /></div>
@@ -19,6 +23,7 @@ export function BilanPane() {
         <div><img src={icon(WEATHER_ICON[s.weather])} alt="" /><span>Aujourd’hui<br /><b>{WEATHER[s.weather].name}</b></span></div>
         <div><img src={icon(WEATHER_ICON[s.forecast])} alt="" /><span>Demain<br /><b>{WEATHER[s.forecast].name}</b></span></div>
       </div>
+      {theme && <p className="event-box"><b>{theme.name}</b> · {theme.effect} toute la saison</p>}
       {ev && <p className="event-box"><b>{ev.name}</b> · {ev.desc}</p>}
       <Woes />
       <table className="stats">
@@ -38,6 +43,8 @@ export function BilanPane() {
         </div>
       )}
       <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
+      <Guestbook s={s} />
+      <Journal s={s} />
     </>
   )
 }
