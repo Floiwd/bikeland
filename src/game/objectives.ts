@@ -81,6 +81,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'telecabine', title: 'Lance la télécabine panoramique', progress: built('telecabine'), money: 50000, gems: 90 },
   { id: 'saison5', title: 'Tiens 5 saisons', progress: (s) => [Math.min(5, Math.floor((s.totalDays - 1) / SEASON_DAYS)), 5], money: 60000, gems: 100 },
   { id: 'decisions25', title: 'Prends 25 décisions', progress: counter('decisions', 25), money: 60000, gems: 60 },
+  { id: 'equipe1', title: 'Gagne une course avec l’équipe du parc', progress: counter('equipe-victoires', 1), money: 60000, gems: 50 },
   { id: 'niveau16', title: 'Atteins le niveau 16 : légende du VTT', progress: (s) => [Math.min(16, parkLevel(s)), 16], money: 100000, gems: 200 },
   // suite longue : label, groupes, équipe et records
   { id: 'groupe1', title: 'Reçois un groupe et rends-le heureux', progress: (s) => [Math.min(1, s.stats.groups), 1], money: 20000, gems: 20 },
@@ -90,6 +91,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'label1', title: 'Lance ton premier nouveau parc', progress: (s) => [Math.min(1, s.prestige.count), 1], money: 50000, gems: 100 },
   { id: 'talents5', title: 'Apprends 5 niveaux de talents', progress: (s) => [Math.min(5, talentLevels(s)), 5], money: 100000, gems: 50 },
   { id: 'chronique12', title: 'Termine la deuxième chronique de la montagne', progress: counter('chronique', 2 * CHRONICLE_LENGTH), money: 120000, gems: 100 },
+  { id: 'equipe10', title: 'Gagne 10 courses avec l’équipe du parc', progress: counter('equipe-victoires', 10), money: 200000, gems: 120 },
   { id: 'riders1000', title: 'Accueille 1 000 riders en une journée', progress: (s) => [Math.min(1000, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 1000], money: 150000, gems: 60 },
   { id: 'upgrades120', title: 'Fais 120 améliorations dans un même parc', progress: (s) => [Math.min(120, upgrades(s)), 120], money: 250000, gems: 80 },
   { id: 'groupes15', title: 'Rends 15 groupes heureux', progress: (s) => [Math.min(15, s.stats.groups), 15], money: 300000, gems: 80 },
