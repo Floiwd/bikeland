@@ -39,6 +39,26 @@ describe('partie accélérée', () => {
   }, 60_000)
 })
 
+describe('autres montagnes', () => {
+  for (const world of ['canyon', 'ile']) it(`${world} : une partie progresse, se sauvegarde et se recharge`, async () => {
+    vi.stubGlobal('localStorage', fakeStorage({ 'bikeland-world': world }))
+    vi.resetModules()
+    const state = await import('./state')
+    const tools = await import('./testing')
+    const { parkLevel } = await import('./sim')
+    let s = state.newGame()
+    for (let d = 0; d < 10; d++) {
+      tools.runDay(s, () => { tools.playerTurn(s); checkSane(s) })
+      const pistes = JSON.stringify(s.pistes)
+      s = state.deserialize(state.serialize(s))!
+      expect(JSON.stringify(s.pistes)).toBe(pistes)
+    }
+    expect(Object.keys(s.pistes)).toEqual(['t1', 't2', 't3'])
+    expect(s.pistes.t2.open).toBe(true)
+    expect(parkLevel(s)).toBeGreaterThan(4)
+  }, 120_000)
+})
+
 describe('exploits de prix', () => {
   const earn = (price?: [number, number]) => {
     const s = newGame()
