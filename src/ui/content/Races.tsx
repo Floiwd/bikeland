@@ -85,7 +85,7 @@ export function Races({ engine: e }: { engine: Engine }) {
             <li key={p.name}>
               <div className="grow"><b>{p.name}</b><span className="muted">{p.from}, {p.note}</span>
                 <span className="skills"><i className="flow">Flow {p.skill.flow}</i><i className="saut">Sauts {p.skill.saut}</i><i className="technique">Technique {p.skill.technique}</i></span></div>
-              <button className="btn green" disabled={s.money < SPONSOR_COST} onClick={() => { e.sponsorPro(p.name); setChoosing(false) }}>Choisir</button>
+              <Buy cost={SPONSOR_COST} onBuy={() => { if (s.money < SPONSOR_COST) return; e.sponsorPro(p.name); setChoosing(false) }} />
             </li>
           ))}
         </ul>
