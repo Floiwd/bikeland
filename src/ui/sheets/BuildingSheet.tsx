@@ -10,6 +10,7 @@ import { ManagerTraining, StoreBuilding } from './Progression'
 import { STAFF } from '../../game/content/staff'
 import { contentImg } from '../content/img'
 import { clientBook } from '../../game/content/clients'
+import { upgradeTale } from '../../game/content/upgradeTales'
 import { seenHere } from '../../game/content/seenHere'
 import { fr } from '../content/text'
 import { KEEPERS, keeperLine } from '../../game/content/keepers'
@@ -59,7 +60,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
               <div className="grow">
                 <b>{u.name}</b>
                 <span className="muted">{num(u.values[lvl])}{u.unit}{!max && <> → <b className="up">{num(u.values[lvl + 1])}{u.unit}</b></>}</span>
-                {u.costs.length <= 5
+                {max ? <span className="small">{fr(upgradeTale(id, u.id, lvl, u.costs.length) ?? '')}</span> : u.costs.length <= 5
                   ? <span className="dots">{u.costs.map((_, i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</span>
                   : <span className="lvl-bar"><PBar v={lvl / u.costs.length} /><em>{lvl}/{u.costs.length}</em></span>}
               </div>
