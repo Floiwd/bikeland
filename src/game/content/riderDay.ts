@@ -4,6 +4,7 @@ import { starDef } from '../events'
 import { eventDef, expectedRiders, monthIndex } from '../sim'
 import type { GameState, Rider } from '../state'
 import { from } from './crowdLines'
+import { CRAFT_TALK, PLAYS, craftRank } from './crafts'
 import { lastDescent } from './descent'
 
 /** `{x}` : le nom de l'événement, toujours entre guillemets. */
@@ -84,6 +85,8 @@ export function dayTalk(s: GameState, r: Pick<Rider, 'id'>): string[] {
   if (s.starToday) out.push(from(STAR_SEEN, r)[0].replace('{x}', starDef(s.starToday).name))
   const boss = lastDescent(s)
   if (boss) out.push(from(BOSS_TALK[boss.medal], r)[0].replace('{x}', boss.piste))
+  const known = PLAYS.filter((id) => craftRank(s, id) >= 2)
+  if (known.length) out.push(from(CRAFT_TALK[known[Math.abs(s.totalDays) % known.length]], r)[0]) // un métier par jour
   if (s.time >= 12 * 60 && s.time < 14 * 60) out.push(from(NOON, r)[0])
   if (s.riders.length >= 40) out.push(from(BUSY, r)[0])
   else if (s.time >= 13 * 60 && usual >= 10 && came < usual * 0.4) out.push(from(QUIET, r)[0])

@@ -2,7 +2,7 @@ import { PLAYED, playedWord } from './playedWords'
 import { AID_WORDS, WOUNDS } from './firstAid'
 import { gamesRest, gamesToday, nextTrail } from './games'
 import { NOTE } from './played'
-import { CRAFTS, CRAFT_AT, craftGoal, craftRank, craftTitle, craftWon } from './crafts'
+import { CRAFTS, CRAFT_AT, CRAFT_TALK, PLAYS, craftGoal, craftRank, craftTitle, craftWon } from './crafts'
 import { APART, FACTS, LABELS, dateOf, datesPlaced, facts, finishTimeline, laid, rightGap, timelineDone } from './timeline'
 import { MUD, MUD_WRONG, WASHED, finishMud, lumps, mudDone, mudWashed } from './mud'
 import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
@@ -3714,6 +3714,12 @@ describe('ce que les riders disent du parc', () => {
     expect(craftWon(s, 'photo', 3)?.title).toBe(CRAFTS.photo[0][0]); expect(craftWon(s, 'photo', 1)).toBeNull()
     c.cliches = 14; expect(craftGoal(s, 'photo')).toContain('Encore 1 réussite avant')
     c.cliches = 999; expect(craftGoal(s, 'photo')).toContain(CRAFTS.photo[4][0])
+    // les riders en parlent dès le deuxième titre, et l'album les garde
+    for (const l of Object.values(CRAFT_TALK).flat()) expect(l.length, l).toBeLessThanOrEqual(100)
+    const said = new Set(Array.from({ length: 60 }, (_, id) => dayTalk(s, { id })).flat())
+    expect(CRAFT_TALK.photo.some((l) => said.has(l))).toBe(true); expect(CRAFT_TALK.snack.some((l) => said.has(l))).toBe(false)
+    const page = ALBUM.find((p) => p.id === 'titres')!
+    expect([page.items.length, pageCount(s, page)]).toEqual([PLAYS.length * 5, 5])
   })
   it('le soir reparle de ce que l’on a joué dans la journée, selon le résultat', () => {
     const all = Object.values(PLAYED).flatMap((m) => Object.values(m).flat())

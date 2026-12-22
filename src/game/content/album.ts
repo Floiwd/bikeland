@@ -2,6 +2,7 @@
 import { DUOS, duoSeen, duoWith } from './duos'
 import { MEMOIRS, chapterHeard } from './memoirs'
 import { ENCOUNTERS } from './encounters'
+import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
 import { ALL_SHOTS, keptPhoto, photoBack, type Point, type Shot } from './photos'
 import { COMBO_LINES } from './comboLines'
@@ -120,6 +121,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'cliches', name: 'Tes photos au studio', found: (s, key) => !!keptPhoto(s, ALL_SHOTS[Number(key)]),
     note: 'Une fois par jour, au studio photo, Irma te confie l’appareil. Ton meilleur cadrage de chaque sujet se range ici.',
     items: ALL_SHOTS.map((shot, i) => ({ key: String(i), name: shot.subject.title, img: shot.scene.img, hint: 'Au studio photo', back: (s: GameState) => photoBack(s, shot), print: { shot, at: (s: GameState) => keptPhoto(s, shot) } })),
+  },
+  {
+    id: 'titres', name: 'Tes titres au parc', found: (s, key) => craftRank(s, key.split(':')[0] as (typeof PLAYS)[number]) > Number(key.split(':')[1]),
+    note: 'Joue aux activités du jour, dans Gestion puis Vie. À force de réussites, l’équipe te donne un titre.',
+    items: PLAYS.flatMap((id) => CRAFTS[id].map(([name, line], i) => ({ key: `${id}:${i}`, name, img: 'b:' + id, hint: `${BUILDINGS[id].name} : ${CRAFT_AT[i]} réussites`, back: line }))),
   },
   {
     id: 'memoires', name: 'Mémoires de Papi Roger', found: chapterHeard,

@@ -57,6 +57,24 @@ export const CRAFTS: Record<PlayId, [title: string, line: string][]> = {
     ['Entre dans l’histoire', 'Une vitrine t’attend. Vide, pour l’instant : rien ne presse.'],
   ],
 }
+/** Ce que les riders en disent une fois le deuxième titre gagné, puis la une de la gazette au troisième. */
+export const CRAFT_TALK: Record<PlayId, [string, string, string]> = {
+  atelier: ['Tu peux écouter mon vélo ? On m’a dit que tu avais l’oreille.', 'Mon vélo a fait « clic » devant toi et tu as levé un sourcil. J’ai eu peur.', 'Il paraît que tu parles aux pédaliers. Le mien demande de tes nouvelles.'],
+  snack: ['C’est toi qui sers sans carnet ? Mon frère a voulu te piéger. Il a bien mangé.', 'Tu te souviens de ma commande d’hier ? Non, ne dis rien. Tu t’en souviens.', 'J’ai repris une gaufre juste pour te voir la deviner.'],
+  secours: ['Tu m’as soigné le genou, l’autre jour. Il te passe le bonjour.', 'Avec toi au poste, ma mère me laisse prendre la rouge.', 'J’ai une écharde. Toute petite. J’attends que ce soit toi.'],
+  photo: ['Tu me prends en photo ? Mon meilleur profil est à l’arrière.', 'J’ai vu ta photo dans la vitrine. J’ai reconnu mon coude.', 'Quand tu lèves l’appareil, on roule tous un peu mieux.'],
+  lavage: ['On m’a dit que tu devines la piste à la couleur de la boue. Et moi, je viens d’où ?', 'J’ai gardé la boue de ce matin pour toi. C’est un bon cru.', 'Tu as retrouvé mon porte-bonheur sous trois centimètres de terre. Merci !'],
+  musee: ['Tu sais en quelle année on a inventé la selle confortable ? Moi, je l’attends encore.', 'Mon vélo a dix ans. Il entre au musée quand ?', 'Tu m’as expliqué le grand-bi hier. J’en ai rêvé. Je suis tombé.'],
+}
+export const CRAFT_NEWS: Record<PlayId, { title: string; lead: string }> = {
+  atelier: { title: 'Au parc, le patron écoute les vélos', lead: 'Trois propriétaires jurent que leur vélo va mieux depuis qu’on l’a compris. Le quatrième a repris rendez-vous, pour parler.' },
+  snack: { title: 'Le patron sert de tête, et ne se trompe plus', lead: 'Notre journaliste a commandé onze choses très vite. Tout est arrivé, plus une serviette. Il n’avait pas demandé la serviette. Il en avait besoin.' },
+  secours: { title: 'Une main sûre au poste de secours', lead: 'On y entre en grimaçant, on en sort avec un pansement et une plaisanterie. Certains demandent seulement la plaisanterie.' },
+  photo: { title: 'Le patron expose', lead: 'La vitrine du studio attire du monde. Une dame est restée longtemps devant une image. C’était un miroir, mais elle a beaucoup aimé.' },
+  lavage: { title: 'La boue n’a plus de secrets', lead: 'Un nain, un gâteau, un dentier : tout ce que la terre avait pris, le patron l’a rendu propre. La terre n’a pas souhaité s’exprimer.' },
+  musee: { title: 'Une mémoire d’éléphant au musée', lead: 'Le patron connaît la date de tout ce qui roule. Pour l’anniversaire de mariage, nos sources sont plus réservées.' },
+}
+export const PLAYS = Object.keys(CRAFTS) as PlayId[]
 export const craftRank = (s: GameState, id: PlayId) => { const n = CRAFT_TOTAL[id](s); return CRAFT_AT.filter((at) => n >= at).length }
 export const craftTitle = (s: GameState, id: PlayId): string | null => CRAFTS[id][craftRank(s, id) - 1]?.[0] ?? null
 /** Le titre gagné à l'instant, si les `good` dernières réussites ont passé un cap. */
