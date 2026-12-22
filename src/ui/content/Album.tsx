@@ -1,6 +1,7 @@
 // Onglet « Album » : pages à compléter, silhouettes pour ce qui reste à découvrir.
 import { Fragment, useState } from 'react'
-import { ALBUM, albumReady, nextGems, nextGoal, noteAlbum, pageCount } from '../../game/content/album'
+import { albumReady, nextGems, nextGoal, noteAlbum, pageCount } from '../../game/content/album'
+import { SHELVES, albumTotal, firstShelf, shelfPages, shelfReady } from '../../game/content/shelves'
 import type { BuildingId } from '../../game/data'
 import { useEngine } from '../context'
 import { icon, sprite } from '../format'
@@ -18,11 +19,19 @@ export function Album() {
   const e = useEngine()
   const s = e.state
   const [open, setOpen] = useState<string | null>(() => { noteAlbum(s); return null }) // parties d'avant l'album : on rattrape l'existant
+  const [shelf, setShelf] = useState(() => firstShelf(s))
+  const total = albumTotal(s)
   const [card, setCard] = useState<string | null>(null) // carte retournée
   return (
     <div className="album">
-      <p className="muted">Tout ce que ton parc a connu. Chaque quart de page rempli rapporte des gemmes. Touche une carte pour la relire.</p>
-      {ALBUM.map((p) => {
+      <p className="muted">Chaque quart de page rempli rapporte des gemmes. Déjà {total.got} découvertes sur {total.all}.</p>
+      <div className="shelves" role="group" aria-label="Rayons de l’album">
+        {SHELVES.map((x) => {
+          const n = shelfReady(s, x.id)
+          return <button key={x.id} aria-pressed={shelf === x.id} className={shelf === x.id ? 'on' : ''} onClick={() => { haptic('light'); setShelf(x.id); setOpen(null); setCard(null) }}>{x.name}{n > 0 && <i aria-label={`${n} récompense${n > 1 ? 's' : ''} à prendre`}>{n}</i>}</button>
+        })}
+      </div>
+      {shelfPages(shelf).map((p) => {
         const n = pageCount(s, p)
         const gems = nextGems(s, p)
         const ready = albumReady(s, p)

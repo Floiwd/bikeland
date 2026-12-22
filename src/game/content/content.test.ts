@@ -35,6 +35,7 @@ import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, f
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
+import { SHELVES, albumTotal, firstShelf, shelfReady } from './shelves'
 import { TOY_TALES, toldToy } from './toys'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
 import { RECEIPTS, receipt, receiptText, signReceipt } from './receipts'
@@ -1930,6 +1931,16 @@ describe('le colis volant', () => {
     s.content.counters['colis-jour'] = NaN
     expect(parcelWait(s)).toBe(0)
     for (const t of POSTED.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+})
+
+describe('les rayons de l’album', () => {
+  it('chaque page est dans un rayon et un seul, et l’album s’ouvre là où une récompense attend', () => {
+    expect(SHELVES.flatMap((x) => x.pages).sort()).toEqual(ALBUM.map((p) => p.id).sort())
+    const s = newGame()
+    expect([firstShelf(s), albumTotal(s).got]).toEqual(['parc', 0])
+    for (const id of Object.keys(TOY_TALES)) s.content.counters['jouet:' + id] = 1
+    expect([firstShelf(s), shelfReady(s, 'jouer'), shelfReady(s, 'parc'), albumTotal(s).got]).toEqual(['jouer', 1, 0, Object.keys(TOY_TALES).length])
   })
 })
 
