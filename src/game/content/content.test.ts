@@ -44,6 +44,7 @@ import { POSTERS, TIER_WORDS } from './racePosters'
 import { HANDBOOK } from './handbook'
 import { GOODNIGHTS, goodnight, rememberTalk } from './goodnights'
 import { RECAP_MAX, recap } from './recap'
+import { ELEMENT_GLANCES, LOCAL_PARKING, PARKING_GLANCES, elementGlance, parkingGlance } from './glances'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -2885,5 +2886,16 @@ describe('où tu en étais', () => {
     expect([l.length, ...l.map((x) => x.id)]).toEqual([RECAP_MAX, 'course', 'star', 'groupe'])
     expect(l[2].text).toContain('9 h 30')
     for (const x of l) expect(files.has(`/public/art/${x.img.startsWith('ico-') ? 'ui/' : ''}${x.img}.png`), x.img).toBe(true)
+  })
+})
+
+describe('coups d’œil sur la carte', () => {
+  it('chaque élément et le parking ont leurs scènes, courtes et jamais répétées de suite', () => {
+    const all = [...Object.values(ELEMENT_GLANCES).flat(), ...PARKING_GLANCES, ...Object.values(LOCAL_PARKING).flat()]
+    expect(Object.keys(ELEMENT_GLANCES).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(80)
+    for (const e of ELEMENTS) expect(elementGlance(e.id)).not.toBe(elementGlance(e.id))
+    expect(parkingGlance()).not.toBe(parkingGlance())
   })
 })
