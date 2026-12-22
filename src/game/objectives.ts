@@ -40,7 +40,7 @@ const counter = (key: string, max: number) => (s: GameState): [number, number] =
 const loyal = (max: number) => (s: GameState): [number, number] => [Math.min(max, loyalGroups(s)), max]
 const openPistes = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open).length
 
-const ALL_OBJECTIVES: Objective[] = [
+export const ALL_OBJECTIVES: Objective[] = [
   { id: 'amenager1', title: 'Aménage une piste (touche une pastille +)', progress: (s) => [Math.min(1, elements(s)), 1], money: 200, gems: 3 },
   { id: 'recolte', title: 'Récolte la caisse (bulle jaune)', progress: (s) => [s.money > 1500 || s.stats.revenue > 0 ? 1 : 0, 1], money: 100, gems: 2 },
   { id: 'cafe', title: 'Achète un emplacement et construis un café', progress: built('cafe'), money: 300, gems: 5 },
