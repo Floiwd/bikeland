@@ -5,6 +5,7 @@ import { FIXED, bikesFixed } from './bikesFixed'
 import { CLOSE_CALLS } from './closeCalls'
 import { worth } from './crafts'
 import { AID_WORDS, WOUNDS } from './firstAid'
+import { learn } from './notebooks'
 import { keepNote } from './played'
 import { count } from './state'
 export { bikesFixed }
@@ -73,6 +74,7 @@ const BENCHES: Record<BenchId, { list: Fault[]; words: string[][]; day: string; 
   atelier: { list: FAULTS, words: VERDICTS, day: 'diagnostic-jour', perfect: 'diagnostic-parfait' },
   secours: { list: WOUNDS, words: AID_WORDS, day: 'secours-jour', perfect: 'secours-parfait' },
 }
+export const casesOf = (id: BenchId) => BENCHES[id].list
 const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 export const repairsOpen = (s: GameState, id: BenchId = 'atelier') => isBuilt(s, id)
 export const repairsDone = (s: GameState, id: BenchId = 'atelier') => s.content.counters[BENCHES[id].day] === s.totalDays
@@ -91,13 +93,14 @@ export function bikes(s: GameState, id: BenchId = 'atelier', hard = false): Bike
     return { fault, options, right: options.indexOf(fault.fix[0]) }
   })
 }
-export function finishRepairs(s: GameState, run: Bike[], picks: number[], id: BenchId = 'atelier', hard = false): { good: number; gems: number; text: string } | null {
+export function finishRepairs(s: GameState, run: Bike[], picks: number[], id: BenchId = 'atelier', hard = false): { good: number; gems: number; text: string; learnt: number } | null {
   if (!repairsOpen(s, id) || repairsDone(s, id) || picks.length !== run.length || run.length !== BIKES_A_DAY) return null
   const good = run.filter((b, i) => picks[i] === b.right).length, gems = REPAIR_GEMS[good], { words, day, perfect } = BENCHES[id]
+  const learnt = run.filter((b, i) => picks[i] === b.right && learn(s, b.fault.id)).length
   s.content.counters[day] = s.totalDays
   s.content.counters[FIXED[id]] = bikesFixed(s, id) + worth(good, hard)
   keepNote(s, id, good)
   if (good === BIKES_A_DAY) count(s, perfect)
   s.gems += gems
-  return { good, gems, text: words[good][today(s) % words[good].length] }
+  return { good, gems, learnt, text: words[good][today(s) % words[good].length] }
 }

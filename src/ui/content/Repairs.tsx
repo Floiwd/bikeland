@@ -2,12 +2,14 @@
 import { useState } from 'react'
 import { STAFF } from '../../game/content/staff'
 import { KEEPERS } from '../../game/content/keepers'
-import { BIKES_A_DAY, bikesFixed, finishRepairs, repairsDone, type BenchId, type Bike } from '../../game/content/repairs'
+import { notebook } from '../../game/content/notebooks'
+import { BIKES_A_DAY, bikesFixed, casesOf, finishRepairs, repairsDone, type BenchId, type Bike } from '../../game/content/repairs'
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
 import { Craft, Hard } from './Craft'
 import { contentImg } from './img'
+import { Notebook } from './Notebook'
 import { fr } from './text'
 import './content.css'
 
@@ -43,7 +45,7 @@ function Bench({ engine: e, id, run, picks }: { engine: Engine; id: BenchId; run
       <h2>{end.good} sur {run.length}</h2>
       {marks}
       <p>{fr(`${look.who} : « ${end.text} »`)}</p>
-      <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}${look.total} : ${bikesFixed(e.state, id)}.`)}</p>
+      <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}${look.total} : ${bikesFixed(e.state, id)}.${end.learnt ? ` ${end.learnt > 1 ? `${end.learnt} pages` : 'Une page'} de plus dans le carnet.` : ''}`)}</p>
       <Craft s={e.state} id={id} good={end.good} hard={e.hard} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
@@ -84,12 +86,15 @@ function Bench({ engine: e, id, run, picks }: { engine: Engine; id: BenchId; run
 
 /** Sur la fiche de l'atelier et du poste de secours. */
 export function RepairsCall({ engine: e, id }: { engine: Engine; id: BenchId }) {
-  const s = e.state, look = LOOK[id], done = repairsDone(s, id), n = bikesFixed(s, id)
+  const s = e.state, look = LOOK[id], done = repairsDone(s, id), n = bikesFixed(s, id), [got, all] = notebook(s, id)
+  const [open, setOpen] = useState(false)
   return (
     <div className="shaper-idea">
       <p><b>{look.label}</b>{n > 0 && <span className="muted"> · {n} {look.unit[n > 1 ? 1 : 0]}</span>}<br />
         {fr(done ? look.rest : look.call)}</p>
       {!done && <button className="btn gold" onClick={() => { haptic('light'); e.openRepairs(id) }}>{look.go}</button>}
+      {got > 0 && <button className="btn ghost carnet" onClick={() => { haptic('light'); setOpen(true) }}>{`Le carnet, ${got} sur ${all}`}</button>}
+      {open && <Notebook s={s} id={id} list={casesOf(id)} who={look.who} note={id === 'secours' ? 'Pour de vrai : 15 ou 112, et une formation aux premiers secours.' : undefined} onClose={() => setOpen(false)} />}
       {!done && <Hard s={s} id={id} onOpen={() => e.openRepairs(id, true)} />}
     </div>
   )

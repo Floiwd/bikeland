@@ -7,6 +7,7 @@ import { APART, FACTS, LABELS, dateOf, datesPlaced, facts, finishTimeline, laid,
 import { MUD, MUD_WRONG, WASHED, finishMud, lumps, mudDone, mudWashed } from './mud'
 import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
 import { EATERS, napkinUp, napkinsUp } from './eaters'
+import { NOTEBOOKS, isLearnt, notebook } from './notebooks'
 import { CHANGES, COUNTER, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
 import { CLOSE_CALLS } from './closeCalls'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
@@ -4742,6 +4743,19 @@ describe('ce que les riders disent du parc', () => {
     expect(finishRepairs(s, run, run.map((b) => b.right))).toMatchObject({ good: 3, gems: 3 })
     expect([s.gems - gems, bikesFixed(s), repairsDone(s)]).toEqual([3, 3, true])
     expect(finishRepairs(s, run, [0, 0, 0])).toBeNull()
+  })
+  it('les carnets : chaque panne et chaque geste dans un seul chapitre, et une page par bonne réponse', () => {
+    expect(NOTEBOOKS.atelier.chapters.flatMap((c) => c.ids).sort()).toEqual(FAULTS.map((f) => f.id).sort())
+    expect(NOTEBOOKS.secours.chapters.flatMap((c) => c.ids).sort()).toEqual(WOUNDS.map((f) => f.id).sort())
+    expect(new Set([...FAULTS, ...WOUNDS].map((f) => f.id)).size).toBe(FAULTS.length + WOUNDS.length)
+    for (const c of [...NOTEBOOKS.atelier.chapters, ...NOTEBOOKS.secours.chapters]) { expect(c.full.length, c.name).toBeLessThanOrEqual(120); expect(c.full).not.toMatch(/['"]/) }
+    const s = newGame(), [a, b] = Object.values(s.lots)
+    a.building = 'atelier'; b.building = 'secours'; a.buildLeft = b.buildLeft = 0
+    const run = bikes(s)
+    expect(finishRepairs(s, run, run.map((x, i) => i ? x.right : (x.right + 1) % 3))).toMatchObject({ good: 2, learnt: 2 })
+    expect([notebook(s, 'atelier'), notebook(s, 'secours'), isLearnt(s, run[0].fault.id)]).toEqual([[2, FAULTS.length], [0, WOUNDS.length], false])
+    for (let d = 1; d <= FAULTS.length / 3 + 1; d++) { s.totalDays = d; for (const id of ['atelier', 'secours'] as const) { const r = bikes(s, id); finishRepairs(s, r, r.map((x) => x.right), id) } }
+    for (const id of ['carnet45', 'secours30']) { const [got, all] = OBJECTIVES.find((o) => o.id === id)!.progress(s); expect(got, id).toBe(all) }
   })
   it('le coup de feu : trois commandes de plus en plus longues, à servir de mémoire, une fois par jour', () => {
     for (const x of EATERS) for (const t of [x.hello, x.happy, x.sorry]) expect(t.length, t).toBeLessThanOrEqual(85)
