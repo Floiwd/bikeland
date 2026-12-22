@@ -19,6 +19,8 @@ import { GestionSheet } from './sheets/GestionSheet'
 import { ObjectifsSheet } from './sheets/ObjectifsSheet'
 import { MenuSheet } from './sheets/MenuSheet'
 import { HuntBar } from './content/Treasure'
+import { RaceBar } from './content/RaceBar'
+import { isLive } from '../game/content/raceLive'
 import { Decision } from './content/Decision'
 
 export default function App() {
@@ -33,7 +35,7 @@ export default function App() {
     <div className="app">
       <GameCanvas />
       <Hud />
-      {free && !teaching && s.dayOver <= 0 && (e.hunting ? <HuntBar engine={e} /> : <Tracker />)}
+      {free && !teaching && s.dayOver <= 0 && (e.hunting ? <HuntBar engine={e} /> : isLive(s) ? <RaceBar engine={e} /> : <Tracker />)}
       <NavBar />
 
       {sel?.type === 'slot' && <ElementWheel sel={sel} />}

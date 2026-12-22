@@ -23,10 +23,11 @@ import { dig, hunt, riddle } from './content/treasure'
 import { condense } from './content/digest'
 import { teach } from './content/pupils'
 import { setProno } from './content/pronos'
+import { ring } from './content/raceLive'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
 import { resolveDilemma, type Resolution } from './content/dilemmas'
-import { BUILDINGS, EVENTS, WORLD_ID, levelOf } from './data'
+import { BUILDINGS, EVENTS, PISTES, WORLD_ID, levelOf } from './data'
 import { fr } from '../ui/content/text'
 import { haptic } from '../ui/haptics'
 import { setNight, sfx } from '../ui/audio'
@@ -318,6 +319,21 @@ export class Engine {
   careDog(id: Care) { const r = careDog(this.state, id); if (r) { this.notify(); this.save() } return r }
   planParty(slot: Slot, choice: number) { if (planParty(this.state, slot, choice)) { this.notify(); this.save() } }
   teach(tip: number) { const r = teach(this.state, tip); if (r) { this.notify(); this.save() } return r }
+  /** Un coup de cloche au bord de la piste, une fois par passage. */
+  ringBell(): boolean {
+    if (!ring(this.state)) return false
+    this.notify()
+    return true
+  }
+  /** Montre la finale : un coureur en pleine descente, ou à défaut le milieu de la piste. */
+  watchRace() {
+    const c = this.state.competition
+    if (!c) return
+    const pros = this.state.riders.filter((r) => r.pro && r.phase === 'riding').sort((a, b) => a.dist / a.pathLen - b.dist / b.pathLen)
+    const path = PISTES.find((p) => p.id === c.pisteId)?.path ?? []
+    const at = pros[0] ?? path[Math.floor(path.length / 2)]
+    if (at) this.focusOn(at.x, at.y)
+  }
   setProno(name: string) { if (setProno(this.state, name)) { this.notify(); this.save() } }
   sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }
   organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), 'Course prévue demain ! Les riders vont affluer.') }

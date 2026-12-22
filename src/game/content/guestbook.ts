@@ -130,6 +130,7 @@ const T: Template[] = [
   { id: 'v-bastien', stars: 5, text: 'Mon patron roule ici depuis peu. Nos réunions durent dix minutes et il arrive avec de la boue. Continuez.', when: (s) => graduated(s, 'bastien'), weight: 2 },
   { id: 'v-guide', stars: 5, text: 'Venus à cause du Guide des Sentiers, restés à cause du reste.', when: (s) => (guideReport(s)?.sapins ?? 0) >= 2, weight: 2 },
   { id: 'v-animaux', stars: 5, text: 'J’ai vu plus d’animaux ici qu’au zoo, et aucun n’avait l’air de vouloir ma gaufre. Sauf un.', when: (s) => species(s).length >= 3, weight: 2 },
+  { id: 'v-cloche', stars: 5, text: 'Quelqu’un a sonné la cloche pendant toute la finale. Je n’entends plus rien, mais quelle course !', when: (s) => (s.content.counters.cloche ?? 0) >= 4, weight: 2 },
   // météo et événements
   { id: 'rain', stars: 4, text: 'Trempés, boueux, ravis. La machine à laver, elle, l’est moins.', when: (s) => s.weather === 'pluie', weight: 3 },
   { id: 'storm', stars: 2, text: 'L’orage nous a cloués sous un auvent pendant une heure. On a appris un jeu de cartes.', when: (s) => s.weather === 'orage', weight: 3 },

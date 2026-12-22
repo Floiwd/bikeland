@@ -12,6 +12,7 @@ import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_LOST, DUEL_WINS, DUEL_WON, 
 import { FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
 import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
+import { BELL_GEMS, BELL_GOAL, LIVE_END, LIVE_START, LIVE_STEPS, PASSAGE, bellThanks, canRing, finalOrder, followed, isLive, livePassage, ring, startFinal } from './raceLive'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
@@ -1512,5 +1513,85 @@ describe('annonces du soir', () => {
     expect(more).toHaveLength(MAX_WAITING)
     expect(more.map((x) => x.title)).toEqual(['b', 'd', DIGEST])
     expect(more[2].text).toBe('a · c · e · f')
+  })
+})
+
+describe('finale en direct', () => {
+  const ready = (draw = 0.4) => {
+    const s = newGame()
+    s.totalDays = 9
+    s.competition = { pisteId: 'lac', day: 9, tier: 0, format: 'descente' }
+    s.time = LIVE_START
+    expect(startFinal(s, () => draw)).toBe(true)
+    return s
+  }
+  const at = (s: ReturnType<typeof newGame>, step: number) => { s.time = LIVE_START + ((LIVE_END - LIVE_START) / LIVE_STEPS) * (step + 0.5) }
+  it('chaque aménagement a son passage au micro', () => {
+    for (const el of ELEMENTS) expect(PASSAGE[el.id], el.id).toBeTruthy()
+  })
+  it('ne démarre que le jour de la course, à l’heure, et une seule fois', () => {
+    const s = ready()
+    expect(startFinal(s)).toBe(false)
+    const other = newGame()
+    other.time = LIVE_START
+    expect(startFinal(other)).toBe(false)
+    expect(livePassage(other)).toBeNull()
+    s.competition!.done = true
+    expect(isLive(s)).toBe(false)
+  })
+  it('le classement ne change pas quand on rouvre le jeu, et mène au vrai podium', () => {
+    let near = 0
+    for (let i = 0; i < 60; i++) {
+      const s = ready(i / 60)
+      const final = finalOrder(s)!.map((p) => p.name)
+      for (let k = 0; k < LIVE_STEPS; k++) {
+        at(s, k)
+        const p = livePassage(s)!
+        expect(p.step).toBe(k)
+        expect([...p.order].sort()).toEqual([...final].sort())
+        expect(p.say).not.toMatch(/undefined|null/)
+        expect(livePassage(JSON.parse(JSON.stringify(s)))).toEqual(p)
+      }
+      if (final.slice(0, 3).includes(livePassage(s)!.order[0])) near++
+    }
+    expect(near).toBeGreaterThan(50)
+  })
+  it('garde les mêmes chances de victoire que le tirage d’avant', () => {
+    const wins: Record<string, number> = {}, before: Record<string, number> = {}
+    for (let i = 0; i < 3000; i++) {
+      const a = finalOrder(ready((i * 0.6180339887) % 1))![0].name, b = runRace('descente')[0].name
+      wins[a] = (wins[a] ?? 0) + 1
+      before[b] = (before[b] ?? 0) + 1
+    }
+    for (const p of PROS) expect(Math.abs((wins[p.name] ?? 0) - (before[p.name] ?? 0)) / 3000).toBeLessThan(0.05)
+  })
+  it('la course jouée par le jeu suit la finale vue en direct', () => {
+    const s = ready()
+    const order = finalOrder(s)!.map((p) => p.name)
+    s.time = LIVE_END - 1
+    for (let i = 0; i < 400 && !s.competition!.done; i++) sim.tick(s, 0.05)
+    expect(s.content.championship.results[0].podium).toEqual(order.slice(0, 3))
+  })
+  it('un coup de cloche par passage, une gemme pour les plus fidèles', () => {
+    const s = ready()
+    for (let k = 0; k < BELL_GOAL; k++) {
+      expect(bellThanks(s, 'Noa')).toBe('')
+      at(s, k)
+      expect(canRing(s)).toBe(true)
+      expect(ring(s)).toBe(true)
+      expect(ring(s)).toBe(false)
+    }
+    const gems = s.gems
+    expect(bellThanks(s, 'Noa')).toContain('Noa')
+    expect(s.gems - gems).toBe(BELL_GEMS)
+  })
+  it('le pronostic est clos dès le départ, et le coureur choisi est suivi', () => {
+    const s = ready()
+    const name = favourites(s, 'descente')[0].name
+    expect(setProno(s, name)).toBe(false)
+    s.content.counters['direct:jour'] = 0
+    expect(setProno(s, name)).toBe(true)
+    s.content.counters['direct:jour'] = s.totalDays
+    expect(followed(s, livePassage(s)!.order).map((x) => x.name)).toContain(name)
   })
 })
