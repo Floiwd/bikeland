@@ -1,5 +1,6 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
 import { houseStage, noteHouse } from './content/houseNames'
+import { BRAVOS } from './content/bravos'
 import { trophyTitle } from './content/trophyTitles'
 import { handKeys } from './content/farewell'
 import type { BuildingId, Constructible, Style } from './data'
@@ -409,7 +410,7 @@ export class Engine {
     this.notify()
   }
   claim(id: string) {
-    if (claim(this.state, id)) { this.showToast('Récompense obtenue !'); this.save() }
+    if (claim(this.state, id)) { this.showToast(BRAVOS[id] ?? 'Récompense obtenue !'); this.save() }
     this.notify()
   }
   /** Répond à la décision en attente et renvoie ce qui s'est passé. */

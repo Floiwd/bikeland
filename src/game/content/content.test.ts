@@ -1,3 +1,4 @@
+import { BRAVOS } from './bravos'
 import { HOUSE_NAMES, houseName, houseStage, noteHouse } from './houseNames'
 import { COMBO_LINES, comboLine } from './comboLines'
 import { BULLETIN, bulletin, priceMood, tillTalk, TILL_TALK } from './bulletin'
@@ -95,7 +96,7 @@ import { THEME_DILEMMAS } from './themeDilemmas'
 import { SEASON_THEMES, seasonTheme } from './seasons'
 import { TEAM, parkTeam } from './team'
 import { FORMATS, PROS, SCENES, announceFormat, formatOpen, nextFormat, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
-import { OBJECTIVES } from '../objectives'
+import { ALL_OBJECTIVES, OBJECTIVES } from '../objectives'
 import { DAILIES, checkDaily } from '../daily'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
@@ -2440,5 +2441,14 @@ describe('textes de chaque montagne', () => {
       expect(files.has(img('histoires/' + x.img)), x.img).toBe(true)
     }
     for (const lines of Object.values(PLACE)) expect(new Set(lines).size).toBe(10)
+  })
+})
+
+describe('mots des objectifs', () => {
+  it('chaque objectif a le sien, assez court pour être lu en passant', () => {
+    expect(Object.keys(BRAVOS)).toEqual(expect.arrayContaining(ALL_OBJECTIVES.map((o) => o.id)))
+    const lines = Object.values(BRAVOS)
+    expect(new Set(lines).size).toBe(lines.length)
+    for (const l of lines) expect(l.length, l).toBeLessThanOrEqual(100)
   })
 })
