@@ -31,6 +31,7 @@ import { finishSky } from './content/sky'
 import { takeTicket } from './content/show'
 import { ASKED, finishTidy } from './content/tidy'
 import { finishParcels, type Drop } from './content/parcel'
+import { finishWheel } from './content/freewheelRun'
 import { ROUNDS, finishEncore } from './content/encore'
 import { finishLeaps, type Leap } from './content/leap'
 import { facts, finishTimeline, type Fact } from './content/timeline'
@@ -460,6 +461,17 @@ export class Engine {
     return r
   }
   closeTidy() { this.tidying = false; this.notify() }
+  gliding = false // roue libre : le parc attend pendant ce temps
+  private glideFrom = false
+  openWheel() { if (this.gliding) return; this.glideFrom = this.paused; this.gliding = this.paused = true; this.notify() }
+  endWheel(distance: number) {
+    if (!this.gliding) return null
+    const r = finishWheel(this.state, distance)
+    haptic('success'); sfx(r.passed.length ? 'level' : r.record ? 'combo' : 'coin')
+    this.notify(); this.save()
+    return r
+  }
+  closeWheel() { if (!this.gliding) return; this.gliding = false; this.paused = this.glideFrom; this.notify() }
   posting = false // le colis volant, à la tyrolienne
   openParcels() { this.posting = true; this.notify() }
   endParcels(drops: Drop[]) {

@@ -1,0 +1,76 @@
+// « Roue libre » : une minute de descente sans pédaler, autant de fois que l'on veut. On pèse de tout son poids dans les descentes,
+// on s'allège dans les montées, et le vélo s'envole. Ici, seulement la physique : rien n'y touche à la sauvegarde (freewheelRun.ts).
+
+export const RUN_TIME = 60 // secondes avant la nuit
+export const METER = 25 // pixels par mètre
+const G = 1150, HEAVY = 2.5 // pesanteur, et ce qu'elle devient quand on appuie
+const DRAG = 0.25, DRAG_FIRE = 0.1 // ce que le vent reprend, par seconde
+const SLOW = 150, FAST = 1500 // le vélo ne s'arrête jamais, et ne dépasse jamais cela
+const CLEAN = 0.3 // écart d'angle, en radians, pour une réception parfaite
+const HARD = 0.85 // au-delà, la réception casse l'élan
+const FLOAT = 0.3 // secondes en l'air pour qu'une réception compte
+const BOOST = 45 // l'élan gagné par une réception parfaite
+export const FIRE = 3 // réceptions parfaites de suite pour rouler « en feu »
+export const STEP = 1 / 120
+
+const dice = (n: number) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x) }
+export interface Hills { xs: number[]; ys: number[] }
+/** Le relief du jour : une crête, un creux, une crête… y grandit vers le bas, et la montagne descend toujours un peu. */
+export function hills(day: number): Hills {
+  const xs = [-600, 0], ys = [-60, 0]
+  let base = 0
+  for (let i = 0; xs[xs.length - 1] < 120000; i++) {
+    const grow = Math.min(1, i / 14), half = 190 + 90 * grow + 150 * dice(day * 7 + i * 3) // de plus en plus ample
+    base += half * 0.03
+    const down = i % 2 === 0, tall = (55 + 45 * grow) * (0.7 + 0.7 * dice(day * 11 + i * 5))
+    xs.push(xs[xs.length - 1] + half)
+    ys.push(base + (down ? tall : -tall))
+  }
+  return { xs, ys }
+}
+const at = (h: Hills, x: number) => { let a = 0, b = h.xs.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (h.xs[m] <= x) a = m; else b = m } return a }
+export function heightAt(h: Hills, x: number): number {
+  const i = at(h, x), t = Math.max(0, Math.min(1, (x - h.xs[i]) / (h.xs[i + 1] - h.xs[i])))
+  return h.ys[i] + ((h.ys[i + 1] - h.ys[i]) * (1 - Math.cos(Math.PI * t))) / 2
+}
+export function slopeAt(h: Hills, x: number): number {
+  const i = at(h, x), w = h.xs[i + 1] - h.xs[i], t = (x - h.xs[i]) / w
+  return t < 0 || t > 1 ? 0 : ((h.ys[i + 1] - h.ys[i]) * Math.PI * Math.sin(Math.PI * t)) / (2 * w)
+}
+
+export type Landing = 'parfait' | 'bien' | 'dur'
+/** `vx`, `vy` : la vitesse ; `air` : secondes depuis l'envol ; `row` : réceptions parfaites de suite. */
+export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number }
+export const start = (h: Hills): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0 })
+/** Un pas de temps. Rend la réception, s'il y en a eu une vraie. */
+export function step(h: Hills, b: Bike, heavy: boolean): Landing | null {
+  const g = G * (heavy ? HEAVY : 1)
+  b.time += STEP
+  if (!b.flying) {
+    const a = Math.atan(slopeAt(h, b.x))
+    let v = b.vx * Math.cos(a) + b.vy * Math.sin(a)
+    v += (g * Math.sin(a) - v * (b.row >= FIRE ? DRAG_FIRE : DRAG)) * STEP
+    v = Math.max(SLOW, Math.min(FAST, v))
+    b.vx = v * Math.cos(a); b.vy = v * Math.sin(a)
+    const x = b.x + b.vx * STEP, free = b.y + b.vy * STEP + (g * STEP * STEP) / 2, floor = heightAt(h, x)
+    b.x = x
+    if (free < floor - 0.01) { b.flying = true; b.air = 0; b.y = free; b.vy += g * STEP } else b.y = floor
+    return null
+  }
+  b.air += STEP
+  b.vy += g * STEP
+  b.x += b.vx * STEP; b.y += b.vy * STEP
+  const floor = heightAt(h, b.x)
+  if (b.y < floor) return null
+  const a = Math.atan(slopeAt(h, b.x)), off = Math.abs(Math.atan2(b.vy, b.vx) - a), real = b.air >= FLOAT
+  let v = b.vx * Math.cos(a) + b.vy * Math.sin(a), how: Landing | null = null
+  if (real) {
+    b.longest = Math.max(b.longest, b.air)
+    how = off <= CLEAN ? 'parfait' : off <= HARD ? 'bien' : 'dur'
+    if (how === 'parfait') { b.row++; b.clean++; v += BOOST } else b.row = 0
+  }
+  v = Math.max(SLOW, Math.min(FAST, v))
+  b.y = floor; b.vx = v * Math.cos(a); b.vy = v * Math.sin(a); b.flying = false; b.air = 0
+  return how
+}
+export const meters = (b: Bike) => Math.max(0, Math.floor(b.x / METER))

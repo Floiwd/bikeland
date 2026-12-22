@@ -7,6 +7,7 @@ import { hasMet } from './descent'
 import { LEAP_BOOK, bestOf } from './leap'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
 import { DELIVERIES } from './parcel'
+import { POSTS, isPassed, postName } from './freewheelRun'
 import { TOY_TALES, toldToy } from './toys'
 import { receipt, receiptText } from './receipts'
 import { ALL_KINDS, KINDS, WALL, markName, type RecordKind } from './wall'
@@ -126,6 +127,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'descente', name: 'Croisés sur ta ligne', found: (s, k) => hasMet(s, k),
     note: 'Un animal t’attend à chacune de tes descentes. Trouve la bonne réaction, et la scène entre ici.',
     items: ENCOUNTERS[WORLD_ID].map((x) => ({ key: x.img, name: x.name, img: x.img, hint: 'Pendant ta descente', back: `${x.clue} ${x.good}` })),
+  },
+  {
+    id: 'roue', name: 'Dépassés en roue libre', found: (s, id) => isPassed(s, id),
+    note: 'Dans Gestion, onglet Vie, « Roue libre » se joue quand tu veux. Chaque champion a planté sa photo là où il s’est arrêté. Va plus loin.',
+    items: POSTS.map((p) => ({ key: p.id, name: postName(p.id), img: 'coureurs/' + p.id, hint: `À ${p.at.toLocaleString('fr-FR')} mètres`, back: `Au dos de la photo : « ${p.say} »` })),
   },
   {
     id: 'ciel', name: 'Carnet du ciel', found: (s, k) => skyFound(s, k),
