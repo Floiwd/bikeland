@@ -80,6 +80,7 @@ import { sendReply } from './content/smallads'
 import { count } from './content/state'
 import { sendBus, type Bag } from './content/trips'
 import { teach } from './content/pupils'
+import { judge } from './content/monitors'
 import { setTraining } from './content/coach'
 import { applyTrailNames, nameTrail } from './content/trailnames'
 import { setProno } from './content/pronos'
@@ -684,6 +685,7 @@ export class Engine {
   host(pick: number) { const r = host(this.state, pick); if (r) { haptic(r.right ? 'success' : 'light'); sfx(r.friend ? 'level' : 'tap'); this.notify(); this.save() } return r }
   /** Rend visite au repreneur d'un ancien parc, avec un cadeau. */
   visitHeir(no: number, way: number) { const r = payVisit(this.state, no, way); if (r) { haptic('success'); sfx('level'); this.notify(); this.save() } return r }
+  judge(says: boolean) { const r = judge(this.state, says); if (r) { this.notify(); this.save() } return r }
   teach(tip: number) { const r = teach(this.state, tip); if (r) { this.notify(); this.save() } return r }
   /** Un coup de cloche au bord de la piste, une fois par passage. */
   ringBell(): boolean {

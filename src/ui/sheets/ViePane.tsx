@@ -19,6 +19,7 @@ import { Guestbook } from '../content/Guestbook'
 import { Guide } from '../content/Guide'
 import { Epilogues } from '../content/Letters'
 import { Journal } from '../content/Journal'
+import { Monitors } from '../content/Monitors'
 import { Party } from '../content/Party'
 import { Pupils } from '../content/Pupils'
 import { Rounds } from '../content/Rounds'
@@ -27,6 +28,7 @@ import { FAUNA_LEVEL, sighting } from '../../game/content/animals'
 import { parkLevel } from '../../game/sim'
 import { caredToday, hasDog } from '../../game/content/dog'
 import { inspection, unmasked } from '../../game/content/guide'
+import { claimWaiting } from '../../game/content/monitors'
 import { currentPupil, lessonWaiting, lessonsDone } from '../../game/content/pupils'
 import { freshParty, preparing, programReady } from '../../game/content/festival'
 import { hasMap, riddle, treasureDone } from '../../game/content/treasure'
@@ -44,13 +46,13 @@ export function ViePane() {
   const c = s.content
   // ce qui attend un geste aujourd'hui passe devant ; l'ordre ne bouge plus tant que l'onglet reste ouvert
   const [order] = useState(() => {
-    const todo = { star: !!hosting(s)?.scene, enquete: !!openCase(s), fete: (preparing(s) && !programReady(s)) || freshParty(s)?.day === s.totalDays, guide: inspection(s) && !unmasked(s), chien: hasDog(s) && !caredToday(s), eleve: lessonWaiting(s), tresor: !!riddle(s), animal: !!sighting(s), duel: true, record: !!attempt(s), voyage: readyToGo(s) }
+    const todo = { star: !!hosting(s)?.scene, enquete: !!openCase(s), fete: (preparing(s) && !programReady(s)) || freshParty(s)?.day === s.totalDays, guide: inspection(s) && !unmasked(s), chien: hasDog(s) && !caredToday(s), eleve: lessonWaiting(s) || claimWaiting(s), tresor: !!riddle(s), animal: !!sighting(s), duel: true, record: !!attempt(s), voyage: readyToGo(s) }
     return [...(['fete', 'guide', 'star', 'enquete', 'eleve', 'chien', 'tresor', 'animal', 'duel', 'voyage', 'record'] as const)].sort((a, b) => Number(todo[b]) - Number(todo[a]))
   })
   // une invitation à rendre visite remonte la section, le temps de cette ouverture
   const [asked] = useState(() => formerParks(s).some((p) => invited(s, p)))
   const empty = !hasDog(s) && parkLevel(s) < FAUNA_LEVEL && !currentPupil(s) && !lessonsDone(s) && !preparing(s) && !freshParty(s) && !hasMap(s) && !duel(s) && !hosting(s) && !openCase(s) && !casesClosed(s) && !featsOpen(s) && !tripsOpen(s) && !c.gazette.length && !c.guestbook.length && !c.journal.length && !c.yearbook.length
-  const cards = { star: <Hosting engine={e} />, enquete: <Mystery engine={e} />, fete: <Party engine={e} />, duel: <Duel engine={e} />, chien: <Dog engine={e} />, tresor: <Treasure engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <Pupils engine={e} />, record: <Feats engine={e} />, voyage: <Trips engine={e} /> }
+  const cards = { star: <Hosting engine={e} />, enquete: <Mystery engine={e} />, fete: <Party engine={e} />, duel: <Duel engine={e} />, chien: <Dog engine={e} />, tresor: <Treasure engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <><Pupils engine={e} /><Monitors engine={e} /></>, record: <Feats engine={e} />, voyage: <Trips engine={e} /> }
   return (
     <>
       <Rounds engine={e} />

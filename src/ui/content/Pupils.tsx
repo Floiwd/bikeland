@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { Engine } from '../../game/engine'
 import { LESSONS, PUPILS, currentPupil, farewell, lessonIn, lessonWaiting, lessonsDone, rightOnes, tips, type LessonResult } from '../../game/content/pupils'
+import { claimsDone } from '../../game/content/monitors'
 import { PBar } from '../common/PBar'
 import { haptic } from '../haptics'
 import { sfx } from '../audio'
@@ -13,7 +14,7 @@ export function Pupils({ engine: e }: { engine: Engine }) {
   const [last, setLast] = useState<LessonResult | null>(null)
   const now = currentPupil(s)
   const done = lessonsDone(s)
-  if (!now && !done) return null
+  if (!now && (!done || (!last && claimsDone(s)))) return null // ensuite, ce sont eux qui enseignent (Monitors.tsx)
   const open = lessonWaiting(s)
   const res = open ? null : last
   const pupil = res?.pupil ?? now?.pupil ?? PUPILS[PUPILS.length - 1]

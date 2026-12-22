@@ -44,6 +44,7 @@ import { PODIUM_NOTES, podiumImg, podiums } from './podiums'
 import { FORMATS } from './races'
 import { TRIPS, tripRank } from './trips'
 import { NIGHTS, hasSeenNight } from './nights'
+import { CLAIMS, claimsDone } from './monitors'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
@@ -238,6 +239,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'eleves', name: 'Carnet de pilotage', found: (s, k) => lessonsDone(s) > LESSON_CARDS.findIndex((c) => c.key === k),
     note: `Un jour sur deux, un élève te demande conseil dans l’onglet Vie. Chaque diplôme rapporte au moins ${DIPLOMA_GEMS} gemmes.`,
     items: LESSON_CARDS.map((c) => ({ key: c.key, name: c.lesson.tips[0], img: `eleves/${c.pupil.id}-${c.pose}`, hint: `Une leçon de ${c.pupil.name}`, back: (s: GameState) => (c.last ? `${c.lesson.why} ${farewell(s, c.pupil)}` : c.lesson.why) })),
+  },
+  {
+    id: 'moniteurs', name: 'L’école de tes élèves', found: (s, k) => claimsDone(s) > CLAIMS.findIndex((c) => c.key === k),
+    note: 'Après les cinq diplômes, tes anciens élèves enseignent à leur tour, et te demandent si leur conseil est juste.',
+    items: CLAIMS.map((c) => ({ key: c.key, name: c.claim.title, img: `eleves/${c.pupil.id}-${c.last ? 'diplome' : 'roule'}`, hint: `Un cours donné par ${c.pupil.name}`, back: `${c.claim.right ? 'Juste.' : 'Faux.'} ${c.claim.why}` })),
   },
   {
     id: 'fetes', name: 'Affiches de fête', found: (s, k) => hasPoster(s, k),
