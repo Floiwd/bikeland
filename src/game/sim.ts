@@ -16,6 +16,7 @@ import { parkTeam } from './content/team'
 import { writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
 import { phoneCall, startList } from './content/coach'
+import { announceSurprise } from './content/surprises'
 import { checkFeat } from './content/feats'
 import { nightMoment } from './content/nights'
 import { firstDays } from './content/firstdays'
@@ -784,6 +785,7 @@ export function tick(s: GameState, dt: number) {
   firstDays(s)
   nightMoment(s)
   checkFeat(s)
+  announceSurprise(s)
   if (competToday(s) && s.time >= LIVE_END) {
     for (const r of s.riders) if (r.pro && r.phase !== 'gone') r.runsLeft = 0
     finishCompetition(s)
