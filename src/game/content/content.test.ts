@@ -15,6 +15,7 @@ import { NAME_MAX, cleanName } from './state'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
+import { DAY_EVENTS } from './dayEvents'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
@@ -1175,5 +1176,12 @@ describe('cartes des anciens parcs', () => {
 describe('portraits des gérants', () => {
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
+  })
+})
+
+describe('scènes peintes', () => {
+  it('chaque événement du jour et chaque décision a la sienne', () => {
+    for (const e of DAY_EVENTS) expect(files.has(`/public/art/histoires/${e.scene}.png`), e.id).toBe(true)
+    for (const d of DILEMMAS) expect(/^(histoires|portraits)\//.test(d.img), d.id).toBe(true)
   })
 })

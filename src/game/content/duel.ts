@@ -25,7 +25,7 @@ export const DUEL_WON = [
   'J’ai fait la piste bleue. Trois fois. C’était de l’espionnage, naturellement.',
   'Mes shapers ont pris des notes chez toi. Leur rapport tient en une ligne : « Ils font attention. »',
   'J’ai éteint l’écran géant hier soir. On entendait les grillons. Personne n’est parti.',
-  'Huit défaites. J’ai encadré la dernière. Viens rouler dimanche : j’ai enlevé les lasers et gardé les virages. Ton ami d’en face.',
+  'Huit défaites. J’ai encadré la dernière. Viens dimanche, je sers les burgers. J’ai enlevé les lasers et gardé les virages. Ton ami d’en face.',
 ]
 export const DUEL_LOST = [
   'Victoire de Mega Ride ! J’ai fait imprimer des tee-shirts. Je t’en envoie un, taille « perdant ».',
@@ -85,8 +85,9 @@ function finish(s: GameState, d: Duel) {
   const gems = won ? (last ? DUEL_FINAL_GEMS : DUEL_GEMS) : 0
   s.gems += gems
   const title = last ? 'Mega Ride dépose les armes' : won ? 'Duel gagné contre Mega Ride' : 'Mega Ride gagne la semaine'
-  s.news.push({ title, text: `« ${text} »${gems ? ` +${gems} gemmes.` : ''}`, img: IMG })
-  addJournal(s, title, text, IMG)
+  const img = last ? 'histoires/burgers' : won ? 'histoires/victoire' : IMG
+  s.news.push({ title, text: `« ${text} »${gems ? ` +${gems} gemmes.` : ''}`, img })
+  addJournal(s, title, text, img)
 }
 
 /** Chaque matin, après la préparation des décisions. */

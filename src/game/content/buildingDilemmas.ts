@@ -104,7 +104,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'telecabine-pub', title: 'Des cabines à décorer', img: 'telecabine', needs: 'telecabine', once: true,
+    id: 'telecabine-pub', title: 'Des cabines à décorer', img: 'histoires/cabinepeinte', needs: 'telecabine', once: true,
     text: 'Une banque veut couvrir les cabines de publicité. L’école du village propose de les faire peindre par les élèves.',
     choices: [
       { label: 'La banque', text: 'Le contrat tombe tous les mois. Les cabines sont grises.', out: { money: 1.5, sat: [-2, 5] } },
