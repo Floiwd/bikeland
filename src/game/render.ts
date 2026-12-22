@@ -1,4 +1,5 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
+import { elementGlance, parkingGlance } from './content/glances'
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
 import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
@@ -220,7 +221,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           }
         }
         const b = st.building
-        onTap(c, () => (b === 'parking' ? engine.showToast('Parking : les riders arrivent ici') : engine.select({ type: 'building', id: b })))
+        onTap(c, () => (b === 'parking' ? engine.showToast(parkingGlance()) : engine.select({ type: 'building', id: b })))
       } else {
         // dalle libre : losange + panneau en bois
         const g = new Graphics()
@@ -477,7 +478,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           sp.scale.set(size * (p.dx * natural < 0 ? -1 : 1), size)
           if (!OWN_COLOR.has(el)) sp.tint = SOIL.element
           sp.zIndex = el === 'tunnel' || el === 'cascade' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc et derrière l'eau
-          onTap(sp, () => engine.showToast(`${elementById(el).name} (+${elementById(el).fun} de fun)`))
+          onTap(sp, () => engine.showToast(elementGlance(el)))
           depth.addChild(sp)
           elementSprites.push(sp)
           placedSlots[`${def.id}-${i}`] = el
