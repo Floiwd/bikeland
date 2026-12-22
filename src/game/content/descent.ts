@@ -1,6 +1,7 @@
 // « Ta descente » : une fois par jour, le patron descend sa propre piste. À chaque élément, un indice dit quelle allure choisir.
 import { PISTES, STYLE, WORLD_ID, type Style } from '../data'
 import type { GameState } from '../state'
+import { ENCOUNTERS, type Encounter } from './encounters'
 import { RIDDLES } from './ideas'
 import { SHAPERS } from './shapers'
 import { addJournal } from './state'
@@ -31,8 +32,8 @@ export const CLUES: Record<Style, [string[], string[], string[]]> = {
   ],
 }
 /** Ce qui arrive, selon l'écart : trop prudent (de peu, de beaucoup), juste, trop vif (de peu, de beaucoup). */
-export type Outcome = 'juste' | 'mou' | 'arret' | 'chaud' | 'chute'
-export const OUTCOMES: Record<Outcome, string[]> = {
+export type Outcome = 'juste' | 'mou' | 'arret' | 'chaud' | 'chute' | 'rate'
+export const OUTCOMES: Record<Exclude<Outcome, 'rate'>, string[]> = {
   juste: ['Parfait. Tu regardes si quelqu’un a vu. Personne. C’est toujours comme ça.', 'Pile la bonne allure. Le vélo te remercie d’un petit clic.', 'Impeccable. Tu en ferais bien un poster.', 'Exactement ça. Un rider derrière toi a dit « ah, d’accord ».', 'Propre. Même ta sonnette a retenu son souffle.', 'Bien lu ! La piste te parle, et tu l’écoutes.'],
   mou: ['Ça passe, mais tu as donné du temps au paysage.', 'Un peu sage. Une trottinette t’a demandé pardon en passant.', 'Tu avais de la marge. Elle est restée derrière.', 'Prudent. Ta mère serait fière, le chrono moins.', 'Ça roule, comme un dimanche. Or on est chronométré.'],
   arret: ['Plus d’élan du tout. Tu finis en poussant, l’air de vérifier la piste.', 'Tu t’arrêtes au beau milieu. Tu fais semblant de téléphoner.', 'Zéro kilomètre-heure. Un papillon s’est posé sur le guidon.', 'Tu repars à pied, puis à vélo, puis à pied.'],
@@ -40,7 +41,7 @@ export const OUTCOMES: Record<Outcome, string[]> = {
   chute: ['Par terre. Rien de cassé, sauf l’allure. Tu notes de l’écrire sur un panneau.', 'Roulade complète, réception assise. Un enfant met neuf sur dix.', 'Tu y as laissé un gant, une gourde et un peu de dignité.', 'Le vélo a continué sans toi. Il avait de l’avance.', 'Tu embrasses ta propre piste. Elle a un goût de terre bien tamisée.'],
 }
 /** Les secondes perdues, dans le même ordre. */
-export const LOST: Record<Outcome, number> = { juste: 0, mou: 1.9, arret: 5.2, chaud: 2.4, chute: 8.7 }
+export const LOST: Record<Outcome, number> = { juste: 0, mou: 1.9, arret: 5.2, chaud: 2.4, chute: 8.7, rate: 3.6 }
 /** Le mot de la fin : sans faute, presque, et à revoir. */
 export const FINISH: [string[], string[], string[]] = [
   ['Pas une hésitation. {shaper} regarde son chrono, le secoue, puis te serre la main.', '{shaper} demande si tu cherches du travail. Tu en as déjà un : tout ceci.', 'Le bruit court que le patron roule bien. Le patron ne dément pas.', '{shaper} n’a rien dit. Pour qui connaît {shaper}, c’est énorme.', 'Des riders t’attendent en bas pour te demander la ligne.'],
@@ -63,7 +64,8 @@ export const cleanOn = (s: GameState, id: string) => num(s, 'descente-or:' + id)
 export const cleanDescents = (s: GameState) => PISTES.reduce((n, p) => n + cleanOn(s, p.id), 0)
 export const descentDone = (s: GameState) => s.content.counters[DAY] === s.totalDays
 
-export interface Passage { element: string; name: string; clue: string; lines: [string, string, string]; right: number }
+/** `meet` : une rencontre a ses propres réponses, sans allure. */
+export interface Passage { meet?: Encounter; img: string; name: string; clue: string; lines: [string, string, string]; right: number }
 /** Hasard stable : la même piste, le même jour, pose les mêmes passages. */
 const pick = (n: number, size: number) => { const x = Math.sin(n * 12.9898) * 43758.5453; return Math.min(size - 1, Math.floor((x - Math.floor(x)) * size)) }
 
@@ -72,11 +74,16 @@ export function descent(s: GameState, id: string): Passage[] {
   if (t < 0 || !st?.open) return []
   const els = st.slots.filter((x): x is string => !!x && !!RIDDLES[x])
   const day = Math.abs(s.totalDays), from = day % (Math.max(0, els.length - DESCENT_MAX) + 1)
-  return els.slice(from, from + DESCENT_MAX).map((element, i) => {
+  const run = els.slice(from, from + DESCENT_MAX).map((element, i): Passage => {
     const style = STYLE[element], right = pick(day * 7 + t * 31 + i * 13 + 1, 3), clues = CLUES[style][right]
     const the = RIDDLES[element][0]
-    return { element, name: the.charAt(0).toUpperCase() + the.slice(1), clue: clues[(day + i) % clues.length], lines: LINES[style], right }
+    return { img: element, name: the.charAt(0).toUpperCase() + the.slice(1), clue: clues[(day + i) % clues.length], lines: LINES[style], right }
   })
+  if (run.length < DESCENT_MIN) return run
+  // une rencontre par descente, jamais au départ ; une piste après l'autre, chaque animal revient tous les huit jours
+  const list = ENCOUNTERS[WORLD_ID], meet = list[(day + t * 3) % list.length]
+  run.splice(1 + pick(day * 5 + t * 17 + 3, run.length - 1), 0, { meet, img: meet.img, name: meet.name, clue: meet.clue, lines: meet.lines, right: meet.right })
+  return run
 }
 export const canDescend = (s: GameState, id: string) => !descentDone(s) && descent(s, id).length >= DESCENT_MIN
 
@@ -84,13 +91,19 @@ export function outcome(right: number, choice: number): Outcome {
   const gap = choice - right
   return gap === 0 ? 'juste' : gap === -1 ? 'mou' : gap < 0 ? 'arret' : gap === 1 ? 'chaud' : 'chute'
 }
-export const outcomeText = (s: GameState, kind: Outcome, i: number) => OUTCOMES[kind][(Math.abs(s.totalDays) + i) % OUTCOMES[kind].length]
+export const judge = (p: Passage, choice: number): Outcome => (p.meet ? (choice === p.right ? 'juste' : 'rate') : outcome(p.right, choice))
+export function outcomeText(s: GameState, p: Passage, choice: number, i: number): string {
+  const kind = judge(p, choice)
+  if (p.meet) return kind === 'juste' ? p.meet.good : p.meet.bad
+  const list = OUTCOMES[kind as Exclude<Outcome, 'rate'>]
+  return list[(Math.abs(s.totalDays) + i) % list.length]
+}
 
 export interface Result { time: number; shaper: number; name: string; medal: 0 | 1 | 2; gems: number; text: string; first: boolean }
 /** Fin de la descente : le chrono, la médaille et les gemmes. Rien si le jour est déjà pris ou si la descente n'est pas finie. */
 export function finishDescent(s: GameState, id: string, choices: number[], run = descent(s, id)): Result | null {
   if (descentDone(s) || run.length < DESCENT_MIN || choices.length !== run.length || choices.some((c) => ![0, 1, 2].includes(c))) return null
-  const all = run.map((p, i) => outcome(p.right, choices[i])), lost = all.reduce((n, o) => n + LOST[o], 0)
+  const all = run.map((p, i) => judge(p, choices[i])), lost = all.reduce((n, o) => n + LOST[o], 0)
   const t = PISTES.findIndex((p) => p.id === id), perfect = 38 + t * 5.3 + run.length * 6.4
   const faults = all.filter((o) => o !== 'juste').length
   const medal = faults === 0 ? 0 : faults === 1 && lost < 5 ? 1 : 2

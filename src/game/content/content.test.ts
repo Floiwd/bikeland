@@ -1,3 +1,4 @@
+import { ENCOUNTERS } from './encounters'
 import { CLUES, FINISH, OUTCOMES, canDescend, cleanDescents, descent, descents, finishDescent } from './descent'
 import { GESTURES, PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './gestures'
 import { BRAVOS } from './bravos'
@@ -3493,6 +3494,15 @@ describe('ce que les riders disent du parc', () => {
     const rights = new Set<number>()
     for (let d = 1; d <= 30; d++) { s.totalDays = d; for (const p of descent(s, id)) rights.add(p.right) }
     expect(rights.size).toBe(3)
+    for (const [w, list] of Object.entries(ENCOUNTERS)) {
+      expect(new Set(list.map((m) => m.right)).size, w).toBe(3)
+      for (const m of list) {
+        expect(exists(m.img), m.img).toBe(true)
+        for (const t of [m.clue, m.good, m.bad]) expect(t.length, t).toBeLessThanOrEqual(125)
+        for (const l of m.lines) expect(l.length, l).toBeLessThanOrEqual(44)
+      }
+    }
+    for (let d = 1; d <= 30; d++) { s.totalDays = d; const run = descent(s, id); expect(run.filter((p) => p.meet).length).toBe(1); expect(run[0].meet).toBeUndefined() }
     s.totalDays = 5
     const run = descent(s, id), gems = s.gems
     expect(finishDescent(s, id, run.map(() => 7))).toBeNull()
