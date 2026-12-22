@@ -1,4 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { upgradeTale } from './content/upgradeTales'
 import { touchLandmark } from './content/landmarks'
 import { tillFind } from './content/tillFinds'
 import { launchCampaign } from './content/campaigns'
@@ -537,7 +538,10 @@ export class Engine {
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
   buyUpgrade(b: BuildingId, up: string) {
     const before = houseStage(this.state, b)
-    if (this.apply(sim.buyUpgrade(this.state, b, up), gesture(upgradeGesture(up)))) noteHouse(this.state, b, before)
+    const r = sim.buyUpgrade(this.state, b, up)
+    const max = BUILDINGS[b].upgrades.find((u) => u.id === up)!.costs.length
+    const tale = r.ok ? upgradeTale(b, up, this.state.buildings[b].levels[up], max) : undefined
+    if (this.apply(r, tale ?? gesture(upgradeGesture(up)))) noteHouse(this.state, b, before)
   }
   hireManager(b: BuildingId) { if (this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi')) introduce(this.state, b) }
   signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), gesture('contrat')) }

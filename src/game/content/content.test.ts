@@ -61,6 +61,7 @@ import { KEEPERS, keeperLine } from './keepers'
 import { MONTH_TALES, announceMonth, monthPull } from './months'
 import { LANDMARKS, landmarksSeen, placesOf, touchLandmark } from './landmarks'
 import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
+import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3195,5 +3196,16 @@ describe('avantages et talents racontés', () => {
     for (const t of [...Object.values(PERK_TALES), ...Object.values(TALENT_TALES)].flat()) expect(t.length, t).toBeLessThanOrEqual(110)
     const t = PERK_TALES.sponsor
     expect([tale(t, 0, 10), tale(t, 4, 10), tale(t, 10, 10)]).toEqual(t)
+  })
+})
+
+describe('améliorations racontées', () => {
+  it('deux phrases par amélioration, à mi-chemin et au bout', () => {
+    for (const b of Object.values(BUILDINGS)) {
+      expect(Object.keys(UPGRADE_TALES[b.id]).sort(), b.id).toEqual(b.upgrades.map((u) => u.id).sort())
+      for (const u of b.upgrades) for (const t of UPGRADE_TALES[b.id][u.id]) expect(t.length, t).toBeLessThanOrEqual(90)
+    }
+    const [half, full] = UPGRADE_TALES.cafe.places
+    expect([4, 5, 6, 10].map((n) => upgradeTale('cafe', 'places', n, 10))).toEqual([undefined, half, undefined, full])
   })
 })
