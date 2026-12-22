@@ -4,6 +4,8 @@ import { deserialize, newGame, serialize, type GameState } from './state'
 import { clearSave, savedElsewhere, snapshotNow, suspendSaves, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
 import { claim } from './objectives'
+import { applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
+import { acceptBooking } from './bookings'
 import { claimDaily } from './daily'
 import { BUILDINGS, EVENTS, OFFLINE_MAX_SECONDS, levelOf } from './data'
 import { haptic } from '../ui/haptics'
@@ -133,7 +135,8 @@ export class Engine {
       s.gems += 5 * (lvl - this.lastLevel)
       haptic('heavy')
       sfx('level')
-      this.showBanner(`Niveau ${lvl} !`, `Ton parc grandit : +${5 * (lvl - this.lastLevel)} gemmes, de nouveaux emplacements et bâtiments se débloquent.`)
+      this.levelUp = { from: this.levelUp?.from ?? this.lastLevel, to: lvl, gems: (this.levelUp?.gems ?? 0) + 5 * (lvl - this.lastLevel) }
+      this.notify()
       this.structVersion++
     }
     this.lastLevel = lvl
@@ -192,6 +195,9 @@ export class Engine {
   }
   /** position à l'écran d'un point du monde (fournie par la scène), pour les bulles d'aide */
   toScreen: ((x: number, y: number) => { x: number; y: number }) | null = null
+  /** niveau gagné, à fêter dès que l'écran est libre */
+  levelUp: { from: number; to: number; gems: number } | null = null
+  dismissLevelUp() { this.levelUp = null; this.notify() }
   /** nombre de récoltes à la main depuis l'ouverture du jeu (tutoriel) */
   collects = 0
   setPaused(p: boolean) { this.paused = p; this.notify() }
@@ -243,6 +249,23 @@ export class Engine {
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
   buyUpgrade(b: BuildingId, up: string) { this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite') }
   hireManager(b: BuildingId) { this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi') }
+  acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), 'Réservation acceptée : le groupe arrive demain') }
+  storeBuilding(b: BuildingId) { if (this.apply(sim.storeBuilding(this.state, b), 'Bâtiment rangé : reconstruis-le où tu veux, ses améliorations sont gardées')) this.select(null) }
+  trainManager(b: BuildingId) { this.apply(sim.trainManager(this.state, b), 'Gérant formé') }
+  upgradeElement(pisteId: string, slot: number) { this.apply(sim.upgradeElement(this.state, pisteId, slot), 'Élément renforcé') }
+  buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), 'Talent amélioré') }
+  claimTrophy(id: string) { this.apply(claimTrophy(this.state, id), 'Trophée obtenu : +1 % de recettes') }
+  /** Vend le parc et repart de zéro avec des étoiles (une copie de la partie est faite avant). */
+  async prestige() {
+    if (!canPrestige(this.state).ok) return
+    await snapshotNow(this.state, 'Avant le nouveau parc')
+    const gain = prestigeStars(this.state)
+    if (!this.apply(applyPrestige(this.state, newGame()))) return
+    this.lastLevel = 1
+    this.selection = null
+    this.building.clear()
+    this.showBanner('Nouveau parc !', `Ta renommée te suit : +${gain} étoiles à dépenser dans les talents.`)
+  }
   collect(b: BuildingId) {
     const n = sim.collect(this.state, b)
     if (n > 0) { this.collects++; haptic('light'); sfx('coin'); this.notify() }

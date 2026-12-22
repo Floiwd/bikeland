@@ -1,11 +1,28 @@
-import { BUILDINGS, LIGHT_COST, LIGHT_LEVEL, PISTES, STYLE, STYLE_NAME } from '../../game/data'
+import { BUILDINGS, LIGHT_COST, LIGHT_LEVEL, PISTES, STYLE, STYLE_NAME, elementById, pathLength, pointAt } from '../../game/data'
+import type { Engine } from '../../game/engine'
 import * as sim from '../../game/sim'
+import { useState } from 'react'
 import { useEngine } from '../context'
 import { ART, icon, eur, LEVEL_NAME } from '../format'
 import { Sheet } from '../common/Sheet'
+import { haptic } from '../haptics'
+import { closePanel } from '../panels'
+import { Buy } from '../common/Buy'
+import { PisteElements } from './Progression'
 import { PBar } from '../common/PBar'
 
-export function PisteCard({ id }: { id: string }) {
+/** Ouvre la roue pour une pastille, depuis la liste : la carte vient se placer dessous. */
+function openSlot(e: Engine, id: string, i: number) {
+  const def = PISTES.find((p) => p.id === id)!
+  const p = pointAt(def.path, pathLength(def.path) * def.slots[i])
+  e.focusOn(p.x, p.y)
+  // la caméra centre le point à 42 % de la hauteur (camera.ts)
+  e.select({ type: 'slot', pisteId: id, slot: i, sx: window.innerWidth / 2, sy: window.innerHeight * 0.42 })
+}
+
+const condColor = (c: number) => (c < 40 ? 'var(--red)' : c < 70 ? '#f0b429' : undefined)
+
+export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: boolean; onToggle?: () => void }) {
   const e = useEngine()
   const s = e.state
   const def = PISTES.find((p) => p.id === id)!
@@ -13,47 +30,48 @@ export function PisteCard({ id }: { id: string }) {
   const lvl = sim.parkLevel(s)
   const rc = sim.repairCost(s, id)
   const combos = st.open ? sim.pisteCombos(s, id) : []
+  const filled = st.slots.filter(Boolean).length
+  const unfolded = forced ?? true
+  const locked = !st.open && lvl < def.parkLevel
+  const Head = onToggle && st.open ? 'button' : 'div'
   return (
-    <div className="piste-card">
-      <div className="piste-head">
+    <div className={'piste-card' + (locked ? ' locked' : '')}>
+      <Head className="piste-head" onClick={st.open ? onToggle : undefined} aria-expanded={onToggle && st.open ? unfolded : undefined}>
         <span className={'tag ' + def.level}>{LEVEL_NAME[def.level]}</span>
-        <b className="grow">{def.name}</b>
-        {st.open && <span className="fun">Fun {sim.pisteFun(s, id)}</span>}
-      </div>
-      {st.open ? (
+        <span className="grow"><b>{def.name}</b>
+          {st.open && !unfolded && <span className="muted">{filled < st.slots.length ? `${st.slots.length - filled} place${st.slots.length - filled > 1 ? 's' : ''} libre${st.slots.length - filled > 1 ? 's' : ''}` : 'Piste complète'} · état {Math.round(st.cond)} %</span>}
+          {!st.open && <span className="muted">{locked ? `Niveau ${def.parkLevel} du parc requis` : 'Prête à ouvrir'}</span>}
+        </span>
+        {st.open && <span className="fun">Fun {sim.pisteFun(s, id).toLocaleString('fr-FR')}</span>}
+        {onToggle && st.open && <i className={'chev' + (unfolded ? ' up' : '')} />}
+      </Head>
+      {st.open ? unfolded && (
         <>
-          <div className="cond"><span className="muted">État {Math.round(st.cond)} %</span><PBar v={st.cond / 100} color={st.cond < 40 ? '#e5533d' : st.cond < 70 ? '#f0b429' : undefined} /></div>
           <div className="line">
-            {st.slots.map((el, i) => (
-              <div key={i} className={'line-slot' + (el ? ' ' + STYLE[el] : '') + (combos.some((c) => c.at === i) ? ' linked' : '')}>
-                {el ? <img src={`${ART}${el}.png`} alt={el} /> : <span>+</span>}
-              </div>
+            {st.slots.map((el, i) => el ? (
+              <div key={i} className={'line-slot ' + STYLE[el] + (combos.some((c) => c.at === i) ? ' linked' : '')}><img src={`${ART}${el}.png`} alt={elementById(el).name} /></div>
+            ) : (
+              <button key={i} className="line-slot" aria-label={`Aménager la place ${i + 1}`} onClick={() => openSlot(e, id, i)}><span>+</span></button>
             ))}
           </div>
           {combos.length > 0 ? (
             <div className="combos">{combos.map((c, i) => <span key={i} className="combo-chip">{c.name} <b>+{c.bonus}</b></span>)}
               {sim.fullBonus(s, id) > 1 && <span className="combo-chip gold">Piste complète <b>×1,2</b></span>}</div>
           ) : (
-            <p className="muted small">Astuce : enchaîne les éléments du même style ({STYLE_NAME.flow}, {STYLE_NAME.saut}, {STYLE_NAME.technique}) ou des combos comme bosses puis table pour gagner beaucoup plus de fun.</p>
+            <p className="muted small">Enchaîne des éléments du même style ({STYLE_NAME.flow}, {STYLE_NAME.saut}, {STYLE_NAME.technique}) pour créer des combos.</p>
           )}
-          <p className="muted">{st.slots.filter(Boolean).length}/{st.slots.length} aménagements · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</p>
-          <div className="row">
-            <button className="btn ghost" onClick={() => { const p = def.path[Math.floor(def.path.length / 2)]; e.focusOn(p.x, p.y); e.select({ type: 'piste', pisteId: id }) }}>Voir</button>
-            <button className="btn green" disabled={st.cond >= 99 || s.money < rc} onClick={() => e.repairPiste(id)}>Réparer · {eur(rc)}</button>
+          <PisteElements id={id} />
+          <div className="cond">
+            <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
+            {st.cond < 99 && <Buy cost={rc} label="Réparer" onBuy={() => e.repairPiste(id)} />}
           </div>
-          {st.lit ? (
-            <p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p>
-          ) : (
-            <button className="btn night wide" disabled={lvl < LIGHT_LEVEL || s.money < LIGHT_COST[def.level]} onClick={() => e.lightPiste(id)}>
-              <img src={icon('nuit')} alt="" /> {lvl < LIGHT_LEVEL ? `Éclairage · niveau ${LIGHT_LEVEL}` : `Éclairer pour les nocturnes · ${eur(LIGHT_COST[def.level])}`}
-            </button>
-          )}
+          {st.lit
+            ? <p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p>
+            : lvl < LIGHT_LEVEL ? <p className="muted small"><img className="inline" src={icon('nuit')} alt="" /> Éclairage nocturne au niveau {LIGHT_LEVEL}</p>
+            : <Buy wide tone="night" cost={LIGHT_COST[def.level]} label="Éclairer pour les nocturnes" onBuy={() => e.lightPiste(id)} />}
+          <button className="btn ghost wide" onClick={() => { const p = def.path[Math.floor(def.path.length / 2)]; e.select(null); closePanel(); e.focusOn(p.x, p.y) }}>Voir sur la carte</button>
         </>
-      ) : lvl < def.parkLevel ? (
-        <p className="muted"><img className="inline" src={icon('cadenas')} alt="" /> Niveau {def.parkLevel} requis · {eur(def.unlockCost)}</p>
-      ) : (
-        <button className="btn gold wide" disabled={s.money < def.unlockCost} onClick={() => e.unlockPiste(id)}>Ouvrir · {eur(def.unlockCost)}</button>
-      )}
+      ) : !locked && <Buy wide tone="gold" cost={def.unlockCost} label="Ouvrir" onBuy={() => e.unlockPiste(id)} />}
     </div>
   )
 }
@@ -62,7 +80,7 @@ export function PisteSheet({ id }: { id: string }) {
   const e = useEngine()
   const def = PISTES.find((p) => p.id === id)!
   return (
-    <Sheet title={def.name} sub="Touche une pastille + sur la piste pour l’aménager." img={icon('pistes')} onClose={() => e.select(null)}>
+    <Sheet title={def.name} sub="Touche une place + pour l’aménager." img={icon('pistes')} onClose={() => e.select(null)}>
       <PisteCard id={id} />
     </Sheet>
   )
@@ -71,19 +89,23 @@ export function PisteSheet({ id }: { id: string }) {
 export function PistesSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
+  const [open, setOpen] = useState<string | null>(() => PISTES.find((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes(null))?.id ?? null)
+  const worn = PISTES.filter((p) => s.pistes[p.id].open && s.pistes[p.id].cond < 90)
+  const total = worn.reduce((a, p) => a + sim.repairCost(s, p.id), 0)
   return (
-    <Sheet title="Pistes" sub="L’usure baisse le fun : répare ou engage une équipe." img={icon('pistes')} onClose={onClose}>
-      {PISTES.map((p) => <PisteCard key={p.id} id={p.id} />)}
+    <Sheet title="Pistes" sub="Plus de fun attire plus de riders." img={icon('pistes')} onClose={onClose}>
+      {worn.length > 1 && (
+        <div className="manager">
+          <img src={icon('upgrade-outils')} alt="" />
+          <p className="grow"><b>{worn.length} pistes à entretenir</b><br /><span className="muted">L’usure fait baisser le fun</span></p>
+          <Buy cost={total} label="Tout" onBuy={() => (s.money >= total ? worn.forEach((p) => e.repairPiste(p.id)) : e.showToast('Pas assez d’argent'))} />
+        </div>
+      )}
+      {PISTES.map((p) => <PisteCard key={p.id} id={p.id} open={open === p.id} onToggle={() => { haptic('light'); setOpen(open === p.id ? null : p.id) }} />)}
       <div className="manager">
         <img src={icon('personnel')} alt="" />
-        {s.crew ? (
-          <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">Répare chaque nuit · {eur(sim.CREW_DAILY)} par jour</span></p>
-        ) : (
-          <>
-            <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">Répare toutes les pistes chaque nuit ({eur(sim.CREW_DAILY)}/jour)</span></p>
-            <button className="btn green" disabled={s.money < sim.CREW_COST} onClick={() => e.hireCrew()}>{eur(sim.CREW_COST)}</button>
-          </>
-        )}
+        <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">{s.crew ? 'Répare chaque nuit' : 'Répare toutes les pistes chaque nuit'} · {eur(sim.CREW_DAILY)} par jour</span></p>
+        {!s.crew && <Buy cost={sim.CREW_COST} onBuy={() => e.hireCrew()} />}
       </div>
     </Sheet>
   )

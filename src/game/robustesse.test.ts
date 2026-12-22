@@ -1,6 +1,6 @@
 // Garde-fous : parties abîmées ou d'une autre version, exploits d'économie, longues parties, retour d'arrière-plan.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PISTES } from './data'
+import { BUILDINGS, PISTES } from './data'
 import * as sim from './sim'
 import { deserialize, newGame, serialize, type GameState } from './state'
 import { fakeStorage, playerTurn, runDay, seeded } from './testing'
@@ -37,6 +37,26 @@ describe('partie accélérée', () => {
     expect(s.money).toBeGreaterThan(1500)
     expect(s.year).toBe(2)
   }, 60_000)
+})
+
+describe('autres montagnes', () => {
+  for (const world of ['canyon', 'ile']) it(`${world} : une partie progresse, se sauvegarde et se recharge`, async () => {
+    vi.stubGlobal('localStorage', fakeStorage({ 'bikeland-world': world }))
+    vi.resetModules()
+    const state = await import('./state')
+    const tools = await import('./testing')
+    const { parkLevel } = await import('./sim')
+    let s = state.newGame()
+    for (let d = 0; d < 10; d++) {
+      tools.runDay(s, () => { tools.playerTurn(s); checkSane(s) })
+      const pistes = JSON.stringify(s.pistes)
+      s = state.deserialize(state.serialize(s))!
+      expect(JSON.stringify(s.pistes)).toBe(pistes)
+    }
+    expect(Object.keys(s.pistes)).toEqual(['t1', 't2', 't3'])
+    expect(s.pistes.t2.open).toBe(true)
+    expect(parkLevel(s)).toBeGreaterThan(4)
+  }, 120_000)
 })
 
 describe('exploits de prix', () => {
@@ -96,7 +116,7 @@ describe('rechargement', () => {
     expect(s.pistes[p].slots).toEqual([null, 'virage', null, null])
     expect(s.lots['l-sud-est'].building).toBeNull()
     expect(Object.values(s.lots).filter((l) => l.building === 'cafe')).toHaveLength(1)
-    expect(s.buildings.caisse.levels.guichets).toBe(3)
+    expect(s.buildings.caisse.levels.guichets).toBe(BUILDINGS.caisse.upgrades[0].costs.length)
     runDay(s)
     checkSane(s)
   })

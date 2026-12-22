@@ -495,6 +495,31 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     perk: { demand: 'jeux', sat: 'animateurs' },
   },
 }
+// ---------- Améliorations longues ----------
+// Chaque amélioration est décrite avec ses premiers niveaux ; la suite est calculée ici, jusqu'à UPGRADE_STEPS.
+export const UPGRADE_STEPS = 10
+const COST_GROWTH = 2.7
+const nice = (n: number) => { const p = 10 ** Math.max(1, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p }
+function extendUpgrade(u: UpgradeDef) {
+  const v = u.values
+  const step = v[v.length - 1] - v[v.length - 2]
+  const percent = u.unit.includes('%')
+  const points = u.unit.includes('pts')
+  while (u.costs.length < UPGRADE_STEPS) {
+    const last = v[v.length - 1]
+    let n: number
+    if (step < 0) n = Math.round(last * 0.88 * 100) / 100 // délais : toujours plus courts
+    else if (u.id === 'caisse' || u.id === 'coffre') n = nice(last * 2)
+    else if (percent) n = Math.min(95, last + Math.max(1, Math.round(step * 0.5)))
+    else if (points) n = last + Math.max(1, Math.round(step * 0.4))
+    else if (u.id === 'flotte') n = nice(last * 1.5) // les vélos suivent l'affluence
+    else n = Math.round((last + step) * 100) / 100
+    v.push(n)
+    u.costs.push(nice(u.costs[u.costs.length - 1] * COST_GROWTH))
+  }
+}
+for (const b of Object.values(BUILDINGS)) b.upgrades.forEach(extendUpgrade)
+
 export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement', 'ecole', 'lavage', 'camping', 'ebike']
 export const SERVICE_BY_NEED: Record<Need, BuildingId> = {
   pause: 'cafe', faim: 'snack', toilettes: 'toilettes', reparation: 'atelier', shopping: 'boutique',
@@ -536,6 +561,8 @@ for (const l of LOTS) Object.assign(l, LP(CARTE.lots[l.id][0], CARTE.lots[l.id][
 
 // ---------- Progression : niveaux du parc ----------
 export const LEVEL_XP = [0, 250, 800, 1800, 3500, 6000, 9500, 14000, 20000, 28000, 40000, 55000, 75000, 100000, 130000, 170000, 220000]
+// au-delà du niveau 17, chaque niveau demande 22 % d'XP de plus que le précédent, jusqu'au niveau 60
+for (let gap = 60000; LEVEL_XP.length < 60; gap *= 1.22) LEVEL_XP.push(Math.round((LEVEL_XP[LEVEL_XP.length - 1] + gap) / 1000) * 1000)
 export const levelOf = (xp: number) => {
   let l = 1
   while (l < LEVEL_XP.length && xp >= LEVEL_XP[l]) l++
@@ -579,23 +606,31 @@ export const OFFLINE_MAX_SECONDS = 8 * 3600
 export const OFFLINE_EFFICIENCY = 0.05 // part d'une journée gagnée par tranche de 4 min hors ligne
 
 // ---------- Outils géométriques ----------
-export function pathLength(path: Pt[]): number {
-  let l = 0
-  for (let i = 1; i < path.length; i++) l += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y)
-  return l
+// Longueurs cumulées de chaque tracé, calculées une seule fois : la simulation interroge
+// ces tracés plusieurs fois par rider et par image.
+const cumCache = new WeakMap<Pt[], Float64Array>()
+function cumOf(path: Pt[]): Float64Array {
+  let c = cumCache.get(path)
+  if (c && c.length === path.length) return c
+  c = new Float64Array(path.length)
+  for (let i = 1; i < path.length; i++) c[i] = c[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y)
+  cumCache.set(path, c)
+  return c
 }
-export function pointAt(path: Pt[], dist: number): Pt {
-  if (dist <= 0) return path[0]
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1], b = path[i]
-    const seg = Math.hypot(b.x - a.x, b.y - a.y)
-    if (dist <= seg) {
-      const k = seg === 0 ? 0 : dist / seg
-      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }
-    }
-    dist -= seg
+/** Premier point i ≥ 1 dont la distance cumulée atteint dist (recherche dichotomique). */
+function segAt(c: Float64Array, dist: number): number {
+  let lo = 1, hi = c.length - 1
+  while (lo < hi) {
+    const m = (lo + hi) >> 1
+    if (c[m] >= dist) hi = m
+    else lo = m + 1
   }
-  return path[path.length - 1]
+  return lo
+}
+export const pathLength = (path: Pt[]): number => (path.length ? cumOf(path)[path.length - 1] : 0)
+export function pointAt(path: Pt[], dist: number): Pt {
+  const p = pointDirAt(path, dist)
+  return { x: p.x, y: p.y }
 }
 // autres montagnes : on remplace les pistes et le sommet
 if (WART) {
@@ -619,18 +654,14 @@ export const ROAD_PACE = ROAD_LEN / { alpes: 1533, canyon: 1378, ile: 1175 }[WOR
 
 /** Point et direction unitaire à une distance donnée le long du tracé. */
 export function pointDirAt(path: Pt[], dist: number): { x: number; y: number; dx: number; dy: number } {
-  let d = Math.max(0, dist)
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1], b = path[i]
-    const seg = Math.hypot(b.x - a.x, b.y - a.y)
-    if (d <= seg || i === path.length - 1) {
-      const k = seg === 0 ? 0 : Math.min(1, d / seg)
-      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, dx: seg ? (b.x - a.x) / seg : 0, dy: seg ? (b.y - a.y) / seg : 1 }
-    }
-    d -= seg
-  }
-  const a = path[0]
-  return { x: a.x, y: a.y, dx: 0, dy: 1 }
+  if (path.length < 2) return { x: path[0].x, y: path[0].y, dx: 0, dy: 1 }
+  const cum = cumOf(path)
+  const d = Math.max(0, dist)
+  const i = segAt(cum, d)
+  const a = path[i - 1], b = path[i]
+  const seg = cum[i] - cum[i - 1]
+  const k = seg === 0 ? 0 : Math.min(1, (d - cum[i - 1]) / seg)
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, dx: seg ? (b.x - a.x) / seg : 0, dy: seg ? (b.y - a.y) / seg : 1 }
 }
 
 // ---------- Carte (limites de la caméra) ----------

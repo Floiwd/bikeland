@@ -14,10 +14,13 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
     const old = st.slots[sel.slot]
     const before = sim.pisteFun(e.state, sel.pisteId)
     const nb = sim.pisteCombos(e.state, sel.pisteId).length
+    const oldLv = st.lv[sel.slot]
     st.slots[sel.slot] = elId
+    if (elId !== old) st.lv[sel.slot] = 0 // un remplacement repart du niveau de base
     const after = sim.pisteFun(e.state, sel.pisteId)
     const combos = sim.pisteCombos(e.state, sel.pisteId).length
     st.slots[sel.slot] = old
+    st.lv[sel.slot] = oldLv
     return { gain: Math.round((after - before) * 10) / 10, combo: combos > nb }
   }
   const x = Math.max(R + 50, Math.min(window.innerWidth - R - 50, sel.sx))

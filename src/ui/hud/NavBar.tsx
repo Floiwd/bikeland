@@ -1,4 +1,5 @@
 import { claimable } from '../../game/objectives'
+import { trophiesReady } from '../../game/progress'
 import { useEngine } from '../context'
 import { alerts } from '../alerts'
 import { togglePanel, usePanel, type Panel } from '../panels'
@@ -8,7 +9,7 @@ export function NavBar() {
   const s = useEngine().state
   const { panel } = usePanel()
   const sel = useEngine().selection
-  const nObj = claimable(s) + (s.daily?.done && !s.daily.claimed ? 1 : 0)
+  const nObj = claimable(s) + (s.daily?.done && !s.daily.claimed ? 1 : 0) + trophiesReady(s)
   const urgent = alerts(s).filter((a) => a.level === 'urgent').length
   const items: [NonNullable<Panel>, string, string, number][] = [
     ['construire', 'construire', 'Construire', 0],

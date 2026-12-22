@@ -1,3 +1,5 @@
+import { GROUPS, type Booking } from './bookings'
+import { ELEMENT_MAX, MANAGER_MAX, TALENTS } from './progress'
 import { BUILDINGS, ELEMENTS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
 
 export type Phase =
@@ -28,6 +30,8 @@ export interface Rider {
   skin?: string // sprite particulier (pro, star)
   pro?: boolean // coureur d'une compétition
   star?: string // rider star
+  book?: number // réservation de groupe
+  n?: number // personnes représentées par ce rider quand l'affluence dépasse l'affichage (1 par défaut)
   sat: number
   pisteId?: string
   lane: number // décalage latéral sur le tracé
@@ -40,6 +44,7 @@ export interface BuildingState {
   levels: Record<string, number>
   pending: number // argent à récolter
   manager: boolean
+  mlv: number // formation du gérant (0 = embauché)
   lastDayRevenue: number
   todayRevenue: number
 }
@@ -47,6 +52,7 @@ export interface BuildingState {
 export interface PisteState {
   open: boolean
   slots: (string | null)[]
+  lv: number[] // renforcement de l'élément de chaque emplacement
   cond: number // état de la piste 0..100 (usure)
   lit?: boolean // éclairage installé : ouverte en nocturne
 }
@@ -60,6 +66,7 @@ export interface LotState {
 export interface DayStats {
   day: number
   riders: number
+  woes: Record<string, number> // points de satisfaction perdus, par cause
   visits: number // visites terminées (base de la satisfaction moyenne)
   forfaits: number
   services: number
@@ -103,7 +110,10 @@ export interface GameState {
   lastDay: DayStats | null
   history: { day: number; revenue: number; riders: number; sat: number }[]
   objectives: Record<string, 'claimed'>
-  stats: { riders: number; revenue: number; bestDay: number }
+  stats: { riders: number; revenue: number; bestDay: number; races: number; groups: number }
+  prestige: { count: number; stars: number; earned: number; runRevenue: number; bestLevel: number; talents: Record<string, number> } // label et talents
+  trophies: Record<string, number> // paliers obtenus
+  bookings: { offers: Booking[]; accepted: Booking[] } // réservations de groupes
   savedAt: number
   // runtime (non sauvegardé)
   riders: Rider[]
@@ -112,7 +122,7 @@ export interface GameState {
   caisseServing: { id: number; t: number }[]
   navetteQueue: number[]
   navette: { phase: 'loading' | 'up' | 'down'; dist: number; wait: number; passengers: number[] }
-  serviceSlots: Partial<Record<BuildingId, { id: number; t: number }[]>>
+  serviceSlots: Partial<Record<BuildingId, { id: number; t: number; load?: number }[]>>
   liftQueues: Record<string, number[]>
   liftTimers: Record<string, number>
 }
@@ -121,11 +131,12 @@ const building = (id: BuildingId): BuildingState => ({
   levels: Object.fromEntries(BUILDINGS[id].upgrades.map((u) => [u.id, 0])),
   pending: 0,
   manager: false,
+  mlv: 0,
   lastDayRevenue: 0,
   todayRevenue: 0,
 })
 
-export const emptyDay = (day: number): DayStats => ({ day, riders: 0, visits: 0, forfaits: 0, services: 0, lost: 0, satisfaction: 0, xp: 0 })
+export const emptyDay = (day: number): DayStats => ({ day, woes: {}, riders: 0, visits: 0, forfaits: 0, services: 0, lost: 0, satisfaction: 0, xp: 0 })
 
 export function newGame(): GameState {
   return {
@@ -154,7 +165,7 @@ export function newGame(): GameState {
     starToday: null,
     news: [],
     buildings: Object.fromEntries((Object.keys(BUILDINGS) as BuildingId[]).map((id) => [id, building(id)])) as Record<BuildingId, BuildingState>,
-    pistes: Object.fromEntries(PISTES.map((p) => [p.id, { open: p.unlockCost === 0, slots: p.slots.map(() => null), cond: 100 }])),
+    pistes: Object.fromEntries(PISTES.map((p) => [p.id, { open: p.unlockCost === 0, slots: p.slots.map(() => null), lv: p.slots.map(() => 0), cond: 100 }])),
     lots: Object.fromEntries(LOTS.map((l) => [l.id, { owned: !!l.initial, building: l.initial ?? null, buildLeft: 0 }])),
     rentalsToday: 0,
     spawnAcc: 0,
@@ -163,7 +174,10 @@ export function newGame(): GameState {
     lastDay: null,
     history: [],
     objectives: {},
-    stats: { riders: 0, revenue: 0, bestDay: 0 },
+    stats: { riders: 0, revenue: 0, bestDay: 0, races: 0, groups: 0 },
+    prestige: { count: 0, stars: 0, earned: 0, runRevenue: 0, bestLevel: 1, talents: {} },
+    trophies: {},
+    bookings: { offers: [], accepted: [] },
     savedAt: Date.now(),
     riders: [],
     nextId: 1,
@@ -189,12 +203,14 @@ function sanitize(s: GameState, base: GameState) {
     b.pending = num(b.pending, 0)
     b.lastDayRevenue = num(b.lastDayRevenue, 0)
     b.todayRevenue = num(b.todayRevenue, 0)
+    b.mlv = Math.floor(num(b.mlv, 0, 0, MANAGER_MAX))
     b.manager = b.manager === true
   }
   for (const p of PISTES) {
     const st = s.pistes[p.id]
     const saved = Array.isArray(st.slots) ? st.slots : []
     st.slots = p.slots.map((_, i) => (ELEMENTS.some((e) => e.id === saved[i]) ? saved[i] : null))
+    st.lv = st.slots.map((e, i) => (e ? Math.floor(num(st.lv[i], 0, 0, ELEMENT_MAX)) : 0))
     st.cond = num(st.cond, 100, 0, 100)
     st.open = st.open === true || p.unlockCost === 0
   }
@@ -208,10 +224,19 @@ function sanitize(s: GameState, base: GameState) {
     if (l.initial) { lot.owned = true; lot.building = l.initial; lot.buildLeft = 0 }
     if (lot.building) seen.add(lot.building)
   }
+  const pr = s.prestige
+  for (const k of ['count', 'stars', 'earned', 'runRevenue'] as const) pr[k] = num(pr[k], 0)
+  pr.bestLevel = num(pr.bestLevel, 1, 1)
+  pr.talents = Object.fromEntries(TALENTS.map((t) => [t.id, Math.floor(num(pr.talents[t.id], 0, 0, t.max))]).filter(([, l]) => l))
+  s.trophies = Object.fromEntries(Object.entries(s.trophies).map(([id, l]) => [id, Math.floor(num(l, 0))]))
   s.time = num(s.time, base.time, OPEN_MIN)
   s.reputation = num(s.reputation, base.reputation, 0, 100)
   if (!Array.isArray(s.history)) s.history = []
   if (!Array.isArray(s.news)) s.news = []
+  if (!Array.isArray(s.bookings.offers) || !Array.isArray(s.bookings.accepted)) s.bookings = base.bookings
+  for (const k of ['offers', 'accepted'] as const) s.bookings[k] = s.bookings[k].filter((b) => b && GROUPS.some((g) => g.id === b.type) && Number.isFinite(b.size) && Number.isFinite(b.price))
+  // un groupe présent au moment de la fermeture de la page a disparu avec elle
+  for (const b of s.bookings.accepted) b.left = 0
   if (s.competition && !PISTES.some((p) => p.id === s.competition!.pisteId)) s.competition = null
 }
 
@@ -245,7 +270,10 @@ export function deserialize(json: string): GameState | null {
       s.buildings[id].levels = { ...base.buildings[id].levels, ...(data.buildings?.[id]?.levels ?? {}) }
     }
     s.pistes = { ...base.pistes }
-    for (const id of Object.keys(base.pistes)) s.pistes[id] = { ...base.pistes[id], ...(data.pistes?.[id] ?? {}) }
+    for (const id of Object.keys(base.pistes)) {
+      const p = (s.pistes[id] = { ...base.pistes[id], ...(data.pistes?.[id] ?? {}) })
+      p.lv = p.slots.map((_: unknown, i: number) => data.pistes?.[id]?.lv?.[i] ?? 0)
+    }
     s.lots = { ...base.lots }
     if (data.lots) for (const id of Object.keys(data.lots)) if (base.lots[id]) s.lots[id] = { ...base.lots[id], ...data.lots[id] }
     if (data.version === 1) {
@@ -255,6 +283,9 @@ export function deserialize(json: string): GameState | null {
     }
     s.today = { ...emptyDay(s.day), ...(data.today ?? {}) }
     s.stats = { ...base.stats, ...(data.stats ?? {}) }
+    // parties d'avant le label : tout ce qui a été gagné compte pour le premier
+    s.prestige = { ...base.prestige, runRevenue: s.stats.revenue, ...(data.prestige ?? {}) }
+    s.prestige.talents = { ...(data.prestige?.talents ?? {}) }
     s.lastDay = data.lastDay ? { ...emptyDay(0), ...data.lastDay } : null
     // anciennes parties : pas de compteur de visites, on repart du nombre de riders du jour
     if (data.today && data.today.visits === undefined) s.today.visits = s.today.riders
