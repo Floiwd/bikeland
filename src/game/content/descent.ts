@@ -62,6 +62,16 @@ const num = (s: GameState, k: string) => { const v = s.content.counters[k]; retu
 export const descents = (s: GameState) => num(s, 'descente-n')
 export const cleanOn = (s: GameState, id: string) => num(s, 'descente-or:' + id)
 export const cleanDescents = (s: GameState) => PISTES.reduce((n, p) => n + cleanOn(s, p.id), 0)
+export const hasMet = (s: GameState, img: string) => num(s, 'rencontre:' + img) > 0
+/** Ce que l'on devient à force de sans-faute sur une même piste. */
+export const PILOT: [at: number, title: string, line: string][] = [
+  [1, 'Connaît le chemin', 'Tu sais où ça tourne. Tes bras, eux, l’apprennent encore.'],
+  [3, 'Connaît les cailloux', 'Tu les évites sans les regarder. Certains le prennent mal.'],
+  [6, 'Salue les cailloux', 'Un petit signe à chacun, en passant. Le gros du milieu t’aime bien.'],
+  [10, 'Salué par les cailloux', 'Des riders attendent que tu passes pour apprendre. Tu fais semblant de ne pas les voir.'],
+  [20, 'Fait partie du paysage', 'Sur le plan du parc, quelqu’un t’a dessiné juste à côté du point d’eau.'],
+]
+export const pilotRank = (s: GameState, id: string) => PILOT.filter(([at]) => cleanOn(s, id) >= at).length
 export const descentDone = (s: GameState) => s.content.counters[DAY] === s.totalDays
 
 /** `meet` : une rencontre a ses propres réponses, sans allure. */
@@ -99,7 +109,7 @@ export function outcomeText(s: GameState, p: Passage, choice: number, i: number)
   return list[(Math.abs(s.totalDays) + i) % list.length]
 }
 
-export interface Result { time: number; shaper: number; name: string; medal: 0 | 1 | 2; gems: number; text: string; first: boolean }
+export interface Result { time: number; shaper: number; name: string; medal: 0 | 1 | 2; gems: number; text: string; first: boolean; title: string | null }
 /** Fin de la descente : le chrono, la médaille et les gemmes. Rien si le jour est déjà pris ou si la descente n'est pas finie. */
 export function finishDescent(s: GameState, id: string, choices: number[], run = descent(s, id)): Result | null {
   if (descentDone(s) || run.length < DESCENT_MIN || choices.length !== run.length || choices.some((c) => ![0, 1, 2].includes(c))) return null
@@ -112,10 +122,12 @@ export function finishDescent(s: GameState, id: string, choices: number[], run =
   c['descente-n'] = descents(s) + 1
   const first = medal === 0 && !cleanOn(s, id)
   if (medal === 0) c['descente-or:' + id] = cleanOn(s, id) + 1
+  run.forEach((p, i) => { if (p.meet && all[i] === 'juste') c['rencontre:' + p.meet.img] = num(s, 'rencontre:' + p.meet.img) + 1 })
+  const rank = pilotRank(s, id), title = medal === 0 && PILOT[rank - 1]?.[0] === cleanOn(s, id) ? PILOT[rank - 1] : null
   const gems = DESCENT_GEMS[medal]
   s.gems += gems
   const words = FINISH[medal], text = words[Math.abs(s.totalDays) % words.length].replaceAll('{shaper}', name)
   if (first) addJournal(s, `Première descente sans faute : ${PISTES[t].name}`, `Le patron a battu le temps de ${name}. ${name} demande à voir la vidéo.`, 'shapers/' + WORLD_ID)
   // une seule hésitation suffit à laisser la victoire au shaper
-  return { time: perfect + lost, shaper: perfect + 1.2, name, medal, gems, text, first }
+  return { time: perfect + lost, shaper: perfect + 1.2, name, medal, gems, text, first, title: title && title[1] }
 }
