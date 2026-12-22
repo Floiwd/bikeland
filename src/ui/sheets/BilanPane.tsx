@@ -8,6 +8,7 @@ import { PBar } from '../common/PBar'
 import { contentImg } from '../content/img'
 import { bulletin } from '../../game/content/bulletin'
 import { eventEffects } from '../../game/content/eventEffects'
+import { monthTale } from '../../game/content/months'
 import { Reasons } from '../content/Reasons'
 import { fr } from '../content/text'
 
@@ -20,6 +21,7 @@ export function BilanPane() {
   const ev = sim.eventDef(s)
   const theme = seasonTheme(s)
   const sky = bulletin(s)
+  const month = monthTale(s)
   return (
     <>
       <div className="season"><span className="muted">Jour {s.day}/{SEASON_DAYS}</span><PBar v={s.day / SEASON_DAYS} /></div>
@@ -30,6 +32,10 @@ export function BilanPane() {
       <div className="event-box calm with-scene">
         <img src={contentImg(sky.img)} alt="" />
         <p><b>{sky.name}</b>, {sky.about}<br />« {sky.line} »</p>
+      </div>
+      <div className="event-box calm with-scene">
+        <img src={contentImg(month.img)} alt="" />
+        <p><b>{month.name}</b> · {fr(month.text)}<br /><b>{fr(month.pull)}</b></p>
       </div>
       {theme && <p className="event-box"><b>{theme.name}</b> · {theme.effect} toute la saison</p>}
       {ev && (

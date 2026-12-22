@@ -58,6 +58,7 @@ import { ALL_LIT, LIGHTS, LIGHT_IMG, RELIGHT, lightUp } from './lights'
 import { CAMPAIGNS, launchCampaign, nextCampaign, runningCampaign } from './campaigns'
 import { TILL_FINDS, tillFind } from './tillFinds'
 import { KEEPERS, keeperLine } from './keepers'
+import { MONTH_TALES, announceMonth, monthPull } from './months'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3145,5 +3146,18 @@ describe('ceux qui veillent sur les lieux', () => {
     const names = [...Object.values(KEEPERS), ...Object.values(STAFF)].map((k) => k.name)
     expect(new Set(names).size).toBe(names.length)
     expect(keeperLine(newGame(), 'navette')).toBe(KEEPERS.navette!.lines[0])
+  })
+})
+
+describe('le mois qui commence', () => {
+  it('sept mois par montagne, annoncés une seule fois chacun', () => {
+    const texts = Object.values(MONTH_TALES).flat().flatMap((t) => [t[1], t[2]])
+    expect(new Set(texts).size).toBe(texts.length)
+    for (const t of texts) expect(t.length, t).toBeLessThanOrEqual(130)
+    for (const w of Object.values(MONTH_TALES)) { expect(w.length).toBe(MONTHS.length); for (const t of w) expect(exists(t[0]), t[0]).toBe(true) }
+    expect([monthPull(2), monthPull(3), monthPull(0)]).toEqual(['Affluence du mois : normale.', 'Affluence du mois : +30 %.', 'Affluence du mois : −35 %.'])
+    const s = newGame()
+    const told = (year: number) => { s.news.length = 0; s.year = year; for (s.day = 1; s.day <= 28; s.day++) announceMonth(s); return s.news.length }
+    expect([told(1), told(2)]).toEqual([6, 7])
   })
 })
