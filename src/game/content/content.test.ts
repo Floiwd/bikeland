@@ -1,3 +1,4 @@
+import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
 import { DARES, rogerSays } from './dares'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
@@ -1365,6 +1366,17 @@ describe('portraits des gérants', () => {
     expect(DARES.riders.dare).toContain(rogerSays(s))
     s.daily.done = true
     expect(rogerSays(s)).toBe(DARES.riders.win)
+  })
+  it('terrains : un lieu-dit et une histoire par terrain, sur chaque montagne', () => {
+    const lots = LOTS.filter((l) => !l.initial)
+    const all = Object.values(PLACES).flat()
+    expect(new Set(all.flat()).size).toBe(all.length * 2)
+    for (const w of ['alpes', 'canyon', 'ile'] as const) {
+      expect(PLACES[w]).toHaveLength(lots.length)
+      for (const l of lots) expect(placeOf(l.id, w)?.name.length, l.id).toBeLessThan(26)
+    }
+    expect(placeOf('l-caisse')).toBeNull()
+    expect(WORKSITE).toContain(worksiteLine('l-centre', 3))
   })
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
