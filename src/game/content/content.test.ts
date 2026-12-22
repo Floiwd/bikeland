@@ -35,6 +35,7 @@ import { ALL_MORE } from './askers2'
 import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
 import { GROUP_PHOTOS, GROUP_PHOTO_GEMS, PHOTO_WAIT, groupPhotos, shootGroup, waves } from './groupPhoto'
 import { MEMOIRS, MEMOIR_PAGES, chapterHeard, lastPage } from './memoirs'
+import { HINTS, WARMUP, WARMUP_HERE, warmupLine } from './warmup'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
@@ -2717,5 +2718,20 @@ describe('mémoires de Papi Roger', () => {
     expect([chapterHeard(s, 'poste'), chapterHeard(s, 'marcel')]).toEqual([true, false])
     s.content.counters.tours = 21
     expect(lastPage(s)).toBeNull()
+  })
+})
+
+describe('écran de chargement', () => {
+  it('des textes courts, propres à la montagne, et un conseil sur trois', () => {
+    const all = [...WARMUP, ...HINTS, ...Object.values(WARMUP_HERE).flat()]
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(80)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(WARMUP_HERE[w]).toHaveLength(6)
+    for (const t of [...WARMUP, ...HINTS]) expect(t).not.toMatch(/vache|sapin|neige|cactus|volcan/i)
+    for (const seed of [0, 7]) {
+      const l = [0, 1, 2].map((t) => warmupLine(seed, t))
+      expect(l.map((x) => x.hint)).toEqual([false, false, true])
+      expect(l.filter((x) => WARMUP_HERE.alpes.includes(x.text))).toHaveLength(1)
+    }
   })
 })

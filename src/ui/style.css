@@ -341,7 +341,10 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 /* ---------- Chargement, orientation, grands écrans ---------- */
 .loading { position: absolute; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; background: radial-gradient(circle at 50% 40%, #3f7a3a, #1f3a1c); color: #fff; }
 .loading b { font-size: 34px; } .loading span { opacity: .9; } .loading img { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.loading img.scene { width: 200px; height: 200px; background: rgba(255,255,255,.12); }
 .loadbar { width: 200px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.25); overflow: hidden; } .loadbar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.warmup { width: min(300px, 80vw); min-height: 66px; margin: 0; font-size: 16px; line-height: 1.35; animation: warmup .35s ease-out; } .loading .warmup b { font-size: 16px; color: var(--accent); }
+@keyframes warmup { from { opacity: 0; transform: translateY(6px); } }
 .rotate { display: none; }
 @media (orientation: landscape) and (max-height: 480px) { .rotate { position: absolute; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 8px; background: #1f3a1c; color: #fff; } .rotate img { width: 80px; border-radius: 18px; } .rotate b { font-size: 22px; } }
 @media (max-width: 374px) {
