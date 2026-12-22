@@ -69,13 +69,25 @@ export const SPOTTED = [
   'On a contourné la chose toute la matinée, sur « {x} ». Personne n’ose y toucher.',
   'Un enfant a tout vu sur « {x} ». Il négocie ses informations contre une glace.',
   'Il y a un attroupement discret sur « {x} ». Très discret. Tout le monde chuchote.',
+  'Deux amis ont parié sur ce que c’est. Le perdant remonte « {x} » à pied.',
+  'Une photo floue circule depuis ce matin. On reconnaît « {x} », et un pouce.',
+  'Quelqu’un a dit « ne regarde pas » sur « {x} ». Tout le monde a regardé.',
+  'Un rider a ralenti sur « {x} » pour dire bonjour. À un objet. Il assume.',
+  'Le chien d’un visiteur refuse de quitter « {x} ». Il a trouvé avant toi.',
+  'Ce n’était pas là hier, sur « {x} ». Et personne n’a rien vu passer.',
+  'Une file s’est formée au bord de « {x} ». Les derniers ne savent pas pourquoi ils attendent.',
+  'On t’attend sur « {x} ». Enfin, pas quelqu’un. Quelque chose.',
+  'Un débutant demande si cela fait partie du parcours, sur « {x} ». Bonne question.',
+  'Trois appels, un dessin et un haussement d’épaules : c’est tout ce que l’on sait, sur « {x} ».',
 ]
+export const SPOTTED_TITLES = ['Il y a quelque chose sur la piste', 'Un objet au bord du chemin', 'Qui a laissé ça là ?', 'Ça brille, ou ça dépasse', 'On signale une trouvaille']
 /** À dix heures, un rider signale l'objet. */
 export function announceSurprise(s: GameState) {
   const now = surprise(s)
   if (!now || num(s, 'annonce') === s.totalDays) return
   s.content.counters[K + 'annonce'] = s.totalDays
-  s.news.push({ title: 'Il y a quelque chose sur la piste', text: tip(s, 'objet') ? `Un rider signale un objet au bord de « ${now.piste} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.` : SPOTTED[Math.abs(s.totalDays) % SPOTTED.length].replace('{x}', now.piste), img: 'histoires/carnet', minor: true })
+  const nth = Math.floor(Math.abs(s.totalDays) / 2) // un objet un jour sur deux
+  s.news.push({ title: SPOTTED_TITLES[nth % SPOTTED_TITLES.length], text: tip(s, 'objet') ? `Un rider signale un objet au bord de « ${now.piste} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.` : SPOTTED[nth % SPOTTED.length].replace('{x}', now.piste), img: 'histoires/carnet', minor: true })
 }
 export function pickSurprise(s: GameState, x: number, y: number, reach: number): { item: Surprise; first: boolean; gems: number } | null {
   const now = surprise(s)

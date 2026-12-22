@@ -85,6 +85,7 @@ import { CREWS, crewNote } from './crewNotes'
 import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
 import { BOSS_TALK, BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
 import { LOYAL_WORDS } from './loyalWords'
+import { MORE_LOYAL } from './loyalWords2'
 import { STAR_RETURNS, starAgain, starArrives } from './starReturns'
 import { CROWNS, crownAhead, crownWords } from './crowns'
 import { TIP_MAX, tip } from './tips'
@@ -3423,16 +3424,18 @@ describe('les modes d’emploi se taisent', () => {
 describe('le mot des groupes fidèles', () => {
   it('chaque groupe a les siens, courts et tous différents', () => {
     expect(Object.keys(LOYAL_WORDS).sort()).toEqual(GROUPS.map((g) => g.id).sort())
-    const all = Object.values(LOYAL_WORDS).flatMap((w) => [...w.back, w.bad])
+    const all = Object.values(LOYAL_WORDS).flatMap((w) => [...w.back, w.bad]).concat(Object.values(MORE_LOYAL).flat())
+    expect(Object.keys(MORE_LOYAL).sort()).toEqual(Object.keys(LOYAL_WORDS).sort())
     expect(new Set(all).size).toBe(all.length)
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(115)
   })
   it('ils se suivent sans jamais se répéter deux fois de suite, et le mauvais jour a deux versions', () => {
     const s = newGame()
     for (let i = 0; i < LOYAL_VISITS; i++) groupLetter(s, 'famille', true)
-    const said = Array.from({ length: 5 }, () => groupLetter(s, 'famille', true))
-    expect(new Set(said.slice(0, 4)).size).toBe(4)
-    expect(said[4]).toBe(said[0])
+    const said = Array.from({ length: 11 }, () => groupLetter(s, 'famille', true))
+    expect(new Set(said.slice(0, 10)).size).toBe(10)
+    expect(said[10]).toBe(said[0])
+    for (const t of said) expect(t.split('«').length, t).toBe(2) // pas de guillemets l’un dans l’autre
     const bad = groupLetter(s, 'famille', false)
     s.totalDays++
     expect(groupLetter(s, 'famille', false)).not.toBe(bad)
