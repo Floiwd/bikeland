@@ -17,6 +17,7 @@ import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, schedule
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
 import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autographs'
 import places from '../saisons.json'
+import { PARTY_DAY, PARTY_GEMS, PUBLICS, SLOTS, nextPublic, partyReport, planParty, posters, preparing, programReady, tickParty } from './festival'
 import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
 import { PUPIL_SEEN } from './thoughts'
 import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
@@ -1389,5 +1390,55 @@ describe('les élèves', () => {
       s.totalDays += 3
       expect(() => { currentPupil(s); tips(s); teach(s, 0) }).not.toThrow()
     }
+  })
+})
+
+describe('la fête du parc', () => {
+  const at = (day: number) => { const s = newGame(); s.xp = 1e6; s.day = day; s.totalDays = day; return s }
+  const plan = (s: ReturnType<typeof newGame>, picks: number[]) => SLOTS.forEach((x, i) => expect(planParty(s, x.id, picks[i])).toBe(true))
+  it('chaque public a sa combinaison, ses indices et son affiche', () => {
+    expect(new Set(PUBLICS.map((p) => p.likes.join())).size).toBe(PUBLICS.length)
+    for (const p of [...PUBLICS.map((x) => x.id), 'preparation', 'correcte', 'plate']) expect(files.has(`/public/art/fetes/${p}.png`), p).toBe(true)
+    // chaque choix plaît à quelqu'un, sinon il ne servirait à rien
+    SLOTS.forEach((x, i) => expect(new Set(PUBLICS.map((p) => p.likes[i])).size).toBe(x.choices.length))
+  })
+  it('se prépare trois jours, se joue une fois, et tous les publics passent', () => {
+    expect(preparing(at(PARTY_DAY - 3))).toBe(false)
+    expect(planParty(at(PARTY_DAY + 1), 'repas', 0)).toBe(false)
+    const s = at(PARTY_DAY)
+    for (let n = 0; n < PUBLICS.length; n++) {
+      s.year = n + 1; s.day = PARTY_DAY; s.totalDays = n * 28 + PARTY_DAY
+      const guests = nextPublic(s), gems = s.gems
+      tickParty(s)
+      expect(programReady(s)).toBe(false)
+      plan(s, [...guests.likes])
+      tickParty(s)
+      expect(s.gems).toBe(gems) // rien avant le lendemain
+      s.day++; s.totalDays++
+      tickParty(s); tickParty(s)
+      expect(s.gems - gems).toBe(PARTY_GEMS[3])
+      expect(partyReport(s)).toMatchObject({ guests: { id: guests.id }, score: 3, img: guests.id })
+    }
+    expect(posters(s)).toHaveLength(PUBLICS.length)
+  })
+  it('sans programme complet, ou après un nouveau parc, rien n’est joué', () => {
+    const s = at(PARTY_DAY)
+    planParty(s, 'repas', 1)
+    s.day++; s.totalDays++
+    tickParty(s)
+    expect(partyReport(s)).toBeNull()
+    const t = at(PARTY_DAY)
+    plan(t, [0, 0, 0])
+    t.prestige.count++; t.day = PARTY_DAY + 2
+    tickParty(t)
+    expect(partyReport(t)).toBeNull()
+  })
+  it('un mauvais programme raconte ce qui a raté', () => {
+    const s = at(PARTY_DAY)
+    plan(s, nextPublic(s).likes.map((x) => (x + 1) % 3))
+    s.day++; s.totalDays++
+    tickParty(s)
+    expect(partyReport(s)).toMatchObject({ score: 0, img: 'plate' })
+    expect(posters(s)).toHaveLength(0)
   })
 })

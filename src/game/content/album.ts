@@ -8,6 +8,7 @@ import { SEASON_THEMES } from './seasons'
 import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
+import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
@@ -62,6 +63,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'eleves', name: 'Carnet de pilotage', found: (s, k) => lessonsDone(s) > LESSON_CARDS.findIndex((c) => c.key === k),
     note: `Un jour sur deux, un élève te demande conseil dans l’onglet Vie. Chaque diplôme rapporte au moins ${DIPLOMA_GEMS} gemmes.`,
     items: LESSON_CARDS.map((c) => ({ key: c.key, name: c.lesson.tips[0], img: `eleves/${c.pupil.id}-${c.pose}`, hint: `Une leçon de ${c.pupil.name}`, back: (s: GameState) => (c.last ? `${c.lesson.why} ${farewell(s, c.pupil)}` : c.lesson.why) })),
+  },
+  {
+    id: 'fetes', name: 'Affiches de fête', found: hasPoster,
+    note: `Au milieu de chaque saison, le soir du jour ${PARTY_DAY}, le parc fait la fête. Trois bons choix pour le public du soir, et l’affiche est à toi.`,
+    items: PUBLICS.map((p) => ({ key: p.id, name: p.name, img: 'fetes/' + p.id, hint: 'Réussis leur soirée', back: p.best })),
   },
   {
     id: 'elements', name: 'Éléments de piste', found: noted,

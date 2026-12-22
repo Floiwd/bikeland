@@ -9,6 +9,7 @@ import { checkMilestones } from './milestones'
 import { staffVisits } from './staffDilemmas'
 import { tellLegends } from './legends'
 import { announceAnimal } from './animals'
+import { tickParty } from './festival'
 import { announcePupil } from './pupils'
 import { announceGuide, publishGuide } from './guide'
 import { scheduleDeeds } from './deeds'
@@ -52,6 +53,7 @@ export function contentStartDay(s: GameState) {
   returnItem(s)
   announceAnimal(s)
   announcePupil(s)
+  tickParty(s)
   scheduleDeeds(s)
   announceGuide(s)
   const issue = writeGazette(s)
