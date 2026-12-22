@@ -1,4 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { launchCampaign } from './content/campaigns'
 import { lightUp } from './content/lights'
 import { placeOf } from './content/places'
 import { workDone } from './content/reinforce'
@@ -485,7 +486,7 @@ export class Engine {
   lightPiste(id: string) { if (this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') && lightUp(this.state, id)) this.save() }
   repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), gesture('repare')) }
   hireCrew() { this.apply(sim.hireCrew(this.state), gesture('equipe')) }
-  buyBoost() { this.apply(sim.buyBoost(this.state), `Campagne lancée : +50 % d’affluence pendant ${campaignDays(this.state)} jours`) }
+  buyBoost() { if (this.apply(sim.buyBoost(this.state), `Campagne lancée : +50 % d’affluence pendant ${campaignDays(this.state)} jours`)) { launchCampaign(this.state); this.save() } }
   exchangeGems() { this.apply(sim.exchangeGems(this.state), gesture('gemmes')) }
   claimRounds() {
     const gems = claimRounds(this.state)
