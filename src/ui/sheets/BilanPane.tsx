@@ -7,6 +7,7 @@ import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
 import { contentImg } from '../content/img'
 import { bulletin } from '../../game/content/bulletin'
+import { eventEffects } from '../../game/content/eventEffects'
 import { fr } from '../content/text'
 
 export function BilanPane() {
@@ -33,7 +34,7 @@ export function BilanPane() {
       {ev && (
         <div className={'event-box' + (ev.scene ? ' with-scene' : '')}>
           {ev.scene && <img src={contentImg('histoires/' + ev.scene)} alt="" />}
-          <p><b>{ev.name}</b> · {fr(ev.desc)}</p>
+          <p><b>{ev.name}</b> · {fr(ev.desc)}{eventEffects(ev) && <><br /><b>{fr(eventEffects(ev))}</b></>}</p>
         </div>
       )}
       <Woes />
