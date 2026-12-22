@@ -6,6 +6,7 @@ import { writeReviews } from './guestbook'
 import { planDilemma, tickDilemma } from './dilemmas'
 import { noteAlbum } from './album'
 import { checkMilestones } from './milestones'
+import { tellLegends } from './legends'
 import { gazette, writeGazette } from './gazette'
 import { seasonTheme } from './seasons'
 import { addJournal } from './state'
@@ -47,6 +48,7 @@ export function contentEndDay(s: GameState) {
   noteAlbum(s)
   writeReviews(s)
   checkMilestones(s)
+  tellLegends(s)
 }
 export function contentTick(s: GameState) {
   tickDilemma(s)
