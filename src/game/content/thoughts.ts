@@ -24,43 +24,93 @@ const QUEUE: Lines = [
   'La file avance. Je crois. J’ai vu bouger un sac.',
   'J’ai déjà serré mon casque quatre fois.',
   'Le monsieur devant moi raconte sa chute de 2011. Il en est au départ.',
+  'Je garde la place de quelqu’un qui garde la place de quelqu’un.',
+  'On avance d’un pas. J’ai applaudi. Je suis le seul.',
+  'J’ai lu le panneau des tarifs. Trois fois. La fin est décevante.',
+  'Je fais la connaissance de ma file. Ils viennent à mon anniversaire.',
+  'Mon vélo est appuyé sur moi, ou l’inverse. On ne sait plus.',
+  'J’ai choisi la file la plus rapide. L’autre avance.',
 ]
 const ARRIVE: Lines = [
-  'Ça sent le pin, la crème solaire et la bonne journée.',
+  'Ça sent la terre, la crème solaire et la bonne journée.',
   'J’ai oublié quelque chose, mais quoi ? Pas le vélo. C’est déjà ça.',
   'Je n’ai presque pas dormi. J’ai rêvé de virages.',
   'Cette fois, je reste raisonnable. Une petite descente. Ou neuf.',
+  'Le vélo est propre. Profitez-en, c’est la dernière fois.',
+  'J’ai mis mes chaussettes qui portent chance. Elles ont un trou qui porte chance.',
+  'On avait dit huit heures. Il est l’heure qu’il est, et on est là.',
+  'Je m’échauffe. J’ai déjà levé un bras.',
+  'J’ai regardé quarante vidéos. En vrai, ça penche.',
+  'Je connais le parc par cœur. C’est par où ?',
 ]
 const UP: Lines = [
   'Dans la montée, je suis toujours très courageux.',
   'D’ici, la piste a l’air plus raide que sur la photo.',
   'Je regarde les autres descendre et je prends des notes.',
+  'Ça monte tout seul ! L’être humain est parfois formidable.',
+  'Je vois ma voiture d’ici. Elle est minuscule, comme mon courage.',
+  'J’en profite pour respirer. En descente, j’oublie.',
+  'On monte moins vite que mon cœur ne bat.',
+  'Mon voisin de siège m’a tout raconté. Je connais son dentiste.',
+  'C’est le moment où l’on dit : « Après celle-ci, on rentre. » On ment très bien.',
 ]
 const BEGINNER: Lines = [
   'Regarder loin, regarder loin, regarder… Bonjour, l’arbre !',
   'Je freine avec les deux mains, les deux pieds et les deux sourcils.',
   'Je roule ! Quelqu’un filme ? Personne ne filme.',
   'C’est normal, ce bruit ? Ah non, c’est moi qui crie.',
+  'J’ai doublé quelqu’un ! Il réparait sa roue, mais je l’ai doublé !',
+  'On m’a dit de me détendre. Je suis très détendu. JE SUIS TRÈS DÉTENDU.',
+  'Une bosse. Une autre bosse. Qui range ici ?',
+  'J’ai lâché une main pour me gratter le nez. Je suis pro, maintenant.',
+  'À gauche, il y a une fleur. À droite, il y a un trou. Je regarde la fleur.',
+  'Mes genoux font leur vie. Je les laisse faire.',
 ]
 const EXPERT: Lines = [
   'Trajectoire extérieure, corde, relance. Et ce papillon, qu’est-ce qu’il est beau.',
   'Zéro frein dans celui-là. Bon. Un petit peu de frein.',
   'J’ai trouvé une ligne secrète. Je vais le dire à tout le monde.',
   'Mes amis sont derrière. Ils vont dire que c’est leur dérailleur.',
+  'J’ai tellement de vitesse que mes problèmes sont restés derrière.',
+  'Un pied dans le vide, une idée dans la tête. Je garde l’idée.',
+  'Je relève un pouce pour le public. Le public était un buisson.',
+  'Ce virage-là, je le passe les yeux fermés. Enfin, un œil.',
+  'Fourche ouverte, esprit fermé. C’est l’inverse, je crois.',
+  'Je ne fais pas de bruit. C’est ma roue libre qui raconte sa vie.',
 ]
 const HOME: Lines = [
   'Mes jambes ont démissionné. Mes yeux, eux, veulent encore une descente.',
   'Demain, j’aurai mal partout. J’ai hâte.',
   'On rentre ? Déjà ? Bon. Et si on revenait samedi ?',
   'J’ai de la boue dans les oreilles. Journée parfaite.',
+  'J’ai fait une dernière descente. Puis la vraie dernière. Puis une autre.',
+  'Le vélo rentre dans la voiture. C’est moi qui ne rentre plus.',
+  'J’ai gagné trois amis et perdu une vis.',
+  'Je vais raconter mes sauts. Ils vont grandir sur la route.',
+  'Je m’assois dans la voiture et je ne sais plus me relever. On verra à la maison.',
+  'Silence sur le parking. Tout le monde refait ses virages dans sa tête.',
+]
+const DOWN: Lines = [
+  'Je ne suis pas tombé. Je regarde le ciel.',
+  'Tout va bien ! C’était voulu ! Où est ma chaussure ?',
+  'J’ai trouvé une fourmi. Elle a vu toute la scène. Elle ne dira rien.',
+  'Le vélo est parti sans moi. On a toujours su qu’il était plus motivé.',
+  'Une seconde, je vérifie. Bras, bras, jambe… jambe ! Complet.',
+  'Quelqu’un a filmé ? Non ? Quel dommage. Quelle chance.',
+  'Le sol est plus ferme que la semaine dernière.',
+  'Je vérifiais l’adhérence. Il n’y en a pas.',
 ]
 const UNHAPPY: Lines = [
   'Je vais écrire un avis. Avec des majuscules.',
   'On m’avait promis une belle journée. Je cherche encore laquelle.',
+  'Je ne suis pas fâché. Je suis juste très silencieux, très fort.',
+  'Mon vélo aussi est déçu. Regardez sa tête.',
+  'On me dira que ça forge le caractère. Il était déjà forgé.',
+  'J’ai souri une fois. C’était à cause du soleil.',
 ]
 const WEATHER: Partial<Record<GameState['weather'], Lines>> = {
-  pluie: ['Il pleut ? Je n’avais pas remarqué. Je suis de l’eau, maintenant.', 'La pluie, c’est de la boue qui se prépare.'],
-  orage: ['C’était un éclair ou une photo ? Je souris, au cas où.'],
+  pluie: ['Il pleut ? Je n’avais pas remarqué. Je suis de l’eau, maintenant.', 'La pluie, c’est de la boue qui se prépare.', 'Mes chaussures font « flotch ». Au début, c’était « flitch ».', 'Je ne vois plus rien derrière mes lunettes. Je roule de mémoire.', 'La boue, c’est gratuit et ça tient chaud.', 'J’ai un essuie-glace. C’est ma langue.'],
+  orage: ['C’était un éclair ou une photo ? Je souris, au cas où.', 'Le tonnerre a applaudi mon virage.', 'Je compte entre l’éclair et le bruit. Un. Bon, je m’abrite.', 'Mes cheveux se dressent sous mon casque. C’est l’orage ou le prix des freins.'],
 }
 
 export const PUPIL_SEEN: Record<string, string> = {
@@ -80,8 +130,10 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   if (isLive(s)) out.push('Chut, c’est la finale ! Enfin non, criez ! ALLEZ !', 'Le monsieur au micro n’a pas respiré depuis le départ. On s’inquiète un peu.')
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
   if (g && GROUP_LINES[g.type]) out.push(...from(GROUP_LINES[g.type], r).slice(0, 4))
-  if (r.down) return ['Je ne suis pas tombé. Je regarde le ciel.', 'Tout va bien ! C’était voulu ! Où est ma chaussure ?']
-  if (r.sat < 35) out.push(...UNHAPPY)
+  if (r.down) return from(DOWN, r)
+  const sky = from(WEATHER[s.weather] ?? [], r).slice(0, 2)
+  if (r.id % 3 === 1) out.push(...sky) // sous la pluie, un rider sur trois en parle d’abord
+  if (r.sat < 35) out.push(...from(UNHAPPY, r).slice(0, 2))
   if (r.phase === 'atService' && r.service) return [...(AT_SERVICE[r.service] ? from(AT_SERVICE[r.service]!, r) : [`${BUILDINGS[r.service].name} : exactement ce qu’il me fallait.`]), ...out]
   const need = r.needs[0]
   if (need && r.phase === 'toService') out.push(...from(WANTS[need], r))
@@ -97,7 +149,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
     if (s.time >= NIGHT_START) out.push(...from(AT_NIGHT, r))
     out.push(...from(r.kind === 'debutant' ? BEGINNER : EXPERT, r))
   } else if (/^queue|^at(Caisse|Location)/.test(r.phase)) out.push(...from(QUEUE, r))
-  else if (r.phase === 'toParking') out.push(...(r.sat >= 35 ? [...from(seenIn(s), r).slice(0, 2), ...HOME] : []))
+  else if (r.phase === 'toParking') out.push(...(r.sat >= 35 ? [...from(seenIn(s), r).slice(0, 2), ...from(HOME, r)] : []))
   else if (r.phase === 'inLift' || r.phase === 'toLift' || r.phase === 'toNavette') out.push(...from(UP, r))
   else if (!need || r.phase === 'toCaisse') out.push(...from(ARRIVE, r))
   if (s.time < 10.5 * 60) out.push(...from(MORNING, r))
@@ -115,7 +167,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   if (freshParty(s)) out.push('J’ai encore la musique de la fête dans la tête. Je pédale en rythme.')
   if (cluesFound(s) > 0 && !treasureDone(s)) out.push('Il y a un trésor quelque part. Je regarde sous chaque caillou, surtout quand je tombe dessus.')
   for (const p of graduates(s)) out.push(PUPIL_SEEN[p.id])
-  out.push(...(WEATHER[s.weather] ?? []))
+  if (r.id % 3 !== 1) out.push(...sky)
   if (WORLD_ID === 'canyon' && s.weather === 'soleil') out.push('J’ai du sable jusque dans mes projets.')
   if (WORLD_ID === 'ile') out.push('La mer d’un côté, le volcan de l’autre. Je regarde surtout la piste.')
   return out.length ? out : ARRIVE
