@@ -65,6 +65,7 @@ import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
 import { CREWS, crewNote } from './crewNotes'
 import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
 import { BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
+import { TIP_MAX, tip } from './tips'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -81,7 +82,7 @@ import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from
 import { ELSEWHERE, FIRST_DAYS, FIRST_MOMENTS, NEW_PARK, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
-import { HERE, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
+import { HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
 import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
 import { AHEAD, PLACE, THEME } from './riderLines'
@@ -120,7 +121,7 @@ import { CHRONICLES_6 } from './chronicles6'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
-import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, tellLegends } from './legends'
+import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, teaser, tellLegends } from './legends'
 import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
 import { GROUPS } from '../bookings'
 import { riderAt, riderThought, thoughtsOf } from './thoughts'
@@ -3333,5 +3334,19 @@ describe('les riders parlent de leur journée', () => {
     expect(heard.join()).not.toMatch(/\{x\}|undefined/)
     for (const m of Object.values(MONTH_TALK)) expect(m).toHaveLength(7)
     for (const t of [...EVENT_TALK, ...STAR_SEEN, ...BUSY, ...QUIET, ...NOON, ...Object.values(MONTH_TALK).flat()]) expect(t.length, t).toBeLessThanOrEqual(100)
+  })
+})
+
+describe('les modes d’emploi se taisent', () => {
+  it('trois fois au plus, chacun son compte', () => {
+    const s = newGame()
+    expect(Array.from({ length: 6 }, () => tip(s, 'photo')).filter(Boolean)).toHaveLength(TIP_MAX)
+    expect(tip(s, 'question')).toBe(true)
+    s.content.counters['conseil:photo'] = NaN
+    expect(tip(s, 'photo')).toBe(true)
+  })
+  it('l’objet trouvé et la légende varient ensuite', () => {
+    for (const t of SPOTTED) { expect(t).toContain('« {x} »'); expect(t.length, t).toBeLessThanOrEqual(110) }
+    for (const w of Object.values(LEGENDS)) for (const l of Object.values(w)) for (const t of l) { expect(t.startsWith(teaser(t))).toBe(true); expect(teaser(t).length, t).toBeGreaterThan(5); expect(teaser(t).length, t).toBeLessThanOrEqual(170) }
   })
 })

@@ -1,4 +1,5 @@
 // La photo de groupe : un peu après son arrivée, chaque groupe réservé demande au patron de tenir l'appareil.
+import { tip } from './tips'
 import { groupDef } from '../bookings'
 import type { GameState, Rider } from '../state'
 import { letterImg } from './letters'
@@ -48,8 +49,8 @@ export function shootGroup(s: GameState, r: Rider): { name: string; text: string
   if (n === 3) addJournal(s, `Photo encadrée : ${name}`, text, img)
   return { name, text, img, n }
 }
-/** À l'arrivée d'un groupe, tant qu'aucune photo n'a été prise : la règle du jeu, une fois par groupe reçu. */
+/** À l'arrivée d'un groupe, tant qu'aucune photo n'a été prise : la règle du jeu, trois fois au plus. */
 export function promisePhoto(s: GameState, type: string) {
-  if (Object.keys(GROUP_PHOTOS).some((id) => groupPhotos(s, id))) return
+  if (Object.keys(GROUP_PHOTOS).some((id) => groupPhotos(s, id)) || !tip(s, 'photo')) return
   s.news.push({ title: 'Une photo de groupe ?', text: 'Dans une heure environ, le groupe fera signe sur la carte, un visage souriant au-dessus de la tête. Touche-le pour prendre la photo.', img: letterImg(type), minor: true })
 }

@@ -1,4 +1,5 @@
 // Posé là : un jour sur deux, quelque chose attend au bord d'une piste. Personne ne sait comment c'est arrivé ; on le touche pour le ramasser.
+import { tip } from './tips'
 import type { GameState } from '../state'
 import { PISTES, WORLD_ID, levelOf, pointDirAt, pathLength, type Pt, type WorldId } from '../data'
 import { addJournal } from './state'
@@ -59,12 +60,22 @@ export function surprise(s: GameState): { item: Surprise; piste: string; spot: P
 }
 const SIDE = 13 // du milieu de la piste au bas-côté
 
+/** Une fois le geste connu : qui l'a vu, et où. */
+export const SPOTTED = [
+  'Une dame a freiné net sur « {x} ». Elle dit que ce n’était pas pour elle, mais que c’est joli.',
+  'Trois riders, trois descriptions différentes. Un seul point commun : « {x} ».',
+  'Quelque chose attend au bord de « {x} ». Cela ne bouge pas. Pour l’instant.',
+  'Maurice a reçu un appel au sujet de « {x} ». Il a noté « gros », puis il a barré.',
+  'On a contourné la chose toute la matinée, sur « {x} ». Personne n’ose y toucher.',
+  'Un enfant a tout vu sur « {x} ». Il négocie ses informations contre une glace.',
+  'Il y a un attroupement discret sur « {x} ». Très discret. Tout le monde chuchote.',
+]
 /** À dix heures, un rider signale l'objet. */
 export function announceSurprise(s: GameState) {
   const now = surprise(s)
   if (!now || num(s, 'annonce') === s.totalDays) return
   s.content.counters[K + 'annonce'] = s.totalDays
-  s.news.push({ title: 'Il y a quelque chose sur la piste', text: `Un rider signale un objet au bord de « ${now.piste} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.`, img: 'histoires/carnet', minor: true })
+  s.news.push({ title: 'Il y a quelque chose sur la piste', text: tip(s, 'objet') ? `Un rider signale un objet au bord de « ${now.piste} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.` : SPOTTED[Math.abs(s.totalDays) % SPOTTED.length].replace('{x}', now.piste), img: 'histoires/carnet', minor: true })
 }
 export function pickSurprise(s: GameState, x: number, y: number, reach: number): { item: Surprise; first: boolean; gems: number } | null {
   const now = surprise(s)
