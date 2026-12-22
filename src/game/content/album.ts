@@ -9,7 +9,7 @@ import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
 import { FEATS, featRank } from './feats'
-import { SURPRISES, found } from './surprises'
+import { HERE, found } from './surprises'
 import { TRIPS, tripRank } from './trips'
 import { NIGHTS, hasSeenNight } from './nights'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
@@ -77,7 +77,7 @@ export const ALBUM: AlbumPage[] = [
   {
     id: 'surprises', name: 'Posé là', found,
     note: 'Un jour sur deux, vers 10 h, quelque chose attend au bord d’une piste. Cherche sur la carte et touche l’objet.',
-    items: SURPRISES.map((x) => ({ key: x.id, name: x.name, img: 'surprises/' + x.id, hint: 'Au bord d’une piste', back: `${x.found} ${x.after}` })),
+    items: HERE.map((x) => ({ key: x.id, name: x.name, img: 'surprises/' + x.id, hint: x.world ? 'Seulement sur cette montagne' : 'Au bord d’une piste', back: `${x.found} ${x.after}` })),
   },
   {
     id: 'voyages', name: 'Voyages du club', found: (s, id) => tripRank(s, id) > 0,

@@ -1,9 +1,9 @@
 // Posé là : un jour sur deux, quelque chose attend au bord d'une piste. Personne ne sait comment c'est arrivé ; on le touche pour le ramasser.
 import type { GameState } from '../state'
-import { PISTES, levelOf, pointDirAt, pathLength, type Pt } from '../data'
+import { PISTES, WORLD_ID, levelOf, pointDirAt, pathLength, type Pt, type WorldId } from '../data'
 import { addJournal } from './state'
 
-export interface Surprise { id: string; name: string; size?: number; found: string; after: string }
+export interface Surprise { id: string; name: string; size?: number; found: string; after: string; world?: WorldId } // world : seulement sur cette montagne
 /** Une nouvelle surprise va à la fin, avec son image dans art/surprises/. */
 export const SURPRISES: Surprise[] = [
   { id: 'tronc', name: 'Un sapin couché', found: 'Il est tombé cette nuit, sans prévenir et sans bruit. Le chef d’équipe le regarde comme un collègue parti trop tôt.', after: 'Il est devenu trois bancs, un porte-vélos et une cuillère en bois.' },
@@ -18,7 +18,21 @@ export const SURPRISES: Surprise[] = [
   { id: 'canard', name: 'Un très gros canard', size: 0.95, found: 'Il est en plastique, il est jaune et il fait la taille d’un moniteur. Il regarde la pente avec confiance.', after: 'Il flotte maintenant au-dessus de la caisse. Les files d’attente sourient un peu plus.' },
   { id: 'epouvantail', name: 'Un épouvantail casqué', size: 1.15, found: 'Il porte un casque bien attaché et montre deux directions à la fois. Quatre riders l’ont remercié.', after: 'On l’a engagé à la signalisation. Il n’a jamais été en retard.' },
   { id: 'fauteuil', name: 'Un fauteuil avec un chat', found: 'Le café est froid, le chat est chaud. Aucun des deux ne souhaite bouger.', after: 'Le fauteuil est rentré. Le chat aussi, mais dans l’ordre inverse et quand il l’a décidé.' },
+  { id: 'meule', world: 'alpes', name: 'Une meule de fromage', found: 'Elle a dévalé la pente toute seule, trois cents mètres sans une chute. Il lui manque une part, et personne ne se dénonce.', after: 'Son temps est affiché à la caisse. Quatre riders ne l’ont toujours pas battu.' },
+  { id: 'cor', world: 'alpes', name: 'Un cor des Alpes', size: 1.2, found: 'Trois mètres soixante de bois, posé là comme on pose un parapluie. Quelqu’un a soufflé dedans. Une vache a répondu.', after: 'Il annonce désormais la dernière montée. On l’entend dans deux vallées et dans un autre département.' },
+  { id: 'coucou', world: 'alpes', name: 'Une horloge à coucou', found: 'Elle retarde de vingt minutes. Le coucou, lui, sort quand il veut, regarde passer les vélos et rentre en claquant la porte.', after: 'Elle est accrochée au départ. Plus personne n’est en retard : tout le monde a vingt minutes d’avance.' },
+  { id: 'cabine', world: 'alpes', name: 'Une cabine de 1962', size: 1.2, found: 'Rouge, un peu rouillée, avec des fleurs à l’intérieur. Aucun câble au-dessus. Aucun câble à moins de six kilomètres.', after: 'On y a mis un banc. Deux personnes, vue sur la piste, jamais de vent. Il faut réserver.' },
+  { id: 'virevoltant', world: 'canyon', name: 'Un virevoltant shérif', found: 'Une boule d’herbes sèches, un chapeau, une étoile. Il s’est arrêté pile au bord du virage et il a l’air de contrôler les vitesses.', after: 'Le vent l’a muté deux canyons plus loin. Les riders freinent encore, par respect.' },
+  { id: 'baignoire', world: 'canyon', name: 'Une baignoire pleine', size: 1.1, found: 'La mousse est fraîche et l’eau est chaude. Le premier robinet se trouve à neuf kilomètres.', after: 'Un prospecteur est venu demander si quelqu’un avait vu son bain. Il était en peignoir, et très poli.' },
+  { id: 'jukebox', world: 'canyon', name: 'Un juke-box allumé', size: 1.1, found: 'Il joue, il clignote, et il n’est branché à rien. June dit qu’il ne faut surtout pas chercher le fil.', after: 'Une pièce, une chanson. Avec un caillou, il passe la même, mais en soupirant.' },
+  { id: 'galets', world: 'canyon', name: 'Un cairn à lunettes', size: 1.05, found: 'Trois pierres peintes, bien empilées, et des lunettes de soleil tout en haut. Il regarde l’horizon comme s’il lui devait de l’argent.', after: 'Il indique le nord. Pas le vrai : le sien. Trois randonneurs ont trouvé un meilleur endroit grâce à lui.' },
+  { id: 'tonneau', world: 'ile', name: 'Un tonneau habité', found: 'Le couvercle s’est soulevé tout seul. Un poulpe a regardé à gauche, puis à droite, et il a gardé la clé de douze.', after: 'On l’a ramené au port avec son tonneau. Il a rendu la clé. Il a gardé un catadioptre, en souvenir.' },
+  { id: 'coco', world: 'ile', name: 'Une très grosse noix de coco', found: 'Elle sourit, elle a une paille, et elle est à moitié pleine. Selon le caractère, elle est à moitié vide.', after: 'Elle sert de tirelire au local du club. Personne n’ose la casser, elle est trop contente.' },
+  { id: 'planche', world: 'ile', name: 'Une planche de surf plantée', size: 1.2, found: 'Plantée droit dans la terre, avec un collier de fleurs. La mer est en bas. Il y a eu un malentendu, ou une très belle vague.', after: 'Le surfeur est revenu. Il a dit : « Je l’avais garée. » Il n’avait pas de ticket.' },
+  { id: 'bouteille', world: 'ile', name: 'Une bouteille à la mer', found: 'Énorme, bouchée, avec un message à l’intérieur. À trois cents mètres au-dessus de la mer. Le facteur a dû insister.', after: 'Le message disait : « Bonjour, est-ce que ça marche ? » On a répondu oui et on l’a remise à l’eau.' },
 ]
+/** Ce que l'on peut trouver ici : les objets de partout et ceux de la montagne. */
+export const HERE = SURPRISES.filter((x) => !x.world || x.world === WORLD_ID)
 export const FOUND_GEMS = 3 // première fois
 export const MORE_GEMS = 1
 export const SURPRISE_LEVEL = 3
@@ -34,8 +48,8 @@ const dice = (n: number) => { const x = Math.sin(n * 57.119 + 11.3) * 19341.1317
 export function surprise(s: GameState): { item: Surprise; piste: string; spot: Pt } | null {
   if (levelOf(s.xp) < SURPRISE_LEVEL || s.totalDays % 2 === 0 || s.time < SURPRISE_HOUR || num(s, 'jour') === s.totalDays) return null
   const open = PISTES.filter((p) => s.pistes[p.id].open)
-  const fresh = SURPRISES.filter((x) => !found(s, x.id))
-  const list = fresh.length ? fresh : SURPRISES
+  const fresh = HERE.filter((x) => !found(s, x.id))
+  const list = fresh.length ? fresh : HERE
   const p = open[Math.floor(dice(s.totalDays) * open.length)]
   if (!p) return null
   const i = Math.floor(dice(s.totalDays + 300) * (p.slots.length - 1))
