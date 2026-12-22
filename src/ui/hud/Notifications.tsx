@@ -19,7 +19,7 @@ export function Toast() {
     const t = setTimeout(() => setVisible(null), 1600 + e.toast.text.length * 25)
     return () => clearTimeout(t)
   }, [e.toast?.id])
-  return <div className="toast-zone" style={{ top: below }} role="status" aria-live="polite">{visible && <div className="toast" key={visible.id}>{visible.text}</div>}</div>
+  return <div className="toast-zone" style={{ top: below }} role="status" aria-live="polite">{visible && <div className="toast" key={visible.id}>{fr(visible.text)}</div>}</div>
 }
 
 export function ComboPop() {

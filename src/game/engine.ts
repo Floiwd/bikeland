@@ -1,4 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { tillFind } from './content/tillFinds'
 import { launchCampaign } from './content/campaigns'
 import { lightUp } from './content/lights'
 import { placeOf } from './content/places'
@@ -567,7 +568,12 @@ export class Engine {
   }
   collect(b: BuildingId) {
     const n = sim.collect(this.state, b)
-    if (n > 0) { this.collects++; haptic('light'); sfx('coin'); this.notify() }
+    if (n > 0) {
+      // La toute première récolte appartient au tutoriel.
+      const found = this.collects++ ? tillFind(this.state) : ''
+      if (found) this.showToast(found)
+      haptic('light'); sfx('coin'); this.notify()
+    }
     return n
   }
   setPrice(p: number) { this.state.autoPrice = false; sim.setPrice(this.state, p); this.notify() }
