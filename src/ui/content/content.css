@@ -58,3 +58,16 @@
 .reviews li > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .reviews p { margin: 3px 0 0; line-height: 1.35; }
 .rating { display: inline-flex; gap: 1px; } .rating img { width: 16px; height: 16px; } .rating .off { filter: grayscale(1); opacity: .3; }
+
+/* ---------- Album ---------- */
+.album section { background: var(--sand); border-radius: 15px; padding: 10px 11px; margin-top: 9px; }
+.album section.ready { background: #ffe9ad; }
+.album-head { display: flex; align-items: center; gap: 10px; }
+.album-head > .grow { text-align: left; min-height: 44px; }
+.album ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.album li { background: var(--cream); border-radius: 12px; padding: 8px 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; overflow-wrap: anywhere; }
+.album li img { width: 56px; height: 46px; object-fit: contain; }
+.album li img.portrait { width: 46px; border-radius: 50%; object-fit: cover; }
+.album li b { font-size: 13px; font-weight: 600; line-height: 1.15; }
+.album li span { font-size: 12px; color: var(--ink-2); line-height: 1.15; }
+.album li.todo img:not([src*='cadenas']) { filter: brightness(0); opacity: .28; }
