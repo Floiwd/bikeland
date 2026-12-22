@@ -6,6 +6,7 @@ import { isBuilt, pisteCombos } from '../sim'
 import { DILEMMAS, type Dilemma } from './dilemmas'
 import { SEASON_THEMES } from './seasons'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
+import { LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
 export interface AlbumItem { key: string; name: string; img: string; hint: string; back?: string | ((s: GameState) => string | undefined) } // back : le verso, lu en touchant une carte trouvée
@@ -43,6 +44,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'souvenirs', name: 'Vitrine des souvenirs', found: hasSouvenir,
     note: `Certaines décisions laissent un objet au parc. Chacun attire ${SOUVENIR_DEMAND} % de visiteurs en plus, pour toujours.`,
     items: SOUVENIRS.filter((x) => !x.world || x.world.includes(WORLD_ID)).map((x) => ({ key: x.from, name: x.name, img: 'souvenirs/' + x.img, hint: x.hint, back: SOUVENIR_LORE[x.from] })),
+  },
+  {
+    id: 'objets', name: 'Objets trouvés', found: isFound,
+    note: `Touche les riders sur la carte : l’un d’eux a peut-être ramassé quelque chose, une fois par jour au plus. Chaque objet rendu rapporte ${RETURN_GEMS} gemmes.`,
+    items: LOST_ITEMS.map((x) => ({ key: x.id, name: x.name, img: 'objets/' + x.id, hint: 'Dans la poche d’un rider', back: (s: GameState) => `${x.found} ${isReturned(s, x.id) ? x.back : 'Personne ne l’a encore réclamé.'}` })),
   },
   {
     id: 'elements', name: 'Éléments de piste', found: noted,
