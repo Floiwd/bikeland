@@ -4,7 +4,7 @@ import { addJournal } from './state'
 
 export interface Heir { name: string; about: string; img: string; cards: [string, string, string, string] }
 export const HEIRS: Heir[] = [
-  { name: 'Colette', about: 'ancienne factrice, connaît tous les raccourcis', img: 'histoires/rep-colette', cards: [
+  { name: 'Huguette', about: 'ancienne factrice, connaît tous les raccourcis', img: 'histoires/rep-colette', cards: [
     'J’ai gardé ton bureau tel quel. Sauf la chaise. Et le bureau.',
     'Les habitués demandent de tes nouvelles. Je dis que tu vas bien et que tu dors peu. J’ai deviné.',
     'J’ai rebaptisé un virage à ton nom. C’est celui où tout le monde freine trop tard.',

@@ -7,6 +7,7 @@ import { offlineMaxSeconds } from '../../game/progress'
 import { Buy } from '../common/Buy'
 import { ManagerTraining, StoreBuilding } from './Progression'
 import { STAFF } from '../../game/content/staff'
+import { contentImg } from '../content/img'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
 
@@ -60,7 +61,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       </ul>
       {def.managerCost && (
         <div className="manager">
-          <img src={icon('gerant')} alt="" />
+          {STAFF[id] ? <img className="staff-face" src={contentImg('gerants/' + id)} alt="" /> : <img src={icon('gerant')} alt="" />}
           {bs.manager ? (
             <p className="grow"><b>{STAFF[id] ? `${STAFF[id].name}, ${def.managerName!.charAt(0).toLowerCase()}${def.managerName!.slice(1)}` : def.managerName}</b><br /><span className="muted">Encaisse automatiquement, même hors ligne ({offlineMaxSeconds(s) / 3600} h max).</span></p>
           ) : (

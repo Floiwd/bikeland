@@ -1171,3 +1171,9 @@ describe('cartes des anciens parcs', () => {
     expect(formerParks(s)[0].name).toBe('Pic et Pédale')
   })
 })
+
+describe('portraits des gérants', () => {
+  it('chaque gérant a le sien', () => {
+    for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
+  })
+})
