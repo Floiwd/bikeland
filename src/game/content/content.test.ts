@@ -34,6 +34,7 @@ import { ASKS, ASK_FROM, ASK_GEMS, ASK_HOUR, ASK_IMG, answer, askToday, isAsking
 import { ALL_MORE } from './askers2'
 import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
 import { GROUP_PHOTOS, GROUP_PHOTO_GEMS, PHOTO_WAIT, groupPhotos, shootGroup, waves } from './groupPhoto'
+import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
@@ -2677,5 +2678,25 @@ describe('photos de groupe', () => {
       expect(shootGroup(s, a)).toBeNull()
     }
     expect([groupPhotos(s, 'club'), s.gems - gems]).toEqual([3, 3 * GROUP_PHOTO_GEMS])
+  })
+})
+
+describe('tour du parc', () => {
+  it('la liste suit le niveau et le jour, et le tour complet se paie une seule fois', () => {
+    const s = newGame(), gems = s.gems
+    expect(rounds(s).map((x) => x.id)).toEqual(['question'])
+    s.xp = 1e6
+    s.totalDays = 3
+    s.bookings.accepted = [{ id: 5, type: 'club', size: 10, price: 9, minSat: 50, day: 3, left: 0, seen: 0, satSum: 0 }]
+    expect(rounds(s).map((x) => x.id)).toEqual(['habitue', 'animal', 'objet', 'photo-club', 'question'])
+    expect(claimRounds(s)).toBe(0)
+    for (const k of ['habitue-jour', 'animal-jour', 'surprise:jour', 'question-jour']) s.content.counters[k] = 3
+    expect(roundsReady(s)).toBe(false)
+    s.bookings.accepted[0].arrived = true // le groupe est reparti : sa photo ne bloque pas le tour
+    expect(roundsReady(s)).toBe(true)
+    expect([claimRounds(s), claimRounds(s), s.gems - gems]).toEqual([ROUND_GEMS, 0, ROUND_GEMS])
+    s.totalDays = 4
+    expect(rounds(s).map((x) => x.id)).toEqual(['habitue', 'animal', 'question'])
+    expect(rounds(s).some((x) => x.done)).toBe(false)
   })
 })

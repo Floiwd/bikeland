@@ -17,6 +17,7 @@ import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
 import { answer, isAsking, question, type Question } from './content/askers'
 import { GROUP_PHOTO_GEMS, shootGroup } from './content/groupPhoto'
+import { claimRounds } from './content/rounds'
 import { talkRegular } from './content/regulars'
 import { RACER_GEMS, meetRacer, racerOf, racersMet } from './content/racerTalk'
 import { STAR_GEMS, meetStar } from './content/starTalk'
@@ -456,6 +457,10 @@ export class Engine {
   hireCrew() { this.apply(sim.hireCrew(this.state), gesture('equipe')) }
   buyBoost() { this.apply(sim.buyBoost(this.state), `Campagne lancée : +50 % d’affluence pendant ${campaignDays(this.state)} jours`) }
   exchangeGems() { this.apply(sim.exchangeGems(this.state), gesture('gemmes')) }
+  claimRounds() {
+    const gems = claimRounds(this.state)
+    if (gems) { haptic('success'); sfx('coin'); this.showToast(`Tour du parc terminé : +${gems} gemmes`); this.notify(); this.save() }
+  }
   claimDaily() {
     if (claimDaily(this.state)) { haptic('success'); this.showToast(gesture('defi')); this.save() }
     this.notify()

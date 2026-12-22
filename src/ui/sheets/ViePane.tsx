@@ -15,6 +15,7 @@ import { Guide } from '../content/Guide'
 import { Journal } from '../content/Journal'
 import { Party } from '../content/Party'
 import { Pupils } from '../content/Pupils'
+import { Rounds } from '../content/Rounds'
 import { Sighting } from '../content/Sighting'
 import { FAUNA_LEVEL, sighting } from '../../game/content/animals'
 import { parkLevel } from '../../game/sim'
@@ -40,6 +41,7 @@ export function ViePane() {
   const cards = { fete: <Party engine={e} />, duel: <Duel engine={e} />, chien: <Dog engine={e} />, tresor: <Treasure engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <Pupils engine={e} />, record: <Feats engine={e} />, voyage: <Trips engine={e} /> }
   return (
     <>
+      <Rounds engine={e} />
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
       {empty && <div className="event-box with-scene calm"><img src={contentImg('histoires/carnet')} alt="" /><p><b>Une page blanche</b> · Les premières histoires du parc s’écriront ici : avis des visiteurs, gazette, rencontres.</p></div>}
       <Crew engine={e} />
