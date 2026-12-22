@@ -135,3 +135,9 @@ div.event-box { margin: 10px 0; }
 .prono-list .choice { margin: 0; padding: 8px 10px; min-height: 44px; } .prono-list .choice b { font-size: 14.5px; } .prono-list .choice span { font-size: 12.5px; line-height: 1.25; } .prono-list em { display: block; font-style: normal; font-weight: 700; font-size: 12.5px; color: #5a3db3; margin-top: 2px; }
 .prono-list .choice.on { background: #ffe9ad; border-color: #c8901c; }
 .prono > .muted { margin: 0; }
+
+/* Dérailleur, la mascotte */
+.dog { background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 10px 14px 12px; margin: 10px 0; }
+.dog-head { display: flex; gap: 12px; align-items: center; } .dog-head img { width: 108px; height: 108px; object-fit: contain; flex: none; }
+.dog h3 { margin: 0 0 4px; font-size: 17px; } .dog p { margin: 0 0 4px; font-size: 14.5px; line-height: 1.35; } .dog .dog-trick { margin: 8px 0; padding: 8px 12px; background: #ffe9ad; border-radius: 12px; } .dog .pbar { margin: 8px 0 4px; }
+.dog-cares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; } .dog-cares .btn { min-height: 44px; font-size: 14px; padding: 6px 8px; }

@@ -15,6 +15,7 @@ import { finishChapter, type Chapter } from './content/stories'
 import { findItem } from './content/lostfound'
 import { setParkName } from './content/parkname'
 import { writePage } from './content/yearbook'
+import { careDog, type Care } from './content/dog'
 import { setProno } from './content/pronos'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
@@ -267,6 +268,7 @@ export class Engine {
     if (ok) this.select({ type: 'building', id: b })
   }
   rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }
+  careDog(id: Care) { const r = careDog(this.state, id); if (r) { this.notify(); this.save() } return r }
   setProno(name: string) { if (setProno(this.state, name)) { this.notify(); this.save() } }
   sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }
   organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), 'Course prévue demain ! Les riders vont affluer.') }
