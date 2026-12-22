@@ -2,7 +2,7 @@ import { PLAYED, playedWord } from './playedWords'
 import { AID_WORDS, WOUNDS } from './firstAid'
 import { gamesRest, gamesToday, nextTrail } from './games'
 import { NOTE } from './played'
-import { CRAFTS, CRAFT_AT, CRAFT_TALK, PLAYS, craftGoal, craftRank, craftTitle, craftWon } from './crafts'
+import { CRAFTS, HARD, hardOpen, CRAFT_AT, CRAFT_TALK, PLAYS, craftGoal, craftRank, craftTitle, craftWon } from './crafts'
 import { APART, FACTS, LABELS, dateOf, datesPlaced, facts, finishTimeline, laid, rightGap, timelineDone } from './timeline'
 import { MUD, MUD_WRONG, WASHED, finishMud, lumps, mudDone, mudWashed } from './mud'
 import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
@@ -3724,6 +3724,36 @@ describe('ce que les riders disent du parc', () => {
     expect(gamesToday(s).find((g) => g.id === 'musee')).toMatchObject({ done: false })
     expect(finishTimeline(s, run, right)).toMatchObject({ good: 3, gems: 3 })
     expect([datesPlaced(s), timelineDone(s), finishTimeline(s, run, right)]).toEqual([3, true, null])
+  })
+  it('les versions corsées : dès le deuxième titre, plus dures, et chaque réussite compte double', () => {
+    for (const t of Object.values(HARD)) expect(t.length, t).toBeLessThanOrEqual(80)
+    const s = newGame(), c = s.content.counters, lots = Object.values(s.lots)
+    ;(['snack', 'photo', 'lavage', 'musee'] as const).forEach((b, i) => { lots[i].building = b; lots[i].buildLeft = 0 })
+    expect(hardOpen(s, 'snack')).toBe(false)
+    c.commandes = 15
+    expect([hardOpen(s, 'snack'), hardOpen(s, 'atelier')]).toEqual([true, false])
+    for (let d = 0; d < 60; d++) {
+      s.totalDays = d
+      const run = orders(s, true), cards = facts(s, true), years = cards.map((f) => f.year)
+      expect(run.map((o) => o.lines.length)).toEqual(ORDER_SIZES.map((n) => n + 1))
+      expect(run.filter((o) => CHANGES.some((x) => o.text.includes(x)))).toHaveLength(2)
+      for (const o of run) for (const l of o.lines) expect(o.text).toContain(l.items[l.right])
+      expect(new Set(years).size).toBe(4)
+      expect(FACTS.filter((f) => f.year >= Math.min(...years) && f.year <= Math.max(...years)).length).toBeLessThanOrEqual(6)
+    }
+    const run = orders(s, true)
+    expect(finishOrders(s, run, run.map((o) => o.lines.map((l) => l.right)), true)).toMatchObject({ good: 3, gems: 3 })
+    expect(ordersServed(s)).toBe(21)
+    const dates = facts(s, true)
+    expect(finishTimeline(s, dates, [1, 2, 3].map((n) => rightGap(dates, n)), true)).toMatchObject({ good: 3, gems: 3 })
+    expect(datesPlaced(s)).toBe(6)
+    const pics = shots(s), near = pics.map((r) => { const p = keepIn(r.subject, r.scene.ratio); return { x: p.x > 50 ? p.x - 7 : p.x + 7, y: p.y } })
+    expect(pics.map((r, i) => [framed(r, near[i]), framed(r, near[i], true)])).toEqual([[true, false], [true, false], [true, false]])
+    expect(missed(pics[0], near[0])).toContain('corsé')
+    expect(finishPhotos(s, pics, near, true)).toMatchObject({ good: 0, gems: 0 })
+    const mud = lumps(s)
+    expect(finishMud(s, mud, mud.map((l) => l.right), true)).toMatchObject({ good: 3, gems: 3 })
+    expect(mudWashed(s)).toBe(6)
   })
   it('les métiers du joueur : un titre par palier, annoncé une seule fois', () => {
     expect(Object.keys(CRAFTS).sort()).toEqual(Object.keys(NOTE).sort())

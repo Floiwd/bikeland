@@ -288,7 +288,7 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 
 /* les activités du jour */
 .games ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
-.games li { display: flex; align-items: center; gap: 10px; } .games li img { flex: none; width: 48px; height: 48px; object-fit: contain; } .games li span { flex: 1; font-size: 15px; line-height: 1.25; } .games li small { display: block; font-size: 13px; opacity: .8; } .games li .btn { flex: none; margin: 0; } .games li.done { opacity: .6; }
+.games li { display: flex; align-items: center; gap: 10px; } .games li img { flex: none; width: 48px; height: 48px; object-fit: contain; } .games li span { flex: 1; font-size: 15px; line-height: 1.25; } .games li small { display: block; font-size: 13px; opacity: .8; } .games li .btn { flex: none; margin: 0; } .games .play-go { flex: none; display: grid; gap: 6px; } .games li.done { opacity: .6; }
 /* la descente du patron */
 .descent-marks { display: flex; justify-content: center; gap: 6px; list-style: none; margin: 0 0 8px; padding: 0; }
 .descent-marks li { width: 42px; height: 42px; flex: 0 1 42px; padding: 3px; border-radius: 12px; border: 2px solid #e2c48f; background: #fffaf0; box-sizing: border-box; }
@@ -296,6 +296,9 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .descent-marks .now { border-color: #c8901c; background: #ffe9ad; } .descent-marks li[class] img { opacity: 1; }
 .descent-marks .juste { border-color: #5a9a3c; background: #e6f3d8; } .descent-marks .mou, .descent-marks .chaud, .descent-marks .rate { border-color: #d98a1f; background: #ffe9c9; } .descent-marks .arret, .descent-marks .chute { border-color: #c4472f; background: #fbdcd3; }
 .shaper-idea.dared { flex-wrap: wrap; } .shaper-idea.dared p { flex: 1 1 60%; } .shaper-idea.dared .btn { flex: 1 1 100%; }
+.shaper-idea:has(.hard) { flex-wrap: wrap; } .shaper-idea:has(.hard) > p { flex: 1 1 60%; }
+.shaper-idea .hard { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px dashed #d9a441; }
+.photo-aim.fine::after { content: ''; position: absolute; inset: 36%; border: 2px solid #fff; border-radius: 50%; }
 .shaper-idea .rival { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
 .order-text { font-size: 18px; line-height: 1.45; font-weight: 700; background: #fff6dc; border: 2px dashed #d9a441; border-radius: 12px; padding: 10px 12px; }
 .descent-title { background: #ffe9ad; border-radius: 10px; padding: 8px 10px; font-weight: 700; }

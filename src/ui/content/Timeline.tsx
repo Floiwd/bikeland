@@ -5,7 +5,7 @@ import { CARDS_A_DAY, dateOf, datesPlaced, finishTimeline, laid, rightGap, timel
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
-import { Craft } from './Craft'
+import { Craft, Hard } from './Craft'
 import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
@@ -32,7 +32,7 @@ function Room({ engine: e, run, picks, shown }: NonNullable<Engine['dating']> & 
       {marks}
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Dates bien rangées : ${datesPlaced(e.state)}.`)}</p>
-      <Craft s={e.state} id="musee" good={end.good} />
+      <Craft s={e.state} id="musee" good={end.good} hard={e.hard} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )
@@ -83,6 +83,7 @@ export function TimelineCall({ engine: e }: { engine: Engine }) {
       <p><b>La frise</b>{n > 0 && <span className="muted"> · {n} date{n > 1 ? 's' : ''} juste{n > 1 ? 's' : ''}</span>}<br />
         {fr(done ? 'La frise est remontée. Prière de ne pas éternuer dessus.' : `${CARDS_A_DAY} vraies dates du vélo à remettre dans l’ordre. Jusqu’à 3 gemmes.`)}</p>
       {!done && <button className="btn gold" onClick={() => { haptic('light'); e.openTimeline() }}>Ranger</button>}
+      {!done && <Hard s={s} id="musee" onOpen={() => e.openTimeline(true)} />}
     </div>
   )
 }
