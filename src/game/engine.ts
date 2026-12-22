@@ -24,6 +24,7 @@ import { introduce } from './content/staff'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
+import { finishOrders, orders, type Order } from './content/orders'
 import { bikes, finishRepairs, type Bike } from './content/repairs'
 import { rivalToday, type RivalToday } from './content/rivals'
 import { descent, descentDone, finishDescent, type Passage } from './content/descent'
@@ -314,6 +315,26 @@ export class Engine {
     this.notify(); this.save()
     return r
   }
+  serving: { run: Order[]; picks: number[][]; at: number; step: 'ecoute' | 'sert' | 'suite' } | null = null // le coup de feu, au snack
+  openOrders() { this.serving = { run: orders(this.state), picks: [[]], at: 0, step: 'ecoute' }; this.notify() }
+  hearOrder() { if (this.serving) this.serving.step = 'sert'; this.notify() }
+  /** Pose une chose de plus sur le plateau ; le plateau plein part tout de suite. */
+  serve(choice: number) {
+    const d = this.serving
+    if (!d || d.step !== 'sert') return
+    d.picks[d.at].push(choice)
+    if (d.picks[d.at].length === d.run[d.at].lines.length) d.step = 'suite'
+    this.notify()
+  }
+  nextOrder() { const d = this.serving; if (d) { d.at++; d.picks.push([]); d.step = 'ecoute' } this.notify() }
+  endOrders() {
+    const d = this.serving, r = d && finishOrders(this.state, d.run, d.picks)
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeOrders() { this.serving = null; this.notify() }
   closeRepairs() { this.repairing = null; this.notify() }
   closeDescent() { this.descending = null; this.notify() }
   private greeted = { id: 0, turn: 0 }
