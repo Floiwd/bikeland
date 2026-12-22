@@ -218,6 +218,7 @@ import { REVIEW_TEMPLATES, reviewText, writeReviews } from './guestbook'
 import { EVENT_REVIEWS, RACE_CROWD, raceToday } from './raceTalk'
 import { MORE_REVIEWS } from './reviews2'
 import { SAGAS, sagaTalk } from './sagaEchoes'
+import { MORE_SAGA_TALK } from './sagaTalk2'
 import { LISTENERS, PIECES, TASTES, convinced, convincedCount, listenerNow, piecesNow, tailorToday, tell, whisper } from './tailored'
 import { ALL_NOTES, NOTES as MOTS, NOTES_END, NOTES_END_GEMS, NOTE_GEMS, NOTE_MISS_GEMS, deliver, noteChoices, noteSent, noteToday, notesSent } from './littleNotes'
 import { ADS, ANGLES, SAGA, TIPS, article, writeGazette } from './gazette'
@@ -2853,6 +2854,17 @@ describe('les longues histoires laissent des traces', () => {
       for (const r of x.reviews) expect(r.text.length, r.text).toBeLessThanOrEqual(130)
     }
     expect(all.join()).not.toMatch(/['"]|sapin|vache/)
+  })
+  it('chaque histoire a de quoi varier, et tous ses mots s’entendent', () => {
+    expect(Object.keys(MORE_SAGA_TALK).sort()).toEqual(SAGAS.map((x) => x.id).sort())
+    const all = SAGAS.flatMap((x) => [...x.talk, ...MORE_SAGA_TALK[x.id]])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(110); expect(t).not.toMatch(/['"]|sapin|vache|neige\b.*piste|forêt|vallée|marmotte/) }
+    const s = newGame()
+    s.content.counters['chien:secret'] = 3
+    // ceux qui parlent d’abord de leur journée : un numéro sur trois
+    const heard = new Set(Array.from({ length: 200 }, (_, i) => dayTalk(s, { id: i * 3 + 2 })).flat())
+    for (const line of sagaTalk(s)) expect(heard.has(line), line).toBe(true)
   })
 })
 

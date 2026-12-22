@@ -97,7 +97,8 @@ export const monthTalk = (s: GameState, r: Pick<Rider, 'id'> = { id: 0 }) => {
   return s.weather === 'soleil' || s.weather === 'nuageux' ? [from([MONTH_TALK[WORLD_ID][m], ...MORE_MONTH_TALK[WORLD_ID][m]], r)[0]] : []
 }
 /** Les phrases du jour pour ce rider, dans un ordre qui lui est propre. */
-export function dayTalk(s: GameState, r: Pick<Rider, 'id'>): string[] {
+export function dayTalk(s: GameState, rider: Pick<Rider, 'id'>): string[] {
+  const r = shuffled(rider) // un rider sur trois commence par ces phrases : son numéro brut redonnerait toujours la même
   const out: string[] = []
   const ev = eventDef(s), came = s.today.riders, usual = expectedRiders(s)
   if (ev) out.push(from([...(EVENT_LINES[ev.id] ?? []), from(EVENT_TALK, r)[0].replace('{x}', ev.name)], r)[0])
@@ -116,5 +117,5 @@ export function dayTalk(s: GameState, r: Pick<Rider, 'id'>): string[] {
   if (s.time >= 12 * 60 && s.time < 14 * 60) out.push(from(NOON, r)[0])
   if (s.riders.length >= 40) out.push(from(BUSY, r)[0])
   else if (s.time >= 13 * 60 && usual >= 10 && came < usual * 0.4) out.push(from(QUIET, r)[0])
-  return from(out, shuffled(r))
+  return from(out, shuffled(r)) // brassé une seconde fois : l’ordre ne dépend pas du choix
 }

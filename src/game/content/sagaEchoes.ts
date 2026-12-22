@@ -5,6 +5,7 @@ import { friendLosses, friendWins } from './duel'
 import { featsDone } from './feats'
 import { claimsDone } from './monitors'
 import { PENPALS, cardsFrom, num } from './postcards'
+import { MORE_SAGA_TALK } from './sagaTalk2'
 import { hasSouvenir } from './souvenirs'
 import { third, thirdClues } from './treasure'
 
@@ -104,5 +105,7 @@ export const SAGAS: Saga[] = [
 /** L'histoire dont on parle aujourd'hui, ou rien : une seule par jour, chacune son tour. */
 export function sagaTalk(s: GameState): string[] {
   const known = SAGAS.filter((x) => x.when(s))
-  return known.length ? known[Math.abs(s.totalDays) % known.length].talk : []
+  if (!known.length) return []
+  const x = known[Math.abs(s.totalDays) % known.length]
+  return [...x.talk, ...(MORE_SAGA_TALK[x.id] ?? [])]
 }
