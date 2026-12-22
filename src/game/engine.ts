@@ -28,6 +28,7 @@ import { finishOrders, orders, type Order } from './content/orders'
 import { finishMud, lumps, type Lump } from './content/mud'
 import { finishPump } from './content/pump'
 import { finishSky } from './content/sky'
+import { finishEncore } from './content/encore'
 import { finishLeaps, type Leap } from './content/leap'
 import { facts, finishTimeline, type Fact } from './content/timeline'
 import { stampTour } from './content/tour'
@@ -432,6 +433,16 @@ export class Engine {
     return r
   }
   closeLeap() { this.leaping = false; this.notify() }
+  encoring = false // le rappel, à la scène de concert
+  openEncore() { this.encoring = true; this.notify() }
+  endEncore(rounds: number) {
+    const r = this.encoring ? finishEncore(this.state, rounds) : null
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); if (r.gems) sfx(r.gems >= 4 ? 'level' : 'coin')
+    this.notify(); this.save()
+    return r
+  }
+  closeEncore() { this.encoring = false; this.notify() }
   closePhotos() { this.shooting = null; this.notify() }
   closeOrders() { this.serving = null; this.notify() }
   closeRepairs() { this.repairing = null; this.notify() }

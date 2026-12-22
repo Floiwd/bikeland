@@ -32,6 +32,7 @@ import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
 import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff } from './leap'
+import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
 import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from './echoes'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
@@ -1803,6 +1804,34 @@ describe('le grand saut', () => {
     s.totalDays = -4; s.content.counters['saut-jour'] = NaN
     expect([leapWait(s), !!leaper(s).hello]).toEqual([0, true])
     for (const t of LEAP_TALK.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+})
+
+describe('le rappel', () => {
+  it('le morceau change, fait jouer les quatre instruments et ne radote pas', () => {
+    for (let day = 0; day < 400; day++) {
+      const notes = song(day)
+      expect(notes).toHaveLength(FIRST + ROUNDS - 1)
+      expect(new Set(notes), String(day)).toEqual(new Set([0, 1, 2, 3]))
+      expect(notes.some((k, i) => i > 1 && k === notes[i - 1] && k === notes[i - 2]), String(day)).toBe(false)
+    }
+    expect(new Set(Array.from({ length: 60 }, (_, d) => song(d * ENCORE_REST).join(''))).size).toBeGreaterThan(55)
+  })
+  it('un concert tous les trois jours, chaque groupe son tour, et le record reste', () => {
+    const s = newGame(), l = Object.values(s.lots)[0]
+    s.totalDays = 14
+    expect(finishEncore(s, 3)).toBeNull()
+    l.building = 'scene'; l.buildLeft = 0
+    const gems = s.gems
+    expect(finishEncore(s, ROUNDS)).toMatchObject({ rounds: ROUNDS, gems: 4, record: true, text: GROUPS_ON[0].won })
+    expect([s.gems - gems, encoreWait(s), finishEncore(s, 2), encoreBest(s), encoreCount(s)]).toEqual([4, ENCORE_REST, null, 8, 6])
+    s.totalDays += ENCORE_REST
+    expect(onStage(s)).toBe(GROUPS_ON[1])
+    expect(finishEncore(s, 1)).toMatchObject({ gems: 0, record: false, text: GROUPS_ON[1].gone })
+    expect(encoreBest(s)).toBe(8)
+    s.content.counters['rappel-jour'] = NaN
+    expect(encoreWait(s)).toBe(0)
+    for (const t of GROUPS_ON.flatMap((g) => [g.hello, g.gone, g.won])) expect(t.length, t).toBeLessThanOrEqual(110)
   })
 })
 
