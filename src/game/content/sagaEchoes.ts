@@ -101,6 +101,14 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'Venus pour rouler, repartis champions du monde de quelque chose. On cherche encore de quoi. Le diplôme est superbe.' },
     { stars: 5, text: 'Le notaire du parc a pris un café avec nous. Il a compté les sucres, par réflexe, puis il s’est excusé.' },
   ], une: { title: 'Records farfelus : le notaire demande une deuxième étagère', img: 'histoires/critique', lead: 'Plus de dix records homologués, dont aucun n’a d’utilité connue. « C’est justement ce qui est beau », répond l’homme de loi en nettoyant son tampon.' } },
+  { id: 'marthe', when: (s) => s.content.seen.marthe6a !== undefined || s.content.seen.marthe6b !== undefined, talk: [
+    'J’ai pris le sentier de Marthe. Je n’ai croisé personne, et pourtant j’ai dit bonjour.',
+    'Il paraît qu’elle livrait le pain par là. J’ai essayé avec une baguette. J’ai deux baguettes.',
+    'Regarde devant, pas ta peur. Je me le répète. Ma peur aussi, elle regarde devant.',
+  ], reviews: [
+    { stars: 5, text: 'On m’a raconté Marthe pendant toute la montée. En bas, j’avais envie d’apprendre le vélo à quelqu’un.' },
+    { stars: 5, text: 'Un sentier de 1931, un vélo de 2020, des genoux de 1958. Tout le monde est arrivé en bas.' },
+  ], une: { title: 'Le sentier oublié sentait encore le pain', img: 'histoires/carnet', lead: 'Quatre-vingt-dix ans sous les ronces, et pas un virage de travers. La boulangerie a retrouvé la recette, et une file d’attente qui commence à cinq heures du matin.' } },
 ]
 /** L'histoire dont on parle aujourd'hui, ou rien : une seule par jour, chacune son tour. */
 export function sagaTalk(s: GameState): string[] {
