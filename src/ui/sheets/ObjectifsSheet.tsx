@@ -1,11 +1,16 @@
+import { useEffect, useRef, useState } from 'react'
 import { LEVEL_XP, levelOf } from '../../game/data'
-import { activeObjectives, isDone } from '../../game/objectives'
+import { activeObjectives, claimable, isDone } from '../../game/objectives'
 import { dailyDef, dailyGems, dailyMoney } from '../../game/daily'
+import { trophiesReady } from '../../game/progress'
 import { useEngine } from '../context'
 import { icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
+import { Tabs } from '../common/Tabs'
 import { LabelSection, TrophiesSection } from './Progression'
 import { PBar } from '../common/PBar'
+
+const num = (v: number) => Math.floor(v).toLocaleString('fr-FR')
 
 export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
@@ -14,13 +19,27 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
   const lo = LEVEL_XP[lvl - 1] ?? 0
   const hi = LEVEL_XP[lvl]
   const objs = activeObjectives(s)
+  const daily = s.daily?.done && !s.daily.claimed ? 1 : 0
+  const [tab, setTab] = useState<'objectifs' | 'trophees' | 'parc'>('objectifs')
+  const parc = s.prestige.count > 0 || lvl >= 8
+  const top = useRef<HTMLDivElement>(null)
+  useEffect(() => { top.current?.parentElement?.scrollTo(0, 0) }, [tab])
   return (
-    <Sheet title="Objectifs" img={icon('objectifs-liste')} onClose={onClose}>
+    <Sheet title="Objectifs" img={icon('objectifs-liste')} onClose={onClose}
+      tabs={<Tabs value={tab} onChange={setTab} items={[
+        { id: 'objectifs', label: 'Objectifs', ic: 'objectifs', badge: claimable(s) + daily },
+        { id: 'trophees', label: 'Trophées', ic: 'trophee-or', badge: trophiesReady(s) },
+        ...(parc ? [{ id: 'parc' as const, label: 'Nouveau parc', ic: 'star' }] : []),
+      ]} />}>
+      <div ref={top} />
+      {tab === 'trophees' && <TrophiesSection />}
+      {tab === 'parc' && <LabelSection />}
+      {tab === 'objectifs' && <>
       <div className="level-box">
         <div className="level big-level"><span>{lvl}</span></div>
         <div className="grow">
           <b>Niveau {lvl} du parc</b>
-          {hi ? <><PBar v={(s.xp - lo) / (hi - lo)} /><span className="muted">{Math.floor(s.xp - lo)} / {hi - lo} XP · chaque rider content rapporte de l’XP</span></> : <span className="muted">Niveau maximum</span>}
+          {hi ? <><PBar v={(s.xp - lo) / (hi - lo)} /><span className="muted">{num(s.xp - lo)} / {num(hi - lo)} XP · chaque rider content rapporte de l’XP</span></> : <span className="muted">Niveau maximum</span>}
         </div>
       </div>
       <DailyCard />
@@ -34,15 +53,14 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
               <div className="grow">
                 <b>{o.title}</b>
                 <PBar v={a / b} />
-                <span className="muted">{Math.floor(a)}/{b} · {eur(o.money)} + {o.gems} gemmes</span>
+                <span className="muted">{num(a)} / {num(b)} · {eur(o.money)} + {o.gems} gemmes</span>
               </div>
               <button className="btn gold" disabled={!done} onClick={() => e.claim(o.id)}>Prendre</button>
             </li>
           )
         })}
       </ul>
-      <LabelSection />
-      <TrophiesSection />
+      </>}
     </Sheet>
   )
 }

@@ -1,4 +1,5 @@
 import { useEngine } from '../context'
+import { Modal } from '../common/Modal'
 import { haptic } from '../haptics'
 import { sfx } from '../audio'
 import { eur, icon } from '../format'
@@ -11,15 +12,14 @@ const span = (sec: number) => {
 export function Welcome() {
   const e = useEngine()
   if (!e.welcome) return null
+  const close = () => { haptic('success'); sfx('coin'); e.dismissWelcome() }
   return (
-    <div className="modal" role="dialog" aria-label="Bon retour">
-      <div className="card">
-        <img className="card-ico" src={icon('gerant')} alt="" />
-        <h2>Bon retour !</h2>
-        <p>En {span(e.welcome.seconds)} d’absence, tes gérants ont encaissé</p>
-        <p className="big">{eur(e.welcome.gain)}</p>
-        <button className="btn gold wide" onClick={() => { haptic('success'); sfx('coin'); e.dismissWelcome() }}>Super !</button>
-      </div>
-    </div>
+    <Modal label="Bon retour" onClose={close}>
+      <img className="card-ico" src={icon('gerant')} alt="" />
+      <h2>Bon retour !</h2>
+      <p>En {span(e.welcome.seconds)} d’absence, tes gérants ont encaissé</p>
+      <p className="big">{eur(e.welcome.gain)}</p>
+      <button className="btn gold wide" onClick={close}>Super !</button>
+    </Modal>
   )
 }
