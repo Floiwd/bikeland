@@ -67,6 +67,7 @@ import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, sta
 import { BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
 import { LOYAL_WORDS } from './loyalWords'
 import { STAR_RETURNS, starAgain, starArrives } from './starReturns'
+import { CROWNS, crownAhead, crownWords } from './crowns'
 import { TIP_MAX, tip } from './tips'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
@@ -3390,5 +3391,27 @@ describe('le retour des stars', () => {
     expect(new Set(said).size).toBe(3)
     s.stars.star4 = { visits: NaN }
     expect(starAgain(s, 'star4')).toBeTruthy()
+  })
+})
+
+describe('le sacre du champion', () => {
+  it('chaque coureur a son discours', () => {
+    for (const x of [...PROS.map((p) => p.name), ...STARS.filter((x) => TEAM[x.id]).map((x) => x.name)]) expect(crownWords(x), x).toBeTruthy()
+    expect(Object.keys(CROWNS)).toHaveLength(PROS.length + Object.keys(TEAM).length)
+    for (const t of Object.values(CROWNS)) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+  it('transmettre le parc sacre le premier et vide le classement', () => {
+    const s = newGame()
+    expect(crownAhead(s)).toBeNull()
+    closeSeason(s, 1, true)
+    expect(s.content.championship.palmares).toHaveLength(0)
+    s.prestige.count = 2
+    s.content.championship.points = { 'Lou Garnier': 25, 'Elsa Brun': 43 }
+    expect(crownAhead(s)).toEqual({ name: 'Elsa Brun', points: 43 })
+    closeSeason(s, 1, true)
+    expect(s.news.at(-1)!.title).toBe('Un dernier podium avant de partir')
+    expect(s.news.at(-1)!.text).toContain(crownWords('Elsa Brun')!)
+    expect(s.content.championship.palmares[0]).toMatchObject({ park: 3, year: 1, name: 'Elsa Brun' })
+    expect(crownAhead(s)).toBeNull()
   })
 })

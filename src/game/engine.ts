@@ -43,6 +43,7 @@ import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
 import { findItem } from './content/lostfound'
 import { setParkName } from './content/parkname'
+import { closeSeason } from './content/races'
 import { writePage } from './content/yearbook'
 import { UNMASKED, isInspector, unmask } from './content/guide'
 import { pickSurprise } from './content/surprises'
@@ -574,6 +575,7 @@ export class Engine {
     if (!canPrestige(this.state).ok) return
     await snapshotNow(this.state, 'Avant le nouveau parc')
     const gain = prestigeStars(this.state)
+    closeSeason(this.state, this.state.year, true)
     const page = writePage(this.state, true)
     if (!this.apply(applyPrestige(this.state, newGame()))) return
     this.lastLevel = 1
