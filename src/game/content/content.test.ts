@@ -13,6 +13,8 @@ import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { SEASON_THEMES, seasonTheme } from './seasons'
 import { FORMATS, PROS, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
+import { OBJECTIVES } from '../objectives'
+import { DAILIES, checkDaily } from '../daily'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -375,5 +377,40 @@ describe('décisions des jours de course', () => {
     expect(race.length).toBeGreaterThan(50)
     expect(race.every((d) => d.priority)).toBe(true)
     expect(picks(false).some((d) => d.priority)).toBe(false)
+  })
+})
+
+describe('objectifs et défis du jour', () => {
+  it('objectifs uniques, calculables dès une partie neuve', () => {
+    const s = newGame()
+    expect(new Set(OBJECTIVES.map((o) => o.id)).size).toBe(OBJECTIVES.length)
+    for (const o of OBJECTIVES) {
+      const [a, b] = o.progress(s)
+      expect(Number.isFinite(a) && b > 0, o.id).toBe(true)
+      expect(a, o.id).toBeLessThanOrEqual(b)
+    }
+  })
+  it('le défi « travaux » compte seulement ce qui est fait dans la journée', () => {
+    const s = newGame()
+    s.totalDays = 10
+    s.pistes.lac.slots[0] = 'virage'
+    const d = DAILIES.find((x) => x.id === 'travaux')!
+    s.daily = { id: 'travaux', target: 1, claimed: false, done: false, day: 10, from: d.from!(s) }
+    checkDaily(s)
+    expect(s.daily.done).toBe(false)
+    s.pistes.lac.slots[1] = 'bosses'
+    checkDaily(s)
+    expect(s.daily.done).toBe(true)
+    expect(deserialize(serialize(s))!.daily).toEqual(s.daily)
+  })
+  it('le défi « sourires » se juge seulement le soir', () => {
+    const s = newGame()
+    s.today.visits = 10
+    s.today.satisfaction = 850
+    s.daily = { id: 'sourires', target: 80, claimed: false, done: false, day: 1 }
+    checkDaily(s)
+    expect(s.daily.done).toBe(false)
+    checkDaily(s, true)
+    expect(s.daily.done).toBe(true)
   })
 })
