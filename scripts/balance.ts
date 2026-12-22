@@ -1,9 +1,10 @@
 // Banc d'équilibrage : un joueur automatique (achète toujours le moins cher disponible) joue N jours.
-// Lancer : npm run balance -- [jours] [graine]
+// Lancer : npm run balance -- [jours] [graine] [sans] (« sans » = ne jamais lancer de nouveau parc)
 import { BUILDINGS, CONSTRUCTIBLES, DAY_REAL_SECONDS, ELEMENTS, LIGHT_COST, LIGHT_LEVEL, LOTS, PISTES, type BuildingId } from '../src/game/data'
 import { newGame, type GameState } from '../src/game/state'
 import * as sim from '../src/game/sim'
 import { OBJECTIVES, activeObjectives, claim, isDone } from '../src/game/objectives'
+import { ELEMENT_MAX, MANAGER_MAX, TALENTS, TROPHIES, applyPrestige, buyTalent, canPrestige, claimTrophy, elementUpCost, managerCost, prestigeStars, talent } from '../src/game/progress'
 import { claimDaily } from '../src/game/daily'
 import { COMPET_TIERS } from '../src/game/events'
 
@@ -24,6 +25,9 @@ function options(s: GameState): Buy[] {
     const st = s.pistes[p.id]
     if (!st.open) { if (lvl >= p.parkLevel) out.push({ cost: p.unlockCost, name: 'piste ' + p.id, go: () => sim.unlockPiste(s, p.id) }); continue }
     if (!st.lit && lvl >= LIGHT_LEVEL) out.push({ cost: LIGHT_COST[p.level], name: 'lumière ' + p.id, go: () => sim.lightPiste(s, p.id) })
+    st.slots.forEach((el, i) => {
+      if (el && st.lv[i] < ELEMENT_MAX) out.push({ cost: elementUpCost(el, st.lv[i]), name: 'renfort', go: () => sim.upgradeElement(s, p.id, i) })
+    })
     const slot = st.slots.findIndex((x) => !x)
     if (slot >= 0) {
       // le meilleur élément pour cet emplacement, combos compris
@@ -48,6 +52,7 @@ function options(s: GameState): Buy[] {
       const l = s.buildings[b.id].levels[u.id]
       if (l < u.costs.length) out.push({ cost: u.costs[l], name: `amélioration ${b.id}.${u.id}`, go: () => sim.buyUpgrade(s, b.id, u.id) })
     }
+    if (b.managerCost && s.buildings[b.id].manager && s.buildings[b.id].mlv < MANAGER_MAX) out.push({ cost: managerCost(b.managerCost, s.buildings[b.id].mlv), name: 'formation', go: () => sim.trainManager(s, b.id) })
     if (b.managerCost && !s.buildings[b.id].manager) out.push({ cost: b.managerCost, name: 'gérant ' + b.id, go: () => sim.hireManager(s, b.id) })
   }
   if (!s.crew) out.push({ cost: sim.CREW_COST, name: 'équipe', go: () => sim.hireCrew(s) })
@@ -58,6 +63,11 @@ function play(s: GameState) {
   for (const id of Object.keys(s.buildings) as BuildingId[]) sim.collect(s, id)
   for (const o of activeObjectives(s)) if (isDone(s, o)) claim(s, o.id)
   claimDaily(s)
+  for (const t of TROPHIES) while (claimTrophy(s, t.id).ok);
+  for (;;) {
+    const t = TALENTS.filter((x) => talent(s, x.id) < x.max).sort((a, b) => a.cost(talent(s, a.id)) - b.cost(talent(s, b.id)))[0]
+    if (!t || !buyTalent(s, t.id).ok) break
+  }
   for (let i = 0; i < 20; i++) {
     const o = options(s)[0]
     if (!o || s.money < o.cost || !o.go().ok) break
@@ -69,7 +79,9 @@ function play(s: GameState) {
   }
 }
 
+const prestige = process.argv[4] !== 'sans'
 const s = newGame()
+const bought: Record<string, number> = {}
 let clock = 0, next = 0, last = 0, maxed = false, peak = 0
 const real = () => `${(clock / 3600).toFixed(1)} h`
 console.log('jour | temps ×1 | niv | recette | riders | sat | argent | reste à acheter | objectifs')
@@ -78,10 +90,15 @@ while (s.totalDays <= days) {
   peak = Math.max(peak, s.riders.length)
   if (clock >= next) { play(s); next = clock + 15 }
   s.news = []
+  // nouveau parc dès que les étoiles gagnées doublent presque le total (au moins 12)
+  if (prestige && canPrestige(s).ok && prestigeStars(s) >= Math.max(12, s.prestige.earned * 0.7)) {
+    console.log(`>>> nouveau parc n° ${s.prestige.count + 1} au jour ${s.totalDays}, ${real()} : +${prestigeStars(s)} étoiles`)
+    applyPrestige(s, newGame())
+  }
   if (s.totalDays !== last) {
     last = s.totalDays
     const o = options(s), d = s.lastDay
-    if (last <= 5 || last % 5 === 0) console.log([last, real(), sim.parkLevel(s), d ? Math.round(d.forfaits + d.services) : 0, d?.riders ?? 0, Math.round(s.reputation), Math.round(s.money), o.length, `${OBJECTIVES.filter((x) => s.objectives[x.id]).length}/${OBJECTIVES.length}`].join(' | '))
+    if (last <= 5 || last % (days > 60 ? 10 : 5) === 0) console.log([last, real(), sim.parkLevel(s), d ? Math.round(d.forfaits + d.services) : 0, d?.riders ?? 0, Math.round(s.reputation), Math.round(s.money), o.length, `${OBJECTIVES.filter((x) => s.objectives[x.id]).length}/${OBJECTIVES.length}`].join(' | '))
     if (!o.length && !maxed) { maxed = true; console.log(`>>> plus rien à acheter au jour ${last}, ${real()} en ×1 (${(clock / 3600 / 4).toFixed(1)} h en ×4)`) }
   }
 }

@@ -486,6 +486,30 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     perk: { demand: 'jeux', sat: 'animateurs' },
   },
 }
+// ---------- Améliorations longues ----------
+// Chaque amélioration est décrite avec ses premiers niveaux ; la suite est calculée ici, jusqu'à UPGRADE_STEPS.
+export const UPGRADE_STEPS = 10
+const COST_GROWTH = 2.7
+const nice = (n: number) => { const p = 10 ** Math.max(1, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p }
+function extendUpgrade(u: UpgradeDef) {
+  const v = u.values
+  const step = v[v.length - 1] - v[v.length - 2]
+  const percent = u.unit.includes('%')
+  const points = u.unit.includes('pts')
+  while (u.costs.length < UPGRADE_STEPS) {
+    const last = v[v.length - 1]
+    let n: number
+    if (step < 0) n = Math.round(last * 0.88 * 100) / 100 // délais : toujours plus courts
+    else if (u.id === 'caisse' || u.id === 'coffre') n = nice(last * 2)
+    else if (percent) n = Math.min(95, last + Math.max(1, Math.round(step * 0.5)))
+    else if (points) n = last + Math.max(1, Math.round(step * 0.4))
+    else n = Math.round((last + step) * 100) / 100
+    v.push(n)
+    u.costs.push(nice(u.costs[u.costs.length - 1] * COST_GROWTH))
+  }
+}
+for (const b of Object.values(BUILDINGS)) b.upgrades.forEach(extendUpgrade)
+
 export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement', 'ecole', 'lavage', 'camping', 'ebike']
 export const SERVICE_BY_NEED: Record<Need, BuildingId> = {
   pause: 'cafe', faim: 'snack', toilettes: 'toilettes', reparation: 'atelier', shopping: 'boutique',
@@ -525,6 +549,8 @@ export const LOTS: LotDef[] = [
 
 // ---------- Progression : niveaux du parc ----------
 export const LEVEL_XP = [0, 250, 800, 1800, 3500, 6000, 9500, 14000, 20000, 28000, 40000, 55000, 75000, 100000, 130000, 170000, 220000]
+// au-delà du niveau 17, chaque niveau demande 22 % d'XP de plus que le précédent, jusqu'au niveau 60
+for (let gap = 60000; LEVEL_XP.length < 60; gap *= 1.22) LEVEL_XP.push(Math.round((LEVEL_XP[LEVEL_XP.length - 1] + gap) / 1000) * 1000)
 export const levelOf = (xp: number) => {
   let l = 1
   while (l < LEVEL_XP.length && xp >= LEVEL_XP[l]) l++

@@ -28,6 +28,7 @@ export interface Rider {
   skin?: string // sprite particulier (pro, star)
   pro?: boolean // coureur d'une compétition
   star?: string // rider star
+  n?: number // personnes représentées par ce rider quand l'affluence dépasse l'affichage (1 par défaut)
   sat: number
   pisteId?: string
   lane: number // décalage latéral sur le tracé
@@ -40,6 +41,7 @@ export interface BuildingState {
   levels: Record<string, number>
   pending: number // argent à récolter
   manager: boolean
+  mlv: number // formation du gérant (0 = embauché)
   lastDayRevenue: number
   todayRevenue: number
 }
@@ -47,6 +49,7 @@ export interface BuildingState {
 export interface PisteState {
   open: boolean
   slots: (string | null)[]
+  lv: number[] // renforcement de l'élément de chaque emplacement
   cond: number // état de la piste 0..100 (usure)
   lit?: boolean // éclairage installé : ouverte en nocturne
 }
@@ -102,7 +105,9 @@ export interface GameState {
   lastDay: DayStats | null
   history: { day: number; revenue: number; riders: number; sat: number }[]
   objectives: Record<string, 'claimed'>
-  stats: { riders: number; revenue: number; bestDay: number }
+  stats: { riders: number; revenue: number; bestDay: number; races: number }
+  prestige: { count: number; stars: number; earned: number; runRevenue: number; bestLevel: number; talents: Record<string, number> } // label et talents
+  trophies: Record<string, number> // paliers obtenus
   savedAt: number
   // runtime (non sauvegardé)
   riders: Rider[]
@@ -120,6 +125,7 @@ const building = (id: BuildingId): BuildingState => ({
   levels: Object.fromEntries(BUILDINGS[id].upgrades.map((u) => [u.id, 0])),
   pending: 0,
   manager: false,
+  mlv: 0,
   lastDayRevenue: 0,
   todayRevenue: 0,
 })
@@ -153,7 +159,7 @@ export function newGame(): GameState {
     starToday: null,
     news: [],
     buildings: Object.fromEntries((Object.keys(BUILDINGS) as BuildingId[]).map((id) => [id, building(id)])) as Record<BuildingId, BuildingState>,
-    pistes: Object.fromEntries(PISTES.map((p) => [p.id, { open: p.unlockCost === 0, slots: p.slots.map(() => null), cond: 100 }])),
+    pistes: Object.fromEntries(PISTES.map((p) => [p.id, { open: p.unlockCost === 0, slots: p.slots.map(() => null), lv: p.slots.map(() => 0), cond: 100 }])),
     lots: Object.fromEntries(LOTS.map((l) => [l.id, { owned: !!l.initial, building: l.initial ?? null, buildLeft: 0 }])),
     rentalsToday: 0,
     spawnAcc: 0,
@@ -162,7 +168,9 @@ export function newGame(): GameState {
     lastDay: null,
     history: [],
     objectives: {},
-    stats: { riders: 0, revenue: 0, bestDay: 0 },
+    stats: { riders: 0, revenue: 0, bestDay: 0, races: 0 },
+    prestige: { count: 0, stars: 0, earned: 0, runRevenue: 0, bestLevel: 1, talents: {} },
+    trophies: {},
     savedAt: Date.now(),
     riders: [],
     nextId: 1,
@@ -206,7 +214,10 @@ export function deserialize(json: string): GameState | null {
       s.buildings[id].levels = { ...base.buildings[id].levels, ...(data.buildings?.[id]?.levels ?? {}) }
     }
     s.pistes = { ...base.pistes }
-    for (const id of Object.keys(base.pistes)) s.pistes[id] = { ...base.pistes[id], ...(data.pistes?.[id] ?? {}) }
+    for (const id of Object.keys(base.pistes)) {
+      const p = (s.pistes[id] = { ...base.pistes[id], ...(data.pistes?.[id] ?? {}) })
+      p.lv = p.slots.map((_: unknown, i: number) => data.pistes?.[id]?.lv?.[i] ?? 0)
+    }
     s.lots = { ...base.lots }
     if (data.lots) for (const id of Object.keys(data.lots)) if (base.lots[id]) s.lots[id] = { ...base.lots[id], ...data.lots[id] }
     if (data.version === 1) {
@@ -216,6 +227,9 @@ export function deserialize(json: string): GameState | null {
     }
     s.today = { ...emptyDay(s.day), ...(data.today ?? {}) }
     s.stats = { ...base.stats, ...(data.stats ?? {}) }
+    // parties d'avant le label : tout ce qui a été gagné compte pour le premier
+    s.prestige = { ...base.prestige, runRevenue: s.stats.revenue, ...(data.prestige ?? {}) }
+    s.prestige.talents = { ...(data.prestige?.talents ?? {}) }
     s.lastDay = data.lastDay ? { ...emptyDay(0), ...data.lastDay } : null
     s.riders = []
     s.caisseQueue = []
