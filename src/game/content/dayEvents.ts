@@ -67,8 +67,8 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'vent-sable', scene: 'sable', name: 'Vent de sable', desc: 'Lunettes obligatoires : 25 % de riders en moins et des pistes qui s’ensablent.', demand: 0.75, sat: -3, wear: 1.7, icon: 'nuage', world: ['canyon'] },
   { id: 'freeride-canyon', name: 'Rassemblement freeride', desc: 'Quatorze freeriders viennent chercher de grosses lignes à 11 h.', demand: 1.15, group: { size: 14, kind: 'confirme', at: H(11), skin: 'pro' }, icon: 'competition', world: ['canyon'], level: 4 },
   // --- Île Volcanique ---
-  { id: 'croisiere', name: 'Paquebot au port', desc: 'Vingt-deux croisiéristes tentent le VTT à 10 h 30. Certains sont en sandales.', demand: 1.1, group: { size: 22, kind: 'debutant', at: H(10.5) }, icon: 'riders', world: ['ile'] },
-  { id: 'volcan', name: 'Le volcan fume', desc: 'Sans danger d’après l’observatoire. Tout le monde veut voir ça : +30 % d’affluence.', demand: 1.3, sat: 2, icon: 'nuage', world: ['ile'] },
+  { id: 'croisiere', scene: 'bateau', name: 'Paquebot au port', desc: 'Vingt-deux croisiéristes tentent le VTT à 10 h 30. Certains sont en sandales.', demand: 1.1, group: { size: 22, kind: 'debutant', at: H(10.5) }, icon: 'riders', world: ['ile'] },
+  { id: 'volcan', scene: 'volcan', name: 'Le volcan fume', desc: 'Sans danger d’après l’observatoire. Tout le monde veut voir ça : +30 % d’affluence.', demand: 1.3, sat: 2, icon: 'nuage', world: ['ile'] },
   { id: 'alizes', name: 'Alizés', desc: 'Un vent frais balaie l’île. Conditions idéales : +15 % d’affluence.', demand: 1.15, sat: 4, icon: 'soleil', world: ['ile'], weather: ['soleil', 'nuageux'] },
   // --- selon les bâtiments ---
   { id: 'glace-gratuite', name: 'Journée de la glace', desc: 'Une boule offerte avec chaque forfait : +20 % d’affluence et des moustaches au chocolat.', demand: 1.2, sat: 4, icon: 'soleil', needs: 'glacier', months: [2, 3, 4], weather: ['soleil'] },
@@ -104,4 +104,11 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'desert-fleuri', scene: 'desert', name: 'Désert en fleurs', desc: 'Une pluie, et le canyon devient rose. Les photographes accourent : +25 % d’affluence.', demand: 1.25, sat: 5, icon: 'star', world: ['canyon'], months: [0, 1] },
   { id: 'baleines', scene: 'baleines', name: 'Baleines au large', desc: 'Du haut des pistes, on voit les souffles. Les pauses durent un peu plus longtemps.', demand: 1.15, sat: 6, icon: 'star', world: ['ile'], months: [3, 4, 5] },
   { id: 'fete-port', scene: 'concert', name: 'Fête du port', desc: 'Guirlandes, poisson grillé et accordéon jusqu’à la mer : +30 % d’affluence.', demand: 1.3, sat: 4, icon: 'son', world: ['ile'], months: [2, 3, 4], weight: 1.5 },
+  { id: 'mustangs', scene: 'mustang', name: 'Passage des mustangs', desc: 'Une harde traverse la vallée au galop. Les appareils photo aussi : +20 % d’affluence.', demand: 1.2, sat: 4, icon: 'star', world: ['canyon'], months: [0, 1, 2] },
+  { id: 'jour-chili', scene: 'chili', name: 'Journée du chili', desc: 'Le relais offre une assiette à chacun. Les fontaines à eau sont très demandées.', demand: 1.2, sat: 3, icon: 'star', world: ['canyon'], months: [3, 4, 5] },
+  { id: 'diligences', scene: 'diligence', name: 'Fête des diligences', desc: 'Chapeaux, chevaux et poussière jusqu’au soir : +25 % d’affluence.', demand: 1.25, sat: 3, icon: 'star', world: ['canyon'], months: [2, 3, 4] },
+  { id: 'ciel-noir', scene: 'telescope', name: 'Rendez-vous des astronomes', desc: 'Quarante télescopes attendent la nuit et passent la journée sur les pistes : +15 % d’affluence.', demand: 1.15, sat: 4, icon: 'star', world: ['canyon'] },
+  { id: 'marche-plage', scene: 'chapeaux', name: 'Marché sur la plage', desc: 'Chapeaux tressés, mangues et musique au pied des pistes : +20 % d’affluence.', demand: 1.2, sat: 4, icon: 'star', world: ['ile'] },
+  { id: 'arrivage', scene: 'bateau', name: 'Le bateau des vélos', desc: 'Une cargaison de vélos neufs débarque. Tout le port veut les essayer : +20 %.', demand: 1.2, sat: 2, icon: 'riders', world: ['ile'] },
+  { id: 'cascade-pleine', scene: 'cascade', name: 'La cascade déborde', desc: 'Après la pluie, la baignade est magnifique. Les pauses s’allongent, les sourires aussi.', demand: 1.1, sat: 7, icon: 'star', world: ['ile'], weather: ['soleil', 'nuageux'] },
 ]
