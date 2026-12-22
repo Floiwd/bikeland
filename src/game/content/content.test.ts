@@ -3630,7 +3630,7 @@ describe('ce que les riders disent du parc', () => {
   it('la bonne photo : trois sujets par jour à trouver et à cadrer, au studio', () => {
     for (const [world, list] of Object.entries(VIEWS)) {
       const all = list.flatMap((x) => x.subjects)
-      expect(new Set(all.map((x) => x.title)).size, world).toBe(21)
+      expect(new Set(all.map((x) => x.title)).size, world).toBe(42)
       for (const x of all) { expect(x.say.length, x.say).toBeLessThanOrEqual(75); expect(x.title.length, x.title).toBeLessThanOrEqual(40) }
       for (const scene of list) {
         expect(exists(scene.img), scene.img).toBe(true)
@@ -3640,8 +3640,8 @@ describe('ce que les riders disent du parc', () => {
     }
     for (const t of PRINTS.flat()) expect(t.length, t).toBeLessThanOrEqual(90)
     const s = newGame(), seen = new Set<string>()
-    for (let d = 0; d < 7; d++) { s.totalDays = d; const run = shots(s); expect(new Set(run.map((r) => r.scene.img)).size).toBe(3); for (const r of run) seen.add(r.subject.title) }
-    expect(seen.size).toBe(21)
+    for (let d = 0; d < 14; d++) { s.totalDays = d; const run = shots(s); expect(new Set(run.map((r) => r.scene.img)).size).toBe(3); for (const r of run) seen.add(r.subject.title) }
+    expect(seen.size).toBe(42)
     expect(keepIn({ x: -5, y: NaN }, 1)).toEqual({ x: 17, y: 50 })
     const run = shots(s), right = run.map((r) => ({ x: r.subject.x, y: r.subject.y }))
     expect(gap(run[0], right[0])).toBe(0)
@@ -3658,11 +3658,11 @@ describe('ce que les riders disent du parc', () => {
     Object.values(t.lots)[0].building = 'photo'; Object.values(t.lots)[0].buildLeft = 0
     const [r] = shots(t), rest = shots(t).slice(1).map(() => ({ x: 50, y: 50 })), key = String(ALL_SHOTS.findIndex((x) => x.subject === r.subject))
     const off = (d: number) => ({ x: keepIn(r.subject, r.scene.ratio).x + d, y: r.subject.y })
-    expect([page.items.length, page.found(t, key)]).toEqual([21, false])
+    expect([page.items.length, page.found(t, key)]).toEqual([42, false])
     finishPhotos(t, shots(t), [off(-7), ...rest]); const first = keptPhoto(t, r)!
     expect(page.found(t, key)).toBe(true); expect(photoBack(t, r)).toContain('repasse me voir')
-    t.totalDays += 7; finishPhotos(t, shots(t), [off(-8), ...rest]); expect(keptPhoto(t, r)).toEqual(first)
-    t.totalDays += 7; finishPhotos(t, shots(t), [off(-1), ...rest]); expect(photoBack(t, r)).toContain('étoile')
+    t.totalDays += 14; finishPhotos(t, shots(t), [off(-8), ...rest]); expect(keptPhoto(t, r)).toEqual(first)
+    t.totalDays += 14; finishPhotos(t, shots(t), [off(-1), ...rest]); expect(photoBack(t, r)).toContain('étoile')
   })
   it('sous la boue : trois objets par jour à reconnaître, chacun avec ses deux sosies', () => {
     expect(Object.keys(MUD).sort()).toEqual(ALL_ITEMS.map((x) => x.id).sort())
