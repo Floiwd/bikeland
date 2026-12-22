@@ -88,6 +88,7 @@ import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
 import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
+import { MORE_AHEAD } from './ahead2'
 import { MORE_SEEN, MORE_THEME, PARK_TALK, say } from './parkTalk'
 import { AHEAD, PLACE, SEEN, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
@@ -2179,17 +2180,20 @@ describe('records farfelus', () => {
 
 describe('phrases des riders', () => {
   it('chaque élément, chaque saison à thème et chaque montagne a les siennes', () => {
-    expect(Object.keys(AHEAD).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    for (const list of [AHEAD, MORE_AHEAD]) expect(Object.keys(list).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    for (const t of Object.values(MORE_AHEAD).flat()) expect(t.length, t).toBeLessThanOrEqual(110)
     expect(Object.keys(THEME).sort()).toEqual(SEASON_THEMES.map((t) => t.id).sort())
     expect(Object.keys(PLACE).sort()).toEqual(WORLDS.map((w) => w.id).sort())
   })
   it('un rider parle de l’aménagement qui arrive, pas de celui qu’il a passé', () => {
     const s = newGame(), p = PISTES[0]
+    const says = (id: string) => thoughtsOf(s, r).some((t) => t === AHEAD[id][0] || t === MORE_AHEAD[id][0])
     s.pistes[p.id].slots = p.slots.map((_, i) => (i === 0 ? 'gue' : i === 1 ? 'tunnel' : null))
     const r = { id: 3, kind: 'debutant', phase: 'riding', pisteId: p.id, pathLen: 100, dist: p.slots[0] * 100 - 1, needs: [], sat: 70 } as unknown as Rider
-    expect(thoughtsOf(s, r)).toContain(AHEAD.gue[0])
+    expect(says('gue')).toBe(true)
     r.dist = p.slots[0] * 100 + 1
-    expect(thoughtsOf(s, r)).toContain(AHEAD.tunnel[0])
+    expect(says('tunnel')).toBe(true)
+    expect(says('gue')).toBe(false)
     r.dist = 100
     for (const t of say('nue', p.name)) expect(thoughtsOf(s, r)).not.toContain(t)
   })
