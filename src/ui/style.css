@@ -334,3 +334,13 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
   .combo-pop { animation: none !important; } .tuto-point i { animation: none !important; } .tuto-point i + i { display: none; }
 }
 @media (prefers-contrast: more) { :root { --ink-2: #2d352a; } .chip, .sheet, .bar button { border-color: var(--ink); } }
+/* ---------- Progression longue ---------- */
+.label-box { background: rgba(255, 191, 31, .14); border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+.label-head { display: flex; gap: 10px; align-items: center; }
+.label-head img { width: 44px; height: 44px; object-fit: contain; }
+.label-head p { margin: 0 0 8px; }
+.reinforce { margin: 8px 0; }
+.reinforce summary { font-weight: 600; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.link { background: none; border: 0; padding: 10px 0; font: inherit; font-size: 13px; text-align: left; text-decoration: underline; color: inherit; }
+.reinforce .rows li { background: var(--cream, #fff8e8); }
+.rows .grow > b, .rows .grow > .muted, .rows .grow > .up { display: block; }

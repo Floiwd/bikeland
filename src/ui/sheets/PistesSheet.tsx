@@ -3,6 +3,7 @@ import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { ART, icon, eur, LEVEL_NAME } from '../format'
 import { Sheet } from '../common/Sheet'
+import { PisteElements } from './Progression'
 import { PBar } from '../common/PBar'
 
 export function PisteCard({ id }: { id: string }) {
@@ -36,6 +37,7 @@ export function PisteCard({ id }: { id: string }) {
           ) : (
             <p className="muted small">Astuce : enchaîne les éléments du même style ({STYLE_NAME.flow}, {STYLE_NAME.saut}, {STYLE_NAME.technique}) ou des combos comme bosses puis table pour gagner beaucoup plus de fun.</p>
           )}
+          <PisteElements id={id} />
           <p className="muted">{st.slots.filter(Boolean).length}/{st.slots.length} aménagements · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</p>
           <div className="row">
             <button className="btn ghost" onClick={() => { const p = def.path[Math.floor(def.path.length / 2)]; e.focusOn(p.x, p.y); e.select({ type: 'piste', pisteId: id }) }}>Voir</button>

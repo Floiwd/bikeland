@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest'
+import { BUILDINGS, LEVEL_XP, levelOf } from './data'
+import { applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, revenueMult, trophyTier } from './progress'
+import { acceptBooking } from './bookings'
+import { topWoes } from './woes'
+import * as sim from './sim'
+import { deserialize, newGame, serialize } from './state'
+
+const rich = () => {
+  const s = newGame()
+  s.money = 1e9
+  s.xp = LEVEL_XP[20]
+  s.stats.revenue = s.prestige.runRevenue = 5e6
+  return s
+}
+
+describe('progression longue', () => {
+  it('chaque amélioration a autant de niveaux que de coûts, toujours plus chers et jamais moins bons', () => {
+    for (const b of Object.values(BUILDINGS)) for (const u of b.upgrades) {
+      expect(u.values.length, b.id + u.id).toBe(u.costs.length + 1)
+      for (let i = 1; i < u.costs.length; i++) expect(u.costs[i], b.id + u.id).toBeGreaterThan(u.costs[i - 1])
+      const dir = Math.sign(u.values[1] - u.values[0])
+      for (let i = 1; i < u.values.length; i++) expect((u.values[i] - u.values[i - 1]) * dir, `${b.id}.${u.id} niveau ${i}`).toBeGreaterThanOrEqual(0)
+    }
+    for (let i = 1; i < LEVEL_XP.length; i++) expect(LEVEL_XP[i]).toBeGreaterThan(LEVEL_XP[i - 1])
+  })
+
+  it('une partie d’avant le label garde tout et compte ses recettes pour le premier label', () => {
+    const old = JSON.parse(serialize(newGame()))
+    delete old.prestige; delete old.trophies; delete old.stats.races
+    for (const p of Object.values(old.pistes) as Record<string, unknown>[]) delete p.lv
+    for (const b of Object.values(old.buildings) as Record<string, unknown>[]) delete b.mlv
+    old.stats.revenue = 4e6
+    old.xp = LEVEL_XP[15]
+    old.buildings.cafe.levels = { places: 3, qualite: 3, caisse: 3 }
+    old.buildings.cafe.manager = true
+    old.pistes.lac.slots[0] = 'table'
+    const s = deserialize(JSON.stringify(old))!
+    expect(s.pistes.lac.lv).toEqual([0, 0, 0, 0])
+    expect(s.buildings.cafe).toMatchObject({ manager: true, mlv: 0, levels: { places: 3 } })
+    expect(sim.pisteFun(s, 'lac')).toBe(12)
+    expect(s.stats.races).toBe(0)
+    expect(canPrestige(s).ok).toBe(true)
+    expect(prestigeStars(s)).toBe(10)
+  })
+
+  it('nouveau parc : remise à zéro, étoiles gagnées, le reste est gardé', () => {
+    const s = rich()
+    s.gems = 42
+    s.buildings.caisse.manager = true
+    s.trophies.riders = 2
+    s.objectives.cafe = 'claimed'
+    const gain = prestigeStars(s)
+    expect(applyPrestige(s, newGame()).ok).toBe(true)
+    expect(s).toMatchObject({ gems: 42, xp: 0, money: 1500, trophies: { riders: 2 }, objectives: { cafe: 'claimed' } })
+    expect(s.prestige).toMatchObject({ count: 1, stars: gain, runRevenue: 0, bestLevel: 21 })
+    expect(s.buildings.caisse.manager).toBe(false)
+    expect(canPrestige(s).ok).toBe(false)
+    const r = deserialize(serialize(s))!
+    expect(r.prestige).toEqual(s.prestige)
+    expect(levelOf(r.xp)).toBe(1)
+  })
+
+  it('talents : ils coûtent des étoiles et agissent', () => {
+    const s = rich()
+    expect(buyTalent(s, 'partenaires').ok).toBe(false)
+    s.prestige.stars = 100
+    s.buildings.caisse.manager = s.buildings.caisse.manager = true
+    s.pistes.lac.slots[0] = 'table'
+    s.pistes.lac.lv[0] = 3
+    for (const id of ['partenaires', 'fonds', 'equipe', 'traces'] as const) expect(buyTalent(s, id).ok).toBe(true)
+    expect(s.prestige.stars).toBe(100 - 1 - 1 - 3 - 12)
+    expect(revenueMult(s)).toBeCloseTo(1.15)
+    applyPrestige(s, newGame())
+    expect(s.money).toBe(6500)
+    expect(s.buildings.caisse.manager).toBe(true)
+    expect(s.pistes.lac).toMatchObject({ slots: ['table', null, null, null], lv: [3, 0, 0, 0] })
+  })
+
+  it('éléments : renforcer augmente le fun, remplacer remet le renfort à zéro', () => {
+    const s = rich()
+    sim.buyElement(s, 'lac', 0, 'table')
+    const f = sim.pisteFun(s, 'lac')
+    expect(sim.upgradeElement(s, 'lac', 0).ok).toBe(true)
+    expect(sim.pisteFun(s, 'lac')).toBeGreaterThan(f)
+    expect(sim.buyElement(s, 'lac', 0, 'table').ok).toBe(false)
+    expect(sim.buyElement(s, 'lac', 0, 'northshore').ok).toBe(true)
+    expect(s.pistes.lac.lv[0]).toBe(0)
+    expect(sim.upgradeElement(s, 'lac', 1).ok).toBe(false)
+  })
+
+  it('gérant formé et trophée : plus de recettes', () => {
+    const s = rich()
+    expect(sim.trainManager(s, 'caisse').ok).toBe(false)
+    sim.hireManager(s, 'caisse')
+    expect(sim.trainManager(s, 'caisse').ok).toBe(true)
+    expect(revenueMult(s, 'caisse')).toBeCloseTo(1.06)
+    expect(revenueMult(s, 'cafe')).toBe(1)
+    s.stats.riders = 600
+    const g = s.gems
+    expect(claimTrophy(s, 'riders').ok).toBe(true)
+    expect(claimTrophy(s, 'riders').ok).toBe(false)
+    expect([s.gems - g, trophyTier(s, 'riders')]).toEqual([5, 1])
+  })
+
+  it('grande affluence : autant de recettes et de riders comptés, sans surcharger l’écran', () => {
+    const s = rich()
+    for (const id of ['myrtilles', 'lac'] as const) s.pistes[id].slots.forEach((_, i) => { sim.buyElement(s, id, i, id === 'lac' ? 'northshore' : 'virage'); for (let k = 0; k < 8; k++) sim.upgradeElement(s, id, i) })
+    for (let k = 0; k < 10; k++) { sim.buyUpgrade(s, 'caisse', 'guichets'); sim.buyUpgrade(s, 'navette', 'places'); sim.buyUpgrade(s, 'navette', 'vitesse') }
+    s.prestige.talents.renom = 50
+    s.reputation = 100
+    const expected = sim.expectedRiders(s)
+    expect(expected).toBeGreaterThan(1000)
+    let peak = 0
+    while (s.day === 1) { sim.tick(s, 0.1); peak = Math.max(peak, s.riders.length) }
+    expect(peak).toBeLessThanOrEqual(240)
+    expect(s.lastDay!.riders).toBeGreaterThan(1000) // bien plus que ce que l'écran peut afficher
+    expect(s.lastDay!.satisfaction).toBeLessThanOrEqual(100)
+  })
+
+  it('réservation : le groupe vient le lendemain, paie son prix et donne un résultat', () => {
+    const s = rich()
+    s.bookings.offers = [{ id: 7, type: 'club', size: 30, price: 20, minSat: 5, day: 2, left: 0, seen: 0, satSum: 0 }]
+    expect(acceptBooking(s, 7).ok).toBe(true)
+    expect(acceptBooking(s, 7).ok).toBe(false)
+    const xp = s.gems
+    while (s.day < 3) { sim.tick(s, 0.1); if (s.time > 9.6 * 60 && s.day === 2 && s.riders.length && s.dayOver <= 0 && !s.stats.groups) expect(s.bookings.accepted[0]).toMatchObject({ arrived: true }) }
+    expect(s.stats.groups).toBe(1)
+    expect(s.gems).toBeGreaterThanOrEqual(xp + 2)
+    expect(s.bookings.accepted).toHaveLength(0)
+  })
+
+  it('mécontentements : la cause principale ressort', () => {
+    const s = newGame()
+    s.autoPrice = false
+    s.price = s.priceHalf = 25
+    while (s.day === 1) sim.tick(s, 0.1)
+    expect(topWoes(s.lastDay!, 9).map((w) => w.key)).toContain('prix')
+    expect(topWoes(s.lastDay!, 9).every((w) => w.label !== 'Divers')).toBe(true)
+  })
+
+  it('ranger un bâtiment en pleine journée : emplacement libre, améliorations gardées, riders jamais bloqués', () => {
+    const s = rich()
+    for (const [lot, b] of [['l-sud-est', 'cafe'], ['l-centre', 'location']] as const) {
+      sim.buyLot(s, lot)
+      sim.construct(s, lot, b)
+      s.lots[lot].buildLeft = 0
+    }
+    sim.buyUpgrade(s, 'cafe', 'places')
+    while (s.time < 12 * 60) sim.tick(s, 0.1)
+    expect(sim.storeBuilding(s, 'caisse').ok).toBe(false)
+    expect(sim.storeBuilding(s, 'cafe').ok).toBe(true)
+    expect(sim.storeBuilding(s, 'location').ok).toBe(true)
+    expect(s.lots['l-sud-est'].building).toBeNull()
+    expect(s.riders.some((r) => ['toService', 'atService', 'toLocation', 'atLocation'].includes(r.phase))).toBe(false)
+    while (s.day === 1) sim.tick(s, 0.1)
+    expect(sim.construct(s, 'l-centre', 'cafe').ok).toBe(true)
+    expect(s.buildings.cafe.levels.places).toBe(1)
+  })
+})

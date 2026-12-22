@@ -32,9 +32,9 @@ export function Hud() {
           <img src={icon(sim.isNight(s) ? 'nuit' : WEATHER_ICON[s.weather])} alt="" />
           <span className="day-txt">J{s.day} · {clock(s.time)}<i className="day-bar"><i style={{ width: `${day * 100}%` }} /></i></span>
         </button>
-        <button className="chip" onClick={go(() => openPanel('gestion', 'flux'))} aria-label={`${s.riders.length} riders au parc, satisfaction ${Math.round(s.reputation)} %`}>
+        <button className="chip" onClick={go(() => openPanel('gestion', 'flux'))} aria-label={`${sim.visitors(s)} riders au parc, satisfaction ${Math.round(s.reputation)} %`}>
           <img src={satIcon(s.reputation)} alt="" />{Math.round(s.reputation)} %
-          <img src={icon('riders')} alt="" />{s.riders.length}
+          <img src={icon('riders')} alt="" />{sim.visitors(s)}
         </button>
         <div className="chip speed" role="group" aria-label="Vitesse du jeu">
           <button className={e.paused ? 'on' : ''} aria-label={e.paused ? 'Reprendre' : 'Mettre en pause'} aria-pressed={e.paused} onClick={go(() => e.setPaused(!e.paused))}>
