@@ -144,7 +144,7 @@ import { lastTrip, BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, aw
 import { MORE_AHEAD } from './ahead2'
 import { MORE_SEEN, MORE_THEME, PARK_TALK, say } from './parkTalk'
 import { AHEAD, PLACE, SEEN, THEME } from './riderLines'
-import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
+import { FEATS, FEAT_GEMS, NOTARY, notaryNote, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
@@ -2917,6 +2917,26 @@ describe('records farfelus', () => {
     s.totalDays++
     checkFeat(s)
     expect(s.gems - g).toBe(FEAT_GEMS[2])
+  })
+  it('midi : seulement entre midi et 13 h ; le carnet du notaire a une ligne par record', () => {
+    const s = ready()
+    announce(s, 'midi', 0)
+    s.totalDays++
+    s.time = 11 * 60; s.today.riders = 500
+    checkFeat(s)
+    s.time = 12 * 60
+    checkFeat(s)
+    expect(attempt(s)).not.toBeNull()
+    s.today.riders += attempt(s)!.target
+    checkFeat(s)
+    expect(featRank(s, 'midi')).toBe(1)
+    announce(s, 'midi', 1)
+    s.totalDays++
+    s.time = 13 * 60
+    checkFeat(s)
+    expect(attempt(s)).toBeNull() // trop tard
+    expect(notaryNote(s)).toBe(NOTARY[0])
+    expect(NOTARY.length).toBe(FEATS.length)
   })
   it('la grasse matinée ne compte qu’après 15 h, et les bonjours partent de zéro', () => {
     const s = ready()

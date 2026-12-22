@@ -31,6 +31,7 @@ const works = (s: GameState) =>
   Object.values(s.pistes).reduce((a, p) => a + p.slots.filter(Boolean).length + p.lv.reduce((x, y) => x + y, 0), 0) +
   Object.values(s.buildings).reduce((a, b) => a + Object.values(b.levels).reduce((x, y) => x + y, 0), 0)
 const greetings = (s: GameState) => s.content.counters.saluts ?? 0
+const glides = (s: GameState) => s.content.counters['roue-descentes'] ?? 0
 /** Ce qui s'est passé depuis que le notaire compte. */
 const sinceStart = (s: GameState, f: (s: GameState) => number) => Math.max(0, f(s) - (s.content.counters[K + 'de'] ?? f(s)))
 const ridersBase = (s: GameState) => usual(s, s.lastDay!.riders, (d) => d.riders)
@@ -51,6 +52,10 @@ export const FEATS: Feat[] = [
   { id: 'poignee', name: 'La plus longue série de bonjours', img: 'histoires/duo', from: greetings, goal: (t) => `Saluer ${t} riders différents en les touchant sur la carte`, value: (s) => sinceStart(s, greetings), targets: () => [8, 18, 35], win: 'Tout le monde a été salué, y compris un épouvantail très poli. Le notaire l’a retiré du total.', lose: 'La main était tendue, mais les riders passaient trop vite. Un sapin a été salué trois fois.' },
   { id: 'sagesse', name: 'La plus grande leçon du monde', img: 'histoires/scolaire', unit: 'XP', goal: (t) => `Gagner ${t} dans la journée`, value: (s) => Math.floor(s.today.xp), targets: (s) => ladder(s.lastDay!.xp, 10, 60), win: 'Tout le parc a appris quelque chose. Même le notaire : il sait maintenant freiner.', lose: 'Au fond de la classe, quelqu’un dormait. Il s’agissait du professeur.' },
   { id: 'grasse', name: 'La plus belle grasse matinée', img: 'histoires/chaises', after: 15 * 60, from: (s) => s.today.riders, goal: (t) => `Accueillir ${t} riders après 15 h`, value: (s) => sinceStart(s, (x) => x.today.riders), targets: (s) => ladder(ridersBase(s) * 0.2, 1, 4), win: 'Ils sont arrivés à quinze heures en demandant si c’était encore le matin. Le notaire a répondu « juridiquement, non ».', lose: 'Les vrais champions de la grasse matinée ne se sont pas levés du tout. Ils sont hors concours.' },
+  { id: 'midi', name: 'Le plus grand pique-nique sur selle', img: 'histoires/sprint', after: 12 * 60, before: 13 * 60, from: (s) => s.today.riders, goal: (t) => `Accueillir ${t} riders entre midi et 13 h`, value: (s) => sinceStart(s, (x) => x.today.riders), targets: (s) => ladder(ridersBase(s) * 0.085, 1, 2), win: 'Ils ont roulé la bouche pleine, une main sur le guidon, l’autre sur le sandwich. Le notaire a compté les cornichons à part.', lose: 'À midi, tout le monde était à table. Comme des gens normaux. C’est une déception.' },
+  { id: 'diner', name: 'Le goûter qui devient un dîner', img: 'histoires/burgers', after: 16 * 60, from: (s) => s.today.services, unit: '€', goal: (t) => `Encaisser ${t} dans les services après 16 h`, value: (s) => sinceStart(s, (x) => x.today.services), targets: (s) => ladder(cash(s) * share(s, 'services') * 0.41, 10, 60), win: 'Personne n’a su dire à quel moment la crêpe était devenue une soupe. Le notaire a repris des deux, pour être impartial.', lose: 'Le goûter est resté un goûter. Il a même été raisonnable.' },
+  { id: 'panier', name: 'Les poches les plus légères', img: 'histoires/inventaire', evening: true, unit: '€', goal: (t) => `Encaisser ${t} par rider en moyenne sur la journée`, value: (s) => (s.today.riders ? Math.floor((s.today.forfaits + s.today.services) / s.today.riders) : 0), targets: (s) => { const b = cash(s) / Math.max(1, ridersBase(s)); return [1.02, 1.12, 1.25].map((k, i) => Math.max(5 + i, Math.ceil(b * k) + i)) }, win: 'Tout le monde est reparti avec un souvenir, une crêpe et un porte-clés. Le notaire a trois porte-clés. Il ne s’explique pas le troisième.', lose: 'Les visiteurs ont surtout regardé. Regarder est gratuit, le notaire a vérifié.' },
+  { id: 'roue', name: 'La plus longue journée sans pédaler', img: 'histoires/terre', from: glides, goal: (t) => `Faire ${t} descentes en Roue libre dans la journée`, value: (s) => sinceStart(s, glides), targets: () => [3, 6, 10], win: 'Les pédales n’ont pas servi une seule fois. Elles ont demandé leur journée, le notaire la leur a accordée.', lose: 'Quelqu’un a donné un petit coup de pédale. Personne n’a rien dit, mais le notaire l’a entendu.' },
 ]
 export const DARES = ['Prudent', 'Culotté', 'Déraisonnable'] as const
 /** Total de gemmes d'un record au palier atteint : faire mieux ne verse que la différence. */
@@ -65,6 +70,28 @@ export const featRank = (s: GameState, id: string) => Math.max(0, Math.min(3, Ma
 export const featsDone = (s: GameState) => FEATS.filter((f) => featRank(s, f.id) > 0).length
 export const featsOpen = (s: GameState) => levelOf(s.xp) >= FEAT_LEVEL && s.history.length >= 3 && !!s.lastDay
 export const amount = (f: Feat, n: number) => (f.unit ? `${Math.round(n).toLocaleString('fr-FR')} ${f.unit}` : String(n))
+
+/** Le carnet du notaire : une ligne de plus à chaque record homologué. La dernière sert aussi pour la suite. */
+export const NOTARY = [
+  'Un premier record. J’ai acheté un carnet. Un seul devrait suffire.',
+  'Deux records. On m’a offert une casquette du parc. Je la porte à l’envers, par neutralité.',
+  'Trois. À l’étude, on me demande où je passe mes après-midi. J’ai répondu : « En constat. »',
+  'Quatre. J’ai taillé mon crayon des deux côtés. C’est une première dans la profession.',
+  'Cinq. Un confrère prétend que tout cela n’a aucune valeur. Je lui ai envoyé une photo des tutus.',
+  'Six. J’ai rêvé que je comptais des riders pour m’endormir. Je me suis réveillé pour noter le total.',
+  'Sept. Ma mère a découpé l’article. Pour mon diplôme, elle avait seulement dit « bien ».',
+  'Huit. Le premier carnet est plein. J’ai pris le même, avec un vélo sur la couverture.',
+  'Neuf. On m’a proposé de tenter un record moi-même. J’ai refusé fermement. J’y pense depuis.',
+  'Dix. J’ai compté jusqu’à dix sans crayon. Le public a retenu son souffle, et moi aussi.',
+  'Onze. Un visiteur m’a demandé un autographe. J’ai signé en bas à droite, avec la mention « lu et approuvé ».',
+  'Douze. Une douzaine, comme les œufs. J’en prends grand soin, et je les compte tous les soirs.',
+  'Treize. Je ne suis pas superstitieux. J’ai tout de même recompté le douzième.',
+  'Quatorze. L’étude ouvre désormais à dix heures. Les héritiers comprennent très bien.',
+  'Quinze. J’ai proposé à l’ordre des notaires une tenue avec genouillères. La commission réfléchit.',
+  'Seize. Il ne reste presque rien à battre. J’ai demandé qu’on invente quelque chose, vite.',
+  'Dix-sept. Tout est homologué. J’ai fermé le carnet, je l’ai rouvert, et j’ai écrit : « Merci. » Trois exemplaires.',
+]
+export const notaryNote = (s: GameState) => { const n = featsDone(s); return n ? NOTARY[Math.min(n, NOTARY.length) - 1] : '' }
 
 /** La tentative annoncée : pour demain, ou en cours aujourd'hui. */
 export function attempt(s: GameState) {
