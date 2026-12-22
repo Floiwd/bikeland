@@ -3291,10 +3291,12 @@ describe('le projet du mois', () => {
   it('un projet fini mais oublié est payé, et deux mois de suite diffèrent', () => {
     const s = newGame()
     s.stats.races = 1; s.stats.groups = 2; s.content.counters.tours = 1; s.content.counters['questions-bonnes'] = 1
+    Object.assign(s.content.counters, { ['habitue:' + REGULARS[0].id]: 1, ['excuse:' + EXCUSES[0].id]: 1, 'photo-groupe:club': 1 })
     startMonthGoal(s)
     const seen = new Set<string>()
-    for (let m = 0; m < 40; m++) {
+    for (let m = 0; m < MONTH_KINDS.length; m++) { // tous passent avant qu’un seul ne revienne
       const was = monthGoal(s)!.id
+      expect(seen.has(was)).toBe(false)
       seen.add(was)
       if (s.day + 4 > 28) { s.day -= 28; s.year++ }
       next(s)

@@ -5,12 +5,15 @@ import { ELEMENT_MAX } from '../progress'
 import { expectedRiders, isBuilt, monthIndex } from '../sim'
 import type { GameState } from '../state'
 import { wellTold } from './askers'
+import { EXCUSES, excusesHeard } from './excuses'
+import { GROUP_PHOTOS, groupPhotos } from './groupPhoto'
 import { toursDone } from './memoirs'
+import { REGULARS, chaptersOf } from './regulars'
 
 export const MONTH_GEMS = 5
 /** Une journée réussie, pour le projet « bonne humeur ». */
 export const GOOD_DAY = 80
-const MONTH = 'projet-mois', KIND = 'projet-genre', FROM = 'projet-depart', GOAL = 'projet-but', PAID = 'projet-paye'
+const MONTH = 'projet-mois', KIND = 'projet-genre', FROM = 'projet-depart', GOAL = 'projet-but', PAID = 'projet-paye', SEEN = 'projet-vu-'
 
 interface Kind {
   id: string; name: string; ask: (n: number) => string
@@ -29,6 +32,9 @@ const elements = (s: GameState) => sum(Object.values(s.pistes).flatMap((p) => p.
 const upgradesLeft = (s: GameState) => sum((Object.keys(BUILDINGS) as BuildingId[]).filter((b) => isBuilt(s, b))
   .flatMap((b) => BUILDINGS[b].upgrades.map((u) => u.costs.length - s.buildings[b].levels[u.id])))
 const elementsLeft = (s: GameState) => sum(Object.values(s.pistes).filter((p) => p.open).map((p) => p.slots.length * (1 + ELEMENT_MAX))) - elements(s)
+const chapters = (s: GameState) => sum(REGULARS.map((x) => Math.min(chaptersOf(s, x.id), x.chapters.length)))
+const allChapters = sum(REGULARS.map((x) => x.chapters.length))
+const photos = (s: GameState) => sum(Object.keys(GROUP_PHOTOS).map((id) => groupPhotos(s, id)))
 /** L'ordre compte, la sauvegarde garde un rang : tout nouveau projet va à la fin. */
 export const MONTH_KINDS: Kind[] = [
   { id: 'visiteurs', name: 'Remplir le parc', ask: (n) => `Accueille ${n.toLocaleString('fr-FR')} riders avant la fin du mois`,
@@ -63,6 +69,18 @@ export const MONTH_KINDS: Kind[] = [
     why: ['Quelqu’un cherche les toilettes depuis mardi.', 'Un visiteur tourne autour du plan depuis dix minutes. Le plan aussi commence à douter.'],
     done: ['Tout le monde sait où aller. Le panneau se sent un peu inutile.', 'On a offert un plan à chacun. Ils le gardent en souvenir, ils n’en ont plus besoin.'],
     when: (s) => wellTold(s) > 0, goal: () => 2, value: wellTold },
+  { id: 'habitues', name: 'Prendre des nouvelles', ask: (n) => `Écoute ${n} chapitres des habitués, un cœur au-dessus de la tête`,
+    why: ['Ils viennent tous les jours. On connaît leur vélo, pas encore leur histoire.', 'Quelqu’un a commencé une phrase lundi. Il manque toujours la fin.'],
+    done: ['On sait maintenant pourquoi il regarde toujours la barrière.', 'La phrase est finie. Elle était très belle, avec un canard dedans.'],
+    when: (s) => chapters(s) > 0 && allChapters - chapters(s) >= 4, goal: () => 2, value: chapters },
+  { id: 'excuses', name: 'Relever, puis écouter', ask: (n) => `Écoute ${n} excuses de riders tombés`,
+    why: ['Personne ne tombe jamais par sa faute. On aimerait vérifier.', 'Un buisson est accusé de tout. Il mérite un procès équitable.'],
+    done: ['Verdict : le soleil, une mouche et un caillou mal élevé.', 'Le buisson est innocenté. Il a reçu un petit panneau à son nom.'],
+    when: (s) => excusesHeard(s) > 0 && EXCUSES.length - excusesHeard(s) >= 6, goal: () => 3, value: excusesHeard },
+  { id: 'photos', name: 'Souriez, tous !', ask: (n) => `Prends ${n} photos de groupe, un sourire au-dessus de la tête`,
+    why: ['Il reste un clou vide au mur de l’accueil. Il commence à se vexer.', 'Irma a nettoyé son objectif deux fois. Elle attend un prétexte.'],
+    done: ['Le clou tient un cadre. Il se tient plus droit, lui aussi.', 'Tout le monde a les yeux ouverts, sauf un. Il y en a toujours un.'],
+    when: (s) => photos(s) > 0 && Object.keys(GROUP_PHOTOS).length * 3 - photos(s) >= 18, goal: () => 2, value: photos },
 ]
 
 const read = (s: GameState, k: string) => { const v = s.content.counters[k]; return Number.isFinite(v) ? v : -1 }
@@ -99,7 +117,10 @@ export function startMonthGoal(s: GameState) {
   const last = read(s, KIND)
   // remplir le parc reste toujours possible : la liste peut donc être vide, jamais le projet
   const list = MONTH_KINDS.map((k, i) => ({ k, i })).filter(({ k, i }) => i !== last && (!k.when || k.when(s)))
-  const { k, i } = list[(key * 3) % list.length] ?? { k: MONTH_KINDS[0], i: 0 }
+  // le projet laissé de côté depuis le plus longtemps ; à égalité, le mois départage
+  const from = list.length ? Math.abs(key) % list.length : 0
+  const { k, i } = [...list.slice(from), ...list.slice(0, from)].reduce<{ k: Kind; i: number } | undefined>((a, x) => (!a || read(s, SEEN + x.i) < read(s, SEEN + a.i) ? x : a), undefined) ?? { k: MONTH_KINDS[0], i: 0 }
+  c[SEEN + i] = s.totalDays
   c[MONTH] = key
   c[KIND] = i
   c[FROM] = k.start ? k.start(s) : k.value(s, 0)
