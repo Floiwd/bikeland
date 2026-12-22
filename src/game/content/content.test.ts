@@ -195,6 +195,7 @@ import { DEEDS, scheduleDeeds } from './deeds'
 import { DEED_DILEMMAS } from './deedDilemmas'
 import { isBuilt } from '../sim'
 import { DAY_EVENTS } from './dayEvents'
+import { EVENT_LINES } from './eventLines'
 import { ECHO_EVENTS } from './dayEvents3'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
@@ -279,6 +280,16 @@ describe('événements du jour', () => {
   })
   it('un jour gris a ses propres événements', () => {
     for (const w of ['pluie', 'orage', 'nuageux'] as const) expect(EVENTS.filter((e) => e.weather?.includes(w) && !e.weather.includes('soleil')).length, w).toBeGreaterThanOrEqual(w === 'orage' ? 4 : 5)
+  })
+  it('les riders ont deux phrases à eux sur chaque événement, et les disent ce jour-là', () => {
+    expect(Object.keys(EVENT_LINES).sort()).toEqual(EVENTS.map((e) => e.id).sort())
+    const all = Object.values(EVENT_LINES).flat()
+    expect(new Set(all).size).toBe(all.length)
+    for (const x of all) { expect(x.length, x).toBeLessThanOrEqual(115); expect(x).not.toMatch(/['"]/) }
+    const s = newGame()
+    s.event = 'compet'
+    const said = new Set(Array.from({ length: 30 }, (_, id) => dayTalk(s, { id })).flat())
+    for (const x of EVENT_LINES.compet) expect(said.has(x), x).toBe(true)
   })
   it('un même événement ne revient pas avant six jours', () => {
     const s = newGame()
