@@ -23,3 +23,15 @@ export const BUILDING_EVENTS: EventDef[] = [
   { id: 'bat-piquenique', needs: 'piquenique', scene: 'habitues', name: 'Le grand pique-nique partagé', desc: 'Chacun apporte un plat. Résultat : quarante et une salades de pâtes, et une très bonne journée.', demand: 1.15, sat: 4, icon: 'sat-bon', weather: ['soleil', 'nuageux'] },
   { id: 'bat-parcenfants', needs: 'parcenfants', scene: 'fillette', name: 'Les enfants commandent', desc: 'Jusqu’à ce soir, ce sont eux qui décident de l’heure du départ. Les parents ont demandé dix minutes de plus. Refusé.', demand: 1.15, sat: 4, icon: 'riders' },
 ]
+
+/** Les jours gris ont aussi leur caractère : sans eux, la pluie n'était qu'une mauvaise nouvelle. */
+export const SKY_EVENTS: EventDef[] = [
+  { id: 'ciel-cires', weather: ['pluie'], scene: 'boue', name: 'Défilé de cirés', desc: 'Jaunes, rouges, à pois, trop grands. Le public vote à la sortie des pistes, et le sac-poubelle termine deuxième.', demand: 1.2, sat: 4, icon: 'sat-bon' },
+  { id: 'ciel-grip', weather: ['pluie'], scene: 'sprint', name: 'Le stage de terrain mouillé', desc: 'Douze confirmés ont attendu ce temps pendant trois semaines. Ils arrivent à 10 h, ravis, sous un parapluie.', demand: 1.1, sat: 2, wear: 1.15, group: { size: 12, kind: 'confirme', at: H(10) }, icon: 'riders' },
+  { id: 'ciel-chocolat', weather: ['pluie', 'orage'], needs: 'cafe', scene: 'cafetiere', name: 'Tournée de chocolats chauds', desc: 'Les vitres du café sont couvertes de buée et de petits vélos dessinés au doigt. Personne n’est pressé de repartir.', demand: 1.1, sat: 5, icon: 'sat-bon' },
+  { id: 'ciel-abri', weather: ['orage'], scene: 'habitues', name: 'Tous sous le même auvent', desc: 'Trente inconnus attendent la fin de l’averse. À la première éclaircie, ils sont une équipe, avec un nom et un cri.', demand: 1.1, sat: 5, icon: 'riders' },
+  { id: 'ciel-compteurs', weather: ['orage'], scene: 'mecanos', name: 'Compter après l’éclair', desc: 'Un mécano apprend aux enfants à compter les secondes jusqu’au tonnerre. Ils comptent maintenant tout, même les virages.', demand: 1.05, sat: 3, icon: 'personnel' },
+  { id: 'ciel-boueux', weather: ['pluie', 'nuageux'], needs: 'photo', scene: 'boue', name: 'Portraits de boue', desc: 'Le studio photographie chacun avant d’essuyer. Certaines familles ne se sont reconnues qu’au casque.', demand: 1.2, sat: 3, icon: 'marketing' },
+  { id: 'ciel-gris', weather: ['nuageux'], scene: 'debutantes', name: 'La lumière des photographes', desc: 'Ni ombre ni éblouissement : on voit enfin où l’on met ses roues. Les débutants osent, les autres se vantent moins.', demand: 1.15, sat: 3, icon: 'cloud' },
+  { id: 'ciel-pari', weather: ['nuageux'], scene: 'randonneurs', name: 'Pleuvra, pleuvra pas', desc: 'Le parc est coupé en deux camps, et l’enjeu est une tournée de gaufres. On n’a jamais autant regardé en l’air.', demand: 1.15, sat: 2, icon: 'cloud' },
+]
