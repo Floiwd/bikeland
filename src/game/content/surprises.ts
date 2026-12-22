@@ -1,5 +1,5 @@
 // Posé là : un jour sur deux, quelque chose attend au bord d'une piste. Personne ne sait comment c'est arrivé ; on le touche pour le ramasser.
-import { tip } from './tips'
+import { tip, tipWords } from './tips'
 import type { GameState } from '../state'
 import { PISTES, WORLD_ID, levelOf, pointDirAt, pathLength, type Pt, type WorldId } from '../data'
 import { addJournal } from './state'
@@ -91,7 +91,10 @@ export function announceSurprise(s: GameState) {
   if (!now || num(s, 'annonce') === s.totalDays) return
   s.content.counters[K + 'annonce'] = s.totalDays
   const nth = Math.floor(Math.abs(s.totalDays) / 2) // un objet un jour sur deux
-  s.news.push({ title: SPOTTED_TITLES[nth % SPOTTED_TITLES.length], text: tip(s, 'objet') ? `Un rider signale un objet au bord de la piste, sur « ${now.piste} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.` : SPOTTED[nth % SPOTTED.length].replace('{x}', now.piste), img: 'histoires/carnet', minor: true })
+  const words = tip(s, 'objet')
+    ? tipWords(s, 'objet', now.piste)
+    : { title: SPOTTED_TITLES[nth % SPOTTED_TITLES.length], text: SPOTTED[nth % SPOTTED.length].replace('{x}', now.piste) }
+  s.news.push({ ...words, img: 'histoires/carnet', minor: true })
 }
 export function pickSurprise(s: GameState, x: number, y: number, reach: number): { item: Surprise; first: boolean; gems: number; title: string; text: string } | null {
   const now = surprise(s)

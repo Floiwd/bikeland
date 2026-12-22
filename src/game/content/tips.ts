@@ -15,6 +15,11 @@ export function tip(s: GameState, id: string, max = TIP_MAX): boolean {
 }
 /** Chaque rappel d'un même geste a ses mots : relire la même annonce trois matins de suite donne envie de ne plus rien lire. `{x}` : une piste, un nom. */
 export const TIP_WORDS: Record<string, [title: string, text: string][]> = {
+  objet: [
+    ['Un objet au bord du chemin', 'Un rider signale quelque chose au bord de la piste, sur « {x} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.'],
+    ['Qui a laissé ça là ?', 'Encore un objet, cette fois sur « {x} ». Personne n’y a touché : on garde ce plaisir pour toi. Il attend sur la carte.'],
+    ['Ça brille, ou ça dépasse', 'Deux riders ont freiné sur « {x} » et se disputent : une casserole, ou un casque ? Touche l’objet sur la carte, et tranche.'],
+  ],
   descente: [
     ['Et si tu descendais ?', 'Ton vélo t’attend au départ. Dans Pistes, ouvre la fiche « {x} » et touche « Rouler ».'],
     ['Ton vélo a pris la poussière', 'L’équipe se demande si tu sais en faire. Dans Pistes, la fiche « {x} » a un bouton « Rouler ».'],
