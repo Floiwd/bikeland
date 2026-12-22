@@ -4,6 +4,7 @@ import { MEMOIRS, chapterHeard } from './memoirs'
 import { ENCOUNTERS } from './encounters'
 import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
+import { LEAP_BOOK, bestOf } from './leap'
 import { SKY as CONSTELLATIONS, skyFound } from './sky'
 import { caseBack } from './detective'
 import { HOSTING, isFriend } from './hosting'
@@ -125,6 +126,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'ciel', name: 'Carnet du ciel', found: skyFound,
     note: 'Tous les trois jours, à l’observatoire, Aïssatou te confie une constellation à retrouver. Ces étoiles existent vraiment, à la même place.',
     items: CONSTELLATIONS.map((c) => ({ key: c.id, name: c.name, img: 'histoires/telescope', hint: 'Une séance à l’observatoire', back: c.tale, sky: c.id })),
+  },
+  {
+    id: 'cris', name: 'Le cahier des cris', found: (s, key) => { const [id, at] = key.split(':'); return bestOf(s, id) >= Number(at) },
+    note: 'Tous les trois jours, à l’airbag, Yolande note le cri d’un élève différent. Un vrai tour ouvre sa page, un dix la termine.',
+    items: LEAP_BOOK.map((x) => ({ key: `${x.id}:${x.at}`, name: x.title, img: x.img, hint: x.at === 10 ? `Un cri à 10 avec ${x.name}` : `Un tour bien posé avec ${x.name}`, back: `Yolande : ${x.text}` })),
   },
   {
     id: 'enquetes', name: 'Affaires classées', found: (s, key) => casesClosed(s) > Number(key),

@@ -23,7 +23,7 @@ export function landing({ push, turns }: Leap): { how: Landing; full: number; no
   const full = Math.round(turns), off = Math.abs(turns - full), how = off <= CLEAN ? 'net' : off <= CROOKED ? 'travers' : 'plat'
   if (how === 'plat') return { how, full: 0, note: 1 }
   const note = Math.min(10, 3 + 3 * full + (push === 1 ? 1 : 0))
-  return how === 'net' ? { how, full, note } : { how, full: 0, note: Math.max(2, note - 3) }
+  return how === 'net' ? { how, full, note } : { how, full: 0, note: Math.max(2, Math.min(5, note - 3)) }
 }
 export const leapGems = (note: number) => (note >= 10 ? 4 : note >= 9 ? 3 : note >= 6 ? 2 : note >= 4 ? 1 : 0)
 
@@ -43,8 +43,23 @@ const HELLO: Record<string, string> = {
   aldebert: 'Aucun membre de ma famille n’a quitté le sol depuis la montgolfière.',
   honorine: 'À mon âge, on ne saute plus. On décolle.',
 }
-/** L'élève de la séance : pas le même que le jour d'avant au pumptrack. */
-export const leaper = (s: GameState) => { const p = PUMPERS[(Math.floor(today(s) / LEAP_REST) + 2) % PUMPERS.length]; return { id: p.id, name: p.name, hello: HELLO[p.id] } }
+/** L'élève de la séance : chacun son tour, d'une séance à l'autre. */
+export const leaper = (s: GameState) => { const p = PUMPERS[num(s, 'seances') % PUMPERS.length]; return { id: p.id, name: p.name, hello: HELLO[p.id] } }
+/** Le plus beau cri de cet élève, de 0 à 10. */
+export const bestOf = (s: GameState, id: string) => Math.min(10, num(s, 'cri:' + id))
+/** Le cahier de Yolande : pour chaque élève, le premier vrai cri, puis le dix. */
+export const LEAP_BOOK: { id: string; name: string; at: number; title: string; img: string; text: string }[] = ([
+  ['suzon', 6, 'Le premier tour de Suzon', 'Six ou sept, dans les aigus. Elle a demandé si son frère avait vu. Il avait vu. Il apprend à compter jusqu’à deux.'],
+  ['suzon', 10, 'Suzon, deux fois', 'Dix. « J’avais dit deux. » Son frère a porté le vélo jusqu’à la voiture, sans qu’on lui demande.'],
+  ['bastien', 6, 'Bastien décroche', 'Un cri de réunion qui se termine plus tôt. La cravate est arrivée après lui.'],
+  ['bastien', 10, 'Bastien, injoignable', 'Dix. Il a rappelé le bureau, toujours assis sur le coussin. Il a dit : « Je vais avoir du retard. Longtemps. »'],
+  ['fanny', 6, 'Fanny crie de joie', 'Je suis allée voir quand même. C’était bien de la joie. Il y en avait partout.'],
+  ['fanny', 10, 'Fanny, les yeux ouverts', 'Dix. Elle m’a avoué que d’habitude elle les ferme. Cette fois, elle a tout vu, et elle veut revoir.'],
+  ['aldebert', 6, 'Aldebert quitte le sol', 'Un cri à particule. Il s’est excusé auprès du coussin, puis il lui a serré un coin.'],
+  ['aldebert', 10, 'Aldebert, plus haut que la montgolfière', 'Dix. Il va faire ajouter un cadre dans l’escalier du manoir, entre l’ancêtre à la montgolfière et celui qui l’avait lâchée.'],
+  ['honorine', 6, 'Honorine décolle', 'Très beau cri. Elle ne l’a pas entendu, c’était sa mauvaise oreille. Je le lui ai refait.'],
+  ['honorine', 10, 'Honorine en orbite', 'Dix. Son club de tricot l’attendait en bas avec une banderole. La banderole était tricotée.'],
+] as const).map(([id, at, title, text]) => ({ id, at, title, text, name: PUMPERS.find((p) => p.id === id)!.name, img: `eleves/${id}-${at === 10 ? 'diplome' : 'roule'}` }))
 
 /** Ce que Yolande dit du plus beau cri de la séance : raté, timide, franc, énorme, parfait. */
 export const LEAP_TALK: string[][] = [
@@ -60,6 +75,9 @@ export function finishLeaps(s: GameState, leaps: Leap[]): LeapEnd | null {
   if (!leapOpen(s) || leapWait(s) || !leaps.length) return null
   const marks = leaps.slice(0, LEAPS).map(landing), best = Math.max(...marks.map((m) => m.note)), turns = marks.reduce((n, m) => n + m.full, 0)
   const gems = leapGems(best), record = best > leapBest(s), c = s.content.counters, lines = LEAP_TALK[rank(best)]
+  const who = leaper(s).id
+  if (best > bestOf(s, who)) c['saut-cri:' + who] = best
+  c['saut-seances'] = num(s, 'seances') + 1
   c['saut-jour'] = today(s) + 1
   c['saut-tours'] = leapTurns(s) + turns
   if (record) c['saut-record'] = best

@@ -1,6 +1,6 @@
 // Le grand saut, à l'airbag : on appuie au bord du tremplin, on garde le doigt posé pour tourner, on lâche pour se poser à plat.
 import { useEffect, useRef, useState } from 'react'
-import { LEAPS, SPIN, GRACE, airTime, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff, type Landing, type Leap as Jump } from '../../game/content/leap'
+import { LEAPS, SPIN, GRACE, airTime, bestOf, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff, type Landing, type Leap as Jump } from '../../game/content/leap'
 import { KEEPERS } from '../../game/content/keepers'
 import { WORLD_ID } from '../../game/data'
 import type { Engine } from '../../game/engine'
@@ -163,7 +163,7 @@ function Session({ engine: e }: { engine: Engine }) {
       <h2>{fr(`${who.name} regarde le coussin`)}</h2>
       <p>{fr(`« ${who.hello} »`)}</p>
       <p>{fr('Appuie juste au bord du tremplin, garde le doigt posé pour tourner, et lâche quand le vélo est droit.')}</p>
-      <p className="muted small">{fr(`${LEAPS} sauts. ${WHO} note le cri, de un à dix, et garde le meilleur.`)}</p>
+      <p className="muted small">{fr(`${LEAPS} sauts. ${WHO} note le cri, de un à dix, et garde le meilleur.${bestOf(e.state, who.id) ? ` Celui de ${who.name}, pour l’instant : ${bestOf(e.state, who.id)}.` : ''}`)}</p>
       <button className="btn gold wide" onClick={() => { haptic('light'); setGoing(true) }}>C’est parti</button>
       <button className="btn ghost wide mud-later" onClick={close}>Plus tard</button>
     </Modal>
