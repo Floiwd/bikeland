@@ -17,6 +17,7 @@ import { CHRONICLES_4 } from './chronicles4'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
+import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, tellLegends } from './legends'
 import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
 import { GROUPS } from '../bookings'
 import { SOUVENIRS } from './souvenirs'
@@ -815,5 +816,30 @@ describe('gazette', () => {
     const s = played()
     const w = { days: 7, riders: 700, sat: 70, top: s.history[0], before: { days: 7, riders: 400, sat: 60 } }
     for (const a of ANGLES) expect(a.title(s, w) + a.lead(s, w), a.id).not.toMatch(/undefined|NaN/)
+  })
+})
+
+describe('légendes des pistes', () => {
+  it('quatre chapitres par piste, sur les trois montagnes', () => {
+    expect(Object.keys(LEGENDS.alpes)).toEqual(PISTES.map((p) => p.id))
+    for (const w of [LEGENDS.canyon, LEGENDS.ile]) expect(Object.keys(w)).toEqual(['t1', 't2', 't3'])
+    const all = Object.values(LEGENDS).flatMap((w) => Object.values(w).flat())
+    expect(new Set(all).size).toBe(44)
+  })
+  it('se dévoile dans l’ordre, un chapitre par soir, et reste acquise', () => {
+    const s = newGame()
+    const gems = s.gems
+    const p = s.pistes.lac
+    expect(legendKnown(s, 'lac')).toBe(1)
+    p.lit = true
+    tellLegends(s)
+    expect(legendKnown(s, 'lac')).toBe(1)
+    p.slots = p.slots.map(() => 'virage')
+    p.lv = p.slots.map(() => 1)
+    for (const n of [2, 3, 4, 4]) { tellLegends(s); expect(legendKnown(s, 'lac')).toBe(n) }
+    expect(legendNext(s, 'lac')).toBeUndefined()
+    expect(s.gems).toBe(gems + 3 * LEGEND_GEMS)
+    p.slots = p.slots.map(() => null)
+    expect(legendKnown(deserialize(serialize(s))!, 'lac')).toBe(4)
   })
 })
