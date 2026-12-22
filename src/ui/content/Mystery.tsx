@@ -1,6 +1,6 @@
 // L'enquête en cours, dans l'onglet Vie : les indices, les suspects, et le moment d'accuser.
 import { useState } from 'react'
-import { CASES, MYSTERY_IMG, casesClosed, casesSolved, openCase, type Verdict } from '../../game/content/mystery'
+import { CASES, MYSTERY_IMG, casesClosed, casesSolved, lineUp, openCase, type Verdict } from '../../game/content/mystery'
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
@@ -35,7 +35,7 @@ export function Mystery({ engine: e }: { engine: Engine }) {
       <div className="dog-head"><img src={contentImg(file.img)} alt="" /><div><h3>{fr(file.title)}</h3><p>{fr(file.ask)}</p></div></div>
       <ol>{file.clues.map((c, i) => <li key={c} className={i < clues ? '' : 'later'}>{fr(i < clues ? c : i === clues ? 'Prochain indice demain matin.' : 'Et un dernier après-demain.')}</li>)}</ol>
       <div className="suspects" role="group" aria-label="Les suspects">
-        {file.suspects.map((x, i) => <button key={x.name} className={'choice' + (who === i ? ' on' : '')} aria-pressed={who === i} onClick={() => { haptic('light'); setWho(who === i ? null : i) }}><b>{fr(x.name)}</b><small>{fr(x.trait)}</small></button>)}
+        {lineUp(file).map((i) => { const x = file.suspects[i]; return <button key={x.name} className={'choice' + (who === i ? ' on' : '')} aria-pressed={who === i} onClick={() => { haptic('light'); setWho(who === i ? null : i) }}><b>{fr(x.name)}</b><small>{fr(x.trait)}</small></button> })}
       </div>
       {who !== null && <button className="btn gold wide" onClick={() => { const r = e.accuse(who); setWho(null); if (r) setEnd(r) }}>{fr(`Accuser : ${file.suspects[who].name}`)}</button>}
       <p className="muted small">{fr(`Tu n’accuses qu’une fois. Aujourd’hui : +${gems} gemmes si tu as raison${clues < 3 ? ', moins demain' : ''}.`)}</p>

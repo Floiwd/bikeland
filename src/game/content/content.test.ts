@@ -25,7 +25,8 @@ import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
-import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, openCase, tickMystery } from './mystery'
+import { LOCAL_CASES } from './mystery2'
+import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, lineUp, openCase, tickMystery } from './mystery'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
@@ -1584,15 +1585,19 @@ describe('carnet nature', () => {
 describe('les enquêtes', () => {
   const start = () => { const s = newGame(); s.xp = 1e6; s.totalDays = 10; tickMystery(s); return s }
   it('chaque affaire a quatre suspects, trois indices et un seul coupable possible', () => {
-    expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length)
-    for (const c of CASES) {
+    const every = [...CASES, ...LOCAL_CASES.canyon, ...LOCAL_CASES.ile]
+    expect(CASES).toHaveLength(16)
+    expect(new Set(every.map((c) => c.id)).size).toBe(every.length)
+    for (const c of every) {
       expect(new Set(c.out).size, c.id).toBe(3)
       expect(new Set(c.suspects.map((x) => x.name)).size).toBe(4)
       expect(files.has(`/public/art/${c.img}.png`), c.img).toBe(true)
       for (const t of [...c.clues, ...c.suspects.map((x) => x.trait)]) expect(t.length, t).toBeLessThanOrEqual(90)
       for (const t of [c.ask, c.truth]) expect(t.length, t).toBeLessThanOrEqual(170)
     }
-    for (const i of [0, 1, 2, 3]) expect(CASES.filter((c) => culprit(c) === i).length, `place ${i}`).toBeGreaterThan(0)
+    for (const c of CASES) expect([...lineUp(c)].sort()).toEqual([0, 1, 2, 3])
+    const at = CASES.map((c) => lineUp(c).indexOf(culprit(c)))
+    for (const i of [0, 1, 2, 3]) expect(at.filter((x) => x === i).length, `place ${i} : ${at}`).toBeGreaterThan(2) // aucune place ne trahit le coupable
   })
   it('un indice par jour, une seule accusation, et moins de gemmes quand on attend', () => {
     const s = start(), gems = s.gems
