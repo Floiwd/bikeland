@@ -24,6 +24,7 @@ const ART_SCALE = 0.5 // sprites dessinés à l'échelle du fond (×2)
 const CABLE_H = 38 // hauteur du câble du télésiège
 const CABLE_GAP = 11 // écart entre câble montant et descendant
 const SEAT_SCALE = 0.19
+const ELEMENT_SCALE = 0.23
 const BUILDING_SCALE = 0.72 // bâtiments un peu agrandis : le village a de la place
 
 /** Ombre douce au sol, étirée vers le bas à droite comme sur la planche de style. */
@@ -54,10 +55,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   })
 
   // ---------- Chargement des images ----------
-  const SKIP = /^(rider|pro|star)\d$/ // remplacés par l'atlas animé
+  // remplacés par l'atlas animé
+  const SKIP = /^((rider|pro|star)\d|minibus|siege|virage|bosses|passerelle|table|stepdown|rockgarden|drop|wallride|gap|northshore)$/
   const base = import.meta.env.BASE_URL + 'art/'
   const files: Record<string, string> = { background: base + BG_FILE }
-  for (const [k, v] of Object.entries(art.sprites)) if (!SKIP.test(k) && k !== 'minibus' && k !== 'siege') files[k] = base + v.file
+  for (const [k, v] of Object.entries(art.sprites)) if (!SKIP.test(k)) files[k] = base + v.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
   for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent']) files[k] = `${base}ui/${k}.png`
   const [tex, frames] = await Promise.all([loadTextures(files, ['background'], onProgress), loadAtlas(base)])
@@ -114,8 +116,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const lotViews: Container[] = []
   const chantierBars: { g: Graphics; lotId: string; total: number }[] = []
   function drawLots() {
-    for (const c of lotViews.splice(0)) c.destroy({ children: true })
-    labels.removeChildren().forEach((c) => c.destroy({ children: true }))
+    for (const c of lotViews.splice(0)) c.destroy({ children: true, context: true })
+    labels.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
     for (const g of windowGlows.splice(0)) g.destroy()
     chantierBars.length = 0
     const s = engine.state
@@ -310,8 +312,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   function drawPistes() {
     const s = engine.state
     overlay.clear()
-    signs.removeChildren().forEach((c) => c.destroy())
-    slotsLayer.removeChildren().forEach((c) => c.destroy())
+    signs.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
+    slotsLayer.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
     for (const sp of elementSprites.splice(0)) sp.destroy()
 
     for (const sp of overlaySprites.splice(0)) sp.destroy()
@@ -398,11 +400,17 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       if (!st.open) continue
       const len = pathLength(def.path)
       def.slots.forEach((frac, i) => {
-        const p = pointAt(def.path, len * frac)
+        const p = pointDirAt(def.path, len * frac)
         const el = st.slots[i]
         if (el) {
-          const sp = placed(el as SpriteKey, p.x, p.y, ART_SCALE * 0.8)
-          sp.zIndex = p.y - 1
+          const f = frames['el-' + el]
+          const sp = new Sprite(f)
+          sp.anchor.copyFrom(f.defaultAnchor!)
+          sp.position.set(p.x, p.y)
+          // l'aménagement est tourné dans le sens de la descente
+          const natural = el === 'gap' || el === 'northshore' ? -1 : 1
+          sp.scale.set(ELEMENT_SCALE * (p.dx * natural < 0 ? -1 : 1), ELEMENT_SCALE)
+          sp.zIndex = p.y - 26 // les riders passent toujours par-dessus
           onTap(sp, () => engine.showToast(`${elementById(el).name} (+${elementById(el).fun} de fun)`))
           depth.addChild(sp)
           elementSprites.push(sp)
@@ -444,7 +452,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     return sp
   }
   function drawLifts() {
-    liftLayer.removeChildren().forEach((c) => c.destroy())
+    liftLayer.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
     for (const sp of liftSeats.splice(0)) sp.sp.destroy()
     const s = engine.state
     for (const id of Object.keys(LIFTS) as LiftId[]) {

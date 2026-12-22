@@ -14,18 +14,18 @@ const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
 const ON_FOOT = new Set<Rider['phase']>(['toCaisse', 'queueCaisse', 'atCaisse', 'toService', 'atService', 'toLocation', 'atLocation'])
 
 /** Comportement sur chaque aménagement : hauteur du saut, demi-longueur de la zone (unités du monde). */
-type Feature = { type: 'jump' | 'berm' | 'bump' | 'wood'; h: number; half: number; trick?: boolean }
+type Feature = { type: 'jump' | 'berm' | 'bump' | 'wood'; h: number; half: number; trick?: boolean; deck?: number }
 const FEATURES: Record<string, Feature> = {
-  table: { type: 'jump', h: 17, half: 25, trick: true },
-  stepdown: { type: 'jump', h: 13, half: 23 },
-  drop: { type: 'jump', h: 15, half: 24, trick: true },
-  gap: { type: 'jump', h: 24, half: 32, trick: true },
-  virage: { type: 'berm', h: 1, half: 20 },
-  wallride: { type: 'berm', h: 8, half: 20 },
-  bosses: { type: 'bump', h: 5, half: 17 },
-  rockgarden: { type: 'bump', h: 3, half: 17 },
-  passerelle: { type: 'wood', h: 4, half: 16 },
-  northshore: { type: 'wood', h: 7, half: 17 },
+  table: { type: 'jump', h: 17, half: 30, trick: true },
+  stepdown: { type: 'jump', h: 6, half: 30, deck: 20 },
+  drop: { type: 'jump', h: 6, half: 30, trick: true, deck: 19 },
+  gap: { type: 'jump', h: 25, half: 36, trick: true },
+  virage: { type: 'berm', h: 3, half: 24 },
+  wallride: { type: 'berm', h: 11, half: 24 },
+  bosses: { type: 'bump', h: 7, half: 23 },
+  rockgarden: { type: 'bump', h: 4, half: 22 },
+  passerelle: { type: 'wood', h: 10, half: 23 },
+  northshore: { type: 'wood', h: 14, half: 24 },
 }
 interface Spot extends Feature { rem: number; i: number }
 
@@ -266,14 +266,21 @@ export class RidersLayer {
       if (u < -0.35 || u > 1.35) continue
       if (f.type === 'jump') {
         if (u < 0 || u > 1) { pose = 'bas'; tilt = 0; break } // compression avant, réception après
+        const power = r.kind === 'confirme' ? 1 : 0.7
+        if (f.deck) {
+          // on roule sur la plateforme, puis on s'élance dans le vide
+          const edge = 0.5
+          if (u < edge) { h = f.deck * Math.min(1, u / 0.2); break }
+          const q = (u - edge) / (1 - edge)
+          h = f.deck * (1 - q * q) + 4 * q * (1 - q) * f.h * power
+        } else h = 4 * u * (1 - u) * f.h * power
         air = true
-        h = 4 * u * (1 - u) * f.h * (r.kind === 'confirme' ? 1 : 0.7)
         const trick = f.trick && r.kind === 'confirme' && hash(r.id * 7 + f.i + r.runsLeft * 13) < 0.45
-        pose = trick && u > 0.22 && u < 0.8 ? 'whip' : 'saut'
+        pose = trick && u > (f.deck ? 0.6 : 0.22) && u < 0.8 ? 'whip' : 'saut'
         tilt = v.dir * (0.16 - u * 0.4) // le nez monte puis plonge
         shadow = 0.9
       } else if (u >= 0 && u <= 1) {
-        const ease = Math.min(1, u * 5, (1 - u) * 5)
+        const ease = Math.sin(Math.min(1, u * 3.4, (1 - u) * 3.4) * (Math.PI / 2))
         if (f.type === 'berm') { pose = 'penche'; tilt = 0; h = f.h * ease }
         else if (f.type === 'wood') h = f.h * ease
         else {

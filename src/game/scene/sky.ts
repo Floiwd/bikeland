@@ -127,7 +127,7 @@ export class Sky {
       c.sp.x += c.speed * dt
       const half = Math.abs(c.sp.width) / 2
       if (c.sp.x - half > MAP.x + MAP.w) c.sp.x = MAP.x - half
-      const a = c.kind === 'shadow' ? cover * (1 - this.night) : c.kind === 'cloud' ? 0.8 : wet ? 0.3 : 0
+      const a = c.kind === 'shadow' ? cover * (1 - this.night) : c.kind === 'cloud' ? 0.8 : wet ? 0.2 : 0
       c.sp.alpha += (a - c.sp.alpha) * Math.min(1, dt)
       c.sp.visible = c.sp.alpha > 0.01
     }

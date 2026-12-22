@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Fabrique l'atlas des animations à partir des planches IA (fond transparent, grille 4×3).
 
-Usage : python3 scripts/atlas.py <dossier des planches>
-Les planches sont dans le dossier partagé du projet : sprites/planches-animation/.
+Usage : python3 scripts/atlas.py <dossier des planches> <dossier des sprites hd>
+Ils sont dans le dossier partagé du projet : sprites/planches-animation/ et sprites/hd/.
 Produit public/art/anim.webp, public/art/nuages.webp et src/game/atlas.json
 (chaque image : [x, y, largeur, hauteur, ancre x, ancre y]).
 """
 import json, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 
-SRC = Path(sys.argv[1])
+SRC, HD = Path(sys.argv[1]), Path(sys.argv[2])
 ROOT = Path(__file__).resolve().parent.parent
 POSES = ['roule1', 'roule2', 'bas', 'penche', 'face', 'dos', 'saut', 'whip', 'chute', 'marche1', 'marche2', 'victoire']
 SCALE = 0.42
@@ -84,6 +84,21 @@ for n, im in zip(['siege0', 'siege2', 'siege4'], transport):
     frames[n] = (trim(im, 0.4), 0.6, 0.06)  # ancre : pince sur le câble
 for n, im in zip(['navette-dos', 'navette-face', 'navette-haut'], transport[3:]):
     frames[n] = (trim(im, 0.42), 0.5, 0.72)
+
+# aménagements de piste : bords de la dalle fondus dans le terrain
+art = json.loads((ROOT / 'src/game/art.json').read_text())['sprites']
+for n in ['virage', 'bosses', 'passerelle', 'table', 'stepdown', 'rockgarden', 'drop', 'wallride', 'gap', 'northshore']:
+    im = Image.open(HD / f'{n}.png').convert('RGBA')
+    im = im.resize((330, round(im.height * 330 / im.width)), Image.LANCZOS)
+    big = Image.new('RGBA', (im.width + 20, im.height + 20))
+    big.paste(im, (10, 10))
+    a = big.getchannel('A')
+    soft = a.filter(ImageFilter.GaussianBlur(5)).point(lambda v: max(0, min(255, round((v - 118) * 2.6))))
+    # seul le sol (moitié basse) est fondu : le bois et les bosses gardent un bord net
+    ground = Image.linear_gradient('L').resize(big.size).point(lambda v: max(0, min(255, (v - 70) * 3)))
+    big.putalpha(Image.composite(ImageChops.multiply(a, soft), a, ground))
+    big = big.crop((10, 10, 340, 10 + im.height)).convert('RGBa').resize((200, round(im.height * 200 / 330)), Image.LANCZOS).convert('RGBA')
+    frames[f'el-{n}'] = (big, *art[n]['footCenter'])
 
 
 def pack(items, width):
