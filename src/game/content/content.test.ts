@@ -146,7 +146,8 @@ import { MORE_AHEAD } from './ahead2'
 import { MORE_SEEN, MORE_THEME, PARK_TALK, say } from './parkTalk'
 import { AHEAD, PLACE, SEEN, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, NOTARY, notaryNote, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
-import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
+import { ALL_NIGHTS, NIGHTS, NIGHT_GEMS, NIGHT_HOUR, nightAgain, nightMoment, nightsAgain, nightsSeen } from './nights'
+import { NIGHTS_AGAIN, WHITE_NIGHT } from './nightsAgain'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog, secretsRead } from './dog'
 import { SECRET, SECRET_GEMS, secretAt } from './dogSecret'
@@ -3038,6 +3039,32 @@ describe('carnet de nuit', () => {
     for (let i = 0; i < 30; i++) { s.totalDays++; nightMoment(s, () => 0) }
     expect(nightsSeen(s)).toBe(NIGHTS.length)
     for (const n of NIGHTS) expect(files.has(`/public/art/${n.img}.png`), n.id).toBe(true)
+  })
+  it('le carnet plein : chaque soirée revient une fois, puis la nuit blanche', () => {
+    expect(Object.keys(NIGHTS_AGAIN).sort()).toEqual(ALL_NIGHTS.map((n) => n.id).sort())
+    for (const n of ALL_NIGHTS) {
+      const a = NIGHTS_AGAIN[n.id]
+      expect(a.name).not.toBe(n.name)
+      expect(a.text.length, a.name).toBeLessThanOrEqual(180)
+      expect(a.text).not.toMatch(/['"]/)
+    }
+    const s = newGame()
+    Object.assign(s, { time: NIGHT_HOUR + 1, weather: 'soleil' })
+    Object.assign(s.pistes[PISTES[0].id], { open: true, lit: true })
+    NIGHTS.forEach((n, i) => { s.content.counters['nuit:' + n.id] = 100 - i })
+    s.totalDays = 100
+    const oldest = [...NIGHTS].reverse().find((n) => !n.rain)!, gems = s.gems
+    expect(nightMoment(s, () => 0)!.name).toBe(NIGHTS_AGAIN[oldest.id].name)
+    expect([nightAgain(s, oldest.id), s.gems - gems, nightsSeen(s)]).toEqual([true, NIGHT_GEMS, NIGHTS.length])
+    for (let i = 0; i < 40; i++) { s.totalDays++; nightMoment(s, () => 0) }
+    expect(nightsAgain(s)).toBe(NIGHTS.filter((n) => !n.rain).length) // celles de la pluie attendent la pluie
+    s.weather = 'pluie'
+    for (let i = 0; i < 5; i++) { s.totalDays++; nightMoment(s, () => 0) }
+    expect(nightsAgain(s)).toBe(NIGHTS.length)
+    s.weather = 'soleil'; s.totalDays++
+    expect(nightMoment(s, () => 0.99)!.name).toBe(WHITE_NIGHT.name)
+    s.totalDays++
+    expect(nightMoment(s, () => 0)).toBeNull()
   })
 })
 
