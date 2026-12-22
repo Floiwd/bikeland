@@ -435,6 +435,14 @@ export const crowdSize = (s: GameState) => Math.max(1, expectedRiders(s) / CROWD
 /** Personnes présentes dans le parc en ce moment. */
 export const visitors = (s: GameState) => s.riders.reduce((a, r) => a + (r.n ?? 1), 0)
 
+/** Humeur à l'arrivée : les équipements aident de moins en moins, et un parc connu est attendu au tournant. */
+export function arrivalSat(s: GameState): number {
+  const perk = satPerk(s)
+  return 70 + (25 * perk) / (perk + 25) - Math.min(15, parkLevel(s) * 0.4)
+}
+/** Place prise par un rider dans les files, la navette et les services : un groupe nombreux en prend plus. */
+const loadOf = (r: Rider) => Math.pow(r.n ?? 1, 0.3)
+
 function spawnRider(s: GameState, kind?: 'debutant' | 'confirme', crowd = 1) {
   const half = s.time >= HALF_DAY_MIN
   const k = kind ?? (Math.random() < 0.5 ? 'debutant' : 'confirme')
@@ -457,7 +465,7 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme', crowd = 1) {
     n: Math.floor(crowd + Math.random()),
     rents: k === 'debutant' && Math.random() < 0.6,
     half,
-    sat: Math.min(100, 70 + satPerk(s)),
+    sat: arrivalSat(s),
     lane: (Math.random() - 0.5) * 10,
     cur: 0,
     tx: 0,
@@ -588,7 +596,7 @@ function afterRun(s: GameState, r: Rider) {
   st.cond = Math.max(0, st.cond - 0.35 * wearTalent(s))
   const fun = pisteFun(s, r.pisteId!)
   const secours = isBuilt(s, 'secours')
-  r.sat += fun * 1.2 - 3 + (r.night ? 4 : 0) + WEATHER[s.weather].sat + (secours ? 0.5 + upgradeValue(s, 'secours', 'quad') * 0.3 : 0)
+  r.sat += (16 * fun) / (fun + 40) - 3 + (r.night ? 4 : 0) + WEATHER[s.weather].sat + (secours ? 0.5 + upgradeValue(s, 'secours', 'quad') * 0.3 : 0)
   // chute : plus fréquente sur piste abîmée et pour les débutants sur piste difficile
   const crash = (st.cond < 30 ? 0.15 : 0.03) + (r.kind === 'debutant' && def(r.pisteId!).level !== 'verte' ? 0.05 : 0)
   if (Math.random() < crash) r.sat -= secours ? 8 / (1 + upgradeValue(s, 'secours', 'equipe')) : 10
@@ -713,17 +721,17 @@ export function tick(s: GameState, dt: number) {
       case 'queueCaisse':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 10) r.sat -= 0.25 * dt
+        if (r.timer > 10) r.sat -= 0.5 * dt
         break
       case 'queueLift':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 15) r.sat -= 0.2 * dt
+        if (r.timer > 15) r.sat -= 0.4 * dt
         break
       case 'queueNavette':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 15) r.sat -= 0.2 * dt
+        if (r.timer > 15) r.sat -= 0.4 * dt
         break
     }
   }
@@ -749,18 +757,18 @@ export function tick(s: GameState, dt: number) {
     const r = byId.get(id)
     if (!r) continue
     r.phase = 'atCaisse'
-    s.caisseServing.push({ id, t: CAISSE_SERVICE })
+    s.caisseServing.push({ id, t: CAISSE_SERVICE * loadOf(r) })
   }
   layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 7, y: 8 }, 16)
 
   // --- services ---
-  for (const [b, slots] of Object.entries(s.serviceSlots) as [BuildingId, { id: number; t: number }[]][]) {
+  for (const [b, slots] of Object.entries(s.serviceSlots) as [BuildingId, { id: number; t: number; load?: number }[]][]) {
     for (const slot of slots) slot.t -= dt
     for (const slot of slots.filter((x) => x.t <= 0)) {
       const r = byId.get(slot.id)
       if (!r) continue
       const def = BUILDINGS[b].service!
-      r.sat += def.gain + (def.bonus ? upgradeValue(s, b, def.bonus) : 0) + (def.price ? upgradeValue(s, b, def.price) * 0.15 : 0)
+      r.sat += def.gain + (def.bonus ? upgradeValue(s, b, def.bonus) : 0) + (def.price ? Math.min(8, upgradeValue(s, b, def.price) * 0.15) : 0)
       r.needs.shift()
       next(s, r)
     }
@@ -794,15 +802,17 @@ export function tick(s: GameState, dt: number) {
   const cap = upgradeValue(s, 'navette', 'places')
   const vit = upgradeValue(s, 'navette', 'vitesse')
   if (nav.phase === 'loading') {
-    while (nav.passengers.length < cap && s.navetteQueue.length) {
+    let aboard = nav.passengers.reduce((a, id) => a + (byId.has(id) ? loadOf(byId.get(id)!) : 0), 0)
+    while (aboard + 0.5 <= cap && s.navetteQueue.length) {
       const id = s.navetteQueue.shift()!
       const r = byId.get(id)
       if (!r) continue
       r.phase = 'inNavette'
       nav.passengers.push(id)
+      aboard += loadOf(r)
     }
     if (nav.passengers.length) nav.wait += dt
-    if (nav.passengers.length >= cap || (nav.passengers.length && nav.wait > NAVETTE_MAX_WAIT)) {
+    if (aboard + 0.5 > cap || (nav.passengers.length && nav.wait > NAVETTE_MAX_WAIT)) {
       nav.phase = 'up'; nav.dist = 0; nav.wait = 0
     }
   } else if (nav.phase === 'up') {
@@ -876,9 +886,10 @@ function arrive(s: GameState, r: Rider) {
       const b = r.service!
       const def = BUILDINGS[b].service!
       const slots = (s.serviceSlots[b] ??= [])
-      if (slots.length < upgradeValue(s, b, 'places')) {
+      const used = slots.reduce((a, x) => a + (x.load ?? 1), 0)
+      if (used + 0.5 <= upgradeValue(s, b, 'places')) {
         r.phase = 'atService'
-        slots.push({ id: r.id, t: def.duration * (0.8 + Math.random() * 0.4) })
+        slots.push({ id: r.id, load: loadOf(r), t: def.duration * (0.8 + Math.random() * 0.4) })
         const price = def.price ? upgradeValue(s, b, def.price) : 0
         s.today.services += earn(s, b, price * (r.n ?? 1))
         const l = lotOf(s, b)!

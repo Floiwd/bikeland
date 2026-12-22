@@ -503,6 +503,7 @@ function extendUpgrade(u: UpgradeDef) {
     else if (u.id === 'caisse' || u.id === 'coffre') n = nice(last * 2)
     else if (percent) n = Math.min(95, last + Math.max(1, Math.round(step * 0.5)))
     else if (points) n = last + Math.max(1, Math.round(step * 0.4))
+    else if (u.id === 'flotte') n = nice(last * 1.5) // les vélos suivent l'affluence
     else n = Math.round((last + step) * 100) / 100
     v.push(n)
     u.costs.push(nice(u.costs[u.costs.length - 1] * COST_GROWTH))

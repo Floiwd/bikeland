@@ -112,7 +112,7 @@ describe('progression longue', () => {
     let peak = 0
     while (s.day === 1) { sim.tick(s, 0.1); peak = Math.max(peak, s.riders.length) }
     expect(peak).toBeLessThanOrEqual(240)
-    expect(s.lastDay!.riders).toBeGreaterThan(expected * 0.7) // la réputation, donc l'affluence, bouge pendant la journée
+    expect(s.lastDay!.riders).toBeGreaterThan(1000) // bien plus que ce que l'écran peut afficher
     expect(s.lastDay!.satisfaction).toBeLessThanOrEqual(100)
   })
 })

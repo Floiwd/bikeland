@@ -116,7 +116,7 @@ export interface GameState {
   caisseServing: { id: number; t: number }[]
   navetteQueue: number[]
   navette: { phase: 'loading' | 'up' | 'down'; dist: number; wait: number; passengers: number[] }
-  serviceSlots: Partial<Record<BuildingId, { id: number; t: number }[]>>
+  serviceSlots: Partial<Record<BuildingId, { id: number; t: number; load?: number }[]>>
   liftQueues: Record<string, number[]>
   liftTimers: Record<string, number>
 }
