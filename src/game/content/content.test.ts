@@ -44,6 +44,7 @@ import { CHAR_COUNT, CRITERIA, GUIDE_DAYS, disguise, guideReport, isInspector, n
 import { DEEDS, scheduleDeeds } from './deeds'
 import { DEED_DILEMMAS } from './deedDilemmas'
 import { DAY_EVENTS } from './dayEvents'
+import { ECHO_EVENTS } from './dayEvents3'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
@@ -95,6 +96,20 @@ describe('événements du jour', () => {
       s.day = 1 + m * 4
       s.weather = w as typeof s.weather
       expect(EVENTS.filter((e) => eventPossible(s, e)).length).toBeGreaterThanOrEqual(3)
+    }
+  })
+  it('un écho attend trois jours après son histoire, et chaque histoire existe', () => {
+    for (const e of ECHO_EVENTS) {
+      expect(dilemmaById(e.after!), e.id).toBeTruthy()
+      const s = newGame(), local = { ...e, world: undefined }
+      s.totalDays = 30
+      expect(eventPossible(s, local), e.id).toBe(false)
+      s.content.seen[e.after!] = 28
+      expect(eventPossible(s, local), e.id).toBe(false)
+      s.content.seen[e.after!] = 27
+      expect(eventPossible(s, local), e.id).toBe(true)
+      s.content.dilemma = e.after! // pas encore répondu
+      expect(eventPossible(s, local), e.id).toBe(false)
     }
   })
   it('un même événement ne revient pas avant six jours', () => {
@@ -2175,5 +2190,26 @@ describe('récits des éléments de piste', () => {
       s.pistes[p.id].open = true
       expect(eligible(s, local), d.id).toBe(true)
     }
+  })
+})
+
+describe('place des histoires', () => {
+  it('une histoire du parc passe entre deux demandes qui peuvent attendre', () => {
+    const waiting = DILEMMAS.filter((d) => d.group).slice(0, 4)
+    const s = newGame()
+    s.totalDays = 10
+    s.content.followUps = waiting.map((d) => ({ id: d.id, day: 1 }))
+    const kinds: boolean[] = []
+    for (let i = 0; i < 60 && kinds.length < 6; i++) {
+      s.totalDays += 2
+      planDilemma(s)
+      if (!s.content.dilemmaNext) continue
+      const d = dilemmaById(s.content.dilemmaNext)!
+      kinds.push(!!d.group)
+      s.content.seen[d.id] = s.totalDays
+      s.content.lastDilemma = s.totalDays
+      s.content.followUps = s.content.followUps.filter((f) => dilemmaById(f.id)!.group)
+    }
+    expect(kinds).toEqual([true, false, true, false, true, false])
   })
 })

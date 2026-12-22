@@ -29,12 +29,14 @@ import { addJournal } from './state'
 const EVENT_CHANCE = 0.4
 const EVENT_REST = 6 // jours avant qu'un même événement revienne
 
+const ECHO_WAIT = 3 // jours entre une histoire et son premier écho
 export const eventPossible = (s: GameState, e: EventDef) =>
   (!e.months || e.months.includes(monthIndex(s)))
   && (!e.weather || e.weather.includes(s.weather))
   && (!e.world || e.world.includes(WORLD_ID))
   && (!e.needs || isBuilt(s, e.needs))
   && parkLevel(s) >= (e.level ?? 1)
+  && (!e.after || (s.content.seen[e.after] !== undefined && s.content.dilemma !== e.after && s.totalDays - s.content.seen[e.after] >= ECHO_WAIT))
 
 /** Tire l'événement du jour selon le mois, la météo, la montagne et le niveau du parc. */
 export function rollEvent(s: GameState): string | null {

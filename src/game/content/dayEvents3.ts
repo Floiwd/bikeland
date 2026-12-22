@@ -1,0 +1,22 @@
+// Troisième série d'événements du jour : les échos. Une histoire déjà vécue revient de temps en temps saluer le parc.
+import type { EventDef } from './dayEvents'
+
+const H = (h: number) => h * 60
+
+export const ECHO_EVENTS: EventDef[] = [
+  { id: 'echo-chauves', after: 'piste-chauves', scene: 'chauves', name: 'Comptage des chauves-souris', desc: 'Elles étaient onze, elles sont quatorze. Les trois petites applaudissent la tête en bas : +15 % d’affluence.', demand: 1.15, sat: 3, icon: 'star' },
+  { id: 'echo-fresque', after: 'piste-fresque', scene: 'fresque', name: 'Salomé expose au parc', desc: 'Dix toiles accrochées aux sapins. La plus chère représente un pneu, vue de l’intérieur : +20 % d’affluence.', demand: 1.2, sat: 3, icon: 'marketing' },
+  { id: 'echo-cadenas', after: 'piste-cadenas', scene: 'cadenas', name: 'La journée des couples', desc: 'Deux pour le prix de deux, mais main dans la main. Vingt amoureux arrivent à 14 h, à dix centimètres du sol.', demand: 1.1, sat: 4, group: { size: 20, kind: 'debutant', at: H(14) }, icon: 'sat-bon' },
+  { id: 'echo-charpentier', after: 'piste-charpentier', scene: 'charpentier', name: 'Atelier de Maud et Augustin', desc: 'Chacun rabote une planche, puis roule dessus. Les pistes n’ont jamais été aussi bien vissées.', demand: 1.05, sat: 3, wear: 0.75, icon: 'upgrade-outils' },
+  { id: 'echo-baleine', after: 'piste-baleine', scene: 'baleinepeinte', name: 'Les petits peintres reviennent', desc: 'La baleine a retrouvé des amis pendant la nuit. Seize enfants viennent vérifier qu’elle va bien, dès 10 h.', demand: 1.05, sat: 4, group: { size: 16, kind: 'debutant', at: H(10) }, icon: 'sat-bon' },
+  { id: 'echo-rocher', after: 'piste-rocher', scene: 'rocher', name: 'L’anniversaire de Gérard', desc: 'M. Lucas a apporté un gâteau pour le rocher. Le rocher n’a pas faim. Les riders, si : +15 % d’affluence.', demand: 1.15, sat: 4, icon: 'star', weight: 0.8 },
+  { id: 'echo-bol', after: 'piste-bol', scene: 'habitues', name: 'Odile remet son titre en jeu', desc: 'Neuf challengers tournent dans le bol à partir de 11 h. Odile a apporté son tricot, pour s’occuper en les attendant.', demand: 1.15, group: { size: 9, kind: 'confirme', at: H(11) }, icon: 'competition' },
+  { id: 'echo-tremplin', after: 'piste-tremplin', scene: 'peur', name: 'La journée des premiers sauts', desc: 'Ceux qui n’osaient pas reviennent avec ceux qui n’osent pas encore. Ils sont dix-huit, et très bruyants.', demand: 1.05, sat: 4, group: { size: 18, kind: 'debutant', at: H(10.5) }, icon: 'riders' },
+  { id: 'echo-hip', after: 'piste-hip', scene: 'tournage', name: 'Championnat du Mercredi', desc: 'La figure inventée ici a maintenant ses spécialistes. Les juges ne savent pas la décrire, ils se lèvent : +25 %.', demand: 1.25, wear: 1.15, icon: 'competition' },
+  { id: 'echo-cloche', after: 'cloche2', scene: 'cloche', name: 'La cloche sonne toute seule', desc: 'C’était le vent, ou un mouton. Le village entier est monté voir, et il reste déjeuner : +20 % d’affluence.', demand: 1.2, sat: 3, icon: 'star', world: ['alpes'] },
+  { id: 'echo-lucette', after: 'saga-lucette4', scene: 'tirefesses2', name: 'Lucette aux commandes', desc: 'Le tire-fesses rouge tourne toute la journée. La file est plus longue que la montée, et personne ne se plaint : +25 %.', demand: 1.25, sat: 5, icon: 'star', world: ['alpes'] },
+  { id: 'echo-radio', after: 'saga-radio4', scene: 'radiopirate2', name: 'Radio Coyote en direct du parc', desc: 'Dolores a sorti ses disques de la cabane. Les riders descendent en rythme, même ceux qui n’en ont pas : +25 %.', demand: 1.25, sat: 5, icon: 'marketing', world: ['canyon'] },
+  { id: 'echo-mustang', after: 'mustang2', scene: 'mustang', name: 'Le mustang passe dire bonjour', desc: 'Il a descendu la bleue, il est remonté, il est reparti. Le meilleur temps de la journée est à lui.', demand: 1.15, sat: 5, icon: 'star', world: ['canyon'], weight: 0.8 },
+  { id: 'echo-teva', after: 'saga-bouteille4', scene: 'bouteille2', name: 'Le bateau de Teva est de retour', desc: 'Il a amené sa classe. Vingt enfants d’une île toute plate découvrent la pente à 10 h.', demand: 1.1, sat: 5, group: { size: 20, kind: 'debutant', at: H(10) }, icon: 'riders', world: ['ile'] },
+  { id: 'echo-phare', after: 'phare2', scene: 'lanternes', name: 'Le gardien ouvre son phare', desc: 'Cent soixante marches, puis toute l’île d’un coup. Il montre ta piste à chacun : « Celle-là, je l’éclaire. » +20 %.', demand: 1.2, sat: 3, icon: 'star', world: ['ile'] },
+]
