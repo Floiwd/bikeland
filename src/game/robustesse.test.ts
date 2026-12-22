@@ -132,6 +132,26 @@ describe('rechargement', () => {
   })
 })
 
+describe('erreur en pleine partie', () => {
+  it('la simulation repart sans perdre la progression', async () => {
+    vi.stubGlobal('localStorage', fakeStorage())
+    vi.stubGlobal('document', { addEventListener: () => {}, hidden: false })
+    vi.stubGlobal('window', {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.resetModules()
+    const { Engine } = await import('./engine')
+    const e = new Engine()
+    e.state.money = 5432
+    e.state.riders = [{ phase: 'queueCaisse' }, null] as never
+    e.update(0.05)
+    expect(e.state.riders).toEqual([])
+    const t = e.state.time
+    e.update(0.05)
+    expect(e.state.time).toBeGreaterThan(t)
+    expect(e.state.money).toBe(5432)
+  })
+})
+
 describe('retour d’arrière-plan', () => {
   it('les gérants sont payés une seule fois quand l’appli revient sans être rechargée', async () => {
     vi.useFakeTimers()

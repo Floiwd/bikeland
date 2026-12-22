@@ -1,7 +1,8 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
-import { Application, Assets, Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
+import { Application, Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
 import { BG_FILE, BUILDINGS, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
+import { loadTextures } from './assets'
 import { Camera } from './camera'
 import type { Engine } from './engine'
 import { capOf, isBuilt, lotOf, parkLevel, upgradeValue } from './sim'
@@ -34,15 +35,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const files: Record<string, string> = { background: base + BG_FILE }
   for (const [k, v] of Object.entries(art.sprites)) files[k] = base + v.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
-  const tex: Record<string, Texture> = {}
-  const keys = Object.keys(files)
-  let done = 0
-  await Promise.all(
-    keys.map(async (k) => {
-      tex[k] = await Assets.load<Texture>(files[k])
-      onProgress?.(++done / keys.length)
-    }),
-  )
+  const tex = await loadTextures(files, ['background'], onProgress)
   parent.appendChild(app.canvas)
 
   const world = new Container()

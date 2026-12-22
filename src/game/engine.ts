@@ -1,6 +1,6 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
 import type { BuildingId, Constructible } from './data'
-import { newGame, type GameState } from './state'
+import { deserialize, newGame, serialize, type GameState } from './state'
 import { clearSave, snapshotNow, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
 import { claim } from './objectives'
@@ -92,7 +92,9 @@ export class Engine {
     if (!this.paused) {
       // sous-pas pour garder la simulation stable en vitesse ×4
       const steps = this.speed
-      for (let i = 0; i < steps; i++) sim.tick(this.state, dt)
+      try {
+        for (let i = 0; i < steps; i++) sim.tick(this.state, dt)
+      } catch (err) { this.recover(err) }
     }
     this.watch(realDt)
     setNight(this.state.time >= 18 * 60 || this.state.dayOver > 0)
@@ -100,6 +102,20 @@ export class Engine {
     if (this.saveTimer > 5) { this.saveTimer = 0; this.save() }
     this.uiTimer += realDt
     if (this.uiTimer > 0.2) { this.uiTimer = 0; this.notify() }
+  }
+
+  private crashes = 0
+  /** Erreur dans la simulation : on vide le parc de ses riders et on repart, plutôt que de figer la partie. */
+  private recover(err: unknown) {
+    console.error(err)
+    const clean = deserialize(serialize(this.state))
+    if (!clean || ++this.crashes > 5) {
+      this.paused = true
+      this.showToast('Un problème bloque la partie. Relance le jeu.')
+      return
+    }
+    this.state = clean
+    this.structVersion++
   }
 
   save() { writeSave(this.state) }
