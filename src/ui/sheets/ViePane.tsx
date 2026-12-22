@@ -7,6 +7,7 @@ import { Crew } from '../content/Crew'
 import { Dog } from '../content/Dog'
 import { Games } from '../content/Games'
 import { Outings } from '../content/Outings'
+import { Puzzles } from '../content/Puzzles'
 import { FreewheelCall } from '../content/Freewheel'
 import { Duel } from '../content/Duel'
 import { Hosting } from '../content/Hosting'
@@ -59,6 +60,7 @@ export function ViePane() {
       <Rounds engine={e} />
       <Games engine={e} />
       <Outings engine={e} />
+      <Puzzles engine={e} />
       <FreewheelCall engine={e} />
       {asked && <FormerParks engine={e} />}
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}

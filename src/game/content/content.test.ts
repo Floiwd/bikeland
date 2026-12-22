@@ -35,6 +35,7 @@ import { BELONGINGS, LOCKER_CALM, LOCKER_GEMS, LOCKER_REST, PAIRS, WHISPERS, loc
 import { PANELS, PANEL_GEMS, PANEL_REST, PANEL_SPARE, STORED, lightPanels, panelWait, panelsDone, panelsNow, solvePanels, swing } from './panels'
 import { CARVED, DISHES, TILT_GEMS, TILT_REST, balances, loadNow, setTable, tablesSet, tiltWait } from './tilt'
 import { FILES, FILE_GEMS, FILE_REST, FILE_SIZE, WORDS, closeFile, fileNow, fileWait, jumble, plain, wordsKnown } from './lexicon'
+import { PUZZLES, puzzlesFull, puzzlesHere } from './puzzles'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -1818,6 +1819,23 @@ describe('portraits des gérants', () => {
       s.totalDays += FILE_REST
     }
     expect(s.gems - gems).toBe(FILE_GEMS.alone * FILES + FILE_GEMS.helped)
+  })
+  it('les casse-tête sont réunis dans l’onglet Vie, chacun avec son bâtiment, son attente et sa collection', () => {
+    const s = newGame()
+    s.totalDays = 20
+    expect([puzzlesHere(s), puzzlesFull(s)]).toEqual([[], 0])
+    Object.values(s.lots).slice(0, PUZZLES.length).forEach((l, i) => { l.building = PUZZLES[i].at; l.buildLeft = 0 })
+    expect(puzzlesHere(s).map((p) => p.at)).toEqual(PUZZLES.map((p) => p.at))
+    for (const p of PUZZLES) {
+      const day = INVITES[p.at]!.day
+      expect(p.wait(s), p.name).toBe(0)
+      s.content.counters[day] = s.totalDays
+      expect(p.wait(s), p.name).toBeGreaterThanOrEqual(3)
+      delete s.content.counters[day]
+      expect(p.text.length, p.text).toBeLessThanOrEqual(45); expect(p.done(s)).toBe(0); expect(p.total % 12).toBe(0)
+    }
+    for (const k of ['camp-nb', 'coffre-nb', 'casier-nb', 'panneau-nb', 'bancale-nb', 'dossier-nb']) s.content.counters[k] = 12
+    expect(puzzlesFull(s)).toBe(6)
   })
   it('le parfum du mois : chaque envie a une solution, jamais évidente, et le parfum réussi reste à la carte', () => {
     const all = LAYERS[0].list.flatMap((_, a) => LAYERS[1].list.flatMap((_, b) => LAYERS[2].list.map((_, c) => [a, b, c])))
