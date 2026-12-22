@@ -8,6 +8,7 @@ import { LONG_DILEMMAS } from './longDilemmas'
 import { LIFE_DILEMMAS } from './lifeDilemmas'
 import { RACE_DILEMMAS } from './raceDilemmas'
 import { WORLD_DILEMMAS } from './worldDilemmas'
+import { TEAM_DILEMMAS } from './teamDilemmas'
 
 /** Conséquences. L'argent est une fraction d'une journée de recette, pour rester juste à tous les niveaux. */
 export interface Outcome {
@@ -302,7 +303,7 @@ export const DILEMMAS: Dilemma[] = [
   },
   ...BUILDING_DILEMMAS,
   ...LONG_DILEMMAS,
-  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS,
+  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
