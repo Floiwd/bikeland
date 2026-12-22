@@ -3617,7 +3617,7 @@ describe('ce que les riders disent du parc', () => {
     }
     for (const t of AID_WORDS.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
     const s = newGame(), seen = new Set<string>(), places = [0, 0, 0]
-    for (let d = 0; d < 6; d++) { s.totalDays = d; for (const b of bikes(s, 'secours')) { seen.add(b.fault.id); places[b.right]++ } }
+    for (let d = 0; d < WOUNDS.length / 3; d++) { s.totalDays = d; for (const b of bikes(s, 'secours')) { seen.add(b.fault.id); places[b.right]++ } }
     expect(seen.size).toBe(WOUNDS.length)
     for (const n of places) expect(n).toBeGreaterThanOrEqual(3)
     const run = bikes(s, 'secours'), right = run.map((b) => b.right)
@@ -3688,7 +3688,7 @@ describe('ce que les riders disent du parc', () => {
     for (const f of FACTS) { expect(f.what.length, f.what).toBeLessThanOrEqual(62); expect(f.note.length, f.note).toBeLessThanOrEqual(90); expect(dateOf(f)).toContain(String(f.year)); expect(f.what).not.toMatch(/\d{4}/) }
     for (const t of LABELS.flat()) expect(t.length, t).toBeLessThanOrEqual(90)
     const s = newGame(), seen = new Set<number>(), places = new Set<number>()
-    for (let d = 0; d < 18; d++) {
+    for (let d = 0; d < FACTS.length; d++) {
       s.totalDays = d
       const run = facts(s), years = laid(run, 4).map((f) => f.year)
       for (let i = 1; i < 4; i++) { expect(years[i] - years[i - 1]).toBeGreaterThanOrEqual(APART); seen.add(run[i].year); places.add(rightGap(run, i)) }
