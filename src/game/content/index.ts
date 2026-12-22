@@ -42,8 +42,10 @@ export const eventPossible = (s: GameState, e: EventDef) =>
 export function rollEvent(s: GameState): string | null {
   if (Math.random() >= EVENT_CHANCE) return null
   const list = EVENTS.filter((e) => eventPossible(s, e) && s.totalDays - (s.content.seen['ev-' + e.id] ?? -99) >= EVENT_REST)
-  let k = Math.random() * list.reduce((a, e) => a + (e.weight ?? 1), 0)
-  const ev = list.find((e) => (k -= e.weight ?? 1) <= 0)
+  // une quinzaine d'événements en 45 jours, sur plus de 130 : les jamais vus et les échos d'histoires vécues d'abord
+  const w = (e: EventDef) => (e.weight ?? 1) * (s.content.seen['ev-' + e.id] === undefined ? 3 : 1) * (e.after ? 4 : e.needs || e.world ? 2 : 1)
+  let k = Math.random() * list.reduce((a, e) => a + w(e), 0)
+  const ev = list.find((e) => (k -= w(e)) <= 0)
   if (!ev) return null
   s.content.seen['ev-' + ev.id] = s.totalDays
   return ev.id
