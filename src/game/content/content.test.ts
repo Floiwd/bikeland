@@ -221,7 +221,9 @@ import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { SOUVENIRS, hasSouvenir } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { AWARDS, PRIZES, giveAwards } from './awards'
-import { writePage } from './yearbook'
+import { ceremony, writePage } from './yearbook'
+import { CEREMONIES, SEASON_TITLES } from './yearbook2'
+import { MORE_WORDS_SAID } from './awards2'
 import { markLabel, noteRecord, recordBoard, winningMark } from './records'
 import { TRIP_DILEMMAS } from './tripDilemmas'
 import { TRAIL_DILEMMAS } from './trailDilemmas'
@@ -1195,6 +1197,25 @@ describe('Casques d’or', () => {
     expect(first).toHaveLength(AWARDS)
     s.content.yearbook = [{} as never]
     expect(giveAwards(s).map((a) => a.prize)).not.toEqual(first.map((a) => a.prize))
+  })
+  it('douze saisons pareilles : des titres, des cérémonies et des mots qui changent', () => {
+    expect(MORE_WORDS_SAID.length).toBe(PRIZES.length) // tout nouveau prix a ses deux mots
+    const titles = Object.values(SEASON_TITLES).flat(), words = MORE_WORDS_SAID.flat()
+    expect(new Set([...titles, ...words, ...CEREMONIES]).size).toBe(titles.length + words.length + CEREMONIES.length)
+    for (const t of [...titles, ...CEREMONIES]) expect(t.length, t).toBeLessThanOrEqual(48)
+    for (const t of [...titles, ...CEREMONIES, ...words]) expect(t).not.toMatch(/['"]/)
+    for (const t of words) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), named: string[] = [], evenings: string[] = [], said: [string, string][] = []
+    for (let i = 0; i < 12; i++) {
+      s.totalDays += 28; s.stats.riders += 900; s.content.counters.races = (i + 1) * 5
+      const page = writePage(s)!
+      named.push(page.title); evenings.push(ceremony(s)); said.push(...page.awards!.map((a): [string, string] => [a.prize, a.word]))
+    }
+    expect(new Set(named.slice(0, 5))).toEqual(new Set(SEASON_TITLES.courses))
+    expect(evenings.slice(0, 6)).toEqual(CEREMONIES)
+    // un prix qui revient n'a jamais deux fois de suite le même commentaire
+    const last: Record<string, string> = {}
+    for (const [prize, w] of said) { expect(last[prize]).not.toBe(w); last[prize] = w }
   })
   it('chaque prix a un lauréat dans une partie avancée, et un palmarès abîmé est retiré', () => {
     const s = newGame()

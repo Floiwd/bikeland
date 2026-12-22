@@ -1,7 +1,9 @@
 // Le livre du parc : une page à la fin de chaque saison, et une dernière quand on transmet le parc.
 import { giveAwards, type Award } from './awards'
+import { inTurn } from './returning'
 import type { GameState } from '../state'
 import type { JournalEntry } from './state'
+import { CEREMONIES, SEASON_TITLES } from './yearbook2'
 
 export interface YearPage {
   title: string
@@ -26,16 +28,22 @@ const totals = (s: GameState) => {
 type Totals = ReturnType<typeof totals>
 const mark = (k: string) => 'page-' + k
 
-function titleOf(d: Totals, before?: YearPage): string {
-  if (d.wins > 0) return 'La saison de l’équipe'
-  if (d.records > 0) return 'La saison des records'
+function kindOf(d: Totals, before?: YearPage): keyof typeof SEASON_TITLES {
+  if (d.wins > 0) return 'equipe'
+  if (d.records > 0) return 'records'
   // à durée égale, sinon une saison raccourcie semblerait toujours moins bonne
-  if (before && before.riders > 0 && d.days > 0 && before.days > 0 && d.riders / d.days >= (1.8 * before.riders) / before.days) return 'La saison où tout a grandi'
-  if (d.races >= 4) return 'La saison des dossards'
-  if (d.decisions >= 12) return 'La saison où il a fallu trancher'
-  if (!before) return 'Là où tout a commencé'
-  return 'Une saison de plus, et pas une de trop'
+  if (before && before.riders > 0 && d.days > 0 && before.days > 0 && d.riders / d.days >= (1.8 * before.riders) / before.days) return 'grandi'
+  if (d.races >= 4) return 'courses'
+  if (d.decisions >= 12) return 'choix'
+  if (!before) return 'debut'
+  return 'calme'
 }
+/** Le premier titre du genre que le livre a le moins servi. */
+function titleOf(s: GameState, d: Totals) {
+  const used = (x: string) => s.content.yearbook.filter((p) => p.title === x).length
+  return SEASON_TITLES[kindOf(d, s.content.yearbook[0])].reduce((a, x) => (used(x) < used(a) ? x : a))
+}
+export const ceremony = (s: GameState) => inTurn(CEREMONIES, s.content.yearbook.filter((p) => p.awards?.length).length - 1)
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString('fr-FR')} ${n > 1 ? many : one}`
 
 /** Le moment à retenir : de préférence une histoire illustrée de la période. */
@@ -61,7 +69,7 @@ export function writePage(s: GameState, handover = false): YearPage | null {
   const last = facts.pop()!
   const text = `${plural(d.days, 'jour', 'jours')}, ${facts.length ? facts.join(', ') + ' et ' : ''}${last}.${moment ? ` On retiendra « ${moment.title} ».` : ''}${handover ? ' Puis tu as confié les clés à l’équipe, et regardé une dernière fois la première piste.' : ''}`
   const page: YearPage = {
-    title: handover ? 'Le jour où tu as transmis les clés' : titleOf(d, s.content.yearbook[0]), text, img: moment?.img ?? 'ico-calendrier',
+    title: handover ? 'Le jour où tu as transmis les clés' : titleOf(s, d), text, img: moment?.img ?? 'ico-calendrier',
     park: s.prestige.count + 1, year: s.year, days: d.days, riders: d.riders, revenue: d.revenue, races: d.races, awards: giveAwards(s),
     ...(s.content.parkName ? { name: s.content.parkName } : {}),
   }

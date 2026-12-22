@@ -19,7 +19,7 @@ import { acceptedFor, bookingBonus, groupDef, rollBookings, type Booking } from 
 import { rollContracts, settleContract } from './contracts'
 import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './daily'
 import { parkTeam } from './content/team'
-import { writePage } from './content/yearbook'
+import { ceremony, writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
 import { phoneCall, startList } from './content/coach'
 import { announceSurprise } from './content/surprises'
@@ -1159,7 +1159,7 @@ function startDay(s: GameState) {
     closeSeason(s, s.year)
     const page = writePage(s)
     if (page) s.news.push({ title: page.title, text: `Saison ${page.year} : ${page.text} Une page de plus dans le livre du parc.`, img: page.img.startsWith('ico-') ? 'histoires/carnet' : page.img })
-    if (page?.awards?.length) s.news.push({ title: 'Les Casques d’or', text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
+    if (page?.awards?.length) s.news.push({ title: ceremony(s), text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
     s.year++
     s.gems += 20
     for (const p of Object.values(s.pistes)) p.cond = 100
