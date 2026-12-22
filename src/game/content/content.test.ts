@@ -36,7 +36,7 @@ import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreW
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
 import { daylight, hills, meters, slopeAt, start, step, type Bike } from './freewheel'
-import { POSTS, PASS_GEMS, WHEEL_WORDS, finishWheel, inviteWheel, isPassed, nextPost, wheelBest, wheelDare, DARE_GEMS, type Feat } from './freewheelRun'
+import { POSTS, PASS_GEMS, WHEEL_WORDS, finishWheel, inviteWheel, isPassed, nextPost, wheelBest, wheelDare, finishRide, rides, slopeOf, STARS_AT, RIDE_GEMS, DARE_GEMS, type Feat } from './freewheelRun'
 import { SHELVES, albumTotal, firstShelf, shelfReady } from './shelves'
 import { TOY_TALES, toldToy } from './toys'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
@@ -1963,6 +1963,27 @@ describe('la roue libre', () => {
     s.news = []
     s.totalDays = 3; inviteWheel(s)
     expect(s.news).toHaveLength(0) // qui a déjà roulé n'a plus besoin d'invitation
+  })
+  it('ses propres pistes se roulent dès deux éléments, qui façonnent la pente et relancent ; trois étoiles, payées une fois', () => {
+    const s = newGame(), id = PISTES[0].id, p = s.pistes[id], gems = s.gems
+    p.open = true; p.slots = p.slots.map(() => null); p.slots[0] = 'virage'
+    expect(rides(s)).toEqual([])
+    p.slots[2] = 'gue'
+    expect(rides(s)).toMatchObject([{ id, stars: 0, elements: ['virage', 'gue'] }])
+    const land = slopeOf(s, id)
+    expect(land.marks.slice(0, 4).map((x) => x.at)).toEqual([0, 1, 0, 1])
+    p.lv[2] = 5
+    expect(slopeOf(s, id).marks[1].push).toBeGreaterThan(land.marks[1].push)
+    p.lv[2] = NaN
+    expect(slopeOf(s, id).marks[1].push).toBe(land.marks[1].push)
+    const b = start(land)
+    while (daylight(b) > 0) step(land, b, slopeAt(land, b.x) > 0.05)
+    expect(b.mark).toBeGreaterThan(8)
+    expect(meters(b)).toBeGreaterThan(STARS_AT[0]) // la première étoile est à portée de qui joue simplement bien
+    expect(finishRide(s, id, STARS_AT[1])).toMatchObject({ gems: RIDE_GEMS[0] + RIDE_GEMS[1], record: true, line: { stars: 2, fresh: 2 } })
+    expect(finishRide(s, id, 300)).toMatchObject({ gems: 0, record: false, line: { stars: 2, fresh: 0 } })
+    expect(finishRide(s, id, 9999)).toMatchObject({ gems: RIDE_GEMS[2], line: { stars: 3, fresh: 1 } })
+    expect([s.gems - gems, s.content.counters['roue-etoiles'], wheelBest(s)]).toEqual([10, 3, 0])
   })
   it('un défi par jour, payé une fois, qui se relève peu à peu', () => {
     const s = newGame(), great: Feat = { distance: 100, clean: 30, longest: 3, best: 30, sun: 9 }, asked = new Set<string>()

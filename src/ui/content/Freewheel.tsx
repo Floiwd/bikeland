@@ -1,7 +1,7 @@
 // Roue libre : une minute de pente, un doigt. On pèse dans les descentes, on s'allège dans les montées, et le vélo s'envole.
-import { useEffect, useRef, useState } from 'react'
-import { FIRE, METER, RUN_TIME, STEP, SUN_TIME, daylight, heightAt, meters, slopeAt, start, step, type Landing } from '../../game/content/freewheel'
-import { DARE_GEMS, PASS_GEMS, POSTS, slopeToday, today, wheelDare, type Feat, type WheelDare, isPassed, nextPost, postName, wheelBest, wheelRuns, type WheelEnd } from '../../game/content/freewheelRun'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { FIRE, METER, RUN_TIME, STEP, SUN_TIME, daylight, heightAt, meters, slopeAt, start, step, type Hills, type Landing } from '../../game/content/freewheel'
+import { DARE_GEMS, PASS_GEMS, POSTS, STARS_AT, RIDE_GEMS, elementName, rides, slopeOf, slopeToday, type Ride, today, wheelDare, type Feat, type WheelDare, isPassed, nextPost, postName, wheelBest, wheelRuns, type WheelEnd } from '../../game/content/freewheelRun'
 import { PUMPERS } from '../../game/content/pump'
 import { SHAPERS } from '../../game/content/shapers'
 import { WORLD_ID } from '../../game/data'
@@ -24,11 +24,11 @@ const m = (n: number) => n.toLocaleString('fr-FR')
 const load = (src: string) => { const i = new Image(); i.src = src; return i }
 const ok = (i: HTMLImageElement) => i.complete && i.naturalWidth > 0
 
-/** La meilleure descente du jour, tant que le jeu reste ouvert : elle roule à côté, en transparence. */
-let ghost: { day: number; world: string; far: number; path: number[] } | null = null
+/** La meilleure descente de chaque relief, tant que le jeu reste ouvert : elle roule à côté, en transparence. */
+const ghosts = new Map<string, { far: number; path: number[] }>()
 const GHOST_EVERY = 6 // pas entre deux points
 
-function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; best: number; dare: WheelDare; onEnd: (feat: Feat) => void }) {
+function Slope({ land, ride, name, rider, best, dare, onEnd }: { land: Hills; ride: Ride | null; name: string; rider: string; best: number; dare: WheelDare | null; onEnd: (feat: Feat) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null), hold = useRef(false), end = useRef(onEnd)
   end.current = onEnd
   const [aim] = useState(dare)
@@ -43,11 +43,12 @@ function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; 
     return () => { names.forEach((n) => window.removeEventListener(n, up)); window.removeEventListener('keydown', key); window.removeEventListener('keyup', key) }
   }, [])
   useEffect(() => {
-    const art = import.meta.env.BASE_URL + 'art/', g = canvas.current!.getContext('2d')!, land = slopeToday(day), b = start(land)
+    const art = import.meta.env.BASE_URL + 'art/', g = canvas.current!.getContext('2d')!, b = start(land)
     const sky = load(`${art}thumb-${WORLD_ID}.webp`), soil = load(art + 'boue.webp'), bike = load(contentImg(`eleves/${rider}-roule`)), sign = load(contentImg('panneau')), star = load(contentImg('ico-star')), sun = load(contentImg('ico-soleil'))
     const faces = POSTS.map((p) => load(contentImg('coureurs/' + p.id)))
-    const old = ghost && ghost.day === day && ghost.world === WORLD_ID ? ghost.path : null, path: number[] = [], caught = new Set<number>()
-    let frame = 0, before = 0, owed = 0, steps = 0, zoom = 0.8, camY = b.y, tilt = 0, said = 0, shown = -1, post = 0, over = false, beaten = best === 0, won = aim.done
+    const built = ride?.elements.map((id) => ({ name: elementName(id), img: load(contentImg(id)) })) ?? []
+    const old = ghosts.get(name)?.path, path: number[] = [], caught = new Set<number>()
+    let frame = 0, before = 0, owed = 0, steps = 0, zoom = 0.8, camY = b.y, tilt = 0, said = 0, shown = -1, post = 0, passed = 0, over = false, beaten = best === 0, won = !aim || aim.done
     const tell = (text: string, good: boolean) => setSay({ n: ++said, text, good })
     const draw = (dt: number) => {
       const under = heightAt(land, b.x), high = Math.max(0, under - b.y), ease = Math.min(1, dt * 4)
@@ -75,7 +76,12 @@ function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; 
         g.lineWidth = width * k; g.strokeStyle = color; g.stroke()
       }
       g.restore()
-      POSTS.forEach((p, i) => { // la photo du champion, clouée sur son panneau
+      for (let i = Math.max(0, b.mark - 2); i < land.marks.length; i++) { // l'élément de la piste, posé juste derrière sa crête
+        const q = land.marks[i], px = X(q.x), s = Math.max(120, 250 * k), art = built[q.at].img
+        if (px > W + 200) break
+        if (px > -200 && ok(art)) { const h = (s * art.naturalHeight) / art.naturalWidth; g.drawImage(art, px - s / 2, Y(heightAt(land, q.x)) - h * 0.72, s, h) }
+      }
+      if (!ride) POSTS.forEach((p, i) => { // la photo du champion, clouée sur son panneau
         const px = X(p.at * METER)
         if (px < -120 || px > W + 120) return
         const s = Math.max(92, 190 * k), y = Y(heightAt(land, p.at * METER)) + s * 0.1, r = s * 0.27
@@ -92,16 +98,16 @@ function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; 
         g.globalAlpha = i < b.seen ? 0.35 : 1; g.drawImage(sun, px - s / 2, Y(p.y) - s / 2, s, s); g.globalAlpha = 1
       }
       const size = Math.max(74, BIKE * k * 1.15)
-      const ride = (x: number, y: number, turn: number, alpha: number) => {
+      const bikeAt = (x: number, y: number, turn: number, alpha: number) => {
         if (!ok(bike)) return
         g.save(); g.globalAlpha = alpha; g.translate(X(x), Y(y) + 2); g.rotate(turn); g.drawImage(bike, -size / 2, -size, size, size); g.restore()
       }
-      if (old) { const i = Math.min(old.length / 2 - 1, Math.floor(steps / GHOST_EVERY)) * 2; if (X(old[i]) > -80 && X(old[i]) < W + 80) ride(old[i], old[i + 1], Math.atan(slopeAt(land, old[i])), 0.35) }
+      if (old) { const i = Math.min(old.length / 2 - 1, Math.floor(steps / GHOST_EVERY)) * 2; if (X(old[i]) > -80 && X(old[i]) < W + 80) bikeAt(old[i], old[i + 1], Math.atan(slopeAt(land, old[i])), 0.35) }
       if (b.row >= FIRE && ok(star)) for (let i = 1; i <= 3; i++) { g.globalAlpha = 0.75 - i * 0.18; g.drawImage(star, AT - size * 0.35 - i * 27, Y(b.y) - size * (0.45 + 0.16 * Math.sin(steps / 14 + i)) - 13, 26, 26) }
       g.globalAlpha = 1
       const lean = b.flying ? Math.atan2(b.vy, b.vx) * 0.8 : Math.atan(slopeAt(land, b.x))
       tilt += (lean - tilt) * Math.min(1, dt * 14)
-      ride(b.x, b.y, tilt, 1)
+      bikeAt(b.x, b.y, tilt, 1)
       const dusk = Math.max(0, 1 - daylight(b) / (RUN_TIME * 0.45)) // la nuit tombe
       if (dusk > 0) { g.fillStyle = `rgba(34,28,82,${(0.58 * Math.min(1, dusk)).toFixed(3)})`; g.fillRect(0, 0, W, H) }
     }
@@ -119,9 +125,10 @@ function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; 
         }
         if (b.sun > lit) { caught.add(b.seen - 1); tell(`Soleil ! +${SUN_TIME} s`, true); sfx('coin'); haptic('light') }
         const far = meters(b)
-        while (post < POSTS.length && far >= POSTS[post].at) { tell(`Photo dépassée : ${postName(POSTS[post].id)}`, true); sfx('bell', 0.7); post++ }
+        if (b.mark > passed) { passed = b.mark; tell(`${built[land.marks[b.mark - 1].at].name} !`, true) }
+        while (!ride && post < POSTS.length && far >= POSTS[post].at) { tell(`Photo dépassée : ${postName(POSTS[post].id)}`, true); sfx('bell', 0.7); post++ }
         if (!beaten && far > best) { beaten = true; tell('Nouveau record !', true); sfx('combo') }
-        if (!won && steps % 12 === 0 && aim.met({ ...b, distance: far })) { won = true; tell('Défi réussi !', true); sfx('level') }
+        if (!won && steps % 12 === 0 && aim!.met({ ...b, distance: far })) { won = true; tell('Défi réussi !', true); sfx('level') }
         if (!daylight(b)) over = true
       }
       draw(dt)
@@ -129,14 +136,14 @@ function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; 
       if (beat !== shown) { shown = beat; setHud({ far: meters(b), left: Math.ceil(daylight(b)), row: b.row }) }
       if (over) {
         const far = meters(b)
-        if (!ghost || ghost.day !== day || ghost.world !== WORLD_ID || far > ghost.far) ghost = { day, world: WORLD_ID, far, path }
+        if (far > (ghosts.get(name)?.far ?? 0)) ghosts.set(name, { far, path })
         return end.current({ distance: far, clean: b.clean, longest: b.longest, best: b.best, sun: b.sun })
       }
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [day, rider, best, aim])
+  }, [land, ride, name, rider, best, aim])
   return (
     <>
       <div className="pump-track wheel-slope" onPointerDown={() => press(true)}>
@@ -153,39 +160,56 @@ function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; 
 export function Freewheel({ engine: e }: { engine: Engine }) {
   return e.gliding ? <Session engine={e} /> : null
 }
+const Stars = ({ n }: { n: number }) => <span className="wheel-stars" role="img" aria-label={`${n} étoile${n > 1 ? 's' : ''} sur ${STARS_AT.length}`}>{STARS_AT.map((at, i) => <img key={at} className={i < n ? '' : 'off'} src={contentImg('ico-trophee-or')} alt="" />)}</span>
+
 function Session({ engine: e }: { engine: Engine }) {
   const s = e.state, day = today(s), [run, setRun] = useState(0) // 0 : pas encore partie
-  const [end, setEnd] = useState<WheelEnd | null>(null), [best, setBest] = useState(() => wheelBest(s))
+  const [lines] = useState(() => rides(s)), [on, setOn] = useState<string | null>(null), ride = lines.find((r) => r.id === on) ?? null
+  const land = useMemo(() => (on ? slopeOf(s, on) : slopeToday(day)), [s, on, day])
+  const known = () => (on ? rides(s).find((r) => r.id === on)?.best ?? 0 : wheelBest(s)), stars = on ? rides(s).find((r) => r.id === on)?.stars ?? 0 : 0
+  const [end, setEnd] = useState<WheelEnd | null>(null), [best, setBest] = useState(0)
   const rider = PUMPERS[(day + run) % PUMPERS.length], close = () => e.closeWheel(), next = nextPost(s), dare = wheelDare(s)
-  const go = () => { haptic('light'); setBest(wheelBest(s)); setEnd(null); setRun(run + 1) }
-  const goal = next ? `Prochaine photo : ${postName(next.id)}, à ${m(next.at)} mètres.` : 'Toutes les photos sont derrière toi.'
-  if (end) return (
-    <Modal key="fin" label="Fin de la descente" className="story" onClose={close}>
-      {end.passed.length
-        ? <img className="story-img portrait" src={contentImg('coureurs/' + end.passed[end.passed.length - 1].id)} alt="" />
-        : <img className="story-img portrait" src={contentImg(`eleves/${rider.id}-${end.record ? 'diplome' : 'roule'}`)} alt="" />}
-      <h2>{m(end.distance)} mètres{end.record ? ', record !' : ''}</h2>
-      {end.passed.length > 0 && <p>{fr(`Au dos de la photo de ${end.passed[end.passed.length - 1].name} : « ${end.passed[end.passed.length - 1].say} »`)}</p>}
-      <p>{fr(`${SHAPERS[WORLD_ID].name} : « ${end.text} »`)}</p>
-      {end.dare && <p>{fr(end.dare.won ? `Défi du jour réussi, ${end.dare.text} : +${DARE_GEMS} gemmes.` : `Défi du jour : ${end.dare.text}. Cette fois : ${end.dare.score}.`)}</p>}
-      <p className="muted">{fr(`${end.passed.length ? `${end.passed.length} photo${end.passed.length > 1 ? 's' : ''} de plus dans l’album : +${end.passed.length * PASS_GEMS} gemmes. ` : ''}${end.record ? '' : `Ton record : ${m(wheelBest(s))} mètres. `}${goal}`)}</p>
-      <button className="btn gold wide" onClick={go}>Encore une !</button>
-      <button className="btn ghost wide mud-later" onClick={close}>Rentrer au parc</button>
-    </Modal>
-  )
+  const go = () => { haptic('light'); setBest(known()); setEnd(null); setRun(run + 1) }
+  const goal = ride ? (stars < STARS_AT.length ? `Prochaine étoile à ${m(STARS_AT[stars])} mètres, +${RIDE_GEMS[stars]} gemmes.` : 'Trois étoiles : cette piste n’a plus de secret pour toi.')
+    : next ? `Prochaine photo : ${postName(next.id)}, à ${m(next.at)} mètres.` : 'Toutes les photos sont derrière toi.'
+  if (end) {
+    const last = end.passed[end.passed.length - 1]
+    return (
+      <Modal key="fin" label="Fin de la descente" className="story" onClose={close}>
+        <img className="story-img portrait" src={contentImg(last ? 'coureurs/' + last.id : `eleves/${rider.id}-${end.record ? 'diplome' : 'roule'}`)} alt="" />
+        <h2>{m(end.distance)} mètres{end.record ? ', record !' : ''}</h2>
+        {end.line && <Stars n={end.line.stars} />}
+        {last && <p>{fr(`Au dos de la photo de ${last.name} : « ${last.say} »`)}</p>}
+        <p>{fr(`${SHAPERS[WORLD_ID].name} : « ${end.text} »`)}</p>
+        {end.dare && <p>{fr(end.dare.won ? `Défi du jour réussi, ${end.dare.text} : +${DARE_GEMS} gemmes.` : `Défi du jour : ${end.dare.text}. Cette fois : ${end.dare.score}.`)}</p>}
+        <p className="muted">{fr(`${end.line?.fresh ? `${end.line.fresh > 1 ? `${end.line.fresh} étoiles` : 'Une étoile'} de plus : +${end.gems} gemmes. ` : ''}${end.passed.length ? `${end.passed.length} photo${end.passed.length > 1 ? 's' : ''} de plus dans l’album : +${end.passed.length * PASS_GEMS} gemmes. ` : ''}${end.record ? '' : `Ton record : ${m(known())} mètres. `}${goal}`)}</p>
+        <button className="btn gold wide" onClick={go}>Encore une !</button>
+        {lines.length > 0 && <button className="btn ghost wide mud-later" onClick={() => { haptic('light'); setEnd(null); setRun(0) }}>Changer de pente</button>}
+        <button className="btn ghost wide mud-later" onClick={close}>Rentrer au parc</button>
+      </Modal>
+    )
+  }
   if (run) return (
     <Modal key={'pente' + run} label="Roue libre" className="story pump" onClose={close}>
-      <Slope day={day} rider={rider.id} best={best} dare={dare} onEnd={(feat) => { const r = e.endWheel(feat); if (r) setEnd(r); else close() }} />
+      <Slope land={land} ride={ride} name={on ? `${WORLD_ID}:${on}:${ride!.elements.join()}` : `${WORLD_ID}:${day}`} rider={rider.id} best={best} dare={on ? null : dare} onEnd={(feat) => { const r = e.endWheel(feat, on ?? undefined); if (r) setEnd(r); else close() }} />
     </Modal>
   )
+  const pick = (id: string | null) => { haptic('light'); setOn(id) }
   return (
     <Modal key="avant" label="Avant la descente" className="story" onClose={close}>
       <img className="story-img portrait" src={contentImg('shapers/' + WORLD_ID)} alt="" />
       <h2>Roue libre</h2>
-      <p>{fr(`${SHAPERS[WORLD_ID].name} : « Une minute avant la nuit, et pas un coup de pédale. »`)}</p>
-      <p>{fr('Garde le doigt appuyé dans les descentes, lève-le dans les montées. Vise la descente suivante, et attrape les soleils : chacun retarde la nuit.')}</p>
-      <p><b>{fr(dare.done ? 'Défi du jour réussi. Le suivant demain.' : `Défi du jour : ${dare.text}, +${DARE_GEMS} gemmes.`)}</b></p>
-      <p className="muted small">{fr(`${best ? `Ton record : ${m(best)} mètres. ` : ''}${goal} Le parc t’attend, en pause.`)}</p>
+      {wheelRuns(s) < 3 && <p>{fr('Garde le doigt appuyé dans les descentes, lève-le dans les montées. Vise la descente suivante, et attrape les soleils : chacun retarde la nuit.')}</p>}
+      {lines.length > 0 && (
+        <div className="shelves wheel-lines" role="group" aria-label="Où rouler">
+          <button aria-pressed={!on} className={on ? '' : 'on'} onClick={() => pick(null)}>La pente du jour</button>
+          {lines.map((r) => <button key={r.id} aria-pressed={on === r.id} className={on === r.id ? 'on' : ''} onClick={() => pick(r.id)}>{r.name}</button>)}
+        </div>
+      )}
+      {ride
+        ? <><Stars n={stars} /><p>{fr('Tes éléments font les bosses. Plus tu les renforces, plus ils te relancent.')}</p></>
+        : <p><b>{fr(dare.done ? 'Défi du jour réussi. Le suivant demain.' : `Défi du jour : ${dare.text}, +${DARE_GEMS} gemmes.`)}</b></p>}
+      <p className="muted small">{fr(`${known() ? `Ton record : ${m(known())} mètres. ` : ''}${goal} Le parc t’attend, en pause.`)}</p>
       <button className="btn gold wide" onClick={go}>C’est parti</button>
       <button className="btn ghost wide mud-later" onClick={close}>Plus tard</button>
     </Modal>

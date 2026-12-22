@@ -1,7 +1,7 @@
 // « Roue libre » : une minute de descente sans pédaler, autant de fois que l'on veut. On pèse de tout son poids dans les descentes,
 // on s'allège dans les montées, et le vélo s'envole. Ici, seulement la physique : rien n'y touche à la sauvegarde (freewheelRun.ts).
 
-import type { WorldId } from '../data'
+import type { Style, WorldId } from '../data'
 
 export const RUN_TIME = 60 // secondes avant la nuit
 export const METER = 25 // pixels par mètre
@@ -18,28 +18,35 @@ export const SUN_TIME = 2 // secondes de jour gagnées par rayon attrapé
 export const SUN_REACH = 85 // à quelle distance on l'attrape
 
 const dice = (n: number) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x) }
-export interface Hills { xs: number[]; ys: number[]; suns: { x: number; y: number }[] } // suns : les rayons de soleil, suspendus au-dessus de la pente
+export interface Hills { xs: number[]; ys: number[]; suns: { x: number; y: number }[]; marks: { x: number; at: number; push: number }[] } // marks : les éléments d'une piste, sur leur crête ; suns : les rayons de soleil, suspendus au-dessus de la pente
 /** Le caractère de chaque montagne : la largeur d'une demi-bosse, ce qui la fait varier, et sa hauteur. */
 const RELIEF: Record<WorldId, { half: number; vary: number; tall: number }> = {
   alpes: { half: 190, vary: 150, tall: 55 }, // des alpages réguliers
   canyon: { half: 180, vary: 260, tall: 62 }, // des mesas : du très court, puis du très long
   ile: { half: 200, vary: 100, tall: 54 }, // des vagues de lave, serrées
 }
+/** Une piste du parc : le caractère de ses éléments, l'élan que donne chacun, et ce que son niveau ajoute aux bosses. */
+export interface Line { styles: Style[]; pushes: number[]; lift: number }
+const SHAPE: Record<Style, { wide: number; tall: number }> = { flow: { wide: 1.25, tall: 1.05 }, saut: { wide: 1.12, tall: 1.4 }, technique: { wide: 0.72, tall: 0.62 } }
+const EVERY = 6 // demi-bosses d'un élément au suivant
 /** Le relief du jour : une crête, un creux, une crête… y grandit vers le bas, et la montagne descend toujours un peu. */
-export function hills(day: number, world: WorldId = 'alpes'): Hills {
+export function hills(day: number, world: WorldId = 'alpes', line?: Line): Hills {
   const land = RELIEF[world]
   const xs = [-600, 0], ys = [-60, 0]
+  const marks: Hills['marks'] = []
   let base = 0
   for (let i = 0; xs[xs.length - 1] < 120000; i++) {
-    const grow = Math.min(1, i / 14), half = land.half + 90 * grow + land.vary * dice(day * 7 + i * 3) // de plus en plus ample
+    const grow = Math.min(1, i / 14), on = line && i >= 3 && i % EVERY >= 2 && i % EVERY <= 3 ? Math.floor(i / EVERY) % line.styles.length : -1
+    const shape = on >= 0 ? SHAPE[line!.styles[on]] : null, half = (land.half + 90 * grow + land.vary * dice(day * 7 + i * 3)) * (shape?.wide ?? 1) // de plus en plus ample
     base += half * 0.03
-    const down = i % 2 === 0, tall = (land.tall + 45 * grow) * (0.7 + 0.7 * dice(day * 11 + i * 5))
+    const down = i % 2 === 0, tall = (land.tall + 45 * grow) * (0.7 + 0.7 * dice(day * 11 + i * 5)) * (shape?.tall ?? 1) * (line?.lift ?? 1)
     xs.push(xs[xs.length - 1] + half)
     ys.push(base + (down ? tall : -tall))
+    if (on >= 0 && !down) marks.push({ x: xs[xs.length - 1], at: on, push: line!.pushes[on] })
   }
   const suns: Hills['suns'] = []
   for (let i = 7; i < xs.length; i += 5 + 2 * Math.floor(1.99 * dice(day * 3 + i))) suns.push({ x: xs[i] - 20, y: ys[i] - 175 - 45 * dice(day * 17 + i) }) // crêtes et creux à tour de rôle : les uns se cueillent en passant, les autres demandent un grand saut
-  return { xs, ys, suns }
+  return { xs, ys, suns, marks }
 }
 const at = (h: Hills, x: number) => { let a = 0, b = h.xs.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (h.xs[m] <= x) a = m; else b = m } return a }
 export function heightAt(h: Hills, x: number): number {
@@ -53,14 +60,16 @@ export function slopeAt(h: Hills, x: number): number {
 
 export type Landing = 'parfait' | 'bien' | 'dur'
 /** `vx`, `vy` : la vitesse ; `air` : secondes depuis l'envol ; `row` : réceptions parfaites de suite. */
-export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number; best: number; sun: number; seen: number } // sun : rayons attrapés ; seen : le prochain à croiser ; best : la plus longue série de réceptions parfaites
-export const start = (h: Hills): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0, sun: 0, seen: 0 })
+export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number; best: number; sun: number; seen: number; mark: number } // sun : rayons attrapés ; seen : le prochain à croiser ; mark : éléments de piste passés ; best : la plus longue série de réceptions parfaites
+export const start = (h: Hills): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0, sun: 0, seen: 0, mark: 0 })
 /** Secondes avant la nuit. */
 export const daylight = (b: Bike) => Math.max(0, RUN_TIME + b.sun * SUN_TIME - b.time)
 /** Un pas de temps. Rend la réception, s'il y en a eu une vraie. */
 export function step(h: Hills, b: Bike, heavy: boolean): Landing | null {
   const how = roll(h, b, heavy), s = h.suns[b.seen]
   if (Math.hypot(b.x - s.x, b.y - 50 - s.y) < SUN_REACH) { b.sun++; b.seen++ } else if (b.x > s.x + SUN_REACH) b.seen++
+  const m = h.marks[b.mark]
+  if (m && b.x > m.x) { const v = Math.hypot(b.vx, b.vy), k = Math.min(FAST, v + m.push) / v; b.vx *= k; b.vy *= k; b.mark++ } // un élément bien bâti relance
   return how
 }
 function roll(h: Hills, b: Bike, heavy: boolean): Landing | null {
