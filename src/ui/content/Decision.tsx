@@ -12,7 +12,7 @@ import './content.css'
 const eur = (n: number) => `${Math.floor(n).toLocaleString('fr-FR')} €`
 /** Pas de « ? » ou de « ! » seul en début de ligne. */
 const fr = (t: string) => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')
-const Pic = ({ k }: { k: string }) => <img className={'story-img' + (isPortrait(k) ? ' portrait' : '')} src={contentImg(k)} alt="" />
+const Pic = ({ k }: { k: string }) => <img className={'story-img' + (isPortrait(k) ? ' portrait' : k.startsWith('histoires/') ? ' scene' : '')} src={contentImg(k)} alt="" />
 const Chips = ({ s, out }: { s: GameState; out: Outcome }) => (
   <span className="chips-out">{outcomeChips(s, out).map((c) => <i key={c.text} className={c.good ? 'good' : 'bad'}>{c.text}</i>)}</span>
 )

@@ -9,7 +9,7 @@ const managers = (n: number) => (s: GameState) => Object.values(s.buildings).fil
 export const TEAM_DILEMMAS: Dilemma[] = [
   // --- l'équipe ---
   {
-    id: 'pelle', title: 'La pelle du chef', img: 'ico-upgrade-outils', once: true, when: crew,
+    id: 'pelle', title: 'La pelle du chef', img: 'histoires/pelle', once: true, when: crew,
     text: 'La pelle préférée du chef shaper s’est cassée net. Il la tenait de son père, et il n’a pas dit un mot depuis ce matin.',
     choices: [
       { label: 'La faire réparer', cost: 0.05, text: 'Le menuisier refait le manche à l’identique. Le chef creuse trois virages d’un trait, en sifflant.', out: { cond: 15, sat: [2, 3] } },
@@ -17,7 +17,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'vestiaire', title: 'Le mystère du frigo', img: 'ico-personnel', when: managers(2),
+    id: 'vestiaire', title: 'Le mystère du frigo', img: 'histoires/frigo', when: managers(2),
     text: 'Quelqu’un mange le dessert des autres dans le frigo de l’équipe. L’ambiance est au soupçon et les post-it se multiplient.',
     choices: [
       { label: 'Un dessert pour tout le monde', cost: 0.04, text: 'Le vendredi devient le jour du gâteau. Le coupable ne se dénonce pas, mais il fait la vaisselle.', out: { sat: [3, 4] } },
@@ -25,7 +25,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'promotion', title: 'Deux candidats, un poste', img: 'ico-gerant', once: true, when: managers(3), level: 5,
+    id: 'promotion', title: 'Deux candidats, un poste', img: 'histoires/equipe', once: true, when: managers(3), level: 5,
     text: 'Il te faut un responsable d’équipe. Sam connaît tout le monde. Inès connaît tous les chiffres.',
     choices: [
       { label: 'Choisir Sam', text: 'Le planning est un peu flou, mais personne ne veut plus rater une journée de travail.', out: { sat: [5, 6] } },
@@ -51,7 +51,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'derniere-descente', title: 'La dernière descente', img: 'ico-calendrier', months: [6], level: 3,
+    id: 'derniere-descente', title: 'La dernière descente', img: 'histoires/bougies', months: [6], level: 3,
     text: 'L’équipe voudrait fermer la saison par une descente à la bougie, tous ensemble, visiteurs compris.',
     choices: [
       { label: 'Offrir la soirée', cost: 0.15, text: 'Des centaines de petites flammes descendent en silence. On se dit à l’an prochain, et on le pense.', out: { rep: 5, sat: [6, 4] } },
@@ -60,7 +60,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
   },
   // --- après un nouveau parc ---
   {
-    id: 'ancien-parc', title: 'Une lettre de l’ancien parc', img: 'panneau', once: true, when: newPark(1),
+    id: 'ancien-parc', title: 'Une lettre de l’ancien parc', img: 'histoires/carnet', once: true, when: newPark(1),
     text: 'L’équipe qui a repris ton premier parc t’écrit. Tout va bien, mais personne n’ose toucher à ton virage préféré sans ton accord.',
     choices: [
       { label: 'Aller leur montrer', cost: 0.1, text: 'Tu passes la journée là-bas, une pelle à la main. Au retour, une dizaine de riders t’ont suivi.', out: { demand: [14, 5], sat: [2, 3] } },
@@ -68,7 +68,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'habitues', title: 'Les habitués débarquent', img: 'ico-riders', once: true, when: newPark(1), level: 2,
+    id: 'habitues', title: 'Les habitués débarquent', img: 'histoires/habitues', once: true, when: newPark(1), level: 2,
     text: 'Un minibus se gare. Ce sont les fidèles de ton ancien parc, avec leurs chaises pliantes et leur place attitrée dans la file.',
     choices: [
       { label: 'Leur offrir la journée', cost: 0.12, text: 'Ils racontent tes débuts à qui veut l’entendre. L’histoire grossit à chaque version.', out: { rep: 4, demand: [12, 5] } },
@@ -76,7 +76,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'livre', title: 'On veut écrire ton histoire', img: 'ico-objectifs-liste', once: true, when: newPark(3),
+    id: 'livre', title: 'On veut écrire ton histoire', img: 'histoires/carnet', once: true, when: newPark(3),
     text: 'Un éditeur te propose un livre sur tes parcs. Il a déjà le titre : « Une pelle et beaucoup de patience ».',
     choices: [
       { label: 'Tout raconter', text: 'Même la fois où la navette est partie sans chauffeur. Surtout celle-là. Le livre est un succès.', out: { demand: [22, 7], gems: 10 } },
@@ -84,7 +84,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'apprentie', title: 'Quelqu’un veut se lancer', img: 'histoires/zoe', once: true, when: newPark(2),
+    id: 'apprentie', title: 'Quelqu’un veut se lancer', img: 'histoires/carnet', once: true, when: newPark(2),
     text: 'Une jeune femme a acheté une colline vide à deux vallées d’ici. Elle a un carnet, un café froid et mille questions pour toi.',
     choices: [
       { label: 'Lui ouvrir tes carnets', text: 'Elle recopie tout, même les ratures. Six mois plus tard, elle t’invite à couper son ruban.', out: { rep: 7 } },

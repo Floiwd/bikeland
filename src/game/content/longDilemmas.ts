@@ -13,7 +13,7 @@ const RIVAL: Dilemma[] = [
     ],
   },
   {
-    id: 'rival-equipe', title: 'Qui courra pour le parc ?', img: 'ico-competition', followUp: true, once: true,
+    id: 'rival-equipe', title: 'Qui courra pour le parc ?', img: 'histoires/equipe', followUp: true, once: true,
     text: 'Il te reste une place dans l’équipe. Trois candidats attendent devant ton bureau en faisant semblant de regarder ailleurs.',
     choices: [
       { label: 'Zoé, la mécano', text: 'Elle connaît chaque caillou des pistes, puisqu’elle répare ceux qui les ont trouvés.', out: { sat: [3, 4], then: ['rival-jour', 4] } },
@@ -22,7 +22,7 @@ const RIVAL: Dilemma[] = [
     ],
   },
   {
-    id: 'rival-jour', title: 'Tout se joue au dernier relais', img: 'ico-competition', followUp: true, once: true,
+    id: 'rival-jour', title: 'Tout se joue au dernier relais', img: 'histoires/sprint', followUp: true, once: true,
     text: 'Égalité parfaite avant la dernière descente. Ton relayeur te regarde : attaquer, ou assurer ?',
     choices: [
       { label: 'Attaquer', text: 'Victoire pour une demi-roue ! Le directeur de Mega Ride enfile un tablier.', out: { demand: [20, 5], rep: 5, gems: 8, then: ['rival-fin', 6] }, risk: { chance: 0.45, text: 'Chute sans gravité dans le dernier virage. Tu passes la journée à servir des burgers, et tu es plutôt doué.', out: { rep: 2, sat: [4, 3], then: ['rival-fin', 6] } } },
@@ -42,7 +42,7 @@ const RIVAL: Dilemma[] = [
 
 const ALPES: Dilemma[] = [
   {
-    id: 'refuge', title: 'La gardienne du refuge', img: 'ico-nuit', world: ['alpes'], months: [2, 3, 4], level: 4, once: true,
+    id: 'refuge', title: 'La gardienne du refuge', img: 'histoires/refuge', world: ['alpes'], months: [2, 3, 4], level: 4, once: true,
     text: 'La gardienne du refuge d’en haut propose une formule : montée le soir, soupe, nuit là-haut et première descente au lever du soleil.',
     choices: [
       { label: 'Lancer la formule', cost: 0.2, text: 'Complet pour trois semaines. Personne n’a dormi, à cause des étoiles et de la soupe à l’ail.', out: { demand: [15, 7], sat: [4, 7] } },
@@ -61,7 +61,7 @@ const ALPES: Dilemma[] = [
 
 const CANYON: Dilemma[] = [
   {
-    id: 'cinema', title: 'Silence, on tourne', img: 'ico-star', world: ['canyon'], level: 3, once: true,
+    id: 'cinema', title: 'Silence, on tourne', img: 'histoires/tournage', world: ['canyon'], level: 3, once: true,
     text: 'Un studio veut filmer une poursuite à VTT dans tes virages. Le scénario prévoit une explosion. « Petite », précise le producteur.',
     choices: [
       { label: 'Oui, explosion comprise', text: 'Le chèque est grand. Le trou aussi.', out: { money: 1.2, cond: -15, then: ['cinema2', 8] } },
@@ -70,7 +70,7 @@ const CANYON: Dilemma[] = [
     ],
   },
   {
-    id: 'cinema2', title: 'L’avant-première', img: 'ico-star', followUp: true, once: true, world: ['canyon'],
+    id: 'cinema2', title: 'L’avant-première', img: 'histoires/cinema', followUp: true, once: true, world: ['canyon'],
     text: 'Le film sort. Le studio propose une projection en plein air au pied des pistes, avec l’acteur principal, qui fait du vélo depuis mardi.',
     choices: [
       { label: 'Organiser la projection', cost: 0.2, text: 'La foule rit, crie et applaudit chaque virage qu’elle reconnaît.', out: { demand: [25, 5], sat: [4, 3] } },
@@ -113,7 +113,7 @@ const ILE: Dilemma[] = [
     ],
   },
   {
-    id: 'cyclone', title: 'Alerte cyclone', img: 'ico-orage', world: ['ile'], months: [4, 5, 6], weather: ['orage', 'pluie', 'nuageux'],
+    id: 'cyclone', title: 'Alerte cyclone', img: 'histoires/tempete', world: ['ile'], months: [4, 5, 6], weather: ['orage', 'pluie', 'nuageux'],
     text: 'La météo annonce un cyclone au large. Il devrait passer à côté. « Devrait » est écrit en gras.',
     choices: [
       { label: 'Tout attacher et renforcer', cost: 0.3, text: 'Il passe à côté. Les pistes n’ont pas bougé, et l’équipe dort enfin.', out: { cond: 10, rep: 3 } },
@@ -122,7 +122,7 @@ const ILE: Dilemma[] = [
     ],
   },
   {
-    id: 'perroquet', title: 'Le perroquet qui annonce les départs', img: 'ico-son', world: ['ile'],
+    id: 'perroquet', title: 'Le perroquet qui annonce les départs', img: 'histoires/perroquet', world: ['ile'],
     text: 'Un perroquet a appris à dire « Partez ! ». Il s’en sert sans arrêt, et surtout pas au bon moment.',
     choices: [
       { label: 'Lui apprendre « Attendez »', cost: 0.03, text: 'Il alterne désormais les deux. Les départs sont devenus un jeu de nerfs que tout le monde adore.', out: { sat: [4, 3] } },
