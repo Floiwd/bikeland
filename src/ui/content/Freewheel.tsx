@@ -1,6 +1,6 @@
 // Roue libre : une minute de pente, un doigt. On pèse dans les descentes, on s'allège dans les montées, et le vélo s'envole.
 import { useEffect, useRef, useState } from 'react'
-import { FIRE, METER, RUN_TIME, STEP, heightAt, meters, slopeAt, start, step, type Landing } from '../../game/content/freewheel'
+import { FIRE, METER, RUN_TIME, STEP, SUN_TIME, daylight, heightAt, meters, slopeAt, start, step, type Landing } from '../../game/content/freewheel'
 import { DARE_GEMS, PASS_GEMS, POSTS, slopeToday, today, wheelDare, type Feat, type WheelDare, isPassed, nextPost, postName, wheelBest, wheelRuns, type WheelEnd } from '../../game/content/freewheelRun'
 import { PUMPERS } from '../../game/content/pump'
 import { SHAPERS } from '../../game/content/shapers'
@@ -44,9 +44,9 @@ function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; 
   }, [])
   useEffect(() => {
     const art = import.meta.env.BASE_URL + 'art/', g = canvas.current!.getContext('2d')!, land = slopeToday(day), b = start(land)
-    const sky = load(`${art}thumb-${WORLD_ID}.webp`), soil = load(art + 'boue.webp'), bike = load(contentImg(`eleves/${rider}-roule`)), sign = load(contentImg('panneau')), star = load(contentImg('ico-star'))
+    const sky = load(`${art}thumb-${WORLD_ID}.webp`), soil = load(art + 'boue.webp'), bike = load(contentImg(`eleves/${rider}-roule`)), sign = load(contentImg('panneau')), star = load(contentImg('ico-star')), sun = load(contentImg('ico-soleil'))
     const faces = POSTS.map((p) => load(contentImg('coureurs/' + p.id)))
-    const old = ghost && ghost.day === day && ghost.world === WORLD_ID ? ghost.path : null, path: number[] = []
+    const old = ghost && ghost.day === day && ghost.world === WORLD_ID ? ghost.path : null, path: number[] = [], caught = new Set<number>()
     let frame = 0, before = 0, owed = 0, steps = 0, zoom = 0.8, camY = b.y, tilt = 0, said = 0, shown = -1, post = 0, over = false, beaten = best === 0, won = aim.done
     const tell = (text: string, good: boolean) => setSay({ n: ++said, text, good })
     const draw = (dt: number) => {
@@ -84,6 +84,13 @@ function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; 
         g.save(); g.beginPath(); g.arc(px, y - s * 0.72, r, 0, 7); g.fillStyle = '#fffaf0'; g.fill(); g.clip()
         g.drawImage(faces[i], px - r, y - s * 0.72 - r, r * 2, r * 2); g.restore()
       })
+      if (ok(sun)) for (let i = Math.max(0, b.seen - 3); i < land.suns.length; i++) { // les rayons encore à prendre
+        const p = land.suns[i], px = X(p.x)
+        if (px > W + 60) break
+        if (caught.has(i) || px < -60) continue
+        const s = Math.max(50, 92 * k) * (1 + 0.06 * Math.sin(steps / 22 + i))
+        g.globalAlpha = i < b.seen ? 0.35 : 1; g.drawImage(sun, px - s / 2, Y(p.y) - s / 2, s, s); g.globalAlpha = 1
+      }
       const size = Math.max(74, BIKE * k * 1.15)
       const ride = (x: number, y: number, turn: number, alpha: number) => {
         if (!ok(bike)) return
@@ -95,7 +102,7 @@ function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; 
       const lean = b.flying ? Math.atan2(b.vy, b.vx) * 0.8 : Math.atan(slopeAt(land, b.x))
       tilt += (lean - tilt) * Math.min(1, dt * 14)
       ride(b.x, b.y, tilt, 1)
-      const dusk = Math.max(0, b.time - RUN_TIME * 0.55) / (RUN_TIME * 0.45) // la nuit tombe
+      const dusk = Math.max(0, 1 - daylight(b) / (RUN_TIME * 0.45)) // la nuit tombe
       if (dusk > 0) { g.fillStyle = `rgba(34,28,82,${(0.58 * Math.min(1, dusk)).toFixed(3)})`; g.fillRect(0, 0, W, H) }
     }
     const tick = (now: number) => {
@@ -103,26 +110,27 @@ function Slope({ day, rider, best, dare, onEnd }: { day: number; rider: string; 
       before = now; owed += dt
       while (owed >= STEP && !over) {
         owed -= STEP
-        const up = b.flying, how = step(land, b, hold.current)
+        const up = b.flying, lit = b.sun, how = step(land, b, hold.current)
         if (steps++ % GHOST_EVERY === 0) path.push(b.x, b.y)
         if (!up && b.flying && hold.current === false) sfx('jump', 0.35)
         if (how) {
           tell(how === 'parfait' && b.row >= FIRE ? `En feu ! ×${b.row}` : SAY[how], how === 'parfait')
           sfx(how === 'parfait' ? 'land' : how === 'bien' ? 'tap' : 'crash', how === 'dur' ? 0.5 : 1); if (how !== 'bien') haptic(how === 'parfait' ? 'light' : 'success')
         }
+        if (b.sun > lit) { caught.add(b.seen - 1); tell(`Soleil ! +${SUN_TIME} s`, true); sfx('coin'); haptic('light') }
         const far = meters(b)
         while (post < POSTS.length && far >= POSTS[post].at) { tell(`Photo dépassée : ${postName(POSTS[post].id)}`, true); sfx('bell', 0.7); post++ }
         if (!beaten && far > best) { beaten = true; tell('Nouveau record !', true); sfx('combo') }
         if (!won && steps % 12 === 0 && aim.met({ ...b, distance: far })) { won = true; tell('Défi réussi !', true); sfx('level') }
-        if (b.time >= RUN_TIME) over = true
+        if (!daylight(b)) over = true
       }
       draw(dt)
       const beat = Math.floor(b.time * 8)
-      if (beat !== shown) { shown = beat; setHud({ far: meters(b), left: Math.max(0, Math.ceil(RUN_TIME - b.time)), row: b.row }) }
+      if (beat !== shown) { shown = beat; setHud({ far: meters(b), left: Math.ceil(daylight(b)), row: b.row }) }
       if (over) {
         const far = meters(b)
         if (!ghost || ghost.day !== day || ghost.world !== WORLD_ID || far > ghost.far) ghost = { day, world: WORLD_ID, far, path }
-        return end.current({ distance: far, clean: b.clean, longest: b.longest, best: b.best })
+        return end.current({ distance: far, clean: b.clean, longest: b.longest, best: b.best, sun: b.sun })
       }
       frame = requestAnimationFrame(tick)
     }
@@ -175,7 +183,7 @@ function Session({ engine: e }: { engine: Engine }) {
       <img className="story-img portrait" src={contentImg('shapers/' + WORLD_ID)} alt="" />
       <h2>Roue libre</h2>
       <p>{fr(`${SHAPERS[WORLD_ID].name} : « Une minute avant la nuit, et pas un coup de pédale. »`)}</p>
-      <p>{fr('Garde le doigt appuyé dans les descentes, lève-le dans les montées. Pour atterrir en beauté, vise la descente suivante.')}</p>
+      <p>{fr('Garde le doigt appuyé dans les descentes, lève-le dans les montées. Vise la descente suivante, et attrape les soleils : chacun retarde la nuit.')}</p>
       <p><b>{fr(dare.done ? 'Défi du jour réussi. Le suivant demain.' : `Défi du jour : ${dare.text}, +${DARE_GEMS} gemmes.`)}</b></p>
       <p className="muted small">{fr(`${best ? `Ton record : ${m(best)} mètres. ` : ''}${goal} Le parc t’attend, en pause.`)}</p>
       <button className="btn gold wide" onClick={go}>C’est parti</button>

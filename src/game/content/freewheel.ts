@@ -14,9 +14,11 @@ const FLOAT = 0.3 // secondes en l'air pour qu'une réception compte
 const BOOST = 45 // l'élan gagné par une réception parfaite
 export const FIRE = 3 // réceptions parfaites de suite pour rouler « en feu »
 export const STEP = 1 / 120
+export const SUN_TIME = 2 // secondes de jour gagnées par rayon attrapé
+export const SUN_REACH = 85 // à quelle distance on l'attrape
 
 const dice = (n: number) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x) }
-export interface Hills { xs: number[]; ys: number[] }
+export interface Hills { xs: number[]; ys: number[]; suns: { x: number; y: number }[] } // suns : les rayons de soleil, suspendus au-dessus de la pente
 /** Le caractère de chaque montagne : la largeur d'une demi-bosse, ce qui la fait varier, et sa hauteur. */
 const RELIEF: Record<WorldId, { half: number; vary: number; tall: number }> = {
   alpes: { half: 190, vary: 150, tall: 55 }, // des alpages réguliers
@@ -35,7 +37,9 @@ export function hills(day: number, world: WorldId = 'alpes'): Hills {
     xs.push(xs[xs.length - 1] + half)
     ys.push(base + (down ? tall : -tall))
   }
-  return { xs, ys }
+  const suns: Hills['suns'] = []
+  for (let i = 7; i < xs.length; i += 5 + 2 * Math.floor(1.99 * dice(day * 3 + i))) suns.push({ x: xs[i] - 20, y: ys[i] - 175 - 45 * dice(day * 17 + i) }) // crêtes et creux à tour de rôle : les uns se cueillent en passant, les autres demandent un grand saut
+  return { xs, ys, suns }
 }
 const at = (h: Hills, x: number) => { let a = 0, b = h.xs.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (h.xs[m] <= x) a = m; else b = m } return a }
 export function heightAt(h: Hills, x: number): number {
@@ -49,10 +53,17 @@ export function slopeAt(h: Hills, x: number): number {
 
 export type Landing = 'parfait' | 'bien' | 'dur'
 /** `vx`, `vy` : la vitesse ; `air` : secondes depuis l'envol ; `row` : réceptions parfaites de suite. */
-export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number; best: number } // best : la plus longue série de réceptions parfaites
-export const start = (h: Hills): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0 })
+export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number; best: number; sun: number; seen: number } // sun : rayons attrapés ; seen : le prochain à croiser ; best : la plus longue série de réceptions parfaites
+export const start = (h: Hills): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0, sun: 0, seen: 0 })
+/** Secondes avant la nuit. */
+export const daylight = (b: Bike) => Math.max(0, RUN_TIME + b.sun * SUN_TIME - b.time)
 /** Un pas de temps. Rend la réception, s'il y en a eu une vraie. */
 export function step(h: Hills, b: Bike, heavy: boolean): Landing | null {
+  const how = roll(h, b, heavy), s = h.suns[b.seen]
+  if (Math.hypot(b.x - s.x, b.y - 50 - s.y) < SUN_REACH) { b.sun++; b.seen++ } else if (b.x > s.x + SUN_REACH) b.seen++
+  return how
+}
+function roll(h: Hills, b: Bike, heavy: boolean): Landing | null {
   const g = G * (heavy ? HEAVY : 1)
   b.time += STEP
   if (!b.flying) {
