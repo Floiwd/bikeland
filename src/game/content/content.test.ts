@@ -3436,3 +3436,23 @@ describe('l’année à thème d’un nouveau parc', () => {
     }
   })
 })
+
+describe('le mot du soir n’oublie aucune phrase', () => {
+  const evenings = (weather: 'pluie' | 'orage', manager: boolean, nights: number) => {
+    const s = newGame()
+    s.lastDay = { ...s.today, riders: 40, satisfaction: 70 }
+    s.weather = weather
+    s.buildings.caisse.manager = manager
+    return new Set(Array.from({ length: nights }, (_, i) => { s.totalDays = i + 1; return eveningWord(s)!.text }))
+  }
+  it('chaque phrase d’une scène finit par sortir, avec ou sans gérant', () => {
+    for (const id of ['pluie', 'orage'] as const) for (const manager of [false, true]) {
+      const heard = evenings(id, manager, 40)
+      for (const l of EVENING_SCENES.find((x) => x.id === id)!.lines) expect(heard.has(l), `${id} ${manager} ${l}`).toBe(true)
+    }
+  })
+  it('dix phrases par scène, six par gérant', () => {
+    for (const x of EVENING_SCENES) expect(x.lines, x.id).toHaveLength(10)
+    for (const [b, l] of Object.entries(EVENING_STAFF)) expect(l, b).toHaveLength(6)
+  })
+})
