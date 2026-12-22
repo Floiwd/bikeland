@@ -5,6 +5,7 @@ import type { GameState } from '../state'
 import { worth } from './crafts'
 import { keepNote } from './played'
 import { pumpLaps } from './pumpLaps'
+import { addStreak, type StreakNews } from './pumpStreak'
 import { count } from './state'
 export { pumpLaps }
 
@@ -58,7 +59,7 @@ export const PUMPED: string[][] = [
   ['Deux tours sans un coup de pédale. J’ai posé mon balai pour regarder.', 'Deux sur trois. Au troisième, on s’est mis à réfléchir. Il ne faut jamais.', 'Deux tours en rythme ! Le hérisson est sorti voir.'],
   ['Trois tours sans pédaler. On a dû l’arrêter, ça ne freinait plus.', 'Trois sur trois. J’ai balayé, puis j’ai applaudi, puis j’ai rebalayé.', 'Tout en rythme ! Même les gradins montaient et descendaient.'],
 ]
-export function finishPump(s: GameState, hits: number[], hard = false): { good: number; gems: number; text: string } | null {
+export function finishPump(s: GameState, hits: number[], hard = false): { good: number; gems: number; text: string; streak: StreakNews } | null {
   if (!pumpOpen(s) || pumpDone(s)) return null
   const good = goodLaps(hits).filter(Boolean).length, gems = PUMP_GEMS[good]
   s.content.counters[DAY] = s.totalDays
@@ -66,5 +67,5 @@ export function finishPump(s: GameState, hits: number[], hard = false): { good: 
   keepNote(s, 'pumptrack', good)
   if (good === LAPS) count(s, 'pump-parfait')
   s.gems += gems
-  return { good, gems, text: PUMPED[good][today(s) % PUMPED[good].length] }
+  return { good, gems, text: PUMPED[good][today(s) % PUMPED[good].length], streak: addStreak(s, hits, HOLLOWS) }
 }

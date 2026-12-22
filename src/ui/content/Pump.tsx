@@ -1,9 +1,11 @@
 // En rythme, au pumptrack : la piste défile, et on crie « Pousse ! » quand l'élève arrive dans un creux.
 import { useEffect, useRef, useState } from 'react'
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, TO, finishPump, goodLaps, heightAt, lapAt, pumpDone, pumpLaps, pumper, push, speedAt, type Push } from '../../game/content/pump'
+import { bestStreak, nextDare, streak } from '../../game/content/pumpStreak'
 import { KEEPERS } from '../../game/content/keepers'
 import { WORLD_ID } from '../../game/data'
 import type { Engine } from '../../game/engine'
+import { sfx } from '../audio'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
 import { Craft, Hard } from './Craft'
@@ -27,25 +29,28 @@ const load = (src: string) => { const i = new Image(); i.src = src; return i }
 const ok = (i: HTMLImageElement) => i.complete && i.naturalWidth > 0
 
 /** La piste, dessinée image par image tant que l'élève roule. */
-function Track({ rider, hard, onEnd }: { rider: string; hard: boolean; onEnd: (hits: number[]) => void }) {
+function Track({ rider, hard, from, onEnd }: { rider: string; hard: boolean; from: number; onEnd: (hits: number[]) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null), x = useRef(FROM), used = useRef(new Set<number>()), hits = useRef<number[]>([]), pressed = useRef(0)
   const end = useRef(onEnd)
   end.current = onEnd
   const [say, setSay] = useState<{ n: number; say: Push } | null>(null)
   const [lap, setLap] = useState(0)
+  const [run, setRun] = useState(from) // la série en cours, commencée parfois un autre jour
   const shout = () => {
     const r = push(x.current, hard)
     pressed.current = 1
     if (!r || used.current.has(r.n)) return // un seul cri par creux
     used.current.add(r.n)
     if (r.say === 'bien') hits.current.push(r.n)
+    setRun((k) => (r.say === 'bien' ? k + 1 : 0))
+    sfx(r.say === 'bien' ? 'land' : 'tap')
     haptic(r.say === 'bien' ? 'success' : 'light')
     setSay(r)
   }
   useEffect(() => {
     const art = import.meta.env.BASE_URL + 'art/', g = canvas.current!.getContext('2d')!
     const sky = load(`${art}thumb-${WORLD_ID}.webp`), soil = load(art + 'boue.webp'), bike = load(contentImg(`eleves/${rider}-roule`)), star = load(contentImg('ico-star'))
-    let frame = 0, before = 0, shown = 0
+    let frame = 0, before = 0, shown = 0, passed = 0
     const ground = (px: number) => BASE - RISE * heightAt(x.current + (px - AT) / STEP)
     const draw = () => {
       g.clearRect(0, 0, W, H)
@@ -86,6 +91,8 @@ function Track({ rider, hard, onEnd }: { rider: string; hard: boolean; onEnd: (h
       before = now
       x.current += speedAt(x.current, hard) * dt
       pressed.current = Math.max(0, pressed.current - dt * 4)
+      const gone = Math.min(HOLLOWS, Math.floor(x.current - 0.5)) // un creux laissé passer coupe la série
+      if (gone > passed) { passed = gone; if (!used.current.has(gone)) setRun(0) }
       const at = lapAt(x.current)
       if (at !== shown) { shown = at; setLap(at) }
       if (x.current >= TO) return end.current(hits.current)
@@ -100,6 +107,7 @@ function Track({ rider, hard, onEnd }: { rider: string; hard: boolean; onEnd: (h
       <div className="pump-track" onPointerDown={shout}>
         <canvas ref={canvas} width={W} height={H} />
         <span className="pump-lap">Tour {lap + 1} sur {LAPS}</span>
+        {run > 1 && <span className="pump-lap pump-run">Série : {run}</span>}
         {say && <b key={say.n} className={'pump-say ' + say.say} role="status">{SAY[say.say]}</b>}
       </div>
       <button className="btn gold wide pump-go" onPointerDown={shout} onKeyDown={(ev) => { if (!ev.repeat && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); shout() } }}>Pousse !</button>
@@ -108,7 +116,7 @@ function Track({ rider, hard, onEnd }: { rider: string; hard: boolean; onEnd: (h
 }
 
 function Laps({ engine: e }: { engine: Engine }) {
-  const rider = pumper(e.state)
+  const rider = pumper(e.state), dare = nextDare(e.state), known = bestStreak(e.state) > 0 // la règle la première fois, le défi ensuite
   const [rolling, setRolling] = useState(false)
   const [end, setEnd] = useState<(NonNullable<ReturnType<typeof finishPump>> & { laps: boolean[]; hits: number }) | null>(null)
   const close = () => e.closePump()
@@ -118,14 +126,15 @@ function Laps({ engine: e }: { engine: Engine }) {
       <h2>{end.good} tour{end.good > 1 ? 's' : ''} en rythme sur {LAPS}</h2>
       <ol className="descent-marks" aria-label="Les trois tours">{end.laps.map((x, i) => <li key={i} className={x ? 'juste' : 'rate'}><img src={contentImg('pumptrack')} alt="" /></li>)}</ol>
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
-      <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Creux réussis : ${end.hits} sur ${HOLLOWS}.`)}</p>
+      <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Creux réussis : ${end.hits} sur ${HOLLOWS}. ${end.streak.record ? `Nouveau record : ${end.streak.best} de suite.` : `Ta meilleure série : ${end.streak.best}.`}`)}</p>
+      {end.streak.beaten && <p className="dog-trick">{fr(`Tu bats la série de Capucine ! « ${end.streak.beaten.beaten} » +${end.streak.beaten.gems} gemmes.`)}</p>}
       <Craft s={e.state} id="pumptrack" good={end.good} hard={e.hard} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )
   if (rolling) return (
     <Modal key="roule" label="En rythme" className="story pump" onClose={close}>
-      <Track rider={rider.id} hard={e.hard} onEnd={(hits) => { const r = e.endPump(hits); if (r) setEnd({ ...r, laps: goodLaps(hits), hits: hits.length }); else close() }} />
+      <Track rider={rider.id} hard={e.hard} from={streak(e.state)} onEnd={(hits) => { const r = e.endPump(hits); if (r) setEnd({ ...r, laps: goodLaps(hits), hits: hits.length }); else close() }} />
     </Modal>
   )
   return (
@@ -134,7 +143,8 @@ function Laps({ engine: e }: { engine: Engine }) {
       <h2>{fr(`${rider.name} compte sur toi`)}</h2>
       <p>{fr(`« ${rider.hello} »`)}</p>
       <p>{fr(`Ici, on ne pédale pas : on pousse sur le vélo dans chaque creux. Touche l’écran quand ${rider.name} passe sur une étoile.`)}</p>
-      <p className="muted small">{fr(`Un tour compte avec ${LAP_NEED} creux réussis sur ${BUMPS}. Ça accélère un peu à chaque tour.`)}</p>
+      {!known && <p className="muted small">{fr(`Un tour compte avec ${LAP_NEED} creux réussis sur ${BUMPS}. Ça accélère un peu à chaque tour.`)}</p>}
+      {dare && known && <p className="muted small">{fr(`Capucine, onze ans : « ${dare.dare} »`)}</p>}
       <button className="btn gold wide" onClick={() => { haptic('light'); setRolling(true) }}>C’est parti</button>
       <button className="btn ghost wide mud-later" onClick={close}>Plus tard</button>
     </Modal>
@@ -146,7 +156,7 @@ export function PumpCall({ engine: e }: { engine: Engine }) {
   const s = e.state, done = pumpDone(s), n = pumpLaps(s)
   return (
     <div className="shaper-idea">
-      <p><b>En rythme</b>{n > 0 && <span className="muted"> · {n} tour{n > 1 ? 's' : ''} sans pédaler</span>}<br />
+      <p><b>En rythme</b>{n > 0 && <span className="muted"> · {n} tour{n > 1 ? 's' : ''} sans pédaler</span>}{bestStreak(s) > 1 && <span className="muted"> · {bestStreak(s)} creux de suite</span>}<br />
         {fr(done ? `${WHO} balaie. Les bosses se reposent, et tes oreilles aussi.` : `Guide ${pumper(s).name} pendant ${LAPS} tours, sans un coup de pédale. Jusqu’à 3 gemmes.`)}</p>
       {!done && <button className="btn gold" onClick={() => { haptic('light'); e.openPump() }}>Guider</button>}
       {!done && <Hard s={s} id="pumptrack" onOpen={() => e.openPump(true)} />}
