@@ -1,5 +1,7 @@
 // État du contenu (histoires, décisions, trophées…), rangé dans un seul champ de la sauvegarde.
 
+import type { Championship } from './races'
+
 /** Effet temporaire d'une décision ou d'une histoire. */
 export interface TimedEffect {
   label: string
@@ -21,11 +23,13 @@ export interface ContentState {
   effects: TimedEffect[]
   journal: JournalEntry[]
   counters: Record<string, number>
+  championship: Championship
 }
 
 export const newContent = (): ContentState => ({
   dilemma: null, dilemmaAt: 0, dilemmaNext: null, lastDilemma: 0,
   seen: {}, followUps: [], flags: {}, stories: {}, effects: [], journal: [], counters: {},
+  championship: { points: {}, results: [], palmares: [], sponsored: null },
 })
 
 /** Fusion prudente avec une sauvegarde plus ancienne ou abîmée. */
@@ -41,6 +45,7 @@ export function mergeContent(data: unknown): ContentState {
     else if (typeof b === 'number') { if (typeof v === 'number' && Number.isFinite(v)) out[k] = v }
     else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = v
   }
+  base.championship = { ...newContent().championship, ...base.championship }
   return base
 }
 

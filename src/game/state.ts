@@ -87,7 +87,7 @@ export interface GameState {
   boost: number // jours restants de boost d'affluence (gemmes)
   crew: boolean // équipe d'entretien des pistes
   autoPrice: boolean // tarif automatique (suit le prix juste)
-  competition: { pisteId: string; day: number; tier: number; done?: boolean } | null // course prévue
+  competition: { pisteId: string; day: number; tier: number; format?: string; done?: boolean } | null // course prévue
   lastCompetition: number // jour de la dernière course
   stars: Record<string, { visits: number; review?: string; day?: number }> // riders stars venus au parc
   starToday: string | null // star présente aujourd'hui

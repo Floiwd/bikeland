@@ -7,6 +7,7 @@ import { eventPossible, rollEvent } from './index'
 import { STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
+import { closeSeason, courseFit, raceAllowed, recordRace, runRace, sponsorPro, standings } from './races'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -161,5 +162,53 @@ describe('éléments de piste', () => {
     expect(sim.buyElement(s, 'lac', 0, 'bascule').ok).toBe(true)
     expect(sim.buyElement(s, 'lac', 1, 'northshore').ok).toBe(true)
     expect(sim.pisteCombos(s, 'lac').map((c) => c.name)).toContain('Équilibriste')
+  })
+})
+
+describe('compétitions', () => {
+  it('le tracé adapté au format paie mieux, et une course nocturne demande un éclairage', () => {
+    const s = newGame()
+    s.pistes.lac.slots = ['table', 'stepdown', 'hip', 'table']
+    expect(courseFit(s, 'lac', 'slopestyle')).toBeGreaterThan(courseFit(s, 'lac', 'enduro') + 0.4)
+    expect(raceAllowed(s, 'lac', 'nocturne')).toBeTruthy()
+    s.pistes.lac.lit = true
+    expect(raceAllowed(s, 'lac', 'nocturne')).toBeNull()
+    expect(raceAllowed(s, 'myrtilles', 'descente')).toBeTruthy()
+    expect(raceAllowed(s, 'myrtilles', 'xc')).toBeNull()
+  })
+  it('les spécialistes gagnent plus souvent, sans être imbattables', () => {
+    const wins: Record<string, number> = {}
+    for (let i = 0; i < 2000; i++) { const w = runRace('slopestyle')[0].name; wins[w] = (wins[w] ?? 0) + 1 }
+    expect(wins['Kenji Mori']).toBeGreaterThan(300)
+    expect(wins['Kenji Mori']).toBeLessThan(1500)
+    expect(Object.keys(wins).length).toBeGreaterThan(3)
+  })
+  it('une saison complète : course, points, prime du coureur parrainé, titre', () => {
+    const s = newGame()
+    s.xp = LEVEL_XP[6]
+    s.money = 1e5
+    const order = runRace('descente')
+    expect(sponsorPro(s, order[0].name).ok).toBe(true)
+    expect(sponsorPro(s, order[1].name).ok).toBe(false)
+    expect(sim.organizeCompetition(s, 'lac', 0, 'descente').ok).toBe(true)
+    const before = s.money
+    expect(recordRace(s, order, 1000)).toMatchObject({ place: 1, bonus: 300 })
+    expect(s.money).toBe(before + 300)
+    expect(standings(s)[0]).toEqual({ name: order[0].name, points: 25 })
+    const gems = s.gems
+    closeSeason(s, 1)
+    expect(s.gems).toBe(gems + 30)
+    expect(s.content.championship).toMatchObject({ points: {}, sponsored: null, palmares: [{ year: 1, name: order[0].name, sponsored: true }] })
+  })
+  it('une course se déroule du matin au podium dans la simulation', () => {
+    const s = newGame()
+    s.xp = LEVEL_XP[6]
+    s.money = 1e5
+    sim.organizeCompetition(s, 'lac', 0, 'enduro')
+    s.competition!.day = s.totalDays
+    s.time = 15.9 * 60
+    for (let i = 0; i < 400 && !s.competition!.done; i++) sim.tick(s, 0.05)
+    expect(s.content.championship.results).toHaveLength(1)
+    expect(s.content.counters.races).toBe(1)
   })
 })

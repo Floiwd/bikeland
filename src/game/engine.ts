@@ -6,6 +6,7 @@ import * as sim from './sim'
 import { claim } from './objectives'
 import { claimDaily } from './daily'
 import { finishChapter, type Chapter } from './content/stories'
+import { sponsorPro } from './content/races'
 import { starDef } from './events'
 import { resolveDilemma, type Resolution } from './content/dilemmas'
 import { BUILDINGS, EVENTS, levelOf } from './data'
@@ -182,7 +183,8 @@ export class Engine {
     if (ok) this.select({ type: 'building', id: b })
   }
   rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }
-  organizeCompetition(pisteId: string, tier: number) { this.apply(sim.organizeCompetition(this.state, pisteId, tier), 'Course prévue demain ! Les riders vont affluer.') }
+  sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }
+  organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), 'Course prévue demain ! Les riders vont affluer.') }
   lightPiste(id: string) { this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') }
   repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), 'Piste remise en état') }
   hireCrew() { this.apply(sim.hireCrew(this.state), 'Équipe d’entretien engagée') }
