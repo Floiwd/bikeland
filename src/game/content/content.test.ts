@@ -35,6 +35,7 @@ import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, f
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
+import { DELIVERIES, DROPS, NEAR_ENOUGH, PARCEL_REST, POSTED, TOP, WIDE, courier, dropped, finishParcels, landsAt, parcelBest, parcelCount, parcelWait, round } from './parcel'
 import { ALL_KINDS, KINDS, WALL, fallen, markName, nextMark, wallDone } from './wall'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
 import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from './echoes'
@@ -1890,6 +1891,40 @@ describe('le mur des records', () => {
     const page = ALBUM.find((p) => p.id === 'mur')!
     expect(page.items.every((i) => page.found(s, i.key))).toBe(true)
     expect(KINDS.rappel.best(s)).toBe(8)
+  })
+})
+
+describe('le colis volant', () => {
+  it('chaque livraison a ses images et une demande courte, et tout toit peut être atteint depuis le câble', () => {
+    const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
+    for (const d of DELIVERIES) {
+      expect(files.has(`/public/art/${d.to}.png`), d.to).toBe(true)
+      expect(ALL_ITEMS.some((x) => x.id === d.item), d.item).toBe(true)
+      expect(d.ask.length, d.ask).toBeLessThanOrEqual(85)
+    }
+    for (let day = 0; day < 300; day++) for (const leg of round(day)) {
+      const from = leg.x - (landsAt(leg, 0)) // l'endroit parfait
+      expect(from, String(day)).toBeGreaterThan(20)
+      expect(from).toBeLessThan(WIDE - 40)
+      expect(from).toBeLessThan(leg.x) // on lâche toujours avant
+      expect([dropped(leg, from), dropped(leg, from + NEAR_ENOUGH - 1), dropped(leg, from + NEAR_ENOUGH + 1), dropped(leg, null)]).toEqual(['mille', 'livre', 'rate', 'rate'])
+    }
+    expect(new Set([0, 1, 2].flatMap((n) => round(n * PARCEL_REST).map((l) => l.to))).size).toBe(15)
+  })
+  it('une tournée tous les trois jours, et le meilleur score reste', () => {
+    const s = newGame(), l = Object.values(s.lots)[0]
+    s.totalDays = 11
+    expect(finishParcels(s, ['mille'])).toBeNull()
+    l.building = 'tyrolienne'; l.buildLeft = 0
+    const first = courier(s).id
+    expect(finishParcels(s, Array(DROPS).fill('mille'))).toMatchObject({ points: TOP, sent: DROPS, gems: 4, record: true })
+    expect([parcelWait(s), finishParcels(s, []), parcelBest(s), parcelCount(s)]).toEqual([PARCEL_REST, null, TOP, DROPS])
+    expect(courier(s).id).not.toBe(first)
+    s.totalDays += PARCEL_REST
+    expect(finishParcels(s, ['rate', 'livre'])).toMatchObject({ points: 1, sent: 1, gems: 0, record: false })
+    s.content.counters['colis-jour'] = NaN
+    expect(parcelWait(s)).toBe(0)
+    for (const t of POSTED.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
   })
 })
 

@@ -9,7 +9,7 @@ import './content.css'
 export function Outings({ engine: e }: { engine: Engine }) {
   const list = outings(e.state)
   if (!list.length) return null
-  const open: Record<Outing['id'], () => void> = { ciel: () => e.openSky(), saut: () => e.openLeap(), rappel: () => e.openEncore(), rangement: () => e.openTidy() }
+  const open: Record<Outing['id'], () => void> = { ciel: () => e.openSky(), saut: () => e.openLeap(), rappel: () => e.openEncore(), rangement: () => e.openTidy(), colis: () => e.openParcels() }
   return (
     <section className="dog games">
       <h3>Les rendez-vous</h3>

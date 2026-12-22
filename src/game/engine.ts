@@ -29,6 +29,7 @@ import { finishMud, lumps, type Lump } from './content/mud'
 import { finishPump } from './content/pump'
 import { finishSky } from './content/sky'
 import { finishTidy } from './content/tidy'
+import { finishParcels, type Drop } from './content/parcel'
 import { finishEncore } from './content/encore'
 import { finishLeaps, type Leap } from './content/leap'
 import { facts, finishTimeline, type Fact } from './content/timeline'
@@ -454,6 +455,16 @@ export class Engine {
     return r
   }
   closeTidy() { this.tidying = false; this.notify() }
+  posting = false // le colis volant, à la tyrolienne
+  openParcels() { this.posting = true; this.notify() }
+  endParcels(drops: Drop[]) {
+    const r = this.posting ? finishParcels(this.state, drops) : null
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems >= 4 ? 'level' : r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeParcels() { this.posting = false; this.notify() }
   closePhotos() { this.shooting = null; this.notify() }
   closeOrders() { this.serving = null; this.notify() }
   closeRepairs() { this.repairing = null; this.notify() }

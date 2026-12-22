@@ -150,6 +150,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'sauts12', title: 'Pose 12 tours complets à l’airbag', progress: counter('saut-tours', 12), money: 40000, gems: 20 },
   { id: 'rappel20', title: 'Rejoue 20 phrases sur la scène de concert', progress: counter('rappel-phrases', 20), money: 45000, gems: 20 },
   { id: 'range24', title: 'Range 24 objets au parc enfants', progress: counter('rangement-objets', 24), money: 45000, gems: 20 },
+  { id: 'colis20', title: 'Livre 20 colis depuis la tyrolienne', progress: counter('colis-livres', 20), money: 55000, gems: 20 },
   { id: 'enquetes3', title: 'Résous 3 enquêtes d’Hippolyte', progress: counter('enquete:resolues', 3), money: 30000, gems: 15 },
   { id: 'accueil5', title: 'Réussis l’accueil parfait de 5 stars', progress: counter('accueil:amis', 5), money: 50000, gems: 20 },
   { id: 'tournee3', title: 'Remplis 3 cartes de tournée', progress: counter('tournee:cartes', 3), money: 50000, gems: 20 },
