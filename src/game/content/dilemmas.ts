@@ -6,6 +6,7 @@ import { addJournal, count } from './state'
 import { BUILDING_DILEMMAS } from './buildingDilemmas'
 import { LONG_DILEMMAS } from './longDilemmas'
 import { LIFE_DILEMMAS } from './lifeDilemmas'
+import { RACE_DILEMMAS } from './raceDilemmas'
 
 /** Conséquences. L'argent est une fraction d'une journée de recette, pour rester juste à tous les niveaux. */
 export interface Outcome {
@@ -33,6 +34,7 @@ export interface Dilemma {
   choices: Choice[]
   followUp?: boolean // seulement comme suite d'une autre
   once?: boolean
+  priority?: boolean // passe avant les autres quand elle est possible (jour de course)
   level?: number
   months?: number[]
   weather?: Weather[]
@@ -299,7 +301,7 @@ export const DILEMMAS: Dilemma[] = [
   },
   ...BUILDING_DILEMMAS,
   ...LONG_DILEMMAS,
-  ...LIFE_DILEMMAS,
+  ...LIFE_DILEMMAS, ...RACE_DILEMMAS,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
@@ -335,7 +337,9 @@ export function planDilemma(s: GameState) {
   if (due) c.followUps = c.followUps.filter((f) => f !== due)
   else if (s.totalDays >= 3 && s.totalDays - c.lastDilemma > DILEMMA_GAP && Math.random() < 0.6) {
     const list = DILEMMAS.filter((d) => eligible(s, d))
-    id = list[Math.floor(Math.random() * list.length)]?.id
+    const first = list.filter((d) => d.priority)
+    const from = first.length ? first : list
+    id = from[Math.floor(Math.random() * from.length)]?.id
   }
   if (!id || !dilemmaById(id)) return
   c.dilemmaNext = id

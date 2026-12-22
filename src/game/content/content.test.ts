@@ -360,3 +360,20 @@ describe('formats et récits de course', () => {
     expect(courseFit(s, id, 'classique')).toBeLessThan(clean)
   })
 })
+
+describe('décisions des jours de course', () => {
+  it('passent en premier le jour de la course, et jamais les autres jours', () => {
+    const picks = (race: boolean) => Array.from({ length: 200 }, () => {
+      const s = newGame()
+      s.xp = LEVEL_XP[8]
+      s.totalDays = 20
+      if (race) s.competition = { pisteId: 'lac', day: 20, tier: 0, format: 'descente' }
+      planDilemma(s)
+      return s.content.dilemmaNext
+    }).filter((x): x is string => !!x).map((id) => dilemmaById(id)!)
+    const race = picks(true)
+    expect(race.length).toBeGreaterThan(50)
+    expect(race.every((d) => d.priority)).toBe(true)
+    expect(picks(false).some((d) => d.priority)).toBe(false)
+  })
+})
