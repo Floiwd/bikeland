@@ -1,4 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import type { Camera } from './camera'
 import type { BuildingId, Constructible } from './data'
 import { deserialize, newGame, serialize, type GameState } from './state'
 import { clearSave, savedElsewhere, snapshotNow, suspendSaves, takePreloaded, writeSave } from './save'
@@ -212,6 +213,8 @@ export class Engine {
   setPaused(p: boolean) { this.paused = p; this.notify() }
   /** passe directement au matin suivant */
   skipDayEnd() { if (this.state.dayOver > 0.05) { this.state.dayOver = 0.05; haptic('light'); this.notify() } }
+  /** caméra de la scène, une fois celle-ci chargée (mini-carte) */
+  camera: Camera | null = null
   focusOn(x: number, y: number) { this.focus = { x, y, id: Date.now() } }
 
   /** dernier combo réalisé, affiché en grand */

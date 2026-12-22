@@ -4,6 +4,7 @@ import { useEngine } from './context'
 import { GameCanvas } from './GameCanvas'
 import { closePanel, usePanel } from './panels'
 import { Hud } from './hud/Hud'
+import { MiniMap } from './hud/MiniMap'
 import { NavBar } from './hud/NavBar'
 import { Tracker } from './hud/Tracker'
 import { Banner, ComboPop, Toast } from './hud/Notifications'
@@ -33,6 +34,7 @@ export default function App() {
       <GameCanvas />
       <Hud />
       {free && !teaching && s.dayOver <= 0 && <Tracker />}
+      {free && !teaching && <MiniMap />}
       <NavBar />
 
       {sel?.type === 'slot' && <ElementWheel sel={sel} />}

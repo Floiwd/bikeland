@@ -104,7 +104,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     obj.cursor = 'pointer'
     obj.on('pointertap', (e) => { e.stopPropagation(); if (!cam.dragged) fn() })
   }
-  bg.on('pointertap', () => { if (!cam.dragged) engine.select(null) })
+  bg.on('pointertap', (e) => { if (!cam.dragged) { engine.select(null); cam.tap(e.global.x, e.global.y, (e.nativeEvent as Event).timeStamp) } })
+  engine.camera = cam
   world.addChild(bg)
 
   const overlay = new Graphics()
@@ -123,12 +124,26 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
   // ---------- Emplacements et bâtiments (redessinés quand on achète ou construit) ----------
   const lotViews: Container[] = []
+  const lotTexts: Text[] = []
+  // de loin, panneaux, prix et pastilles grossissent pour rester lisibles et faciles à toucher
+  let labelZoom = 0
+  function scaleLabels() {
+    if (labelZoom === cam.zoom) return
+    labelZoom = cam.zoom
+    const grow = (max: number) => Math.max(1, Math.min(max, 0.85 / cam.zoom))
+    for (const c of signs.children) c.scale.set(grow(1.9))
+    for (const c of slotsLayer.children) c.scale.set(grow(1.5))
+    for (const c of labels.children) c.scale.set(grow(1.35))
+    for (const t of lotTexts) t.scale.set(grow(1.45))
+  }
   const lotBodies: Record<string, Sprite> = {}
   const chantierBars: { g: Graphics; lotId: string; total: number }[] = []
   function drawLots() {
     for (const c of lotViews.splice(0)) c.destroy({ children: true, context: true })
     labels.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
     for (const g of windowGlows.splice(0)) g.destroy()
+    lotTexts.length = 0
+    labelZoom = 0
     chantierBars.length = 0
     const s = engine.state
     for (const def of LOTS) {
@@ -211,6 +226,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         const t = txt(label, { fontSize: 12, fontWeight: '800', fill: st.owned ? 0x3a2a00 : 0xffffff, stroke: { color: st.owned ? 0xffffff : 0x1d2b1f, width: 3 } })
         t.anchor.set(0.5)
         c.addChild(t)
+        lotTexts.push(t)
         c.hitArea = { contains: (x: number, y: number) => Math.abs(x) / w + Math.abs(y) / h <= 1.1 }
         onTap(c, () => engine.select({ type: 'lot', lotId: def.id }))
         c.zIndex = def.y - 40 // reste sous les riders qui passent
@@ -405,7 +421,9 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         world.addChildAt(sp, world.getChildIndex(overlay))
         overlaySprites.push(sp)
       }
-      const top = pointAt(def.path, 70)
+      // les pistes partent toutes du même replat : panneaux en escalier pour ne jamais se recouvrir
+      const topY = def.overlay ? def.path[0].y + 60 : Math.min(...PISTES.filter((p) => !p.overlay).map((p) => p.path[0].y)) + 32 + 46 * PISTES.indexOf(def)
+      const top = def.path.find((q) => q.y >= topY) ?? def.path[0]
       const sign = new Container()
       const sg = new Graphics()
       const label = st.open ? def.name : `${def.name} · ${def.unlockCost.toLocaleString('fr-FR')} €`
@@ -414,9 +432,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       const w = t.width + 14
       sg.roundRect(-w / 2, -11, w, 22, 7).fill(st.open ? LEVEL_COLOR[def.level] : 0x444444).stroke({ width: 2, color: 0xffffff })
       sign.addChild(sg, t)
-      const OFFS: Record<string, { x: number; y: number }> = { myrtilles: { x: -30, y: 0 }, foret: { x: 40, y: 20 }, lac: { x: 0, y: 60 } }
-      const off = OFFS[def.id] ?? { x: 0, y: 10 }
-      sign.position.set(top.x + off.x, top.y + off.y)
+      sign.position.set(top.x, top.y)
       onTap(sign, () => engine.select({ type: 'piste', pisteId: def.id }))
       signs.addChild(sign)
 
@@ -489,6 +505,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       const piste = PISTES.find((p) => p.lift === id)
       if (!piste) continue
       const open = s.pistes[piste.id].open
+      if (!open) continue // rien de construit tant que la piste est fermée
       const a = open ? 1 : 0.45
       const cable = new Graphics()
       for (const side of id === 'telesiege' ? [CABLE_GAP, -CABLE_GAP] : [0]) {
@@ -532,7 +549,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   function layout() {
     const W = app.screen.width, H = app.screen.height
     const zoom = Math.max(Math.min(W / WORLD_W, H / WORLD_H), Math.min(H / WORLD_H, (W / WORLD_W) * 1.35))
-    cam.resize(W, H, first, { x: WORLD_W / 2, y: WORLD_H / 2, zoom })
+    cam.resize(W, H, first, { x: WORLD_W / 2, y: WORLD_H / 2 - 70, zoom })
     first = false
   }
   layout()
@@ -558,6 +575,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
     if (engine.focus && engine.focus.id !== lastFocus) { lastFocus = engine.focus.id; cam.flyTo(engine.focus.x, engine.focus.y) }
     cam.update(ticker.deltaMS)
+    scaleLabels()
     const now = performance.now() / 1000
     const wet = s.weather === 'pluie' || s.weather === 'orage'
     riders.update(dt, now, wet)

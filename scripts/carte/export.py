@@ -9,7 +9,9 @@ out = {}
 for w in ('alpes', 'canyon', 'ile'):
     m = json.loads((src / f'{w}.json').read_text())
     m['file'] = f'carte-{w}.webp'
-    Image.open(src / f'{w}.png').save(root / 'public/art' / m['file'], quality=80, method=6)
+    im = Image.open(src / f'{w}.png').convert('RGB')
+    im.save(root / 'public/art' / m['file'], quality=80, method=6)
+    im.resize((360, 480), Image.LANCZOS).save(root / f'public/art/thumb-{w}.webp', quality=82, method=6)  # mini-carte et choix de la montagne
     for f in m['friches'].values():
         im = Image.open(src / f['file'])
         f['file'] = f['file'].replace('.png', '.webp')
