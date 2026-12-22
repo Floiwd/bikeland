@@ -94,7 +94,7 @@ import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors,
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { seeded } from '../testing'
-import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
+import { AT_SERVICE, GROUP_LINES, WANTS, from, shuffled } from './crowdLines'
 import { RACER_TALK, meetRacer, racerOf, racersMet } from './racerTalk'
 import { REGULARS, REGULAR_FROM, REGULAR_HOUR, chaptersOf, regularToday, storyDone, talkRegular, welcomeRegular } from './regulars'
 import { ASKS, ASK_FROM, ASK_GEMS, ASK_HOUR, ASK_IMG, answer, askToday, isAsking, question, welcomeAsker, wellTold } from './askers'
@@ -208,7 +208,8 @@ import { ANIMALS } from './animals'
 import { CHRONICLES_5 } from './chronicles5'
 import { CHRONICLES_6 } from './chronicles6'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
-import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
+import { REVIEW_TEMPLATES, reviewText, writeReviews } from './guestbook'
+import { MORE_REVIEWS } from './reviews2'
 import { SAGAS, sagaTalk } from './sagaEchoes'
 import { LISTENERS, PIECES, TASTES, convinced, convincedCount, listenerNow, piecesNow, tailorToday, tell, whisper } from './tailored'
 import { ALL_NOTES, NOTES as MOTS, NOTES_END, NOTES_END_GEMS, NOTE_GEMS, NOTE_MISS_GEMS, deliver, noteChoices, noteSent, noteToday, notesSent } from './littleNotes'
@@ -504,6 +505,31 @@ describe('livre d’or et chroniques', () => {
     expect(seen).toContain('no-wc')
     expect(seen).not.toContain('camping')
     expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
+  })
+  it('un avis qui revient a trois versions, et ce qui a été lu laisse la place au reste', () => {
+    const flat = Object.values(MORE_REVIEWS).flat(), s = newGame()
+    expect(new Set(flat).size).toBe(flat.length)
+    for (const t of flat) { expect(t.length, t).toBeLessThanOrEqual(130); expect(t).not.toMatch(/['"]/) }
+    for (const id of Object.keys(MORE_REVIEWS)) {
+      const t = REVIEW_TEMPLATES.find((x) => x.id === id)!
+      expect(t, id).toBeTruthy()
+      const told = [0, 1, 2, 3].map((n) => reviewText(s, t, n))
+      expect(new Set(told).size, id).toBe(3)
+      expect(told.join(' '), id).not.toMatch(/undefined|[{}]/)
+    }
+    for (const t of REVIEW_TEMPLATES.filter((x) => x.id.startsWith('plain'))) expect(MORE_REVIEWS[t.id], t.id).toBeTruthy()
+  })
+  it('dans un parc plein, tout le monde ne dit pas la même phrase', () => {
+    for (const other of [6, 9, 12, 15]) { // ces tailles tombaient en cadence avec les trois phrases d’avant
+      const out = Array.from({ length: other }, (_, i) => `sujet ${i}`), heard = new Map<string, number>()
+      for (let id = 0; id < 3000; id++) {
+        const day = [...out.slice(1), 'monde']
+        if (from(day, shuffled({ id }))[0] === 'monde') { const t = from(BUSY, { id })[0]; heard.set(t, (heard.get(t) ?? 0) + 1) }
+      }
+      const n = [...heard.values()], all = n.reduce((a, b) => a + b, 0)
+      expect(heard.size, String(other)).toBe(BUSY.length)
+      expect(Math.max(...n) / all, String(other)).toBeLessThan(0.3)
+    }
   })
   it('chaque montagne a sa chronique complète, avec image', () => {
     for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3), ...Object.values(CHRONICLES_4), ...Object.values(CHRONICLES_5), ...Object.values(CHRONICLES_6)]) {

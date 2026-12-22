@@ -13,6 +13,9 @@ import { freshParty } from './festival'
 import { guideReport } from './guide'
 import { graduated } from './pupils'
 import { cluesFound, secondClues, treasureDone } from './treasure'
+import { inTurn } from './returning'
+import { MORE_REVIEWS } from './reviews2'
+import { count } from './state'
 import { hasSouvenir, souvenirCount } from './souvenirs'
 import { eventDef, fairPrice, isBuilt, pisteCombos, pisteFun } from '../sim'
 
@@ -40,14 +43,14 @@ const T: Template[] = [
   { id: 'no-cafe', stars: 3, text: 'Personne pour me servir un café avant dix heures. J’ai roulé les yeux fermés.', when: (s) => !isBuilt(s, 'cafe'), weight: 2 },
   { id: 'no-fix', stars: 2, text: 'Crevaison à la première descente, et pas d’atelier. J’ai regardé les autres rouler. Longtemps.', when: (s) => !isBuilt(s, 'atelier'), weight: 2 },
   { id: 'no-rent', stars: 3, text: 'Venus sans vélo, on pensait en louer. Nous avons donc fait une très jolie promenade.', when: (s) => !isBuilt(s, 'location') },
-  { id: 'worn', stars: 2, text: (s) => `${worst(s).name} est complètement défoncée. Mes poignets demandent une pause, et moi un râteau.`, when: (s) => s.pistes[worst(s).id].cond < 50, weight: 4 },
+  { id: 'worn', stars: 2, text: (s) => `${worst(s).name}, quel chantier ! Mes poignets demandent une pause, et moi un râteau.`, when: (s) => s.pistes[worst(s).id].cond < 50, weight: 4 },
   { id: 'pricey', stars: 2, text: (s) => `${s.price} € la journée, tout de même. J’ai compté mes descentes pour rentabiliser.`, when: (s) => s.price > fairPrice(s) * 1.2, weight: 4 },
   { id: 'cheap', stars: 5, text: (s) => `${s.price} € pour tout ça ? N’en parlez à personne, ils vont augmenter.`, when: (s) => s.price < fairPrice(s) * 0.85, weight: 3 },
   { id: 'empty-slots', stars: 3, text: (s) => `${best(s).name}, ça a du potentiel, mais il manque encore des modules. On sent que ça va venir.`, when: (s) => !s.pistes[best(s).id].slots.every(Boolean), weight: 2 },
   { id: 'wait-bus', stars: 2, text: 'La navette est sympa, mais je connais maintenant le prénom de toute la file d’attente.', when: (s) => (s.lastDay?.riders ?? 0) > 120 && s.buildings.navette.levels.places < 2, weight: 2 },
   { id: 'wait-desk', stars: 2, text: 'Un seul guichet pour autant de monde ! Ma glace a fondu, et je ne l’avais même pas encore achetée.', when: (s) => (s.lastDay?.riders ?? 0) > 90 && s.buildings.caisse.levels.guichets < 1, weight: 2 },
   // ce qui va bien
-  { id: 'dream', stars: 5, text: (s) => `${best(s).name}… Je l’ai descendue sept fois. La huitième, c’était en rêve, cette nuit.`, when: (s) => pisteFun(s, best(s).id) >= 60, weight: 3 },
+  { id: 'dream', stars: 5, text: (s) => `Sept descentes sur ${best(s).name}. La huitième, c’était en rêve, cette nuit.`, when: (s) => pisteFun(s, best(s).id) >= 60, weight: 3 },
   { id: 'combo', stars: 5, text: (s) => `L’enchaînement « ${pisteCombos(s, best(s).id)[0].name} » sur ${best(s).name}, c’est de l’orfèvrerie.`, when: (s) => pisteCombos(s, best(s).id).length > 0, weight: 3 },
   { id: 'smooth', stars: 5, text: 'Pistes impeccables. On dirait que quelqu’un les coiffe chaque matin.', when: (s) => s.crew && s.pistes[worst(s).id].cond > 80, weight: 2 },
   { id: 'cafe', stars: 5, text: 'Le café en terrasse face aux pistes. Je suis venu pour le vélo, je reste pour la chaise.', when: (s) => isBuilt(s, 'cafe') },
@@ -203,6 +206,15 @@ const T: Template[] = [
   ...LOCALS.map((x) => ({ id: 'r-' + x.id, stars: 5, text: x.review, when: heard(x.id), weight: 2 })),
 ]
 export const REVIEW_TEMPLATES = T
+/** Un avis qui revient change de mots : trois versions, à tour de rôle. */
+export function reviewText(s: GameState, t: Template, times: number): string {
+  const x = inTurn([null, ...(MORE_REVIEWS[t.id] ?? [])], times)
+  if (x === null) return typeof t.text === 'string' ? t.text : t.text(s)
+  return x.replace('{x}', t.id === 'worn' ? worst(s).name : t.id === 'pricey' || t.id === 'cheap' ? `${s.price} €` : best(s).name)
+}
+const seenTimes = (s: GameState, id: string) => { const n = s.content.counters['avis-vu:' + id]; return Number.isFinite(n) && n > 0 ? n : 0 }
+/** Un bon avis déjà lu pèse moins ; un reproche garde son poids, il aide à savoir quoi améliorer. */
+const pull = (s: GameState, t: Template) => (t.weight ?? 1) / (t.stars >= 4 ? 1 + seenTimes(s, t.id) : 1)
 const KEEP = 12
 
 /** Ajoute les avis du soir (appelé à la fermeture). */
@@ -213,13 +225,14 @@ export function writeReviews(s: GameState, rnd: () => number = Math.random) {
   const list = T.filter((t) => !recent.has(t.id) && t.when(s))
   const fresh: Review[] = []
   for (let n = 0; n < 3 && list.length; n++) {
-    let k = rnd() * list.reduce((a, t) => a + (t.weight ?? 1), 0)
-    const at = Math.max(0, list.findIndex((t) => (k -= t.weight ?? 1) <= 0))
+    let k = rnd() * list.reduce((a, t) => a + pull(s, t), 0)
+    const at = Math.max(0, list.findIndex((t) => (k -= pull(s, t)) <= 0))
     const [t] = list.splice(at, 1)
     const names = NAMES.filter((x) => !usedNames.has(x))
     const name = names[Math.floor(rnd() * names.length)]
     usedNames.add(name)
-    fresh.push({ id: t.id, name, stars: t.stars, text: typeof t.text === 'string' ? t.text : t.text(s), day: s.totalDays })
+    fresh.push({ id: t.id, name, stars: t.stars, text: reviewText(s, t, seenTimes(s, t.id)), day: s.totalDays })
+    count(s, 'avis-vu:' + t.id)
   }
   s.content.guestbook = [...fresh, ...book].slice(0, KEEP)
 }
