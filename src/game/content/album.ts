@@ -56,7 +56,8 @@ import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { MILESTONES, milestoneImg, milestonesSeen } from './milestones'
-import { ALL_ITEMS, LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
+import { ALL_ITEMS, LOST_ITEMS, RETURN_GEMS, isFound, isReturned, isThanked } from './lostfound'
+import { THANKS } from './thanks'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
 export interface AlbumItem { key: string; name: string; img: string; hint: string; back?: string | ((s: GameState) => string | undefined); print?: { shot: Shot; at: (s: GameState) => Point | null }; sky?: string } // sky : une constellation à dessiner ; print : un tirage cadré par le joueur ; back : le verso, lu en touchant une carte trouvée
@@ -100,7 +101,7 @@ export const ALBUM: AlbumPage[] = [
   {
     id: 'objets', name: 'Objets trouvés', found: (s, k) => isFound(s, k),
     note: `Touche les riders sur la carte : l’un d’eux a peut-être ramassé quelque chose, une fois par jour au plus. Chaque objet rendu rapporte ${RETURN_GEMS} gemmes.`,
-    items: LOST_ITEMS.map((x) => ({ key: x.id, name: x.name, img: 'objets/' + x.id, hint: 'Dans la poche d’un rider', back: (s: GameState) => `${x.found} ${isReturned(s, x.id) ? x.back : 'Personne ne l’a encore réclamé.'}` })),
+    items: LOST_ITEMS.map((x) => ({ key: x.id, name: x.name, img: 'objets/' + x.id, hint: 'Dans la poche d’un rider', back: (s: GameState) => `${x.found} ${isReturned(s, x.id) ? x.back : 'Personne ne l’a encore réclamé.'}${isThanked(s, x.id) ? ` Plus tard, un colis : ${THANKS[x.id].charAt(0).toLowerCase()}${THANKS[x.id].slice(1)}` : ''}` })),
   },
   {
     id: 'animaux', name: 'Carnet nature', found: (s, k) => photos(s, k) > 0,
