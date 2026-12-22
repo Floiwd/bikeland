@@ -710,6 +710,7 @@ function startRun(s: GameState, r: Rider, pisteId: string, from: Pt) {
 
 function afterRun(s: GameState, r: Rider) {
   r.runsLeft--
+  count(s, 'descentes:' + r.pisteId)
   const st = s.pistes[r.pisteId!]
   st.cond = Math.max(0, st.cond - 0.35 * (eventDef(s)?.wear ?? 1) * themeWear(s) * wearTalent(s))
   const fun = pisteFun(s, r.pisteId!)

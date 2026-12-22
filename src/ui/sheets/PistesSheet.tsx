@@ -15,6 +15,7 @@ import { shaperWord } from '../../game/content/shapers'
 import { contentImg } from '../content/img'
 import { fr } from '../content/text'
 import { TrailName } from '../content/TrailName'
+import { Plaque } from '../content/Plaque'
 import { Legend } from '../content/Legend'
 import { PBar } from '../common/PBar'
 
@@ -85,6 +86,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
             ? <p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p>
             : lvl < LIGHT_LEVEL ? <p className="muted small"><img className="inline" src={icon('nuit')} alt="" /> Éclairage nocturne au niveau {LIGHT_LEVEL}</p>
             : <Buy wide tone="night" cost={LIGHT_COST[def.level]} label="Éclairer pour les nocturnes" onBuy={() => e.lightPiste(id)} />}
+          <Plaque s={s} id={id} />
           <Legend s={s} id={id} />
           <TrailName key={id} id={id} />
           <button className="btn ghost wide" onClick={() => { const p = def.path[Math.floor(def.path.length / 2)]; e.select(null); closePanel(); e.focusOn(p.x, p.y) }}>Voir sur la carte</button>

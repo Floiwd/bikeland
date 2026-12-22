@@ -47,6 +47,7 @@ import { RECAP_MAX, recap } from './recap'
 import { ELEMENT_GLANCES, LOCAL_PARKING, PARKING_GLANCES, elementGlance, parkingGlance } from './glances'
 import { NO_GEMS, NO_MONEY, REFUSAL_WORDS, refusal, whereToFind } from './refusals'
 import { EPILOGUES, EPILOGUE_DAYS, EPILOGUE_GEMS, epiloguesRead, markEnd, tickEpilogues } from './epilogues'
+import { PLAQUES, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwPlaques } from './plaques'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -2941,5 +2942,25 @@ describe('lettres après l’histoire', () => {
     s.content.counters['habitue:odette'] = 5 // partie plus ancienne : aucune date notée
     tickEpilogues(s)
     expect(epiloguesRead(s).length).toBe(2)
+  })
+})
+
+describe('plaques des pistes', () => {
+  it('un texte par piste et par palier, une plaque par soir, payée une seule fois', () => {
+    expect([PLAQUES.length, PLAQUE_GEMS.length]).toEqual([PLAQUE_AT.length, PLAQUE_AT.length])
+    for (const l of PLAQUES) expect(l.length).toBe(PISTES.length)
+    expect(new Set(PLAQUES.flat()).size).toBe(PLAQUES.flat().length)
+    for (const t of PLAQUES.flat()) expect(t.length, t).toBeLessThanOrEqual(125)
+    expect(files.has(`/public/art/${PLAQUE_IMG}.png`)).toBe(true)
+    const s = newGame(), gems = s.gems, id = PISTES[0].id
+    s.content.counters[runsKey(id)] = PLAQUE_AT[0] - 1
+    screwPlaques(s)
+    expect(plaquesOn(s, id)).toBe(0)
+    s.content.counters[runsKey(id)] = PLAQUE_AT[1]
+    screwPlaques(s)
+    expect(plaquesOn(s, id)).toBe(1)
+    screwPlaques(s)
+    screwPlaques(s)
+    expect([plaquesOn(s, id), s.gems - gems, s.news.length]).toEqual([2, PLAQUE_GEMS[0] + PLAQUE_GEMS[1], 2])
   })
 })
