@@ -45,6 +45,7 @@ import { HANDBOOK } from './handbook'
 import { GOODNIGHTS, goodnight, rememberTalk } from './goodnights'
 import { RECAP_MAX, recap } from './recap'
 import { ELEMENT_GLANCES, LOCAL_PARKING, PARKING_GLANCES, elementGlance, parkingGlance } from './glances'
+import { NO_GEMS, NO_MONEY, REFUSAL_WORDS, refusal, whereToFind } from './refusals'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -2897,5 +2898,24 @@ describe('coups d’œil sur la carte', () => {
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(80)
     for (const e of ELEMENTS) expect(elementGlance(e.id)).not.toBe(elementGlance(e.id))
     expect(parkingGlance()).not.toBe(parkingGlance())
+  })
+})
+
+describe('achat refusé', () => {
+  it('dit d’abord pourquoi, puis où chercher ce qui attend vraiment', () => {
+    expect(new Set(REFUSAL_WORDS).size).toBe(REFUSAL_WORDS.length)
+    for (const t of REFUSAL_WORDS) expect(t.length, t).toBeLessThanOrEqual(75)
+    const s = newGame()
+    expect([whereToFind(s, false), whereToFind(s, true)]).toEqual([null, null])
+    expect(refusal(s, 'Inconnu')).toBe('Inconnu')
+    s.buildings.caisse.pending = 340
+    expect(whereToFind(s, false)).toContain('340 €')
+    const said = Array.from({ length: 6 }, () => refusal(s, NO_MONEY))
+    for (const t of said) expect(t.startsWith(NO_MONEY + '. ')).toBe(true)
+    said.forEach((t, i) => { if (i) expect(t).not.toBe(said[i - 1]) })
+    expect(said.filter((t) => t.includes('340 €')).length).toBe(3)
+    s.totalDays = 9 // habitué et question : le tour est ouvert
+    expect(whereToFind(s, true)).toContain('tour du parc')
+    expect(refusal(s, NO_GEMS).startsWith(NO_GEMS)).toBe(true)
   })
 })
