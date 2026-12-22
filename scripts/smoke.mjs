@@ -1,6 +1,6 @@
 // Essai du jeu construit (dist/) dans un vrai navigateur : aucune erreur, aucun fichier manquant,
 // sur les trois montagnes, puis relance hors connexion. Usage : npm run build && npm run smoke
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 
@@ -12,6 +12,9 @@ const browser = await chromium.launch({
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
 })
 const problems = []
+// identifiants lus dans le code, pour que tout nouvel élément soit essayé sans y penser
+const ELEMENTS = [...readFileSync('src/game/data.ts', 'utf8').matchAll(/\{ id: '([a-z]+)', name: '[^']+', cost: \d+, fun: /g)].map((m) => m[1])
+if (ELEMENTS.length < 10) problems.push('liste des éléments introuvable dans data.ts')
 const ready = (page) => page.waitForFunction(() => window.bikeland && document.querySelector('.canvas canvas') && !document.querySelector('.loading'), null, { timeout: 60_000 })
 
 async function open(world) {
@@ -30,7 +33,7 @@ async function open(world) {
 await Promise.all(['alpes', 'canyon', 'ile'].map(async (world) => {
   const { context, page } = await open(world)
   // quatre jours en accéléré, tout ouvert, avec l'affichage qui suit
-  const state = await page.evaluate(async () => {
+  const state = await page.evaluate(async (els) => {
     const e = window.bikeland
     e.state.money = 1e6
     for (const p of Object.values(e.state.pistes)) { p.open = true; p.lit = true }
@@ -41,8 +44,18 @@ await Promise.all(['alpes', 'canyon', 'ile'].map(async (world) => {
     }
     for (let i = 0; i < 9000 && e.state.totalDays < 3; i++) e.update(0.1)
     e.save()
+    // chaque élément de piste doit s'afficher : une image absente fige la partie
+    const slots = Object.values(e.state.pistes)
+    const kept = slots.map((p) => p.slots)
+    for (let i = 0; i < els.length; i += 4) {
+      slots[0].slots = [0, 1, 2, 3].map((k) => els[i + k] ?? null)
+      e.structVersion++
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    }
+    slots.forEach((p, i) => { p.slots = kept[i] })
+    e.structVersion++
     return { day: e.state.totalDays, money: e.state.money, lastRiders: e.state.lastDay?.riders ?? 0 }
-  })
+  }, ELEMENTS)
   if (!(state.day >= 2 && Number.isFinite(state.money) && state.lastRiders > 0)) problems.push(`${world} : partie anormale ${JSON.stringify(state)}`)
   if (world === 'canyon') {
     // redessiner la carte (à chaque achat et chaque matin) ne doit rien laisser en mémoire : iOS ferme les pages trop lourdes
