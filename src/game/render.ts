@@ -106,7 +106,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const cam = new Camera(world, app.canvas, MAP)
   // accès de test (développement seulement) : état du jeu et caméra
   if (import.meta.env.DEV) Object.assign(window, { __bk: { sky: () => sky, engine, cam, world, app, tick, spots: () => riders.spots, riders: () => riders } })
-  cam.insetBottom = 96 // barre de boutons
+  const BAR = 96, HUNT_BAR = 250 // barre de boutons, et bandeau de la chasse au trésor
+  cam.insetBottom = BAR
   /** tap qui ignore la fin d'un glissement de caméra */
   const onTap = (obj: Container, fn: () => void) => {
     obj.eventMode = 'static'
@@ -116,6 +117,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   bg.on('pointertap', (e) => {
     if (cam.dragged) return
     const at = world.toLocal(e.global)
+    if (!engine.selection && engine.digAt(at.x, at.y)) return
     // 22 px d'écran autour du doigt : assez pour attraper un rider qui roule, sans gêner la carte
     if (!engine.selection && engine.snapAnimal(at.x, at.y, 26 / world.scale.x)) return
     if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
@@ -595,6 +597,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     }
 
     if (engine.focus && engine.focus.id !== lastFocus) { lastFocus = engine.focus.id; cam.flyTo(engine.focus.x, engine.focus.y) }
+    cam.setInset(engine.hunting ? HUNT_BAR : BAR)
     cam.update(ticker.deltaMS)
     const now = performance.now() / 1000
     const wet = s.weather === 'pluie' || s.weather === 'orage'

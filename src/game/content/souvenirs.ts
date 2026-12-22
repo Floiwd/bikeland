@@ -2,7 +2,7 @@
 import type { WorldId } from '../data'
 
 export interface Souvenir {
-  from: string // décision qui le donne, quel que soit le choix
+  from: string // décision qui le donne, quel que soit le choix, ou « tresor-… » (treasure.ts)
   name: string
   img: string // souvenirs/*.png
   hint: string
@@ -26,6 +26,9 @@ export const SOUVENIRS: Souvenir[] = [
   { from: 'exploit-moustache', name: 'La fausse moustache', img: 'moustache', hint: 'Démasque l’inspecteur du Guide' },
   { from: 'exploit-reserve', name: 'L’appareil de la garde', img: 'appareil', hint: 'Complète le carnet nature' },
   { from: 'exploit-encheres', name: 'Le marteau des enchères', img: 'marteau', hint: 'Retrouve dix objets perdus' },
+  { from: 'tresor-alpes', name: 'La sonnette d’Anatole', img: 'sonnette', hint: 'Au bout de la carte au trésor', world: ['alpes'] },
+  { from: 'tresor-canyon', name: 'La selle de June', img: 'selle', hint: 'Au bout de la carte au trésor', world: ['canyon'] },
+  { from: 'tresor-ile', name: 'La couronne de Coralie', img: 'couronne', hint: 'Au bout de la carte au trésor', world: ['ile'] },
   { from: 'cloche2', name: 'La petite cloche', img: 'cloche', hint: 'On l’entend depuis la chapelle', world: ['alpes'] },
   { from: 'champignons', name: 'Le panier de Fernand', img: 'panier', hint: 'Un secret de cinquante ans', world: ['alpes'] },
   { from: 'refuge2', name: 'La clé du refuge', img: 'cle', hint: 'Là où la soupe est bonne', world: ['alpes'] },

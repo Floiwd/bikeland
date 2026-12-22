@@ -173,3 +173,10 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .party-notes { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; } .party-notes li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
 .party-notes em { font-style: normal; font-weight: 700; color: #a34f08; flex: none; } .party-notes .ok em { color: #2b7a3d; }
 .party .help[open] { background: none; padding: 0; border: 0; box-shadow: none; }
+
+/* la carte au trésor */
+.treasure .btn.wide { width: 100%; min-height: 46px; margin: 10px 0 4px; }
+.hunt-bar { position: absolute; z-index: 3; left: calc(var(--safe-l) + 8px); right: calc(var(--safe-r) + 8px); bottom: var(--above-bar); max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fffaf0; border: 2px solid #e2c48f; border-radius: 16px; box-shadow: 0 6px 18px rgba(29, 43, 31, .3); }
+.hunt-bar img { width: 46px; height: 46px; object-fit: contain; flex: none; } .hunt-bar div { flex: 1; min-width: 0; }
+.hunt-bar p { margin: 0; font-size: 14px; line-height: 1.3; } .hunt-bar .small { margin-top: 3px; font-size: 13.5px; font-weight: 700; color: #a34f08; }
+.hunt-bar .btn { flex: none; min-height: 44px; font-size: 13.5px; padding: 6px 12px; }

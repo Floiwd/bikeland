@@ -18,6 +18,7 @@ import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } 
 import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autographs'
 import places from '../saisons.json'
 import { PARTY_DAY, PARTY_GEMS, PUBLICS, SLOTS, nextPublic, partyReport, planParty, posters, preparing, programReady, tickParty } from './festival'
+import { CHEST_GEMS, CLUE_GEMS, HUNTS, TREASURE_KEY, announceTreasure, dig, hunt, riddle, treasureDone } from './treasure'
 import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
 import { PUPIL_SEEN } from './thoughts'
 import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
@@ -43,7 +44,7 @@ import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisit
 import { GROUPS } from '../bookings'
 import { riderAt, riderThought, thoughtsOf } from './thoughts'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
-import { SOUVENIRS } from './souvenirs'
+import { SOUVENIRS, hasSouvenir } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { AWARDS, PRIZES, giveAwards } from './awards'
 import { writePage } from './yearbook'
@@ -612,6 +613,7 @@ describe('souvenirs', () => {
     const outs = (id: string) => dilemmaById(id)!.choices.flatMap((c) => (c.risk ? [c.out, c.risk.out] : [c.out]))
     for (const x of SOUVENIRS) {
       expect(exists('souvenirs/' + x.img), x.img).toBe(true)
+      if (x.from.startsWith('tresor-')) { expect(HUNTS[x.world![0]].prize).toBe(x.img); continue }
       let d = dilemmaById(x.from)!
       expect(d, x.from).toBeTruthy()
       while (d.followUp && !d.deed) {
@@ -1440,5 +1442,42 @@ describe('la fête du parc', () => {
     tickParty(s)
     expect(partyReport(s)).toMatchObject({ score: 0, img: 'plate' })
     expect(posters(s)).toHaveLength(0)
+  })
+})
+
+describe('la carte au trésor', () => {
+  const ready = () => { const s = newGame(); s.xp = 1e6; s.totalDays = 9; return s }
+  it('chaque montagne a six énigmes dans la carte, loin des terrains, et ses dessins', () => {
+    for (const [w, h] of Object.entries(HUNTS)) {
+      expect(h.riddles).toHaveLength(6)
+      for (const r of h.riddles) {
+        expect(r.x > MAP.x + 20 && r.x < MAP.x + MAP.w - 20 && r.y > MAP.y + 20 && r.y < MAP.y + MAP.h - 20, r.place).toBe(true)
+        // les cachettes ne se touchent pas : une bonne réponse ne vaut pas pour deux énigmes
+        for (const o of h.riddles) if (o !== r) expect(Math.hypot(o.x - r.x, o.y - r.y), `${r.place} / ${o.place}`).toBeGreaterThan(150)
+      }
+      for (const k of [w, 'coffre-' + w, 'carte', 'boite', 'pelle']) expect(files.has(`/public/art/tresor/${k}.png`), k).toBe(true)
+    }
+    for (const r of hunt.riddles) for (const l of LOTS) expect(Math.hypot(l.x - r.x, l.y - r.y), `${r.place} / ${l.id}`).toBeGreaterThan(60)
+  })
+  it('une énigme par jour, le chaud et le froid, puis le coffre et son souvenir', () => {
+    expect(riddle(newGame())).toBeNull()
+    const s = ready(), gems = s.gems
+    for (const r of hunt.riddles) {
+      s.totalDays++
+      expect(riddle(s)).toBe(r)
+      expect(dig(s, r.x + 900, r.y, null)).toMatchObject({ found: false, say: 'Froid.' })
+      expect(dig(s, r.x + 100, r.y, 900)).toMatchObject({ found: false, say: 'Brûlant ! Tu t’approches.' })
+      expect(dig(s, r.x + 5, r.y, 100)).toMatchObject({ found: true })
+      expect(riddle(s)).toBeNull()
+      expect(dig(s, r.x, r.y, null)).toBeNull()
+    }
+    expect(treasureDone(s)).toBe(true)
+    expect(hasSouvenir(s, TREASURE_KEY)).toBe(true)
+    expect(s.gems - gems).toBe((hunt.riddles.length - 1) * CLUE_GEMS + CHEST_GEMS)
+  })
+  it('la carte s’annonce une seule fois', () => {
+    const s = ready(), n = s.news.length
+    announceTreasure(s); announceTreasure(s)
+    expect(s.news).toHaveLength(n + 1)
   })
 })
