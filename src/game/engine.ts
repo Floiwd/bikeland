@@ -64,6 +64,7 @@ import { claimAlbum, noteAlbum } from './content/album'
 import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
 import { findItem } from './content/lostfound'
+import { finishQuiz } from './content/paperQuiz'
 import { setParkName } from './content/parkname'
 import { closeSeason } from './content/races'
 import { announceTheme } from './content/seasons'
@@ -714,6 +715,7 @@ export class Engine {
   planParty(slot: Slot, choice: number) { if (planParty(this.state, slot, choice)) { this.notify(); this.save() } }
   announceFeat(id: string, dare: number) { if (announce(this.state, id, dare)) { this.notify(); this.save() } }
   cancelFeat() { cancelFeat(this.state); this.notify(); this.save() }
+  endQuiz(good: number) { const r = finishQuiz(this.state, good); if (r) { haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'level' : 'tap'); this.notify(); this.save() } return r }
   replyAd(i: number) { if (sendReply(this.state, i)) { this.notify(); this.save() } }
   sendBus(id: string, bag: Bag) { if (sendBus(this.state, id, bag)) { this.notify(); this.save() } }
   accuse(who: number) { const r = accuse(this.state, who); if (r) { haptic(r.right ? 'success' : 'light'); sfx(r.right ? 'level' : 'tap'); this.notify(); this.save() } return r }

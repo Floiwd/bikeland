@@ -25,6 +25,7 @@ import { BULLETIN, bulletin, priceMood, tillTalk, TILL_TALK } from './bulletin'
 import { TROPHY_TITLES, trophyTitle } from './trophyTitles'
 import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
+import { MAKERS, QUIZ_GEMS, QUIZ_SIZE, QUIZ_WORDS, finishQuiz, quiz, quizDone, quizGood } from './paperQuiz'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -1577,6 +1578,39 @@ describe('portraits des gérants', () => {
     }
     expect(placeOf('l-caisse')).toBeNull()
     expect(WORKSITE).toContain(worksiteLine('l-centre', 3))
+  })
+  it('le grand jeu : cinq questions vraies sur le parc, une seule bonne réponse, une fois par numéro', () => {
+    const s = newGame(), free = LOTS.filter((l) => !l.initial), paper = (no: number) => { s.content.gazette = [{ no, day: s.totalDays, title: '', lead: '', img: 'snack', story: '', saga: '', ad: '', tip: '' }] }
+    expect(quiz(s)).toBeNull()
+    paper(1)
+    expect(quiz(s)).toBeNull() // parc trop jeune : pas de quoi poser cinq questions
+    ;(['snack', 'atelier', 'photo'] as const).forEach((id, i) => { Object.assign(s.lots[free[i].id], { owned: true, building: id, buildLeft: 0 }); s.buildings[id].manager = true })
+    Object.assign(s.content.counters, { ['animal:' + ANIMALS[0].id]: 1, ['objet:' + LOST_ITEMS[0].id]: 1, 'serviette:0': 3 })
+    s.stars.star1 = { visits: 1 }; s.stats.riders = 1234
+    s.history = [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, revenue: 900 + day, riders: 30, sat: 70 }))
+    s.pistes[PISTES[0].id].slots[0] = 'virage'
+    s.content.counters['habitue:' + REGULARS[0].id] = 1
+    const seen = new Set<string>()
+    for (let no = 1; no <= 60; no++) {
+      paper(no)
+      const run = quiz(s)!
+      expect(run).toHaveLength(QUIZ_SIZE)
+      expect(quiz(s)).toEqual(run) // la même grille tant qu'on n'a pas répondu
+      for (const q of run) {
+        seen.add(q.ask)
+        expect(new Set(q.options).size, q.ask).toBe(3); expect(q.right).toBeGreaterThanOrEqual(0)
+        expect(q.ask.length + q.why.length, q.ask).toBeLessThanOrEqual(300)
+        for (const o of q.options) expect(o.length, o).toBeLessThanOrEqual(45)
+      }
+    }
+    const dice = (n: number) => n - 1
+    for (const id of Object.keys(MAKERS)) if (id !== 'habitue') expect(MAKERS[id](s, dice), id).not.toBeNull()
+    expect(MAKERS.recette(s, dice)!.options[MAKERS.recette(s, dice)!.right]).toBe('Le jour 7')
+    expect(seen.size).toBeGreaterThanOrEqual(12)
+    const gems = s.gems
+    expect(finishQuiz(s, 5)).toMatchObject({ gems: QUIZ_GEMS[5] })
+    expect([s.gems - gems, quizDone(s), quiz(s), finishQuiz(s, 5), quizGood(s)]).toEqual([QUIZ_GEMS[5], true, null, null, 5])
+    for (const w of QUIZ_WORDS.flat()) expect(w.length, w).toBeLessThanOrEqual(75)
   })
   it('ceux d’avant reviennent voir leur terrain, un par un, une fois le bâtiment ouvert', () => {
     for (const w of ['alpes', 'canyon', 'ile'] as const) { expect(PLACES_AGAIN[w]).toHaveLength(PLACES[w].length); for (const t of PLACES_AGAIN[w]) { expect(t.length, t).toBeLessThanOrEqual(175); expect(t).not.toMatch(/['"]/) } }
