@@ -489,3 +489,8 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .lexicon .btn { margin-top: 6px; }
 /* Beaucoup de formats de course : trois rangées qui glissent, l’affiche reste à portée de vue */
 .chips.race-lines { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; margin-inline: -8px; padding: 2px 8px 6px; scrollbar-width: none; }
+.episode { display: inline-block; margin-top: 4px; padding: 2px 12px; border-radius: 99px; background: #ffe9ad; font-size: 13px; font-weight: 600; } .story .episode + h2 { margin-top: 6px; }
+.recall { margin: 8px 0; padding: 0 12px; border-radius: 12px; background: rgba(150, 110, 50, .12); text-align: left; } .recall small, .recall b { display: block; font-size: 14px; line-height: 1.3; } .recall small { font-size: 13px; }
+.recall summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 0; cursor: pointer; list-style: none; } .recall summary::-webkit-details-marker { display: none; }
+.recall summary::after { content: '›'; font-size: 22px; transition: transform .15s; } .recall[open] summary::after { transform: rotate(90deg); } .card.story .recall p { margin: 0; padding-bottom: 10px; font-size: 14.5px; } .card.story p.recall { padding: 8px 12px; }
+.card.story .to-follow { margin: 0 0 10px; font-weight: 600; font-style: italic; }

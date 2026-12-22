@@ -18,6 +18,7 @@ import { MARTHE_DILEMMAS } from './martheDilemmas'
 import { TRACE_DILEMMAS } from './traceDilemmas'
 import { CROSSED_DILEMMAS, LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
+import { noteChoice } from './recall'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { SEASON_DILEMMAS } from './seasonDilemmas'
 import { FAR_DILEMMAS } from './farDilemmas'
@@ -443,6 +444,7 @@ export function resolveDilemma(s: GameState, choice: number, rnd = Math.random()
   const souvenir = s.content.flags['souvenir-' + d.id] ? undefined : souvenirOf(d.id)
   if (souvenir) s.content.flags['souvenir-' + d.id] = true
   const r = c.risk && rnd < c.risk.chance ? c.risk : c
+  noteChoice(s, d.id, choice, r !== c, r.out)
   applyOutcome(s, r.out, d.title)
   s.content.dilemma = null
   count(s, 'decisions')
