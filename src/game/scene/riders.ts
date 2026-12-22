@@ -1,0 +1,337 @@
+// Riders animés : poses selon la direction et le terrain, sauts, chutes, marche à pied, émotions.
+import { Container, Sprite, type Texture } from 'pixi.js'
+import { PISTES, pathLength } from '../data'
+import type { Engine } from '../engine'
+import type { Rider } from '../state'
+import { isBuilt } from '../sim'
+import type { Frames } from './atlas'
+import type { Particles } from './particles'
+
+const SCALE = 0.25
+const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
+const ON_FOOT = new Set<Rider['phase']>(['toCaisse', 'queueCaisse', 'atCaisse', 'toService', 'atService', 'toLocation', 'atLocation'])
+
+/** Comportement sur chaque aménagement : hauteur du saut, demi-longueur de la zone (unités du monde). */
+type Feature = { type: 'jump' | 'berm' | 'bump' | 'wood'; h: number; half: number; trick?: boolean }
+const FEATURES: Record<string, Feature> = {
+  table: { type: 'jump', h: 17, half: 25, trick: true },
+  stepdown: { type: 'jump', h: 13, half: 23 },
+  drop: { type: 'jump', h: 15, half: 24, trick: true },
+  gap: { type: 'jump', h: 24, half: 32, trick: true },
+  virage: { type: 'berm', h: 1, half: 20 },
+  wallride: { type: 'berm', h: 8, half: 20 },
+  bosses: { type: 'bump', h: 5, half: 17 },
+  rockgarden: { type: 'bump', h: 3, half: 17 },
+  passerelle: { type: 'wood', h: 4, half: 16 },
+  northshore: { type: 'wood', h: 7, half: 17 },
+}
+interface Spot extends Feature { rem: number; i: number }
+
+interface View {
+  c: Container; body: Sprite; shadow: Sprite; seat: Sprite | null
+  id: number; char: string; pose: string
+  x: number; y: number; vx: number; vy: number
+  dir: number; tilt: number; alpha: number; h: number
+  step: number; dust: number; air: boolean; lean: number; joy: number
+  phase: Rider['phase'] | ''; fell: boolean
+}
+interface Emote { sp: Sprite; life: number }
+
+const hash = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) }
+
+export class RidersLayer {
+  readonly emotes = new Container()
+  private views = new Map<number, View>()
+  private free: View[] = []
+  spots: Record<string, Spot[]> = {}
+  private emoteList: Emote[] = []
+  private emoteFree: Emote[] = []
+  private seen = new Set<number>()
+  private helpers = new Map<number, Sprite>()
+
+  constructor(
+    private engine: Engine,
+    private depth: Container,
+    private frames: Frames,
+    private tex: Record<string, Texture>,
+    private shadowTex: Texture,
+    private fx: Particles,
+  ) { this.emotes.eventMode = 'none' }
+
+  /** À appeler quand les pistes changent : repère les aménagements le long de chaque tracé. */
+  rebuild() {
+    this.spots = {}
+    for (const p of PISTES) {
+      const len = pathLength(p.path)
+      this.spots[p.id] = p.slots.flatMap((frac, i) => {
+        const el = this.engine.state.pistes[p.id].slots[i]
+        const f = el ? FEATURES[el] : undefined
+        return f ? [{ ...f, rem: len * (1 - frac), i }] : []
+      })
+    }
+  }
+
+  private view(r: Rider): View {
+    let v = this.views.get(r.id)
+    if (v) return v
+    v = this.free.pop()
+    if (!v) {
+      const c = new Container()
+      c.eventMode = 'none'
+      const shadow = new Sprite(this.shadowTex)
+      shadow.anchor.set(0.5)
+      const body = new Sprite()
+      c.addChild(shadow, body)
+      this.depth.addChild(c)
+      v = { c, body, shadow, seat: null } as unknown as View
+    }
+    const skin = r.skin && this.frames[`${r.skin}-roule1`] ? r.skin : CHARS[r.id % CHARS.length]
+    Object.assign(v, {
+      id: r.id, char: skin, pose: '', x: r.x, y: r.y, vx: 0, vy: 0, dir: 1, tilt: 0, alpha: 0, h: 0,
+      step: hash(r.id) * 10, dust: 0, air: false, lean: 0, joy: 0, phase: '', fell: false,
+    } satisfies Partial<View>)
+    v.c.visible = true
+    this.views.set(r.id, v)
+    return v
+  }
+
+  private setPose(v: View, pose: string) {
+    if (v.pose === pose) return
+    v.pose = pose
+    const t = this.frames[`${v.char}-${pose}`]
+    v.body.texture = t
+    v.body.anchor.copyFrom(t.defaultAnchor!)
+  }
+
+  private emote(key: string, x: number, y: number) {
+    if (this.emoteList.length > 24) return
+    let e = this.emoteFree.pop()
+    if (!e) {
+      e = { sp: new Sprite(), life: 0 }
+      e.sp.anchor.set(0.5)
+      this.emotes.addChild(e.sp)
+    }
+    e.sp.texture = this.tex[key] ?? this.frames[key]
+    e.sp.position.set(x, y - 30)
+    e.sp.visible = true
+    e.life = 1.3
+    this.emoteList.push(e)
+  }
+
+  /** Réactions quand le rider change d'étape. */
+  private onPhase(r: Rider, v: View, prev: View['phase']) {
+    if (!prev) return
+    if (prev === 'riding' && r.phase !== 'riding') {
+      this.emote(r.sat >= 70 ? 'ico-sat-bon' : r.sat >= 45 ? 'ico-sat-moyen' : 'ico-sat-mauvais', v.x, v.y)
+      if (r.sat >= 75 && !v.fell) v.joy = 1.4
+    } else if (prev === 'atCaisse') this.emote('ico-argent', v.x, v.y)
+    else if (prev === 'atService' && hash(r.id + r.needs.length) < 0.6) this.emote('coeur', v.x, v.y)
+    if (r.phase === 'riding') v.fell = false
+  }
+
+  update(dt: number, now: number, wet: boolean) {
+    const s = this.engine.state
+    const k = 1 - Math.exp(-dt * 18)
+    const seen = this.seen
+    seen.clear()
+    for (const r of s.riders) {
+      if (r.phase === 'inNavette' || r.phase === 'gone' || (r.phase === 'inLift' && r.pisteId === 'rouge')) continue
+      seen.add(r.id)
+      const v = this.view(r)
+      if (v.phase !== r.phase) { this.onPhase(r, v, v.phase); v.phase = r.phase }
+      // gros saut (embarquement, changement de lieu) : on recale sans glisser à travers la carte
+      if (Math.hypot(r.x - v.x, r.y - v.y) > 60) { v.x = r.x; v.y = r.y; v.vx = v.vy = 0 }
+      const nx = v.x + (r.x - v.x) * k, ny = v.y + (r.y - v.y) * k
+      const inv = 1 / Math.max(dt, 1e-3), kv = Math.min(1, dt * 10)
+      v.vx += ((nx - v.x) * inv - v.vx) * kv
+      v.vy += ((ny - v.y) * inv - v.vy) * kv
+      v.x = nx; v.y = ny
+      const speed = Math.hypot(v.vx, v.vy)
+      const moving = speed > 5
+      if (moving && Math.abs(v.vx) > speed * 0.18) v.dir = v.vx > 0 ? -1 : 1 // les images regardent à gauche
+      v.step += Math.min(speed, 160) * dt
+      if (v.joy > 0) v.joy -= dt
+
+      let h = 0, tilt = 0, shadow = 1
+      if (r.phase === 'riding') {
+        if (r.down) {
+          if (!v.fell) { v.fell = true; this.crash(v, wet) }
+          this.setPose(v, 'chute')
+          this.helper(r.id, v, r.down)
+        } else ({ h, tilt, shadow } = this.ride(r, v, speed, now, wet))
+      } else if (ON_FOOT.has(r.phase) || (r.phase === 'toParking' && r.rents)) {
+        if (moving) {
+          const up = v.vy < -speed * 0.25
+          this.setPose(v, (up ? 'monte' : 'marche') + (Math.floor(v.step / 7) % 2 ? '1' : '2'))
+          h = Math.abs(Math.sin((v.step / 7) * Math.PI)) * 1
+        } else {
+          this.setPose(v, 'debout')
+          h = Math.max(0, Math.sin(now * 1.6 + r.id)) * 0.4 // respiration
+          if (r.phase !== 'queueCaisse' || hash(r.id) < 0.25) v.dir = hash(r.id * 3 + Math.floor(now / 5 + hash(r.id) * 5)) < 0.5 ? 1 : -1
+        }
+      } else if (r.phase === 'inLift') {
+        this.setPose(v, 'dos')
+      } else if (moving) {
+        this.setPose(v, this.facing(v, speed, Math.floor(v.step / 10) % 2 ? 'roule1' : 'roule2'))
+      } else {
+        this.setPose(v, v.joy > 0 ? 'victoire' : 'roule1')
+        if (v.joy > 0) h = Math.abs(Math.sin(now * 9)) * 2
+      }
+
+      v.h += (h - v.h) * (v.air ? 1 : Math.min(1, dt * 16))
+      v.tilt += (tilt - v.tilt) * Math.min(1, dt * 8)
+      const fadeOut = r.phase === 'toParking' ? Math.min(1, Math.max(0, (r.pathLen - r.dist) / 25)) : 1
+      v.alpha += (fadeOut - v.alpha) * Math.min(1, dt * 5)
+      v.body.scale.set(v.dir * SCALE, SCALE)
+      v.body.rotation = v.tilt
+      v.body.y = -v.h
+      // le soleil est en haut à gauche : l'ombre s'éloigne en bas à droite quand le rider décolle
+      v.shadow.position.set(1.5 + v.h * 0.45, v.h * 0.3)
+      const sh = (ON_FOOT.has(r.phase) ? 0.2 : 0.42) * shadow * (1 - Math.min(0.45, v.h / 60))
+      v.shadow.scale.set(sh)
+      v.c.position.set(v.x, v.y)
+      v.c.alpha = v.alpha
+      v.c.zIndex = v.y
+    }
+    for (const [id, v] of this.views) {
+      if (seen.has(id)) continue
+      v.c.visible = false
+      this.views.delete(id)
+      this.dropHelper(id)
+      this.free.push(v)
+    }
+    for (const id of this.helpers.keys()) {
+      const h = this.helpers.get(id)!
+      h.alpha -= dt * 1.5
+      if (h.alpha <= 0) this.dropHelper(id)
+    }
+    this.updateEmotes(dt)
+  }
+
+  /** Parcourt les riders en descente (lampes frontales). */
+  forEachRiding(cb: (x: number, y: number, dir: number) => void) {
+    for (const v of this.views.values()) if (v.phase === 'riding') cb(v.x, v.y - v.h, v.dir)
+  }
+
+  /** Riders assis sur le télésiège, regroupés par siège (t : avancement 0..1). */
+  liftGroups(): { t: number; n: number }[] {
+    const out: { t: number; n: number }[] = []
+    for (const r of this.engine.state.riders) {
+      if (r.phase !== 'inLift' || r.pisteId !== 'rouge') continue
+      const t = r.dist / r.pathLen
+      const g = out.find((x) => Math.abs(x.t - t) < 0.004)
+      if (g) g.n++
+      else out.push({ t, n: 1 })
+    }
+    return out
+  }
+
+  private facing(v: View, speed: number, front: string) {
+    if (v.vy < -speed * 0.2) return 'dos'
+    if (v.vy > 0 && Math.abs(v.vx) < speed * 0.3) return 'face'
+    return front
+  }
+
+  private ride(r: Rider, v: View, speed: number, now: number, wet: boolean) {
+    let h = 0, tilt = 0, shadow = 1
+    let pose = this.facing(v, speed, r.cur < 45 && Math.floor(v.step / 12) % 2 ? 'roule2' : 'roule1')
+    if (pose === 'roule1' && speed > 5) {
+      // le vélo suit la pente du tracé
+      const slope = Math.atan2(v.vy, Math.abs(v.vx) + 1e-3)
+      tilt = -v.dir * Math.max(-0.22, Math.min(0.22, (slope - 0.5) * 0.35))
+    }
+    const rem = r.pathLen - r.dist
+    let air = false
+    const spots = this.spots[r.pisteId!] ?? []
+    for (const f of spots) {
+      const u = (f.rem + f.half - rem) / (2 * f.half) // 0 à l'entrée, 1 à la sortie
+      if (u < -0.35 || u > 1.35) continue
+      if (f.type === 'jump') {
+        if (u < 0 || u > 1) { pose = 'bas'; tilt = 0; break } // compression avant, réception après
+        air = true
+        h = 4 * u * (1 - u) * f.h * (r.kind === 'confirme' ? 1 : 0.7)
+        const trick = f.trick && r.kind === 'confirme' && hash(r.id * 7 + f.i + r.runsLeft * 13) < 0.45
+        pose = trick && u > 0.22 && u < 0.8 ? 'whip' : 'saut'
+        tilt = v.dir * (0.16 - u * 0.4) // le nez monte puis plonge
+        shadow = 0.9
+      } else if (u >= 0 && u <= 1) {
+        const ease = Math.min(1, u * 5, (1 - u) * 5)
+        if (f.type === 'berm') { pose = 'penche'; tilt = 0; h = f.h * ease }
+        else if (f.type === 'wood') h = f.h * ease
+        else {
+          const wave = Math.sin(u * Math.PI * 6)
+          h = Math.max(0, wave) * f.h
+          if (wave < 0) pose = 'bas'
+        }
+      }
+      break
+    }
+    if (v.air && !air) this.land(v, wet)
+    v.air = air
+    if (!air && !h) {
+      h = Math.abs(Math.sin(now * 13 + r.id)) * 0.7 // petites irrégularités du chemin
+      if (speed > 40) {
+        v.dust += dt60(speed)
+        if (v.dust > 1) {
+          v.dust = 0
+          if (wet) this.fx.emit('boue', v.x + v.dir * 5, v.y, { vx: v.dir * 8, vy: -12, size: 0.6 })
+          else this.fx.emit(Math.random() < 0.6 ? 'poussiere1' : 'poussiere3', v.x + v.dir * 6, v.y - 1, { vx: v.dir * 6 })
+        }
+      }
+    }
+    this.setPose(v, pose)
+    return { h, tilt, shadow }
+  }
+
+  private land(v: View, wet: boolean) {
+    this.fx.emit(wet ? 'boue' : 'poussiere2', v.x, v.y + 1, { vy: -4 })
+    if (!wet) this.fx.emit('terre', v.x + v.dir * 3, v.y + 1, { vx: v.dir * 8, vy: -14, size: 0.7 })
+  }
+
+  private crash(v: View, wet: boolean) {
+    for (let i = 0; i < 3; i++) this.fx.emit(wet ? 'boue' : 'poussiere2', v.x + (i - 1) * 7, v.y + 1, { size: 0.8, life: 0.6 })
+    this.fx.emit('terre', v.x, v.y, { vy: -20, size: 1.3 })
+  }
+
+  /** Avec un poste de secours, un secouriste rejoint le rider tombé. */
+  private helper(id: number, v: View, down: number) {
+    if (down > 1.9 || !isBuilt(this.engine.state, 'secours')) return
+    let h = this.helpers.get(id)
+    if (!h) {
+      const t = this.frames.secouriste
+      h = new Sprite(t)
+      h.anchor.copyFrom(t.defaultAnchor!)
+      h.scale.set(SCALE)
+      h.alpha = 0
+      this.depth.addChild(h)
+      this.helpers.set(id, h)
+    }
+    h.alpha = Math.min(1, h.alpha + 0.12)
+    h.position.set(v.x + 14 + down * 6, v.y - 3 + down * 3)
+    h.zIndex = h.y
+  }
+  private dropHelper(id: number) {
+    const h = this.helpers.get(id)
+    if (h) { h.destroy(); this.helpers.delete(id) }
+  }
+
+  private updateEmotes(dt: number) {
+    for (let i = this.emoteList.length - 1; i >= 0; i--) {
+      const e = this.emoteList[i]
+      e.life -= dt
+      if (e.life <= 0) {
+        e.sp.visible = false
+        this.emoteFree.push(e)
+        this.emoteList.splice(i, 1)
+        continue
+      }
+      const t = 1.3 - e.life
+      // apparition élastique, puis montée et disparition
+      const pop = t < 0.25 ? 1 + Math.sin((t / 0.25) * Math.PI) * 0.35 - (1 - t / 0.25) : 1
+      e.sp.width = e.sp.height = Math.max(0.1, 15 * pop)
+      e.sp.y -= dt * 9
+      e.sp.alpha = Math.min(1, e.life / 0.4)
+    }
+  }
+}
+const dt60 = (speed: number) => speed * 0.0035

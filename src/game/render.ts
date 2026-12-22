@@ -3,8 +3,14 @@ import { Application, Assets, Container, Graphics, Sprite, Text, Texture, type T
 import art from './art.json'
 import { BG_FILE, BUILDINGS, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
 import { Camera } from './camera'
+import { loadAtlas } from './scene/atlas'
+import { Particles } from './scene/particles'
+import { RidersLayer } from './scene/riders'
+import { Crowd } from './scene/crowd'
+import { Sky } from './scene/sky'
+import { Wildlife } from './scene/wildlife'
 import type { Engine } from './engine'
-import { capOf, isBuilt, lotOf, parkLevel, upgradeValue } from './sim'
+import { capOf, competToday, isBuilt, lotOf, parkLevel, tick, upgradeValue } from './sim'
 
 const LEVEL_COLOR = { verte: 0x2e9e4f, bleue: 0x2f6fd6, rouge: 0xd8342c, noire: 0x1b1b1b }
 const FONT = 'Fredoka, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
@@ -13,9 +19,25 @@ const flat = (pts: { x: number; y: number }[]) => pts.flatMap((p) => [p.x, p.y])
 
 type SpriteKey = keyof typeof art.sprites
 const ART_SCALE = 0.5 // sprites dessinés à l'échelle du fond (×2)
-const RIDER_SCALE = 1.35
+const CABLE_H = 38 // hauteur du câble du télésiège
+const CABLE_GAP = 11 // écart entre câble montant et descendant
+const SEAT_SCALE = 0.19
 const BUILDING_SCALE = 0.72 // bâtiments un peu agrandis : le village a de la place
-const RIDER_KEYS: SpriteKey[] = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
+
+/** Ombre douce au sol, étirée vers le bas à droite comme sur la planche de style. */
+function softEllipse(): Texture {
+  const cv = document.createElement('canvas')
+  cv.width = 96; cv.height = 48
+  const g = cv.getContext('2d')!
+  g.scale(1, 0.5)
+  const gr = g.createRadialGradient(48, 48, 4, 48, 48, 46)
+  gr.addColorStop(0, 'rgba(14,22,14,0.62)')
+  gr.addColorStop(0.5, 'rgba(14,22,14,0.4)')
+  gr.addColorStop(1, 'rgba(14,22,14,0)')
+  g.fillStyle = gr
+  g.fillRect(0, 0, 96, 96)
+  return Texture.from(cv)
+}
 
 export async function createScene(engine: Engine, parent: HTMLElement, onProgress?: (p: number) => void): Promise<() => void> {
   // la police doit être prête avant de dessiner les textes du canvas
@@ -30,19 +52,23 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   })
 
   // ---------- Chargement des images ----------
+  const SKIP = /^(rider|pro|star)\d$/ // remplacés par l'atlas animé
   const base = import.meta.env.BASE_URL + 'art/'
   const files: Record<string, string> = { background: base + BG_FILE }
-  for (const [k, v] of Object.entries(art.sprites)) files[k] = base + v.file
+  for (const [k, v] of Object.entries(art.sprites)) if (!SKIP.test(k) && k !== 'minibus' && k !== 'siege') files[k] = base + v.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
   const tex: Record<string, Texture> = {}
-  const keys = Object.keys(files)
+  for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent']) files[k] = `${base}ui/${k}.png`
   let done = 0
+  const framesReady = loadAtlas(base)
+  const keys = Object.keys(files)
   await Promise.all(
     keys.map(async (k) => {
       tex[k] = await Assets.load<Texture>(files[k])
       onProgress?.(++done / keys.length)
     }),
   )
+  const frames = await framesReady
   parent.appendChild(app.canvas)
 
   const world = new Container()
@@ -66,6 +92,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   bg.height = MAP.h
   bg.eventMode = 'static'
   const cam = new Camera(world, app.canvas, MAP)
+  // accès de test (développement seulement) : état du jeu et caméra
+  if (import.meta.env.DEV) Object.assign(window, { __bk: { sky: () => sky, engine, cam, world, app, tick, spots: () => riders.spots } })
   /** tap qui ignore la fin d'un glissement de caméra */
   const onTap = (obj: Container, fn: () => void) => {
     obj.eventMode = 'static'
@@ -78,7 +106,6 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const overlay = new Graphics()
   world.addChild(overlay)
   const signs = new Container()
-  world.addChild(signs)
   const slotsLayer = new Container()
   world.addChild(slotsLayer)
   // (calques des remontées ajoutés plus bas)
@@ -95,6 +122,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const chantierBars: { g: Graphics; lotId: string; total: number }[] = []
   function drawLots() {
     for (const c of lotViews.splice(0)) c.destroy({ children: true })
+    labels.removeChildren().forEach((c) => c.destroy({ children: true }))
+    for (const g of windowGlows.splice(0)) g.destroy()
     chantierBars.length = 0
     const s = engine.state
     for (const def of LOTS) {
@@ -114,13 +143,28 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         onTap(c, () => engine.select({ type: 'lot', lotId: def.id }))
       } else if (st.building) {
         const key = st.building as SpriteKey
+        // fenêtres éclairées à la tombée de la nuit
+        for (const [dx, dy, w, h] of st.building === 'parking' ? [] : [[-28, -22, 62, 50], [26, -16, 62, 50], [0, 8, 130, 54]]) {
+          const g = new Sprite(glowTex)
+          g.anchor.set(0.5)
+          g.position.set(def.x + dx, def.y + dy)
+          g.width = w; g.height = h
+          g.alpha = 0.6
+          g.blendMode = 'add'
+          glowLayer.addChild(g)
+          windowGlows.push(g)
+        }
+        const label = new Container()
+        label.position.set(def.x, def.y)
+        label.eventMode = 'none'
+        labels.addChild(label)
         c.addChild(placed(key, 0, 0, BUILDING_SCALE))
         const name = st.building === 'parking' ? '' : BUILDINGS[st.building].name
         if (name) {
           const t = txt(name, { fontSize: 12, fontWeight: '700', fill: 0xffffff, stroke: { color: 0x1d2b1f, width: 3 } })
           t.anchor.set(0.5, 0)
           t.position.set(0, 8)
-          c.addChild(t)
+          label.addChild(t)
           // pastille de niveau, visible sans toucher le bâtiment
           const bs = s.buildings[st.building as BuildingId]
           const lvl = 1 + Object.values(bs.levels).reduce((a, v) => a + v, 0)
@@ -133,12 +177,12 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           n.anchor.set(0.5)
           badge.addChild(n)
           badge.position.set(-t.width / 2 - 14, 8 + t.height / 2)
-          c.addChild(badge)
+          label.addChild(badge)
           if (bs.manager) {
             const m = new Graphics()
             m.star(0, 0, 5, 9, 4).fill(0xffd23f).stroke({ color: 0x6b3d00, width: 2 })
             m.position.set(t.width / 2 + 13, 8 + t.height / 2)
-            c.addChild(m)
+            label.addChild(m)
           }
         }
         const b = st.building
@@ -169,62 +213,34 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     }
   }
 
-  // ---------- Riders ----------
-  // chaque rider : une ombre au sol + le sprite du vélo, avec position lissée, inclinaison et rebond
-  const shadowG = new Graphics().ellipse(16, 6, 14, 5).fill({ color: 0x000000, alpha: 0.28 })
-  const shadowTex = app.renderer.generateTexture({ target: shadowG, resolution: 2 })
-  type RiderView = { c: Container; body: Sprite; shadow: Sprite; x: number; y: number; vx: number; vy: number; dir: number; tilt: number; alpha: number; id: number; dust: number }
-  const views = new Map<number, RiderView>()
-  const free: RiderView[] = []
-  function getView(id: number, x: number, y: number, skin?: string): RiderView {
-    let v = views.get(id)
-    if (v) return v
-    v = free.pop()
-    if (!v) {
-      const c = new Container()
-      const shadow = new Sprite(shadowTex)
-      shadow.anchor.set(0.5)
-      shadow.scale.set(0.5)
-      const body = new Sprite()
-      body.anchor.set(0.5, 0.92)
-      c.addChild(shadow, body)
-      depth.addChild(c)
-      v = { c, body, shadow, x, y, vx: 0, vy: 0, dir: 1, tilt: 0, alpha: 0, id, dust: 0 }
-    }
-    Object.assign(v, { x, y, vx: 0, vy: 0, alpha: 0, id, tilt: 0, dust: 0 })
-    v.body.texture = tex[skin && tex[skin] ? skin : RIDER_KEYS[id % RIDER_KEYS.length]]
-    v.body.tint = skin === 'star5' ? 0xffb347 : skin === 'star6' ? 0x7fd3ff : 0xffffff
-    v.c.visible = true
-    views.set(id, v)
-    return v
-  }
-
-  // poussière soulevée dans les descentes
-  const dustLayer = new Container()
-  world.addChild(dustLayer)
-  const dustG = new Graphics().circle(8, 8, 7).fill(0xd8c3a0)
-  const dustTex = app.renderer.generateTexture({ target: dustG, resolution: 1 })
-  const dust: { sp: Sprite; life: number; vx: number; vy: number }[] = []
-  function puff(x: number, y: number) {
-    let d = dust.find((p) => p.life <= 0)
-    if (!d) {
-      if (dust.length > 160) return
-      const sp = new Sprite(dustTex)
-      sp.anchor.set(0.5)
-      dustLayer.addChild(sp)
-      d = { sp, life: 0, vx: 0, vy: 0 }
-      dust.push(d)
-    }
-    d.life = 0.7
-    d.vx = (Math.random() - 0.5) * 8
-    d.vy = -4 - Math.random() * 6
-    d.sp.position.set(x + (Math.random() - 0.5) * 4, y - 1)
-    d.sp.visible = true
-  }
+  // ---------- Riders et particules ----------
+  const shadowTex = softEllipse()
+  const fx = new Particles(frames)
+  const riders = new RidersLayer(engine, depth, frames, tex, shadowTex, fx)
+  const crowd = new Crowd(depth, frames, shadowTex)
+  const sky = new Sky(frames, fx)
+  const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
+  world.addChildAt(sky.shadows, world.getChildIndex(overlay))
+  // la lumière du jour teinte la scène, puis viennent les halos, les étiquettes et les bulles
+  const glowLayer = new Container()
+  glowLayer.eventMode = 'none'
+  const labels = new Container()
+  world.addChild(fx.layer, wildlife.air, sky.tint, glowLayer, signs, labels, riders.emotes)
+  app.stage.addChild(sky.screen)
 
   // ---------- Navette ----------
   const van = new Container()
-  const vanSp = placed('minibus', 0, 0, ART_SCALE * 0.85, false)
+  const VAN_SCALE = 0.31
+  const vanShadow = new Sprite(shadowTex)
+  vanShadow.anchor.set(0.5)
+  vanShadow.position.set(4, 1)
+  vanShadow.width = 58; vanShadow.height = 26
+  const vanSp = new Sprite()
+  const vanPose = (k: string) => { vanSp.texture = frames[k]; vanSp.anchor.copyFrom(frames[k].defaultAnchor!) }
+  vanPose('navette-dos')
+  vanSp.scale.set(VAN_SCALE)
+  let vanDust = 0
+  van.addChild(vanShadow)
   van.addChild(vanSp)
   const vanCount = txt('', { fontSize: 12, fontWeight: '800', fill: 0xffffff, stroke: { color: 0x000000, width: 3 } })
   vanCount.anchor.set(0.5, 1)
@@ -271,19 +287,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     floatList.push({ t, life: 1.2 })
   }
 
-  const night = new Graphics()
-  night.rect(-3000, -3000, WORLD_W + 6000, 6000).fill(0x0b1630)
-  night.alpha = 0
-  night.eventMode = 'none'
-  world.addChild(night)
   const drone = placed('drone' as SpriteKey, 0, 0, ART_SCALE * 0.8, false)
   drone.visible = false
   drone.eventMode = 'none'
   let droneT = 0
   // halos des lampadaires, par-dessus la nuit, en mode additif
-  const glowLayer = new Container()
-  glowLayer.eventMode = 'none'
-  world.addChild(glowLayer)
   world.addChild(drone)
   const glowTex = (() => {
     const cv = document.createElement('canvas')
@@ -298,11 +306,14 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     return Texture.from(cv)
   })()
   const lampSprites: Sprite[] = []
+  const headlamps: Sprite[] = []
+  const windowGlows: Sprite[] = []
 
   // ---------- Pistes : voiles, panneaux, pastilles, éléments ----------
   const elementSprites: Sprite[] = []
   const overlaySprites: Sprite[] = []
   let drawnVersion = -1
+  let drawnRace = false
   function drawPistes() {
     const s = engine.state
     overlay.clear()
@@ -312,7 +323,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
     for (const sp of overlaySprites.splice(0)) sp.destroy()
     for (const sp of lampSprites.splice(0)) sp.destroy()
-    glowLayer.removeChildren()
+    for (const g of glowLayer.children.filter((c) => !headlamps.includes(c as Sprite) && !windowGlows.includes(c as Sprite))) g.destroy()
     // décor de course le jour d'une compétition
     if (s.competition && !s.competition.done && s.competition.day === s.totalDays) {
       const def = PISTES.find((p) => p.id === s.competition!.pisteId)!
@@ -420,6 +431,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       })
     }
     drawLifts()
+    riders.rebuild()
+    crowd.rebuild(s)
     drawnVersion = engine.structVersion
   }
 
@@ -427,7 +440,16 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const liftLayer = new Container()
   const seatLayer = new Container()
   liftsSlot.addChild(liftLayer, seatLayer)
-  const liftSeats: { sp: Sprite; id: LiftId; k: number }[] = []
+  const liftSeats: { sp: Sprite; id: LiftId; k: number; up: boolean; len: number }[] = []
+  /** sièges occupés : un par groupe de riders embarqués ensemble */
+  const fullSeats: Sprite[] = []
+  function hang(key: string) {
+    const sp = new Sprite(frames[key])
+    sp.anchor.copyFrom(frames[key].defaultAnchor!)
+    sp.scale.set(SEAT_SCALE)
+    seatLayer.addChild(sp)
+    return sp
+  }
   function drawLifts() {
     liftLayer.removeChildren().forEach((c) => c.destroy())
     for (const sp of liftSeats.splice(0)) sp.sp.destroy()
@@ -439,7 +461,10 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       const open = s.pistes[piste.id].open
       const a = open ? 1 : 0.45
       const cable = new Graphics()
-      cable.moveTo(L.bottom.x, L.bottom.y - 30).lineTo(L.top.x, L.top.y - 30).stroke({ width: 1.2, color: 0x2a2a2a, alpha: 0.8 * a })
+      for (const side of id === 'telesiege' ? [CABLE_GAP, -CABLE_GAP] : [0]) {
+        const y = id === 'telesiege' ? CABLE_H : 30
+        cable.moveTo(L.bottom.x + side, L.bottom.y - y).lineTo(L.top.x + side, L.top.y - y).stroke({ width: 0.9, color: 0x2a2a2a, alpha: 0.75 * a })
+      }
       liftLayer.addChild(cable)
       const len = Math.hypot(L.top.x - L.bottom.x, L.top.y - L.bottom.y)
       const n = Math.max(2, Math.floor(len / 140))
@@ -460,12 +485,12 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         elementSprites.push(st)
       }
       if (open && id === 'telesiege') {
-        const count = Math.floor(len / 45)
-        for (let k = 0; k < count; k++) {
-          const sp = placed('siege', 0, 0, ART_SCALE * 0.5, false)
-          sp.anchor.set(0.5, 0)
-          seatLayer.addChild(sp)
-          liftSeats.push({ sp, id, k: k / count })
+        // un siège sur deux monte, l'autre redescend à vide
+        const count = Math.floor(len / 64)
+        for (let k = 0; k < count * 2; k++) {
+          const sp = hang('siege0')
+          if (k >= count) sp.scale.x *= -1
+          liftSeats.push({ sp, id, k: ((k % count) + (k < count ? 0 : 0.5)) / count, up: k < count, len })
         }
       }
     }
@@ -484,75 +509,51 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   app.renderer.on('resize', layout)
 
   let lastFocus = 0
+  let liftT = 0
   // ---------- Boucle ----------
   app.ticker.add((ticker) => {
     const dt = ticker.deltaMS / 1000
     engine.update(dt)
     const s = engine.state
-    if (drawnVersion !== engine.structVersion) { drawPistes(); drawLots() }
+    if (drawnVersion !== engine.structVersion || drawnRace !== competToday(s)) {
+      drawnRace = competToday(s)
+      drawPistes(); drawLots() }
 
     if (engine.focus && engine.focus.id !== lastFocus) { lastFocus = engine.focus.id; cam.flyTo(engine.focus.x, engine.focus.y) }
     cam.update(ticker.deltaMS)
     const now = performance.now() / 1000
-    const k = 1 - Math.exp(-dt * 18) // lissage visuel
-    const seen = new Set<number>()
-    for (const r of s.riders) {
-      if (r.phase === 'inNavette') continue
-      seen.add(r.id)
-      const v = getView(r.id, r.x, r.y, r.skin)
-      // gros saut (embarquement, changement de lieu) : on recale sans glisser à travers la carte
-      if (Math.hypot(r.x - v.x, r.y - v.y) > 60) { v.x = r.x; v.y = r.y }
-      const nx = v.x + (r.x - v.x) * k, ny = v.y + (r.y - v.y) * k
-      const ivx = (nx - v.x) / Math.max(dt, 1e-3), ivy = (ny - v.y) / Math.max(dt, 1e-3)
-      v.vx += (ivx - v.vx) * Math.min(1, dt * 10)
-      v.vy += (ivy - v.vy) * Math.min(1, dt * 10)
-      v.x = nx; v.y = ny
-      const speed = Math.hypot(v.vx, v.vy)
-      const riding = r.phase === 'riding'
-      // les sprites regardent vers la gauche : on retourne quand le rider va vers la droite
-      if (Math.abs(v.vx) > 3) v.dir = v.vx > 0 ? -1 : 1
-      // inclinaison : penche dans la pente et dans les virages
-      const slope = speed > 2 ? Math.atan2(v.vy, Math.abs(v.vx) + 1e-3) : 0
-      const targetTilt = riding ? -v.dir * Math.max(-0.35, Math.min(0.35, slope * 0.35)) : 0
-      v.tilt += (targetTilt - v.tilt) * Math.min(1, dt * 6)
-      // petit rebond sur les bosses du chemin, plus marqué en descente rapide
-      const bob = speed > 2 ? Math.abs(Math.sin(now * (riding ? 14 : 8) + r.id)) * (riding ? 1.1 : 0.6) : 0
-      // apparition / disparition en douceur au parking
-      const fadeOut = r.phase === 'toParking' ? Math.min(1, Math.max(0, (r.pathLen - r.dist) / 25)) : 1
-      v.alpha += (fadeOut - v.alpha) * Math.min(1, dt * 5)
-      const sc = ART_SCALE * RIDER_SCALE * (riding ? 1.1 : 1)
-      v.body.scale.set(v.dir * sc, sc)
-      v.body.rotation = v.tilt
-      v.body.y = -bob - (r.phase === 'inLift' && r.pisteId === 'rouge' ? 26 : 0)
-      v.c.position.set(v.x, v.y)
-      v.c.alpha = v.alpha
-      v.c.zIndex = v.y
-      if (riding && speed > 45) {
-        v.dust += dt * speed * 0.08
-        while (v.dust > 1) { v.dust -= 1; puff(v.x + v.dir * 5, v.y) }
-      }
-    }
-    for (const [id, v] of views) {
-      if (seen.has(id)) continue
-      v.c.visible = false
-      views.delete(id)
-      free.push(v)
-    }
-    for (const d of dust) {
-      if (d.life <= 0) continue
-      d.life -= dt
-      d.sp.x += d.vx * dt
-      d.sp.y += d.vy * dt
-      d.sp.alpha = Math.max(0, d.life / 0.7) * 0.6
-      d.sp.scale.set(0.35 + (0.7 - d.life) * 0.9)
-      if (d.life <= 0) d.sp.visible = false
-    }
+    const wet = s.weather === 'pluie' || s.weather === 'orage'
+    riders.update(dt, now, wet)
+    fx.update(dt)
+    const z = world.scale.x
+    const view = { x: -world.x / z, y: -world.y / z, w: app.screen.width / z, h: app.screen.height / z }
+    sky.update(dt, s, view, app.screen.width, app.screen.height)
+    wildlife.update(dt, now, s, view, sky.night)
+    crowd.update(now, s.dayOver <= 0)
 
     // sièges du télésiège : boucle montante
-    for (const st of liftSeats) {
-      const L = LIFTS[st.id]
-      const t = (st.k + now * 0.02) % 1
-      st.sp.position.set(L.bottom.x + (L.top.x - L.bottom.x) * t, L.bottom.y - 30 + (L.top.y - L.bottom.y) * t)
+    if (liftSeats.length) {
+      const L = LIFTS.telesiege, len = liftSeats[0].len
+      const at = (sp: Sprite, t: number, side: number) => {
+        sp.position.set(L.bottom.x + (L.top.x - L.bottom.x) * t + side, L.bottom.y - CABLE_H + (L.top.y - L.bottom.y) * t)
+        sp.rotation = Math.sin(now * 1.3 + t * 20) * 0.03 // léger balancement
+        sp.alpha = Math.min(1, t * 25, (1 - t) * 25)
+      }
+      if (!engine.paused) liftT = (liftT + (dt * engine.speed * upgradeValue(s, 'telesiege', 'vitesse') * 0.6) / len) % 1
+      const groups = riders.liftGroups()
+      while (fullSeats.length < groups.length) fullSeats.push(hang('siege2'))
+      fullSeats.forEach((sp, i) => {
+        const g = groups[i]
+        sp.visible = !!g
+        if (!g) return
+        sp.texture = frames[g.n > 2 ? 'siege4' : 'siege2']
+        at(sp, g.t, CABLE_GAP)
+      })
+      for (const st of liftSeats) {
+        const t = (st.k + liftT) % 1
+        at(st.sp, st.up ? t : 1 - t, st.up ? CABLE_GAP : -CABLE_GAP)
+        st.sp.visible = !st.up || !groups.some((g) => Math.abs(g.t - t) * len < 22)
+      }
     }
     for (const b of chantierBars) {
       const left = s.lots[b.lotId]?.buildLeft ?? 0
@@ -564,12 +565,23 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
     // navette
     const p = pointAt(ROAD, s.navette.dist)
-    const ahead = pointAt(ROAD, s.navette.dist + (s.navette.phase === 'down' ? -6 : 6))
+    const down = s.navette.phase === 'down'
+    const ahead = pointAt(ROAD, s.navette.dist + (down ? -14 : 14))
     const moving = s.navette.phase !== 'loading'
     vanSp.y = moving ? -Math.abs(Math.sin(now * 9)) * 0.6 : 0
     van.position.set(p.x, p.y + 4)
     van.zIndex = p.y + 4
-    if (Math.abs(ahead.x - p.x) > 0.5) vanSp.scale.x = (ahead.x > p.x ? -1 : 1) * Math.abs(vanSp.scale.x)
+    const dx = ahead.x - p.x, dy = ahead.y - p.y
+    if (moving) {
+      const steep = Math.abs(dx) < Math.abs(dy) * 0.35
+      vanPose(dy > 0.5 ? 'navette-face' : steep ? 'navette-haut' : 'navette-dos')
+      if (Math.abs(dx) > 1.5) vanSp.scale.x = dx > 0 ? -VAN_SCALE : VAN_SCALE
+      vanDust += dt * 7
+      if (vanDust > 1 && !engine.paused) {
+        vanDust = 0
+        fx.emit(wet ? 'boue' : 'poussiere3', p.x - Math.sign(dx) * 14, p.y + (dy < 0 ? 12 : -4), { size: wet ? 1 : 1.3, vy: -4 })
+      }
+    }
     vanCount.text = s.navette.passengers.length ? `${s.navette.passengers.length}/${upgradeValue(s, 'navette', 'places')}` : ''
 
     // bulles
@@ -613,11 +625,24 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       drone.x += (filmer.x + 18 - drone.x) * Math.min(1, dt * 2)
       drone.y += (filmer.y - 46 + Math.sin(droneT * 3) * 4 - drone.y) * Math.min(1, dt * 2)
     }
-    // la nuit tombe vers 18 h ; pendant les nocturnes le parc reste éclairé
-    const dusk = Math.max(0, Math.min(1, (s.time - 17.5 * 60) / 75))
-    const targetNight = s.dayOver > 0 ? 0.5 : dusk * 0.58
-    night.alpha += (targetNight - night.alpha) * Math.min(1, dt * 3)
-    glowLayer.alpha = Math.min(0.85, night.alpha * 1.3)
+    glowLayer.alpha = Math.min(0.9, sky.night * 1.1)
+    glowLayer.visible = glowLayer.alpha > 0.02
+    // lampes frontales des riders en nocturne
+    let lamp = 0
+    if (glowLayer.visible) riders.forEachRiding((x, y, dir) => {
+      let g = headlamps[lamp++]
+      if (!g) {
+        g = new Sprite(glowTex)
+        g.anchor.set(0.5)
+        g.blendMode = 'add'
+        g.width = 46; g.height = 22
+        glowLayer.addChild(g)
+        headlamps.push(g)
+      }
+      g.visible = true
+      g.position.set(x - dir * 15, y + 4)
+    })
+    for (; lamp < headlamps.length; lamp++) headlamps[lamp].visible = false
   })
 
   return () => {

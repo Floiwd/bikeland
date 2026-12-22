@@ -30,6 +30,9 @@ export interface Rider {
   star?: string // rider star
   sat: number
   pisteId?: string
+  crashAt?: number // distance de la chute pendant cette descente
+  fell?: boolean // chute déjà passée
+  down?: number // secondes restantes au sol
   lane: number // décalage latéral sur le tracé
   cur: number // vitesse actuelle (lissée)
   tx: number // cible quand le rider se place (file, terrasse)
