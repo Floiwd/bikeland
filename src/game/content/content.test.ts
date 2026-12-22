@@ -28,6 +28,7 @@ import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors,
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
+import { RACER_TALK, meetRacer, racerOf, racersMet } from './racerTalk'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
@@ -2527,5 +2528,23 @@ describe('paroles de la foule', () => {
   })
   it('deux voisins du même groupe ne disent pas la même chose', () => {
     expect(from(GROUP_LINES.colonie, { id: 7 })[0]).not.toBe(from(GROUP_LINES.colonie, { id: 8 })[0])
+  })
+})
+
+describe('coureurs sur la carte', () => {
+  it('chaque coureur a son bonjour et trois phrases à lui', () => {
+    expect(Object.keys(RACER_TALK).sort()).toEqual(AUTOGRAPHS.map((a) => a.id).sort())
+    const all = Object.values(RACER_TALK).flatMap((t) => [t.hello, ...t.lines])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of Object.values(RACER_TALK)) expect(t.lines).toHaveLength(3)
+    for (const l of all) expect(l.length, l).toBeLessThanOrEqual(125)
+  })
+  it('on fait connaissance une seule fois, et les coureurs d’une course sont tous différents', () => {
+    const s = newGame(), gems = s.gems
+    const r = { id: 21, pro: true } as Rider
+    expect(meetRacer(s, r)).toBe(RACER_TALK[racerOf(r).id].hello)
+    expect(meetRacer(s, r)).toBeNull()
+    expect([s.gems - gems, racersMet(s)]).toEqual([1, 1])
+    expect(new Set([...Array(12)].map((_, i) => racerOf({ id: 40 + i }).name)).size).toBe(12)
   })
 })

@@ -14,6 +14,8 @@ import { openBuilding, openTrail } from './content/openings'
 import { introduce } from './content/staff'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
+import { AUTOGRAPHS } from './content/autographs'
+import { RACER_GEMS, meetRacer, racerOf, racersMet } from './content/racerTalk'
 import { STAR_GEMS, meetStar } from './content/starTalk'
 import { riderAt, riderName, riderThought } from './content/thoughts'
 import { claimDaily } from './daily'
@@ -317,6 +319,13 @@ export class Engine {
     if (met) {
       haptic('success'); sfx('coin')
       this.state.news.unshift({ title: met.again ? `${riderName(r)} te reconnaît` : `Tu rencontres ${riderName(r)}`, text: `« ${met.text} » +${STAR_GEMS} gemmes.`, img: 'portraits/' + r.star })
+      this.notify(); this.save()
+      return true
+    }
+    const racer = r.pro ? meetRacer(this.state, r) : null
+    if (racer) {
+      haptic('success'); sfx('coin')
+      this.state.news.unshift({ title: `Tu rencontres ${riderName(r)}`, text: `« ${racer} » +${RACER_GEMS} gemme. Coureurs rencontrés : ${racersMet(this.state)} sur ${AUTOGRAPHS.length}.`, img: 'coureurs/' + racerOf(r).id })
       this.notify(); this.save()
       return true
     }
