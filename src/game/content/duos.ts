@@ -9,8 +9,8 @@ export const DUOS: Record<string, { with: string; title: string; text: string }>
   odette: { with: 'wanda', title: 'Le juge a goûté', text: 'Le canard de Wanda a noté le gâteau. Il est tombé dedans. Odette considère que c’est une bonne note.' },
   wanda: { with: 'ulysse', title: 'Une seconde en do majeur', text: 'Ulysse joue tant que Wanda tient sur la roue arrière. La chanson dure une seconde. On la redemande.' },
   ulysse: { with: 'perle', title: 'Le banc aux trois accords', text: 'Perle a noté sur sa carte l’endroit où Ulysse s’arrête pour chercher ses paroles. Il y a déjà onze croix. On y est très bien.' },
-  perle: { with: 'kevin', title: 'La carte aux chaussettes', text: 'Perle a dessiné tous les endroits où Kévin a cherché sa chaussette. En reliant les points, on obtient une chaussette. Il en a eu les larmes aux yeux.' },
-  kevin: { with: 'firmin', title: 'À gauche, dix heures dix-sept', text: 'Kévin est tombé à gauche, juste devant Firmin. Firmin a noté l’heure. Kévin a noté le côté. Ils se sont donné rendez-vous demain, même endroit.' },
+  perle: { with: 'kevin', title: 'La carte aux chaussettes', text: 'Perle a dessiné tous les endroits où Loris a cherché sa chaussette. En reliant les points, on obtient une chaussette. Il en a eu les larmes aux yeux.' },
+  kevin: { with: 'firmin', title: 'À gauche, dix heures dix-sept', text: 'Loris est tombé à gauche, juste devant Firmin. Firmin a noté l’heure. Loris a noté le côté. Ils se sont donné rendez-vous demain, même endroit.' },
 
   earl: { with: 'juanita', title: 'Le cheval et le cactus', text: 'Earl a présenté son vélo à Pedro. Pedro n’a rien dit. Le vélo non plus. « Ils s’entendent bien », a conclu Earl.' },
   juanita: { with: 'virgil', title: 'Musique pour une plante', text: 'Virgil a joué pour Pedro, avec le trou au milieu. Juanita jure que le cactus a penché la tête. Il penche depuis.' },
