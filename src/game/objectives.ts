@@ -118,6 +118,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'affiche1', title: 'Réussis une fête du parc : 3 bons choix sur 3', progress: (s) => [Math.min(1, posters(s).length), 1], money: 40000, gems: 15 },
   { id: 'eleves3', title: 'Mène 3 élèves jusqu’au diplôme', progress: (s) => [Math.min(3, graduates(s).length), 3], money: 60000, gems: 25 },
   { id: 'animaux10', title: 'Photographie 10 espèces d’une même montagne', progress: (s) => [Math.min(10, species(s).length), 10], money: 70000, gems: 25 },
+  { id: 'recits8', title: 'Vis 8 histoires de pistes', progress: (s) => [Math.min(8, Object.keys(s.content.seen).filter((k) => k.startsWith('piste-')).length), 8], money: 60000, gems: 25 },
   { id: 'nuits10', title: 'Vis 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsSeen(s)), 10], money: 70000, gems: 25 },
   { id: 'eleves5', title: 'Mène tes 5 élèves jusqu’au diplôme', progress: (s) => [graduates(s).length, PUPILS.length], money: 150000, gems: 35 },
   { id: 'guide3', title: 'Obtiens 3 sapins au Guide des Sentiers', progress: counter('guide:record', 3), money: 60000, gems: 30 },
