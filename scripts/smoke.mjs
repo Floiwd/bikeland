@@ -1,0 +1,63 @@
+// Essai du jeu construit (dist/) dans un vrai navigateur : aucune erreur, aucun fichier manquant,
+// sur les trois montagnes, puis relance hors connexion. Usage : npm run build && npm run smoke
+import { existsSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+
+const LOCAL = '/opt/pw-browsers/chromium'
+const server = await preview({ preview: { port: 4180 }, logLevel: 'error' })
+const url = server.resolvedUrls.local[0]
+const browser = await chromium.launch({
+  ...(existsSync(LOCAL) ? { executablePath: LOCAL } : { channel: 'chrome' }),
+  args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
+})
+const problems = []
+const ready = (page) => page.waitForFunction(() => window.bikeland && document.querySelector('.canvas canvas') && !document.querySelector('.loading'), null, { timeout: 60_000 })
+
+async function open(world) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const page = await context.newPage()
+  page.on('pageerror', (e) => problems.push(`${world} : ${e.message}`))
+  page.on('response', (r) => { if (r.status() >= 400) problems.push(`${world} : ${r.status()} ${r.url()}`) })
+  // le serveur local renvoie la page d'accueil à la place d'un fichier absent
+  page.on('response', (r) => { if (/\.(png|webp|js|css|woff2)$/.test(r.url()) && r.headers()['content-type']?.includes('html')) problems.push(`${world} : absent ${r.url()}`) })
+  await page.addInitScript((w) => { if (!localStorage.getItem('bikeland-world')) localStorage.setItem('bikeland-world', w) }, world)
+  await page.goto(url)
+  await ready(page)
+  return { context, page }
+}
+
+await Promise.all(['alpes', 'canyon', 'ile'].map(async (world) => {
+  const { context, page } = await open(world)
+  // quatre jours en accéléré, tout ouvert, avec l'affichage qui suit
+  const state = await page.evaluate(async () => {
+    const e = window.bikeland
+    e.state.money = 1e6
+    for (const p of Object.values(e.state.pistes)) { p.open = true; p.lit = true }
+    for (let d = 0; d < 4; d++) {
+      for (let i = 0; i < 900; i++) e.update(0.1)
+      e.structVersion++
+      await new Promise((r) => setTimeout(r, 300))
+    }
+    for (let i = 0; i < 9000 && e.state.totalDays < 3; i++) e.update(0.1)
+    e.save()
+    return { day: e.state.totalDays, money: e.state.money, lastRiders: e.state.lastDay?.riders ?? 0 }
+  })
+  if (!(state.day >= 2 && Number.isFinite(state.money) && state.lastRiders > 0)) problems.push(`${world} : partie anormale ${JSON.stringify(state)}`)
+  if (world === 'alpes') {
+    await page.waitForFunction(async () => (await caches.keys()).includes('bikeland-pages-v2'), null, { timeout: 20_000, polling: 500 })
+    await page.waitForTimeout(1500)
+    await context.setOffline(true)
+    await page.reload()
+    await ready(page)
+    const day = await page.evaluate(() => window.bikeland.state.totalDays)
+    if (day < state.day) problems.push(`hors connexion : la partie a reculé du jour ${state.day} au jour ${day}`)
+  }
+  console.log(`${world} : jour ${state.day}, ${state.lastRiders} riders`)
+  await context.close()
+}))
+await browser.close()
+await server.close()
+if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1) }
+console.log('Tout va bien')
+process.exit(0)
