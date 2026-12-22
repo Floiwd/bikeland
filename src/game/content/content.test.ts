@@ -91,6 +91,7 @@ import { MARTHE_DILEMMAS } from './martheDilemmas'
 import { TRACE_DILEMMAS } from './traceDilemmas'
 import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
+import { HOLE_DILEMMAS } from './holeDilemmas'
 import { recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
 import { FIRSTS, FIRST_DAY, FIRST_DILEMMA, FIRST_DILEMMAS } from './firstDilemmas'
@@ -342,7 +343,7 @@ describe('décisions', () => {
     }
   })
   it('les histoires à embranchements vont toujours jusqu’au bout, quels que soient les choix', () => {
-    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']]] as const) {
+    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']]] as const) {
       const ends = new Set<string>(), met = new Set<string>()
       const walk = (id: string, steps: number) => {
         met.add(id)
