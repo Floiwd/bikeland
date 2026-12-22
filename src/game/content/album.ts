@@ -8,6 +8,7 @@ import { SEASON_THEMES } from './seasons'
 import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
+import { FEATS, featRank } from './feats'
 import { NIGHTS, hasSeenNight } from './nights'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
@@ -70,6 +71,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'nuits', name: 'Carnet de nuit', found: hasSeenNight,
     note: 'Éclaire une piste : certains soirs, vers 19 h, il se passe quelque chose que le jour ne voit pas.',
     items: NIGHTS.map((n) => ({ key: n.id, name: n.name, img: n.img, hint: n.clear ? 'Un soir de ciel dégagé' : 'Un soir de nocturne', back: n.text })),
+  },
+  {
+    id: 'farfelus', name: 'Records farfelus', found: (s, id) => featRank(s, id) > 0,
+    note: 'Dans Gestion, onglet Vie, annonce un record la veille. Le notaire vient compter.',
+    items: FEATS.map((f) => ({ key: f.id, name: f.name, img: f.img, hint: 'Un record à annoncer', back: f.win })),
   },
   {
     id: 'eleves', name: 'Carnet de pilotage', found: (s, k) => lessonsDone(s) > LESSON_CARDS.findIndex((c) => c.key === k),

@@ -3,6 +3,7 @@ import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { fairPrice, isBuilt, pisteFun } from '../sim'
 import { species } from './animals'
+import { featsDone } from './feats'
 import { nightsSeen } from './nights'
 import { excusesHeard } from './excuses'
 import { partyReport, lower } from './festival'
@@ -84,6 +85,7 @@ export const ANGLES: Angle[] = [
   { id: 'direct', img: 'histoires/roger', weight: 9, when: (s) => s.totalDays - (s.content.counters['direct:jour'] ?? -99) <= 7, title: () => 'Papi Roger au micro : la sono a survécu', lead: (s) => `La finale commentée en direct a réveillé trois villages. ${s.content.championship.results[0]?.podium[0] ?? 'Le vainqueur'} a gagné, dit-on. Personne n’a entendu le nom, Roger criait.` },
   { id: 'excuses', img: 'histoires/photochute', weight: 4, when: (s) => excusesHeard(s) >= 3, title: () => 'Chutes : ce n’était jamais leur faute', lead: (s) => `Le parc tient un livre des excuses. ${excusesHeard(s)} pages déjà. Les vaches du secteur ont pris un avocat.` },
   { id: 'riposte', img: 'histoires/directeur', weight: 6, when: (s) => (s.content.counters['duel:dejoues'] ?? 0) > 0, title: () => 'Mega Ride : un plan génial, encore raté', lead: () => 'Le directeur parle d’une fuite. Son stagiaire a tout raconté à la boulangerie, à la poste, puis à la boulangerie.' },
+  { id: 'farfelus', img: 'histoires/critique', weight: 5, when: (s) => featsDone(s) >= 2, title: (s) => `${featsDone(s)} records, et un notaire épuisé`, lead: () => '« J’ai fait dix ans d’études pour compter des tutus », confie l’homme de loi. Il précise que ce sont ses meilleures années.' },
   { id: 'nuits', img: 'histoires/nuit', weight: 5, when: (s) => nightsSeen(s) >= 2, title: () => 'Que font-ils là-haut, le soir ?', lead: () => 'Des lumières, des rires, un accordéon. Notre journaliste est monté vérifier à dix-neuf heures. Il n’a pas rendu son article.' },
   { id: 'parrain', img: 'histoires/maillots', weight: 7, when: (s) => !!s.content.championship.sponsored && (s.content.counters['coach:place'] ?? 0) > 0, title: (s) => `Dans la roue de ${s.content.championship.sponsored}`, lead: () => 'Notre journaliste a suivi une séance d’entraînement aux couleurs du parc. Il a tenu quatre minutes, dont trois à lacer ses chaussures.' },
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },

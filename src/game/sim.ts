@@ -16,6 +16,7 @@ import { parkTeam } from './content/team'
 import { writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
 import { phoneCall, startList } from './content/coach'
+import { checkFeat } from './content/feats'
 import { nightMoment } from './content/nights'
 import { firstDays } from './content/firstdays'
 import { settleProno } from './content/pronos'
@@ -782,6 +783,7 @@ export function tick(s: GameState, dt: number) {
   startFinal(s)
   firstDays(s)
   nightMoment(s)
+  checkFeat(s)
   if (competToday(s) && s.time >= LIVE_END) {
     for (const r of s.riders) if (r.pro && r.phase !== 'gone') r.runsLeft = 0
     finishCompetition(s)
@@ -1071,6 +1073,7 @@ function endDay(s: GameState) {
   for (const r of s.riders) if (r.phase !== 'gone') finishVisit(s, r)
   for (const b of acceptedFor(s, s.totalDays)) settleGroup(s, b) // groupe perdu par un rechargement de la page
   checkDaily(s, true)
+  checkFeat(s, 'soir')
   const n = s.today.riders
   // moyenne sur les visites terminées (des riders disparaissent si la page est rechargée en pleine journée)
   s.today.satisfaction = s.today.visits ? Math.round(s.today.satisfaction / s.today.visits) : Math.round(s.reputation)
