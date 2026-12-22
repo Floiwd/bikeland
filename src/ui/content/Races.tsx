@@ -4,12 +4,14 @@ import { useState } from 'react'
 import { PISTES } from '../../game/data'
 import type { Engine } from '../../game/engine'
 import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
+import { proFace } from '../../game/content/autographs'
 import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, raceAllowed, standings } from '../../game/content/races'
 import { markLabel, recordBoard } from '../../game/content/records'
 import { parkTeam, teamRider } from '../../game/content/team'
 import { Prono } from './Prono'
 import * as sim from '../../game/sim'
 import { eur, icon } from '../format'
+import { Face } from './Face'
 import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
@@ -92,7 +94,7 @@ export function Races({ engine: e }: { engine: Engine }) {
       {table.length === 0 ? <p className="muted">Aucune course cette saison. Le premier au classement en octobre sera sacré champion du parc.</p> : (
         <ol className="standings">
           {table.slice(0, 5).map((x, i) => (
-            <li key={x.name} className={x.name === champ.sponsored || teamRider(x.name) ? 'mine' : ''}><b>{i + 1}</b><span className="grow">{x.name}</span><span>{x.points} pts</span></li>
+            <li key={x.name} className={x.name === champ.sponsored || teamRider(x.name) ? 'mine' : ''}><b>{i + 1}</b><Face name={x.name} /><span className="grow">{x.name}</span><span>{x.points} pts</span></li>
           ))}
         </ol>
       )}
@@ -104,6 +106,7 @@ export function Races({ engine: e }: { engine: Engine }) {
         <ul className="pros">
           {PROS.map((p) => (
             <li key={p.name}>
+              <img className="team-face" src={contentImg(proFace(p.name)!)} alt="" loading="lazy" />
               <div className="grow"><b>{p.name}</b><span className="muted">{p.from}, {p.note}</span>
                 <span className="skills"><i className="flow">Flow {p.skill.flow}</i><i className="saut">Sauts {p.skill.saut}</i><i className="technique">Technique {p.skill.technique}</i></span></div>
               <Buy cost={SPONSOR_COST} onBuy={() => { if (s.money < SPONSOR_COST) return; e.sponsorPro(p.name); setChoosing(false) }} />
