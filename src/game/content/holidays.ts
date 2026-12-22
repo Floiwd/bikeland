@@ -49,7 +49,7 @@ export const HOLIDAYS: Holiday[] = [
   { month: 10, day: 9, name: 'La journée de la poste', img: 'histoires/carnet', text: 'Le facteur a fait sa tournée par la piste bleue. Le courrier est arrivé en avance, et un peu froissé.' },
   { month: 10, day: 16, name: 'Journée mondiale de l’alimentation', img: 'objets/sandwich', text: 'Chacun a partagé son sandwich avec quelqu’un qu’il ne connaissait pas. Tout le monde a gagné au change, dit tout le monde.' },
   { month: 11, day: 19, name: 'Journée mondiale des toilettes', img: 'toilettes', text: 'Oui, elle existe. Une minute de silence a été observée, porte fermée. Puis quelqu’un a frappé.' },
-  { month: 12, day: 11, name: 'Journée internationale de la montagne', img: 'histoires/panneau', text: 'On lui a souhaité une bonne fête d’en bas, puis d’en haut. L’écho a dit merci. Enfin, il a dit « fête ».' },
+  { month: 12, day: 11, name: 'Journée internationale de la montagne', img: 'histoires/aube', text: 'On lui a souhaité une bonne fête d’en bas, puis d’en haut. L’écho a dit merci. Enfin, il a dit « fête ».' },
   { month: 2, day: 2, name: 'C’est la Chandeleur', img: 'histoires/cuisine', text: 'Concours de crêpes au parc. La plus haute est retombée sur un moniteur. Il a demandé du sucre.' },
   { month: 2, day: 14, name: 'La Saint-Valentin', img: 'histoires/duo', text: 'Aujourd’hui, on descend à deux. Un monsieur est venu avec son vélo. On les a laissés tranquilles.' },
   { month: 3, day: 20, name: 'Le printemps est là', img: 'histoires/essaim', text: 'La première abeille a fait trois fois le tour de la caisse. Maurice lui a trouvé un tarif réduit.' },

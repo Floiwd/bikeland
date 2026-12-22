@@ -108,7 +108,7 @@ export const SAGAS: Saga[] = [
   ], reviews: [
     { stars: 5, text: 'On m’a raconté Marthe pendant toute la montée. En bas, j’avais envie d’apprendre le vélo à quelqu’un.' },
     { stars: 5, text: 'Un sentier de 1931, un vélo de 2020, des genoux de 1958. Tout le monde est arrivé en bas.' },
-  ], une: { title: 'Le sentier oublié sentait encore le pain', img: 'histoires/carnet', lead: 'Quatre-vingt-dix ans sous les ronces, et pas un virage de travers. La boulangerie a retrouvé la recette, et une file d’attente qui commence à cinq heures du matin.' } },
+  ], une: { title: 'Le sentier oublié sentait encore le pain', img: 'histoires/benevoles', lead: 'Quatre-vingt-dix ans sous les ronces, et pas un virage de travers. La boulangerie a retrouvé la recette, et une file d’attente qui commence à cinq heures du matin.' } },
   { id: 'trace', when: (s) => s.content.seen.trace4a !== undefined || s.content.seen.trace4b !== undefined, talk: [
     'Je suis arrivé tôt. Il y avait déjà une trace. J’ai roulé à côté, par respect.',
     'Une dame m’a doublé à l’aube, sans un bruit. En bas, elle m’a offert un biscuit au citron.',

@@ -20,7 +20,7 @@ export const LAST_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'dernier2b', title: 'Tout le monde veut être dernier', img: 'histoires/file', followUp: true, once: true,
+    id: 'dernier2b', title: 'Tout le monde veut être dernier', img: 'histoires/sansmoteur', followUp: true, once: true,
     text: 'Depuis la lanterne rouge, c’est la pagaille : à l’entraînement, neuf riders attendent derrière un buisson que les huit autres passent. Honoré les a tous salués. Il est arrivé avant eux.',
     choices: [
       { label: 'Exiger que l’on roule sans s’arrêter', text: 'Le règlement tient en une ligne : « Dernier, mais de bonne foi. » Honoré l’a recopié dans son casque.', out: { rep: 3, then: ['dernier3', 4] } },

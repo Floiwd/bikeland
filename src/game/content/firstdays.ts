@@ -8,11 +8,11 @@ import { addJournal } from './state'
 interface Moment { id: string; title: string; text: string; img: string; when: (s: GameState) => boolean }
 const hour = (s: GameState) => s.time / 60
 export const FIRST_MOMENTS: Moment[] = [
-  { id: 'descente', title: 'La toute première descente', img: 'histoires/victoire', when: (s) => s.riders.some((r) => r.phase === 'riding'), text: 'Elle s’appelle Margaux et s’élance la première. On l’entend crier jusqu’à la caisse. De joie, après vérification.' },
+  { id: 'descente', title: 'La toute première descente', img: 'histoires/fillette', when: (s) => s.riders.some((r) => r.phase === 'riding'), text: 'Elle s’appelle Margaux et s’élance la première. On l’entend crier jusqu’à la caisse. De joie, après vérification.' },
   { id: 'element', title: 'Premier aménagement', img: 'histoires/virage', when: (s) => Object.values(s.pistes).some((p) => p.slots.some(Boolean)), text: 'Trois riders le tâtent du bout de la chaussure, comme on choisit un melon. Ils hochent la tête tous les trois.' },
   { id: 'batiment', title: 'Le parc s’agrandit', img: 'histoires/randonneurs', when: (s) => (Object.keys(BUILDINGS) as BuildingId[]).some((b) => b !== 'caisse' && b !== 'navette' && isBuilt(s, b)), text: 'Une randonneuse demande si c’est un village. Pas encore, madame. Mais elle a déjà demandé l’heure du marché.' },
   { id: 'roger', title: 'Papi Roger pousse le portail', img: 'histoires/roger', when: (s) => hour(s) >= 11, text: '« Je roulais ici avant qu’il y ait des pistes. On visait entre les vaches. C’est bien, ce que tu fais. Je repasserai te dire ce qui ne va pas. »' },
-  { id: 'midi', title: 'L’heure du pique-nique', img: 'histoires/vacanciers', when: (s) => hour(s) >= 13 && hour(s) < 15 && !isBuilt(s, 'cafe') && !isBuilt(s, 'snack'), text: 'Quatre riders déjeunent sur une souche. Ils ont mis une nappe. Il ne leur manque qu’un café, et tout le reste.' },
+  { id: 'midi', title: 'L’heure du pique-nique', img: 'histoires/habitues', when: (s) => hour(s) >= 13 && hour(s) < 15 && !isBuilt(s, 'cafe') && !isBuilt(s, 'snack'), text: 'Trois riders ont sorti les chaises pliantes et un seul sandwich. Ils se passent le sandwich. Il ne leur manque qu’un café, et tout le reste.' },
   { id: 'facteur', title: 'Le facteur ralentit', img: 'histoires/panneau', when: (s) => s.totalDays === 2 && hour(s) >= 10, text: 'Il s’arrête devant l’entrée, regarde les pistes, soupire, et repart. Il fera cela tous les matins. Un jour, peut-être, il entrera.' },
 ]
 type Telling = Record<string, Pick<Moment, 'title' | 'text' | 'img'>>
