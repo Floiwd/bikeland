@@ -13,13 +13,13 @@ export function Sighting({ s }: { s: GameState }) {
   if (!a) return null
   const known = !now || photos(s, a.id) > 0
   return (
-    <section className="dog nature">
+    <section className={'dog nature' + (now ? '' : ' calm')}>
       <div className="dog-head">
         <img className={known ? '' : 'unknown'} src={contentImg('animaux/' + a.id)} alt="" />
         <div>
           <h3>Carnet nature</h3>
-          <p>{now ? fr(`${known ? a.name : 'Un animal inconnu'} se montre aujourd’hui ${now.spot.hint}. Cherche sur la carte et touche l’animal.`) : fr(`${a.name}. ${a.photo}`)}</p>
-          <p className="muted small">{fr(now ? `Photo : +${known ? AGAIN_GEMS : PHOTO_GEMS} gemme${known ? '' : 's'}.` : 'Un autre animal viendra demain.')} Espèces trouvées : {species(s).length} sur {ANIMALS.length}.</p>
+          <p>{now ? fr(`${known ? a.name : 'Un animal inconnu'} se montre aujourd’hui ${now.spot.hint}. Cherche sur la carte et touche l’animal.`) : fr(`${a.name} est dans la boîte. Un autre animal viendra demain.`)}</p>
+          <p className="muted small">{now && fr(`Photo : +${known ? AGAIN_GEMS : PHOTO_GEMS} gemme${known ? '' : 's'}. `)}Espèces trouvées : {species(s).length} sur {ANIMALS.length}.</p>
         </div>
       </div>
     </section>

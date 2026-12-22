@@ -21,12 +21,12 @@ export function Dog({ engine: e }: { engine: Engine }) {
   const from = tricks.at(-1)?.at ?? 0
   const img = res?.trick?.img ?? (done ? tricks.at(-1)?.img ?? 'patte' : dogMood(s).img)
   return (
-    <section className="dog">
+    <section className={'dog' + (done && !last ? ' calm' : '')}>
       <div className="dog-head">
         <img src={contentImg('chien/' + img)} alt="" />
         <div>
           <h3>Dérailleur</h3>
-          <p>{fr(res ? res.text : done ? 'Il a eu son moment avec toi aujourd’hui. Il surveille maintenant la navette.' : dogMood(s).mood)}</p>
+          <p>{fr(res ? res.text : done ? 'Il a eu son moment avec toi. À demain.' : dogMood(s).mood)}</p>
           {res && <p className="muted small">{res.right ? 'C’est exactement ce qu’il voulait : complicité +2.' : 'Il voulait autre chose, mais il t’aime bien : complicité +1.'}</p>}
         </div>
       </div>

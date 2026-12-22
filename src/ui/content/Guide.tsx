@@ -14,7 +14,7 @@ export function Guide({ s }: { s: GameState }) {
   const days = nextVisit(s)
   const img = now ? (found ? 'demasque' : 'inspecteur') : r?.sapins ? 'sapin' + r.sapins : 'livre'
   return (
-    <section className="dog guide">
+    <section className={'dog guide' + (now ? '' : ' calm')}>
       <div className="dog-head">
         <img src={contentImg('guide/' + img)} alt={r?.sapins && !now ? `${r.sapins} sapins sur 3` : ''} />
         <div>
