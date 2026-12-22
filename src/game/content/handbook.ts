@@ -31,6 +31,7 @@ export const HANDBOOK: HelpPage[] = [
     ['Le tour du parc', 'Gestion, Vie : la liste des rencontres du jour. Termine-la pour une récompense de plus.'],
     ['L’album et les trophées', 'Ils se remplissent tout seuls. Pense à y passer.'],
     ['Les plaques et les clients', 'Chaque piste compte ses descentes, chaque service ses clients. Les grands nombres se fêtent le soir.'],
+    ['Le fond du coffre', 'Une fois par jour, une récolte à la main cache une trouvaille.'],
     ['Les niveaux', 'Chaque niveau du parc en offre aussi.'],
   ] },
   { id: 'absence', title: 'Quand tu n’es pas là', img: 'ico-gerant', rows: [

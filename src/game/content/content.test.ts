@@ -56,6 +56,7 @@ import { COURSES, COURSE_WORDS, courseDone, courseWord, nextCourse } from './cou
 import { MATTER, WORKS, workDone, workName } from './reinforce'
 import { ALL_LIT, LIGHTS, LIGHT_IMG, RELIGHT, lightUp } from './lights'
 import { CAMPAIGNS, launchCampaign, nextCampaign, runningCampaign } from './campaigns'
+import { TILL_FINDS, tillFind } from './tillFinds'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3117,5 +3118,18 @@ describe('campagnes de pub', () => {
     expect(nextCampaign(s)).not.toBe(first)
     s.totalDays += s.boost
     expect(runningCampaign(s)).toBeNull()
+  })
+})
+
+describe('au fond du coffre', () => {
+  it('une trouvaille par jour, chacune une seule fois', () => {
+    expect(new Set(TILL_FINDS).size).toBe(TILL_FINDS.length)
+    for (const t of TILL_FINDS) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame()
+    const gems = s.gems
+    expect(tillFind(s)).toContain(TILL_FINDS[0])
+    expect(tillFind(s)).toBe('')
+    for (let i = 0; i < TILL_FINDS.length + 3; i++) { s.totalDays++; tillFind(s) }
+    expect(s.gems - gems).toBe(TILL_FINDS.length)
   })
 })
