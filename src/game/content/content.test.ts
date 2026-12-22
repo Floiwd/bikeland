@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER } from '../data'
 import { deserialize, newGame, serialize } from '../state'
 import * as sim from '../sim'
+import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { DILEMMAS, choiceCost, dilemmaById, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
 import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
@@ -460,6 +461,24 @@ describe('décisions des jours de course', () => {
     expect(race.length).toBeGreaterThan(50)
     expect(race.every((d) => d.priority)).toBe(true)
     expect(picks(false).some((d) => d.priority)).toBe(false)
+  })
+})
+
+describe('saga des parcs', () => {
+  it('ne commence qu’après un premier parc transmis, et se vit dans l’ordre', () => {
+    const s = newGame()
+    s.xp = 1e9
+    const open = () => LEGACY_DILEMMAS.filter((d) => !d.followUp && d.when!(s)).map((d) => d.id)
+    s.prestige.count = 0
+    expect(open()).toEqual([])
+    s.prestige.count = 20
+    expect(open()).not.toContain('ambre2')
+    for (const [before, next] of [['apprentie', 'ambre2'], ['ambre2', 'ambre3'], ['ambre3', 'ambre4']]) {
+      s.content.seen[before] = 1
+      expect(open()).toContain(next)
+    }
+    s.content.seen['ancien-parc'] = s.content.seen.stagiaire = 1
+    expect(open().length).toBe(LEGACY_DILEMMAS.filter((d) => !d.followUp).length)
   })
 })
 

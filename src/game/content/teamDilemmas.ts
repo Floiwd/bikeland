@@ -60,7 +60,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
   },
   // --- après un nouveau parc ---
   {
-    id: 'ancien-parc', title: 'Une lettre de l’ancien parc', img: 'histoires/carnet', once: true, when: newPark(1),
+    id: 'ancien-parc', title: 'Une lettre de l’ancien parc', img: 'histoires/carnet', once: true, priority: true, when: newPark(1),
     text: 'L’équipe qui a repris ton premier parc t’écrit. Tout va bien, mais personne n’ose toucher à ton virage préféré sans ton accord.',
     choices: [
       { label: 'Aller leur montrer', cost: 0.1, text: 'Tu passes la journée là-bas, une pelle à la main. Au retour, une dizaine de riders t’ont suivi.', out: { demand: [14, 5], sat: [2, 3] } },
@@ -68,7 +68,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'habitues', title: 'Les habitués débarquent', img: 'histoires/habitues', once: true, when: newPark(1), level: 2,
+    id: 'habitues', title: 'Les habitués débarquent', img: 'histoires/habitues', once: true, priority: true, when: newPark(1), level: 2,
     text: 'Un minibus se gare. Ce sont les fidèles de ton ancien parc, avec leurs chaises pliantes et leur place attitrée dans la file.',
     choices: [
       { label: 'Leur offrir la journée', cost: 0.12, text: 'Ils racontent tes débuts à qui veut l’entendre. L’histoire grossit à chaque version.', out: { rep: 4, demand: [12, 5] } },
@@ -76,7 +76,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'livre', title: 'On veut écrire ton histoire', img: 'histoires/carnet', once: true, when: newPark(3),
+    id: 'livre', title: 'On veut écrire ton histoire', img: 'histoires/carnet', once: true, priority: true, when: newPark(3),
     text: 'Un éditeur te propose un livre sur tes parcs. Il a déjà le titre : « Une pelle et beaucoup de patience ».',
     choices: [
       { label: 'Tout raconter', text: 'Même la fois où la navette est partie sans chauffeur. Surtout celle-là. Le livre est un succès.', out: { demand: [22, 7], gems: 10 } },
@@ -84,8 +84,8 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'apprentie', title: 'Quelqu’un veut se lancer', img: 'histoires/carnet', once: true, when: newPark(2),
-    text: 'Une jeune femme a acheté une colline vide à deux vallées d’ici. Elle a un carnet, un café froid et mille questions pour toi.',
+    id: 'apprentie', title: 'Quelqu’un veut se lancer', img: 'histoires/carnet', once: true, priority: true, when: newPark(2),
+    text: 'Ambre, 24 ans, a acheté une colline vide à deux vallées d’ici. Elle a un carnet, un café froid et mille questions pour toi.',
     choices: [
       { label: 'Lui ouvrir tes carnets', text: 'Elle recopie tout, même les ratures. Six mois plus tard, elle t’invite à couper son ruban.', out: { rep: 7 } },
       { label: 'Lui prêter une équipe', cost: 0.25, text: 'Ses premiers virages ressemblent un peu aux tiens. Vos deux parcs s’envoient leurs visiteurs.', out: { demand: [18, 8], rep: 3 } },
