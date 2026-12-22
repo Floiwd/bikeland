@@ -45,6 +45,8 @@ import { FORMATS } from './races'
 import { TRIPS, tripRank } from './trips'
 import { NIGHTS, hasSeenNight } from './nights'
 import { CLAIMS, claimsDone } from './monitors'
+import { secretsRead } from './dog'
+import { SECRET } from './dogSecret'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
@@ -288,6 +290,11 @@ export const ALBUM: AlbumPage[] = [
     // sans les suites ni les histoires qu'un choix ou une construction peut faire manquer pour toujours
     id: 'histoires', name: 'Histoires du parc', found: (s, k) => lived(s, k),
     items: DILEMMAS.filter((d) => !d.followUp && !d.missing && !d.parks && (!d.world || d.world.includes(WORLD_ID))).map(story),
+  },
+  {
+    id: 'derailleur', name: 'Le secret de Dérailleur', found: (s, k) => secretsRead(s) > Number(k),
+    note: 'Quand il connaît ses huit tours, Dérailleur disparaît chaque soir. S’occuper de lui donne des indices.',
+    items: SECRET.map((p, i) => ({ key: String(i), name: p.title, img: 'chien/' + p.img, hint: `Indice n° ${i + 1}`, back: p.text })),
   },
   {
     id: 'saga', name: 'Saga des parcs', found: (s, k) => lived(s, k),

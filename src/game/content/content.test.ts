@@ -148,7 +148,8 @@ import { AHEAD, PLACE, SEEN, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, NOTARY, notaryNote, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
-import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
+import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog, secretsRead } from './dog'
+import { SECRET, SECRET_GEMS, secretAt } from './dogSecret'
 import { VISITS, VISIT_GEMS, invited, payVisit, visitKey, visited } from './visits'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LATER_CARDS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
 import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autographs'
@@ -1383,7 +1384,7 @@ describe('carnet de Dérailleur', () => {
     }
     expect(moods.size).toBe(CARES.length)
     expect(learned(s)).toHaveLength(TRICKS.length)
-    expect(s.gems - gems).toBe(TRICKS.length * TRICK_GEMS)
+    expect(s.gems - gems).toBe(TRICKS.length * TRICK_GEMS + secretsRead(s) * SECRET_GEMS)
   })
   it('chaque envie et chaque tour a son dessin, et Dérailleur se présente une seule fois', () => {
     for (const x of [...CARES, ...TRICKS]) expect(files.has(`/public/art/chien/${x.img}.png`), x.img).toBe(true)
@@ -2163,6 +2164,22 @@ describe('les anciens élèves enseignent', () => {
     expect(CLAIMS.filter((c) => c.claim.right).length).toBe(15)
     expect(new Set(CLAIMS.map((c) => c.claim.title)).size).toBe(CLAIMS.length)
     expect(CLAIMS.some((c, i) => i > 3 && [1, 2, 3, 4].every((k) => CLAIMS[i - k].claim.right === c.claim.right))).toBe(false)
+  })
+})
+
+describe('le secret de Dérailleur', () => {
+  it('un chapitre tous les dix points après le huitième tour, jamais deux le même jour', () => {
+    const s = newGame(), care = () => { s.totalDays++; return careDog(s, dogMood(s).id)! }
+    s.content.flags.mascotte = true
+    s.content.counters['chien:lien'] = 80
+    expect(care().page).toBeUndefined()
+    s.content.counters['chien:lien'] = secretAt(0) - 2
+    expect(care()).toMatchObject({ page: SECRET[0], gems: SECRET_GEMS })
+    expect(care().page).toBeUndefined()
+    s.content.counters['chien:lien'] = 500 // vieille sauvegarde : tout se rattrape dans l’ordre
+    for (let i = 1; i < SECRET.length; i++) expect(care().page).toBe(SECRET[i])
+    expect([care().page, secretsRead(s)]).toEqual([undefined, SECRET.length])
+    for (const p of SECRET) expect(files.has(`/public/art/chien/${p.img}.png`), p.img).toBe(true)
   })
 })
 
