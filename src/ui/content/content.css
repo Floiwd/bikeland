@@ -186,6 +186,8 @@ div.event-box { margin: 10px 0; }
 .dog-cares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; } .dog-cares .btn { min-height: 44px; font-size: 14px; padding: 6px 8px; }
 .event-box.calm { background: #fffaf0; border: 2px solid #e2c48f; }
 .journal.former img { width: 88px; height: 88px; }
+.former .picks { display: grid; gap: 8px; margin-bottom: 10px; } .former .picks p { margin: 6px 0 0; }
+.visit-done { margin-top: 8px; padding: 8px 12px; background: #ffe9ad; border-radius: 12px; } .visit-done b, .visit-done span { display: block; }
 
 /* portraits des gérants : carrés, arrondis ici */
 img.staff-face, .manager img.staff-face { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid #c9a46a; box-shadow: 0 1px 4px rgba(80, 50, 10, .3); flex: none; }
