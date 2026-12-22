@@ -2,7 +2,7 @@
 import { PISTES, WORLD_ID, type BuildingId, type Weather, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
-import { addJournal, count } from './state'
+import { STORY_LENGTH, addJournal, count } from './state'
 import { souvenirOf, type Souvenir } from './souvenirs'
 import { BUILDING_DILEMMAS } from './buildingDilemmas'
 import { LONG_DILEMMAS } from './longDilemmas'
@@ -15,6 +15,7 @@ import { SEASON_DILEMMAS } from './seasonDilemmas'
 import { FAR_DILEMMAS } from './farDilemmas'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
+import { STAR_DILEMMAS } from './starDilemmas'
 import { seasonTheme } from './seasons'
 
 /** Conséquences. L'argent est une fraction d'une journée de recette, pour rester juste à tous les niveaux. */
@@ -46,6 +47,7 @@ export interface Dilemma {
   priority?: boolean // passe avant les autres quand elle est possible (jour de course, saga, saison à thème)
   level?: number
   theme?: string // seulement pendant cette saison à thème
+  star?: string // seulement quand les quatre chapitres de cette star sont finis
   parks?: number // nouveaux parcs déjà lancés : la saga des parcs
   months?: number[]
   weather?: Weather[]
@@ -313,7 +315,7 @@ export const DILEMMAS: Dilemma[] = [
   ...BUILDING_DILEMMAS,
   ...LONG_DILEMMAS,
   ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS,
-  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS,
+  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
@@ -330,6 +332,7 @@ export const eligible = (s: GameState, d: Dilemma) =>
   && !(d.once && s.content.seen[d.id])
   && s.totalDays - (s.content.seen[d.id] ?? -99) >= 20
   && parkLevel(s) >= (d.level ?? 1)
+  && (!d.star || (s.content.stories[d.star] ?? 0) >= STORY_LENGTH)
   && (!d.theme || seasonTheme(s)?.id === d.theme)
   && s.prestige.count >= (d.parks ?? 0)
   && (!d.months || d.months.includes(monthIndex(s)))
