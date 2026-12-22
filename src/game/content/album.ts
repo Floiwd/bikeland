@@ -45,7 +45,8 @@ import { HERE, found } from './surprises'
 import { PODIUM_NOTES, podiumImg, podiums } from './podiums'
 import { FORMATS } from './races'
 import { TRIPS, tripRank } from './trips'
-import { NIGHTS, hasSeenNight } from './nights'
+import { NIGHTS, hasSeenNight, nightAgain } from './nights'
+import { NIGHTS_AGAIN } from './nightsAgain'
 import { CLAIMS, claimsDone } from './monitors'
 import { secretsRead } from './dog'
 import { SECRET } from './dogSecret'
@@ -111,8 +112,8 @@ export const ALBUM: AlbumPage[] = [
   },
   {
     id: 'nuits', name: 'Carnet de nuit', found: (s, k) => hasSeenNight(s, k),
-    note: 'Éclaire une piste : certains soirs, vers 19 h, il se passe quelque chose que le jour ne voit pas.',
-    items: NIGHTS.map((n) => ({ key: n.id, name: n.name, img: n.img, hint: n.clear ? 'Un soir de ciel dégagé' : n.rain ? 'Un soir de pluie' : 'Un soir de nocturne', back: n.text })),
+    note: 'Éclaire une piste : certains soirs, vers 19 h, il se passe quelque chose que le jour ne voit pas. Une fois le carnet plein, chaque soirée a une suite.',
+    items: NIGHTS.map((n) => ({ key: n.id, name: n.name, img: n.img, hint: n.clear ? 'Un soir de ciel dégagé' : n.rain ? 'Un soir de pluie' : 'Un soir de nocturne', back: (s) => (nightAgain(s, n.id) ? `${n.text} Un autre soir : ${NIGHTS_AGAIN[n.id].text}` : n.text) })),
   },
   {
     id: 'surprises', name: 'Posé là', found: (s, k) => found(s, k),
