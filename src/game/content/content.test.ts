@@ -54,7 +54,8 @@ import { DELIVERIES, DROPS, NEAR_ENOUGH, PARCEL_REST, POSTED, TOP, WIDE, courier
 import { ALL_KINDS, KINDS, WALL, fallen, markName, nextMark, wallDone } from './wall'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
 import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from './echoes'
-import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
+import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, tourTotal, toursDone } from './tour'
+import { DAWN } from './dawnRides'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
 import { RANKS, newRank, rankOf } from './ranks'
@@ -2441,11 +2442,17 @@ describe('la carte de tournée', () => {
     const gems = s.gems
     for (let n = 0; n < TOUR.length + 2; n++) for (const x of tourCard(s)!.slots) stampTour(s, x.id, true)
     expect(toursDone(s)).toBe(TOUR.length + 2)
-    expect(tourRead(s)).toEqual(TOUR)
+    expect(tourRead(s)).toEqual([...TOUR, ...DAWN.slice(0, 2)])
+    expect([tourTotal(s), tourTotal(newGame())]).toEqual([TOUR.length + DAWN.length, TOUR.length])
     expect(tourCard(s)!.left).toBe(card.slots.length)
     expect(s.gems - gems).toBe((TOUR.length + 1) * TOUR_GEMS + TOUR_LAST_GEMS)
     expect(s.content.journal.filter((j) => TOUR.some((c) => c.title === j.title))).toHaveLength(TOUR.length)
     for (const c of TOUR) if (c.img.includes('/')) expect(files.has(`/public/art/${c.img}.png`), c.img).toBe(true)
+    for (let n = 2; n < DAWN.length + 1; n++) for (const x of tourCard(s)!.slots) stampTour(s, x.id, true)
+    expect([tourRead(s).length, s.gems - gems]).toEqual([TOUR.length + DAWN.length, (TOUR.length + DAWN.length - 1) * TOUR_GEMS + 2 * TOUR_LAST_GEMS])
+    expect(s.news.at(-1)!.text).toContain(TOUR_AFTER[0])
+    expect(OBJECTIVES.find((o) => o.id === 'aube10')!.progress(s)).toEqual([DAWN.length, DAWN.length])
+    for (const c of DAWN) { expect(c.text.length, c.title).toBeLessThanOrEqual(290); expect(c.text).not.toMatch(/['"]/); expect(files.has(`/public/art/${c.img}.png`) || c.img in BUILDINGS, c.img).toBe(true) }
     for (const t of TOUR_AFTER) expect(t.length, t).toBeLessThanOrEqual(115)
   })
 })

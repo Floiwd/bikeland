@@ -1,5 +1,6 @@
 // La tournée du patron : un tampon par activité réussie sans faute. La carte pleine raconte ce que l'équipe prépare en cachette.
 import type { GameState } from '../state'
+import { DAWN } from './dawnRides'
 import { gamesToday, type Game } from './games'
 import { addJournal } from './state'
 
@@ -29,7 +30,10 @@ export const TOUR_AFTER = [
 const K = 'tournee:'
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0 }
 export const toursDone = (s: GameState) => num(s, 'cartes')
-export const tourRead = (s: GameState) => TOUR.slice(0, toursDone(s))
+const TALE = [...TOUR, ...DAWN]
+export const tourRead = (s: GameState) => TALE.slice(0, toursDone(s))
+/** Le nombre de chapitres annoncé : les sorties de l'aube restent une surprise jusqu'à ce que la bâche soit levée. */
+export const tourTotal = (s: GameState) => toursDone(s) < TOUR.length ? TOUR.length : TALE.length
 export interface TourCard { slots: { id: Game['id']; name: string; img: string; on: boolean }[]; left: number }
 /** La carte en cours : une case par activité ouverte au parc aujourd'hui. */
 export function tourCard(s: GameState): TourCard | null {
@@ -45,10 +49,10 @@ export function stampTour(s: GameState, id: Game['id'], perfect: boolean): 'tamp
   s.content.counters[K + id] = 1
   if (card.left > 1) return 'tampon'
   for (const x of card.slots) s.content.counters[K + x.id] = 0
-  const n = toursDone(s), chapter = TOUR[n], gems = n === TOUR.length - 1 ? TOUR_LAST_GEMS : TOUR_GEMS
+  const n = toursDone(s), chapter = TALE[n], dawn = n >= TOUR.length, gems = n === TOUR.length - 1 || n === TALE.length - 1 ? TOUR_LAST_GEMS : TOUR_GEMS
   s.content.counters[K + 'cartes'] = n + 1
   s.gems += gems
   if (chapter) addJournal(s, chapter.title, chapter.text, chapter.img)
-  s.news.push({ title: chapter ? 'Carte de tournée pleine !' : 'Encore une carte pleine !', text: `${chapter ? `L’équipe prépare quelque chose. Lis « ${chapter.title} » dans Gestion, onglet Vie.` : TOUR_AFTER[(n - TOUR.length) % TOUR_AFTER.length]} +${gems} gemmes.`, img: 'histoires/passeport' })
+  s.news.push({ title: chapter ? 'Carte de tournée pleine !' : 'Encore une carte pleine !', text: `${chapter ? `${dawn ? 'Le vélo t’attend, avant l’ouverture.' : 'L’équipe prépare quelque chose.'} Lis « ${chapter.title} » dans Gestion, onglet Vie.` : TOUR_AFTER[(n - TALE.length) % TOUR_AFTER.length]} +${gems} gemmes.`, img: 'histoires/passeport' })
   return 'pleine'
 }

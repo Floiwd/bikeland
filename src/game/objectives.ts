@@ -163,6 +163,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'enquetes3', title: 'Résous 3 enquêtes d’Hippolyte', progress: counter('enquete:resolues', 3), money: 30000, gems: 15 },
   { id: 'accueil5', title: 'Réussis l’accueil parfait de 5 stars', progress: counter('accueil:amis', 5), money: 50000, gems: 20 },
   { id: 'tournee3', title: 'Remplis 3 cartes de tournée', progress: counter('tournee:cartes', 3), money: 50000, gems: 20 },
+  { id: 'aube10', title: 'Roule dix matins à l’aube sur le vélo offert par l’équipe', progress: (s) => { const n = s.content.counters['tournee:cartes']; return [Number.isFinite(n) ? Math.max(0, Math.min(10, n - 8)) : 0, 10] }, money: 90000, gems: 25 },
   { id: 'lieux12', title: 'Touche les 12 endroits du paysage', progress: (s) => [landmarksSeen(s), 12], money: 60000, gems: 20 },
   { id: 'animaux10', title: 'Photographie 10 espèces d’une même montagne', progress: (s) => [Math.min(10, species(s).length), 10], money: 70000, gems: 25 },
   { id: 'plaques8', title: 'Fais visser 8 plaques au départ des pistes', progress: (s) => [Math.min(8, plaquesTotal(s)), 8], money: 50000, gems: 20 },

@@ -24,6 +24,7 @@ export const BRAVOS: Record<string, string> = {
   numero: 'Le Grand Numéro a eu lieu. Les chaises sont encore dehors, personne ne veut les ranger.',
   enquetes3: 'Trois affaires résolues. Hippolyte te prête sa loupe, une heure par jour.',
   accueil5: 'Cinq stars reçues comme en famille. Elles se passent ton adresse, et ta recette de café.',
+  aube10: 'Dix matins, un tac fidèle, et un café qui n’a jamais refroidi.',
   tournee3: 'Trois cartes pleines. Il a fallu recharger le tampon, et le stagiaire.',
   lieux12: 'Douze endroits, douze histoires. La carte te connaît autant que tu la connais.',
   projets5: 'Cinq mois, cinq projets. Le frigo n’a plus une liste, il a un palmarès.',
