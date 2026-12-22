@@ -25,6 +25,22 @@ export const EXCUSES: Excuse[] = [
   { id: 'panneau', name: 'Le panneau', img: 'panneau', text: 'Le panneau disait « attention, regardez devant vous ». Je le lisais.' },
   { id: 'enfant', name: 'Le conseil', img: 'peur', text: 'Un enfant m’a dit que je roulais bien. Je me suis retourné pour dire merci. Voilà.' },
   { id: 'etoiles', name: 'Les étoiles', img: 'telescope', text: 'J’ai voulu voir les étoiles en plein jour. Ça a marché. J’en vois encore trois.' },
+  { id: 'chien', name: 'Le bâton', img: 'chien', text: 'Un chien m’a apporté un bâton. En pleine descente. On ne refuse pas un bâton.' },
+  { id: 'banc', name: 'Le banc', img: 'vieuxbanc', text: 'Deux messieurs passaient avec un banc. Je me suis assis. C’était un malentendu.' },
+  { id: 'miroir', name: 'Les affaires', img: 'maillots', text: 'J’ai vu mon maillot sur quelqu’un d’autre. Il lui allait mieux. J’ai perdu mes moyens.' },
+  { id: 'duo', name: 'Le bonjour', img: 'duo', text: 'On m’a tendu la main pour un « tope là ». J’ai topé. Le vélo est parti sans moi.' },
+  { id: 'motos', name: 'Le grand frère', img: 'motos', text: 'J’ai entendu un moteur derrière moi. C’était mon cœur.' },
+  { id: 'sieste', name: 'La sieste', img: 'chaises', text: 'J’ai fermé les yeux une seconde. Elle était très confortable, cette seconde.' },
+  { id: 'tresor', name: 'Le détecteur', img: 'detecteur', text: 'Quelqu’un cherchait du métal dans l’herbe. Il en a trouvé : moi, avec mon vélo.' },
+  { id: 'arcenciel', name: 'L’arc-en-ciel', img: 'arcenciel', text: 'Je voulais passer sous l’arc-en-ciel. Il recule. Je déconseille.' },
+  { id: 'montgolfieres', name: 'La montgolfière', img: 'montgolfieres', text: 'Une dame m’a salué depuis le ciel. J’ai regardé en haut. La terre l’a mal pris.' },
+  { id: 'maries', name: 'Le bouquet', img: 'maries', text: 'La mariée a lancé son bouquet. Je l’ai eu ! Je vais donc me marier, et changer de guidon.' },
+  { id: 'scolaire', name: 'Les vingt-quatre témoins', img: 'scolaire', text: 'Toute une classe a crié « plus vite ! ». On ne déçoit pas vingt-quatre enfants d’un coup.' },
+  { id: 'retro', name: 'Le short', img: 'an-retro', text: 'Quelqu’un portait un short fluo. Je n’ai plus rien vu pendant cent mètres.' },
+  { id: 'neige', name: 'Le flocon', img: 'neige', text: 'J’ai tiré la langue pour attraper un flocon. C’était un moustique. J’ai recraché, puis chuté.' },
+  { id: 'puzzle', name: 'La carte', img: 'perdu', text: 'Je regardais la carte pour savoir où j’étais. Maintenant, je sais très précisément où je suis.' },
+  { id: 'chaise', name: 'Le record', img: 'trophee', text: 'Je tentais le record de la plus longue glissade sur le dos. Vous avez bien noté la distance ?' },
+  { id: 'cinema', name: 'La cascade', img: 'tournage', text: 'Je croyais qu’on filmait. J’ai fait la cascade en une prise. Il n’y avait personne. Je la referai.' },
 ]
 export const EXCUSE_DAILY = 2 // nouvelles excuses par jour
 export const EXCUSE_GEMS = 1

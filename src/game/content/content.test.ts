@@ -2103,6 +2103,12 @@ describe('minibus du club', () => {
     expect(s.gems - before).toBe(BAD_BAG_GEMS + FIRST_TRIP_GEMS)
     expect(tripRank(s, bad.id)).toBe(1)
   })
+  it('les avis sur une visite citent une décision qui existe', () => {
+    const s = ready(), reviews = REVIEW_TEMPLATES.filter((r) => /^w-(bonnet|mouton|capitaine|coucou|sirop)$/.test(r.id))
+    expect(reviews.filter((r) => r.when(s))).toHaveLength(0)
+    for (const d of TRIP_DILEMMAS) s.content.seen[d.id] = 1
+    expect(reviews.filter((r) => r.when(s))).toHaveLength(5)
+  })
   it('un voyage réussi amène une visite de retour, une seule fois par destination', () => {
     expect(TRIP_DILEMMAS.map((d) => d.trip)).toEqual(TRIPS.map((t) => t.id))
     const s = ready(), trip = offers(s)[0]
