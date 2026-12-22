@@ -3,8 +3,15 @@ import { PISTES, WORLD_ID, type BuildingId, type Weather, type WorldId } from '.
 import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
 import { addJournal, count } from './state'
+import { souvenirOf, type Souvenir } from './souvenirs'
 import { BUILDING_DILEMMAS } from './buildingDilemmas'
 import { LONG_DILEMMAS } from './longDilemmas'
+import { LIFE_DILEMMAS } from './lifeDilemmas'
+import { RACE_DILEMMAS } from './raceDilemmas'
+import { WORLD_DILEMMAS } from './worldDilemmas'
+import { TEAM_DILEMMAS } from './teamDilemmas'
+import { SEQUEL_DILEMMAS } from './sequelDilemmas'
+import { SEASON_DILEMMAS } from './seasonDilemmas'
 
 /** Conséquences. L'argent est une fraction d'une journée de recette, pour rester juste à tous les niveaux. */
 export interface Outcome {
@@ -32,6 +39,7 @@ export interface Dilemma {
   choices: Choice[]
   followUp?: boolean // seulement comme suite d'une autre
   once?: boolean
+  priority?: boolean // passe avant les autres quand elle est possible (jour de course)
   level?: number
   months?: number[]
   weather?: Weather[]
@@ -57,8 +65,8 @@ export const DILEMMAS: Dilemma[] = [
     id: 'chien2', title: 'Dérailleur fait des siennes', img: 'histoires/chien', followUp: true, once: true,
     text: 'La mascotte a volé trois burgers et un gant. Une photo d’elle avec le gant dans la gueule fait le tour des réseaux.',
     choices: [
-      { label: 'En faire l’affiche du parc', cost: 0.1, text: 'L’affiche est partout dans la vallée. Le propriétaire du gant l’a fait dédicacer.', out: { demand: [15, 4] } },
-      { label: 'Rembourser et passer à autre chose', cost: 0.03, text: 'Tout le monde a bien ri. Le gant est irrécupérable.', out: { sat: [3, 2] } },
+      { label: 'En faire l’affiche du parc', cost: 0.1, text: 'L’affiche est partout dans la vallée. Le propriétaire du gant l’a fait dédicacer.', out: { demand: [15, 4], then: ['chien3', 20] } },
+      { label: 'Rembourser et passer à autre chose', cost: 0.03, text: 'Tout le monde a bien ri. Le gant est irrécupérable.', out: { sat: [3, 2], then: ['chien3', 20] } },
     ],
   },
   {
@@ -298,6 +306,7 @@ export const DILEMMAS: Dilemma[] = [
   },
   ...BUILDING_DILEMMAS,
   ...LONG_DILEMMAS,
+  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...SEASON_DILEMMAS,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
@@ -321,7 +330,7 @@ const eligible = (s: GameState, d: Dilemma) =>
   && (!d.missing || !isBuilt(s, d.missing))
   && (!d.when || d.when(s))
 
-const DILEMMA_GAP = 2 // jours de calme entre deux décisions
+const DILEMMA_GAP = 1 // jours de calme entre deux décisions
 /** Chaque matin : une décision est-elle prévue aujourd'hui ? */
 export function planDilemma(s: GameState) {
   const c = s.content
@@ -331,9 +340,13 @@ export function planDilemma(s: GameState) {
   const due = c.followUps.find((f) => f.day <= s.totalDays)
   let id = due?.id
   if (due) c.followUps = c.followUps.filter((f) => f !== due)
-  else if (s.totalDays >= 3 && s.totalDays - c.lastDilemma > DILEMMA_GAP && Math.random() < 0.6) {
+  else if (s.totalDays >= 3 && s.totalDays - c.lastDilemma > DILEMMA_GAP && Math.random() < 0.75) {
     const list = DILEMMAS.filter((d) => eligible(s, d))
-    id = list[Math.floor(Math.random() * list.length)]?.id
+    const first = list.filter((d) => d.priority)
+    // les histoires jamais vues passent avant celles qui se répètent
+    const fresh = list.filter((d) => s.content.seen[d.id] === undefined)
+    const from = first.length ? first : fresh.length ? fresh : list
+    id = from[Math.floor(Math.random() * from.length)]?.id
   }
   if (!id || !dilemmaById(id)) return
   c.dilemmaNext = id
@@ -365,7 +378,7 @@ export function applyOutcome(s: GameState, o: Outcome, label: string) {
   if (o.then) s.content.followUps.push({ id: o.then[0], day: s.totalDays + o.then[1] })
 }
 
-export interface Resolution { title: string; img: string; text: string; out: Outcome; cost: number }
+export interface Resolution { title: string; img: string; text: string; out: Outcome; cost: number; souvenir?: Souvenir }
 /** Répond à la décision en attente. Renvoie ce qui s'est passé, ou null si c'est impossible. */
 export function resolveDilemma(s: GameState, choice: number, rnd = Math.random()): Resolution | null {
   const d = dilemmaById(s.content.dilemma)
@@ -374,12 +387,15 @@ export function resolveDilemma(s: GameState, choice: number, rnd = Math.random()
   const cost = choiceCost(s, c)
   if (cost > 0 && s.money < cost) return null
   s.money -= cost
+  // une histoire qui se répète ne redonne pas son souvenir
+  const souvenir = s.content.flags['souvenir-' + d.id] ? undefined : souvenirOf(d.id)
+  if (souvenir) s.content.flags['souvenir-' + d.id] = true
   const r = c.risk && rnd < c.risk.chance ? c.risk : c
   applyOutcome(s, r.out, d.title)
   s.content.dilemma = null
   count(s, 'decisions')
   addJournal(s, d.title, r.text, d.img)
-  return { title: d.title, img: d.img, text: r.text, out: r.out, cost }
+  return { title: d.title, img: d.img, text: r.text, out: r.out, cost, souvenir }
 }
 
 /** Résumé court des conséquences, pour l'affichage. */

@@ -7,10 +7,18 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
-import { CHRONICLES, chronicleStep, finishChronicleChapter } from './chronicles'
+import { VOICES, starReview } from './starReviews'
+import { MILESTONES, checkMilestones } from './milestones'
+import { CHRONICLES_2 } from './chronicles2'
+import { CHRONICLES_3 } from './chronicles3'
+import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
+import { SOUVENIRS } from './souvenirs'
+import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { SEASON_THEMES, seasonTheme } from './seasons'
-import { closeSeason, courseFit, raceAllowed, recordRace, runRace, sponsorPro, standings } from './races'
+import { FORMATS, PROS, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
+import { OBJECTIVES } from '../objectives'
+import { DAILIES, checkDaily } from '../daily'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -234,7 +242,7 @@ describe('livre d’or et chroniques', () => {
     expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
   })
   it('chaque montagne a sa chronique complète, avec image', () => {
-    for (const c of Object.values(CHRONICLES)) {
+    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3)]) {
       expect(c.chapters).toHaveLength(CHRONICLE_LENGTH)
       expect(exists(c.img)).toBe(true)
       for (const ch of c.chapters) expect(ch.progress(newGame())[1]).toBeGreaterThan(0)
@@ -246,6 +254,22 @@ describe('livre d’or et chroniques', () => {
     s.pistes.lac.slots = ['virage', 'bosses', 'table', 'virage']
     expect(finishChronicleChapter(s)!.title).toBe('On se présente')
     expect(chronicleStep(s)).toBe(1)
+  })
+  it('le deuxième tome s’ouvre après le premier, et chaque fin compte pour l’affluence', () => {
+    const s = newGame()
+    s.content.counters.chronique = CHRONICLE_LENGTH
+    const again = deserialize(serialize(s))!
+    expect(chronicleOf(again)).toBe(CHRONICLES_2.alpes)
+    expect(chronicleStep(again)).toBe(0)
+    expect(contentDemand(again)).toBeCloseTo(1.06)
+    again.content.counters.chronique = CHRONICLE_LENGTH * 2
+    expect(contentDemand(again)).toBeCloseTo(1.12)
+    // une partie qui avait tout terminé reprend avec le troisième tome
+    expect(chronicleOf(again)).toBe(CHRONICLES_3.alpes)
+    again.content.counters.chronique = CHRONICLE_LENGTH * 3
+    expect(contentDemand(again)).toBeCloseTo(1.18)
+    expect(chronicleReady(again)).toBe(false)
+    expect(finishChronicleChapter(again)).toBeNull()
   })
 })
 
@@ -283,5 +307,211 @@ describe('saisons à thème', () => {
     s.prestige.count = 2
     expect(seasonTheme(s)?.id).toBe('shapers')
     for (const t of SEASON_THEMES) expect(exists('ico-' + t.img), t.img).toBe(true)
+  })
+})
+
+describe('album', () => {
+  it('pages valides, découvertes gardées et récompense prise une seule fois', () => {
+    for (const p of ALBUM) {
+      expect(p.items.length, p.id).toBeGreaterThan(3)
+      expect(new Set(p.items.map((i) => i.key)).size, p.id).toBe(p.items.length)
+      for (const i of p.items) if (!i.img.startsWith('b:')) expect(exists(i.img), i.img).toBe(true)
+    }
+    const s = newGame()
+    const page = ALBUM.find((p) => p.id === 'elements')!
+    expect(claimAlbum(s, page.id)).toBe(0)
+    const slots = s.pistes[PISTES[0].id].slots
+    for (const i of page.items) { slots[0] = i.key.slice(3); noteAlbum(s) }
+    slots[0] = null
+    noteAlbum(s)
+    expect(pageCount(s, page)).toBe(page.items.length)
+    const gems = s.gems
+    for (let k = 0; k < 6; k++) claimAlbum(s, page.id)
+    expect(s.gems).toBe(gems + 70)
+    const again = deserialize(serialize(s))!
+    expect(pageCount(again, page)).toBe(page.items.length)
+    expect(albumReady(again, page)).toBe(false)
+  })
+})
+
+describe('formats et récits de course', () => {
+  it('formats uniques, qualités équilibrées et note entre 0 et 1', () => {
+    expect(new Set(FORMATS.map((f) => f.id)).size).toBe(FORMATS.length)
+    expect(new Set(PROS.map((p) => p.name)).size).toBe(PROS.length)
+    const s = newGame()
+    for (const f of FORMATS) {
+      expect(Object.values(f.weights).reduce((a, b) => a + b, 0), f.id).toBeCloseTo(1)
+      for (const p of PISTES) {
+        const fit = courseFit(s, p.id, f.id)
+        expect(fit, `${f.id} ${p.id}`).toBeGreaterThanOrEqual(0)
+        expect(fit).toBeLessThanOrEqual(1)
+      }
+    }
+  })
+  it('le récit cite les trois premiers', () => {
+    for (const f of FORMATS) for (let i = 0; i < 40; i++) {
+      const order = runRace(f.id)
+      const text = raceStory(f.id, order)
+      for (const p of order.slice(0, 3)) expect(text).toContain(p.name)
+      expect(text).not.toContain('undefined')
+    }
+  })
+  it('les nouveaux formats récompensent le bon tracé', () => {
+    const s = newGame()
+    const id = PISTES[0].id
+    const n = s.pistes[id].slots.length
+    s.pistes[id].slots = Array(n).fill('table')
+    const same = courseFit(s, id, 'relais')
+    s.pistes[id].slots = ['table', 'virage', 'racines', 'baleine', 'passerelle', 'hip', 'pierrier', 'bosses'].slice(0, n)
+    expect(courseFit(s, id, 'relais')).toBeGreaterThan(same)
+    s.pistes[id].cond = 100
+    const clean = courseFit(s, id, 'classique')
+    s.pistes[id].cond = 20
+    expect(courseFit(s, id, 'classique')).toBeLessThan(clean)
+  })
+})
+
+describe('décisions des jours de course', () => {
+  it('passent en premier le jour de la course, et jamais les autres jours', () => {
+    const picks = (race: boolean) => Array.from({ length: 200 }, () => {
+      const s = newGame()
+      s.xp = LEVEL_XP[8]
+      s.totalDays = 20
+      if (race) s.competition = { pisteId: 'lac', day: 20, tier: 0, format: 'descente' }
+      planDilemma(s)
+      return s.content.dilemmaNext
+    }).filter((x): x is string => !!x).map((id) => dilemmaById(id)!)
+    const race = picks(true)
+    expect(race.length).toBeGreaterThan(50)
+    expect(race.every((d) => d.priority)).toBe(true)
+    expect(picks(false).some((d) => d.priority)).toBe(false)
+  })
+})
+
+describe('souvenirs', () => {
+  it('chaque souvenir a son image, et aucun choix ne le fait manquer', () => {
+    const outs = (id: string) => dilemmaById(id)!.choices.flatMap((c) => (c.risk ? [c.out, c.risk.out] : [c.out]))
+    for (const x of SOUVENIRS) {
+      expect(exists('souvenirs/' + x.img), x.img).toBe(true)
+      let d = dilemmaById(x.from)!
+      expect(d, x.from).toBeTruthy()
+      while (d.followUp) {
+        const id = d.id
+        const src = DILEMMAS.find((y) => outs(y.id).some((o) => o.then?.[0] === id))!
+        // une histoire refusée doit au moins pouvoir se représenter
+        expect(!src.once || outs(src.id).every((o) => o.then?.[0] === id), `${src.id} mène toujours à ${id}`).toBe(true)
+        d = src
+      }
+    }
+  })
+  it('se gagne une seule fois, après la réponse, et attire du monde', () => {
+    const s = newGame()
+    s.content.dilemma = 'classe-verte'
+    s.content.seen['classe-verte'] = 1
+    expect(contentDemand(s)).toBe(1)
+    expect(resolveDilemma(s, 1)?.souvenir?.img).toBe('dessin')
+    expect(contentDemand(s)).toBeCloseTo(1.01)
+    s.content.dilemma = 'classe-verte'
+    expect(resolveDilemma(s, 1)?.souvenir).toBeUndefined()
+    expect(contentDemand(s)).toBeCloseTo(1.01)
+  })
+})
+
+describe('rythme des décisions', () => {
+  it('une décision tous les deux ou trois jours, jamais deux jours de suite sans suite prévue, et du neuf d’abord', () => {
+    let total = 0
+    for (let game = 0; game < 20; game++) {
+      const s = newGame()
+      s.xp = LEVEL_XP[8]
+      const ids: string[] = []
+      let last = -9
+      for (s.totalDays = 1; s.totalDays <= 40; s.totalDays++) {
+        planDilemma(s)
+        const id = s.content.dilemmaNext
+        if (!id) continue
+        if (!dilemmaById(id)!.followUp) expect(s.totalDays - last).toBeGreaterThan(1)
+        last = s.totalDays
+        s.time = s.content.dilemmaAt
+        tickDilemma(s)
+        ids.push(id)
+        s.content.dilemma = null
+      }
+      expect(new Set(ids).size).toBe(ids.length)
+      total += ids.length
+    }
+    expect(total / 20).toBeGreaterThan(13)
+    expect(total / 20).toBeLessThan(20)
+  })
+})
+
+describe('objectifs et défis du jour', () => {
+  it('objectifs uniques, calculables dès une partie neuve', () => {
+    const s = newGame()
+    expect(new Set(OBJECTIVES.map((o) => o.id)).size).toBe(OBJECTIVES.length)
+    for (const o of OBJECTIVES) {
+      const [a, b] = o.progress(s)
+      expect(Number.isFinite(a) && b > 0, o.id).toBe(true)
+      expect(a, o.id).toBeLessThanOrEqual(b)
+    }
+  })
+  it('le défi « travaux » compte seulement ce qui est fait dans la journée', () => {
+    const s = newGame()
+    s.totalDays = 10
+    s.pistes.lac.slots[0] = 'virage'
+    const d = DAILIES.find((x) => x.id === 'travaux')!
+    s.daily = { id: 'travaux', target: 1, claimed: false, done: false, day: 10, from: d.from!(s) }
+    checkDaily(s)
+    expect(s.daily.done).toBe(false)
+    s.pistes.lac.slots[1] = 'bosses'
+    checkDaily(s)
+    expect(s.daily.done).toBe(true)
+    expect(deserialize(serialize(s))!.daily).toEqual(s.daily)
+  })
+  it('le défi « sourires » se juge seulement le soir', () => {
+    const s = newGame()
+    s.today.visits = 10
+    s.today.satisfaction = 850
+    s.daily = { id: 'sourires', target: 80, claimed: false, done: false, day: 1 }
+    checkDaily(s)
+    expect(s.daily.done).toBe(false)
+    checkDaily(s, true)
+    expect(s.daily.done).toBe(true)
+  })
+})
+
+describe('avis des stars et visiteurs mémorables', () => {
+  it('chaque star a sa voix, et l’avis suit l’état du parc', () => {
+    expect(Object.keys(VOICES).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const s = newGame()
+    for (const { id } of STARS) for (let i = 0; i < 20; i++) {
+      s.pistes.lac.slots = [null, null, null, null]
+      s.pistes.lac.cond = 100
+      expect(starReview(s, id)).toMatchObject({ good: false })
+      s.pistes.lac.slots = ['bosses', 'table', 'virage', 'bosses']
+      const r = starReview(s, id)
+      expect(r.good).toBe(true)
+      expect(r.text).not.toContain('undefined')
+      s.pistes.lac.cond = 20
+      expect(starReview(s, id).good).toBe(false)
+    }
+  })
+  it('un cap de visiteurs est fêté une seule fois, sans rattrapage en rafale', () => {
+    const s = newGame()
+    s.stats.riders = 12000
+    s.news = []
+    const gems = s.gems
+    checkMilestones(s)
+    checkMilestones(s)
+    expect(s.news.map((n) => n.title)).toEqual(['10 000 visiteurs'])
+    expect(s.gems).toBe(gems + MILESTONES[3].gems)
+  })
+})
+
+describe('relire la chronique', () => {
+  it('ne montre que les chapitres terminés, tome par tome', () => {
+    const s = newGame()
+    expect(finishedTomes(s)).toEqual([])
+    s.content.counters.chronique = CHRONICLE_LENGTH + 2
+    expect(finishedTomes(s).map((x) => [x.chapters.length, x.over])).toEqual([[CHRONICLE_LENGTH, true], [2, false]])
   })
 })

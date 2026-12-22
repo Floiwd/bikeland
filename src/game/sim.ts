@@ -15,7 +15,8 @@ import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, ru
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
 import { themeDemand, themeSat, themeWear } from './content/seasons'
-import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef, starReview } from './events'
+import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef } from './events'
+import { starReview } from './content/starReviews'
 
 const WALK = 55
 // Régler le flux : deux leviers gratuits, chacun payé par une part de la recette des forfaits.
@@ -217,9 +218,9 @@ function finishCompetition(s: GameState) {
   count(s, 'races')
   s.stats.races++
   s.lastCompetition = s.totalDays
-  const { podium: [a, b, d], bonus, place } = recordRace(s, runRace(c.format), prize)
+  const { podium: [a, b, d], bonus, place, story } = recordRace(s, runRace(c.format), prize)
   const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
-  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}`, img: 'competition' })
+  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}`, img: 'competition' })
 }
 
 /** Argent gagné par minute réelle de jeu (vitesse ×1), d'après la dernière journée complète. */
@@ -599,7 +600,7 @@ function finishVisit(s: GameState, r: Rider) {
   r.phase = 'gone'
   if (r.pro) return
   if (r.star) {
-    const rev = starReview(s, (id) => pisteFun(s, id))
+    const rev = starReview(s, r.star)
     const perk = STAR_PERK[r.star]
     const st = s.stars[r.star] ?? { visits: 0 }
     s.stars[r.star] = { visits: st.visits + 1, review: rev.text, day: s.totalDays }

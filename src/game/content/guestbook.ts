@@ -6,7 +6,7 @@ import { eventDef, fairPrice, isBuilt, pisteCombos, pisteFun } from '../sim'
 export interface Review { id: string; name: string; stars: number; text: string; day: number }
 interface Template { id: string; stars: number; text: string | ((s: GameState) => string); when: (s: GameState) => boolean; weight?: number }
 
-const NAMES = ['Camille, 34 ans', 'Hugo, 12 ans', 'Bernard, 66 ans', 'Sarah et Tom', 'Nadia, 41 ans', 'La famille Roche', 'Enzo, 19 ans', 'Mireille, 58 ans', 'Karim, 29 ans', 'Les cousins Vasseur', 'Agathe, 23 ans', 'Paul, 47 ans', 'Ingrid, 37 ans', 'Louis, 8 ans et demi', 'Fatou, 31 ans', 'Le club de Vif', 'Marco, 52 ans', 'Chloé, 16 ans', 'Yves, 70 ans', 'Priya, 27 ans']
+const NAMES = ['Camille, 34 ans', 'Hugo, 12 ans', 'Bernard, 66 ans', 'Sarah et Tom', 'Nadia, 41 ans', 'La famille Roche', 'Enzo, 19 ans', 'Mireille, 58 ans', 'Karim, 29 ans', 'Les cousins Vasseur', 'Agathe, 23 ans', 'Paul, 47 ans', 'Ingrid, 37 ans', 'Louis, 8 ans et demi', 'Fatou, 31 ans', 'Le club de Vif', 'Marco, 52 ans', 'Chloé, 16 ans', 'Yves, 70 ans', 'Priya, 27 ans', 'Odile, 80 ans', 'Les trois Julien', 'Samira, 38 ans', 'Kenji, 25 ans', 'Mamie Jo', 'Basile, 10 ans', 'Ana et Luís', 'Un groupe de facteurs', 'Rosa, 45 ans', 'Tim, 14 ans']
 
 const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
 const best = (s: GameState) => open(s).reduce((a, p) => (pisteFun(s, p.id) > pisteFun(s, a.id) ? p : a), open(s)[0])
@@ -56,6 +56,21 @@ const T: Template[] = [
   { id: 'b-spa', stars: 5, text: 'Descente, spa, sieste. J’ai enfin compris le triathlon.', when: (s) => isBuilt(s, 'spa') },
   { id: 'b-telecabine', stars: 5, text: 'Monter au chaud avec son vélo et un café : le luxe tient à peu de chose.', when: (s) => isBuilt(s, 'telecabine') },
   { id: 'equipe', stars: 5, text: 'Ma fille court pour « Les Retournés ». Elle dort avec le maillot.', when: (s) => !!s.content.flags.equipe, weight: 2 },
+  // éléments, courses et vie du parc
+  { id: 'e-baleine', stars: 5, text: 'Le dos de baleine : on monte, on flotte, on sourit bêtement. J’ai la vidéo.', when: (s) => element(s, 'baleine') },
+  { id: 'e-racines', stars: 4, text: 'Le tapis de racines a remis en place une vertèbre que mon ostéo cherchait depuis mars.', when: (s) => element(s, 'racines') },
+  { id: 'e-bascule', stars: 4, text: 'La bascule m’a appris la patience, puis la gravité, dans cet ordre.', when: (s) => element(s, 'bascule') },
+  { id: 'e-hip', stars: 5, text: 'Posé le hip en travers, comme à la télé. À la télé, ils tombent moins après.', when: (s) => element(s, 'hip') },
+  { id: 'e-escalier', stars: 4, text: 'L’escalier de granit. Je l’ai descendu à vélo, ma mère l’a remonté à pied. Elle a gagné.', when: (s) => element(s, 'escalier') },
+  { id: 'e-rampe', stars: 5, text: 'La grande rampe : j’ai eu le temps de penser à ma vie. Bilan plutôt positif.', when: (s) => element(s, 'rampe') },
+  { id: 'e-gap', stars: 5, text: 'J’ai enfin passé le gap. J’ai appelé tout mon répertoire, même mon dentiste.', when: (s) => element(s, 'gap') },
+  { id: 'race-fan', stars: 5, text: 'On a crié si fort pendant la course que les coureurs nous ont demandé si ça allait.', when: (s) => (s.content.counters.races ?? 0) >= 1 && s.totalDays - s.lastCompetition <= 2, weight: 4 },
+  { id: 'star-seen', stars: 5, text: 'J’ai mangé une glace à côté d’une championne. Je n’ai rien osé dire. La glace a coulé sur ma chaussure.', when: (s) => !!s.starToday, weight: 3 },
+  { id: 'regular', stars: 5, text: 'Dixième visite. Le caissier connaît mon prénom, mon vélo et mes excuses.', when: (s) => s.totalDays > 20 },
+  { id: 'old-days', stars: 4, text: 'Je venais ici quand il n’y avait qu’une piste et une caisse. Je le dis à tout le monde, très souvent.', when: (s) => s.totalDays > 40 && open(s).length >= 3, weight: 2 },
+  { id: 'crowd', stars: 3, text: 'Plus de monde que dans le métro, mais ici, au moins, les gens sourient.', when: (s) => (s.lastDay?.riders ?? 0) > 500, weight: 2 },
+  { id: 'huge', stars: 5, text: 'Un parc immense, et pourtant quelqu’un a pris le temps de regonfler le pneu de ma fille.', when: (s) => (s.lastDay?.riders ?? 0) > 800 && s.reputation > 70, weight: 2 },
+  { id: 'second-parc', stars: 5, text: 'J’avais aimé votre parc précédent. On reconnaît la patte : les virages sont polis.', when: (s) => s.prestige.count > 0, weight: 2 },
   // météo et événements
   { id: 'rain', stars: 4, text: 'Trempés, boueux, ravis. La machine à laver, elle, l’est moins.', when: (s) => s.weather === 'pluie', weight: 3 },
   { id: 'storm', stars: 2, text: 'L’orage nous a cloués sous un auvent pendant une heure. On a appris un jeu de cartes.', when: (s) => s.weather === 'orage', weight: 3 },

@@ -2,12 +2,12 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
 import { PISTES, pathLength, pointDirAt } from '../data'
 import type { GameState } from '../state'
-import { competToday } from '../sim'
+import { podiumSpot, raceDay } from './ceremony'
 import type { Frames } from './atlas'
 import { LAKE } from './wildlife'
 
 const FANS = ['public1', 'public2', 'public3', 'public4', 'photographe']
-const JUMPS = ['table', 'stepdown', 'drop', 'gap', 'wallride']
+const JUMPS = ['table', 'stepdown', 'drop', 'gap', 'wallride', 'hip', 'rampe']
 const hash = (n: number) => { const x = Math.sin(n * 91.7) * 43758.5453; return x - Math.floor(x) }
 
 export class Crowd {
@@ -38,11 +38,12 @@ export class Crowd {
 
   rebuild(s: GameState) {
     for (const f of this.fans.splice(0)) f.c.destroy({ children: true, context: true })
+    if (raceDay(s)) this.audience(s)
     for (const p of PISTES) {
       const st = s.pistes[p.id]
       if (!st.open) continue
       const len = pathLength(p.path)
-      const race = competToday(s) && s.competition!.pisteId === p.id
+      const race = raceDay(s) && s.competition!.pisteId === p.id
       const at = (d: number, side: number, off: number, seed: number) => {
         const q = pointDirAt(p.path, d)
         const x = q.x - q.dy * off * side, y = q.y + q.dx * off * side
@@ -56,6 +57,12 @@ export class Crowd {
         for (let n = 0; n < 1 + Math.floor(hash(seed) * 2); n++) at(len * frac + 14 + n * 17, hash(seed + 5) < 0.5 ? 1 : -1, 19 + n * 3, seed + n)
       })
     }
+  }
+
+  /** Groupe devant le podium, les jours de course. */
+  private audience(s: GameState) {
+    const p = podiumSpot(s)
+    for (let i = 0; i < 7; i++) this.add(p.x - 42 + i * 13, p.y + 24 + hash(i + 3) * 12, i + 50, i < 4 ? -1 : 1)
   }
 
   update(now: number, open: boolean) {

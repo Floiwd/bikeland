@@ -4,6 +4,8 @@ import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
 import { writeReviews } from './guestbook'
 import { planDilemma, tickDilemma } from './dilemmas'
+import { noteAlbum } from './album'
+import { checkMilestones } from './milestones'
 import { seasonTheme } from './seasons'
 import { addJournal } from './state'
 
@@ -39,7 +41,9 @@ export function contentStartDay(s: GameState) {
 }
 /** À la fermeture, avant la remise à zéro de la journée. */
 export function contentEndDay(s: GameState) {
+  noteAlbum(s)
   writeReviews(s)
+  checkMilestones(s)
 }
 export function contentTick(s: GameState) {
   tickDilemma(s)

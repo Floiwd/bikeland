@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { Engine } from '../../game/engine'
 import { choiceCost, dilemmaById, outcomeChips, type Outcome, type Resolution } from '../../game/content/dilemmas'
 import type { GameState } from '../../game/state'
+import { SOUVENIR_DEMAND } from '../../game/content/souvenirs'
 import { Modal } from '../common/Modal'
 import { haptic } from '../haptics'
 import { sfx } from '../audio'
@@ -12,7 +13,7 @@ import './content.css'
 const eur = (n: number) => `${Math.floor(n).toLocaleString('fr-FR')} €`
 /** Pas de « ? » ou de « ! » seul en début de ligne. */
 const fr = (t: string) => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')
-const Pic = ({ k }: { k: string }) => <img className={'story-img' + (isPortrait(k) ? ' portrait' : '')} src={contentImg(k)} alt="" />
+const Pic = ({ k }: { k: string }) => <img className={'story-img' + (isPortrait(k) ? ' portrait' : k.startsWith('histoires/') ? ' scene' : '')} src={contentImg(k)} alt="" />
 const Chips = ({ s, out }: { s: GameState; out: Outcome }) => (
   <span className="chips-out">{outcomeChips(s, out).map((c) => <i key={c.text} className={c.good ? 'good' : 'bad'}>{c.text}</i>)}</span>
 )
@@ -31,6 +32,12 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
       <h2>{fr(done.title)}</h2>
       <p>{fr(done.text)}</p>
       <Chips s={s} out={done.out} />
+      {done.souvenir && (
+        <div className="souvenir">
+          <img src={contentImg('souvenirs/' + done.souvenir.img)} alt="" />
+          <p><b>{done.souvenir.name}</b> rejoint la vitrine du parc : +{SOUVENIR_DEMAND} % d’affluence, pour toujours.</p>
+        </div>
+      )}
       <button className="btn gold wide" onClick={finish}>Continuer</button>
     </Modal>
   )

@@ -7,6 +7,8 @@ import { CHRONICLE_LEVEL, chronicleReady } from '../../game/content/chronicles'
 import { useEngine } from '../context'
 import { icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
+import { albumsReady } from '../../game/content/album'
+import { Album } from '../content/Album'
 import { ChronicleCard } from '../content/ChronicleCard'
 import { Tabs } from '../common/Tabs'
 import { LabelSection, TrophiesSection } from './Progression'
@@ -22,7 +24,7 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
   const hi = LEVEL_XP[lvl]
   const objs = activeObjectives(s)
   const daily = s.daily?.done && !s.daily.claimed ? 1 : 0
-  const [tab, setTab] = useState<'objectifs' | 'trophees' | 'parc'>('objectifs')
+  const [tab, setTab] = useState<'objectifs' | 'album' | 'trophees' | 'parc'>('objectifs')
   const parc = s.prestige.count > 0 || lvl >= 8
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.parentElement?.scrollTo(0, 0) }, [tab])
@@ -30,10 +32,12 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
     <Sheet title="Objectifs" img={icon('objectifs-liste')} onClose={onClose}
       tabs={<Tabs value={tab} onChange={setTab} items={[
         { id: 'objectifs', label: 'Objectifs', ic: 'objectifs', badge: claimable(s) + daily + (lvl >= CHRONICLE_LEVEL && chronicleReady(s) ? 1 : 0) },
+        { id: 'album', label: 'Album', ic: 'star', badge: albumsReady(s) },
         { id: 'trophees', label: 'Trophées', ic: 'trophee-or', badge: trophiesReady(s) },
         ...(parc ? [{ id: 'parc' as const, label: 'Nouveau parc', ic: 'star' }] : []),
       ]} />}>
       <div ref={top} />
+      {tab === 'album' && <Album />}
       {tab === 'trophees' && <TrophiesSection />}
       {tab === 'parc' && <LabelSection />}
       {tab === 'objectifs' && <>
