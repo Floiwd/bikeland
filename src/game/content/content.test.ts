@@ -8,6 +8,7 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
+import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
@@ -963,5 +964,57 @@ describe('mot laissé pendant l’absence', () => {
     s.buildings.cafe.manager = true // engagé, mais le café n'est pas construit
     const seen = new Set([0, 1, 2, 3.7].map((n) => absenceNote(s, n)!.text))
     expect([...seen].sort()).toEqual([...NOTES.caisse!].sort())
+  })
+})
+
+describe('duel contre Mega Ride', () => {
+  const day = (s: ReturnType<typeof newGame>, riders: number, sat = 70) => {
+    s.history = [...s.history, { day: s.totalDays, riders, sat, revenue: riders * 30 }].slice(-28)
+    s.totalDays++
+    tickDuel(s)
+  }
+  const ready = () => {
+    const s = newGame()
+    s.content.seen.concurrent = 1
+    for (let i = 0; i < DUEL_DAYS && !duel(s); i++) day(s, 100)
+    return s
+  }
+  it('dure sept jours, récompense une victoire, puis laisse souffler', () => {
+    const s = ready()
+    const gems = s.gems
+    expect(duel(s)).toMatchObject({ kind: 0, day: 0, score: 0, rival: 0 })
+    for (let i = 0, n = 100; i < DUEL_DAYS; i++) day(s, n *= 1.4)
+    expect([duelWins(s), duelLosses(s), s.gems - gems]).toEqual([1, 0, DUEL_GEMS])
+    expect(duel(s)).toBeNull()
+    expect(s.content.journal[0].text).toBe(DUEL_WON[0])
+  })
+  it('une semaine plus faible est perdue, sans rien coûter', () => {
+    const s = ready()
+    const { gems, money } = s
+    for (let i = 0, n = 100; i < DUEL_DAYS; i++) day(s, n *= 0.8)
+    expect([duelWins(s), duelLosses(s), s.gems, s.money]).toEqual([0, 1, gems, money])
+    expect(s.content.journal[0].text).toBe(DUEL_LOST[0])
+  })
+  it('un nouveau parc en pleine semaine annule le duel', () => {
+    const s = ready()
+    day(s, 200)
+    s.history = []
+    for (let i = 0; i < DUEL_DAYS - 1; i++) day(s, 200)
+    expect([duelWins(s), duelLosses(s), duel(s)]).toEqual([0, 0, null])
+  })
+  it('la rivalité se termine à la huitième victoire', () => {
+    const s = ready()
+    let riders = 110, before = s.gems
+    for (let i = 0; i < 200 && duelWins(s) < DUEL_WINS; i++) { before = s.gems; day(s, riders *= 1.5, 99) }
+    expect([duelWins(s), s.gems - before]).toEqual([DUEL_WINS, DUEL_FINAL_GEMS])
+    for (let i = 0; i < 30; i++) day(s, 1e6, 99)
+    expect(duel(s)).toBeNull()
+    expect(DUEL_WON).toHaveLength(DUEL_WINS)
+  })
+  it('Mega Ride s’annonce tout seul au niveau 5, une seule fois', () => {
+    const s = newGame()
+    s.xp = 1e6
+    tickDuel(s); tickDuel(s)
+    expect(s.content.followUps.filter((f) => f.id === 'concurrent')).toHaveLength(1)
   })
 })
