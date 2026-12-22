@@ -58,7 +58,7 @@ import { ALL_LIT, LIGHTS, LIGHT_IMG, RELIGHT, lightUp } from './lights'
 import { CAMPAIGNS, launchCampaign, nextCampaign, runningCampaign } from './campaigns'
 import { TILL_FINDS, tillFind } from './tillFinds'
 import { KEEPERS, keeperLine } from './keepers'
-import { MONTH_TALES, announceMonth, monthPull } from './months'
+import { MONTH_TALES, announceMonth, monthPull, monthTale } from './months'
 import { LANDMARKS, landmarksSeen, placesOf, touchLandmark } from './landmarks'
 import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
 import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
@@ -3164,7 +3164,7 @@ describe('ceux qui veillent sur les lieux', () => {
 
 describe('le mois qui commence', () => {
   it('sept mois par montagne, annoncés une seule fois chacun', () => {
-    const texts = Object.values(MONTH_TALES).flat().flatMap((t) => [t[1], t[2]])
+    const texts = Object.values(MONTH_TALES).flat().flatMap((t) => t.slice(1))
     expect(new Set(texts).size).toBe(texts.length)
     for (const t of texts) expect(t.length, t).toBeLessThanOrEqual(130)
     for (const w of Object.values(MONTH_TALES)) { expect(w.length).toBe(MONTHS.length); for (const t of w) expect(exists(t[0]), t[0]).toBe(true) }
@@ -3172,6 +3172,9 @@ describe('le mois qui commence', () => {
     const s = newGame()
     const told = (year: number) => { s.news.length = 0; s.year = year; for (s.day = 1; s.day <= 28; s.day++) announceMonth(s); return s.news.length }
     expect([told(1), told(2)]).toEqual([6, 7])
+    s.day = 1
+    const seasons = [0, 1, 2, 3].map((count) => { s.year = 1; s.prestige.count = count; return monthTale(s).text })
+    expect(new Set(seasons).size).toBe(4) // un nouveau parc n’entend pas les mêmes mois
   })
 })
 
