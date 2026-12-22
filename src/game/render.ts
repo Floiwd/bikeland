@@ -16,6 +16,7 @@ import { Crowd } from './scene/crowd'
 import { Seasons } from './scene/seasons'
 import { Quality } from './scene/quality'
 import { Sky } from './scene/sky'
+import { Traffic } from './scene/traffic'
 import { Sighting } from './scene/sighting'
 import { SurpriseView } from './scene/surprise'
 import { Wildlife } from './scene/wildlife'
@@ -73,6 +74,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const base = import.meta.env.BASE_URL + 'art/'
   const files: Record<string, string> = { background: base + BG_FILE }
   for (const [k, v] of Object.entries(art.sprites)) if (!SKIP.test(k)) files[k] = base + v.file
+  files.solaire = base + 'solaire-mat.png' // les pales tournent à part
   for (const [id, f] of Object.entries(FRICHES)) files['friche-' + id] = base + f.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
   for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent']) files[k] = `${base}ui/${k}.png`
@@ -257,6 +259,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
   const animal = new Sighting(depth, shadowTex, fx)
   const surprise = new SurpriseView(depth, shadowTex, fx)
+  const traffic = new Traffic(depth, frames, shadowTex)
   const seasons = new Seasons(depth, frames, fx)
   world.addChildAt(seasons.ground, world.getChildIndex(overlay))
   world.addChildAt(sky.shadows, world.getChildIndex(overlay))
@@ -626,6 +629,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     surprise.update(dt, s)
     crowd.update(now, s.dayOver <= 0)
     ceremony.update(dt, now, s.dayOver <= 0)
+    life.wind = sky.wind
+    traffic.update(engine.paused ? 0 : dt, s, s.dayOver <= 0)
     life.update(engine.paused ? 0 : dt, s.dayOver <= 0, view, sky.night)
     riders.view = view
     riders.near = Math.max(0, Math.min(1, (z - 0.6) / 1.8))
