@@ -77,7 +77,7 @@ export const DEED_DILEMMAS: Dilemma[] = [
     choices: [
       { label: 'Un forfait commun pour les deux parcs', cost: 0.2, text: 'Ses clients découvrent les vrais virages, les tiens découvrent les escaliers roulants. Chacun rentre chez soi convaincu.', out: { demand: [20, 8] } },
       { label: 'Lui apprendre à rouler', text: 'Première chute au bout de onze mètres. Il a ri si fort que ses employés ont envoyé quelqu’un vérifier.', out: { rep: 7, sat: [4, 5] } },
-      { label: 'Boire le café et ne rien dire', text: 'Le soleil est descendu derrière la piste noire. « Vous ne vous lassez jamais ? » Non. Lui non plus, finalement.', out: { rep: 5, gems: 10 } },
+      { label: 'Boire le café et ne rien dire', text: 'Le soleil est descendu derrière la plus haute des pistes. « Vous ne vous lassez jamais ? » Non. Lui non plus, finalement.', out: { rep: 5, gems: 10 } },
     ],
   },
 ]

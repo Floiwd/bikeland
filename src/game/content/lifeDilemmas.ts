@@ -87,7 +87,7 @@ const DUOS: Dilemma[] = [
     text: 'Théo jure qu’il peut suivre Léa en descente. Léa jure qu’elle peut poser un saut de Théo. Ils te demandent d’arbitrer.',
     choices: [
       { label: 'Organiser la double épreuve', cost: 0.2, text: 'Léa pose le saut du premier coup. Théo finit la descente dans un buisson, hilare. La foule en redemande.', out: { demand: [28, 5], gems: 10 } },
-      { label: 'Leur faire donner un cours à deux', text: 'Vitesse le matin, figures l’après-midi. La liste d’attente est plus longue que la noire.', out: { sat: [8, 6], rep: 4 } },
+      { label: 'Leur faire donner un cours à deux', text: 'Vitesse le matin, figures l’après-midi. La liste d’attente est plus longue que la verte.', out: { sat: [8, 6], rep: 4 } },
     ],
   },
   {

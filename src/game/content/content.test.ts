@@ -1352,9 +1352,10 @@ describe('portraits des gérants', () => {
   })
   it('ouvertures : chaque bâtiment et chaque piste à acheter a sa cérémonie', () => {
     for (const b of CONSTRUCTIBLES) expect(BUILDING_OPENINGS[b.id], b.id).toBeTruthy()
-    for (const p of PISTES) if (p.unlockCost) for (const w of ['alpes', 'canyon', 'ile'] as const) {
-      expect(TRAIL_OPENINGS[w][p.id as 'rouge'], p.id).toHaveLength(2)
-      expect(files.has(`/public/art/${trailOpeningImg(p.id, w)}.png`), p.id + w).toBe(true)
+    for (const w of ['alpes', 'canyon', 'ile'] as const) {
+      const ids = Object.keys(LEGENDS[w]).filter((id) => id !== 't1' && !PISTES.some((p) => p.id === id && !p.unlockCost))
+      expect(Object.keys(TRAIL_OPENINGS[w]).sort()).toEqual(ids.sort())
+      for (const id of ids) for (const again of [false, true]) expect(files.has(`/public/art/${trailOpeningImg(id, w, again)}.png`), id + w).toBe(true)
     }
     const s = newGame()
     openBuilding(s, 'cafe')
@@ -3088,7 +3089,7 @@ describe('éclairage des pistes', () => {
   it('chaque piste de chaque montagne a son soir', () => {
     const all = [ALL_LIT, ...RELIGHT, ...Object.values(LIGHTS).flatMap((w) => Object.values(w).flat())]
     expect(new Set(all).size).toBe(all.length)
-    for (const w of Object.values(LIGHTS)) expect(Object.keys(w)).toEqual(PISTES.map((p) => p.id))
+    for (const [w, l] of Object.entries(LIGHTS)) expect(Object.keys(l), w).toEqual(w === 'alpes' ? PISTES.map((p) => p.id) : Object.keys(LEGENDS[w as 'ile']))
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(150)
     for (const i of Object.values(LIGHT_IMG)) expect(exists(i), i).toBe(true)
     const s = newGame()

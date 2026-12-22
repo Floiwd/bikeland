@@ -36,7 +36,7 @@ export const ALL_ITEMS: LostItem[] = [
   { id: 'ukulele', world: 'ile', name: 'Un ukulélé fleuri', found: 'Il lui manque une corde, et il n’a pas l’air de s’en être aperçu.', back: 'La musicienne l’a accordé en marchant. Trois riders l’ont suivie jusqu’à la plage sans s’en rendre compte.' },
   { id: 'palme', world: 'ile', name: 'Une palme jaune', found: 'Trouvée sur la pédale gauche d’un vélo. La droite avait une basket.', back: 'Le plongeur explique qu’il voulait gagner du temps. Il en a perdu beaucoup.' },
   { id: 'coco', world: 'ile', name: 'Une noix de coco avec paille', found: 'Encore à moitié pleine. Le petit parasol, lui, a parfaitement tenu dans la descente.', back: 'Le client l’a reprise, l’a finie, et l’a rapportée vide. « Pour le bureau », a-t-il dit.' },
-  { id: 'chemise', world: 'ile', name: 'Une chemise à fleurs', found: 'Pliée au carré sur un rocher, au milieu de la noire. Quelqu’un avait un plan.', back: 'Tout le personnel l’a essayée avant de la rendre. Le propriétaire en a commandé neuf autres.' },
+  { id: 'chemise', world: 'ile', name: 'Une chemise à fleurs', found: 'Pliée au carré sur un rocher, au milieu de la rouge. Quelqu’un avait un plan.', back: 'Tout le personnel l’a essayée avant de la rendre. Le propriétaire en a commandé neuf autres.' },
 ]
 /** Ce qui peut se perdre ici : les objets de partout et ceux de cette montagne. */
 export const LOST_ITEMS = ALL_ITEMS.filter((x) => !x.world || x.world === WORLD_ID)
