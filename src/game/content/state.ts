@@ -25,6 +25,8 @@ export interface ContentState {
   journal: JournalEntry[]
   counters: Record<string, number>
   championship: Championship
+  album: Record<string, true> // éléments, bâtiments et combos déjà vus
+  albumClaimed: Record<string, number> // récompenses prises, par page
   guestbook: Review[] // livre d'or, du plus récent au plus ancien
 }
 
@@ -32,7 +34,7 @@ export const newContent = (): ContentState => ({
   dilemma: null, dilemmaAt: 0, dilemmaNext: null, lastDilemma: 0,
   seen: {}, followUps: [], flags: {}, stories: {}, effects: [], journal: [], counters: {},
   championship: { points: {}, results: [], palmares: [], sponsored: null },
-  guestbook: [],
+  guestbook: [], album: {}, albumClaimed: {},
 })
 
 /** Fusion prudente avec une sauvegarde plus ancienne ou abîmée. */

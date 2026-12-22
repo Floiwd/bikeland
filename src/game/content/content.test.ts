@@ -9,6 +9,7 @@ import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { CHRONICLES, chronicleStep, finishChronicleChapter } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
+import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { SEASON_THEMES, seasonTheme } from './seasons'
 import { closeSeason, courseFit, raceAllowed, recordRace, runRace, sponsorPro, standings } from './races'
 
@@ -283,5 +284,29 @@ describe('saisons à thème', () => {
     s.prestige.count = 2
     expect(seasonTheme(s)?.id).toBe('shapers')
     for (const t of SEASON_THEMES) expect(exists('ico-' + t.img), t.img).toBe(true)
+  })
+})
+
+describe('album', () => {
+  it('pages valides, découvertes gardées et récompense prise une seule fois', () => {
+    for (const p of ALBUM) {
+      expect(p.items.length, p.id).toBeGreaterThan(3)
+      expect(new Set(p.items.map((i) => i.key)).size, p.id).toBe(p.items.length)
+      for (const i of p.items) if (!i.img.startsWith('b:')) expect(exists(i.img), i.img).toBe(true)
+    }
+    const s = newGame()
+    const page = ALBUM[0]
+    expect(claimAlbum(s, page.id)).toBe(0)
+    const slots = s.pistes[PISTES[0].id].slots
+    for (const i of page.items) { slots[0] = i.key.slice(3); noteAlbum(s) }
+    slots[0] = null
+    noteAlbum(s)
+    expect(pageCount(s, page)).toBe(page.items.length)
+    const gems = s.gems
+    for (let k = 0; k < 6; k++) claimAlbum(s, page.id)
+    expect(s.gems).toBe(gems + 70)
+    const again = deserialize(serialize(s))!
+    expect(pageCount(again, page)).toBe(page.items.length)
+    expect(albumReady(again, page)).toBe(false)
   })
 })
