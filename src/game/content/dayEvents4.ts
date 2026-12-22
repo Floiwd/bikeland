@@ -1,0 +1,25 @@
+// Quatrième série d'événements du jour : un par bâtiment qui n'en avait pas. Construire quelque chose change aussi les matins.
+import type { EventDef } from './dayEvents'
+
+const H = (h: number) => h * 60
+
+export const BUILDING_EVENTS: EventDef[] = [
+  { id: 'bat-navette', needs: 'navette', scene: 'car', name: 'La navette a pris des auto-stoppeurs', desc: 'Onze personnes attendaient un autre bus. Elles n’ont jamais fait de vélo, et n’ont pas osé le dire.', demand: 1.05, sat: 2, group: { size: 11, kind: 'debutant', at: H(10) }, icon: 'riders' },
+  { id: 'bat-cafe', needs: 'cafe', scene: 'cafetiere', name: 'Café à volonté', desc: 'Une erreur sur l’ardoise, et il est trop tard pour l’effacer. Les riders parlent vite et freinent tard.', demand: 1.15, sat: 3, wear: 1.15, icon: 'sat-bon' },
+  { id: 'bat-location', needs: 'location', scene: 'debutantes', name: 'Quatre copines et un pari', desc: 'La dernière en bas paie les locations. Elles ont prévenu tout leur immeuble, qui est venu voir.', demand: 1.15, sat: 3, icon: 'riders' },
+  { id: 'bat-snack', needs: 'snack', scene: 'cuisine', name: 'Nouvelle sauce au snack', desc: 'La recette tient sur un ticket de caisse, et le ticket est au coffre. On vient de loin pour essayer de deviner.', demand: 1.2, sat: 2, icon: 'marketing' },
+  { id: 'bat-toilettes', needs: 'toilettes', scene: 'file', name: 'Les toilettes citées en exemple', desc: 'Un site de voyage leur donne la note maximale. Des gens montent au parc uniquement pour elles.', demand: 1.1, sat: 3, icon: 'star', weight: 0.8 },
+  { id: 'bat-atelier', needs: 'atelier', scene: 'prototype', name: 'Le vélo sorti de la grange', desc: 'Une dame apporte le vélo de ses vingt ans. L’atelier s’arrête, tout le monde regarde, et il roule encore.', demand: 1.05, sat: 5, icon: 'upgrade-outils' },
+  { id: 'bat-boutique', needs: 'boutique', scene: 'maillots', name: 'Maillots mal imprimés', desc: 'Il manque une lettre au nom du parc. La boutique les solde, et tout le monde veut justement ceux-là.', demand: 1.2, sat: 2, icon: 'marketing' },
+  { id: 'bat-secours', needs: 'secours', scene: 'secours', name: 'Exercice grandeur nature', desc: 'Les secouristes s’entraînent sur un volontaire qui va très bien. Il a demandé à refaire le tour en civière.', demand: 1.05, sat: 3, group: { size: 10, kind: 'confirme', at: H(9.5) }, icon: 'personnel' },
+  { id: 'bat-hebergement', needs: 'hebergement', scene: 'premiernuit', name: 'La grasse matinée collective', desc: 'Aucun réveil n’a sonné à l’hébergement. Seize dormeurs arrivent tous ensemble, un croissant à la main.', demand: 1, sat: 3, group: { size: 16, kind: 'confirme', at: H(11.5) }, icon: 'nuit' },
+  { id: 'bat-telesiege', needs: 'telesiege', scene: 'panne', name: 'Rencontres au télésiège', desc: 'On monte avec quelqu’un que l’on ne connaît pas. Deux sièges sont redescendus sans avoir remarqué l’arrivée.', demand: 1.1, sat: 4, icon: 'sat-bon' },
+  { id: 'bat-teleski', needs: 'teleski', scene: 'peur', name: 'Le téléski sans les mains', desc: 'Un petit groupe jure que c’est possible. Ce n’est pas possible, mais on vient voir : la file fait partie du spectacle.', demand: 1.15, sat: 1, icon: 'riders' },
+  { id: 'bat-pumptrack', needs: 'pumptrack', scene: 'pumpages', name: 'Mercredi des tout-petits', desc: 'Dix-sept enfants à 10 h, et autant de parents qui veulent « juste essayer une fois ».', demand: 1.05, sat: 3, group: { size: 17, kind: 'debutant', at: H(10) }, icon: 'riders' },
+  { id: 'bat-lavage', needs: 'lavage', scene: 'boue', name: 'Prix du vélo le plus sale', desc: 'Le gagnant est lavé gratuitement. Depuis l’ouverture, chacun cherche la flaque des autres.', demand: 1.15, sat: 3, wear: 1.2, icon: 'competition', weather: ['pluie', 'nuageux'] },
+  { id: 'bat-bureau', needs: 'bureau', scene: 'stagiaire', name: 'Le stagiaire a trié les idées', desc: 'Il a vidé la boîte à idées et appliqué la plus demandée : dire bonjour. L’effet est immédiat.', demand: 1, sat: 5, icon: 'personnel' },
+  { id: 'bat-solaire', needs: 'solaire', scene: 'electriques', name: 'Journée au grand soleil', desc: 'Le parc tourne tout entier à l’énergie du jour. Une classe d’ingénieurs vient vérifier, et reste rouler.', demand: 1.1, sat: 2, group: { size: 13, kind: 'debutant', at: H(10.5) }, icon: 'soleil', weather: ['soleil'] },
+  { id: 'bat-parking', needs: 'parking2', scene: 'parkingvide', name: 'Une place pour chacun', desc: 'Personne n’a tourné vingt minutes pour se garer. Les gens sortent de voiture détendus, ce qui surprend tout le monde.', demand: 1.2, sat: 2, icon: 'sat-bon' },
+  { id: 'bat-piquenique', needs: 'piquenique', scene: 'habitues', name: 'Le grand pique-nique partagé', desc: 'Chacun apporte un plat. Résultat : quarante et une salades de pâtes, et une très bonne journée.', demand: 1.15, sat: 4, icon: 'sat-bon', weather: ['soleil', 'nuageux'] },
+  { id: 'bat-parcenfants', needs: 'parcenfants', scene: 'fillette', name: 'Les enfants commandent', desc: 'Jusqu’à ce soir, ce sont eux qui décident de l’heure du départ. Les parents ont demandé dix minutes de plus. Refusé.', demand: 1.15, sat: 4, icon: 'riders' },
+]
