@@ -1,0 +1,200 @@
+// Garde-fous : parties abîmées ou d'une autre version, exploits d'économie, longues parties, retour d'arrière-plan.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { BUILDINGS, PISTES } from './data'
+import * as sim from './sim'
+import { deserialize, newGame, serialize, type GameState } from './state'
+import { fakeStorage, playerTurn, runDay, seeded } from './testing'
+
+beforeEach(() => { vi.spyOn(Math, 'random').mockImplementation(seeded(42)) })
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); vi.resetModules() })
+
+function checkSane(s: GameState) {
+  for (const k of ['money', 'gems', 'xp', 'reputation', 'time', 'price', 'priceHalf'] as const) expect(Number.isFinite(s[k]), k).toBe(true)
+  expect(s.reputation).toBeGreaterThanOrEqual(0)
+  expect(s.reputation).toBeLessThanOrEqual(100)
+  for (const [id, b] of Object.entries(s.buildings)) {
+    expect(Number.isFinite(b.pending) && b.pending >= 0, id).toBe(true)
+    expect(Number.isFinite(b.lastDayRevenue), id).toBe(true)
+  }
+  for (const r of s.riders) expect(Number.isFinite(r.x) && Number.isFinite(r.y) && Number.isFinite(r.sat), r.phase).toBe(true)
+}
+
+describe('partie accélérée', () => {
+  it('un joueur attentif progresse sur 15 jours sans blocage ni valeur invalide', () => {
+    const s = newGame()
+    const levels: number[] = []
+    for (let d = 0; d < 15; d++) {
+      runDay(s, () => { playerTurn(s); checkSane(s) })
+      levels.push(sim.parkLevel(s))
+    }
+    expect(levels[14]).toBeGreaterThan(levels[0])
+    expect(s.lastDay!.riders).toBeGreaterThan(50)
+  }, 120_000)
+
+  it('sans aucun achat, le parc ne fait jamais faillite', () => {
+    const s = newGame()
+    for (let d = 0; d < 28; d++) runDay(s, () => sim.collect(s, 'caisse'))
+    expect(s.money).toBeGreaterThan(1500)
+    expect(s.year).toBe(2)
+  }, 60_000)
+})
+
+describe('exploits de prix', () => {
+  const earn = (price?: [number, number]) => {
+    const s = newGame()
+    if (price) { s.autoPrice = false; [s.price, s.priceHalf] = price }
+    for (let d = 0; d < 8; d++) runDay(s, () => sim.collect(s, 'caisse'))
+    return s.stats.revenue
+  }
+  it('un tarif absurde ne bat jamais le tarif automatique', () => {
+    const auto = earn()
+    const fair = newGame()
+    expect(earn([400, 300])).toBeLessThan(auto)
+    expect(earn([sim.fairPrice(fair), 300])).toBeLessThan(auto * 1.1)
+    expect(earn([5, 3])).toBeLessThan(auto * 1.1)
+  }, 60_000)
+  it('la recette théorique baisse quand le prix s’envole', () => {
+    for (let r = 2.5; r < 30; r += 0.5) expect((r + 0.5) * sim.demandAtPrice(r + 0.5)).toBeLessThan(r * sim.demandAtPrice(r))
+  })
+})
+
+describe('défi du jour', () => {
+  it('un défi validé à la fermeture est payé même si on ne touche rien', () => {
+    const s = newGame()
+    s.daily = { id: 'pistes', target: 1, claimed: false, done: false, day: 1 }
+    const gems = s.gems
+    runDay(s)
+    expect(s.gems).toBe(gems + 4)
+    expect(s.news.some((n) => n.title.startsWith('Défi'))).toBe(true)
+    expect(s.daily!.day).toBe(2)
+  })
+})
+
+describe('rechargement', () => {
+  it('recharger en pleine journée ne fait pas chuter la satisfaction du jour', () => {
+    let s = newGame()
+    while (s.time < 13 * 60) sim.tick(s, 0.1)
+    s = deserialize(serialize(s))!
+    runDay(s)
+    expect(s.lastDay!.satisfaction).toBeGreaterThan(40)
+  })
+
+  it('contenu inconnu ou abîmé : la partie se charge et tourne', () => {
+    const d = JSON.parse(serialize(newGame()))
+    const p = PISTES[0].id
+    d.version = 3
+    d.pistes[p].slots = ['element-du-futur', 'virage']
+    d.pistes[p].cond = null
+    d.lots['l-sud-est'] = { owned: true, building: 'telecabine', buildLeft: 0 }
+    d.lots['l-centre'] = { owned: true, building: 'cafe', buildLeft: 'x' }
+    d.lots['l-ouest'] = { owned: true, building: 'cafe', buildLeft: 0 }
+    d.buildings.caisse.levels.guichets = 99
+    d.buildings.caisse.pending = null
+    d.buildings.batimentInconnu = { levels: {} }
+    d.competition = { pisteId: 'inconnue', day: 2, tier: 0 }
+    const s = deserialize(JSON.stringify(d))!
+    expect(s.pistes[p].slots).toEqual([null, 'virage', null, null])
+    expect(s.lots['l-sud-est'].building).toBeNull()
+    expect(Object.values(s.lots).filter((l) => l.building === 'cafe')).toHaveLength(1)
+    expect(s.buildings.caisse.levels.guichets).toBe(BUILDINGS.caisse.upgrades[0].costs.length)
+    runDay(s)
+    checkSane(s)
+  })
+
+  it('importer une sauvegarde complète garde les pistes des autres montagnes', async () => {
+    vi.stubGlobal('localStorage', fakeStorage({ 'bikeland-world': 'canyon' }))
+    vi.resetModules()
+    const canyon = await import('./state')
+    const other = canyon.newGame()
+    other.pistes.t2.open = true
+    const json = canyon.serialize(other)
+
+    const reload = vi.fn()
+    const store = fakeStorage({ 'bikeland-save-canyon': json })
+    vi.stubGlobal('localStorage', store)
+    vi.stubGlobal('location', { reload })
+    vi.resetModules()
+    const save = await import('./save')
+    const alpes = (await import('./state')).newGame()
+    const plan = await save.parseImport(JSON.stringify(save.buildBackup(alpes)))
+    await save.applyImport(plan!, alpes)
+    expect(reload).toHaveBeenCalled()
+    expect(JSON.parse(store.getItem('bikeland-save-canyon')!).pistes.t2.open).toBe(true)
+  })
+
+  it('préparation interrompue : la copie locale est quand même chargée', async () => {
+    const s = newGame()
+    s.money = 7777
+    vi.stubGlobal('localStorage', fakeStorage({ 'bikeland-save-v1': serialize(s) }))
+    vi.resetModules()
+    const save = await import('./save')
+    expect(save.takePreloaded().state!.money).toBe(7777)
+  })
+})
+
+describe('erreur en pleine partie', () => {
+  it('la simulation repart sans perdre la progression', async () => {
+    vi.stubGlobal('localStorage', fakeStorage())
+    vi.stubGlobal('document', { addEventListener: () => {}, hidden: false })
+    vi.stubGlobal('window', {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.resetModules()
+    const { Engine } = await import('./engine')
+    const e = new Engine()
+    e.state.money = 5432
+    e.state.riders = [{ phase: 'queueCaisse' }, null] as never
+    e.update(0.05)
+    expect(e.state.riders).toEqual([])
+    const t = e.state.time
+    e.update(0.05)
+    expect(e.state.time).toBeGreaterThan(t)
+    expect(e.state.money).toBe(5432)
+  })
+})
+
+describe('retour d’arrière-plan', () => {
+  it('les gérants sont payés une seule fois quand l’appli revient sans être rechargée', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('localStorage', fakeStorage())
+    vi.stubGlobal('document', { addEventListener: () => {}, hidden: false })
+    vi.stubGlobal('window', {})
+    vi.resetModules()
+    const { Engine } = await import('./engine')
+    const e = new Engine()
+    e.state.buildings.caisse.manager = true
+    e.state.buildings.caisse.lastDayRevenue = 1000
+    const before = e.state.money
+    e.pageHidden()
+    vi.advanceTimersByTime(2 * 3600_000)
+    e.pageVisible()
+    e.pageVisible()
+    expect(e.state.money).toBe(before + 1500)
+    expect(e.welcome!.gain).toBe(1500)
+    e.pageHidden()
+    vi.advanceTimersByTime(10_000)
+    e.pageVisible()
+    expect(e.state.money).toBe(before + 1500)
+  })
+
+  it('une partie avancée dans un autre onglet n’est pas écrasée', async () => {
+    vi.useFakeTimers()
+    const store = fakeStorage()
+    const reload = vi.fn()
+    vi.stubGlobal('localStorage', store)
+    vi.stubGlobal('location', { reload })
+    vi.stubGlobal('document', { addEventListener: () => {}, hidden: false })
+    vi.stubGlobal('window', {})
+    vi.resetModules()
+    const { Engine } = await import('./engine')
+    const e = new Engine()
+    e.pageHidden()
+    vi.advanceTimersByTime(60_000)
+    const other = newGame()
+    other.money = 9999
+    store.setItem('bikeland-save-v1', serialize(other))
+    e.pageVisible()
+    e.save()
+    expect(reload).toHaveBeenCalledOnce()
+    expect(JSON.parse(store.getItem('bikeland-save-v1')!).money).toBe(9999)
+  })
+})

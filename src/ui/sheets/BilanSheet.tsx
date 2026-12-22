@@ -3,6 +3,7 @@ import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, eur, WEATHER_ICON } from '../format'
 import { Sheet } from '../common/Sheet'
+import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
 
 export function BilanSheet({ onClose }: { onClose: () => void }) {
@@ -20,6 +21,7 @@ export function BilanSheet({ onClose }: { onClose: () => void }) {
         <div><img src={icon(WEATHER_ICON[s.forecast])} alt="" /><span>Demain<br /><b>{WEATHER[s.forecast].name}</b></span></div>
       </div>
       {ev && <p className="event-box"><b>{ev.name}</b> · {ev.desc}</p>}
+      <Woes />
       <table className="stats">
         <tbody>
           <tr><th></th><th>Aujourd’hui</th><th>Hier</th></tr>

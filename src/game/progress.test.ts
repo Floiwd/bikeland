@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS, LEVEL_XP, levelOf } from './data'
 import { applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, revenueMult, trophyTier } from './progress'
+import { acceptBooking } from './bookings'
+import { topWoes } from './woes'
 import * as sim from './sim'
 import { deserialize, newGame, serialize } from './state'
 
@@ -114,5 +116,26 @@ describe('progression longue', () => {
     expect(peak).toBeLessThanOrEqual(240)
     expect(s.lastDay!.riders).toBeGreaterThan(1000) // bien plus que ce que l'écran peut afficher
     expect(s.lastDay!.satisfaction).toBeLessThanOrEqual(100)
+  })
+
+  it('réservation : le groupe vient le lendemain, paie son prix et donne un résultat', () => {
+    const s = rich()
+    s.bookings.offers = [{ id: 7, type: 'club', size: 30, price: 20, minSat: 5, day: 2, left: 0, seen: 0, satSum: 0 }]
+    expect(acceptBooking(s, 7).ok).toBe(true)
+    expect(acceptBooking(s, 7).ok).toBe(false)
+    const xp = s.gems
+    while (s.day < 3) { sim.tick(s, 0.1); if (s.time > 9.6 * 60 && s.day === 2 && s.riders.length && s.dayOver <= 0 && !s.stats.groups) expect(s.bookings.accepted[0]).toMatchObject({ arrived: true }) }
+    expect(s.stats.groups).toBe(1)
+    expect(s.gems).toBeGreaterThanOrEqual(xp + 2)
+    expect(s.bookings.accepted).toHaveLength(0)
+  })
+
+  it('mécontentements : la cause principale ressort', () => {
+    const s = newGame()
+    s.autoPrice = false
+    s.price = s.priceHalf = 25
+    while (s.day === 1) sim.tick(s, 0.1)
+    expect(topWoes(s.lastDay!, 9).map((w) => w.key)).toContain('prix')
+    expect(topWoes(s.lastDay!, 9).every((w) => w.label !== 'Divers')).toBe(true)
   })
 })

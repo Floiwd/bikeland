@@ -5,6 +5,8 @@ import {
   ELEMENT_MAX, MANAGER_BONUS, MANAGER_MAX, PRESTIGE_LEVEL, TALENTS, TROPHIES, TROPHY_BONUS, canPrestige, elementUpCost, managerCost,
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
+import { BOOKING_LEVEL, BOOKING_MAX, acceptedFor, bookingBonus, groupDef } from '../../game/bookings'
+import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
 import { PBar } from '../common/PBar'
@@ -142,6 +144,60 @@ export function TrophiesSection() {
             </li>
           )
         })}
+      </ul>
+    </>
+  )
+}
+
+/** Demandes de groupes pour demain. */
+export function Bookings() {
+  const e = useEngine()
+  const s = e.state
+  if (levelOf(s.xp) < BOOKING_LEVEL) return <p className="muted small"><img className="inline" src={icon('cadenas')} alt="" /> Les groupes réservent à partir du niveau {BOOKING_LEVEL}.</p>
+  const today = acceptedFor(s, s.totalDays)
+  const next = acceptedFor(s, s.totalDays + 1)
+  const hour = (h: number) => `${Math.floor(h)} h${h % 1 ? ' 30' : ''}`
+  return (
+    <>
+      <h3 className="section">Réservations de groupes</h3>
+      <p className="muted small">{BOOKING_MAX} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>
+      {[...today, ...next].map((b) => (
+        <p key={b.id} className="event-box"><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</p>
+      ))}
+      <ul className="upgrades">
+        {s.bookings.offers.map((b) => (
+          <li key={b.id}>
+            <div className="grow">
+              <b>{groupDef(b).name} · {b.size} personnes</b>
+              <span className="muted">{eur(b.size * b.price)} + prime {eur(bookingBonus(b))} si {b.minSat} % de satisfaction</span>
+              <span className="muted small">Demain {hour(groupDef(b).hour)} · veut {groupDef(b).wants}</span>
+            </div>
+            <button className="btn green" disabled={next.length >= BOOKING_MAX} onClick={() => e.acceptBooking(b.id)}>Accepter</button>
+          </li>
+        ))}
+      </ul>
+      {s.bookings.offers.length === 0 && next.length === 0 && <p className="muted small">Pas de demande pour l’instant. De nouveaux groupes écrivent chaque matin.</p>}
+    </>
+  )
+}
+
+/** Ce qui a le plus déplu hier, avec le remède. */
+export function Woes() {
+  const e = useEngine()
+  const s = e.state
+  if (!s.lastDay) return null
+  const list = topWoes(s.lastDay)
+  return (
+    <>
+      <h3 className="section">Ce qui a déplu hier</h3>
+      {list.length === 0 && <p className="muted">Rien à signaler, les riders sont repartis contents.</p>}
+      <ul className="upgrades">
+        {list.map((w) => (
+          <li key={w.key}>
+            <div className="grow"><b>{w.label}</b><span className="muted">−{w.pts.toLocaleString('fr-FR')} points de satisfaction par rider · {w.fix}</span></div>
+            {w.building && <button className="btn green" onClick={() => e.select({ type: 'building', id: w.building! })}>Voir</button>}
+          </li>
+        ))}
       </ul>
     </>
   )

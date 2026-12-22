@@ -5,6 +5,8 @@ import { newGame, type GameState } from '../src/game/state'
 import * as sim from '../src/game/sim'
 import { OBJECTIVES, activeObjectives, claim, isDone } from '../src/game/objectives'
 import { ELEMENT_MAX, MANAGER_MAX, TALENTS, TROPHIES, applyPrestige, buyTalent, canPrestige, claimTrophy, elementUpCost, managerCost, prestigeStars, talent } from '../src/game/progress'
+import { acceptBooking } from '../src/game/bookings'
+import { topWoes } from '../src/game/woes'
 import { claimDaily } from '../src/game/daily'
 import { COMPET_TIERS } from '../src/game/events'
 
@@ -63,6 +65,7 @@ function play(s: GameState) {
   for (const id of Object.keys(s.buildings) as BuildingId[]) sim.collect(s, id)
   for (const o of activeObjectives(s)) if (isDone(s, o)) claim(s, o.id)
   claimDaily(s)
+  for (const o of [...s.bookings.offers]) if (s.reputation >= o.minSat) acceptBooking(s, o.id)
   for (const t of TROPHIES) while (claimTrophy(s, t.id).ok);
   for (;;) {
     const t = TALENTS.filter((x) => talent(s, x.id) < x.max).sort((a, b) => a.cost(talent(s, a.id)) - b.cost(talent(s, b.id)))[0]
@@ -98,8 +101,9 @@ while (s.totalDays <= days) {
   if (s.totalDays !== last) {
     last = s.totalDays
     const o = options(s), d = s.lastDay
-    if (last <= 5 || last % (days > 60 ? 10 : 5) === 0) console.log([last, real(), sim.parkLevel(s), d ? Math.round(d.forfaits + d.services) : 0, d?.riders ?? 0, Math.round(s.reputation), Math.round(s.money), o.length, `${OBJECTIVES.filter((x) => s.objectives[x.id]).length}/${OBJECTIVES.length}`].join(' | '))
+    if (last <= 5 || last % (days > 60 ? 10 : 5) === 0) console.log([last, real(), sim.parkLevel(s), d ? Math.round(d.forfaits + d.services) : 0, d?.riders ?? 0, Math.round(s.reputation), Math.round(s.money), o.length, `${OBJECTIVES.filter((x) => s.objectives[x.id]).length}/${OBJECTIVES.length}`, d ? topWoes(d, 2).map((w) => `${w.label} −${w.pts}`).join(', ') : ''].join(' | '))
     if (!o.length && !maxed) { maxed = true; console.log(`>>> plus rien à acheter au jour ${last}, ${real()} en ×1 (${(clock / 3600 / 4).toFixed(1)} h en ×4)`) }
   }
 }
+console.log('objectifs en cours :', activeObjectives(s).map((o) => o.title).join(' ; '))
 console.log(`pic de riders simultanés : ${peak} ; journée = ${DAY_REAL_SECONDS} s`)

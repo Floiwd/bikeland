@@ -1,4 +1,6 @@
-import { BUILDINGS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
+import { GROUPS, type Booking } from './bookings'
+import { ELEMENT_MAX, MANAGER_MAX, TALENTS } from './progress'
+import { BUILDINGS, ELEMENTS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
 
 export type Phase =
   | 'toCaisse' | 'queueCaisse' | 'atCaisse'
@@ -28,6 +30,7 @@ export interface Rider {
   skin?: string // sprite particulier (pro, star)
   pro?: boolean // coureur d'une compétition
   star?: string // rider star
+  book?: number // réservation de groupe
   n?: number // personnes représentées par ce rider quand l'affluence dépasse l'affichage (1 par défaut)
   sat: number
   pisteId?: string
@@ -63,6 +66,8 @@ export interface LotState {
 export interface DayStats {
   day: number
   riders: number
+  woes: Record<string, number> // points de satisfaction perdus, par cause
+  visits: number // visites terminées (base de la satisfaction moyenne)
   forfaits: number
   services: number
   lost: number // recette perdue (coffre plein)
@@ -105,9 +110,10 @@ export interface GameState {
   lastDay: DayStats | null
   history: { day: number; revenue: number; riders: number; sat: number }[]
   objectives: Record<string, 'claimed'>
-  stats: { riders: number; revenue: number; bestDay: number; races: number }
+  stats: { riders: number; revenue: number; bestDay: number; races: number; groups: number }
   prestige: { count: number; stars: number; earned: number; runRevenue: number; bestLevel: number; talents: Record<string, number> } // label et talents
   trophies: Record<string, number> // paliers obtenus
+  bookings: { offers: Booking[]; accepted: Booking[] } // réservations de groupes
   savedAt: number
   // runtime (non sauvegardé)
   riders: Rider[]
@@ -130,7 +136,7 @@ const building = (id: BuildingId): BuildingState => ({
   todayRevenue: 0,
 })
 
-export const emptyDay = (day: number): DayStats => ({ day, riders: 0, forfaits: 0, services: 0, lost: 0, satisfaction: 0, xp: 0 })
+export const emptyDay = (day: number): DayStats => ({ day, woes: {}, riders: 0, visits: 0, forfaits: 0, services: 0, lost: 0, satisfaction: 0, xp: 0 })
 
 export function newGame(): GameState {
   return {
@@ -168,9 +174,10 @@ export function newGame(): GameState {
     lastDay: null,
     history: [],
     objectives: {},
-    stats: { riders: 0, revenue: 0, bestDay: 0, races: 0 },
+    stats: { riders: 0, revenue: 0, bestDay: 0, races: 0, groups: 0 },
     prestige: { count: 0, stars: 0, earned: 0, runRevenue: 0, bestLevel: 1, talents: {} },
     trophies: {},
+    bookings: { offers: [], accepted: [] },
     savedAt: Date.now(),
     riders: [],
     nextId: 1,
@@ -182,6 +189,55 @@ export function newGame(): GameState {
     liftQueues: {},
     liftTimers: {},
   }
+}
+
+// ---------- Nettoyage d'une partie chargée ----------
+const num = (v: unknown, fallback: number, min = 0, max = Infinity) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback
+
+/** Remplace tout ce que le jeu ne connaît pas (élément, bâtiment ou niveau d'une autre version, nombre invalide). */
+function sanitize(s: GameState, base: GameState) {
+  for (const id of Object.keys(s.buildings) as BuildingId[]) {
+    const b = s.buildings[id]
+    b.levels = Object.fromEntries(BUILDINGS[id].upgrades.map((u) => [u.id, Math.floor(num(b.levels[u.id], 0, 0, u.costs.length))]))
+    b.pending = num(b.pending, 0)
+    b.lastDayRevenue = num(b.lastDayRevenue, 0)
+    b.todayRevenue = num(b.todayRevenue, 0)
+    b.mlv = Math.floor(num(b.mlv, 0, 0, MANAGER_MAX))
+    b.manager = b.manager === true
+  }
+  for (const p of PISTES) {
+    const st = s.pistes[p.id]
+    const saved = Array.isArray(st.slots) ? st.slots : []
+    st.slots = p.slots.map((_, i) => (ELEMENTS.some((e) => e.id === saved[i]) ? saved[i] : null))
+    st.lv = st.slots.map((e, i) => (e ? Math.floor(num(st.lv[i], 0, 0, ELEMENT_MAX)) : 0))
+    st.cond = num(st.cond, 100, 0, 100)
+    st.open = st.open === true || p.unlockCost === 0
+  }
+  const seen = new Set<string>()
+  for (const l of LOTS) {
+    const lot = s.lots[l.id]
+    lot.buildLeft = num(lot.buildLeft, 0)
+    const b = lot.building
+    // bâtiment inconnu ou en double : l'emplacement redevient libre
+    if (b && b !== 'parking' && (!BUILDINGS[b] || seen.has(b))) { lot.building = null; lot.buildLeft = 0 }
+    if (l.initial) { lot.owned = true; lot.building = l.initial; lot.buildLeft = 0 }
+    if (lot.building) seen.add(lot.building)
+  }
+  const pr = s.prestige
+  for (const k of ['count', 'stars', 'earned', 'runRevenue'] as const) pr[k] = num(pr[k], 0)
+  pr.bestLevel = num(pr.bestLevel, 1, 1)
+  pr.talents = Object.fromEntries(TALENTS.map((t) => [t.id, Math.floor(num(pr.talents[t.id], 0, 0, t.max))]).filter(([, l]) => l))
+  s.trophies = Object.fromEntries(Object.entries(s.trophies).map(([id, l]) => [id, Math.floor(num(l, 0))]))
+  s.time = num(s.time, base.time, OPEN_MIN)
+  s.reputation = num(s.reputation, base.reputation, 0, 100)
+  if (!Array.isArray(s.history)) s.history = []
+  if (!Array.isArray(s.news)) s.news = []
+  if (!Array.isArray(s.bookings.offers) || !Array.isArray(s.bookings.accepted)) s.bookings = base.bookings
+  for (const k of ['offers', 'accepted'] as const) s.bookings[k] = s.bookings[k].filter((b) => b && GROUPS.some((g) => g.id === b.type) && Number.isFinite(b.size) && Number.isFinite(b.price))
+  // un groupe présent au moment de la fermeture de la page a disparu avec elle
+  for (const b of s.bookings.accepted) b.left = 0
+  if (s.competition && !PISTES.some((p) => p.id === s.competition!.pisteId)) s.competition = null
 }
 
 // ---------- Sérialisation (le stockage lui-même est dans save.ts) ----------
@@ -196,7 +252,7 @@ export function serialize(s: GameState): string {
 export function deserialize(json: string): GameState | null {
   try {
     const data = JSON.parse(json)
-    if (!data || (data.version !== 1 && data.version !== 2)) return null
+    if (!data || !(Number.isInteger(data.version) && data.version >= 1)) return null
     const base = newGame()
     const s: GameState = { ...base, ...data, version: 2 }
     // un champ du mauvais type (copie abîmée, ancienne version) reprend sa valeur par défaut
@@ -231,6 +287,9 @@ export function deserialize(json: string): GameState | null {
     s.prestige = { ...base.prestige, runRevenue: s.stats.revenue, ...(data.prestige ?? {}) }
     s.prestige.talents = { ...(data.prestige?.talents ?? {}) }
     s.lastDay = data.lastDay ? { ...emptyDay(0), ...data.lastDay } : null
+    // anciennes parties : pas de compteur de visites, on repart du nombre de riders du jour
+    if (data.today && data.today.visits === undefined) s.today.visits = s.today.riders
+    sanitize(s, base)
     s.riders = []
     s.caisseQueue = []
     s.caisseServing = []

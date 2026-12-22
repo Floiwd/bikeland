@@ -62,8 +62,8 @@ export function applyPrestige(s: GameState, fresh: GameState): Result {
     runRevenue: 0, bestLevel: Math.max(s.prestige.bestLevel, levelOf(s.xp)),
   }
   const RESET = [
-    'xp', 'year', 'day', 'time', 'dayOver', 'reputation', 'price', 'priceHalf', 'weather', 'forecast', 'event', 'boost', 'crew', 'daily',
-    'competition', 'starToday', 'buildings', 'pistes', 'lots', 'rentalsToday', 'spawnAcc', 'groupDone', 'today', 'lastDay', 'history',
+    'xp', 'year', 'day', 'time', 'dayOver', 'reputation', 'price', 'priceHalf', 'weather', 'forecast', 'event', 'crew', 'daily',
+    'competition', 'bookings', 'starToday', 'buildings', 'pistes', 'lots', 'rentalsToday', 'spawnAcc', 'groupDone', 'today', 'lastDay', 'history',
     'riders', 'caisseQueue', 'caisseServing', 'navetteQueue', 'navette', 'serviceSlots', 'liftQueues', 'liftTimers',
   ] as const
   for (const k of RESET) (s as unknown as Record<string, unknown>)[k] = fresh[k]
@@ -105,6 +105,7 @@ export const TROPHIES: TrophyDef[] = [
   { id: 'elements', name: 'Shaper', what: 'niveaux d’éléments de piste', value: (s) => Object.values(s.pistes).reduce((a, p) => a + p.slots.reduce((x, e, i) => x + (e ? 1 + (p.lv[i] ?? 0) : 0), 0), 0), tiers: [4, 12, 22, 50, 90, 140, 190] },
   { id: 'gerants', name: 'Équipe soudée', what: 'niveaux de gérants', value: (s) => Object.values(s.buildings).reduce((a, b) => a + (b.manager ? 1 + b.mlv : 0), 0), tiers: [1, 5, 10, 25, 50, 80, 120] },
   { id: 'courses', name: 'Organisateur', what: 'courses organisées', value: (s) => s.stats.races, tiers: [1, 5, 15, 40, 100, 200] },
+  { id: 'groupes', name: 'Bon accueil', what: 'groupes ravis', value: (s) => s.stats.groups, tiers: [1, 5, 20, 60, 150, 400] },
   { id: 'vedettes', name: 'Repaire de stars', what: 'visites de stars', value: (s) => Object.values(s.stars).reduce((a, x) => a + x.visits, 0), tiers: [1, 5, 15, 40, 100, 250] },
   { id: 'labels', name: 'Bâtisseur de légende', what: 'nouveaux parcs lancés', value: (s) => s.prestige.count, tiers: [1, 3, 6, 10, 20, 35, 50] },
 ]
