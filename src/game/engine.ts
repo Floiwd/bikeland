@@ -297,12 +297,12 @@ export class Engine {
     return r
   }
   closeQuestion() { this.question = null; this.notify() }
-  descending: { id: string; run: Passage[]; rival: RivalToday | null; picks: number[] } | null = null // la descente du patron, figée au départ : minuit peut passer
-  openDescent(id: string) { this.descending = { id, run: descent(this.state, id), rival: rivalToday(this.state), picks: [] }; this.notify() }
+  descending: { id: string; run: Passage[]; rival: RivalToday | null; picks: number[]; fast: boolean } | null = null // la descente du patron, figée au départ : minuit peut passer
+  openDescent(id: string, fast = false) { this.descending = { id, run: descent(this.state, id), rival: rivalToday(this.state), picks: [], fast }; this.notify() }
   /** Un choix d'allure de plus. */
   pickLine(choice: number) { this.descending?.picks.push(choice); this.notify() }
   arrive() {
-    const d = this.descending, r = d && !descentDone(this.state) ? finishDescent(this.state, d.id, d.picks, d.run, d.rival) : null
+    const d = this.descending, r = d && !descentDone(this.state) ? finishDescent(this.state, d.id, d.picks, d.run, d.rival, d.fast) : null
     if (!r) return null
     haptic('success'); sfx(r.medal ? 'coin' : 'level')
     this.notify(); this.save()

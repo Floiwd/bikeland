@@ -129,9 +129,16 @@ export function outcomeText(s: GameState, p: Passage, choice: number, i: number)
   return list[(Math.abs(s.totalDays) + i) % list.length]
 }
 
+/** « À fond » : dès trois sans-faute au parc, quelques secondes pour lire et choisir. Mêmes gemmes, mais un sans-faute compte double sur la piste. */
+export const FAST_FROM = 3
+export const FAST_SECONDS = 9
+export const fastOpen = (s: GameState) => cleanDescents(s) >= FAST_FROM
+/** Trop tard : la piste choisit, et jamais bien. */
+export const hesitate = (p: Passage) => (p.right ? 0 : 1)
+
 export interface Result { time: number; shaper: number; name: string; medal: 0 | 1 | 2; gems: number; text: string; first: boolean; title: string | null; img: string; won: boolean }
 /** Fin de la descente : le chrono, la médaille et les gemmes. Rien si le jour est déjà pris ou si la descente n'est pas finie. */
-export function finishDescent(s: GameState, id: string, choices: number[], run = descent(s, id), rival: RivalToday | null = rivalToday(s)): Result | null {
+export function finishDescent(s: GameState, id: string, choices: number[], run = descent(s, id), rival: RivalToday | null = rivalToday(s), fast = false): Result | null {
   if (descentDone(s) || run.length < DESCENT_MIN || choices.length !== run.length || choices.some((c) => ![0, 1, 2].includes(c))) return null
   const all = run.map((p, i) => judge(p, choices[i])), lost = all.reduce((n, o) => n + LOST[o], 0)
   const t = PISTES.findIndex((p) => p.id === id), perfect = 38 + t * 5.3 + run.length * 6.4
@@ -141,10 +148,10 @@ export function finishDescent(s: GameState, id: string, choices: number[], run =
   c[DAY] = s.totalDays
   c['descente-n'] = descents(s) + 1
   c['descente-medaille'] = medal; c['descente-piste'] = t
-  const first = medal === 0 && !cleanOn(s, id)
-  if (medal === 0) c['descente-or:' + id] = cleanOn(s, id) + 1
+  const first = medal === 0 && !cleanOn(s, id), before = pilotRank(s, id)
+  if (medal === 0) c['descente-or:' + id] = cleanOn(s, id) + (fast ? 2 : 1)
   run.forEach((p, i) => { if (p.meet && all[i] === 'juste') c['rencontre:' + p.meet.img] = num(s, 'rencontre:' + p.meet.img) + 1 })
-  const rank = pilotRank(s, id), title = medal === 0 && PILOT[rank - 1]?.[0] === cleanOn(s, id) ? PILOT[rank - 1] : null
+  const rank = pilotRank(s, id), title = rank > before ? PILOT[rank - 1] : null
   // une seule hésitation suffit à laisser la victoire au shaper ; un champion a sa propre marge
   const won = lost < (rival?.margin ?? 1.2)
   s.gems += DESCENT_GEMS[medal]
