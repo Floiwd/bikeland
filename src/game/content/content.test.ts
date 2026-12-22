@@ -143,6 +143,7 @@ import { ALL_LIT, LIGHTS, LIGHT_IMG, RELIGHT, lightUp } from './lights'
 import { CAMPAIGNS, launchCampaign, nextCampaign, runningCampaign } from './campaigns'
 import { TILL_FINDS, tillFind } from './tillFinds'
 import { KEEPERS, keeperLine } from './keepers'
+import { KEEPER_DAYS } from './keepers2'
 import { MONTH_TALES, announceMonth, monthPull, monthTale } from './months'
 import { MOMENTS } from './landmarks2'
 import { LANDMARKS, again, landmarksSeen, placesOf, touchLandmark } from './landmarks'
@@ -5153,6 +5154,13 @@ describe('ceux qui veillent sur les lieux', () => {
     const names = [...Object.values(KEEPERS), ...Object.values(STAFF)].map((k) => k.name)
     expect(new Set(names).size).toBe(names.length)
     expect(keeperLine(newGame(), 'navette')).toBe(KEEPERS.navette!.lines[0])
+    expect(Object.keys(KEEPER_DAYS).sort()).toEqual(alone.sort())
+    const days = Object.values(KEEPER_DAYS).flat()
+    expect(new Set([...all, ...days]).size).toBe(all.length + days.length)
+    for (const t of days) expect(t.length, t).toBeLessThanOrEqual(130)
+    const s = newGame(), heard = new Set<string>()
+    for (s.totalDays = 1; s.totalDays <= 8; s.totalDays++) heard.add(keeperLine(s, 'secours'))
+    expect(heard.size).toBe(5)
   })
 })
 

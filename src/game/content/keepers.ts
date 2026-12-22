@@ -2,6 +2,7 @@
 import type { BuildingId } from '../data'
 import type { GameState } from '../state'
 import { houseStage } from './houseNames'
+import { KEEPER_DAYS } from './keepers2'
 
 export interface Keeper { name: string; role: string; lines: [string, string, string, string] }
 /** Une phrase par étape d'amélioration, comme les surnoms des bâtiments. */
@@ -27,7 +28,7 @@ export const KEEPERS: Partial<Record<BuildingId, Keeper>> = {
   telecabine: { name: 'Apolline', role: 'aux portes', lines: [
     'Attention à la fermeture. Attention à l’ouverture. Entre les deux, regardez dehors.',
     'J’ai compté : la montée dure exactement une chanson et demie.',
-    'Une dame a fait six tours sans descendre. Elle apprenait la vallée par cœur, avant de déménager.',
+    'Une dame a fait six tours sans descendre. Elle apprenait le paysage par cœur, avant de déménager.',
     'La cabine 9 ne monte plus à vide. J’y ai mis une plante. Elle adore l’altitude.',
   ] },
   toilettes: { name: 'Paulette', role: 'aux clés', lines: [
@@ -91,4 +92,9 @@ export const KEEPERS: Partial<Record<BuildingId, Keeper>> = {
     'Un soir, après le démontage, j’ai chanté. Pour les chaises. L’une d’elles a grincé en rythme.',
   ] },
 }
-export const keeperLine = (s: GameState, id: BuildingId) => KEEPERS[id]?.lines[houseStage(s, id)] ?? ''
+/** Un jour sur deux la phrase de l'étape, l'autre jour un petit rien de la journée. */
+export function keeperLine(s: GameState, id: BuildingId): string {
+  const keeper = KEEPERS[id], days = KEEPER_DAYS[id]
+  if (!keeper) return ''
+  return days && s.totalDays % 2 === 0 ? days[(s.totalDays / 2) % days.length] : keeper.lines[houseStage(s, id)]
+}
