@@ -100,7 +100,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
           <button className="btn danger wide" onClick={() => { void e.reset(); setConfirm(false); onClose() }}>Effacer cette montagne</button>
         </div>
       )}
-      <p className="muted small-print">Événements possibles : {EVENTS.map((x) => x.name).join(', ')}.</p>
+      <p className="muted small-print">{EVENTS.length} événements possibles selon la saison, la météo et la montagne.</p>
     </Sheet>
   )
 }

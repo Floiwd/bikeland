@@ -16,11 +16,11 @@ const avg = (s: GameState, k: 'revenue' | 'riders') => { const h = recent(s); re
 const round2 = (n: number) => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1); return Math.ceil(n / p) * p }
 export const SAT_GOAL = 80
 export const CONTRACTS: Record<ContractKind, KindDef> = {
-  riders: { name: 'Objectif affluence', partner: 'Office du tourisme', title: (n) => `Accueille ${n.toLocaleString('fr-FR')} riders`, value: (s) => s.stats.riders, target: (s) => round2(avg(s, 'riders') * CONTRACT_DAYS * 1.25), share: 1.5, gems: 10 },
-  recette: { name: 'Objectif recette', partner: 'Banque de la vallée', title: (n) => `Encaisse ${n.toLocaleString('fr-FR')} €`, value: (s) => s.stats.revenue, target: (s) => round2(avg(s, 'revenue') * CONTRACT_DAYS * 1.4), share: 2, gems: 10 },
-  satisfaction: { name: 'Label qualité', partner: 'Fédération de cyclisme', title: (n) => `Termine ${n} jours à ${SAT_GOAL} % de satisfaction ou plus`, value: (s) => s.contract.active?.days ?? 0, target: () => 7, share: 1.8, gems: 15 },
-  groupes: { name: 'Tourisme de groupe', partner: 'Agences de voyage', title: (n) => `Rends ${n} groupes heureux`, value: (s) => s.stats.groups, target: () => 4, share: 1.8, gems: 15 },
-  courses: { name: 'Saison de courses', partner: 'Marque de vélos', title: (n) => `Organise ${n} courses`, value: (s) => s.stats.races, target: () => 2, share: 1.5, gems: 12 },
+  riders: { name: 'Objectif affluence', partner: 'Office du tourisme', title: (n) => `Accueille ${n.toLocaleString('fr-FR')} riders`, value: (s) => s.stats.riders, target: (s) => round2(avg(s, 'riders') * CONTRACT_DAYS * 1.25), share: 1, gems: 10 },
+  recette: { name: 'Objectif recette', partner: 'Banque de la vallée', title: (n) => `Encaisse ${n.toLocaleString('fr-FR')} €`, value: (s) => s.stats.revenue, target: (s) => round2(avg(s, 'revenue') * CONTRACT_DAYS * 1.4), share: 1.3, gems: 10 },
+  satisfaction: { name: 'Label qualité', partner: 'Fédération de cyclisme', title: (n) => `Termine ${n} jours à ${SAT_GOAL} % de satisfaction ou plus`, value: (s) => s.contract.active?.days ?? 0, target: () => 7, share: 1.2, gems: 15 },
+  groupes: { name: 'Tourisme de groupe', partner: 'Agences de voyage', title: (n) => `Rends ${n} groupes heureux`, value: (s) => s.stats.groups, target: () => 4, share: 1.2, gems: 15 },
+  courses: { name: 'Saison de courses', partner: 'Marque de vélos', title: (n) => `Organise ${n} courses`, value: (s) => s.stats.races, target: () => 2, share: 1, gems: 12 },
 }
 /** Avancement du contrat en cours, borné au but. */
 export const contractProgress = (s: GameState) => {

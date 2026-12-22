@@ -1,0 +1,46 @@
+// Point d'entrée du contenu : appelé par la simulation au fil des journées.
+import { EVENTS, WORLD_ID, type EventDef } from '../data'
+import type { GameState } from '../state'
+import { isBuilt, monthIndex, parkLevel } from '../sim'
+import { writeReviews } from './guestbook'
+import { planDilemma, tickDilemma } from './dilemmas'
+import { seasonTheme } from './seasons'
+import { addJournal } from './state'
+
+const EVENT_CHANCE = 0.4
+const EVENT_REST = 6 // jours avant qu'un même événement revienne
+
+export const eventPossible = (s: GameState, e: EventDef) =>
+  (!e.months || e.months.includes(monthIndex(s)))
+  && (!e.weather || e.weather.includes(s.weather))
+  && (!e.world || e.world.includes(WORLD_ID))
+  && (!e.needs || isBuilt(s, e.needs))
+  && parkLevel(s) >= (e.level ?? 1)
+
+/** Tire l'événement du jour selon le mois, la météo, la montagne et le niveau du parc. */
+export function rollEvent(s: GameState): string | null {
+  if (Math.random() >= EVENT_CHANCE) return null
+  const list = EVENTS.filter((e) => eventPossible(s, e) && s.totalDays - (s.content.seen['ev-' + e.id] ?? -99) >= EVENT_REST)
+  let k = Math.random() * list.reduce((a, e) => a + (e.weight ?? 1), 0)
+  const ev = list.find((e) => (k -= e.weight ?? 1) <= 0)
+  if (!ev) return null
+  s.content.seen['ev-' + ev.id] = s.totalDays
+  return ev.id
+}
+
+export function contentStartDay(s: GameState) {
+  s.content.effects = s.content.effects.filter((e) => e.until >= s.totalDays)
+  planDilemma(s)
+  const theme = seasonTheme(s)
+  if (s.day === 1 && theme) {
+    s.news.push({ title: theme.name, text: `${theme.desc} ${theme.effect} toute la saison.`, img: theme.img })
+    addJournal(s, theme.name, theme.desc, 'ico-' + theme.img)
+  }
+}
+/** À la fermeture, avant la remise à zéro de la journée. */
+export function contentEndDay(s: GameState) {
+  writeReviews(s)
+}
+export function contentTick(s: GameState) {
+  tickDilemma(s)
+}

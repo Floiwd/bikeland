@@ -3,9 +3,11 @@ import { LEVEL_XP, levelOf } from '../../game/data'
 import { activeObjectives, claimable, isDone } from '../../game/objectives'
 import { dailyDef, dailyGems, dailyMoney } from '../../game/daily'
 import { trophiesReady } from '../../game/progress'
+import { CHRONICLE_LEVEL, chronicleReady } from '../../game/content/chronicles'
 import { useEngine } from '../context'
 import { icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
+import { ChronicleCard } from '../content/ChronicleCard'
 import { Tabs } from '../common/Tabs'
 import { LabelSection, TrophiesSection } from './Progression'
 import { PBar } from '../common/PBar'
@@ -27,7 +29,7 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Objectifs" img={icon('objectifs-liste')} onClose={onClose}
       tabs={<Tabs value={tab} onChange={setTab} items={[
-        { id: 'objectifs', label: 'Objectifs', ic: 'objectifs', badge: claimable(s) + daily },
+        { id: 'objectifs', label: 'Objectifs', ic: 'objectifs', badge: claimable(s) + daily + (lvl >= CHRONICLE_LEVEL && chronicleReady(s) ? 1 : 0) },
         { id: 'trophees', label: 'Trophées', ic: 'trophee-or', badge: trophiesReady(s) },
         ...(parc ? [{ id: 'parc' as const, label: 'Nouveau parc', ic: 'star' }] : []),
       ]} />}>
@@ -43,6 +45,7 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       <DailyCard />
+      <ChronicleCard engine={e} />
       {objs.length === 0 && <p className="muted">Tous les objectifs sont faits. Bravo !</p>}
       <ul className="objectives">
         {objs.map((o) => {

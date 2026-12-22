@@ -793,6 +793,258 @@
     0.5,
     1.0
    ]
+  },
+  "bascule": {
+   "file": "bascule.png",
+   "hd": "hd/bascule.png",
+   "w": 76,
+   "h": 52,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.635
+   ]
+  },
+  "tunnel": {
+   "file": "tunnel.png",
+   "hd": "hd/tunnel.png",
+   "w": 76,
+   "h": 56,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.661
+   ]
+  },
+  "racines": {
+   "file": "racines.png",
+   "hd": "hd/racines.png",
+   "w": 76,
+   "h": 54,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.648
+   ]
+  },
+  "baleine": {
+   "file": "baleine.png",
+   "hd": "hd/baleine.png",
+   "w": 76,
+   "h": 51,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.627
+   ]
+  },
+  "gue": {
+   "file": "gue.png",
+   "hd": "hd/gue.png",
+   "w": 76,
+   "h": 54,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.648
+   ]
+  },
+  "spirale": {
+   "file": "spirale.png",
+   "hd": "hd/spirale.png",
+   "w": 76,
+   "h": 60,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.683
+   ]
+  },
+  "hip": {
+   "file": "hip.png",
+   "hd": "hd/hip.png",
+   "w": 76,
+   "h": 52,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.635
+   ]
+  },
+  "escalier": {
+   "file": "escalier.png",
+   "hd": "hd/escalier.png",
+   "w": 76,
+   "h": 56,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.661
+   ]
+  },
+  "rampe": {
+   "file": "rampe.png",
+   "hd": "hd/rampe.png",
+   "w": 76,
+   "h": 63,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.698
+   ]
+  },
+  "resto": {
+   "file": "resto.png",
+   "hd": "hd/resto.png",
+   "w": 280,
+   "h": 226,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.502,
+    0.593
+   ]
+  },
+  "scene": {
+   "file": "scene.png",
+   "hd": "hd/scene.png",
+   "w": 270,
+   "h": 192,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.494,
+    0.55
+   ]
+  },
+  "spa": {
+   "file": "spa.png",
+   "hd": "hd/spa.png",
+   "w": 270,
+   "h": 210,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.492,
+    0.585
+   ]
+  },
+  "airbag": {
+   "file": "airbag.png",
+   "hd": "hd/airbag.png",
+   "w": 280,
+   "h": 210,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.514,
+    0.531
+   ]
+  },
+  "tyrolienne": {
+   "file": "tyrolienne.png",
+   "hd": "hd/tyrolienne.png",
+   "w": 250,
+   "h": 262,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.508,
+    0.674
+   ]
+  },
+  "musee": {
+   "file": "musee.png",
+   "hd": "hd/musee.png",
+   "w": 270,
+   "h": 217,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.489,
+    0.587
+   ]
+  },
+  "photo": {
+   "file": "photo.png",
+   "hd": "hd/photo.png",
+   "w": 260,
+   "h": 202,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.502,
+    0.572
+   ]
+  },
+  "telecabine": {
+   "file": "telecabine.png",
+   "hd": "hd/telecabine.png",
+   "w": 280,
+   "h": 231,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.535,
+    0.563
+   ]
+  },
+  "glacier": {
+   "file": "glacier.png",
+   "hd": "hd/glacier.png",
+   "w": 250,
+   "h": 183,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.486,
+    0.565
+   ]
   }
  },
  "background": {

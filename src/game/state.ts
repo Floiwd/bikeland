@@ -1,4 +1,5 @@
 import { CONTRACTS, type ActiveContract, type ContractOffer } from './contracts'
+import { mergeContent, newContent, type ContentState } from './content/state'
 import { GROUPS, type Booking } from './bookings'
 import { GEM_PERKS, ELEMENT_MAX, MANAGER_MAX, TALENTS } from './progress'
 import { BUILDINGS, ELEMENTS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
@@ -99,7 +100,7 @@ export interface GameState {
   boost: number // jours restants de boost d'affluence (gemmes)
   crew: boolean // équipe d'entretien des pistes
   autoPrice: boolean // tarif automatique (suit le prix juste)
-  competition: { pisteId: string; day: number; tier: number; done?: boolean } | null // course prévue
+  competition: { pisteId: string; day: number; tier: number; format?: string; done?: boolean } | null // course prévue
   lastCompetition: number // jour de la dernière course
   stars: Record<string, { visits: number; review?: string; day?: number }> // riders stars venus au parc
   starToday: string | null // star présente aujourd'hui
@@ -116,6 +117,7 @@ export interface GameState {
   history: { day: number; revenue: number; riders: number; sat: number }[]
   objectives: Record<string, 'claimed'>
   stats: { riders: number; revenue: number; bestDay: number; races: number; groups: number; contracts: number }
+  content: ContentState // histoires, décisions, journal (voir content/)
   prestige: { count: number; stars: number; earned: number; runRevenue: number; bestLevel: number; talents: Record<string, number> } // label et talents
   trophies: Record<string, number> // paliers obtenus
   contract: { offers: ContractOffer[]; active: ActiveContract | null } // contrat en cours et propositions
@@ -183,6 +185,7 @@ export function newGame(): GameState {
     history: [],
     objectives: {},
     stats: { riders: 0, revenue: 0, bestDay: 0, races: 0, groups: 0, contracts: 0 },
+    content: newContent(),
     prestige: { count: 0, stars: 0, earned: 0, runRevenue: 0, bestLevel: 1, talents: {} },
     trophies: {},
     gemPerks: {},
@@ -297,6 +300,7 @@ export function deserialize(json: string): GameState | null {
       s.day = ((data.day - 1) % 28) + 1
       s.totalDays = data.day
     }
+    s.content = mergeContent(data.content)
     s.today = { ...emptyDay(s.day), ...(data.today ?? {}) }
     s.stats = { ...base.stats, ...(data.stats ?? {}) }
     // parties d'avant le label : tout ce qui a été gagné compte pour le premier

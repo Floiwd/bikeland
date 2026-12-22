@@ -1,0 +1,287 @@
+import { describe, expect, it } from 'vitest'
+import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER } from '../data'
+import { deserialize, newGame, serialize } from '../state'
+import * as sim from '../sim'
+import { DILEMMAS, choiceCost, dilemmaById, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
+import { contentStartDay, eventPossible, rollEvent } from './index'
+import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
+import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
+import { STARS } from '../events'
+import { CHRONICLES, chronicleStep, finishChronicleChapter } from './chronicles'
+import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
+import { SEASON_THEMES, seasonTheme } from './seasons'
+import { closeSeason, courseFit, raceAllowed, recordRace, runRace, sponsorPro, standings } from './races'
+
+const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
+const exists = (k: string) => files.has(img(k))
+const img = (k: string) => `/public/art/${k.startsWith('ico-') ? 'ui/' : ''}${k}.png`
+
+describe('événements du jour', () => {
+  it('identifiants uniques et icônes présentes', () => {
+    expect(new Set(EVENTS.map((e) => e.id)).size).toBe(EVENTS.length)
+    for (const e of EVENTS) if (e.icon) expect(exists('ico-' + e.icon), e.icon).toBe(true)
+  })
+  it('chaque mois et chaque météo a au moins trois événements possibles dès le niveau 1', () => {
+    const s = newGame()
+    for (let m = 0; m < MONTHS.length; m++) for (const w of Object.keys(WEATHER)) {
+      s.day = 1 + m * 4
+      s.weather = w as typeof s.weather
+      expect(EVENTS.filter((e) => eventPossible(s, e)).length).toBeGreaterThanOrEqual(3)
+    }
+  })
+  it('un même événement ne revient pas avant six jours', () => {
+    const s = newGame()
+    const last: Record<string, number> = {}
+    for (s.totalDays = 1; s.totalDays < 400; s.totalDays++) {
+      const id = rollEvent(s)
+      if (!id) continue
+      if (last[id]) expect(s.totalDays - last[id]).toBeGreaterThanOrEqual(6)
+      last[id] = s.totalDays
+    }
+    expect(Object.keys(last).length).toBeGreaterThan(5)
+  })
+})
+
+describe('décisions', () => {
+  it('données valides : images, suites existantes, un choix gratuit ou bon marché', () => {
+    expect(new Set(DILEMMAS.map((d) => d.id)).size).toBe(DILEMMAS.length)
+    for (const d of DILEMMAS) {
+      expect(exists(d.img), d.img).toBe(true)
+      expect(d.choices.length).toBeGreaterThanOrEqual(2)
+      expect(Math.min(...d.choices.map((c) => c.cost ?? 0)), d.id).toBeLessThanOrEqual(0.05)
+      for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0]), o.then[0]).toBeTruthy()
+    }
+    const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
+    for (const d of DILEMMAS) if (d.followUp) expect(linked.has(d.id), d.id).toBe(true)
+  })
+  it('chaque issue s’applique sans casser l’état', () => {
+    for (const d of DILEMMAS) d.choices.forEach((c, i) => {
+      for (const rnd of [0, 0.999]) {
+        const s = newGame()
+        s.money = 1e6
+        s.content.dilemma = d.id
+        const cost = choiceCost(s, c)
+        const r = resolveDilemma(s, i, rnd)!
+        expect(r.cost).toBe(cost)
+        expect(Number.isFinite(s.money)).toBe(true)
+        expect(s.reputation).toBeLessThanOrEqual(100)
+        expect(s.content.dilemma).toBeNull()
+        expect(s.content.journal).toHaveLength(1)
+        outcomeChips(s, r.out)
+      }
+    })
+  })
+  it('refuse un choix trop cher, et la suite arrive le jour prévu', () => {
+    const s = newGame()
+    s.money = 0
+    s.content.dilemma = 'agriculteur'
+    expect(resolveDilemma(s, 0)).toBeNull()
+    expect(s.content.dilemma).toBe('agriculteur')
+    s.money = 5000
+    resolveDilemma(s, 0)
+    s.totalDays += 5
+    planDilemma(s)
+    expect(s.content.dilemmaNext).toBe('agriculteur2')
+    s.time = s.content.dilemmaAt
+    tickDilemma(s)
+    expect(s.content.dilemma).toBe('agriculteur2')
+  })
+  it('un effet augmente l’affluence puis se termine', () => {
+    const s = newGame()
+    s.reputation = 70
+    const before = sim.expectedRiders(s)
+    s.content.effects.push({ label: 'test', demand: 50, until: s.totalDays + 1 })
+    expect(sim.expectedRiders(s)).toBeGreaterThan(before * 1.4)
+    s.totalDays += 2
+    expect(activeEffects(s)).toHaveLength(0)
+    expect(sim.expectedRiders(s)).toBe(before)
+  })
+})
+
+describe('compatibilité des sauvegardes', () => {
+  it('une ancienne partie sans contenu se charge, une partie récente garde le sien', () => {
+    const old = JSON.parse(serialize(newGame()))
+    delete old.content
+    expect(deserialize(JSON.stringify(old))!.content.journal).toEqual([])
+    old.content = { journal: 'abîmé', flags: null, lastDilemma: 'x' }
+    expect(deserialize(JSON.stringify(old))!.content).toEqual(newGame().content)
+    const s = newGame()
+    s.content.dilemma = 'chien'
+    s.content.flags.mascotte = true
+    expect(deserialize(serialize(s))!.content).toEqual(s.content)
+  })
+})
+
+describe('histoires des stars', () => {
+  it('chaque star a quatre chapitres mesurables, tous réalisables dans un parc complet', () => {
+    expect(Object.keys(STORIES).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const s = newGame()
+    for (const id of Object.keys(STORIES)) {
+      expect(STORIES[id]).toHaveLength(STORY_LENGTH)
+      expect(currentChapter(s, id)).toBeUndefined() // pas encore venue
+      for (const c of STORIES[id]) { const [a, b] = c.progress(s); expect(b).toBeGreaterThan(0); expect(a).toBeLessThanOrEqual(b) }
+    }
+    for (const p of PISTES) {
+      const st = s.pistes[p.id]
+      st.open = true; st.lit = true
+      st.slots = st.slots.map((_, i) => ({ verte: ['virage', 'bosses'], bleue: ['bosses', 'table', 'virage', 'northshore'], rouge: ['northshore', 'rockgarden', 'drop', 'wallride', 'drop'], noire: ['northshore', 'rockgarden', 'drop', 'gap', 'wallride'] })[p.level][i % (p.level === 'verte' ? 2 : p.level === 'bleue' ? 4 : 5)])
+    }
+    const lots = Object.values(s.lots).filter((l) => !l.building)
+    ;(['cafe', 'snack', 'atelier', 'secours', 'ecole', 'pumptrack', 'lavage', 'toilettes', 'piquenique', 'location', 'bureau'] as const).forEach((b, i) => {
+      lots[i].building = b
+      for (const u of Object.keys(s.buildings[b].levels)) s.buildings[b].levels[u] = 3
+    })
+    s.content.counters.races = 3
+    s.lastDay = { ...s.today, riders: 400, satisfaction: 95 }
+    for (const id of Object.keys(STORIES)) {
+      s.stars[id] = { visits: 1 }
+      for (let k = 0; k < STORY_LENGTH; k++) expect(finishChapter(s, id, id), `${id} chapitre ${k + 1}`).toBeTruthy()
+      expect(isAmbassador(s, id)).toBe(true)
+      expect(finishChapter(s, id, id)).toBeNull()
+    }
+    expect(ambassadors(s)).toBe(6)
+    s.content.effects = []
+    expect(contentDemand(s)).toBeCloseTo(1.18)
+  })
+})
+
+describe('éléments de piste', () => {
+  it('chaque élément a une image, un style, et entre dans au moins un combo', () => {
+    for (const e of ELEMENTS) {
+      expect(exists(e.id), e.id).toBe(true)
+      expect(STYLE[e.id], e.id).toBeTruthy()
+      expect(COMBOS.some((c) => c.a.includes(e.id) || c.b.includes(e.id)), e.id).toBe(true)
+    }
+    expect(new Set(COMBOS.map((c) => c.name)).size).toBe(COMBOS.length)
+    // chaque combo doit être possible sur au moins un niveau de piste
+    for (const c of COMBOS) expect((['verte', 'bleue', 'rouge', 'noire'] as const).some((l) =>
+      [c.a, c.b].every((side) => side.some((id) => ELEMENTS.find((e) => e.id === id)!.levels.includes(l)))), c.name).toBe(true)
+  })
+  it('un élément bloqué demande le bon niveau du parc', () => {
+    const s = newGame()
+    s.money = 1e5
+    expect(sim.buyElement(s, 'lac', 0, 'bascule').ok).toBe(false)
+    s.xp = LEVEL_XP[2]
+    expect(sim.buyElement(s, 'lac', 0, 'bascule').ok).toBe(true)
+    expect(sim.buyElement(s, 'lac', 1, 'northshore').ok).toBe(true)
+    expect(sim.pisteCombos(s, 'lac').map((c) => c.name)).toContain('Équilibriste')
+  })
+})
+
+describe('compétitions', () => {
+  it('le tracé adapté au format paie mieux, et une course nocturne demande un éclairage', () => {
+    const s = newGame()
+    s.pistes.lac.slots = ['table', 'stepdown', 'hip', 'table']
+    expect(courseFit(s, 'lac', 'slopestyle')).toBeGreaterThan(courseFit(s, 'lac', 'enduro') + 0.4)
+    expect(raceAllowed(s, 'lac', 'nocturne')).toBeTruthy()
+    s.pistes.lac.lit = true
+    expect(raceAllowed(s, 'lac', 'nocturne')).toBeNull()
+    expect(raceAllowed(s, 'myrtilles', 'descente')).toBeTruthy()
+    expect(raceAllowed(s, 'myrtilles', 'xc')).toBeNull()
+  })
+  it('les spécialistes gagnent plus souvent, sans être imbattables', () => {
+    const wins: Record<string, number> = {}
+    for (let i = 0; i < 2000; i++) { const w = runRace('slopestyle')[0].name; wins[w] = (wins[w] ?? 0) + 1 }
+    expect(wins['Kenji Mori']).toBeGreaterThan(300)
+    expect(wins['Kenji Mori']).toBeLessThan(1500)
+    expect(Object.keys(wins).length).toBeGreaterThan(3)
+  })
+  it('une saison complète : course, points, prime du coureur parrainé, titre', () => {
+    const s = newGame()
+    s.xp = LEVEL_XP[6]
+    s.money = 1e5
+    const order = runRace('descente')
+    expect(sponsorPro(s, order[0].name).ok).toBe(true)
+    expect(sponsorPro(s, order[1].name).ok).toBe(false)
+    expect(sim.organizeCompetition(s, 'lac', 0, 'descente').ok).toBe(true)
+    const before = s.money
+    expect(recordRace(s, order, 1000)).toMatchObject({ place: 1, bonus: 300 })
+    expect(s.money).toBe(before + 300)
+    expect(standings(s)[0]).toEqual({ name: order[0].name, points: 25 })
+    const gems = s.gems
+    closeSeason(s, 1)
+    expect(s.gems).toBe(gems + 30)
+    expect(s.content.championship).toMatchObject({ points: {}, sponsored: null, palmares: [{ year: 1, name: order[0].name, sponsored: true }] })
+  })
+  it('une course se déroule du matin au podium dans la simulation', () => {
+    const s = newGame()
+    s.xp = LEVEL_XP[6]
+    s.money = 1e5
+    sim.organizeCompetition(s, 'lac', 0, 'enduro')
+    s.competition!.day = s.totalDays
+    s.time = 15.9 * 60
+    for (let i = 0; i < 400 && !s.competition!.done; i++) sim.tick(s, 0.05)
+    expect(s.content.championship.results).toHaveLength(1)
+    expect(s.content.counters.races).toBe(1)
+  })
+})
+
+describe('livre d’or et chroniques', () => {
+  it('trois avis chaque soir, liés à l’état du parc, sans répétition', () => {
+    const s = newGame()
+    expect(new Set(REVIEW_TEMPLATES.map((t) => t.id)).size).toBe(REVIEW_TEMPLATES.length)
+    s.lastDay = { ...s.today, riders: 60 }
+    const seen = new Set<string>()
+    for (let i = 0; i < 30; i++) {
+      s.totalDays++
+      writeReviews(s)
+      const day = s.content.guestbook.filter((r) => r.day === s.totalDays)
+      expect(day.length).toBeGreaterThan(0)
+      for (const r of day) { seen.add(r.id); expect(r.name).toBeTruthy(); expect(r.text).not.toContain('undefined') }
+    }
+    expect(seen).toContain('no-wc')
+    expect(seen).not.toContain('camping')
+    expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
+  })
+  it('chaque montagne a sa chronique complète, avec image', () => {
+    for (const c of Object.values(CHRONICLES)) {
+      expect(c.chapters).toHaveLength(CHRONICLE_LENGTH)
+      expect(exists(c.img)).toBe(true)
+      for (const ch of c.chapters) expect(ch.progress(newGame())[1]).toBeGreaterThan(0)
+    }
+  })
+  it('terminer un chapitre avance l’histoire une seule fois', () => {
+    const s = newGame()
+    expect(finishChronicleChapter(s)).toBeNull()
+    s.pistes.lac.slots = ['virage', 'bosses', 'table', 'virage']
+    expect(finishChronicleChapter(s)!.title).toBe('On se présente')
+    expect(chronicleStep(s)).toBe(1)
+  })
+})
+
+describe('bâtiments et terrains', () => {
+  it('chaque bâtiment a son image, et ceux qui encaissent ont un coffre et un gérant', () => {
+    for (const b of Object.values(BUILDINGS)) {
+      if (b.build) expect(exists(b.id), b.id).toBe(true)
+      for (const u of b.upgrades) expect(u.values.length, `${b.id} ${u.id}`).toBe(u.costs.length + 1)
+      if (b.perk?.sale) { expect(REVENUE_BUILDINGS).toContain(b.id); expect(b.managerCost).toBeGreaterThan(0); expect(sim.capOf(newGame(), b.id)).toBeGreaterThan(0) }
+    }
+    expect(new Set(LOTS.map((l) => l.id)).size).toBe(LOTS.length)
+  })
+  it('un terrain ajouté apparaît dans une ancienne sauvegarde', () => {
+    const old = JSON.parse(serialize(newGame()))
+    delete old.lots['l-x12']
+    delete old.buildings.spa
+    const s = deserialize(JSON.stringify(old))!
+    expect(s.lots['l-x12']).toEqual({ owned: false, building: null, buildLeft: 0 })
+    expect(s.buildings.spa.levels.bains).toBe(0)
+  })
+})
+
+describe('saisons à thème', () => {
+  it('pas de thème la première saison, puis un thème annoncé dont les effets comptent', () => {
+    const s = newGame()
+    expect(seasonTheme(s)).toBeNull()
+    const before = sim.expectedRiders(s)
+    s.year = 2
+    expect(seasonTheme(s)?.id).toBe('familles')
+    expect(sim.expectedRiders(s)).toBeGreaterThan(before)
+    contentStartDay(s)
+    expect(s.news.some((n) => n.title === 'L’année des familles')).toBe(true)
+    // un nouveau parc continue la série
+    s.year = 1
+    s.prestige.count = 2
+    expect(seasonTheme(s)?.id).toBe('shapers')
+    for (const t of SEASON_THEMES) expect(exists('ico-' + t.img), t.img).toBe(true)
+  })
+})
