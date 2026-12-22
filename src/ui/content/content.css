@@ -81,3 +81,8 @@
 div.event-box { margin: 10px 0; }
 .event-box.with-scene { display: flex; align-items: center; gap: 12px; }
 .event-box.with-scene img { width: 104px; flex: none; }
+
+/* souvenir gagné après une décision */
+.souvenir { display: flex; align-items: center; gap: 12px; background: #ffe9ad; border-radius: 14px; padding: 8px 12px; margin: 10px 0; text-align: left; }
+.souvenir img { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.story .souvenir p { margin: 0; font-size: 14px; text-align: left; }

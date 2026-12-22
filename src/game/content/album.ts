@@ -4,9 +4,10 @@ import { STARS } from '../events'
 import type { GameState } from '../state'
 import { isBuilt, pisteCombos } from '../sim'
 import { DILEMMAS } from './dilemmas'
+import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
 export interface AlbumItem { key: string; name: string; img: string; hint: string }
-export interface AlbumPage { id: string; name: string; items: AlbumItem[]; found: (s: GameState, key: string) => boolean }
+export interface AlbumPage { id: string; name: string; note?: string; items: AlbumItem[]; found: (s: GameState, key: string) => boolean }
 
 const levels = new Set(PISTES.map((p) => p.level))
 const elements = ELEMENTS.filter((e) => e.levels.some((l) => levels.has(l)))
@@ -15,6 +16,11 @@ const elName = (id: string) => elements.find((e) => e.id === id)?.name ?? ''
 const noted = (s: GameState, key: string) => !!s.content.album[key]
 
 export const ALBUM: AlbumPage[] = [
+  {
+    id: 'souvenirs', name: 'Vitrine des souvenirs', found: hasSouvenir,
+    note: `Certaines décisions laissent un objet au parc. Chacun attire ${SOUVENIR_DEMAND} % de visiteurs en plus, pour toujours.`,
+    items: SOUVENIRS.filter((x) => !x.world || x.world.includes(WORLD_ID)).map((x) => ({ key: x.from, name: x.name, img: 'souvenirs/' + x.img, hint: x.hint })),
+  },
   {
     id: 'elements', name: 'Éléments de piste', found: noted,
     items: elements.map((e) => ({ key: 'el-' + e.id, name: e.name, img: e.id, hint: e.parkLevel ? `Niveau ${e.parkLevel}` : 'À poser sur une piste' })),
