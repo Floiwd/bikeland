@@ -90,6 +90,7 @@ import { LOCAL_DILEMMAS } from './localDilemmas'
 import { MARTHE_DILEMMAS } from './martheDilemmas'
 import { TRACE_DILEMMAS } from './traceDilemmas'
 import { LOAN_DILEMMAS } from './loanDilemmas'
+import { LAST_DILEMMAS } from './lastDilemmas'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { PENPAL_DILEMMAS } from './penpalDilemmas'
@@ -336,7 +337,7 @@ describe('décisions', () => {
     }
   })
   it('les histoires à embranchements vont toujours jusqu’au bout, quels que soient les choix', () => {
-    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']]] as const) {
+    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']]] as const) {
       const ends = new Set<string>(), met = new Set<string>()
       const walk = (id: string, steps: number) => {
         met.add(id)
