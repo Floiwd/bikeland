@@ -277,6 +277,9 @@ describe('événements du jour', () => {
     s.reputation = 100
     for (const e of EVENTS.filter((x) => x.id.startsWith('bat-') && !isBuilt(s, x.needs!))) expect(eventPossible(s, { ...e, weather: undefined }), e.id).toBe(false)
   })
+  it('un jour gris a ses propres événements', () => {
+    for (const w of ['pluie', 'orage', 'nuageux'] as const) expect(EVENTS.filter((e) => e.weather?.includes(w) && !e.weather.includes('soleil')).length, w).toBeGreaterThanOrEqual(w === 'orage' ? 4 : 5)
+  })
   it('un même événement ne revient pas avant six jours', () => {
     const s = newGame()
     const last: Record<string, number> = {}

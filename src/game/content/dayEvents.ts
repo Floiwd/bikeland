@@ -2,7 +2,7 @@
 // Fichiers de données purs (types seulement), importé par data.ts.
 import { MORE_EVENTS } from './dayEvents2'
 import { ECHO_EVENTS } from './dayEvents3'
-import { BUILDING_EVENTS } from './dayEvents4'
+import { BUILDING_EVENTS, SKY_EVENTS } from './dayEvents4'
 import type { BuildingId, Weather, WorldId } from '../data'
 
 export interface EventDef {
@@ -122,4 +122,5 @@ export const DAY_EVENTS: EventDef[] = [
   ...MORE_EVENTS,
   ...ECHO_EVENTS,
   ...BUILDING_EVENTS,
+  ...SKY_EVENTS,
 ]
