@@ -22,6 +22,7 @@ import { HOLE_DILEMMAS } from './holeDilemmas'
 import { MARGAUX_DILEMMAS } from './margauxDilemmas'
 import { noteChoice } from './recall'
 import { FIRSTS, FIRST_DAY, FIRST_DILEMMAS } from './firstDilemmas'
+import { RESTARTS, RESTART_DILEMMAS } from './restartDilemmas'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { SEASON_DILEMMAS } from './seasonDilemmas'
 import { FAR_DILEMMAS } from './farDilemmas'
@@ -339,7 +340,7 @@ export const DILEMMAS: Dilemma[] = [
   },
   ...BUILDING_DILEMMAS, ...MORE_BUILDING_DILEMMAS, ...TRAIL_DILEMMAS, ...MOUNTAIN_SAGAS,
   ...LONG_DILEMMAS,
-  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...MORE_SEQUELS, ...MARTHE_DILEMMAS, ...TRACE_DILEMMAS, ...LOAN_DILEMMAS, ...CROSSED_DILEMMAS, ...LAST_DILEMMAS, ...HOLE_DILEMMAS, ...FIRST_DILEMMAS, ...MARGAUX_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS, ...LOCAL_DILEMMAS,
+  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...MORE_SEQUELS, ...MARTHE_DILEMMAS, ...TRACE_DILEMMAS, ...LOAN_DILEMMAS, ...CROSSED_DILEMMAS, ...LAST_DILEMMAS, ...HOLE_DILEMMAS, ...FIRST_DILEMMAS, ...RESTART_DILEMMAS, ...MARGAUX_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS, ...LOCAL_DILEMMAS,
   ...PENPAL_DILEMMAS, ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, ...DEED_DILEMMAS, ...TRIP_DILEMMAS, NAME_DILEMMA,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
@@ -389,6 +390,13 @@ export function planDilemma(s: GameState) {
   // le tout premier parc de chaque montagne : une décision dès le deuxième jour, avant midi
   if (s.totalDays === FIRST_DAY && !s.prestige.count && c.seen[FIRSTS[WORLD_ID]] === undefined) {
     c.dilemmaNext = FIRSTS[WORLD_ID]
+    c.dilemmaAt = 11.25 * 60
+    return
+  }
+  // les trois parcs suivants ont aussi la leur
+  const restart = s.prestige.count > 0 && s.year === 1 && s.day === FIRST_DAY ? RESTARTS[s.prestige.count - 1] : undefined
+  if (restart && c.seen[restart] === undefined) {
+    c.dilemmaNext = restart
     c.dilemmaAt = 11.25 * 60
     return
   }
