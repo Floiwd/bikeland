@@ -1,6 +1,7 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
 import { houseStage, noteHouse } from './content/houseNames'
 import { BRAVOS } from './content/bravos'
+import { PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './content/gestures'
 import { trophyTitle } from './content/trophyTitles'
 import { handKeys } from './content/farewell'
 import type { BuildingId, Constructible, Style } from './data'
@@ -346,7 +347,7 @@ export class Engine {
     const key = (c: sim.ComboHit) => c.name + ':' + (c.at ?? '')
     const before = new Set(sim.pisteCombos(this.state, pisteId).map(key))
     const funBefore = sim.pisteFun(this.state, pisteId)
-    const ok = this.apply(sim.buyElement(this.state, pisteId, slot, elementId), 'Aménagement construit')
+    const ok = this.apply(sim.buyElement(this.state, pisteId, slot, elementId), gesture(elementGesture(elementId)))
     if (ok) {
       const fresh = sim.pisteCombos(this.state, pisteId).filter((c) => !before.has(key(c)))
       if (fresh.length) {
@@ -363,11 +364,11 @@ export class Engine {
   }
   buyLot(id: string) { this.apply(sim.buyLot(this.state, id), 'Emplacement acheté : choisis quoi y construire') }
   construct(id: string, b: Constructible) {
-    const ok = this.apply(sim.construct(this.state, id, b), 'Chantier lancé !')
+    const ok = this.apply(sim.construct(this.state, id, b), gesture('chantier'))
     if (ok) sfx('build')
     if (ok) this.select({ type: 'building', id: b })
   }
-  rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }
+  rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), gesture('presse')) }
   careDog(id: Care) { const r = careDog(this.state, id); if (r) { this.notify(); this.save() } return r }
   planParty(slot: Slot, choice: number) { if (planParty(this.state, slot, choice)) { this.notify(); this.save() } }
   announceFeat(id: string, dare: number) { if (announce(this.state, id, dare)) { this.notify(); this.save() } }
@@ -399,14 +400,14 @@ export class Engine {
   }
   setProno(name: string) { if (setProno(this.state, name)) { this.notify(); this.save() } }
   sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }
-  organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), 'Course prévue demain ! Les riders vont affluer.') }
+  organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), gesture('course')) }
   lightPiste(id: string) { this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') }
-  repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), 'Piste remise en état') }
-  hireCrew() { this.apply(sim.hireCrew(this.state), 'Équipe d’entretien engagée') }
+  repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), gesture('repare')) }
+  hireCrew() { this.apply(sim.hireCrew(this.state), gesture('equipe')) }
   buyBoost() { this.apply(sim.buyBoost(this.state), `Campagne lancée : +50 % d’affluence pendant ${campaignDays(this.state)} jours`) }
-  exchangeGems() { this.apply(sim.exchangeGems(this.state), 'Gemmes échangées') }
+  exchangeGems() { this.apply(sim.exchangeGems(this.state), gesture('gemmes')) }
   claimDaily() {
-    if (claimDaily(this.state)) { haptic('success'); this.showToast('Défi du jour réussi !'); this.save() }
+    if (claimDaily(this.state)) { haptic('success'); this.showToast(gesture('defi')); this.save() }
     this.notify()
   }
   claim(id: string) {
@@ -440,16 +441,16 @@ export class Engine {
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
   buyUpgrade(b: BuildingId, up: string) {
     const before = houseStage(this.state, b)
-    if (this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite')) noteHouse(this.state, b, before)
+    if (this.apply(sim.buyUpgrade(this.state, b, up), gesture(upgradeGesture(up)))) noteHouse(this.state, b, before)
   }
   hireManager(b: BuildingId) { if (this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi')) introduce(this.state, b) }
-  signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), 'Contrat signé : tu as 10 jours') }
-  acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), 'Réservation acceptée : le groupe arrive demain') }
+  signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), gesture('contrat')) }
+  acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), gesture('groupe')) }
   storeBuilding(b: BuildingId) { if (this.apply(sim.storeBuilding(this.state, b), 'Bâtiment rangé : reconstruis-le où tu veux, ses améliorations sont gardées')) this.select(null) }
   trainManager(b: BuildingId) { if (this.apply(sim.trainManager(this.state, b), 'Gérant formé')) introduce(this.state, b) }
-  upgradeElement(pisteId: string, slot: number) { this.apply(sim.upgradeElement(this.state, pisteId, slot), 'Élément renforcé') }
-  buyGemPerk(id: PerkId) { this.apply(buyGemPerk(this.state, id), 'Avantage permanent acheté') }
-  buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), 'Talent amélioré') }
+  upgradeElement(pisteId: string, slot: number) { this.apply(sim.upgradeElement(this.state, pisteId, slot), gesture('renforce')) }
+  buyGemPerk(id: PerkId) { this.apply(buyGemPerk(this.state, id), PERK_LINES[id]) }
+  buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), TALENT_LINES[id]) }
   claimTrophy(id: string) {
     const title = trophyTitle(id, (this.state.trophies[id] ?? 0) + 1)
     this.apply(claimTrophy(this.state, id), `${title ? `« ${title[0]} »` : 'Trophée obtenu'} : +1 % de recettes`)
