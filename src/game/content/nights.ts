@@ -1,11 +1,11 @@
 // Le carnet de nuit : quand une piste éclairée reste ouverte le soir, il se passe parfois quelque chose que le jour ne voit pas.
 import type { GameState } from '../state'
-import { PISTES } from '../data'
+import { PISTES, WORLD_ID, type WorldId } from '../data'
 import { addJournal } from './state'
 
 /** `clear` : seulement par ciel dégagé, `rain` : seulement sous la pluie. `name` sert de titre à l'annonce et à la carte. */
-export interface Night { id: string; name: string; img: string; text: string; clear?: boolean; rain?: boolean }
-export const NIGHTS: Night[] = [
+export interface Night { id: string; name: string; img: string; text: string; clear?: boolean; rain?: boolean; world?: WorldId }
+export const ALL_NIGHTS: Night[] = [
   { id: 'frontale', name: 'La dernière lampe', img: 'histoires/nuit', text: 'Une seule lampe descend encore, très lentement. En bas, trois amis applaudissent chaque virage. C’était sa première nocturne.' },
   { id: 'bougies', name: 'La descente aux lanternes', img: 'histoires/bougies', text: 'Quelqu’un a accroché une lanterne à son guidon. Puis un autre. À vingt heures, la piste ressemblait à une guirlande qui rit.' },
   { id: 'etoiles', name: 'La dame au télescope', img: 'histoires/telescope', clear: true, text: 'Elle s’installe au bord de la piste et prête son télescope à qui passe. Un rider a vu Saturne. Il a oublié de redescendre.' },
@@ -13,7 +13,9 @@ export const NIGHTS: Night[] = [
   { id: 'bal', name: 'Le bal improvisé', img: 'histoires/concert', text: 'L’accordéon répétait, la file attendait. La file a dansé. Maurice a encaissé en rythme.' },
   { id: 'film', name: 'Le film muet', img: 'histoires/cinema', clear: true, text: 'Le son est tombé en panne à la première minute. Le public a fait les voix. Le méchant avait l’accent du village.' },
   { id: 'thermos', name: 'Le club du thermos', img: 'histoires/premiernuit', text: 'Quatre inconnus se sont assis sur le même tronc pour souffler. Une heure plus tard, ils avaient un nom de club et un trésorier.' },
-  { id: 'soupe', name: 'La soupe de minuit moins cinq', img: 'histoires/refuge', text: 'La gardienne du refuge a laissé la porte ouverte et la marmite pleine. Le parc fermait à vingt et une heures. La soupe, non.' },
+  { id: 'soupe', world: 'alpes', name: 'La soupe de minuit moins cinq', img: 'histoires/refuge', text: 'La gardienne du refuge a laissé la porte ouverte et la marmite pleine. Le parc fermait à vingt et une heures. La soupe, non.' },
+  { id: 'ondes', world: 'canyon', name: 'Une chanson pour personne', img: 'histoires/radiopirate', clear: true, text: 'Une radio inconnue a passé un vieux slow. Deux riders ont dansé sur le parking. À la fin, la voix a dit : « Bien joué, les deux. »' },
+  { id: 'tambours', world: 'ile', name: 'Les tambours de la plage', img: 'histoires/lanternes', clear: true, text: 'On les entend depuis le sommet. Les riders pédalent en rythme sans le savoir. En bas, tout le monde arrive sur le temps fort.' },
   { id: 'feu', name: 'Le feu d’artifice d’à côté', img: 'histoires/artifice', text: 'Le village tirait son feu d’artifice. Tous les riders se sont arrêtés au même virage. On l’appelle le balcon, depuis.' },
   { id: 'hibou', name: 'Le passager', img: 'nuits/hibou', text: 'Un hibou s’est posé sur le guidon à l’arrêt du haut. Il a regardé la piste, puis le rider, puis la piste. Il est reparti sans un mot, et sans payer son forfait.' },
   { id: 'filantes', name: 'Vingt-trois vœux', img: 'nuits/filantes', clear: true, text: 'Ils se sont allongés dans l’herbe pour compter les étoiles filantes. Vingt-trois. Tous ont fait le même vœu : que la navette attende.' },
@@ -29,6 +31,8 @@ export const NIGHTS: Night[] = [
   { id: 'fildor', name: 'Le fil d’or', img: 'nuits/fildor', rain: true, text: 'La brume est montée d’un coup après l’averse. Ils sont descendus l’un derrière l’autre, chacun suivant la lampe d’avant. D’en bas, on aurait dit que la montagne se recousait.' },
   { id: 'antenne', name: 'La voix de vingt heures', img: 'histoires/radio', text: 'La radio locale a dédié une chanson « à ceux qui descendent encore ». Toute la file a levé la main.' },
 ]
+/** Celles que l'on peut vivre sur cette montagne. */
+export const NIGHTS = ALL_NIGHTS.filter((n) => !n.world || n.world === WORLD_ID)
 export const NIGHT_HOUR = 19 * 60
 export const NIGHT_CHANCE = 0.4
 export const NIGHT_CHANCE_STARS = 0.7 // avec un observatoire

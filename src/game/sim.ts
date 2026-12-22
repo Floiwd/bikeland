@@ -1,5 +1,7 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
+import { starArrives } from './content/starReturns'
+import { tip } from './content/tips'
 import { rogerSays } from './content/dares'
 import { podiumImg } from './content/podiums'
 import {
@@ -449,7 +451,7 @@ export function buyBoost(s: GameState): Result {
   return { ok: true }
 }
 export const cashForGems = (s: GameState) =>
-  Math.max(500, Math.round(((s.lastDay ? s.lastDay.forfaits + s.lastDay.services : 1000) * 0.8) / 50) * 50)
+  Math.max(500, Math.round(((s.lastDay ? s.lastDay.forfaits + s.lastDay.services : 1000) * 0.3) / 50) * 50)
 export function exchangeGems(s: GameState): Result {
   if (s.gems < 10) return fail('Pas assez de gemmes')
   s.gems -= 10
@@ -605,10 +607,10 @@ function settleGroup(s: GameState, b: Booking) {
     s.gems += 2
     s.stats.groups++
     s.reputation = Math.min(100, s.reputation + 1)
-    s.news.push({ title: `${name} : ravis !`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus. Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.${groupLetter(s, b.type, true)}`, img: letterImg(b.type), minor: true })
+    s.news.push({ title: `${name} : ravis !`, text: `${sat} % de satisfaction (${b.minSat} attendus). Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.${groupLetter(s, b.type, true)}`, img: letterImg(b.type), minor: true })
   } else {
     s.reputation = Math.max(0, s.reputation - 3)
-    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus : pas de prime, réputation −3.${groupLetter(s, b.type, false)}`, img: letterImg(b.type), minor: true })
+    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction (${b.minSat} attendus) : pas de prime, réputation −3.${groupLetter(s, b.type, false)}`, img: letterImg(b.type), minor: true })
   }
 }
 function spawnGroup(s: GameState, b: Booking) {
@@ -812,7 +814,7 @@ export function tick(s: GameState, dt: number) {
       r.x += (Math.random() - 0.5) * 60
       goRide(s, r)
     }
-    if (racersMet(s) < AUTOGRAPHS.length) s.news.push({ title: 'Les coureurs repèrent la piste', text: 'Touche-les sur la carte pour faire connaissance avant le départ.', img: 'competition', minor: true })
+    if (racersMet(s) < AUTOGRAPHS.length && tip(s, 'coureurs')) s.news.push({ title: 'Les coureurs repèrent la piste', text: 'Touche-les sur la carte pour faire connaissance avant le départ.', img: 'competition', minor: true })
   }
   startFinal(s)
   firstDays(s)
@@ -832,7 +834,8 @@ export function tick(s: GameState, dt: number) {
     r.skin = starDef(id).sprite ?? id
     r.runsLeft = 4
     r.needs = ['pause']
-    s.news.push({ title: `${starDef(id).name} est au parc !`, text: `${starDef(id).bio}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`, img: 'portraits/' + id })
+    const known = starArrives(s, id)
+    s.news.push({ title: known ? `${starDef(id).name} est de retour !` : `${starDef(id).name} est au parc !`, text: known ? `${known} Spécialité : ${STAR_PERK[id].text}.` : `${starDef(id).bio}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`, img: 'portraits/' + id })
   }
 
   // --- arrivées des nocturnes ---

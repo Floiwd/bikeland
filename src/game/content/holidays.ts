@@ -37,7 +37,7 @@ export const HOLIDAY_GEMS = 5
 export const HOLIDAYS: Holiday[] = [
   { month: 2, day: 2, name: 'C’est la Chandeleur', img: 'histoires/cuisine', text: 'Concours de crêpes au parc. La plus haute est retombée sur un moniteur. Il a demandé du sucre.' },
   { month: 2, day: 14, name: 'La Saint-Valentin', img: 'histoires/duo', text: 'Aujourd’hui, on descend à deux. Un monsieur est venu avec son vélo. On les a laissés tranquilles.' },
-  { month: 3, day: 20, name: 'Le printemps est là', img: 'histoires/neige', text: 'La dernière plaque de neige a fondu à midi. L’équipe a observé une minute de silence, puis elle a sorti les pelles.' },
+  { month: 3, day: 20, name: 'Le printemps est là', img: 'histoires/essaim', text: 'La première abeille a fait trois fois le tour de la caisse. Maurice lui a trouvé un tarif réduit.' },
   { month: 4, day: 1, name: 'La piste carrée', img: 'histoires/perroquet', text: 'Dès aujourd’hui, tous les virages seront à angle droit. Merci de votre compréhension. (Regarde la date.)' },
   { month: 5, day: 1, name: 'Un brin de muguet', img: 'histoires/benevoles', text: 'Chaque rider a reçu un brin. À l’arrivée, on a surtout récolté des tiges, et beaucoup de sourires.' },
   { month: 6, day: 3, name: 'Journée mondiale du vélo', img: 'histoires/sansmoteur', text: 'Le monde entier fête le vélo. Ici, on n’a rien changé au programme.' },

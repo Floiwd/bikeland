@@ -22,6 +22,9 @@ import { HuntBar } from './content/Treasure'
 import { RaceBar } from './content/RaceBar'
 import { isLive } from '../game/content/raceLive'
 import { Asking } from './content/Asking'
+import { Descent } from './content/Descent'
+import { Orders } from './content/Orders'
+import { Repairs } from './content/Repairs'
 import { Decision } from './content/Decision'
 
 export default function App() {
@@ -52,6 +55,9 @@ export default function App() {
       {free && s.dayOver > 0 && s.lastDay && <DayEnd />}
       <Decision engine={e} hidden={!free || teaching || s.dayOver > 0} />
       {s.dayOver <= 0 && <Asking engine={e} />}
+      {s.dayOver <= 0 && <Descent engine={e} />}
+      {s.dayOver <= 0 && <Repairs engine={e} />}
+      {s.dayOver <= 0 && <Orders engine={e} />}
       <Tutorial />
       {free && s.dayOver <= 0 && !e.welcome && e.levelUp && <LevelUp up={e.levelUp} />}
       <Welcome />

@@ -1,4 +1,6 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { claimMonthGoal, monthGoal } from './content/monthGoals'
+import { upgradeTale } from './content/upgradeTales'
 import { touchLandmark } from './content/landmarks'
 import { tillFind } from './content/tillFinds'
 import { launchCampaign } from './content/campaigns'
@@ -22,6 +24,10 @@ import { introduce } from './content/staff'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
+import { finishOrders, orders, type Order } from './content/orders'
+import { bikes, finishRepairs, type BenchId, type Bike } from './content/repairs'
+import { rivalToday, type RivalToday } from './content/rivals'
+import { descent, descentDone, finishDescent, type Passage } from './content/descent'
 import { answer, isAsking, question, type Question } from './content/askers'
 import { GROUP_PHOTO_GEMS, shootGroup } from './content/groupPhoto'
 import { lastPage } from './content/memoirs'
@@ -41,6 +47,8 @@ import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
 import { findItem } from './content/lostfound'
 import { setParkName } from './content/parkname'
+import { closeSeason } from './content/races'
+import { announceTheme } from './content/seasons'
 import { writePage } from './content/yearbook'
 import { UNMASKED, isInspector, unmask } from './content/guide'
 import { pickSurprise } from './content/surprises'
@@ -286,6 +294,49 @@ export class Engine {
     return r
   }
   closeQuestion() { this.question = null; this.notify() }
+  descending: { id: string; run: Passage[]; rival: RivalToday | null; picks: number[] } | null = null // la descente du patron, figée au départ : minuit peut passer
+  openDescent(id: string) { this.descending = { id, run: descent(this.state, id), rival: rivalToday(this.state), picks: [] }; this.notify() }
+  /** Un choix d'allure de plus. */
+  pickLine(choice: number) { this.descending?.picks.push(choice); this.notify() }
+  arrive() {
+    const d = this.descending, r = d && !descentDone(this.state) ? finishDescent(this.state, d.id, d.picks, d.run, d.rival) : null
+    if (!r) return null
+    haptic('success'); sfx(r.medal ? 'coin' : 'level')
+    this.notify(); this.save()
+    return r
+  }
+  repairing: { id: BenchId; run: Bike[]; picks: number[] } | null = null // les trois vélos de l'atelier, ou les trois blessés du poste
+  openRepairs(id: BenchId = 'atelier') { this.repairing = { id, run: bikes(this.state, id), picks: [] }; this.notify() }
+  pickFault(choice: number) { this.repairing?.picks.push(choice); this.notify() }
+  endRepairs() {
+    const d = this.repairing, r = d && finishRepairs(this.state, d.run, d.picks, d.id)
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  serving: { run: Order[]; picks: number[][]; at: number; step: 'ecoute' | 'sert' | 'suite' } | null = null // le coup de feu, au snack
+  openOrders() { this.serving = { run: orders(this.state), picks: [[]], at: 0, step: 'ecoute' }; this.notify() }
+  hearOrder() { if (this.serving) this.serving.step = 'sert'; this.notify() }
+  /** Pose une chose de plus sur le plateau ; le plateau plein part tout de suite. */
+  serve(choice: number) {
+    const d = this.serving
+    if (!d || d.step !== 'sert') return
+    d.picks[d.at].push(choice)
+    if (d.picks[d.at].length === d.run[d.at].lines.length) d.step = 'suite'
+    this.notify()
+  }
+  nextOrder() { const d = this.serving; if (d) { d.at++; d.picks.push([]); d.step = 'ecoute' } this.notify() }
+  endOrders() {
+    const d = this.serving, r = d && finishOrders(this.state, d.run, d.picks)
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeOrders() { this.serving = null; this.notify() }
+  closeRepairs() { this.repairing = null; this.notify() }
+  closeDescent() { this.descending = null; this.notify() }
   private greeted = { id: 0, turn: 0 }
   /** Un tap sur un rider : il dit ce qu'il pense. Renvoie faux si personne n'est sous le doigt. */
   /** Touche l'animal du jour sur la carte : une photo dans le carnet. */
@@ -502,6 +553,10 @@ export class Engine {
     const gems = claimRounds(this.state)
     if (gems) { haptic('success'); sfx('coin'); this.showToast(`Tour du parc terminé : +${gems} gemmes${lastPage(this.state) ? ' et une page de mémoires' : ''}`); this.notify(); this.save() }
   }
+  claimMonth() {
+    const done = monthGoal(this.state)?.done, gems = claimMonthGoal(this.state)
+    if (gems) { haptic('success'); sfx('coin'); this.showToast(`${done} +${gems} gemmes`); this.notify(); this.save() }
+  }
   claimDaily() {
     if (claimDaily(this.state)) { haptic('success'); this.showToast(gesture('defi')); this.save() }
     this.notify()
@@ -537,7 +592,10 @@ export class Engine {
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
   buyUpgrade(b: BuildingId, up: string) {
     const before = houseStage(this.state, b)
-    if (this.apply(sim.buyUpgrade(this.state, b, up), gesture(upgradeGesture(up)))) noteHouse(this.state, b, before)
+    const r = sim.buyUpgrade(this.state, b, up)
+    const max = BUILDINGS[b].upgrades.find((u) => u.id === up)!.costs.length
+    const tale = r.ok ? upgradeTale(b, up, this.state.buildings[b].levels[up], max) : undefined
+    if (this.apply(r, tale ?? gesture(upgradeGesture(up)))) noteHouse(this.state, b, before)
   }
   hireManager(b: BuildingId) { if (this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi')) introduce(this.state, b) }
   signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), gesture('contrat')) }
@@ -565,6 +623,7 @@ export class Engine {
     if (!canPrestige(this.state).ok) return
     await snapshotNow(this.state, 'Avant le nouveau parc')
     const gain = prestigeStars(this.state)
+    closeSeason(this.state, this.state.year, true)
     const page = writePage(this.state, true)
     if (!this.apply(applyPrestige(this.state, newGame()))) return
     this.lastLevel = 1
@@ -572,6 +631,7 @@ export class Engine {
     this.building.clear()
     this.showBanner('Nouveau parc !', `Ta renommée te suit : +${gain} étoiles à dépenser dans les talents.`)
     handKeys(this.state)
+    announceTheme(this.state, true)
     if (page?.awards?.length) this.state.news.push({ title: 'Les Casques d’or', text: `Avant de partir, ton ancien parc a remis ses prix. ${page.awards[0].prize} : ${page.awards[0].winner}. La suite est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
     this.state.news.push({ title: 'Un panneau à repeindre ?', text: 'Nouveau parc, même nom ou nouveau nom : il s’écrit en haut du Menu. L’ancien garde le sien, et t’enverra des cartes postales.', img: 'histoires/panneau' })
   }

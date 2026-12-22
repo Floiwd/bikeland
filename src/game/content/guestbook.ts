@@ -42,7 +42,7 @@ const T: Template[] = [
   { id: 'worn', stars: 2, text: (s) => `${worst(s).name} est complètement défoncée. Mes poignets demandent une pause, et moi un râteau.`, when: (s) => s.pistes[worst(s).id].cond < 50, weight: 4 },
   { id: 'pricey', stars: 2, text: (s) => `${s.price} € la journée, tout de même. J’ai compté mes descentes pour rentabiliser.`, when: (s) => s.price > fairPrice(s) * 1.2, weight: 4 },
   { id: 'cheap', stars: 5, text: (s) => `${s.price} € pour tout ça ? N’en parlez à personne, ils vont augmenter.`, when: (s) => s.price < fairPrice(s) * 0.85, weight: 3 },
-  { id: 'empty-slots', stars: 3, text: (s) => `${best(s).name} a du potentiel, mais il manque encore des modules. On sent que ça va venir.`, when: (s) => !s.pistes[best(s).id].slots.every(Boolean), weight: 2 },
+  { id: 'empty-slots', stars: 3, text: (s) => `${best(s).name}, ça a du potentiel, mais il manque encore des modules. On sent que ça va venir.`, when: (s) => !s.pistes[best(s).id].slots.every(Boolean), weight: 2 },
   { id: 'wait-bus', stars: 2, text: 'La navette est sympa, mais je connais maintenant le prénom de toute la file d’attente.', when: (s) => (s.lastDay?.riders ?? 0) > 120 && s.buildings.navette.levels.places < 2, weight: 2 },
   { id: 'wait-desk', stars: 2, text: 'Un seul guichet pour autant de monde ! Ma glace a fondu, et je ne l’avais même pas encore achetée.', when: (s) => (s.lastDay?.riders ?? 0) > 90 && s.buildings.caisse.levels.guichets < 1, weight: 2 },
   // ce qui va bien

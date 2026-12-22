@@ -10,9 +10,12 @@ import { ManagerTraining, StoreBuilding } from './Progression'
 import { STAFF } from '../../game/content/staff'
 import { contentImg } from '../content/img'
 import { clientBook } from '../../game/content/clients'
+import { upgradeTale } from '../../game/content/upgradeTales'
 import { seenHere } from '../../game/content/seenHere'
 import { fr } from '../content/text'
 import { KEEPERS, keeperLine } from '../../game/content/keepers'
+import { OrdersCall } from '../content/Orders'
+import { RepairsCall } from '../content/Repairs'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
 
@@ -42,6 +45,8 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
         <div><b>{queue}</b><span>{id === 'caisse' || id === 'navette' || id === 'telesiege' || id === 'teleski' ? 'en file' : 'clients'}</span></div>
       </div>
       <p className="seen-here">{fr(seenHere(s, id))}</p>
+      {id === 'snack' && <OrdersCall engine={e} />}
+      {(id === 'atelier' || id === 'secours') && <RepairsCall engine={e} id={id} />}
       {def.managerCost && !bs.manager && (
         <div className="pending">
           <div><b>Coffre : {eur(bs.pending)}</b> <span className="muted">/ {eur(cap)}</span><PBar v={bs.pending / cap} color={bs.pending >= cap ? '#e5533d' : undefined} /></div>
@@ -59,7 +64,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
               <div className="grow">
                 <b>{u.name}</b>
                 <span className="muted">{num(u.values[lvl])}{u.unit}{!max && <> → <b className="up">{num(u.values[lvl + 1])}{u.unit}</b></>}</span>
-                {u.costs.length <= 5
+                {max ? <span className="small">{fr(upgradeTale(id, u.id, lvl, u.costs.length) ?? '')}</span> : u.costs.length <= 5
                   ? <span className="dots">{u.costs.map((_, i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</span>
                   : <span className="lvl-bar"><PBar v={lvl / u.costs.length} /><em>{lvl}/{u.costs.length}</em></span>}
               </div>

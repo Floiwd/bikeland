@@ -4,6 +4,7 @@ import { useEngine } from '../context'
 import { contentImg } from '../content/img'
 import { Crew } from '../content/Crew'
 import { Dog } from '../content/Dog'
+import { Games } from '../content/Games'
 import { Duel } from '../content/Duel'
 import { Trips } from '../content/Trips'
 import { Treasure } from '../content/Treasure'
@@ -43,6 +44,7 @@ export function ViePane() {
   return (
     <>
       <Rounds engine={e} />
+      <Games engine={e} />
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
       {empty && <div className="event-box with-scene calm"><img src={contentImg('histoires/carnet')} alt="" /><p><b>Une page blanche</b> · Les premières histoires du parc s’écriront ici : avis des visiteurs, gazette, rencontres.</p></div>}
       <Crew engine={e} />

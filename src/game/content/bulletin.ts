@@ -2,6 +2,7 @@
 import { WORLD_ID, type Weather, type WorldId } from '../data'
 import { fairPrice } from '../sim'
 import type { GameState } from '../state'
+import { MORE_BULLETIN, MORE_TILL } from './daily2'
 
 export interface Presenter { name: string; about: string; says: Record<Weather, { img: string; lines: [string, string, string] }> }
 export const BULLETIN: Record<WorldId, Presenter> = {
@@ -35,10 +36,10 @@ const pick = <T,>(list: readonly T[], day: number) => list[Math.max(0, Math.floo
 export const bulletin = (s: GameState, world: WorldId = WORLD_ID) => {
   const p = BULLETIN[world]
   const w = p.says[s.forecast]
-  return { name: p.name, about: p.about, img: w.img, line: pick(w.lines, s.totalDays) }
+  return { name: p.name, about: p.about, img: w.img, line: pick([...w.lines, ...MORE_BULLETIN[world][s.forecast]], s.totalDays) }
 }
 export const priceMood = (s: GameState): PriceMood => {
   const diff = s.price - fairPrice(s)
   return diff > 3 ? 'haut' : diff < -3 ? 'bas' : 'juste'
 }
-export const tillTalk = (s: GameState) => pick(TILL_TALK[priceMood(s)], s.totalDays)
+export const tillTalk = (s: GameState) => { const m = priceMood(s); return pick([...TILL_TALK[m], ...MORE_TILL[m]], s.totalDays) }

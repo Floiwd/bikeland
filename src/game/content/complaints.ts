@@ -1,7 +1,8 @@
 // Entendu hier : la réclamation d'un rider pour chaque chose qui a déplu, telle qu'il l'a dite en partant.
 import type { GameState } from '../state'
+import { MORE_COMPLAINTS, MORE_NOTHING } from './daily2'
 
-export const COMPLAINTS: Record<string, string[]> = {
+const FIRST: Record<string, string[]> = {
   'file:caisse': ['J’ai connu mon voisin de file. Je suis invité à son anniversaire.', 'J’étais jeune quand je suis entré dans cette file.', 'J’avais mon billet en main. Il a eu le temps de faire des plis.'],
   'file:navette': ['La navette est partie sans moi. Deux fois. À la troisième, elle m’a fait signe.', 'J’ai attendu si longtemps que mon vélo s’est assis.', 'On a chanté dans la file. On a fini par connaître les couplets.'],
   'file:telesiege': ['Le télésiège, je l’ai surtout vu passer.', 'J’ai compté les sièges. Il y en a plus que de places devant moi.', 'Avec mon voisin, on a parié sur l’heure du départ. On a perdu tous les deux.'],
@@ -21,7 +22,9 @@ export const COMPLAINTS: Record<string, string[]> = {
   meteo: ['Il a plu dans mes chaussures, puis dans mes poches, puis dans mon enthousiasme.', 'J’avais pris de la crème solaire. Elle a beaucoup ri.', 'Le ciel n’a pas été très professionnel.'],
   ennui: ['Je suis descendu, et voilà. J’attendais la suite.', 'Tout droit, puis tout droit. À la fin, un virage. J’ai pleuré de joie.', 'J’ai eu le temps de penser à mes impôts.'],
 }
+export const COMPLAINTS: Record<string, string[]> = Object.fromEntries(Object.entries(FIRST).map(([k, l]) => [k, [...l, ...MORE_COMPLAINTS[k]]]))
 export const NOTHING_WRONG = [
+  ...MORE_NOTHING,
   'Rien à signaler, les riders sont repartis contents.',
   'Rien. La boîte à réclamations contenait un merci et un bonbon.',
   'Personne ne s’est plaint. Un monsieur a essayé, puis il a souri.',

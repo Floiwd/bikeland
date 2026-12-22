@@ -4,10 +4,11 @@ import type { BuildingId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt } from '../sim'
 import { hasDog } from './dog'
+import { MORE_DOG, MORE_PLAIN, MORE_SCENES, MORE_STAFF } from './evenings2'
 import { goodnight } from './goodnights'
 import { STAFF } from './staff'
 
-export const EVENING_STAFF: Partial<Record<BuildingId, string[]>> = {
+const STAFF_WORDS: Partial<Record<BuildingId, string[]>> = {
   caisse: ['La caisse est juste. Je l’ai recomptée pour le plaisir.', 'Quelqu’un m’a dit “à demain”. Il n’a pas de forfait. J’attends de voir.', 'J’ai souri trois fois aujourd’hui. Je note, pour les archives.'],
   cafe: ['Il reste un café. Il est là depuis midi. Il a pris de l’assurance.', 'J’ai dessiné un vélo dans la mousse. On m’a félicité pour le hérisson.', 'La machine dort. Parlez bas.'],
   location: ['Tous les vélos sont rentrés. Un seul a pleuré.', 'Un casque est revenu avec un autocollant de pirate. Je le laisse.', 'Brigitte vous salue. Elle penche un peu.'],
@@ -27,11 +28,12 @@ export const EVENING_STAFF: Partial<Record<BuildingId, string[]>> = {
   spa: ['Le bain chaud est vide. Je dis cela sans aucune arrière-pensée.', 'Quelqu’un a dormi deux heures dans le hammam. Il est parfaitement repassé.', 'Tous les mollets du parc vous remercient. Ils me l’ont chuchoté.'],
   observatoire: ['Le ciel ouvre dans une heure. Entrée gratuite, vue imprenable.', 'Un petit a trouvé la Grande Ourse avant moi. Je l’embauche en 2040.', 'Éteignez en partant. La Voie lactée n’aime pas la concurrence.'],
 }
+export const EVENING_STAFF = Object.fromEntries(Object.entries(STAFF_WORDS).map(([b, l]) => [b, [...l, ...MORE_STAFF[b as BuildingId]!]])) as Partial<Record<BuildingId, string[]>>
 export interface Evening { who: string; img: string; text: string }
 interface Scene { id: string; img: string; when: (s: GameState) => boolean; lines: string[]; often?: true }
 const before = (s: GameState) => s.history[s.history.length - 2]
 /** Du plus rare au plus courant : la première scène qui convient est la bonne. */
-export const EVENING_SCENES: Scene[] = [
+const SCENES: Scene[] = [
   { id: 'course', img: 'histoires/podium-relais', when: (s) => !!s.competition?.done && s.lastCompetition === s.totalDays, lines: ['On démonte le podium. Quelqu’un dort sur la deuxième marche.', 'Il y a encore des confettis dans le café. Personne ne s’en plaint.', 'La banderole d’arrivée est rangée. Trois enfants la franchissent encore, sans elle.'] },
   { id: 'record', img: 'histoires/tutu', when: (s) => s.history.length > 1 && s.lastDay!.riders > 0 && s.history.slice(0, -1).every((d) => d.riders < s.lastDay!.riders), lines: ['Jamais vu autant de monde. Le portail a chaud.', 'Plus une place au parking. On a garé un vélo dans un arbre, il a l’air bien.', 'Record de visiteurs. L’équipe est assise par terre, avec le sourire.'] },
   { id: 'orage', img: 'histoires/bougies', when: (s) => s.weather === 'orage', lines: ['L’orage s’éloigne. Il a gardé un parasol en souvenir.', 'Tout le monde s’est serré sous le même toit. Il en est sorti deux amitiés et un rhume.', 'Le tonnerre a applaudi une chute. C’était mérité.'] },
@@ -40,9 +42,10 @@ export const EVENING_SCENES: Scene[] = [
   { id: 'grognons', img: 'histoires/file', when: (s) => s.lastDay!.satisfaction < 50 && s.lastDay!.riders > 0, lines: ['Journée difficile. La montagne, elle, n’a rien dit.', 'On a entendu quelques soupirs. Demain, on leur trouvera une réponse.', 'Les files étaient longues. Les visages aussi.'] },
   { id: 'calme', img: 'histoires/parkingvide', when: (s) => !!before(s) && s.lastDay!.riders < before(s).riders * 0.7, lines: ['Journée tranquille. On a entendu pousser l’herbe.', 'Peu de monde aujourd’hui. Un écureuil en a profité pour visiter.', 'Le chemin est resté propre. On a presque hâte qu’il soit sale.'] },
 ]
+export const EVENING_SCENES = SCENES.map((x) => ({ ...x, lines: [...x.lines, ...MORE_SCENES[x.id]] }))
 const CLOSE = 'histoires/carnet'
-export const EVENING_PLAIN = ['Le portail grince une dernière fois. Il faudrait l’huiler. On s’y est attaché.', 'Le soleil passe derrière la crête. Les pistes refroidissent doucement.', 'Une gourde oubliée, un gant orphelin, et le silence. Bonne journée.', 'On balaie, on ferme, on regarde une minute de plus. C’est la meilleure.', 'Quelques traces de pneus au portail. Elles vont toutes dans le bon sens.']
-export const EVENING_DOG = ['Dérailleur a fait le tour du parc. Tout est en ordre, sauf une saucisse.', 'Dérailleur dort en travers de l’entrée. Officiellement, il monte la garde.', 'Dérailleur a rapporté un gant. Puis l’autre. Puis un troisième, on enquête.']
+export const EVENING_PLAIN = ['Le portail grince une dernière fois. Il faudrait l’huiler. On s’y est attaché.', 'Le soleil passe derrière la crête. Les pistes refroidissent doucement.', 'Une gourde oubliée, un gant orphelin, et le silence. Bonne journée.', 'On balaie, on ferme, on regarde une minute de plus. C’est la meilleure.', 'Quelques traces de pneus au portail. Elles vont toutes dans le bon sens.', ...MORE_PLAIN]
+export const EVENING_DOG = ['Dérailleur a fait le tour du parc. Tout est en ordre, sauf une saucisse.', 'Dérailleur dort en travers de l’entrée. Officiellement, il monte la garde.', 'Dérailleur a rapporté un gant. Puis l’autre. Puis un troisième, on enquête.', ...MORE_DOG]
 
 /** Change chaque soir, sans rien garder dans la sauvegarde. */
 export function eveningWord(s: GameState): Evening | null {
@@ -55,7 +58,11 @@ export function eveningWord(s: GameState): Evening | null {
   const bye = !scene || scene.often ? goodnight(s) : null
   if (bye) return bye
   // un soir sur trois au moins reste aux gérants, même par temps de pluie
-  if (scene && (!staff.length || n % 3)) return { who: '', img: scene.img, text: pick(scene.lines) }
+  if (scene && (!staff.length || n % 3)) {
+    // le rang de la soirée parmi celles où une scène peut sortir : sinon des phrases ne viendraient jamais
+    const rank = scene.often ? Math.floor(n / 3) : staff.length ? Math.floor(n / 3) * 2 + (n % 3) - 1 : n
+    return { who: '', img: scene.img, text: pick(scene.lines, rank) }
+  }
   const talkers = staff.length + (hasDog(s) ? 1 : 0)
   const turn = n % (talkers + 1)
   const round = Math.floor(n / (talkers + 1))

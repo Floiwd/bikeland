@@ -7,6 +7,9 @@ import {
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
 import { happyVisits, letterImg, visitLabel } from '../../game/content/letters'
+import { nextParkTheme } from '../../game/content/seasons'
+import { lower } from '../../game/content/festival'
+import { crownAhead } from '../../game/content/crowns'
 import { goodbyes, nextHeir } from '../../game/content/farewell'
 import { TROPHY_TITLES, trophyTitle } from '../../game/content/trophyTitles'
 import { Letters } from '../content/Letters'
@@ -20,6 +23,7 @@ import * as sim from '../../game/sim'
 import { complaint, nothingWrong } from '../../game/content/complaints'
 import { courseWord, nextCourse } from '../../game/content/courses'
 import { extraFun, workName } from '../../game/content/reinforce'
+import { PERK_TALES, TALENT_TALES, tale } from '../../game/content/perkTales'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
@@ -87,6 +91,8 @@ export function PisteElements({ id }: { id: string }) {
 export function LabelSection() {
   const e = useEngine()
   const s = e.state
+  const crown = crownAhead(s)
+  const year = nextParkTheme(s)
   const [confirm, setConfirm] = useState(false)
   const p = s.prestige
   const can = canPrestige(s)
@@ -109,6 +115,8 @@ export function LabelSection() {
             <p className="small"><b>Tu perds</b> l’argent, le niveau, les pistes, les terrains et les bâtiments de cette montagne.<br /><b>Tu gardes</b> les étoiles, les talents, les gemmes, les trophées, les objectifs et les autres montagnes. Une copie de ta partie est faite avant.</p>
             <div className="farewell">
               <p className="heir"><img src={contentImg(nextHeir(s).img)} alt="" /><span><b>Repreneur : {nextHeir(s).name}</b><br /><span className="muted">{nextHeir(s).about}</span></span></p>
+              {crown && <p className="heir"><img src={contentImg('histoires/casques-or')} alt="" /><span><b>Champion du parc : {crown.name}</b><br /><span className="muted">{fr(`${crown.points} points. Le titre est remis juste avant ton départ.`)}</span></span></p>}
+              <p className="heir"><img src={contentImg('histoires/an-' + year.id)} alt="" /><span><b>Ton prochain parc : {lower(year.name)}</b><br /><span className="muted">{fr(`${year.effect} pendant toute la première saison.`)}</span></span></p>
               {goodbyes(s).map((g) => (
                 <p key={g.id} className="dare"><img src={contentImg('gerants/' + g.id)} alt="" /><span><b>{g.name}</b> {g.follows ? 'te suit' : 'reste au parc'}<br />« {g.line} »</span></p>
               ))}
@@ -129,6 +137,7 @@ export function LabelSection() {
               <li key={t.id}>
                 <div className="grow">
                   <b>{t.name} · {l}/{t.max}</b>
+                  <span className="small">{fr(tale(TALENT_TALES[t.id], l, t.max))}</span>
                   {l > 0 && <span className="muted">{t.effect(l)}</span>}
                   {!max && <span className="up small">{l > 0 ? 'Ensuite : ' : ''}{t.effect(l + 1)}</span>}
                 </div>
@@ -271,6 +280,7 @@ export function GemPerks() {
             <li key={p.id}>
               <div className="grow">
                 <b>{p.name} · {l}/{p.max}</b>
+                <span className="small">{fr(tale(PERK_TALES[p.id], l, p.max))}</span>
                 <span className="muted">{p.effect(l)}</span>
                 {!max && <span className="up small">{p.effect(l + 1)}</span>}
               </div>

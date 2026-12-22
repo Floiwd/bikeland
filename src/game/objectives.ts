@@ -1,4 +1,8 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
+import { cleanDescents, descents } from './content/descent'
+import { rivalsBeaten } from './content/rivals'
+import { bikesFixed } from './content/bikesFixed'
+import { ordersServed } from './content/ordersServed'
 import { landmarksSeen } from './content/landmarks'
 import { toursDone } from './content/memoirs'
 import { excusesHeard } from './content/excuses'
@@ -133,6 +137,12 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'affiche1', title: 'Réussis une fête du parc : 3 bons choix sur 3', progress: (s) => [Math.min(1, posters(s).length), 1], money: 40000, gems: 15 },
   { id: 'eleves3', title: 'Mène 3 élèves jusqu’au diplôme', progress: (s) => [Math.min(3, graduates(s).length), 3], money: 60000, gems: 25 },
   { id: 'pub3', title: 'Lance 3 campagnes de pub', progress: counter('campagnes', 3), money: 50000, gems: 20 },
+  { id: 'descente5', title: 'Descends toi-même 5 fois, depuis la fiche d’une piste', progress: (s) => [Math.min(5, descents(s)), 5], money: 25000, gems: 10 },
+  { id: 'descente-or5', title: 'Réussis 5 descentes sans faute', progress: (s) => [Math.min(5, cleanDescents(s)), 5], money: 70000, gems: 25 },
+  { id: 'champions6', title: 'Bats le chrono de 6 champions sur tes pistes', progress: (s) => [Math.min(6, rivalsBeaten(s)), 6], money: 60000, gems: 20 },
+  { id: 'velos15', title: 'Trouve 15 pannes à l’établi de l’atelier', progress: (s) => [Math.min(15, bikesFixed(s)), 15], money: 40000, gems: 15 },
+  { id: 'commandes15', title: 'Sers 15 commandes justes au snack', progress: (s) => [Math.min(15, ordersServed(s)), 15], money: 30000, gems: 15 },
+  { id: 'gestes15', title: 'Fais 15 bons gestes au poste de secours', progress: (s) => [Math.min(15, bikesFixed(s, 'secours')), 15], money: 50000, gems: 15 },
   { id: 'lieux12', title: 'Touche les 12 endroits du paysage', progress: (s) => [landmarksSeen(s), 12], money: 60000, gems: 20 },
   { id: 'animaux10', title: 'Photographie 10 espèces d’une même montagne', progress: (s) => [Math.min(10, species(s).length), 10], money: 70000, gems: 25 },
   { id: 'plaques8', title: 'Fais visser 8 plaques au départ des pistes', progress: (s) => [Math.min(8, plaquesTotal(s)), 8], money: 50000, gems: 20 },
@@ -151,6 +161,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'dedicaces9', title: 'Fais signer 9 coureurs après une course', progress: (s) => [Math.min(9, autographs(s).length), 9], money: 40000, gems: 20 },
   { id: 'duel1', title: 'Gagne un duel de la semaine contre Mega Ride', progress: counter('duel:gagnes', 1), money: 30000, gems: 15 },
   { id: 'renfort5', title: 'Renforce des éléments de piste 5 fois', progress: (s) => [Math.min(5, reinforced(s)), 5], money: 15000, gems: 25 },
+  { id: 'projets5', title: 'Réussis 5 projets du mois', progress: counter('projets', 5), money: 30000, gems: 15 },
   { id: 'prono1', title: 'Trouve le vainqueur d’une course contre Papi Roger', progress: counter('prono:gagnes', 1), money: 40000, gems: 15 },
   { id: 'formation3', title: 'Forme un gérant jusqu’au niveau 3', progress: (s) => [Math.min(3, bestManager(s)), 3], money: 20000, gems: 30 },
   { id: 'ca100000', title: 'Encaisse 100 000 € en une journée', progress: (s) => [Math.min(1e5, dayRevenue(s)), 1e5], money: 40000, gems: 50 },

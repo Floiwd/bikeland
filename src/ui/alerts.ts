@@ -23,7 +23,7 @@ export function alerts(s: GameState): Alert[] {
   }
   for (const p of PISTES) {
     const st = s.pistes[p.id]
-    if (st.open && st.cond < 45) out.push({ id: 'etat-' + p.id, level: 'urgent', icon: 'upgrade-outils', text: `${p.name} est usée (${Math.round(st.cond)} %)`, action: 'Voir', run: () => engine.select({ type: 'piste', pisteId: p.id }) })
+    if (st.open && st.cond < 45) out.push({ id: 'etat-' + p.id, level: 'urgent', icon: 'upgrade-outils', text: `${p.name} : piste usée (${Math.round(st.cond)} %)`, action: 'Voir', run: () => engine.select({ type: 'piste', pisteId: p.id }) })
   }
   const lvl = sim.parkLevel(s)
   const miss = missingNeeds(s)[0]

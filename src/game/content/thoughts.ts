@@ -13,8 +13,11 @@ import { freshParty, preparing } from './festival'
 import { graduates } from './pupils'
 import { cluesFound, treasureDone } from './treasure'
 import { isLive } from './raceLive'
+import { dayTalk, monthTalk } from './riderDay'
 import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
 import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
+import { MORE_AHEAD } from './ahead2'
+import { MORE_SEEN, MORE_THEME, say } from './parkTalk'
 import { seasonTheme } from './seasons'
 import type { GameState, Rider } from '../state'
 
@@ -122,17 +125,19 @@ export const PUPIL_SEEN: Record<string, string> = {
   aldebert: 'Un monsieur à moustache m’a doublé en précisant « sous toutes réserves ».',
 }
 
-const seenIn = (s: GameState) => (Object.keys(SEEN) as BuildingId[]).filter((b) => isBuilt(s, b)).map((b) => SEEN[b]!)
+const seenIn = (s: GameState, r: Rider) => (Object.keys(SEEN) as BuildingId[]).filter((b) => isBuilt(s, b)).map((b) => from([SEEN[b]!, ...MORE_SEEN[b]!], r)[0])
 
 /** Toutes les phrases qui collent au moment, les plus précises d'abord. */
 export function thoughtsOf(s: GameState, r: Rider): Lines {
   const out: Lines = []
   if (r.pro) return [...RACER_TALK[racerOf(r).id].lines, 'Pas maintenant. Je visualise.', 'J’ai compté les virages cette nuit, à la place des moutons.']
-  if (isLive(s)) out.push('Chut, c’est la finale ! Enfin non, criez ! ALLEZ !', 'Le monsieur au micro n’a pas respiré depuis le départ. On s’inquiète un peu.')
+  if (isLive(s)) out.push(...from(say('live'), r).slice(0, 2))
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
   if (g && GROUP_LINES[g.type]) out.push(...from(GROUP_LINES[g.type], r).slice(0, 4))
   if (r.down) return from(DOWN, r)
   const sky = from(WEATHER[s.weather] ?? [], r).slice(0, 2)
+  const day = dayTalk(s, r)
+  if (r.id % 3 === 2) out.push(...day.slice(0, 2)) // un autre parle d’abord de sa journée
   if (r.id % 3 === 1) out.push(...sky) // sous la pluie, un rider sur trois en parle d’abord
   if (r.sat < 35) out.push(...from(UNHAPPY, r).slice(0, 2))
   if (r.phase === 'atService' && r.service) return [...(AT_SERVICE[r.service] ? from(AT_SERVICE[r.service]!, r) : [`${BUILDINGS[r.service].name} : exactement ce qu’il me fallait.`]), ...out]
@@ -142,31 +147,32 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
     const p = PISTES.find((x) => x.id === r.pisteId)
     const st = p && s.pistes[p.id]
     if (p && st) {
-      if (st.cond < 45) out.push(`${p.name}, c’est un marteau-piqueur avec une jolie vue.`)
+      if (st.cond < 45) out.push(from(say('usee', p.name), r)[0])
       const el = st.slots.find((x, i) => x && p.slots[i] * r.pathLen > r.dist) // le prochain sous ses roues
-      if (el && AHEAD[el]) out.push(AHEAD[el][r.kind === 'debutant' ? 0 : 1])
-      else if (!st.slots.some(Boolean)) out.push(`${p.name} est belle, mais un peu sage. Il lui faudrait une bosse ou deux.`)
+      if (el && AHEAD[el]) { const k = r.kind === 'debutant' ? 0 : 1; out.push(from([AHEAD[el][k], MORE_AHEAD[el][k]], r)[0]) }
+      else if (!st.slots.some(Boolean)) out.push(from(say('nue', p.name), r)[0])
     }
     if (s.time >= NIGHT_START) out.push(...from(AT_NIGHT, r))
     out.push(...from(r.kind === 'debutant' ? BEGINNER : EXPERT, r))
   } else if (/^queue|^at(Caisse|Location)/.test(r.phase)) out.push(...from(QUEUE, r))
-  else if (r.phase === 'toParking') out.push(...(r.sat >= 35 ? [...from(seenIn(s), r).slice(0, 2), ...from(HOME, r)] : []))
+  else if (r.phase === 'toParking') out.push(...(r.sat >= 35 ? [...from(seenIn(s, r), r).slice(0, 2), ...from(HOME, r)] : []))
   else if (r.phase === 'inLift' || r.phase === 'toLift' || r.phase === 'toNavette') out.push(...from(UP, r))
   else if (!need || r.phase === 'toCaisse') out.push(...from(ARRIVE, r))
   if (s.time < 10.5 * 60) out.push(...from(MORNING, r))
   else if (s.time > 16.5 * 60 && s.time < NIGHT_START) out.push(...from(EVENING, r))
+  out.push(...(r.id % 3 === 2 ? day.slice(2) : day), ...monthTalk(s))
   const theme = seasonTheme(s)
-  if (theme) out.push(THEME[theme.id])
+  if (theme) out.push(from([THEME[theme.id], ...MORE_THEME[theme.id]], r)[0])
   out.push(...from(PLACE[WORLD_ID], r).slice(0, 2))
-  if (s.price > fairPrice(s) * 1.2 && r.phase !== 'riding') out.push(`${s.price} € ! À ce prix-là, je garde le bracelet jusqu’à Noël.`)
-  if (!isBuilt(s, 'toilettes') && r.phase !== 'riding') out.push('Où sont les toilettes ? Pardon ? Comment ça, dans la forêt ?')
-  if (s.content.flags.mascotte) out.push('J’ai caressé le chien. J’ai donc réussi ma journée.')
-  if (preparing(s)) out.push('Il paraît qu’il y a une fête au parc. J’ai mis mon maillot propre. Enfin, le moins sale.')
-  if (away(s)) out.push(`Le club est parti rouler ailleurs. Destination : ${away(s)!.trip.name}. Moi, j’ai la même chose en plus près.`)
-  if (surprise(s)) out.push('Il y a quelque chose au bord de la piste. J’ai dit bonjour, dans le doute.')
-  if (attempt(s)?.today) out.push('On m’a dit de sourire au notaire. Lequel est le notaire ? Dans le doute, je souris à tout le monde.')
-  if (freshParty(s)) out.push('J’ai encore la musique de la fête dans la tête. Je pédale en rythme.')
-  if (cluesFound(s) > 0 && !treasureDone(s)) out.push('Il y a un trésor quelque part. Je regarde sous chaque caillou, surtout quand je tombe dessus.')
+  if (s.price > fairPrice(s) * 1.2 && r.phase !== 'riding') out.push(from(say('cher', `${s.price} €`), r)[0])
+  if (!isBuilt(s, 'toilettes') && r.phase !== 'riding') out.push(from(say('toilettes'), r)[0])
+  if (s.content.flags.mascotte) out.push(from(say('chien'), r)[0])
+  if (preparing(s)) out.push(from(say('fete'), r)[0])
+  if (away(s)) out.push(from(say('club', away(s)!.trip.name), r)[0])
+  if (surprise(s)) out.push(from(say('objet'), r)[0])
+  if (attempt(s)?.today) out.push(from(say('notaire'), r)[0])
+  if (freshParty(s)) out.push(from(say('lendemain'), r)[0])
+  if (cluesFound(s) > 0 && !treasureDone(s)) out.push(from(say('tresor'), r)[0])
   for (const p of graduates(s)) out.push(PUPIL_SEEN[p.id])
   if (r.id % 3 !== 1) out.push(...sky)
   if (WORLD_ID === 'canyon' && s.weather === 'soleil') out.push('J’ai du sable jusque dans mes projets.')

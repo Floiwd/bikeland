@@ -1,4 +1,5 @@
 // Posé là : un jour sur deux, quelque chose attend au bord d'une piste. Personne ne sait comment c'est arrivé ; on le touche pour le ramasser.
+import { tip } from './tips'
 import type { GameState } from '../state'
 import { PISTES, WORLD_ID, levelOf, pointDirAt, pathLength, type Pt, type WorldId } from '../data'
 import { addJournal } from './state'
@@ -6,7 +7,7 @@ import { addJournal } from './state'
 export interface Surprise { id: string; name: string; size?: number; found: string; after: string; world?: WorldId } // world : seulement sur cette montagne
 /** Une nouvelle surprise va à la fin, avec son image dans art/surprises/. */
 export const SURPRISES: Surprise[] = [
-  { id: 'tronc', name: 'Un sapin couché', found: 'Il est tombé cette nuit, sans prévenir et sans bruit. Le chef d’équipe le regarde comme un collègue parti trop tôt.', after: 'Il est devenu trois bancs, un porte-vélos et une cuillère en bois.' },
+  { id: 'tronc', name: 'Un tronc couché', found: 'Il est tombé cette nuit, sans prévenir et sans bruit. Le chef d’équipe le regarde comme un collègue parti trop tôt.', after: 'Il est devenu trois bancs, un porte-vélos et une cuillère en bois.' },
   { id: 'brebis', name: 'Une brebis décidée', found: 'Elle ne s’est pas perdue. Elle a choisi ce virage, elle le trouve bien, et elle attend tes arguments.', after: 'Il a fallu une carotte, une chanson et des excuses. Elle revient jeudi.' },
   { id: 'piano', name: 'Un piano droit', size: 1.15, found: 'Un piano. Debout, accordé, avec son tabouret. À douze cents mètres d’altitude.', after: 'Josiane en jouait très bien. Personne n’a pensé à lui demander pourquoi « jouait ».' },
   { id: 'nain', name: 'Un nain de jardin', size: 0.8, found: 'Il tient une petite carte et il a l’air de savoir où il va. C’est plus que la moitié des visiteurs.', after: 'M. Bouvier est venu le reconnaître. Le nain, lui, n’a rien dit.' },
@@ -59,12 +60,22 @@ export function surprise(s: GameState): { item: Surprise; piste: string; spot: P
 }
 const SIDE = 13 // du milieu de la piste au bas-côté
 
+/** Une fois le geste connu : qui l'a vu, et où. */
+export const SPOTTED = [
+  'Une dame a freiné net sur « {x} ». Elle dit que ce n’était pas pour elle, mais que c’est joli.',
+  'Trois riders, trois descriptions différentes. Un seul point commun : « {x} ».',
+  'Quelque chose attend au bord de « {x} ». Cela ne bouge pas. Pour l’instant.',
+  'Maurice a reçu un appel au sujet de « {x} ». Il a noté « gros », puis il a barré.',
+  'On a contourné la chose toute la matinée, sur « {x} ». Personne n’ose y toucher.',
+  'Un enfant a tout vu sur « {x} ». Il négocie ses informations contre une glace.',
+  'Il y a un attroupement discret sur « {x} ». Très discret. Tout le monde chuchote.',
+]
 /** À dix heures, un rider signale l'objet. */
 export function announceSurprise(s: GameState) {
   const now = surprise(s)
   if (!now || num(s, 'annonce') === s.totalDays) return
   s.content.counters[K + 'annonce'] = s.totalDays
-  s.news.push({ title: 'Il y a quelque chose sur la piste', text: `Un rider signale un objet au bord de « ${now.piste} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.`, img: 'histoires/carnet', minor: true })
+  s.news.push({ title: 'Il y a quelque chose sur la piste', text: tip(s, 'objet') ? `Un rider signale un objet au bord de « ${now.piste} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.` : SPOTTED[Math.abs(s.totalDays) % SPOTTED.length].replace('{x}', now.piste), img: 'histoires/carnet', minor: true })
 }
 export function pickSurprise(s: GameState, x: number, y: number, reach: number): { item: Surprise; first: boolean; gems: number } | null {
   const now = surprise(s)
