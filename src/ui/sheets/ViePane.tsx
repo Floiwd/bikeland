@@ -20,6 +20,7 @@ import { Gazette } from '../content/Gazette'
 import { Guestbook } from '../content/Guestbook'
 import { Guide } from '../content/Guide'
 import { Epilogues } from '../content/Letters'
+import { Storybook } from '../content/Storybook'
 import { Journal } from '../content/Journal'
 import { Monitors } from '../content/Monitors'
 import { Party } from '../content/Party'
@@ -73,6 +74,7 @@ export function ViePane() {
       {!asked && <FormerParks engine={e} />}
       <Guestbook s={s} />
       <Epilogues s={s} />
+      <Storybook s={s} />
       <Journal s={s} />
     </>
   )
