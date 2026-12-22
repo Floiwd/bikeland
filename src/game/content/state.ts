@@ -60,6 +60,7 @@ export function mergeContent(data: unknown): ContentState {
   base.championship = { ...newContent().championship, ...base.championship }
   for (const [k, r] of Object.entries(base.records)) if (!r || typeof r !== 'object' || !Number.isFinite(r.value) || typeof r.name !== 'string' || !Number.isFinite(r.year)) delete base.records[k]
   base.yearbook = base.yearbook.filter((p) => [p.title, p.text, p.img].every((x) => typeof x === 'string') && [p.park, p.year, p.days, p.riders, p.revenue, p.races].every(Number.isFinite))
+  for (const p of base.yearbook) if (p.awards && !(Array.isArray(p.awards) && p.awards.every((a) => a && [a.prize, a.winner, a.word].every((x) => typeof x === 'string')))) delete p.awards
   base.gazette = base.gazette.filter((g) => [g.title, g.lead, g.img, g.story, g.saga, g.ad, g.tip].every((x) => typeof x === 'string') && [g.no, g.day].every(Number.isFinite))
   return base
 }
