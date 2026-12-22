@@ -16,6 +16,7 @@ import { TEAM_DILEMMAS } from './teamDilemmas'
 import { SEQUEL_DILEMMAS } from './sequelDilemmas'
 import { MARTHE_DILEMMAS } from './martheDilemmas'
 import { TRACE_DILEMMAS } from './traceDilemmas'
+import { LOAN_DILEMMAS } from './loanDilemmas'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { SEASON_DILEMMAS } from './seasonDilemmas'
 import { FAR_DILEMMAS } from './farDilemmas'
@@ -333,7 +334,7 @@ export const DILEMMAS: Dilemma[] = [
   },
   ...BUILDING_DILEMMAS, ...MORE_BUILDING_DILEMMAS, ...TRAIL_DILEMMAS, ...MOUNTAIN_SAGAS,
   ...LONG_DILEMMAS,
-  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...MORE_SEQUELS, ...MARTHE_DILEMMAS, ...TRACE_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS, ...LOCAL_DILEMMAS,
+  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...MORE_SEQUELS, ...MARTHE_DILEMMAS, ...TRACE_DILEMMAS, ...LOAN_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS, ...LOCAL_DILEMMAS,
   ...PENPAL_DILEMMAS, ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, ...DEED_DILEMMAS, ...TRIP_DILEMMAS, NAME_DILEMMA,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)

@@ -84,4 +84,11 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'J’ai laissé un mot au départ. J’ai eu une réponse, un biscuit et une remarque sur mes freins.',
     'Ma cousine est infirmière. Elle dit que cette piste-là, elle la descend sans penser. C’est son luxe.',
   ],
+  pret: [
+    'Le plongeur du restaurant m’a doublé. Il a crié « chaud devant ». C’est l’habitude.',
+    'J’ai laissé mon ancien vélo au parc, avec un carnet. Il voit plus de monde que moi.',
+    'Onze mètres sans poser le pied. Tout le monde commence par là, même ceux qui l’ont oublié.',
+    'Le quatrième virage ne casse plus les œufs. J’en avais six. J’en ai toujours six.',
+    'L’assureur a emprunté un vélo. Il a demandé trois fois où il fallait signer. Nulle part.',
+  ],
 }
