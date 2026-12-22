@@ -154,6 +154,7 @@ export const BRAVOS: Record<string, string> = {
   jeu25: 'Vingt-cinq bonnes réponses. La rédaction vient désormais te demander les siennes.',
   capsule3: 'Trois boîtes, trois saisons. Tu as de la terre sous les ongles et de la mémoire.',
   tablees12: 'Douze tablées, aucune bouderie au dessert. Gontran te confie la nappe des grands jours.',
+  camps12: 'Douze couplets, un seul feu. Aristide te garde la place où la fumée ne va jamais.',
   parfums12: 'Douze parfums, douze sourires. Luigi a sonné la cloche du camion, longtemps.',
   serviettes24: 'Le mur est plein. On ne voit plus le menu, et personne ne s’en plaint.',
   surmesure6: 'Six excuses parfaites. Personne n’est jamais tombé, officiellement.',

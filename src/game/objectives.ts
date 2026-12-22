@@ -13,6 +13,7 @@ import { TAGS } from './content/tags'
 import { unearthedCount } from './content/capsule'
 import { dinnerCount } from './content/seating'
 import { STARS } from './events'
+import { VERSES, campsDone } from './content/pitchCamp'
 import { CRAVINGS, menuCount } from './content/flavors'
 import { notebook } from './content/notebooks'
 import { placesVisited } from './content/placesAgain'
@@ -194,6 +195,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'jeu25', title: 'Donne 25 bonnes réponses au grand jeu de la gazette', progress: counter('jeu:bonnes', 25), money: 80000, gems: 25 },
   { id: 'capsule3', title: 'Déterre 3 capsules, une saison après', progress: (s) => [Math.min(3, unearthedCount(s)), 3], money: 80000, gems: 25 },
   { id: 'tablees12', title: 'Réussis la grande tablée de chacune des stars', progress: (s) => [dinnerCount(s), STARS.length], money: 120000, gems: 25 },
+  { id: 'camps12', title: 'Remplis le livre de chansons du camping', progress: (s) => [campsDone(s), VERSES.length], money: 90000, gems: 25 },
   { id: 'parfums12', title: 'Compose les 12 parfums de la carte de Luigi', progress: (s) => [menuCount(s), CRAVINGS.length], money: 90000, gems: 25 },
   { id: 'serviettes24', title: 'Accroche les 24 serviettes au mur du snack', progress: (s) => [napkinsUp(s), EATERS.length], money: 60000, gems: 20 },
   { id: 'surmesure6', title: 'Souffle une excuse parfaite à 6 personnes', progress: (s) => [Math.min(6, convincedCount(s)), 6], money: 90000, gems: 25 },

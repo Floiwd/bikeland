@@ -420,3 +420,18 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .guest.sat { background: #f6ecd2; }
 .seat.upset, .guest.upset { border-color: #d0452f; }
 .seating .btn { margin-top: 8px; }
+
+/* Monter le camp */
+.camp-grid { display: grid; gap: 4px; margin: 8px 0; }
+.camp-cell { aspect-ratio: 1; min-width: 0; padding: 0; border: 2px solid #cfe0a8; border-radius: 10px; background: #e6f0c8; display: flex; align-items: center; justify-content: center; }
+.camp-cell img { max-width: 88%; max-height: 88%; pointer-events: none; }
+.camp-cell:not(.lamp) img { max-width: 108%; }
+.camp-cell.lamp { background: #fff0c4; border-color: #e6c878; opacity: 1; }
+.camp-cell.no { background: #efe4cb; border-style: dashed; border-color: #cdb88c; }
+.camp-cell.bad { background: #ffd9cf; border-color: #d0452f; }
+.camp-n { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; }
+.camp-n.ok { color: #2f7d3a; }
+.camp-n.bad { color: #d0452f; }
+.camp .btn { margin-top: 6px; }
+.verse { font-style: italic; }
+.verse span { display: block; }

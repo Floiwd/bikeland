@@ -29,6 +29,7 @@ import { MAKERS, QUIZ_GEMS, QUIZ_SIZE, QUIZ_WORDS, finishQuiz, quiz, quizDone, q
 import { CAPSULE_DAYS, CAPSULE_GEMS, KEEPSAKES, announceCapsule, bury, capsuleWait, digUp, keepsakes, unearthedCount } from './capsule'
 import { CRAVINGS, FLAVOR_GEMS, FLAVOR_REST, LAYERS, LUIGI_NO, craving, flavorWait, menuCount, serveFlavor, taste } from './flavors'
 import { DINNERS, DINNER_GEMS, DINNER_REST, SEATS, TABLE_WISHES, dinnerCount, dinnerNow, seatDinner, solutions, sulking, tableWait } from './seating'
+import { CAMP_GEMS, CAMP_REST, SMALL_CAMPS, VERSES, campNow, campSolutions, campWait, campsDone, pitchCamp, touching } from './pitchCamp'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -1662,6 +1663,30 @@ describe('portraits des gérants', () => {
       s.totalDays += DINNER_REST
     }
     expect(dinnerCount(s)).toBe(STARS.length); expect(seen.size).toBeGreaterThan(55)
+  })
+  it('monter le camp : chaque pré a une seule solution, et chaque camp juste ajoute un couplet', () => {
+    for (const v of VERSES) {
+      expect(files.has(`/public/art/${v.img}.png`), v.img).toBe(true)
+      for (const t of [v.by, v.tale, ...v.lines]) expect(t).not.toMatch(/['"]/)
+      for (const l of v.lines) expect(l.length, l).toBeLessThanOrEqual(40)
+      expect(v.tale.length, v.tale).toBeLessThanOrEqual(125)
+    }
+    expect(touching(5, [0, 6])).toEqual([0, 6]); expect(touching(5, [4, 5])).toEqual([]) // un coin touche, le bord opposé non
+    const s = newGame(), lot = Object.values(s.lots)[0]
+    s.totalDays = 9
+    expect(pitchCamp(s, campSolutions(campNow(s))[0])).toBeNull() // pas de camping
+    lot.building = 'camping'; lot.buildLeft = 0
+    const seen = new Set<string>()
+    for (let k = 0; k < 40; k++) {
+      const camp = campNow(s), all = campSolutions(camp, 3), gems = s.gems
+      expect(all.length, `camp ${k}`).toBe(1); expect(camp.size).toBe(k < SMALL_CAMPS ? 5 : 6)
+      seen.add(camp.lamps.join())
+      expect([pitchCamp(s, []), pitchCamp(s, all[0].slice(1)), pitchCamp(s, [...all[0], all[0][0]])]).toEqual([null, null, null])
+      expect(pitchCamp(s, [...all[0]].reverse())).toEqual({ gems: CAMP_GEMS, verse: VERSES[k] ?? null })
+      expect([s.gems - gems, campWait(s), campsDone(s)]).toEqual([CAMP_GEMS, CAMP_REST, k + 1])
+      s.totalDays += CAMP_REST
+    }
+    expect(seen.size).toBeGreaterThan(35)
   })
   it('le parfum du mois : chaque envie a une solution, jamais évidente, et le parfum réussi reste à la carte', () => {
     const all = LAYERS[0].list.flatMap((_, a) => LAYERS[1].list.flatMap((_, b) => LAYERS[2].list.map((_, c) => [a, b, c])))
