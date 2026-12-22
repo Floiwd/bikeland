@@ -16,6 +16,7 @@ import { FAR_DILEMMAS } from './farDilemmas'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
 import { STAR_DILEMMAS } from './starDilemmas'
+import { GROUP_DILEMMAS } from './groupDilemmas'
 import { seasonTheme } from './seasons'
 
 /** Conséquences. L'argent est une fraction d'une journée de recette, pour rester juste à tous les niveaux. */
@@ -48,6 +49,7 @@ export interface Dilemma {
   level?: number
   theme?: string // seulement pendant cette saison à thème
   star?: string // seulement quand les quatre chapitres de cette star sont finis
+  group?: string // proposée par ce groupe quand il devient fidèle (letters.ts)
   parks?: number // nouveaux parcs déjà lancés : la saga des parcs
   months?: number[]
   weather?: Weather[]
@@ -315,7 +317,7 @@ export const DILEMMAS: Dilemma[] = [
   ...BUILDING_DILEMMAS,
   ...LONG_DILEMMAS,
   ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS,
-  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS,
+  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 

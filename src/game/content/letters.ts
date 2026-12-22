@@ -156,6 +156,7 @@ export function groupLetter(s: GameState, id: string, happy: boolean): string {
   const text = mail.good[n - 1]
   if (n < LOYAL_VISITS) return ` « ${text} » ${mail.from}.`
   s.gems += LOYAL_GEMS
+  s.content.followUps.push({ id: 'fidele-' + id, day: s.totalDays + 3 }) // sa proposition (groupDilemmas.ts)
   addJournal(s, `Groupe fidèle : ${GROUPS.find((g) => g.id === id)!.name}`, `« ${text} »`, mail.img)
   return ` « ${text} » ${mail.from}. Ce groupe est maintenant fidèle : +${LOYAL_GEMS} gemmes.`
 }
