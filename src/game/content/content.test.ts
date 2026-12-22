@@ -66,6 +66,7 @@ import { CREWS, crewNote } from './crewNotes'
 import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
 import { BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
 import { LOYAL_WORDS } from './loyalWords'
+import { STAR_RETURNS, starAgain, starArrives } from './starReturns'
 import { TIP_MAX, tip } from './tips'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
@@ -3368,5 +3369,23 @@ describe('le mot des groupes fidèles', () => {
     const bad = groupLetter(s, 'famille', false)
     s.totalDays++
     expect(groupLetter(s, 'famille', false)).not.toBe(bad)
+  })
+})
+
+describe('le retour des stars', () => {
+  it('chaque star a ses trois arrivées et ses trois retrouvailles', () => {
+    expect(Object.keys(STAR_RETURNS).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const all = Object.values(STAR_RETURNS).flatMap((r) => [...r.arrive, ...r.again])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(115)
+    for (const x of STARS) for (const t of STAR_RETURNS[x.id].arrive) expect(t, t).toContain(x.name.split(' ')[0])
+  })
+  it('présentation la première fois, puis une arrivée différente à chaque visite', () => {
+    const s = newGame()
+    expect(starArrives(s, 'star4')).toBeNull()
+    const said = [1, 2, 3].map((visits) => { s.stars.star4 = { visits }; return starArrives(s, 'star4') + starAgain(s, 'star4') })
+    expect(new Set(said).size).toBe(3)
+    s.stars.star4 = { visits: NaN }
+    expect(starAgain(s, 'star4')).toBeTruthy()
   })
 })
