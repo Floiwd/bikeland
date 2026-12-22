@@ -156,7 +156,8 @@ import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autogra
 import places from '../saisons.json'
 import { PARTY_DAY, PARTY_GEMS, PUBLICS, SLOTS, nextPublic, partyReport, planParty, posters, preparing, programReady, tickParty } from './festival'
 import { SEQUELS } from './treasure2'
-import { CHEST_GEMS, CLUE_GEMS, HUNTS, SEQUEL_AFTER, sequel, secondClues, TREASURE_KEY, announceTreasure, dig, hunt, riddle, treasureDone } from './treasure'
+import { thirdHunt } from './treasure3'
+import { CHEST_GEMS, CLUE_GEMS, HUNTS, SEQUEL_AFTER, sequel, secondClues, third, thirdClues, TREASURE_KEY, announceTreasure, currentHunt, dig, hunt, riddle, treasureDone } from './treasure'
 import { DIGEST, MAX_WAITING, condense } from './digest'
 import { CLAIMS, CLAIM_GEMS, MONITORS, MONITOR_GEMS, announceMonitors, claimWaiting, claimsDone, claimsRight, currentClaim, judge } from './monitors'
 import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
@@ -2602,8 +2603,27 @@ describe('la carte au trésor', () => {
     }
     expect(riddle(s)).toBeNull()
     expect(secondClues(s)).toBe(6)
+    expect(currentHunt(s).key).toBe('2')
     expect(treasureDone(s)).toBe(true)
     expect(s.gems - gems).toBe(5 * CLUE_GEMS + CHEST_GEMS)
+  })
+  it('une troisième carte, au milieu de deux lieux déjà trouvés, loin des terrains', () => {
+    const s = ready()
+    for (const r of [...hunt.riddles, ...sequel.riddles]) { s.totalDays += SEQUEL_AFTER; expect(dig(s, r.x, r.y, null)).toMatchObject({ found: true }) }
+    s.totalDays += SEQUEL_AFTER
+    const gems = s.gems
+    announceTreasure(s); announceTreasure(s)
+    expect(s.news.at(-1)!.title).toBe('Une troisième carte, de ta main')
+    for (const r of third.riddles) { expect(riddle(s)).toBe(r); expect(dig(s, r.x, r.y, null)).toMatchObject({ found: true }); s.totalDays++ }
+    expect([riddle(s), thirdClues(s), secondClues(s), s.gems - gems]).toEqual([null, 6, 6, 5 * CLUE_GEMS + CHEST_GEMS])
+    for (const w of Object.keys(HUNTS) as (keyof typeof HUNTS)[]) {
+      const places = [...HUNTS[w].riddles, ...SEQUELS[w].riddles], h = thirdHunt(w, places)
+      for (const r of h.riddles) {
+        expect(r.x > MAP.x + 60 && r.x < MAP.x + MAP.w - 60, r.clue).toBe(true)
+        for (const o of [...places, ...h.riddles]) if (o !== r) expect(Math.hypot(o.x - r.x, o.y - r.y), `${w} ${r.clue} / ${o.place}`).toBeGreaterThan(150)
+      }
+    }
+    for (const r of third.riddles) for (const l of LOTS) expect(Math.hypot(l.x - r.x, l.y - r.y), r.clue).toBeGreaterThan(80)
   })
   it('la carte s’annonce une seule fois', () => {
     const s = ready(), n = s.news.length
