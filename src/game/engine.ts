@@ -28,6 +28,7 @@ import { finishOrders, orders, type Order } from './content/orders'
 import { finishMud, lumps, type Lump } from './content/mud'
 import { finishPump } from './content/pump'
 import { finishSky } from './content/sky'
+import { finishLeaps, type Leap } from './content/leap'
 import { facts, finishTimeline, type Fact } from './content/timeline'
 import { stampTour } from './content/tour'
 import { accuse } from './content/mystery'
@@ -421,6 +422,16 @@ export class Engine {
     return r
   }
   closeSky() { this.gazing = false; this.notify() }
+  leaping = false // le grand saut, à l'airbag
+  openLeap() { this.leaping = true; this.notify() }
+  endLeap(leaps: Leap[]) {
+    const r = this.leaping ? finishLeaps(this.state, leaps) : null
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); sfx(r.best >= 9 ? 'level' : r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeLeap() { this.leaping = false; this.notify() }
   closePhotos() { this.shooting = null; this.notify() }
   closeOrders() { this.serving = null; this.notify() }
   closeRepairs() { this.repairing = null; this.notify() }
