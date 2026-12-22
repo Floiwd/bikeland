@@ -34,6 +34,7 @@ export const HANDBOOK: HelpPage[] = [
     ['L’album et les trophées', 'Ils se remplissent tout seuls. Pense à y passer.'],
     ['Les plaques et les clients', 'Chaque piste compte ses descentes, chaque service ses clients. Les grands nombres se fêtent le soir.'],
     ['À toi de jouer', 'Gestion, Vie : toutes les activités du jour au même endroit, de la descente au musée.'],
+    ['Les enquêtes', 'Un indice par jour, quatre suspects. Accuser tôt rapporte plus, attendre rend sûr de soi.'],
     ['La carte de tournée', 'Une activité sans faute donne un tampon. La carte pleine rapporte des gemmes, et un secret.'],
     ['Ta descente', 'Une fois par jour, dans Pistes : touche « Rouler », lis l’indice de chaque passage et choisis ton allure.'],
     ['Le diagnostic', 'Une fois par jour, sur la fiche de l’atelier : trois vélos à écouter, trois pannes à trouver.'],

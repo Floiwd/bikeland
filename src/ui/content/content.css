@@ -332,3 +332,8 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .frise li b { font-size: 16px; font-variant-numeric: tabular-nums; }
 .frise li.juste { border-color: #5a9a3c; background: #e6f3d8; } .frise li.rate { border-color: #d98a1f; background: #ffe9c9; }
 .frise .gap button { width: 100%; min-height: 44px; border-radius: 12px; border: 2px dashed #c8901c; background: #ffe9ad; color: inherit; font-weight: 700; font-size: 14px; }
+
+/* l'enquête */
+.mystery ol { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: indice; }
+.mystery li { counter-increment: indice; display: flex; gap: 8px; align-items: baseline; padding: 8px 10px; background: #ffe9ad; border-radius: 10px; font-size: 14.5px; line-height: 1.3; } .mystery li::before { content: counter(indice); font-weight: 700; } .mystery li.later { background: #f3ead8; opacity: .75; }
+.mystery .suspects { display: grid; gap: 8px; margin: 8px 0; } .mystery .choice small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 400; line-height: 1.3; } .mystery .choice.on { border-color: #c8901c; background: #fff0c2; }
