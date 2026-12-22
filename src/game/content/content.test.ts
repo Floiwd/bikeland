@@ -12,6 +12,7 @@ import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_LOST, DUEL_WINS, DUEL_WON, 
 import { FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
 import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
+import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
@@ -1063,5 +1064,48 @@ describe('nom du parc', () => {
   })
   it('un nom proposé tient toujours sur le panneau', () => {
     for (const c of NAME_DILEMMA.choices) if (c.out.name) expect(cleanName(c.out.name)).toBe(c.out.name)
+  })
+})
+
+describe('pronostic du comptoir', () => {
+  const ready = (format = 'descente') => {
+    const s = newGame()
+    s.competition = { pisteId: 'lac', day: 9, tier: 0, format }
+    s.totalDays = 9
+    return s
+  }
+  it('le bon vainqueur rapporte des gemmes, et le meilleur des deux marque un point', () => {
+    for (const f of FORMATS) {
+      const s = ready(f.id)
+      const list = favourites(s, f.id)
+      expect(list).toHaveLength(PRONO_FIELD)
+      expect(list.map((p) => p.name)).toContain(rogerProno(s))
+      expect(settleProno(s, PROS)).toBeNull() // pas de pronostic, pas de résultat
+      const i = list.findIndex((p) => p.name !== rogerProno(s))
+      expect(setProno(s, list[i].name)).toBe(true)
+      const gems = s.gems
+      settleProno(s, [list[i], ...PROS.filter((p) => p !== list[i])])
+      expect(s.gems - gems).toBe(PRONO_WIN[i])
+      expect(pronoScore(s)).toEqual({ me: 1, roger: 0, wins: 1 })
+    }
+  })
+  it('ne vaut que pour la course prévue, et seulement pour un coureur proposé', () => {
+    const s = ready()
+    expect(setProno(s, 'Personne')).toBe(false)
+    const name = favourites(s, 'descente')[0].name
+    setProno(s, name)
+    expect(myProno(s)).toBe(name)
+    s.competition!.day = 15
+    expect(myProno(s)).toBeNull()
+    s.competition = null
+    expect(setProno(s, name)).toBe(false)
+  })
+  it('trouver le vainqueur reste rare : le favori ne gagne pas à tous les coups', () => {
+    const s = ready()
+    const name = favourites(s, 'descente')[0].name
+    let won = 0
+    for (let i = 0; i < 2000; i++) if (runRace('descente')[0].name === name) won++
+    expect(won / 2000).toBeGreaterThan(0.08)
+    expect(won / 2000).toBeLessThan(0.5)
   })
 })

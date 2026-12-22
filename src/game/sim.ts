@@ -15,6 +15,7 @@ import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './dail
 import { parkTeam } from './content/team'
 import { writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
+import { settleProno } from './content/pronos'
 import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
@@ -200,15 +201,17 @@ function finishCompetition(s: GameState) {
   s.gems += gems
   s.reputation = Math.min(100, s.reputation + 5 * (c.tier + 1))
   s.today.services += prize
-  c.done = true
-  count(s, 'races')
   s.stats.races++
   s.lastCompetition = s.totalDays
   const order = runRace(c.format, Math.random, parkTeam(s))
+  const prono = settleProno(s, order) // avant de clore : le pronostic porte sur la course en cours
+  c.done = true
+  count(s, 'races')
   const mark = noteRecord(s, c.pisteId, c.format, order[0], winningMark(s, c.pisteId, c.format, order[0], c.tier))
   const { podium: [a, b, d], bonus, place, story, team } = recordRace(s, order, prize)
   const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
   s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}`, img: 'competition' })
+  if (prono) s.news.push({ ...prono, img: 'histoires/roger' })
 }
 
 /** Argent gagné par minute réelle de jeu (vitesse ×1), d'après la dernière journée complète. */
