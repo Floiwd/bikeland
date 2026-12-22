@@ -83,6 +83,15 @@ for n, im in zip(['assis1', 'assis2', 'assis3', 'assis4', 'podium1', 'podium2', 
     frames[n] = (trim(im, 0.36), 0.5, 0.95)
 for n, im in zip(['confetti1', 'confetti2', 'confetti3', 'confetti4'], fete[8:]):
     frames[n] = (trim(im, 0.36), 0.5, 0.5)
+soir = cells('soir')
+for n, im in zip(['flamme1', 'flamme2', 'flamme3', 'flamme4'], soir):
+    frames[n] = (trim(im, 0.42), 0.5, 0.96)
+for n, im in zip(['campeur1', 'campeur2'], soir[4:]):
+    frames[n] = (trim(im, 0.42), 0.5, 0.93)
+for n, im in zip(['note1', 'note2'], soir[6:]):
+    frames[n] = (trim(im, 0.36), 0.5, 0.5)
+for n, im in zip(['chanteuse', 'guitariste', 'bassiste', 'batteur'], soir[8:]):
+    frames[n] = (trim(im, 0.42), 0.5, 0.95)
 for n, im in zip(['poussiere1', 'poussiere2', 'poussiere3', 'terre', 'fumee1', 'fumee2', 'eau', 'boue', 'feuille1', 'feuille2', 'eclat', 'coeur'], cells('fx')):
     frames[n] = (trim(im, 0.34), 0.5, 0.95 if n in ('eau', 'boue', 'terre') else 0.5)
 for n, im in zip(['aigle1', 'aigle2', 'aigle3', 'aigle4', 'hirondelle1', 'hirondelle2', 'hirondelle3', 'hirondelle4', 'marmotte1', 'marmotte2', 'papillon1', 'papillon2'], cells('animals')):
