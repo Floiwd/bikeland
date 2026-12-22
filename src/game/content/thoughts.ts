@@ -112,7 +112,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   else if (r.phase === 'inLift' || r.phase === 'toLift' || r.phase === 'toNavette') out.push(...UP)
   else if (!need || r.phase === 'toCaisse') out.push(...ARRIVE)
   if (s.price > fairPrice(s) * 1.2 && r.phase !== 'riding') out.push(`${s.price} € ! À ce prix-là, je garde le bracelet jusqu’à Noël.`)
-  if (!isBuilt(s, 'toilettes') && r.phase !== 'riding') out.push('Où sont les toilettes ? Pardon ? Comment ça, « lesquelles » ?')
+  if (!isBuilt(s, 'toilettes') && r.phase !== 'riding') out.push('Où sont les toilettes ? Pardon ? Comment ça, dans la forêt ?')
   if (s.content.flags.mascotte) out.push('J’ai caressé le chien. J’ai donc réussi ma journée.')
   out.push(...(WEATHER[s.weather] ?? []))
   if (WORLD_ID === 'canyon' && s.weather === 'soleil') out.push('J’ai du sable jusque dans mes projets.')
