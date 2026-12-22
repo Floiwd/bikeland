@@ -14,6 +14,7 @@ const KINDS: Record<string, Kind> = {
   fumee2: { life: 4.5, from: 0.12, to: 0.4, alpha: 0.32, gravity: 0, spin: 0.15 },
   feuille1: { life: 7, from: 0.12, to: 0.12, alpha: 1, gravity: 0, spin: 1.6 },
   feuille2: { life: 7, from: 0.12, to: 0.12, alpha: 1, gravity: 0, spin: 1.9 },
+  piece: { life: 0.75, from: 0.1, to: 0.1, alpha: 1, gravity: 190, spin: 4 },
   eclat: { life: 0.9, from: 0.1, to: 0.4, alpha: 1, gravity: 0, spin: 1.5 },
 }
 const MAX = 260
@@ -50,6 +51,22 @@ export class Particles {
     p.size = opt.size ?? 1
     this.place(p)
     this.list.push(p)
+  }
+
+  /** Gerbe de pièces quand on récolte. */
+  coins(x: number, y: number, n: number) {
+    for (let i = 0; i < n; i++) this.emit('piece', x + (Math.random() - 0.5) * 14, y, { vx: (Math.random() - 0.5) * 130, vy: -80 - Math.random() * 70, size: 1.3 + Math.random() * 0.6 })
+    this.sparkle(x, y, 10, 3)
+  }
+  sparkle(x: number, y: number, radius: number, n: number) {
+    for (let i = 0; i < n; i++) this.emit('eclat', x + (Math.random() - 0.5) * 2 * radius, y + (Math.random() - 0.5) * radius, { vy: -14 - Math.random() * 14, life: 0.5 + Math.random() * 0.7 })
+  }
+  /** Nuage de poussière en anneau : chantier terminé, élément posé. */
+  dustRing(x: number, y: number, radius: number, n: number) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2
+      this.emit('poussiere2', x + Math.cos(a) * radius, y + Math.sin(a) * radius * 0.5, { vx: Math.cos(a) * 26, vy: Math.sin(a) * 13 - 4 })
+    }
   }
 
   private place(p: P) {

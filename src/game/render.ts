@@ -8,6 +8,7 @@ import { loadAtlas } from './scene/atlas'
 import { Particles } from './scene/particles'
 import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
+import { Juice } from './scene/juice'
 import { Crowd } from './scene/crowd'
 import { Sky } from './scene/sky'
 import { Wildlife } from './scene/wildlife'
@@ -114,6 +115,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
   // ---------- Emplacements et bâtiments (redessinés quand on achète ou construit) ----------
   const lotViews: Container[] = []
+  const lotBodies: Record<string, Sprite> = {}
   const chantierBars: { g: Graphics; lotId: string; total: number }[] = []
   function drawLots() {
     for (const c of lotViews.splice(0)) c.destroy({ children: true, context: true })
@@ -153,7 +155,9 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         label.position.set(def.x, def.y)
         label.eventMode = 'none'
         labels.addChild(label)
-        c.addChild(placed(key, 0, 0, BUILDING_SCALE))
+        const body = placed(key, 0, 0, BUILDING_SCALE)
+        c.addChild(body)
+        lotBodies[def.id] = body
         const name = st.building === 'parking' ? '' : BUILDINGS[st.building].name
         if (name) {
           const t = txt(name, { fontSize: 12, fontWeight: '700', fill: 0xffffff, stroke: { color: 0x1d2b1f, width: 3 } })
@@ -212,6 +216,9 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const shadowTex = softEllipse()
   const fx = new Particles(frames)
   const riders = new RidersLayer(engine, depth, frames, tex, shadowTex, fx)
+  frames.piece = new Texture({ source: tex['ico-argent'].source, defaultAnchor: { x: 0.5, y: 0.5 } })
+  const juice = new Juice(fx)
+  let juiceState = engine.state
   const crowd = new Crowd(depth, frames, shadowTex)
   const sky = new Sky(frames, fx)
   const wildlife = new Wildlife(frames, depth, shadowTex, fx, BUILDING_SCALE)
@@ -257,6 +264,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     c.position.set(x, y)
     onTap(c, () => {
       const n = engine.collect(id)
+      if (n > 0) fx.coins(c.x, c.y, Math.min(14, 5 + Math.floor(Math.log10(n) * 2)))
       if (n > 0) floatText(`+${n.toLocaleString('fr-FR')} €`, c.x, c.y - 16)
     })
     bubbles.addChild(c)
@@ -369,6 +377,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         }
       }
     }
+    const placedSlots: Record<string, string> = {}
     for (const def of PISTES) {
       const st = s.pistes[def.id]
       if (def.overlay) {
@@ -414,6 +423,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           onTap(sp, () => engine.showToast(`${elementById(el).name} (+${elementById(el).fun} de fun)`))
           depth.addChild(sp)
           elementSprites.push(sp)
+          placedSlots[`${def.id}-${i}`] = el
+          if (juice.isNew(`${def.id}-${i}`, el)) juice.pop(sp, 50)
           return
         }
         const c = new Container()
@@ -431,6 +442,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         slotsLayer.addChild(c)
       })
     }
+    juice.rememberSlots(placedSlots)
     drawLifts()
     riders.rebuild()
     crowd.rebuild(s)
@@ -522,7 +534,10 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     const s = engine.state
     if (drawnVersion !== engine.structVersion || drawnRace !== competToday(s)) {
       drawnRace = competToday(s)
-      drawPistes(); drawLots() }
+      if (juiceState !== s) { juiceState = s; juice.forget() }
+      drawPistes(); drawLots()
+      juice.buildings(s, (id) => lotBodies[id])
+    }
 
     if (engine.focus && engine.focus.id !== lastFocus) { lastFocus = engine.focus.id; cam.flyTo(engine.focus.x, engine.focus.y) }
     cam.update(ticker.deltaMS)
@@ -530,6 +545,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     const wet = s.weather === 'pluie' || s.weather === 'orage'
     riders.update(dt, now, wet)
     fx.update(dt)
+    juice.update(dt)
     const z = world.scale.x
     const view = { x: -world.x / z, y: -world.y / z, w: app.screen.width / z, h: app.screen.height / z }
     sky.update(dt, s, view, app.screen.width, app.screen.height)
