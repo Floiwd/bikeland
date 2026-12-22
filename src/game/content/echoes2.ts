@@ -21,82 +21,126 @@ export const BURIED_TALK = [
   'Il paraît que vous avez enterré ceci : {x}. J’ai promis de ne pas demander où. C’est où ?',
   'J’ai voulu faire une capsule chez moi. J’ai trouvé celle du propriétaire d’avant. Il déteste le papier peint.',
   'Un chien creuse là-bas depuis ce matin. Je dis ça, je ne dis rien.',
+  'Moi, j’aurais enterré un sandwich. On voit bien que je ne suis pas dans l’équipe.',
+  'Mon fils demande si la boîte respire. J’ai dit oui. J’ai peut-être eu tort.',
+  'Une boîte sous nos pieds, et tout le monde roule dessus sans savoir. Moi, je lève les roues.',
 ]
 export const DUE_TALK = [
   'C’est aujourd’hui que vous déterrez la boîte ? J’ai apporté une chaise et un paquet de chips.',
   'Une saison sous terre, et pas une plainte. On ne peut pas en dire autant de la file.',
+  'Alors, on la sort, cette boîte ? J’ai pris ma journée. Et une petite pelle.',
+  'J’ai parié sur l’état de la boîte. Ma sœur dit « rouillée ». Moi, je dis « émue ».',
 ]
 /** `{n}` : les bonnes réponses au dernier numéro. */
 export const QUIZ_TALK = [
   'J’ai fait le grand jeu de la gazette. J’ai répondu « le snack » partout. Deux bonnes réponses.',
   '{n} sur 5 pour toi, il paraît. Ma tante a eu quatre. Elle n’est jamais venue ici.',
   'Question trois, je n’étais pas d’accord. J’ai écrit au journal. Ils ont imprimé ma lettre à l’envers.',
+  'On m’a posé une question sur le parc. J’ai répondu : « Il est beau. » C’était un nombre, il paraît.',
+  '{n} sur 5 ? Tu triches, tu habites ici.',
+  'Je garde le grand jeu pour la file. Ce matin, je n’avais pas fini la question deux.',
 ]
 export const NAPKIN_TALK = [
   'J’ai lu tout le mur du snack en attendant mes frites. J’ai pleuré à la sixième serviette. C’était l’oignon.',
   'Je veux ma serviette au mur. J’ai commencé à écrire. J’ai mangé la fin.',
   'Quelqu’un a corrigé une faute sur une serviette. Au ketchup. Avec beaucoup de respect.',
+  'Sur le mur du snack, quelqu’un a dessiné ma tête. Je crois. C’est peut-être une pomme de terre.',
+  'J’ai signé ma serviette « Le champion ». Tout le monde a cherché qui c’était.',
+  'Mon premier amour est au mur du snack. Il ne parle que de mayonnaise.',
 ]
 export const NOTEBOOK_TALK = [
   'Mon vélo fait « clic ». Tu as regardé dans ton carnet ? Regarde à « clic ».',
   'Il paraît que tu apprends les pannes par cœur. Moi, j’apprends surtout le numéro de l’atelier.',
   'Mon frère a lu ton carnet de secours. Il m’a mis un pansement. Je n’avais rien.',
+  'Tu notes toutes les pannes ? La mienne s’appelle Gérard. Elle revient chaque printemps.',
+  'J’ai soigné mon genou avec ton conseil. Il est vexé, il ne grince plus.',
+  'Mon vélo fait « clic », puis « clac ». C’est une conversation. Je ne m’en mêle pas.',
 ]
 export const PLACES_TALK = [
   'Un monsieur m’a montré où était sa grange. J’étais dans la file. J’étais dans sa grange.',
   'Ici, avant, il y avait autre chose. Je le sais, une dame me l’a dit. Pendant quarante minutes.',
   'J’aimerais qu’un jour on revienne voir un endroit à cause de moi. J’ai commencé par tomber partout.',
+  'Il y avait un pommier à la place de la file. Quelqu’un attend encore les pommes.',
+  'Une dame a salué un mur ce matin. C’était sa cuisine.',
+  'Mon grand-père jouait aux billes ici. Il lui en manque une. Regardez sous vos roues.',
 ]
 export const THANKS_TALK = [
   'Le comptoir a encore reçu un colis. J’ai perdu un gant exprès, on ne sait jamais.',
   'Tu rends les choses, et les gens écrivent. Ma banque devrait venir voir comment tu fais.',
+  'J’ai rendu un parapluie, une fois. On m’a remercié. J’y pense encore.',
+  'Quelqu’un t’a envoyé de la confiture pour une clé perdue ? J’ai huit clés. Je dis ça comme ça.',
+  'Le colis du jour sent le gâteau. Je monte la garde, si tu veux.',
 ]
 /** `{x}` : un parfum de la carte de Luigi. */
 export const FLAVOR_TALK = [
   'J’ai pris le parfum « {x} ». Je ne sais pas ce qu’il y a dedans. Je ne veux pas savoir. J’en veux un autre.',
   'Au camion à glaces, on dit « {x} » comme on dirait un mot de passe. J’ai chuchoté. J’ai eu double boule.',
   '« {x} », il paraît que c’est toi. Mon cornet te remercie. Ma manche aussi.',
+  'Mon fils a goûté « {x} » et il a fermé les yeux. Puis il a goûté ma manche.',
+  'Une boule de « {x} », une chute, une deuxième boule. C’est ma journée type.',
+  'J’ai demandé vanille. On m’a regardé avec tristesse. J’ai pris « {x} ».',
 ]
 /** `{x}` : une soirée au restaurant, « Le dessert chronométré ». */
 export const DINNER_TALK = [
   'Tu y étais, au restaurant, le soir où ils racontent « {x} » ? Moi non. J’en parle comme si j’y étais.',
   'J’ai demandé la table des stars. On m’a donné la chaise d’à côté. Elle est très bien, la chaise d’à côté.',
   'Chez moi, à Noël, on est neuf et personne ne se parle. Tu fais les plans de table à domicile ?',
+  'Je suis assis où ils étaient assis. La chaise ne m’a rien appris, mais elle est tiède.',
+  '« {x} », c’est mon histoire préférée. Le serveur la raconte mieux quand on prend un dessert.',
+  'Moi, je place les gens par taille. On ne m’invite plus.',
 ]
 /** `{x}` : deux vers du livre de chansons. */
 export const SONG_TALK = [
   'Je l’ai dans la tête depuis le camping : « {x} » Aide-moi.',
   'Ma tente est montée droite. Je tenais à le dire à quelqu’un. Voilà. Bonne journée.',
   '« {x} » La file chantait. Même le monsieur qui râlait. Surtout le monsieur qui râlait.',
+  'Au camping, on a chanté jusqu’à minuit. Les moustiques faisaient les chœurs.',
+  'J’ai planté ma tente du premier coup. À l’envers, mais du premier coup.',
+  'Une lanterne par tente, c’est beau. La mienne a servi à chercher la lanterne.',
 ]
 /** `{x}` : ce qu'un coffre de l'hôtel contenait. */
 export const SAFE_TALK = [
   'Au comptoir de l’hôtel, on parle d’un coffre avec ceci dedans : {x}. J’ai regardé le mien. Un cintre.',
   'J’ai oublié le code de mon antivol. Il paraît que tu devines en cinq essais. Je te prête ma soirée.',
   'Quatre dessins, dans l’ordre. J’ai essayé soleil, soleil, soleil, soleil. Archibald a soupiré.',
+  'J’ai ouvert mon coffre d’hôtel. Le client d’avant m’avait laissé un mot : « Bien joué. »',
+  'Mon code secret, c’est ma date de naissance. Tout l’étage me l’a souhaitée.',
+  'Archibald connaît tous les secrets de l’hôtel. Il a seulement levé un sourcil. J’ai tout avoué.',
 ]
 export const LOCKER_TALK = [
   'Je sais une chose du spa que je ne devrais pas savoir. Toi aussi. On n’a rien dit.',
   'J’ai retrouvé mes lunettes dans le casier de quelqu’un d’autre. Il portait les siennes. On s’est salués.',
   'Au spa, on m’a demandé de chuchoter. J’ai chuchoté si bien que j’ai commandé trois massages.',
+  'Ondine m’a rendu mes chaussettes pliées. Ma vie a changé.',
+  'Au spa, j’ai entendu une confidence. J’ai fait semblant d’être une plante.',
+  'Le casier 12 est à moi. Le casier 21 aussi, depuis que je l’ai lu à l’envers.',
 ]
 /** `{x}` : à quoi la lumière gardée a servi. */
 export const PANEL_TALK = [
   'Nestor dit que le soleil de mardi a servi à ceci : {x}. Je bronze autrement, depuis.',
   'J’ai touché un panneau. Quatre autres ont bougé. J’ai reculé très lentement, les mains en l’air.',
   'Ma lampe frontale est chargée au soleil d’ici. La nuit, elle éclaire en milieu d’après-midi.',
+  'Nestor parle à ses panneaux. Le troisième répond, d’après lui. Le quatrième boude.',
+  'Un nuage est passé. Nestor l’a regardé partir comme on regarde un voleur.',
+  'J’ai mangé une glace au soleil d’hier. On me l’a juré. Elle avait un goût de mardi.',
 ]
 /** `{x}` : une inscription lue sous la table. */
 export const TABLE_TALK = [
   'J’ai regardé sous la table du pique-nique. Il est écrit {x}. J’ai relu deux fois, à l’envers.',
   'Ma famille se dispute toujours pour la place du bout. Ici, la table ne penche plus. On s’est rassis.',
   'On m’a confié l’accordéon, côté droit, sans bouger. Je tiens l’équilibre de tout un déjeuner.',
+  'La table est droite. Mon jus d’orange me fait enfin confiance.',
+  'J’ai voulu graver mon nom sur la table. Quelqu’un l’avait déjà écrit. Je m’appelle Paul, aussi.',
+  'On m’a mis à gauche, avec le melon. Il paraît que nous pesons pareil.',
 ]
 /** `{x}` : un mot du lexique. */
 export const WORD_TALK = [
   'J’ai demandé au bureau ce que veut dire « {x} ». On m’a donné la définition, un tampon et un bonbon.',
   'Eugénie m’a repris sur mon vocabulaire. On ne dit pas « le machin de derrière ». Maintenant, je sais.',
   'J’ai appris « {x} » hier. Je l’ai placé trois fois au petit déjeuner. Ma famille s’est levée de table.',
+  '« {x} », c’est un mot ou un plat ? J’en ai commandé un, on verra.',
+  'Eugénie a corrigé ma carte postale avant de la poster. Ma mère ne m’a pas reconnu.',
+  'Mon fils a crié « {x} » en pleine classe. Il a eu un bon point et une punition.',
 ]
 const small = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 const oneOf = <T,>(list: T[], day: number): T => list[Math.floor(day / 12) % list.length]

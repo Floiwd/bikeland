@@ -487,3 +487,5 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .letter { width: 48px; height: 48px; padding: 0; border: 2px solid #d9b77a; border-radius: 10px; background: #ffeebb; box-shadow: 0 3px 0 #d9b77a; font: inherit; font-size: 21px; font-weight: 700; color: inherit; }
 .letter:disabled { opacity: .22; box-shadow: none; }
 .lexicon .btn { margin-top: 6px; }
+/* Beaucoup de formats de course : trois rangées qui glissent, l’affiche reste à portée de vue */
+.chips.race-lines { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; margin-inline: -8px; padding: 2px 8px 6px; scrollbar-width: none; }
