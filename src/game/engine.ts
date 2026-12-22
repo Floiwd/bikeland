@@ -680,7 +680,7 @@ export class Engine {
       return true
     }
     haptic('light'); sfx('tap')
-    this.showToast(fr(riderThought(this.state, r, this.greeted.turn)))
+    this.showToast(fr(riderThought(this.state, r, this.greeted.turn, new Date())))
     return true
   }
   select(sel: Selection) {

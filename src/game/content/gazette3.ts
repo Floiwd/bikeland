@@ -119,7 +119,7 @@ export const MORE_UNES: Record<string, [string, string][]> = {
   ],
   telescope: [
     ['Une étoile a cligné, tout le monde a répondu', 'L’observatoire parle d’un avion. Les enfants présents ont voté, et c’était une étoile, à vingt voix contre une.'],
-    ['Saturne a des anneaux, les riders sont jaloux', 'On a vu un shapeur prendre des mesures à travers l’oculaire. Il hésite sur la quantité de terre.'],
+    ['Saturne a des anneaux, les riders sont jaloux', 'On a vu un shaper prendre des mesures à travers l’oculaire. Il hésite sur la quantité de terre.'],
   ],
   mystere: [
     ['Le gant gauche : une piste, puis plus rien', 'La piste était bleue et descendait bien. Nos enquêteurs l’ont refaite quatre fois, pour être sûrs.'],

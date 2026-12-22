@@ -26,7 +26,7 @@ export const PENPAL_DILEMMAS: Dilemma[] = [
   },
   {
     id: 'rencontre3', title: 'Un virage à six mains', img: 'histoires/virage', followUp: true,
-    text: 'Trois shapeurs, une seule journée, un seul virage à bâtir ensemble. Greta le veut haut, Silas le veut large, Tavita veut qu’on y voie la mer. Ils te demandent de trancher.',
+    text: 'Trois shapers, une seule journée, un seul virage à bâtir ensemble. Greta le veut haut, Silas le veut large, Tavita veut qu’on y voie la mer. Ils te demandent de trancher.',
     choices: [
       { label: 'Haut, comme Greta', text: 'On y entre en serrant les dents, on en sort en criant. Silas a passé la main dessus et a dit : « D’accord. » C’est le plus long compliment de la semaine.', out: { demand: [18, 6], then: ['rencontre4', 5] } },
       { label: 'Large, comme Silas', text: 'On y tient à quatre de front. Ils l’ont vérifié aussitôt, avec toi au milieu, et sans prévenir.', out: { cond: 14, sat: [3, 4], then: ['rencontre4', 5] } },
