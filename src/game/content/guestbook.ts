@@ -10,7 +10,7 @@ import { species } from './animals'
 import { freshParty } from './festival'
 import { guideReport } from './guide'
 import { graduated } from './pupils'
-import { cluesFound, treasureDone } from './treasure'
+import { cluesFound, secondClues, treasureDone } from './treasure'
 import { hasSouvenir, souvenirCount } from './souvenirs'
 import { eventDef, fairPrice, isBuilt, pisteCombos, pisteFun } from '../sim'
 
@@ -25,6 +25,8 @@ const worst = (s: GameState) => open(s).reduce((a, p) => (s.pistes[p.id].cond < 
 const element = (s: GameState, id: string) => open(s).some((p) => s.pistes[p.id].slots.includes(id))
 /** La décision a été prise. */
 const did = (id: string) => (s: GameState) => hasSouvenir(s, id)
+/** Cette décision a déjà été proposée. */
+const met = (id: string) => (s: GameState) => Number.isFinite(s.content.seen[id])
 const here = (w: WorldId) => WORLD_ID === w
 
 const T: Template[] = [
@@ -140,12 +142,27 @@ const T: Template[] = [
   { id: 'v-riposte', stars: 5, text: 'Le directeur d’en face m’a demandé si c’était mieux ici. J’ai répondu la bouche pleine de tarte. Il a pris une part.', when: (s) => (s.content.counters['duel:dejoues'] ?? 0) > 0, weight: 2 },
   { id: 'v-farfelu', stars: 5, text: 'J’ai participé à un record du monde en tutu. Mon fils ne me parle plus, mais il a gardé la photo.', when: (s) => featRank(s, 'tutu') > 0, weight: 2 },
   { id: 'v-notaire', stars: 4, text: 'Un notaire a compté mes virages. Il en manque un, il revient demain.', when: (s) => featsDone(s) >= 2, weight: 2 },
-  { id: 'v-annonce', stars: 5, text: 'J’avais passé une petite annonce. C’est le patron du parc qui a répondu. Je n’ai rien vendu, mais j’ai ri.', when: (s) => (s.content.counters.annonces ?? 0) >= 2, weight: 2 },
+  { id: 'v-annonce', stars: 5, text: 'J’avais passé une petite annonce. C’est le parc qui a répondu. Je n’ai rien vendu, mais j’ai ri.', when: (s) => (s.content.counters.annonces ?? 0) >= 2, weight: 2 },
   { id: 'v-pose', stars: 5, text: 'Il y avait un piano au bord de la piste. Personne n’a su m’expliquer. J’ai joué, puis je suis redescendu.', when: (s) => found(s, 'piano'), weight: 2 },
   { id: 'v-brebis', stars: 4, text: 'Une brebis m’a refusé la priorité. Elle avait raison.', when: (s) => found(s, 'brebis'), weight: 2 },
   { id: 'v-voyage', stars: 5, text: 'Le club nous a raconté son voyage pendant toute la montée. On a raté l’arrêt. Deux fois.', when: (s) => tripsSeen(s) >= 1, weight: 2 },
   { id: 'v-nuit', stars: 5, text: 'Venu pour une descente de nuit, reparti avec un club, un thermos et trois accords de guitare.', when: (s) => nightsSeen(s) >= 2, weight: 2 },
   { id: 'v-parrain', stars: 5, text: 'J’ai regardé l’entraînement du coureur du parc. J’ai mal aux jambes, et je n’ai pas quitté mon banc.', when: (s) => !!s.content.championship.sponsored, weight: 2 },
+  // courses, visites de retour, deuxième trésor, records
+  { id: 'w-epoque', stars: 5, text: 'Couru sur un vélo de 1988 en combinaison fluo. Je n’ai rien gagné. On m’a vu de la lune.', when: (s) => (s.content.counters.races ?? 0) >= 6, weight: 2 },
+  { id: 'w-gadoue', stars: 4, text: 'La Grande Gadoue porte bien son nom. J’ai retrouvé mon frère au jet d’eau.', when: (s) => (s.content.counters.races ?? 0) >= 15, weight: 2 },
+  { id: 'w-dehors', stars: 4, text: 'Éliminé à la première manche. La buvette est excellente, et j’y avais la meilleure place.', when: (s) => (s.content.counters.races ?? 0) >= 3, weight: 2 },
+  { id: 'w-bonnet', stars: 5, text: 'Une grand-mère m’a posé un bonnet sur le casque sans me demander mon avis. Je ne l’enlève plus.', when: met('visite-himalaya'), weight: 2 },
+  { id: 'w-mouton', stars: 5, text: 'Suivi un mouton par erreur. Il connaît un raccourci. Troisième au classement du jour.', when: met('visite-ecosse'), weight: 2 },
+  { id: 'w-capitaine', stars: 5, text: 'Un âne nommé Capitaine s’est arrêté devant la vue. Nous aussi, du coup. Merci Capitaine.', when: met('visite-atlas'), weight: 2 },
+  { id: 'w-coucou', stars: 3, text: 'L’horloge à coucou m’a décoiffé à midi pile. Je note trois, le coucou note ma coupe.', when: met('visite-foretnoire'), weight: 2 },
+  { id: 'w-sirop', stars: 5, text: 'Soirée crêpes au parc. Mon guidon colle, mes gants collent, mes enfants collent. Parfait.', when: met('visite-quebec'), weight: 2 },
+  { id: 'w-lettres', stars: 5, text: 'On m’a raconté la deuxième carte au trésor en montant. J’ai pleuré dans la navette, avec le chauffeur.', when: (s) => secondClues(s) >= 6, weight: 2 },
+  { id: 'w-double-fond', stars: 4, text: 'Depuis qu’ils ont trouvé un double fond au coffre, mon mari tape sur tous nos meubles.', when: (s) => secondClues(s) > 0, weight: 2 },
+  { id: 'w-salut', stars: 5, text: 'On m’a dit bonjour en pleine descente. J’ai répondu. J’ai fini dans le foin, mais poli.', when: (s) => (s.content.counters.saluts ?? 0) >= 15, weight: 2 },
+  { id: 'w-gazette', stars: 4, text: 'Je viens surtout pour lire la gazette à la buvette. Le vélo est loué, il attend dehors.', when: (s) => (s.content.counters.gazette ?? 0) >= 4, weight: 2 },
+  { id: 'w-grasse', stars: 4, text: 'Arrivé à quinze heures en pantoufles pour un record. Homologué. Ma mère est très fière.', when: (s) => featRank(s, 'grasse') > 0, weight: 2 },
+  { id: 'w-brunch', stars: 5, text: 'Brunch de dix heures à treize heures. J’ai roulé onze minutes. Excellente journée de sport.', when: (s) => featRank(s, 'brunch') > 0, weight: 2 },
   // météo et événements
   { id: 'rain', stars: 4, text: 'Trempés, boueux, ravis. La machine à laver, elle, l’est moins.', when: (s) => s.weather === 'pluie', weight: 3 },
   { id: 'storm', stars: 2, text: 'L’orage nous a cloués sous un auvent pendant une heure. On a appris un jeu de cartes.', when: (s) => s.weather === 'orage', weight: 3 },
