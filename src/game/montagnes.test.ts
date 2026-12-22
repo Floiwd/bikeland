@@ -1,0 +1,77 @@
+// Le canyon et l'île ont trois pistes et leurs propres terrains : tout ce que le jeu y demande doit y être faisable.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fakeStorage } from './testing'
+
+afterEach(() => { vi.unstubAllGlobals(); vi.resetModules() })
+
+async function load(world: string) {
+  vi.stubGlobal('localStorage', fakeStorage({ 'bikeland-world': world }))
+  vi.resetModules()
+  const data = await import('./data')
+  const { newGame } = await import('./state')
+  const { ELEMENT_MAX } = await import('./progress')
+  const sim = await import('./sim')
+  const lists: [string, { id: string }[]][] = [
+    ['animal:', (await import('./content/animals')).ANIMALS], ['surprise:', (await import('./content/surprises')).SURPRISES],
+    ['excuse:', (await import('./content/excuses')).EXCUSES], ['nuit:', (await import('./content/nights')).NIGHTS],
+    ['farfelu:fait-', (await import('./content/feats')).FEATS], ['voyage:vu-', (await import('./content/trips')).TRIPS],
+  ]
+  /** Des parcs au maximum, chacun aménagé autrement : un style, un mélange, ou le plus de combos possible. */
+  const parks = ['flow', 'saut', 'technique', 'mélange', 'combos'].map((plan) => {
+    const s = newGame()
+    for (const p of data.PISTES) {
+      const st = s.pistes[p.id]
+      st.open = true; st.lit = true; st.cond = 100
+      const fits = data.ELEMENTS.filter((e) => e.levels.includes(p.level)).map((e) => e.id as string)
+      const styled = fits.filter((x) => data.STYLE[x] === plan)
+      st.slots = st.slots.map((_, i) => (plan === 'combos' ? null : (styled.length ? styled : fits)[i % (styled.length || fits.length)]))
+      if (plan === 'combos') st.slots.forEach((_, i) => {
+        const scored = fits.map((x) => { st.slots[i] = x; return [sim.pisteCombos(s, p.id).filter((c) => data.COMBOS.some((k) => k.name === c.name)).length, x] as const })
+        st.slots[i] = scored.reduce((a, b) => (b[0] > a[0] ? b : a))[1]
+      })
+      st.lv = st.lv.map(() => ELEMENT_MAX)
+    }
+    s.xp = 1e9
+    s.lastDay = { ...s.today, riders: 3000, satisfaction: 99 }
+    Object.assign(s.content.counters, { races: 60, saluts: 100, 'tresor:pas': 6, 'tresor:pas2': 6 })
+    for (const [key, list] of lists) for (const x of list) s.content.counters[key + x.id] = 1
+    return s
+  })
+  /** Les terrains manquent pour tout bâtir : on essaie tous les bâtiments, par paquets. */
+  const all = data.CONSTRUCTIBLES.map((b) => b.id), places = data.LOTS.filter((l) => !l.initial).map((l) => l.id)
+  const settle = (from: number) => parks.forEach((s) => places.forEach((id, i) => {
+    const b = all[(from + i) % all.length]
+    s.lots[id].building = b
+    for (const u of data.BUILDINGS[b].upgrades) s.buildings[b].levels[u.id] = u.costs.length
+  }))
+  return { data, parks, settle, rounds: all.length }
+}
+
+describe('autres montagnes : tout est faisable', () => {
+  for (const world of ['canyon', 'ile'] as const) {
+    it(`${world} : histoires des stars et chroniques`, async () => {
+      const { parks, settle, rounds } = await load(world)
+      const { STORIES } = await import('./content/stories')
+      const tomes = [(await import('./content/chronicles')).CHRONICLES, (await import('./content/chronicles2')).CHRONICLES_2, (await import('./content/chronicles3')).CHRONICLES_3,
+        (await import('./content/chronicles4')).CHRONICLES_4, (await import('./content/chronicles5')).CHRONICLES_5, (await import('./content/chronicles6')).CHRONICLES_6]
+      const goals = [...Object.values(STORIES).flat(), ...tomes.flatMap((t) => t[world].chapters)]
+      const best = goals.map(() => 0)
+      for (let r = 0; r < rounds; r += 3) {
+        settle(r)
+        goals.forEach((g, i) => { for (const s of parks) best[i] = Math.max(best[i], g.progress(s)[0]) })
+      }
+      expect(goals.map((g, i) => [g.title, g.goal, best[i], g.progress(parks[0])[1]]).filter((g) => (g[2] as number) < (g[3] as number))).toEqual([])
+    })
+    it(`${world} : rien à toucher n’est caché sous un terrain`, async () => {
+      const { data } = await load(world)
+      const { FAUNA } = await import('./content/animals')
+      const { placesOf } = await import('./content/landmarks')
+      const { MAP } = data
+      const inside = (p: { x: number; y: number }) => p.x > MAP.x && p.x < MAP.x + MAP.w && p.y > MAP.y && p.y < MAP.y + MAP.h
+      const under = (p: { x: number; y: number }) => data.LOTS.filter((l) => Math.abs(l.x - p.x) < 60 && l.y > p.y - 30 && l.y < p.y + 95).map((l) => l.id)
+      const wrong = [...FAUNA[world].spots.map((p) => ({ ...p, name: p.hint })), ...placesOf(world).map((p) => ({ ...p, name: p.place }))]
+        .filter((p) => !inside(p) || under(p).length).map((p) => [p.name, p.x, p.y, under(p)])
+      expect(wrong).toEqual([])
+    })
+  }
+})
