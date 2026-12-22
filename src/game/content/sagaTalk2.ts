@@ -105,6 +105,13 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'Le préposé aux cailloux m’a rendu le mien. Il ne le trouvait pas assez rond.',
     'Je freine avant le virage. Pas par prudence : elle regarde.',
   ],
+  praline: [
+    'Dans la navette, il y a une place réservée. Le dessin montre deux cornes. Ce n’est pas une blague.',
+    'J’ai doublé dans la file. Praline m’a regardé. J’ai repris ma place.',
+    'Mon grand-père avait un alpage, lui aussi. Je vais l’appeler ce soir.',
+    'La cloche de Théophile a sonné. Tout le monde a levé la tête, même les pressés.',
+    'J’ai demandé mon chemin à Théophile. J’ai eu le chemin, l’histoire du chemin et un bout de fromage.',
+  ],
   opal: [
     'Mon fils a dit un secret au canyon. Opal l’a gardé. Elle me l’a crié.',
     'À seize heures, on fait silence. C’est l’heure de son thermos.',

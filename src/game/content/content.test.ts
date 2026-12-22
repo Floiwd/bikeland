@@ -91,7 +91,7 @@ import { MARTHE_DILEMMAS } from './martheDilemmas'
 import { TRACE_DILEMMAS } from './traceDilemmas'
 import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
-import { ECHO_DILEMMAS, FAR_FIRSTS, ISLET_DILEMMAS } from './farStories'
+import { COW_DILEMMAS, ECHO_DILEMMAS, FAR_FIRSTS, ISLET_DILEMMAS } from './farStories'
 import { HOLE_DILEMMAS } from './holeDilemmas'
 import { recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
@@ -347,7 +347,7 @@ describe('décisions', () => {
     }
   })
   it('les histoires à embranchements vont toujours jusqu’au bout, quels que soient les choix', () => {
-    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']], [ECHO_DILEMMAS, 'reponse1', 5, ['reponse5a', 'reponse5b']], [ISLET_DILEMMAS, 'ilot1', 5, ['ilot5a', 'ilot5b']]] as const) {
+    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']], [ECHO_DILEMMAS, 'reponse1', 5, ['reponse5a', 'reponse5b']], [ISLET_DILEMMAS, 'ilot1', 5, ['ilot5a', 'ilot5b']], [COW_DILEMMAS, 'file1', 5, ['file5a', 'file5b']]] as const) {
       const ends = new Set<string>(), met = new Set<string>()
       const walk = (id: string, steps: number) => {
         met.add(id)
@@ -359,7 +359,9 @@ describe('décisions', () => {
       walk(first, 1)
       expect([...ends].sort()).toEqual(last)
       expect(met.size).toBe(story.length)
-      expect(story.map((d) => d.title + d.text + d.choices.map((c) => c.label + c.text)).join()).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/)
+      const words = story.map((d) => d.title + d.text + d.choices.map((c) => c.label + c.text)).join()
+      expect(words).not.toMatch(/['"]/)
+      if (!story[0].world?.includes('alpes')) expect(words).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte/)
     }
   })
   it('les longues histoires existent toutes, et se croisent une fois les trois finies', () => {

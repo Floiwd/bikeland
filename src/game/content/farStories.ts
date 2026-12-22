@@ -1,8 +1,8 @@
-// Une deuxième longue histoire pour le canyon et pour l'île : cinq étapes, trois débuts d'enquête, deux fins.
+// Une deuxième longue histoire par montagne : cinq étapes, trois débuts d'enquête, deux fins.
 import type { Dilemma } from './dilemmas'
 
 /** Leur première étape sort plus souvent que les autres, comme celle des sagas. */
-export const FAR_FIRSTS = ['reponse1', 'ilot1']
+export const FAR_FIRSTS = ['file1', 'reponse1', 'ilot1']
 
 export const ECHO_DILEMMAS: Dilemma[] = [
   {
@@ -139,4 +139,71 @@ export const ISLET_DILEMMAS: Dilemma[] = [
     ],
   },
 ]
-export const FAR_STORIES: Dilemma[] = [...ECHO_DILEMMAS, ...ISLET_DILEMMAS]
+export const COW_DILEMMAS: Dilemma[] = [
+  {
+    id: 'file1', title: 'Elle attend son tour', img: 'histoires/vache', world: ['alpes'], once: true, level: 5,
+    text: 'Une vache fait la queue à la navette. C’est le troisième matin. Elle avance quand la file avance, elle ne double personne, et hier elle a laissé passer une poussette.',
+    choices: [
+      { label: 'La laisser monter', text: 'On a rabattu deux sièges. Elle a regardé par la fenêtre pendant tout le trajet. Au terminus, elle est descendue sans hésiter, comme quelqu’un qui a rendez-vous.', out: { sat: [3, 3], then: ['file2a', 3] } },
+      { label: 'Chercher à qui elle est', text: 'Une boucle à l’oreille, le numéro 47. Le chef d’équipe l’a noté. Elle lui a soufflé dans le cou, pour l’encourager.', out: { rep: 2, then: ['file2b', 3] } },
+      { label: 'Lui faire un forfait', text: 'Photo de face, photo de profil. Sur les deux, elle mâche. La caisse a coché « sénior ».', out: { sat: [4, 2], then: ['file2c', 3] } },
+    ],
+  },
+  {
+    id: 'file2a', title: 'Terminus, tout le monde descend', img: 'histoires/an-brume', world: ['alpes'], followUp: true, once: true,
+    text: 'Là-haut, elle fait toujours les mêmes quarante pas, puis elle s’arrête au bord du pré. Elle regarde le versant d’en face jusqu’à la dernière navette. Ensuite, elle redescend.',
+    choices: [
+      { label: 'Regarder avec elle', text: 'Une heure côte à côte, sans rien dire. Puis le brouillard s’est levé, et en face, tout petit, il y avait un toit.', out: { sat: [4, 3], then: ['file3', 4] } },
+      { label: 'Demander aux anciens du village', text: '« En face ? C’est l’alpage de Théophile. » Ils ont tous enlevé leur casquette. Théophile va très bien, d’ailleurs. C’est par habitude.', out: { rep: 3, then: ['file3', 4] } },
+    ],
+  },
+  {
+    id: 'file2b', title: 'Le numéro 47', img: 'histoires/perrin', world: ['alpes'], followUp: true, once: true,
+    text: 'Mme Perrin n’a même pas regardé son registre. « La 47, c’est Praline. Je l’ai reprise à Théophile quand il a fermé son alpage. Une brave bête. Elle ouvre les barrières, et elle les referme. »',
+    choices: [
+      { label: 'Demander où est cet alpage', text: 'Elle a tendu le bras vers le versant d’en face. Un toit, un bout de pré. On le voit très bien, depuis le terminus de la navette.', out: { rep: 3, then: ['file3', 4] } },
+      { label: 'La laisser aller et venir', text: '« Elle rentre toujours pour la traite », dit Mme Perrin. « Elle, au moins, elle prévient. » Il y avait de la tendresse, et un peu son mari, là-dedans.', out: { sat: [4, 3], then: ['file3', 4] } },
+    ],
+  },
+  {
+    id: 'file2c', title: 'Abonnée numéro 47', img: 'histoires/vache', world: ['alpes'], followUp: true, once: true,
+    text: 'Elle présente son forfait elle-même, il pend à sa cloche. Elle monte à neuf heures, descend à cinq, et passe la journée au même endroit, tournée vers le même versant.',
+    choices: [
+      { label: 'Y installer un banc', text: 'Les riders s’assoient à côté d’elle pour manger. Un petit a suivi son regard. « Il y a une maison, là-bas. Elle regarde sa maison. »', out: { sat: [4, 3], then: ['file3', 4] } },
+      { label: 'Lui prêter des jumelles', text: 'Elle n’en a pas voulu. Toi, si. En face, une porte fermée, une fontaine à sec, et un nom peint au-dessus : Théophile.', out: { rep: 3, then: ['file3', 4] } },
+    ],
+  },
+  {
+    id: 'file3', title: 'Théophile, deuxième étage', img: 'histoires/cloche', world: ['alpes'], followUp: true, once: true,
+    text: 'Il habite au village, maintenant, à cause des genoux. Il a gardé une cloche sur le buffet. « Praline montait toujours la première. Je lui ai dit qu’on y retournerait. Je ne pensais pas qu’elle écoutait. »',
+    choices: [
+      { label: 'L’emmener au terminus', text: 'Elle l’a vu descendre de la navette. Elle a fait les quarante pas en courant, ce que personne ne croyait possible. Le chauffeur a eu une poussière dans l’œil.', out: { sat: [5, 4], then: ['file4', 5] } },
+      { label: 'Lui apporter une photo d’elle', text: 'Celle du forfait, où elle mâche. Il l’a mise à côté de la cloche. Puis il a demandé à quelle heure passait la première navette.', out: { rep: 4, then: ['file4', 5] } },
+    ],
+  },
+  {
+    id: 'file4', title: 'Le toit d’en face', img: 'histoires/randonneurs', world: ['alpes'], followUp: true, once: true,
+    text: 'Le chalet tient debout, le toit fuit un peu, le pré est superbe. Il manque un chemin que des genoux de quatre-vingts ans puissent monter. L’équipe a déjà mesuré, « juste comme ça ».',
+    choices: [
+      { label: 'Refaire le chemin et le toit', cost: 0.12, text: 'Des lacets tout doux, un par génération, dit Théophile. Il a surveillé le chantier depuis une chaise. Praline a surveillé Théophile.', out: { sat: [4, 4], rep: 2, then: ['file5a', 6] } },
+      { label: 'Leur garder un pré au terminus', text: 'Une clôture, une fontaine, deux places réservées dans la navette. D’ici, on voit très bien le toit. « C’est bien aussi, de loin », a dit Théophile.', out: { rep: 4, then: ['file5b', 6] } },
+    ],
+  },
+  {
+    id: 'file5a', title: 'La clé tournait encore', img: 'histoires/refuge', world: ['alpes'], followUp: true, once: true,
+    text: 'Praline est montée la première, comme avant. Théophile a suivi, à son rythme, avec tout le village derrière. Devant la porte, il cherche la clé. Elle, elle a déjà ouvert la barrière.',
+    choices: [
+      { label: 'Le laisser entrer seul', text: 'On a attendu dehors, un bon moment. Puis de la fumée est sortie de la cheminée, et sa tête de la fenêtre. « Alors ? Vous attendez que la soupe descende ? »', out: { gems: 7, sat: [7, 6], rep: 3 } },
+      { label: 'Raccrocher la cloche', text: 'Il l’avait emportée sous son manteau. Un seul coup, et dans tout le parc, les riders ont levé la tête. Praline a refermé la barrière derrière elle.', out: { gems: 7, demand: [16, 5], sat: [5, 4] } },
+    ],
+  },
+  {
+    id: 'file5b', title: 'Deux abonnés', img: 'histoires/vache', world: ['alpes'], followUp: true, once: true,
+    text: 'Neuf heures, la navette. Théophile côté fenêtre, Praline côté couloir. Ce matin, quelqu’un a allumé une lampe dans le chalet d’en face. Ils se sont levés tous les deux.',
+    choices: [
+      { label: 'Aller voir qui c’est', text: 'Une jeune bergère, un sac à dos, et une question : « C’est à vous ? On m’a dit que c’était vide. » Théophile lui a tout appris, depuis le banc, en criant.', out: { gems: 7, sat: [6, 6], rep: 4 } },
+      { label: 'Sonner la cloche', text: 'En face, la lampe a clignoté deux fois. Théophile a hoché la tête. « Quelqu’un s’en occupe. » Praline s’est rassise. Elle regarde plutôt les vélos, maintenant.', out: { gems: 7, rep: 8, sat: [4, 4] } },
+    ],
+  },
+]
+export const FAR_STORIES: Dilemma[] = [...COW_DILEMMAS, ...ECHO_DILEMMAS, ...ISLET_DILEMMAS]
