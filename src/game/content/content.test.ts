@@ -1,3 +1,5 @@
+import { CONSTRUCTIBLES } from '../data'
+import { BUILDING_OPENINGS, REOPENINGS, TRAIL_OPENINGS, openBuilding, openTrail, trailOpeningImg } from './openings'
 import { EVENING_DOG, EVENING_PLAIN, EVENING_SCENES, EVENING_STAFF, eveningWord } from './evening'
 import { REQUESTS, requestLine } from './requests'
 import { PODIUM_NOTES, podiumImg } from './podiums'
@@ -1298,6 +1300,21 @@ describe('portraits des gérants', () => {
     s.weather = 'orage'
     s.totalDays = 1
     expect(EVENING_SCENES.find((x) => x.id === 'orage')!.lines).toContain(eveningWord(s)!.text)
+  })
+  it('ouvertures : chaque bâtiment et chaque piste à acheter a sa cérémonie', () => {
+    for (const b of CONSTRUCTIBLES) expect(BUILDING_OPENINGS[b.id], b.id).toBeTruthy()
+    for (const p of PISTES) if (p.unlockCost) for (const w of ['alpes', 'canyon', 'ile'] as const) {
+      expect(TRAIL_OPENINGS[w][p.id as 'rouge'], p.id).toHaveLength(2)
+      expect(files.has(`/public/art/${trailOpeningImg(p.id, w)}.png`), p.id + w).toBe(true)
+    }
+    const s = newGame()
+    openBuilding(s, 'cafe')
+    openBuilding(s, 'cafe')
+    openTrail(s, 'rouge')
+    expect(openTrail(s, 'myrtilles')).toBe(false)
+    expect(s.news.map((n) => n.text).slice(-3, -2)).toEqual([BUILDING_OPENINGS.cafe])
+    expect(REOPENINGS).toContain(s.news.at(-2)!.text)
+    expect(s.news.at(-1)!.img).toBe(trailOpeningImg('rouge'))
   })
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
