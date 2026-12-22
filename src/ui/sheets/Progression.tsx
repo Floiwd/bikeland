@@ -8,6 +8,7 @@ import {
 import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
 import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
+import * as sim from '../../game/sim'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
@@ -292,6 +293,26 @@ export function Contracts() {
           </ul>
         </>
       ) : <p className="muted small">De nouveaux contrats arrivent demain matin.</p>}
+    </>
+  )
+}
+
+/** Régler le flux : vente en ligne et tarif heures creuses. */
+export function FlowControl() {
+  const e = useEngine()
+  const s = e.state
+  if (sim.parkLevel(s) < sim.FLOW_LEVEL) return <p className="muted small"><img className="inline" src={icon('cadenas')} alt="" /> La vente en ligne et le tarif heures creuses arrivent au niveau {sim.FLOW_LEVEL}.</p>
+  return (
+    <>
+      <h3 className="section">Régler le flux</h3>
+      <p><b>Vente en ligne</b><br /><span className="muted">Ces riders évitent la caisse, mais le site garde {sim.ONLINE_FEE * 100} % du forfait et ils manquent l’accueil du guichet. Ils arrivent plus vite aux remontées.</span></p>
+      <div className="chips" role="group" aria-label="Part des forfaits vendus en ligne">
+        {sim.ONLINE_SHARE.map((n, i) => <button key={n} className={'pick' + (s.flow.online === i ? ' on' : '')} aria-pressed={s.flow.online === i} onClick={() => e.setOnline(i)}>{n ? `${n} %` : 'Non'}</button>)}
+      </div>
+      <label className="toggle-row">
+        <span><b>Tarif heures creuses</b><br /><span className="muted">−{Math.round(sim.OFFPEAK_CUT * 100)} % après 11 h : les arrivées s’étalent sur la journée, donc moins de monde partout le matin.</span></span>
+        <input type="checkbox" role="switch" checked={s.flow.offPeak} onChange={(ev) => e.setOffPeak(ev.target.checked)} />
+      </label>
     </>
   )
 }

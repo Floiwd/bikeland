@@ -32,6 +32,8 @@ export interface Rider {
   skin?: string // sprite particulier (pro, star)
   pro?: boolean // coureur d'une compétition
   star?: string // rider star
+  online?: boolean // forfait acheté en ligne : passe devant la caisse
+  offPeak?: boolean // arrivé aux heures creuses : forfait réduit
   book?: number // réservation de groupe
   n?: number // personnes représentées par ce rider quand l'affluence dépasse l'affichage (1 par défaut)
   sat: number
@@ -99,6 +101,7 @@ export interface GameState {
   event: string | null
   boost: number // jours restants de boost d'affluence (gemmes)
   crew: boolean // équipe d'entretien des pistes
+  flow: { online: number; offPeak: boolean } // vente en ligne (indice de ONLINE_SHARE) et tarif heures creuses
   autoPrice: boolean // tarif automatique (suit le prix juste)
   competition: { pisteId: string; day: number; tier: number; format?: string; done?: boolean } | null // course prévue
   lastCompetition: number // jour de la dernière course
@@ -168,6 +171,7 @@ export function newGame(): GameState {
     boost: 0,
     crew: false,
     autoPrice: true,
+    flow: { online: 0, offPeak: false },
     daily: null,
     competition: null,
     lastCompetition: -99,
@@ -238,6 +242,7 @@ function sanitize(s: GameState, base: GameState) {
     if (l.initial) { lot.owned = true; lot.building = l.initial; lot.buildLeft = 0 }
     if (lot.building) seen.add(lot.building)
   }
+  s.flow = { online: [0, 1, 2, 3].includes(s.flow?.online) ? s.flow.online : 0, offPeak: s.flow?.offPeak === true }
   const okContract = (c: ContractOffer | null) => !!c && c.kind in CONTRACTS && Number.isFinite(c.target) && Number.isFinite(c.money) && Number.isFinite(c.gems)
   s.contract = { offers: Array.isArray(s.contract.offers) ? s.contract.offers.filter(okContract) : [], active: s.contract.active ?? null }
   const ac = s.contract.active
