@@ -1,5 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
-import type { BuildingId, Constructible } from './data'
+import type { BuildingId, Constructible, Style } from './data'
 import { deserialize, newGame, serialize, type GameState } from './state'
 import { clearSave, savedElsewhere, snapshotNow, suspendSaves, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
@@ -22,6 +22,7 @@ import { planParty, type Slot } from './content/festival'
 import { dig, hunt, riddle } from './content/treasure'
 import { condense } from './content/digest'
 import { teach } from './content/pupils'
+import { setTraining } from './content/coach'
 import { setProno } from './content/pronos'
 import { ring } from './content/raceLive'
 import { sponsorPro } from './content/races'
@@ -334,6 +335,7 @@ export class Engine {
     const at = pros[0] ?? path[Math.floor(path.length / 2)]
     if (at) this.focusOn(at.x, at.y)
   }
+  setTraining(st: Style) { if (setTraining(this.state, st)) { this.notify(); this.save() } }
   setProno(name: string) { if (setProno(this.state, name)) { this.notify(); this.save() } }
   sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }
   organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), 'Course prévue demain ! Les riders vont affluer.') }

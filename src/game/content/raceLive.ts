@@ -2,6 +2,7 @@
 // L'arrivée est tirée au départ de la finale, avec les mêmes chances qu'avant : ce qu'on voit mène vraiment au podium.
 import { PISTES } from '../data'
 import type { GameState } from '../state'
+import { finalStarted, startList } from './coach'
 import { myProno } from './pronos'
 import { formatOf, runRace, type Pro } from './races'
 import { count } from './state'
@@ -62,7 +63,7 @@ function dice(seed: number) {
 
 /** Le départ de la finale est donné : l'arrivée est tirée, les pronostics sont clos. */
 export function startFinal(s: GameState, rnd: () => number = Math.random): boolean {
-  if (!today(s) || s.time < LIVE_START || s.time >= LIVE_END || started(s)) return false
+  if (!today(s) || s.time < LIVE_START || s.time >= LIVE_END || finalStarted(s)) return false
   const c = s.content.counters
   c['direct:jour'] = s.totalDays
   c['direct:tirage'] = Math.floor(rnd() * 1e9)
@@ -70,11 +71,10 @@ export function startFinal(s: GameState, rnd: () => number = Math.random): boole
   c['direct:cloche'] = -1
   return true
 }
-export const started = (s: GameState) => !!today(s) && s.content.counters['direct:jour'] === s.totalDays
-export const isLive = (s: GameState) => started(s) && s.time >= LIVE_START && s.time < LIVE_END
+export const isLive = (s: GameState) => finalStarted(s) && s.time >= LIVE_START && s.time < LIVE_END
 /** Le classement à l'arrivée, ou rien si la finale n'a pas été lancée (journée passée d'un coup). */
 export const finalOrder = (s: GameState): Pro[] | null =>
-  started(s) ? runRace(s.competition!.format, dice(num(s, 'tirage')), parkTeam(s)) : null
+  finalStarted(s) ? runRace(s.competition!.format, dice(num(s, 'tirage')), parkTeam(s), startList(s)) : null
 
 export interface Passage { step: number; order: string[]; say: string }
 const orderAt = (order: Pro[], seed: number, step: number): string[] => {
@@ -117,7 +117,7 @@ export function ring(s: GameState): boolean {
   count(s, 'cloche')
   return true
 }
-export const rings = (s: GameState) => (started(s) ? num(s, 'coups') : 0)
+export const rings = (s: GameState) => (finalStarted(s) ? num(s, 'coups') : 0)
 /** À l'arrivée : le vainqueur remercie qui a sonné assez souvent. À appeler avant de clore la course. */
 export function bellThanks(s: GameState, winner: string): string {
   if (rings(s) < BELL_GOAL) return ''

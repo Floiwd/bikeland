@@ -13,6 +13,7 @@ import { FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, re
 import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
 import { BELL_GEMS, BELL_GOAL, LIVE_END, LIVE_START, LIVE_STEPS, PASSAGE, bellThanks, canRing, finalOrder, followed, isLive, livePassage, ring, startFinal } from './raceLive'
+import { STYLES, TRAIN_AGAIN, TRAIN_FULL, VOICES as PRO_VOICES, lastWord, phoneCall, setTraining, startList, training } from './coach'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
@@ -1593,5 +1594,60 @@ describe('finale en direct', () => {
     expect(setProno(s, name)).toBe(true)
     s.content.counters['direct:jour'] = s.totalDays
     expect(followed(s, livePassage(s)!.order).map((x) => x.name)).toContain(name)
+  })
+})
+
+describe('coureur parrainé', () => {
+  const ready = () => {
+    const s = newGame()
+    s.money = 10000
+    expect(sponsorPro(s, 'Inès Caron')).toEqual({ ok: true })
+    return s
+  }
+  const skill = (s: ReturnType<typeof newGame>) => startList(s).find((p) => p.name === 'Inès Caron')!.skill
+  const base = PROS.find((p) => p.name === 'Inès Caron')!.skill
+  it('chaque coureur a sa voix, dans le même ordre', () => {
+    expect(PRO_VOICES.map((v) => v[0])).toEqual(PROS.map((p) => p.name))
+    expect(new Set(PRO_VOICES.flatMap((v) => v.slice(1))).size).toBe(PROS.length * 3)
+  })
+  it('l’entraînement aide une course, et moins si on le répète', () => {
+    const s = ready()
+    expect(startList(s)).toEqual(PROS)
+    expect(setTraining(s, 'saut')).toBe(true)
+    expect(skill(s)).toEqual({ ...base, saut: base.saut + TRAIN_FULL })
+    phoneCall(s, PROS)
+    expect(training(s)).toBeNull()
+    expect(skill(s)).toEqual(base)
+    setTraining(s, 'saut')
+    expect(skill(s).saut).toBe(base.saut + TRAIN_AGAIN)
+    setTraining(s, 'flow')
+    expect(skill(s).flow).toBe(base.flow + TRAIN_FULL)
+  })
+  it('son mot suit sa dernière course, et tout repart de zéro au parrainage suivant', () => {
+    const s = ready(), v = PRO_VOICES.find((x) => x[0] === 'Inès Caron')!
+    expect(lastWord(s)).toBe(v[1])
+    phoneCall(s, [PROS[2], ...PROS.filter((_, i) => i !== 2)])
+    expect(lastWord(s)).toBe(v[2])
+    phoneCall(s, [...PROS.filter((_, i) => i !== 2), PROS[2]])
+    expect(lastWord(s)).toBe(v[3])
+    s.content.championship.sponsored = null
+    expect(phoneCall(s, PROS)).toBeNull()
+    expect(setTraining(s, 'flow')).toBe(false)
+    s.money = 10000
+    sponsorPro(s, 'Inès Caron')
+    expect(lastWord(s)).toBe(v[1])
+  })
+  it('ne change plus une fois la finale partie, et reste un coup de pouce', () => {
+    const s = ready()
+    let plain = 0, trained = 0
+    for (let i = 0; i < 4000; i++) if (runRace('enduro')[0].name === 'Inès Caron') plain++
+    setTraining(s, 'technique')
+    for (let i = 0; i < 4000; i++) if (runRace('enduro', Math.random, [], startList(s))[0].name === 'Inès Caron') trained++
+    expect(trained).toBeGreaterThan(plain)
+    expect(trained / 4000).toBeLessThan(0.75)
+    s.competition = { pisteId: 'lac', day: s.totalDays, tier: 0, format: 'enduro' }
+    s.time = LIVE_START
+    startFinal(s)
+    for (const st of STYLES) expect(setTraining(s, st)).toBe(false)
   })
 })
