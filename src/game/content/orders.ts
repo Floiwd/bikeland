@@ -1,4 +1,5 @@
 // « Le coup de feu » : une fois par jour au snack, trois clients passent commande. On écoute, on retient, on sert.
+import { WORLD_ID } from '../data'
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { ordersServed } from './ordersServed'
@@ -6,15 +7,37 @@ import { keepNote } from './played'
 import { count } from './state'
 export { ordersServed }
 
-/** Trois variantes proches par rayon : c'est là que la mémoire travaille. */
-export const COUNTER: { ask: string; items: [string, string, string] }[] = [
-  { ask: 'Le plat', items: ['un burger simple', 'un burger sans oignons', 'un burger double fromage'] },
-  { ask: 'Les frites', items: ['des petites frites', 'des grandes frites', 'des frites sans sel'] },
-  { ask: 'La boisson', items: ['une limonade', 'une limonade sans glaçons', 'un sirop de menthe'] },
-  { ask: 'La sauce', items: ['de la moutarde', 'du ketchup', 'du ketchup avec de la moutarde'] },
-  { ask: 'Le dessert', items: ['une gaufre au sucre', 'une gaufre au chocolat', 'une compote'] },
-  { ask: 'Le plat', items: ['une omelette', 'une salade', 'une salade sans tomates'] },
-  { ask: 'Le petit plus', items: ['deux serviettes', 'une paille', 'une gamelle d’eau pour le chien'] },
+/** Trois variantes proches par assortiment : c'est là que la mémoire travaille. `local` : la spécialité de chaque montagne. */
+type Trio = [string, string, string]
+export const COUNTER: { ask: string; sets: Trio[]; local?: Record<string, Trio> }[] = [
+  {
+    ask: 'Le plat',
+    sets: [
+      ['un burger simple', 'un burger sans oignons', 'un burger double fromage'],
+      ['une omelette', 'une salade', 'une salade sans tomates'],
+      ['un croque-monsieur', 'un croque-madame', 'un croque-monsieur bien grillé'],
+      ['des pâtes au beurre', 'des pâtes à la tomate', 'des pâtes à la tomate sans fromage'],
+      ['un sandwich au poulet', 'un sandwich au thon', 'un sandwich au poulet sans salade'],
+    ],
+    local: {
+      alpes: ['une tartiflette', 'une tartiflette sans lardons', 'une tartiflette avec du rab de fromage'],
+      canyon: ['un chili doux', 'un chili piquant', 'un chili sans haricots'],
+      ile: ['un poisson grillé', 'un poisson grillé au citron', 'un poisson grillé sans la tête'],
+    },
+  },
+  { ask: 'À côté', sets: [['des petites frites', 'des grandes frites', 'des frites sans sel'], ['du riz', 'des haricots verts', 'des haricots verts sans ail'], ['du pain', 'du pain grillé', 'du pain sans croûte']] },
+  {
+    ask: 'La boisson',
+    sets: [['une limonade', 'une limonade sans glaçons', 'un sirop de menthe'], ['un café', 'un café avec deux sucres', 'un café au lait'], ['une eau plate', 'une eau qui pique', 'une eau avec une rondelle de citron']],
+    local: {
+      alpes: ['un chocolat chaud', 'un chocolat chaud avec chantilly', 'un chocolat froid'],
+      canyon: ['un thé glacé', 'un thé glacé à la pêche', 'un thé glacé sans sucre'],
+      ile: ['un jus de mangue', 'un jus de coco', 'un jus de mangue avec un petit parasol'],
+    },
+  },
+  { ask: 'La sauce', sets: [['de la moutarde', 'du ketchup', 'du ketchup avec de la moutarde'], ['de la mayonnaise', 'une sauce à l’ail', 'une sauce à l’ail, mais sans ail'], ['une sauce piquante', 'une sauce très piquante', 'une sauce au poivre']] },
+  { ask: 'Le dessert', sets: [['une gaufre au sucre', 'une gaufre au chocolat', 'une compote'], ['une crêpe au citron', 'une crêpe au miel', 'une crêpe nature'], ['une glace à la vanille', 'une glace à la fraise', 'une glace à deux boules']] },
+  { ask: 'Le petit plus', sets: [['deux serviettes', 'une paille', 'une gamelle d’eau pour le chien'], ['un couteau', 'une petite cuillère', 'une fourchette de rechange'], ['un sac pour emporter', 'une boîte pour emporter', 'une bougie d’anniversaire']] },
 ]
 /** Qui commande, comment, et ce qui se passe ensuite. */
 export interface Eater { who: string; hello: string; happy: string; sorry: string }
@@ -31,7 +54,21 @@ export const EATERS: Eater[] = [
   { who: 'Un musicien', hello: 'Je commande en do majeur.', happy: 'Il joue du couvert sur la table. Bis général.', sorry: 'Fausse note. Il l’a gardée, elle va bien avec le refrain.' },
   { who: 'Une championne en tenue', hello: 'Mon entraîneur ne doit rien savoir.', happy: 'Son entraîneur commande la même chose, à la table d’à côté.', sorry: 'Elle y voit un signe et prend une pomme.' },
   { who: 'Un photographe', hello: 'Il faut que ce soit bon, et surtout beau.', happy: 'Quarante photos. La nourriture est froide, mais célèbre.', sorry: 'Il photographie l’erreur. Elle est très bien cadrée.' },
+  { who: 'Un arbitre', hello: 'Je serai juste, mais ferme.', happy: 'Il lève un carton vert. Personne ne savait qu’il existait.', sorry: 'Carton jaune. Il le range et termine son assiette.' },
+  { who: 'Des jumelles', hello: 'On commande ensemble. On mange séparément.', happy: 'Elles disent merci en même temps. C’est très joli et un peu inquiétant.', sorry: 'Chacune accuse l’autre d’avoir parlé trop vite.' },
+  { who: 'Un pêcheur', hello: 'Rien ne mordait. Alors c’est moi qui mords.', happy: 'Il écarte les mains pour raconter la taille de l’assiette.', sorry: 'Il dit que l’assiette qui s’est échappée était bien plus grosse.' },
+  { who: 'Une randonneuse', hello: 'Quatre heures de marche. J’ai pensé à cette commande tout du long.', happy: 'Elle ferme les yeux. Personne n’ose débarrasser.', sorry: 'Elle mange tout, puis repart vérifier ses notes.' },
+  { who: 'Un comptable en vacances', hello: 'Je ne compte plus rien, c’est promis.', happy: 'Il a compté les bouchées. Le total est juste.', sorry: 'Il signale un écart d’inventaire dans son assiette.' },
+  { who: 'Un papa avec bébé', hello: 'Je parle tout bas, il dort. Tendez l’oreille.', happy: 'Le bébé dort toujours. Le papa aussi, maintenant.', sorry: 'Il dit que ça ira. À ce stade, tout lui va.' },
+  { who: 'Une actrice', hello: 'Je la fais avec émotion ou sans ?', happy: 'Elle salue la salle. La salle salue la cuisine.', sorry: 'Elle joue la déception. On a tous eu la gorge serrée.' },
+  { who: 'Un débutant tout sale', hello: 'Je suis tombé neuf fois, j’ai droit à un repas.', happy: 'Il dit que c’est la meilleure descente de sa journée.', sorry: 'Dixième chute du jour, mais celle-là est pour toi.' },
+  { who: 'Une dame au chapeau', hello: 'Mon chapeau et moi avons un petit creux.', happy: 'Elle incline son chapeau. C’est son pourboire le plus élevé.', sorry: 'Le chapeau s’est affaissé. Elle, non : elle a de la tenue.' },
+  { who: 'Un mécano en pause', hello: 'J’ai les mains noires, ne me faites pas signer.', happy: 'Il serre la boulonnerie de sa chaise pour remercier.', sorry: 'Il écoute l’assiette, et dit que le problème vient de plus loin.' },
+  { who: 'Une classe entière', hello: 'On a voté. C’était serré.', happy: 'Vingt-deux mercis. Le vingt-troisième demande où sont les toilettes.', sorry: 'Ils revotent. L’erreur gagne avec douze voix.' },
+  { who: 'Un magicien', hello: 'Pensez à une commande. Non, pas celle-là.', happy: 'L’assiette est vide d’un coup. Il ne donnera pas le secret.', sorry: 'Il fait disparaître l’erreur. Dans sa bouche.' },
 ]
+/** Ceux qui se ravisent : la commande dit d'abord autre chose, puis se corrige. */
+export const CHANGES = ['Ah non, attendez ! Plutôt', 'Pardon, je change d’avis :', 'Et puis non, finalement', 'Ma mère me regarde. Bon, alors']
 export const ORDERS_A_DAY = 3
 export const ORDER_SIZES = [3, 4, 5]
 export const ORDER_GEMS = [0, 0, 1, 3]
@@ -48,16 +85,24 @@ export const ordersDone = (s: GameState) => s.content.counters[DAY] === s.totalD
 const dice = (n: number, size: number) => { const x = Math.sin(n * 78.233) * 43758.5453; return Math.min(size - 1, Math.floor((x - Math.floor(x)) * size)) }
 
 export interface Order { eater: Eater; lines: { ask: string; items: string[]; right: number }[]; text: string }
-/** Les trois commandes du jour, toujours les mêmes pour un même jour : trois, quatre, puis cinq choses à retenir. */
+/** Les trois commandes du jour, toujours les mêmes pour un même jour : trois, quatre, puis cinq choses à retenir. Trois jours sur quatre, l'un des clients se ravise. */
 export function orders(s: GameState): Order[] {
   const day = today(s)
   return ORDER_SIZES.map((size, i) => {
-    const eater = EATERS[(day * ORDERS_A_DAY + i) % EATERS.length], main = (day + i) % 2 ? 0 : 5
-    const rest = [1, 2, 3, 4, 6], from = dice(day * 11 + i * 5, rest.length)
-    const picked = [main, ...Array.from({ length: size - 1 }, (_, k) => rest[(from + k) % rest.length]).sort((a, b) => a - b)]
-    const lines = picked.map((c, k) => ({ ...COUNTER[c], right: dice(day * 101 + i * 37 + k * 7 + 2, 3) }))
+    const eater = EATERS[(day * ORDERS_A_DAY + i) % EATERS.length], rest = [1, 2, 3, 4, 5], from = dice(day * 11 + i * 5, rest.length)
+    const picked = [0, ...Array.from({ length: size - 1 }, (_, k) => rest[(from + k) % rest.length]).sort((a, b) => a - b)]
+    const lines = picked.map((c, k) => {
+      const { ask, sets, local } = COUNTER[c], all = local?.[WORLD_ID] ? [...sets, local[WORLD_ID]] : sets
+      return { ask, items: all[(day + i * 2 + c) % all.length], right: dice(day * 101 + i * 37 + k * 7 + 2, 3) }
+    })
     const said = lines.map((l) => l.items[l.right])
-    return { eater, lines, text: `Je voudrais ${said.slice(0, -1).join(', ')} et ${said[said.length - 1]}.` }
+    let more = ''
+    if (day % 4 === i + 1) { // les jours 1, 2 et 3 sur quatre : le premier, le deuxième ou le troisième client
+      const k = dice(day * 17 + 3, size), l = lines[k]
+      said[k] = l.items[(l.right + 1 + dice(day * 23 + 5, 2)) % 3]
+      more = ` ${CHANGES[Math.floor(day / 4) % CHANGES.length]} ${l.items[l.right]}.`
+    }
+    return { eater, lines, text: `Je voudrais ${said.slice(0, -1).join(', ')} et ${said[size - 1]}.${more}` }
   })
 }
 export const orderRight = (o: Order, picks: number[]) => o.lines.every((l, k) => picks[k] === l.right)
