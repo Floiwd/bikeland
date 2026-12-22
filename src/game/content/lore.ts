@@ -27,7 +27,7 @@ export const ELEMENT_LORE: Record<string, string> = {
   arete: 'De la largeur d’un pneu et demi. Le demi est là par politesse.',
   tremplin: 'Quatre-vingts centimètres de haut. Le double le soir, quand on le raconte à table.',
   toboggan: 'Creusé par la pluie, poli par les pneus. Le terrassier a seulement signé.',
-  cascade: 'L’eau vient du glacier et met quatre jours à descendre. Le rider passe dessous en une seconde et trouve ça long.',
+  cascade: 'L’eau vient de tout là-haut et met quatre jours à descendre. Le rider passe dessous en une seconde et trouve ça long.',
 }
 export const SOUVENIR_LORE: Record<string, string> = {
   'saga-lucette4': 'Rouge, un peu rayée, garantie sans confort. Lucette vérifie qu’elle est toujours là.',
