@@ -3,6 +3,8 @@ import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { ART, icon, sprite, eur } from '../format'
 import { Sheet } from '../common/Sheet'
+import { Buy } from '../common/Buy'
+import { missingNeeds } from '../flow'
 import { PBar } from '../common/PBar'
 
 export function LotSheet({ id }: { id: string }) {
@@ -28,21 +30,24 @@ export function LotSheet({ id }: { id: string }) {
     const locked = lvl < def.level
     return (
       <Sheet title="Emplacement à vendre" sub={locked ? `Se débloque au niveau ${def.level}` : 'Achète-le, puis choisis quoi y construire.'} img={`${ART}panneau.png`} onClose={() => e.select(null)}>
-        <button className="btn gold wide" disabled={locked || s.money < def.price} onClick={() => e.buyLot(id)}>
-          {locked ? <><img src={icon('cadenas')} alt="" /> Niveau {def.level}</> : `Acheter · ${eur(def.price)}`}
-        </button>
+        <Buy wide tone="gold" cost={def.price} label="Acheter" locked={locked ? `Niveau ${def.level}` : undefined} onBuy={() => e.buyLot(id)} />
       </Sheet>
     )
   }
+  const miss = missingNeeds(s)
+  // d'abord ce qu'on peut construire, puis ce qui se débloque bientôt, enfin ce qui existe déjà
+  const rank = (b: BuildingId, level: number) => (sim.lotOf(s, b) ? 100 : lvl >= level ? 0 : level)
   return (
     <Sheet title="Que construire ici ?" sub="Chaque bâtiment ne se construit qu’une fois." img={`${ART}panneau.png`} onClose={() => e.select(null)}>
       <div className="build-grid">
-        {CONSTRUCTIBLES.map((b) => {
+        {[...CONSTRUCTIBLES].sort((a, b) => rank(a.id, a.build.level) - rank(b.id, b.build.level)).map((b) => {
           const done = !!sim.lotOf(s, b.id)
           const locked = lvl < b.build.level
+          const wanted = miss.some((m) => m.building === b.id && m.count >= 3)
           return (
-            <button key={b.id} className={'build-card' + (done ? ' done' : locked ? ' locked' : '')}
-              disabled={done || locked || s.money < b.build.cost} onClick={() => e.construct(id, b.id)}>
+            <button key={b.id} className={'build-card' + (done ? ' done' : locked ? ' locked' : s.money < b.build.cost ? ' poor' : '')}
+              disabled={done || locked} aria-disabled={s.money < b.build.cost || undefined} onClick={() => e.construct(id, b.id)}>
+              {wanted && !done && !locked && <i className="wanted">Demandé</i>}
               <img src={sprite(b.id)} alt="" />
               <b>{b.name}</b>
               <span>{done ? 'Déjà construit' : locked ? `Niveau ${b.build.level}` : `${eur(b.build.cost)} · ${b.build.time} s`}</span>
@@ -54,27 +59,49 @@ export function LotSheet({ id }: { id: string }) {
   )
 }
 
+type Row = { l: (typeof LOTS)[number]; name: string }
+
 export function ConstruireSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const lvl = sim.parkLevel(s)
+  const rows: Row[] = LOTS.filter((l) => !l.initial).map((l, i) => ({ l, name: `Terrain ${i + 1}` }))
+  const st = (r: Row) => s.lots[r.l.id]
+  const go = (r: Row) => {
+    const b = st(r).building
+    e.focusOn(r.l.x, r.l.y)
+    e.select(b && b !== 'parking' && st(r).buildLeft <= 0 ? { type: 'building', id: b } : { type: 'lot', lotId: r.l.id })
+  }
+  const groups: { title: string; rows: Row[]; sub: (r: Row) => string; tag?: string }[] = [
+    { title: 'Prêts à construire', rows: rows.filter((r) => st(r).owned && !st(r).building), sub: () => 'Choisis un bâtiment', tag: 'Construire' },
+    { title: 'Chantiers', rows: rows.filter((r) => st(r).building && st(r).buildLeft > 0), sub: (r) => `Encore ${Math.ceil(st(r).buildLeft)} s` },
+    { title: 'À vendre', rows: rows.filter((r) => !st(r).owned && lvl >= r.l.level).sort((a, b) => a.l.price - b.l.price), sub: (r) => (s.money >= r.l.price ? eur(r.l.price) : `${eur(r.l.price)} · manque ${eur(Math.ceil(r.l.price - s.money))}`) },
+    { title: 'Tes bâtiments', rows: rows.filter((r) => st(r).building && st(r).buildLeft <= 0), sub: (r) => { const b = st(r).building as BuildingId; const n = Object.values(s.buildings[b].levels).reduce((a, v) => a + v, 0); return `Niveau ${n + 1}${BUILDINGS[b].managerCost && !s.buildings[b].manager ? ' · sans gérant' : ''}` } },
+    { title: 'Plus tard', rows: rows.filter((r) => !st(r).owned && lvl < r.l.level).sort((a, b) => a.l.level - b.l.level), sub: (r) => `Niveau ${r.l.level} du parc` },
+  ]
   return (
-    <Sheet title="Construire" sub="Touche un emplacement pour le voir sur la carte." img={icon('construire')} onClose={onClose}>
-      <ul className="list">
-        {LOTS.filter((l) => !l.initial).map((l, i) => {
-          const st = s.lots[l.id]
-          const b = st.building && st.building !== 'parking' ? BUILDINGS[st.building] : null
-          const status = b ? (st.buildLeft > 0 ? `Chantier : ${b.name}` : b.name)
-            : st.owned ? 'Libre : à construire' : lvl < l.level ? `Niveau ${l.level} requis` : `À vendre · ${eur(l.price)}`
-          return (
-            <li key={l.id} onClick={() => { e.focusOn(l.x, l.y); e.select({ type: 'lot', lotId: l.id }); if (b && st.buildLeft <= 0) e.select({ type: 'building', id: st.building as BuildingId }) }}>
-              <img src={b ? sprite(st.building as BuildingId) : `${ART}panneau.png`} alt="" />
-              <div className="grow"><b>Emplacement {i + 1}</b><span className="muted">{status}</span></div>
-              {!st.owned && lvl < l.level && <img className="lock" src={icon('cadenas')} alt="" />}
-            </li>
-          )
-        })}
-      </ul>
+    <Sheet title="Construire" sub="Achète un terrain, puis choisis quoi y bâtir." img={icon('construire')} onClose={onClose}>
+      {groups.filter((g) => g.rows.length > 0).map((g) => (
+        <section key={g.title}>
+          <h3 className="section">{g.title}</h3>
+          <ul className="rows">
+            {g.rows.map((r) => {
+              const b = st(r).building as BuildingId | null
+              const later = !st(r).owned && lvl < r.l.level
+              return (
+                <li key={r.l.id} className={later ? 'later' : ''}>
+                  <button className="row-btn" onClick={() => go(r)}>
+                    <img src={b ? (st(r).buildLeft > 0 ? `${ART}chantier.png` : sprite(b)) : `${ART}panneau.png`} alt="" />
+                    <span className="grow"><b>{b ? BUILDINGS[b].name : r.name}</b><span className="muted">{g.sub(r)}</span></span>
+                    {g.tag && <em className="go">{g.tag}</em>}
+                    {later && <img className="lock" src={icon('cadenas')} alt="" />}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
     </Sheet>
   )
 }

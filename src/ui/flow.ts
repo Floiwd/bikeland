@@ -41,7 +41,7 @@ export interface ServiceLoad { id: BuildingId; name: string; used: number; place
 export function services(s: GameState): ServiceLoad[] {
   return (Object.keys(BUILDINGS) as BuildingId[])
     .filter((id) => BUILDINGS[id].service && sim.isBuilt(s, id))
-    .map((id) => ({ id, name: BUILDINGS[id].name, used: s.serviceSlots[id]?.length ?? 0, places: sim.upgradeValue(s, id, 'places') }))
+    .map((id) => ({ id, name: BUILDINGS[id].name, used: Math.round((s.serviceSlots[id] ?? []).reduce((a, x) => a + (x.load ?? 1), 0)), places: sim.upgradeValue(s, id, 'places') }))
 }
 
 /** Besoins des riders présents auxquels aucun bâtiment ne répond. */
@@ -57,12 +57,13 @@ export function missingNeeds(s: GameState): { need: Need; label: string; buildin
 export function whereabouts(s: GameState) {
   const at = { arrivent: 0, attendent: 0, montent: 0, roulent: 0, services: 0, repartent: 0 }
   for (const r of s.riders) {
-    if (r.phase === 'toCaisse') at.arrivent++
-    else if (r.phase === 'queueCaisse' || r.phase === 'atCaisse' || r.phase === 'queueNavette' || r.phase === 'queueLift') at.attendent++
-    else if (r.phase === 'inNavette' || r.phase === 'inLift' || r.phase === 'toNavette' || r.phase === 'toLift') at.montent++
-    else if (r.phase === 'riding') at.roulent++
-    else if (r.phase === 'toParking') at.repartent++
-    else at.services++
+    const n = r.n ?? 1
+    if (r.phase === 'toCaisse') at.arrivent += n
+    else if (r.phase === 'queueCaisse' || r.phase === 'atCaisse' || r.phase === 'queueNavette' || r.phase === 'queueLift') at.attendent += n
+    else if (r.phase === 'inNavette' || r.phase === 'inLift' || r.phase === 'toNavette' || r.phase === 'toLift') at.montent += n
+    else if (r.phase === 'riding') at.roulent += n
+    else if (r.phase === 'toParking') at.repartent += n
+    else at.services += n
   }
   return at
 }
