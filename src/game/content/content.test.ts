@@ -92,6 +92,7 @@ import { TRACE_DILEMMAS } from './traceDilemmas'
 import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
 import { recall, toBeContinued } from './recall'
+import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
 import { FIRST_DAY, FIRST_DILEMMA, FIRST_DILEMMAS } from './firstDilemmas'
 import { TALES, taleDone, talePages, talePathsLeft } from './storybook'
 import { MORE_SEQUELS } from './sequelDilemmas2'
@@ -2917,6 +2918,29 @@ describe('les invitations à jouer', () => {
     s.news = []
     for (let n = 0; n < 6; n++) invitePlay(s)
     expect(s.news.map((n) => n.title)).toEqual([INVITES.snack!.title, INVITES.scene!.title])
+  })
+})
+
+describe('le bulletin de Margaux', () => {
+  it('note le parc tous les quatorze jours, et voit les progrès', () => {
+    const s = newGame()
+    s.totalDays = REPORT_FROM - 1; writeReport(s)
+    expect(report(s)).toBeNull()
+    s.totalDays = REPORT_FROM; s.today.satisfaction = 40; s.news.length = 0; writeReport(s)
+    const a = report(s)!
+    expect(a.marks.find((m) => m.id === 'humeur')).toMatchObject({ grade: 4, change: 0 })
+    expect(s.news).toHaveLength(1)
+    s.totalDays += 13; writeReport(s)
+    expect(reportsDone(s)).toBe(1)
+    s.totalDays += 1; s.today.satisfaction = 90; writeReport(s)
+    expect(report(s)!.marks.find((m) => m.id === 'humeur')).toMatchObject({ grade: 9, change: 5 })
+    for (const m of report(s)!.marks) { expect(m.grade).toBeGreaterThanOrEqual(0); expect(m.grade).toBeLessThanOrEqual(10) }
+  })
+  it('des mots tous différents, courts et sans vie locale', () => {
+    const all = [...SUBJECTS.flatMap((x) => x.said.flat()), ...SCHOOL_WORDS.flat()]
+    expect(new Set(all).size).toBe(all.length)
+    for (const x of all) expect(x.length, x).toBeLessThanOrEqual(90)
+    expect(all.join()).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/)
   })
 })
 
