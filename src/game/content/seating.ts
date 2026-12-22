@@ -6,7 +6,7 @@ import { addJournal } from './state'
 
 export const SEATS = 5
 export const DINNER_REST = 3 // jours entre deux soirées
-export const DINNER_GEMS = { first: 4, later: 2 }
+export const DINNER_GEMS = { first: 2, later: 1 }
 export type WishKind = 'pres' | 'loin' | 'bout' | 'milieu'
 /** `who` et `other` : des rangs dans la liste des invités du soir. */
 export interface Wish { kind: WishKind; other: number; text: string }

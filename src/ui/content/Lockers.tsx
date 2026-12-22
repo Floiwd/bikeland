@@ -46,7 +46,7 @@ export function LockersCall({ engine: e }: { engine: Engine }) {
       <img className="story-img" src={contentImg(end.whisper?.img ?? 'spa')} alt="" />
       <h2>{fr(end.whisper?.by ?? 'Chacun ses affaires')}</h2>
       <p>{fr(end.whisper?.text ?? 'Six paires, douze soupirs, et plus un bruit. Ondine a éteint la lumière du couloir, très doucement.')}</p>
-      <p className="muted">{fr(`${end.turns} coups. +${end.gems} gemmes. Confidences : ${done} sur ${WHISPERS.length}.`)}</p>
+      <p className="muted">{fr(`${end.turns} coups. +${end.gems} gemme${end.gems > 1 ? 's' : ''}. Confidences : ${done} sur ${WHISPERS.length}.`)}</p>
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   ) : (

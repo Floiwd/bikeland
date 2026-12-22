@@ -41,7 +41,7 @@ export function CampCall({ engine: e }: { engine: Engine }) {
       {end.verse
         ? <><p className="verse">{end.verse.lines.map((l) => <span key={l}>{fr(l)}</span>)}</p><p>{fr(`${end.verse.by}. ${end.verse.tale}`)}</p></>
         : <p>{fr('Tout le monde a sa lanterne et sa vue. Le livre est plein, alors on reprend au début, plus fort.')}</p>}
-      <p className="muted">{fr(`+${end.gems} gemmes. Couplets au livre : ${done} sur ${VERSES.length}.`)}</p>
+      <p className="muted">{fr(`+${end.gems} gemme${end.gems > 1 ? 's' : ''}. Couplets au livre : ${done} sur ${VERSES.length}.`)}</p>
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   ) : (

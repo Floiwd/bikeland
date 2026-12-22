@@ -26,7 +26,7 @@ export const CRAVINGS: Craving[] = [
   { who: 'Une petite fille très riche', img: 'objets/ourson', say: 'J’ai deux euros ! Je veux doux, et fruité, et une surprise ! Et rien qui pique, l’acide, ça pique.', want: ['doux', 'fruité', 'surprenant'], never: 'acide', cone: 'Deux euros pile', happy: 'Elle a dit que c’était la meilleure du monde. Elle en a mangé trois dans sa vie. C’est une spécialiste.' },
 ]
 export const FLAVOR_REST = 4 // jours entre deux parfums
-export const FLAVOR_GEMS = { yes: 4, no: 1 }
+export const FLAVOR_GEMS = { yes: 2, no: 1 }
 export const LUIGI_NO = ['Sa grimace était polie. La mienne aussi.', 'Le chien a fini le cornet. Il n’est pas difficile, ça ne compte pas.', 'Ma grand-mère disait : on goûte, on rate, on recommence. Surtout la fin.']
 const K = 'parfum-'
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0 }

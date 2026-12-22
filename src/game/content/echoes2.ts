@@ -3,11 +3,14 @@ import type { GameState } from '../state'
 import { CAPSULE_DAYS, buried, capsuleWait, unearthedCount } from './capsule'
 import { EATERS, napkinsUp } from './eaters'
 import { CRAVINGS, menuCount, onMenu } from './flavors'
+import { lockersDone } from './lockers'
 import { thanked } from './lostfound'
 import { notebook } from './notebooks'
 import { quizDone, quizGood, quizLast } from './paperQuiz'
+import { STORED, panelsDone } from './panels'
 import { VERSES, campsDone } from './pitchCamp'
 import { placesVisited } from './placesAgain'
+import { SAFES, safesOpened } from './safes'
 import { DINNERS, dinnerCount, dinnerTold } from './seating'
 
 /** `{x}` : l'objet enterré, avec une minuscule. */
@@ -63,21 +66,43 @@ export const SONG_TALK = [
   'Ma tente est montée droite. Je tenais à le dire à quelqu’un. Voilà. Bonne journée.',
   '« {x} » La file chantait. Même le monsieur qui râlait. Surtout le monsieur qui râlait.',
 ]
-const oneOf = <T,>(list: T[], day: number): T => list[Math.floor(day / 7) % list.length]
+/** `{x}` : ce qu'un coffre de l'hôtel contenait. */
+export const SAFE_TALK = [
+  'Au comptoir de l’hôtel, on parle d’un coffre avec ceci dedans : {x}. J’ai regardé le mien. Un cintre.',
+  'J’ai oublié le code de mon antivol. Il paraît que tu devines en cinq essais. Je te prête ma soirée.',
+  'Quatre dessins, dans l’ordre. J’ai essayé soleil, soleil, soleil, soleil. Archibald a soupiré.',
+]
+export const LOCKER_TALK = [
+  'Je sais une chose du spa que je ne devrais pas savoir. Toi aussi. On n’a rien dit.',
+  'J’ai retrouvé mes lunettes dans le casier de quelqu’un d’autre. Il portait les siennes. On s’est salués.',
+  'Au spa, on m’a demandé de chuchoter. J’ai chuchoté si bien que j’ai commandé trois massages.',
+]
+/** `{x}` : à quoi la lumière gardée a servi. */
+export const PANEL_TALK = [
+  'Nestor dit que le soleil de mardi a servi à ceci : {x}. Je bronze autrement, depuis.',
+  'J’ai touché un panneau. Quatre autres ont bougé. J’ai reculé très lentement, les mains en l’air.',
+  'Ma lampe frontale est chargée au soleil d’ici. La nuit, elle éclaire en milieu d’après-midi.',
+]
+const small = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
+const oneOf = <T,>(list: T[], day: number): T => list[Math.floor(day / 10) % list.length]
 export function echoes2(s: GameState): string[][] {
   const out: string[][] = [], item = buried(s), wait = capsuleWait(s), day = Math.abs(s.totalDays)
   if (wait === 0) out.push(DUE_TALK)
   else if (item && wait !== null && wait >= CAPSULE_DAYS - 2) out.push(BURIED_TALK.map((t) => t.replace('{x}', item.name.charAt(0).toLowerCase() + item.name.slice(1))))
   if (quizGood(s) > 0 && quizDone(s) && s.totalDays - (s.content.gazette[0]?.day ?? -9) <= 2) out.push(QUIZ_TALK.map((t) => t.replace('{n}', String(quizLast(s)))))
-  // ce qui dure ne revient qu'un jour sur sept, chacun le sien
-  if (day % 7 === 0 && napkinsUp(s) >= 6) out.push(NAPKIN_TALK)
-  if (day % 7 === 1 && notebook(s, 'atelier')[0] + notebook(s, 'secours')[0] >= 12) out.push(NOTEBOOK_TALK)
-  if (day % 7 === 2 && placesVisited(s) >= 2) out.push(PLACES_TALK)
-  if (day % 7 === 3 && thanked(s) >= 2) out.push(THANKS_TALK)
+  // ce qui dure ne revient qu'un jour sur dix, chacun le sien
+  if (day % 10 === 0 && napkinsUp(s) >= 6) out.push(NAPKIN_TALK)
+  if (day % 10 === 1 && notebook(s, 'atelier')[0] + notebook(s, 'secours')[0] >= 12) out.push(NOTEBOOK_TALK)
+  if (day % 10 === 2 && placesVisited(s) >= 2) out.push(PLACES_TALK)
+  if (day % 10 === 3 && thanked(s) >= 2) out.push(THANKS_TALK)
   const cones = CRAVINGS.filter((_, i) => onMenu(s, i)), nights = Object.keys(DINNERS).filter((x) => dinnerTold(s, x)), songs = VERSES.slice(0, campsDone(s))
-  if (day % 7 === 4 && cones.length) out.push(FLAVOR_TALK.map((t) => t.replace('{x}', oneOf(cones, day).cone)))
-  if (day % 7 === 5 && nights.length) out.push(DINNER_TALK.map((t) => t.replace('{x}', DINNERS[oneOf(nights, day)].title)))
-  if (day % 7 === 6 && songs.length) out.push(SONG_TALK.map((t) => t.replace('{x}', oneOf(songs, day).lines.slice(0, 2).join(' '))))
+  if (day % 10 === 4 && cones.length) out.push(FLAVOR_TALK.map((t) => t.replace('{x}', oneOf(cones, day).cone)))
+  if (day % 10 === 5 && nights.length) out.push(DINNER_TALK.map((t) => t.replace('{x}', DINNERS[oneOf(nights, day)].title)))
+  if (day % 10 === 6 && songs.length) out.push(SONG_TALK.map((t) => t.replace('{x}', oneOf(songs, day).lines.slice(0, 2).join(' '))))
+  const boxes = SAFES.slice(0, safesOpened(s)), lights = STORED.slice(0, panelsDone(s))
+  if (day % 10 === 7 && boxes.length) out.push(SAFE_TALK.map((t) => t.replace('{x}', small(oneOf(boxes, day).item))))
+  if (day % 10 === 8 && lockersDone(s)) out.push(LOCKER_TALK)
+  if (day % 10 === 9 && lights.length) out.push(PANEL_TALK.map((t) => t.replace('{x}', small(oneOf(lights, day).title))))
   return out
 }
 export const ECHO_NEWS_2: { id: string; img: string; weight: number; when: (s: GameState) => boolean; title: (s: GameState) => string; lead: (s: GameState) => string }[] = [
@@ -89,4 +114,7 @@ export const ECHO_NEWS_2: { id: string; img: string; weight: number; when: (s: G
   { id: 'carte-luigi', img: 'glacier', weight: 4, when: (s) => menuCount(s) >= 5, title: (s) => `${menuCount(s)} parfums, et toujours pas de boule chaude`, lead: () => 'Le camion à glaces compose désormais selon l’envie du client. Un lecteur a demandé « comme avant, mais mieux ». Il a été servi.' },
   { id: 'grandes-tablees', img: 'resto', weight: 4, when: (s) => dinnerCount(s) >= 4, title: () => 'Au restaurant, les stars dînent ensemble et personne ne boude', lead: (s) => `${dinnerCount(s)} grandes tablées réussies. La préfecture aimerait emprunter le plan de table pour sa prochaine réunion.` },
   { id: 'livre-chansons', img: 'histoires/guitare', weight: 4, when: (s) => campsDone(s) >= 5, title: () => 'Le livre de chansons du camping manque déjà de pages', lead: (s) => `${Math.min(campsDone(s), VERSES.length)} couplets, trois accords, et une seule lanterne pour lire. Notre critique musical a repris du café.` },
+  { id: 'coffres-bellevue', img: 'hebergement', weight: 4, when: (s) => safesOpened(s) >= 4, title: (s) => `${Math.min(safesOpened(s), SAFES.length)} coffres ouverts, et pas un lingot`, lead: () => 'À l’hôtel, les coffres de l’ancien Bellevue livrent leurs trésors. Notre expert les estime à douze euros, et à une boîte de mouchoirs.' },
+  { id: 'casiers-spa', img: 'spa', weight: 4, when: (s) => lockersDone(s) >= 4, title: () => 'Au spa, chacun repart enfin avec ses propres chaussettes', lead: () => 'Fini, les casiers mélangés. Un client regrette : il avait trouvé, dans celui d’à côté, une bien meilleure paire.' },
+  { id: 'soleil-garde', img: 'solaire', weight: 4, when: (s) => panelsDone(s) >= 4, title: () => 'Le parc met le soleil de côté, la lune demande des explications', lead: (s) => `${panelsDone(s)} réglages à la centrale, et des soirées qui sentent l’après-midi. Nestor ne commente pas, il était face au soleil.` },
 ]

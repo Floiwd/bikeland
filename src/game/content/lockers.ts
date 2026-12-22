@@ -6,7 +6,7 @@ import { addJournal } from './state'
 export const PAIRS = 6
 export const LOCKER_REST = 3 // jours entre deux séances
 export const LOCKER_CALM = 11 // coups pour la pleine récompense
-export const LOCKER_GEMS = { calm: 4, later: 2 }
+export const LOCKER_GEMS = { calm: 2, later: 1 }
 /** Ce que l'on oublie dans un casier. */
 export const BELONGINGS: { img: string; name: string }[] = [
   { img: 'objets/lunettes', name: 'lunettes' }, { img: 'objets/montre', name: 'montre' }, { img: 'objets/chaussette', name: 'chaussette' }, { img: 'objets/canard', name: 'canard' },

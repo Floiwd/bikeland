@@ -33,7 +33,7 @@ export function SafesCall({ engine: e }: { engine: Engine }) {
       <img className="story-img" src={contentImg(end.open.img)} alt="" />
       <h2>{fr(end.open.item)}</h2>
       <p>{fr(end.open.text)}</p>
-      <p className="muted">{fr(`Chambre ${end.open.room}, ouvert en ${end.tries} essai${end.tries > 1 ? 's' : ''}. +${end.gems} gemmes. Coffres : ${done} sur ${SAFES.length}.`)}</p>
+      <p className="muted">{fr(`Chambre ${end.open.room}, ouvert en ${end.tries} essai${end.tries > 1 ? 's' : ''}. +${end.gems} gemme${end.gems > 1 ? 's' : ''}. Coffres : ${done} sur ${SAFES.length}.`)}</p>
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   ) : (
