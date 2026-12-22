@@ -71,7 +71,7 @@ export class RidersLayer {
       this.spots[p.id] = p.slots.flatMap((frac, i) => {
         const el = this.engine.state.pistes[p.id].slots[i]
         const f = el ? FEATURES[el] : undefined
-        return f ? [{ ...f, rem: len * (1 - frac), i }] : []
+        return f ? [{ ...f, rem: len * (1 - frac) - (f.type === 'jump' ? 8 : 0), i }] : []
       })
     }
   }

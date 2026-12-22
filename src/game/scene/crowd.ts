@@ -12,10 +12,14 @@ const hash = (n: number) => { const x = Math.sin(n * 91.7) * 43758.5453; return 
 
 export class Crowd {
   private fans: { c: Container; body: Sprite; seed: number; y: number; still: boolean }[] = []
+  private lastFan = -1
   constructor(private depth: Container, private frames: Frames, private shadowTex: Texture) {}
 
   private add(x: number, y: number, seed: number, facing: number) {
-    const key = FANS[Math.floor(hash(seed) * FANS.length)]
+    let k = Math.floor(hash(seed) * FANS.length)
+    if (k === this.lastFan) k = (k + 1) % FANS.length // jamais deux jumeaux côte à côte
+    this.lastFan = k
+    const key = FANS[k]
     const c = new Container()
     c.eventMode = 'none'
     const shadow = new Sprite(this.shadowTex)

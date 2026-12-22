@@ -1,7 +1,8 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
-import { Application, Assets, Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
+import { Application, Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
 import { BG_FILE, BUILDINGS, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
+import { loadTextures } from './assets'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
 import { Particles } from './scene/particles'
@@ -58,18 +59,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const files: Record<string, string> = { background: base + BG_FILE }
   for (const [k, v] of Object.entries(art.sprites)) if (!SKIP.test(k) && k !== 'minibus' && k !== 'siege') files[k] = base + v.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
-  const tex: Record<string, Texture> = {}
   for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent']) files[k] = `${base}ui/${k}.png`
-  let done = 0
-  const framesReady = loadAtlas(base)
-  const keys = Object.keys(files)
-  await Promise.all(
-    keys.map(async (k) => {
-      tex[k] = await Assets.load<Texture>(files[k])
-      onProgress?.(++done / keys.length)
-    }),
-  )
-  const frames = await framesReady
+  const [tex, frames] = await Promise.all([loadTextures(files, ['background'], onProgress), loadAtlas(base)])
   parent.appendChild(app.canvas)
 
   const world = new Container()
@@ -95,6 +86,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const cam = new Camera(world, app.canvas, MAP)
   // accès de test (développement seulement) : état du jeu et caméra
   if (import.meta.env.DEV) Object.assign(window, { __bk: { sky: () => sky, engine, cam, world, app, tick, spots: () => riders.spots } })
+  cam.insetBottom = 96 // barre de boutons
   /** tap qui ignore la fin d'un glissement de caméra */
   const onTap = (obj: Container, fn: () => void) => {
     obj.eventMode = 'static'
@@ -508,6 +500,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   }
   layout()
   app.renderer.on('resize', layout)
+
+  engine.toScreen = (x, y) => ({ x: world.x + x * cam.zoom, y: world.y + y * cam.zoom })
 
   let lastFocus = 0
   let liftT = 0

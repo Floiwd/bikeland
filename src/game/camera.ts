@@ -9,6 +9,8 @@ export class Camera {
   maxZoom = 3
   /** vrai juste après un glissement : sert à ignorer le « tap » qui le termine */
   dragged = false
+  /** hauteur de l'interface en bas : la carte peut remonter d'autant pour que rien ne reste caché dessous */
+  insetBottom = 0
   private vx = 0
   private vy = 0
   private pointers = new Map<number, { x: number; y: number }>()
@@ -69,7 +71,7 @@ export class Camera {
     const b = this.bounds, z = this.zoom
     const mw = b.w * z, mh = b.h * z
     const minX = this.W - (b.x + b.w) * z, maxX = -b.x * z
-    const minY = this.H - (b.y + b.h) * z, maxY = -b.y * z
+    const minY = this.H - this.insetBottom - (b.y + b.h) * z, maxY = -b.y * z
     this.world.x = mw <= this.W ? (this.W - mw) / 2 - b.x * z : Math.max(minX, Math.min(maxX, this.world.x))
     this.world.y = mh <= this.H ? (this.H - mh) / 2 - b.y * z : Math.max(minY, Math.min(maxY, this.world.y))
   }
