@@ -105,7 +105,7 @@ export interface GameState {
   lastCompetition: number // jour de la dernière course
   stars: Record<string, { visits: number; review?: string; day?: number }> // riders stars venus au parc
   starToday: string | null // star présente aujourd'hui
-  news: { title: string; text: string; img?: string }[] // annonces à afficher (vidées par le moteur)
+  news: { title: string; text: string; img?: string; minor?: boolean }[] // annonces à afficher (vidées par le moteur) ; minor : regroupée en premier s'il y en a trop
   daily: { id: string; target: number; claimed: boolean; done: boolean; day: number; from?: number } | null // défi du jour
   buildings: Record<BuildingId, BuildingState>
   pistes: Record<string, PisteState>

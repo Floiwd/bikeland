@@ -19,6 +19,7 @@ import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autogra
 import places from '../saisons.json'
 import { PARTY_DAY, PARTY_GEMS, PUBLICS, SLOTS, nextPublic, partyReport, planParty, posters, preparing, programReady, tickParty } from './festival'
 import { CHEST_GEMS, CLUE_GEMS, HUNTS, TREASURE_KEY, announceTreasure, dig, hunt, riddle, treasureDone } from './treasure'
+import { DIGEST, MAX_WAITING, condense } from './digest'
 import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
 import { PUPIL_SEEN } from './thoughts'
 import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
@@ -1479,5 +1480,23 @@ describe('la carte au trésor', () => {
     const s = ready(), n = s.news.length
     announceTreasure(s); announceTreasure(s)
     expect(s.news).toHaveLength(n + 1)
+  })
+})
+
+describe('annonces du soir', () => {
+  const n = (title: string, minor?: boolean) => ({ title, text: 'texte de ' + title, minor })
+  it('jusqu’à trois annonces, rien ne change', () => {
+    const list = [n('a'), n('b', true), n('c')]
+    expect(condense(list)).toBe(list)
+  })
+  it('au-delà, les importantes passent en entier et toutes les autres sont citées', () => {
+    const out = condense([n('a', true), n('b'), n('c', true), n('d'), n('e')])
+    expect(out.map((x) => x.title)).toEqual(['b', 'd', DIGEST])
+    expect(out[2].text).toBe('a · c · e')
+    // une nouvelle rafale complète le même résumé
+    const more = condense([...out, n('f')])
+    expect(more).toHaveLength(MAX_WAITING)
+    expect(more.map((x) => x.title)).toEqual(['b', 'd', DIGEST])
+    expect(more[2].text).toBe('a · c · e · f')
   })
 })
