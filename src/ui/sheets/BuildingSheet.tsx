@@ -11,6 +11,7 @@ import { STAFF } from '../../game/content/staff'
 import { contentImg } from '../content/img'
 import { clientBook } from '../../game/content/clients'
 import { upgradeTale } from '../../game/content/upgradeTales'
+import { groundOf } from '../../game/content/placesAgain'
 import { seenHere } from '../../game/content/seenHere'
 import { fr } from '../content/text'
 import { KEEPERS, keeperLine } from '../../game/content/keepers'
@@ -41,6 +42,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
   const keeper = KEEPERS[id]
   const queue = id === 'caisse' ? s.caisseQueue.length : id === 'navette' ? s.navetteQueue.length
     : s.liftQueues[id]?.length ?? (s.serviceSlots[id]?.length ?? 0)
+  const ground = groundOf(s, id)
   return (
     <Sheet title={def.name} sub={def.desc} img={sprite(id)} onClose={() => e.select(null)}>
       <p className="house-name">« {houseName(s, id)} »</p>
@@ -102,6 +104,12 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           <b>{num(book.total)} client{book.total > 1 ? 's' : ''} servi{book.total > 1 ? 's' : ''}</b>
           {book.text && <span>{fr(book.text)}</span>}
           {book.next > 0 && <span className="muted small">{book.total >= book.next ? 'Le prochain souvenir se raconte ce soir' : `Prochain souvenir au ${num(book.next)}e`} · {book.gems} gemme{book.gems > 1 ? 's' : ''}</span>}
+        </div>
+      )}
+      {ground && (
+        <div className="client-book">
+          <b>{fr(`Avant, ici : ${ground.name}`)}</b>
+          <span>{fr(ground.visit ?? ground.story)}</span>
         </div>
       )}
       {def.managerCost && (

@@ -150,6 +150,7 @@ export const BRAVOS: Record<string, string> = {
   nuits2: 'Dix soirées sont revenues. Le hibou a pris un abonnement.',
   carnet45: 'Quarante-cinq pannes, zéro secret. Les vélos te saluent en passant.',
   secours30: 'Trente gestes appris. Le parc dort mieux, et le mannequin aussi.',
+  avant8: 'Huit terrains, huit histoires. Ils trouvent tous que c’était plus petit.',
   serviettes24: 'Le mur est plein. On ne voit plus le menu, et personne ne s’en plaint.',
   surmesure6: 'Six excuses parfaites. Personne n’est jamais tombé, officiellement.',
   mots12: 'Douze mots remis. La Poste a demandé ton secret. Tu as répondu : « La pluie. »',
