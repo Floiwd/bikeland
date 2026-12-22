@@ -16,6 +16,7 @@ import { isLive } from './raceLive'
 import { dayTalk, monthTalk } from './riderDay'
 import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
 import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
+import { MORE_AHEAD } from './ahead2'
 import { MORE_SEEN, MORE_THEME, say } from './parkTalk'
 import { seasonTheme } from './seasons'
 import type { GameState, Rider } from '../state'
@@ -148,7 +149,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
     if (p && st) {
       if (st.cond < 45) out.push(from(say('usee', p.name), r)[0])
       const el = st.slots.find((x, i) => x && p.slots[i] * r.pathLen > r.dist) // le prochain sous ses roues
-      if (el && AHEAD[el]) out.push(AHEAD[el][r.kind === 'debutant' ? 0 : 1])
+      if (el && AHEAD[el]) { const k = r.kind === 'debutant' ? 0 : 1; out.push(from([AHEAD[el][k], MORE_AHEAD[el][k]], r)[0]) }
       else if (!st.slots.some(Boolean)) out.push(from(say('nue', p.name), r)[0])
     }
     if (s.time >= NIGHT_START) out.push(...from(AT_NIGHT, r))
