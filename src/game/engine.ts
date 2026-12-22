@@ -239,6 +239,7 @@ export class Engine {
   buyUpgrade(b: BuildingId, up: string) { this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite') }
   hireManager(b: BuildingId) { this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi') }
   acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), 'Réservation acceptée : le groupe arrive demain') }
+  storeBuilding(b: BuildingId) { if (this.apply(sim.storeBuilding(this.state, b), 'Bâtiment rangé : reconstruis-le où tu veux, ses améliorations sont gardées')) this.select(null) }
   trainManager(b: BuildingId) { this.apply(sim.trainManager(this.state, b), 'Gérant formé') }
   upgradeElement(pisteId: string, slot: number) { this.apply(sim.upgradeElement(this.state, pisteId, slot), 'Élément renforcé') }
   buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), 'Talent amélioré') }

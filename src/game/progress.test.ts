@@ -138,4 +138,23 @@ describe('progression longue', () => {
     expect(topWoes(s.lastDay!, 9).map((w) => w.key)).toContain('prix')
     expect(topWoes(s.lastDay!, 9).every((w) => w.label !== 'Divers')).toBe(true)
   })
+
+  it('ranger un bâtiment en pleine journée : emplacement libre, améliorations gardées, riders jamais bloqués', () => {
+    const s = rich()
+    for (const [lot, b] of [['l-sud-est', 'cafe'], ['l-centre', 'location']] as const) {
+      sim.buyLot(s, lot)
+      sim.construct(s, lot, b)
+      s.lots[lot].buildLeft = 0
+    }
+    sim.buyUpgrade(s, 'cafe', 'places')
+    while (s.time < 12 * 60) sim.tick(s, 0.1)
+    expect(sim.storeBuilding(s, 'caisse').ok).toBe(false)
+    expect(sim.storeBuilding(s, 'cafe').ok).toBe(true)
+    expect(sim.storeBuilding(s, 'location').ok).toBe(true)
+    expect(s.lots['l-sud-est'].building).toBeNull()
+    expect(s.riders.some((r) => ['toService', 'atService', 'toLocation', 'atLocation'].includes(r.phase))).toBe(false)
+    while (s.day === 1) sim.tick(s, 0.1)
+    expect(sim.construct(s, 'l-centre', 'cafe').ok).toBe(true)
+    expect(s.buildings.cafe.levels.places).toBe(1)
+  })
 })

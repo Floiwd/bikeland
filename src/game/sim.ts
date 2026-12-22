@@ -357,6 +357,22 @@ export function construct(s: GameState, lotId: string, b: BuildingId): Result {
   return { ok: true }
 }
 
+/** Range un bâtiment : l'emplacement se libère, ses améliorations et son gérant l'attendent pour une reconstruction. */
+export function storeBuilding(s: GameState, b: BuildingId): Result {
+  const l = lotOf(s, b)
+  if (!l || l.initial) return fail('Ce bâtiment ne se range pas')
+  if (s.lots[l.id].buildLeft > 0) return fail('Attends la fin du chantier')
+  collect(s, b)
+  s.lots[l.id].building = null
+  // les riders qui y étaient ou qui y allaient reprennent leur journée
+  delete s.serviceSlots[b]
+  for (const r of s.riders) {
+    if (r.service === b && (r.phase === 'toService' || r.phase === 'atService')) { r.needs.shift(); next(s, r) }
+    else if (b === 'location' && (r.phase === 'toLocation' || r.phase === 'atLocation')) goRide(s, r)
+  }
+  return { ok: true }
+}
+
 export const rushCost = (s: GameState, lotId: string) => Math.max(1, Math.ceil(s.lots[lotId].buildLeft / 8))
 export function rushBuild(s: GameState, lotId: string): Result {
   const lot = s.lots[lotId]

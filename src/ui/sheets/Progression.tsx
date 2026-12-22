@@ -6,6 +6,7 @@ import {
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
 import { BOOKING_LEVEL, BOOKING_MAX, acceptedFor, bookingBonus, groupDef } from '../../game/bookings'
+import { lotOf } from '../../game/sim'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
@@ -199,6 +200,25 @@ export function Woes() {
           </li>
         ))}
       </ul>
+    </>
+  )
+}
+
+/** Libère l'emplacement d'un bâtiment, sans perdre ses améliorations. */
+export function StoreBuilding({ id }: { id: BuildingId }) {
+  const e = useEngine()
+  const [confirm, setConfirm] = useState(false)
+  const lot = lotOf(e.state, id)
+  const cost = BUILDINGS[id].build?.cost
+  if (!lot || lot.initial || !cost || e.state.lots[lot.id].buildLeft > 0) return null
+  if (!confirm) return <button className="btn ghost wide" onClick={() => setConfirm(true)}>Libérer l’emplacement</button>
+  return (
+    <>
+      <p className="muted small">Les améliorations et le gérant sont gardés. Reconstruire ce bâtiment coûtera {eur(cost)}.</p>
+      <div className="row">
+        <button className="btn gold" onClick={() => e.storeBuilding(id)}>Ranger</button>
+        <button className="btn ghost" onClick={() => setConfirm(false)}>Annuler</button>
+      </div>
     </>
   )
 }
