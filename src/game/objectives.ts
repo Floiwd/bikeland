@@ -159,6 +159,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'roue1000', title: 'Roule 1 000 mètres en roue libre', progress: counter('roue-record', 1000), money: 20000, gems: 15 },
   { id: 'colis20', title: 'Livre 20 colis depuis la tyrolienne', progress: counter('colis-livres', 20), money: 55000, gems: 20 },
   { id: 'numero', title: 'Donne le Grand Numéro avec les cinq élèves', progress: counter('numero:scenes', 7), money: 120000, gems: 30 },
+  { id: 'numero-tournee', title: 'Emmène le Grand Numéro en tournée, huit étapes', progress: (s) => { const n = s.content.counters['numero:scenes']; return [Number.isFinite(n) ? Math.max(0, Math.min(8, n - 7)) : 0, 8] }, money: 90000, gems: 25 },
   { id: 'enquetes3', title: 'Résous 3 enquêtes d’Hippolyte', progress: counter('enquete:resolues', 3), money: 30000, gems: 15 },
   { id: 'accueil5', title: 'Réussis l’accueil parfait de 5 stars', progress: counter('accueil:amis', 5), money: 50000, gems: 20 },
   { id: 'tournee3', title: 'Remplis 3 cartes de tournée', progress: counter('tournee:cartes', 3), money: 50000, gems: 20 },

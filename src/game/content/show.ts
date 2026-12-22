@@ -2,6 +2,7 @@
 import type { GameState } from '../state'
 import { outings, type Outing } from './outings'
 import { addJournal } from './state'
+import { SHOW_TOUR } from './showTour'
 
 export const SHOW_MIN = 3 // rendez-vous ouverts avant de recevoir les billets
 export const SHOW_GEMS = 6
@@ -27,7 +28,10 @@ export const SHOW_AFTER = [
 const K = 'numero:'
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0 }
 export const showsDone = (s: GameState) => num(s, 'scenes')
-export const showRead = (s: GameState) => SHOW.slice(0, showsDone(s))
+const TALE = [...SHOW, ...SHOW_TOUR]
+export const showRead = (s: GameState) => TALE.slice(0, showsDone(s))
+/** Le nombre de chapitres annoncé : la tournée reste une surprise jusqu'au soir de la première. */
+export const showTotal = (s: GameState) => showsDone(s) < SHOW.length ? SHOW.length : TALE.length
 /** Ce qu'il faut réussir pour le billet, en quelques mots. */
 export const FEAT: Record<Outing['id'], string> = { saut: 'un cri à 9', rappel: 'le morceau entier', rangement: 'le coffre rangé', colis: '8 points au câble', ciel: 'la constellation' }
 export interface Tickets { slots: { id: Outing['id']; name: string; img: string; on: boolean }[]; left: number }
@@ -44,10 +48,10 @@ export function takeTicket(s: GameState, id: Outing['id'], fine: boolean): 'bill
   s.content.counters[K + id] = 1
   if (hand.left > 1) return 'billet'
   for (const x of hand.slots) s.content.counters[K + x.id] = 0
-  const n = showsDone(s), scene = SHOW[n], last = n === SHOW.length - 1, gems = last ? SHOW_LAST_GEMS : SHOW_GEMS
+  const n = showsDone(s), scene = TALE[n], last = n === SHOW.length - 1 || n === TALE.length - 1, gems = last ? SHOW_LAST_GEMS : SHOW_GEMS
   s.content.counters[K + 'scenes'] = n + 1
   s.gems += gems
   if (scene) addJournal(s, scene.title, scene.text, scene.img)
-  s.news.push({ title: last ? 'C’est ce soir !' : scene ? 'Les élèves répètent' : 'Le Grand Numéro, encore', text: `${scene ? `Lis « ${scene.title} » dans Gestion, onglet Vie.` : SHOW_AFTER[(n - SHOW.length) % SHOW_AFTER.length]} +${gems} gemmes.`, img: 'scene' })
+  s.news.push({ title: last ? 'C’est ce soir !' : n >= SHOW.length && scene ? 'Le Grand Numéro en tournée' : scene ? 'Les élèves répètent' : 'Le Grand Numéro, encore', text: `${scene ? `Lis « ${scene.title} » dans Gestion, onglet Vie.` : SHOW_AFTER[(n - TALE.length) % SHOW_AFTER.length]} +${gems} gemmes.`, img: 'scene' })
   return 'pleine'
 }
