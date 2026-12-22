@@ -1,4 +1,5 @@
 // Compétitions : choix du format et de la piste, championnat, parrainage et résultats.
+import { Buy } from '../common/Buy'
 import { useState } from 'react'
 import { PISTES } from '../../game/data'
 import type { Engine } from '../../game/engine'
@@ -58,7 +59,7 @@ export function Races({ engine: e }: { engine: Engine }) {
                 <div className="manager" key={t.name}>
                   <img src={icon('competition')} alt="" />
                   <p className="grow"><b>{t.name}</b><br /><span className="muted">{t.pros} pros · points ×{i + 1} · {lvl < t.level ? `niveau ${t.level}` : `gains ×${String(t.prize).replace('.', ',')}`}</span></p>
-                  <button className="btn gold" disabled={!pick || lvl < t.level || s.money < t.cost} onClick={() => e.organizeCompetition(pick, i, format)}>{eur(t.cost)}</button>
+                  {!pick || lvl < t.level ? <button className="btn gold" disabled>{eur(t.cost)}</button> : <Buy tone="gold" cost={t.cost} onBuy={() => e.organizeCompetition(pick, i, format)} />}
                 </div>
               ))}
             </>

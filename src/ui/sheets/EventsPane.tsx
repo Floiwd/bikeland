@@ -1,16 +1,19 @@
 import { STARS, STAR_LEVEL, STAR_PERK } from '../../game/events'
 import * as sim from '../../game/sim'
+import { Bookings } from './Progression'
 import { useEngine } from '../context'
 import { ART, icon } from '../format'
 import { Races } from '../content/Races'
 import { StarStory } from '../content/StarStory'
 
+/** Agenda : groupes qui réservent, courses, visites de stars. */
 export function EventsPane() {
   const e = useEngine()
   const s = e.state
   const lvl = sim.parkLevel(s)
   return (
     <>
+      <Bookings />
       <Races engine={e} />
       <h3 className="section">Riders stars</h3>
       {lvl < STAR_LEVEL && <p className="muted"><img className="inline" src={icon('cadenas')} alt="" /> Les stars commencent à venir au niveau {STAR_LEVEL}. Une bonne réputation et des pistes amusantes les attirent.</p>}

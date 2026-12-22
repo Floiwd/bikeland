@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { Engine } from '../../game/engine'
 import { choiceCost, dilemmaById, outcomeChips, type Outcome, type Resolution } from '../../game/content/dilemmas'
 import type { GameState } from '../../game/state'
+import { Modal } from '../common/Modal'
 import { haptic } from '../haptics'
 import { sfx } from '../audio'
 import { contentImg, isPortrait } from './img'
@@ -23,16 +24,15 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
   const [done, setDone] = useState<Resolution | null>(null)
   useEffect(() => { if (d) { haptic('heavy'); sfx('level') } }, [d?.id])
 
+  const finish = () => { setDone(null); setOpen(false) }
   if (done) return (
-    <div className="modal story-modal">
-      <div className="card story" role="dialog" aria-label={done.title}>
-        <Pic k={done.img} />
-        <h2>{fr(done.title)}</h2>
-        <p>{fr(done.text)}</p>
-        <Chips s={s} out={done.out} />
-        <button className="btn gold wide" onClick={() => { setDone(null); setOpen(false) }}>Continuer</button>
-      </div>
-    </div>
+    <Modal key="suite" label={done.title} className="story" onClose={finish}>
+      <Pic k={done.img} />
+      <h2>{fr(done.title)}</h2>
+      <p>{fr(done.text)}</p>
+      <Chips s={s} out={done.out} />
+      <button className="btn gold wide" onClick={finish}>Continuer</button>
+    </Modal>
   )
   if (!d) return null
   if (!open) return hidden ? null : (
@@ -42,24 +42,22 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
     </button>
   )
   return (
-    <div className="modal story-modal">
-      <div className="card story" role="dialog" aria-label={d.title}>
-        <Pic k={d.img} />
-        <h2>{fr(d.title)}</h2>
-        <p>{fr(d.text)}</p>
-        <div className="choices">
-          {d.choices.map((c, i) => {
-            const cost = choiceCost(s, c)
-            return (
-              <button key={i} className="choice" disabled={s.money < cost} onClick={() => { const r = engine.decide(i); if (r) setDone(r) }}>
-                <b>{fr(c.label)}</b>
-                <span>{cost ? eur(cost) : 'Gratuit'}{c.risk && <em> · issue incertaine</em>}</span>
-              </button>
-            )
-          })}
-        </div>
-        <button className="btn ghost wide" onClick={() => setOpen(false)}>Décider plus tard</button>
+    <Modal key="choix" label={d.title} className="story" onClose={() => setOpen(false)}>
+      <Pic k={d.img} />
+      <h2>{fr(d.title)}</h2>
+      <p>{fr(d.text)}</p>
+      <div className="choices">
+        {d.choices.map((c, i) => {
+          const cost = choiceCost(s, c)
+          return (
+            <button key={i} className="choice" disabled={s.money < cost} onClick={() => { const r = engine.decide(i); if (r) setDone(r) }}>
+              <b>{fr(c.label)}</b>
+              <span>{cost ? eur(cost) : 'Gratuit'}{c.risk && <em> · issue incertaine</em>}</span>
+            </button>
+          )
+        })}
       </div>
-    </div>
+      <button className="btn ghost wide" onClick={() => setOpen(false)}>Décider plus tard</button>
+    </Modal>
   )
 }
