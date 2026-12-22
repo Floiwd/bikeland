@@ -60,6 +60,8 @@ export const plaquesOn = (s: GameState, id: string) => Math.min(PLAQUE_AT.length
 export const plaqueText = (id: string, tier: number) => PLAQUES[tier][Math.max(0, PISTES.findIndex((p) => p.id === id)) % PLAQUES[tier].length]
 export const PLAQUE_IMG = 'histoires/plaque'
 
+export const plaquesTotal = (s: GameState) => PISTES.reduce((n, p) => n + plaquesOn(s, p.id), 0)
+
 /** Le soir : une plaque par piste au plus, donc jamais deux paliers d'un coup. */
 export function screwPlaques(s: GameState) {
   for (const p of PISTES) {

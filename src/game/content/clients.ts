@@ -128,6 +128,7 @@ export function clientBook(s: GameState, id: BuildingId) {
   const tier = clientTier(s, id)
   return { total: clientsOf(s, id), text: tier ? list[tier - 1] : '', next: CLIENT_AT[tier] ?? 0, gems: CLIENT_GEMS[tier] ?? 0 }
 }
+export const clientsRemembered = (s: GameState) => REVENUE_BUILDINGS.reduce((n, b) => n + clientTier(s, b), 0)
 /** Le soir : deux annonces au plus, pour ne pas noyer le reste ; les autres attendent le lendemain. */
 export function rememberClients(s: GameState) {
   let left = 2
