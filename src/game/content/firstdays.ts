@@ -1,7 +1,8 @@
-// Les deux premiers jours du tout premier parc : de petits moments qui suivent ce que fait le joueur, et présentent ceux qu'il reverra.
+// Les deux premiers jours d'un parc : de petits moments qui suivent ce que fait le joueur, et présentent ceux qu'il reverra.
+// Chaque montagne a les siens ; un parc relancé après une vente en a trois, différents d'une fois à l'autre.
 import type { GameState } from '../state'
 import { isBuilt } from '../sim'
-import { BUILDINGS, type BuildingId } from '../data'
+import { BUILDINGS, WORLD_ID, type BuildingId, type WorldId } from '../data'
 import { addJournal } from './state'
 
 interface Moment { id: string; title: string; text: string; img: string; when: (s: GameState) => boolean }
@@ -14,19 +15,54 @@ export const FIRST_MOMENTS: Moment[] = [
   { id: 'midi', title: 'L’heure du pique-nique', img: 'histoires/vacanciers', when: (s) => hour(s) >= 13 && hour(s) < 15 && !isBuilt(s, 'cafe') && !isBuilt(s, 'snack'), text: 'Quatre riders déjeunent sur une souche. Ils ont mis une nappe. Il ne leur manque qu’un café, et tout le reste.' },
   { id: 'facteur', title: 'Le facteur ralentit', img: 'histoires/panneau', when: (s) => s.totalDays === 2 && hour(s) >= 10, text: 'Il s’arrête devant l’entrée, regarde les pistes, soupire, et repart. Il fera cela tous les matins. Un jour, peut-être, il entrera.' },
 ]
+type Telling = Record<string, Pick<Moment, 'title' | 'text' | 'img'>>
+/** Les mêmes instants, racontés au canyon et sur l'île. */
+export const ELSEWHERE: Record<Exclude<WorldId, 'alpes'>, Telling> = {
+  canyon: {
+    descente: { title: 'Première trace dans le rouge', img: 'histoires/ouvre-canyon-rouge', text: 'Un coyote l’a suivie jusqu’en bas, par curiosité. La poussière est retombée dix minutes après elle.' },
+    element: { title: 'Le premier ouvrage du canyon', img: 'histoires/virevoltants', text: 'Fini le matin, adopté par les virevoltants à midi. On les chasse au balai, ils reviennent en famille. Les riders, eux, trouvent que cela amortit.' },
+    batiment: { title: 'De l’ombre, enfin', img: 'histoires/motel', text: 'Trois personnes sont entrées sans rien demander. Elles voulaient l’ombre. Elles sont restées pour le reste.' },
+    roger: { title: 'Papi Roger a pris le car', img: 'histoires/roger', text: '« Vingt-deux heures de route, assis à côté d’un ventilateur. Je voulais voir si tu savais aussi le faire dans le sable. Je te dirai. »' },
+    midi: { title: 'Midi, quarante degrés', img: 'histoires/canicule', text: 'Six riders mangent debout dans l’ombre d’un seul panneau. Ils tournent avec elle. Un café leur éviterait la géométrie.' },
+    facteur: { title: 'Le courrier du désert', img: 'histoires/diligence', text: 'Le facteur livre une fois par semaine, en diligence. Il t’a remis une lettre adressée à « la personne qui a mis des vélos là ».' },
+  },
+  ile: {
+    descente: { title: 'Première descente vers la mer', img: 'histoires/ouvre-ile-rouge', text: 'Un perroquet a répété son cri toute la matinée. Tout le village sait maintenant exactement à quel virage elle a eu peur.' },
+    element: { title: 'Le premier ouvrage de l’île', img: 'histoires/perroquet', text: 'Construit le matin, colonisé par un perroquet à midi. Il ne s’écarte que pour ceux qui roulent bien.' },
+    batiment: { title: 'Des murs, et un toit de palmes', img: 'histoires/ouvre-ile-foret', text: 'La doyenne a béni la porte avec de l’eau de mer. Puis elle a demandé où se trouvait la chaise la plus confortable.' },
+    roger: { title: 'Papi Roger descend du bateau', img: 'histoires/roger', text: '« J’ai été malade tout le trajet, et je recommence demain s’il le faut. Montre-moi cette fameuse terre noire. »' },
+    midi: { title: 'Déjeuner au cocotier', img: 'histoires/cocotier', text: 'Quatre riders attendent qu’une noix tombe. Une heure déjà. Un snack serait plus rapide, et moins dangereux.' },
+    facteur: { title: 'Le courrier en pirogue', img: 'histoires/pirogue', text: 'Six rameurs, une seule enveloppe. C’est un prospectus. Ils t’ont quand même félicité, et ils sont repartis en chantant.' },
+  },
+}
+/** Après une vente : on arrive avec des habitudes, et des gens vous reconnaissent. Trois par parc, à tour de rôle. */
+export const NEW_PARK: Moment[] = [
+  { id: 'cle', title: 'La mauvaise clé', img: 'histoires/antivol', when: (s) => hour(s) >= 9.5, text: 'Tu as essayé d’ouvrir l’antivol du portail avec la clé de l’ancien parc. Trois fois. Elle ouvre pourtant très bien, là-bas.' },
+  { id: 'reconnu', title: 'Des visages connus', img: 'histoires/vacanciers', when: (s) => hour(s) >= 12, text: 'Une famille roulait déjà dans ton parc d’avant. Le plus petit demande où sont passées les bosses. « Elles arrivent », répond sa mère.' },
+  { id: 'soir', title: 'Le premier soir, encore', img: 'histoires/premiernuit', when: (s) => hour(s) >= 16, text: 'Tout est à refaire, et tu souris. La lumière baisse sur une montagne qui ne sait pas encore ce qui l’attend.' },
+  { id: 'carton', title: 'Le carton oublié', img: 'histoires/maillots', when: (s) => hour(s) >= 9.5, text: 'Au fond du dernier carton : une pelle, une tasse ébréchée, et un dessin d’enfant qui te représente plus haut que la montagne.' },
+  { id: 'carte', title: 'Un habitué a fait la route', img: 'histoires/habitues', when: (s) => hour(s) >= 12, text: 'Il a vendu son abonnement là-bas pour en prendre un ici. « Je ne suis pas fidèle à un parc. Je suis fidèle à la personne qui le tient. »' },
+  { id: 'plan', title: 'Le vieux plan sur la table', img: 'histoires/maquette', when: (s) => hour(s) >= 16, text: 'Tu avais dit que tu ne referais pas les mêmes erreurs. Tu en as déjà coché deux. Les autres seront nouvelles, c’est promis.' },
+]
+export const NEW_PARK_SHARE = 3
 export const FIRST_DAYS = 2
 export const FIRST_GAP = 75 // minutes du jeu entre deux moments
 const LAST = 'premier-instant'
 
-/** Appelé pendant la journée ; ne fait plus rien dès le troisième jour ou le deuxième parc. */
+/** Appelé pendant la journée ; ne fait plus rien dès le troisième jour. */
 export function firstDays(s: GameState) {
-  if (s.totalDays > FIRST_DAYS || s.prestige.count > 0) return
+  const again = s.prestige.count > 0
+  if (again ? s.year > 1 || s.day > FIRST_DAYS : s.totalDays > FIRST_DAYS) return
   const c = s.content, now = s.totalDays * 1440 + s.time
   if (now - (c.counters[LAST] ?? -FIRST_GAP) < FIRST_GAP) return
-  const m = FIRST_MOMENTS.find((x) => !c.flags['premier-' + x.id] && x.when(s))
+  const from = ((s.prestige.count - 1) * NEW_PARK_SHARE) % NEW_PARK.length
+  const list = again ? NEW_PARK.slice(from, from + NEW_PARK_SHARE) : FIRST_MOMENTS
+  const flag = (id: string) => (again ? `parc-${s.prestige.count}-${id}` : `premier-${id}`)
+  const m = list.find((x) => !c.flags[flag(x.id)] && x.when(s))
   if (!m) return
-  c.flags['premier-' + m.id] = true
+  c.flags[flag(m.id)] = true
   c.counters[LAST] = now
-  s.news.push({ title: m.title, text: m.text, img: m.img })
-  addJournal(s, m.title, m.text, m.img)
+  const told = !again && WORLD_ID !== 'alpes' ? ELSEWHERE[WORLD_ID][m.id] : m
+  s.news.push({ title: told.title, text: told.text, img: told.img })
+  addJournal(s, told.title, told.text, told.img)
 }

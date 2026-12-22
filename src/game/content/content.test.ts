@@ -35,7 +35,7 @@ import { EXCUSES, EXCUSE_DAILY, excusesHeard, fallenAt, hasStory, hearExcuse } f
 import { PLOYS, counterPloy, ployOf } from './ploys'
 import { BANTER, BANTER_EVERY, overhear, overheard } from './banter'
 import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from './trailnames'
-import { FIRST_DAYS, FIRST_MOMENTS, firstDays } from './firstdays'
+import { ELSEWHERE, FIRST_DAYS, FIRST_MOMENTS, NEW_PARK, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { HERE, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
@@ -1999,13 +1999,10 @@ describe('les premiers jours', () => {
     expect(new Set(seen).size).toBe(seen.length)
     expect(seen).toEqual(expect.arrayContaining(['La toute première descente', 'Papi Roger pousse le portail', 'Le facteur ralentit']))
   })
-  it('se tait ensuite, et dans les parcs suivants', () => {
+  it('se tait ensuite', () => {
     const s = newGame()
     s.time = 12 * 60
     s.totalDays = FIRST_DAYS + 1
-    firstDays(s)
-    s.totalDays = 1
-    s.prestige.count = 1
     firstDays(s)
     expect(s.news).toHaveLength(0)
   })
@@ -2404,5 +2401,33 @@ describe('surnoms des bâtiments', () => {
       expect(s.news.map((n) => n.title), id).toEqual(HOUSE_NAMES[id].slice(1).map((n) => `« ${n} »`))
       expect(houseName(s, id)).toBe(HOUSE_NAMES[id][3])
     }
+  })
+})
+
+describe('premiers jours ailleurs', () => {
+  it('chaque montagne raconte ses propres débuts', () => {
+    for (const w of Object.values(ELSEWHERE)) {
+      expect(Object.keys(w).sort()).toEqual(FIRST_MOMENTS.map((m) => m.id).sort())
+      for (const m of Object.values(w)) expect(files.has(img(m.img)), m.img).toBe(true)
+    }
+    for (const m of NEW_PARK) expect(files.has(img(m.img)), m.img).toBe(true)
+  })
+  it('un parc relancé a trois moments, différents du précédent, puis se tait', () => {
+    const play = (count: number) => {
+      const s = newGame()
+      s.prestige.count = count
+      s.totalDays = 40
+      for (s.time = 9 * 60; s.time < 20 * 60; s.time += 5) firstDays(s)
+      const n = s.news.length
+      s.day = FIRST_DAYS + 1
+      s.content.flags = {}
+      s.content.counters = {}
+      firstDays(s)
+      expect(s.news).toHaveLength(n)
+      return s.news.map((x) => x.title)
+    }
+    expect(play(1)).toHaveLength(3)
+    expect(new Set([...play(1), ...play(2)]).size).toBe(6)
+    expect(play(3)).toEqual(play(1))
   })
 })
