@@ -1,6 +1,8 @@
 // Album : tout ce que le joueur a découvert, rangé par pages, avec une récompense tous les quarts de page.
 import { DUOS, duoSeen, duoWith } from './duos'
 import { MEMOIRS, chapterHeard } from './memoirs'
+import { ENCOUNTERS } from './encounters'
+import { hasMet } from './descent'
 import { COMBO_LINES } from './comboLines'
 import type { ContractKind } from '../contracts'
 import { dealsWith, PARTNERS, partnerImg } from './partners'
@@ -107,6 +109,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'groupes', name: 'Photos de groupe', found: (s, id) => groupPhotos(s, id) > 0,
     note: 'Un peu après son arrivée, un groupe réservé fait signe sur la carte, un visage souriant au-dessus de la tête. Touche-le pour prendre la photo. Trois photos par groupe, une par visite.',
     items: GROUPS.filter((g) => !g.world || g.world === WORLD_ID).map((g) => ({ key: g.id, name: g.name, img: letterImg(g.id), hint: `Réservation dès le niveau ${g.level}`, back: (s: GameState) => GROUP_PHOTOS[g.id][Math.max(0, groupPhotos(s, g.id) - 1)] })),
+  },
+  {
+    id: 'descente', name: 'Croisés sur ta ligne', found: hasMet,
+    note: 'Un animal t’attend à chacune de tes descentes. Trouve la bonne réaction, et la scène entre ici.',
+    items: ENCOUNTERS[WORLD_ID].map((x) => ({ key: x.img, name: x.name, img: x.img, hint: 'Pendant ta descente', back: `${x.clue} ${x.good}` })),
   },
   {
     id: 'memoires', name: 'Mémoires de Papi Roger', found: chapterHeard,

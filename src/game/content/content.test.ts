@@ -1,5 +1,5 @@
 import { ENCOUNTERS } from './encounters'
-import { CLUES, FINISH, OUTCOMES, canDescend, cleanDescents, descent, descents, finishDescent } from './descent'
+import { CLUES, FINISH, OUTCOMES, PILOT, hasMet, pilotRank, canDescend, cleanDescents, descent, descents, finishDescent } from './descent'
 import { GESTURES, PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './gestures'
 import { BRAVOS } from './bravos'
 import { HOUSE_NAMES, houseName, houseStage, noteHouse } from './houseNames'
@@ -3508,10 +3508,14 @@ describe('ce que les riders disent du parc', () => {
     expect(finishDescent(s, id, run.map(() => 7))).toBeNull()
     const good = finishDescent(s, id, run.map((p) => p.right))!
     expect(good.medal).toBe(0); expect(good.first).toBe(true); expect(good.time).toBeLessThan(good.shaper); expect(s.gems - gems).toBe(3)
+    expect(good.title).toBe(PILOT[0][1]); expect(hasMet(s, run.find((p) => p.meet)!.img)).toBe(true)
     expect(finishDescent(s, id, run.map((p) => p.right))).toBeNull()
     s.totalDays = 6
     const bad = finishDescent(s, id, descent(s, id).map((p) => (p.right ? 0 : 2)))!
     expect(bad.medal).toBe(2); expect(bad.time).toBeGreaterThan(bad.shaper)
     expect([descents(s), cleanDescents(s)]).toEqual([2, 1])
+    s.content.counters['descente-or:' + id] = 20
+    expect(pilotRank(s, id)).toBe(PILOT.length)
+    for (const [, , l] of PILOT) expect(l.length, l).toBeLessThanOrEqual(100)
   })
 })

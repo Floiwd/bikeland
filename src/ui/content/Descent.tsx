@@ -1,7 +1,7 @@
 // La descente du patron : un passage après l'autre, un indice, trois allures, puis le chrono.
 import { useState } from 'react'
 import { PISTES, WORLD_ID } from '../../game/data'
-import { LOST, cleanOn, descent, descentDone, judge, outcomeText, type Outcome, type Passage, type Result } from '../../game/content/descent'
+import { LOST, PILOT, cleanOn, pilotRank, descent, descentDone, judge, outcomeText, type Outcome, type Passage, type Result } from '../../game/content/descent'
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
@@ -36,6 +36,7 @@ function Run({ engine: e, id, run, picks }: { engine: Engine; id: string; run: P
       {marks}
       <p className="descent-times"><span>Toi <b>{secs(end.time)}</b></span><span>{end.name} <b>{secs(end.shaper)}</b></span></p>
       <p>{fr(end.text)}</p>
+      {end.title && <p className="descent-title">{fr(`Nouveau titre sur cette piste : ${end.title}`)}</p>}
       <p className="muted">{fr(`+${end.gems} gemme${end.gems > 1 ? 's' : ''}. Prochaine descente demain.`)}</p>
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
@@ -77,10 +78,12 @@ function Run({ engine: e, id, run, picks }: { engine: Engine; id: string; run: P
 /** Sur la fiche de piste : l'invitation, ou ce qui manque pour partir. */
 export function DescentCall({ engine: e, id }: { engine: Engine; id: string }) {
   const s = e.state, n = descent(s, id).filter((p) => !p.meet).length, done = descentDone(s), clean = cleanOn(s, id)
+  const rank = PILOT[pilotRank(s, id) - 1], goal = PILOT[pilotRank(s, id)]?.[0]
   return (
     <div className="shaper-idea">
-      <p><b>Ta descente</b>{clean > 0 && <span className="muted"> · {clean} sans faute</span>}<br />
-        {fr(done ? 'Tu as roulé aujourd’hui. Tes jambes demandent jusqu’à demain.' : n < 2 ? 'Pose au moins deux éléments, et tu pourras la descendre toi-même.' : `${n} passages à bien lire, une rencontre, un chrono à battre. Jusqu’à 3 gemmes.`)}</p>
+      <p><b>Ta descente</b>{clean > 0 && <span className="muted"> · {clean} sans faute{goal ? ` sur ${goal}` : ''}</span>}<br />
+        {rank && <><b>{fr(rank[1])}.</b> {done && fr(rank[2])}<br /></>}
+        {fr(done ? 'Tu as roulé aujourd’hui. Tes jambes demandent jusqu’à demain.' : n < 2 ? 'Pose au moins deux éléments, et tu pourras la descendre toi-même.' : `${n} passages, une rencontre, un chrono à battre. Jusqu’à 3 gemmes.`)}</p>
       {!done && n >= 2 && <button className="btn gold" onClick={() => { haptic('light'); e.openDescent(id) }}>Rouler</button>}
     </div>
   )
