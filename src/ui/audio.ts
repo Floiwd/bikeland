@@ -1,5 +1,7 @@
 // Sons, ambiance et musique synthétisés avec Web Audio : aucun fichier à charger.
 // Sur iPhone, l'audio ne démarre qu'après un premier toucher.
+import { WORLD_ID } from '../game/data'
+
 export type Sfx = 'tap' | 'coin' | 'buy' | 'combo' | 'level' | 'error' | 'cheer' | 'thunder' | 'jump' | 'land' | 'crash' | 'build' | 'bell'
 
 /** Ce que l'on voit à l'écran : l'ambiance s'y adapte. */
@@ -290,14 +292,44 @@ const Em: Chord = { bass: 40, notes: [55, 59, 64, 67] }
 const C: Chord = { bass: 36, notes: [55, 60, 64, 67] }
 const Am: Chord = { bass: 45, notes: [57, 60, 64, 69] }
 const Bm: Chord = { bass: 47, notes: [54, 59, 62, 66] }
-const PARTS: Chord[][] = [
-  [G, D, Em, C, G, D, C, C],
-  [Em, C, G, D, Em, C, D, D],
-  [Am, C, G, G, Am, C, D, D],
-  [G, Bm, C, D, G, Bm, C, G],
-]
+const F: Chord = { bass: 41, notes: [53, 57, 60, 65] }
+interface Style { parts: Chord[][]; scale: number[]; tempo: number; night: number; race: number; feel: 'folk' | 'western' | 'tropical' }
+/** Une couleur par montagne : folk dans les Alpes, western au canyon, îles au soleil sur le volcan. */
+const STYLES: Record<typeof WORLD_ID, Style> = {
+  alpes: {
+    feel: 'folk', tempo: 84, night: 66, race: 112,
+    scale: [67, 69, 71, 74, 76, 79, 81, 83], // sol majeur pentatonique
+    parts: [
+      [G, D, Em, C, G, D, C, C],
+      [Em, C, G, D, Em, C, D, D],
+      [Am, C, G, G, Am, C, D, D],
+      [G, Bm, C, D, G, Bm, C, G],
+    ],
+  },
+  canyon: {
+    feel: 'western', tempo: 76, night: 60, race: 108,
+    scale: [64, 67, 69, 71, 74, 76, 79, 81], // mi mineur pentatonique
+    parts: [
+      [Em, Em, G, D, Em, Em, C, D],
+      [Em, G, D, Am, Em, G, D, Em],
+      [Am, Am, Em, Em, C, D, Em, Em],
+      [C, G, D, Em, C, G, Bm, Em],
+    ],
+  },
+  ile: {
+    feel: 'tropical', tempo: 92, night: 70, race: 116,
+    scale: [72, 74, 76, 79, 81, 84, 86, 88], // do majeur pentatonique
+    parts: [
+      [C, F, G, C, C, F, G, G],
+      [C, Am, F, G, C, Am, F, G],
+      [F, G, C, Am, F, G, C, C],
+      [Am, F, C, G, Am, F, G, C],
+    ],
+  },
+}
+const STYLE = STYLES[WORLD_ID]
 const PICKS = [[0, 2, 1, 3, 2, 1, 3, 2], [0, 1, 2, 3, 2, 3, 1, 2], [0, 3, 2, 1, 3, 2, 1, 2]]
-const SCALE = [67, 69, 71, 74, 76, 79, 81, 83] // sol majeur pentatonique
+const SCALE = STYLE.scale
 const RHYTHMS = [[0, 3, 4, 6], [0, 2, 3, 6], [2, 4, 5], [0, 4], [0, 1, 3, 6, 7]]
 
 function whistle(midi: number, t: number, dur: number, vol: number) {
@@ -316,6 +348,13 @@ function whistle(midi: number, t: number, dur: number, vol: number) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
   o.connect(g); g.connect(musicBus); g.connect(reverb)
   o.start(t); vib.start(t); o.stop(t + dur + 0.05); vib.stop(t + dur + 0.05)
+}
+
+function marimba(midi: number, t: number, vol: number) {
+  const f = 440 * Math.pow(2, (midi - 69) / 12)
+  tone(f, t, 0.45, 'sine', vol, musicBus)
+  tone(f * 4, t, 0.09, 'sine', vol * 0.35, musicBus)
+  tone(f, t, 0.45, 'sine', vol * 0.6, reverb)
 }
 
 function startMusic() {
@@ -338,29 +377,35 @@ function startMusic() {
     if (next < ctx.currentTime) next = ctx.currentTime + 0.1
     while (musicOn && next < ctx.currentTime + 1) {
       const race = scene.race && !night
-      const eighth = 30 / (race ? 112 : night ? 66 : 84)
+      const eighth = 30 / (race ? STYLE.race : night ? STYLE.night : STYLE.tempo)
       const inPart = step % 64, bar = Math.floor(inPart / 8), pos = inPart % 8
       if (inPart === 0) {
-        part = step === 0 ? 0 : Math.floor(Math.random() * PARTS.length)
+        part = step === 0 ? 0 : Math.floor(Math.random() * STYLE.parts.length)
         pick = PICKS[Math.floor(Math.random() * PICKS.length)]
         sing = step > 0 && Math.random() < 0.7
         newMotif()
       }
-      const chord = PARTS[part][bar]
+      const chord = STYLE.parts[part][bar]
       const t = next + Math.random() * 0.012
       // guitare en arpèges
-      if (!(night && pos % 2)) pluck(chord.notes[pick[pos]], t, (pos === 0 ? 0.34 : 0.22) * (0.85 + Math.random() * 0.3), [musicBus, reverb])
+      if (STYLE.feel === 'tropical') {
+        // ukulélé à contretemps
+        if (pos % 4 === 2 || (pos === 7 && !night)) chord.notes.forEach((m, i) => pluck(m + 12, t + i * 0.012, pos === 7 ? 0.08 : 0.15, [musicBus, reverb]))
+      } else if (!(night && pos % 2)) pluck(chord.notes[pick[pos]], t, (pos === 0 ? 0.34 : 0.22) * (0.85 + Math.random() * 0.3), [musicBus, reverb])
       if (pos === 0 || (pos === 4 && !night)) pluck(pos ? chord.bass + 7 : chord.bass, t, 0.42, [musicBus])
       // mélodie : un motif de deux mesures, répété puis conclu, pour que l'oreille le reconnaisse
       if (sing && bar % 4 !== 3) {
         const m = motif.find((x) => x.at === inPart % 16)
         if (m) {
           const deg = bar >= 4 && m.at > 8 ? Math.max(0, m.deg - 1) : m.deg
-          whistle(SCALE[deg], t, eighth * 1.9, night ? 0.045 : 0.06)
+          if (STYLE.feel === 'tropical') marimba(SCALE[deg], t, night ? 0.07 : 0.1)
+          else whistle(SCALE[deg], t, eighth * (STYLE.feel === 'western' ? 2.8 : 1.9), night ? 0.045 : 0.06)
         }
       }
       // percussions douces : œuf, et grosse caisse les jours de course
       if (!night) burst(t, 0.045, 7000, pos % 2 ? 0.035 : 0.018, { type: 'highpass', bus: musicBus })
+      if (!night && STYLE.feel === 'western' && (pos % 4 === 0 || pos % 4 === 3)) burst(t, 0.05, pos % 4 ? 900 : 700, 0.12, { q: 6, bus: musicBus }) // sabots au pas
+      if (!night && STYLE.feel === 'tropical' && (pos === 3 || pos >= 6)) tone(pos === 7 ? 240 : 190, t, 0.16, 'sine', 0.16, musicBus, 130) // congas
       if (race) {
         if (pos % 4 === 0) tone(105, t, 0.2, 'sine', 0.4, musicBus, 45)
         if (pos % 4 === 2) burst(t, 0.12, 1700, 0.14, { bus: musicBus })
