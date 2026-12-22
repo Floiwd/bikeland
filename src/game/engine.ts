@@ -18,6 +18,7 @@ import { writePage } from './content/yearbook'
 import { UNMASKED, isInspector, unmask } from './content/guide'
 import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
+import { planParty, type Slot } from './content/festival'
 import { teach } from './content/pupils'
 import { setProno } from './content/pronos'
 import { sponsorPro } from './content/races'
@@ -288,6 +289,7 @@ export class Engine {
   }
   rushBuild(id: string) { this.apply(sim.rushBuild(this.state, id), 'Chantier terminé grâce aux gemmes') }
   careDog(id: Care) { const r = careDog(this.state, id); if (r) { this.notify(); this.save() } return r }
+  planParty(slot: Slot, choice: number) { if (planParty(this.state, slot, choice)) { this.notify(); this.save() } }
   teach(tip: number) { const r = teach(this.state, tip); if (r) { this.notify(); this.save() } return r }
   setProno(name: string) { if (setProno(this.state, name)) { this.notify(); this.save() } }
   sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }

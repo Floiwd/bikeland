@@ -164,3 +164,12 @@ img.staff-face.big { width: 112px; height: 112px; }
 .crew b { font-size: 13.5px; line-height: 1.15; } .crew span { font-size: 12px; line-height: 1.2; color: var(--ink-2); }
 img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .lesson-tips { display: grid; gap: 8px; margin: 10px 0 8px; } .lesson-tips .btn { min-height: 46px; font-size: 14.5px; padding: 8px 14px; text-align: left; justify-content: flex-start; white-space: normal; line-height: 1.25; }
+
+/* la fête du parc */
+.party fieldset { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; } .party legend { padding: 0; font-weight: 700; font-size: 15px; }
+.party-picks { display: grid; gap: 6px; } .party-picks .btn { min-height: 44px; font-size: 14px; padding: 6px 14px; text-align: left; justify-content: flex-start; }
+.party-picks .btn[aria-pressed='true'] { background: #2f8f4e; color: #fff; }
+.party.calm .dog-head img { width: 84px; height: 84px; }
+.party-notes { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; } .party-notes li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.party-notes em { font-style: normal; font-weight: 700; color: #a34f08; flex: none; } .party-notes .ok em { color: #2b7a3d; }
+.party .help[open] { background: none; padding: 0; border: 0; box-shadow: none; }

@@ -11,6 +11,7 @@ import { ForfaitsPane } from './ForfaitsPane'
 import { BilanPane } from './BilanPane'
 import { ViePane } from './ViePane'
 import { hasDog, caredToday } from '../../game/content/dog'
+import { preparing, programReady } from '../../game/content/festival'
 import { lessonWaiting } from '../../game/content/pupils'
 import { EventsPane } from './EventsPane'
 
@@ -25,7 +26,7 @@ const TABS: { id: GestionTab; label: string; ic: string; Pane: () => React.React
 export function GestionSheet() {
   const s = useEngine().state
   const { tab } = usePanel()
-  const waiting = Number(hasDog(s) && !caredToday(s)) + Number(lessonWaiting(s)) // ce qui attend un geste dans Vie
+  const waiting = Number(hasDog(s) && !caredToday(s)) + Number(lessonWaiting(s)) + Number(preparing(s) && !programReady(s)) // ce qui attend un geste dans Vie
   const { Pane } = TABS.find((t) => t.id === tab)!
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.parentElement?.scrollTo(0, 0) }, [tab])
