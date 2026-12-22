@@ -1,5 +1,6 @@
 // Courrier des groupes : les lettres reçues, et les groupes qu'il reste à conquérir.
 import { LOYAL_GEMS, LOYAL_VISITS, mailbox } from '../../game/content/letters'
+import { epiloguesRead } from '../../game/content/epilogues'
 import type { GameState } from '../../game/state'
 import { contentImg } from './img'
 import { fr } from './text'
@@ -23,6 +24,25 @@ export function Letters({ s }: { s: GameState }) {
               {read.map((t, i) => <span key={i}>{fr(`« ${t} »`)}</span>)}
               <span className="muted small">{mail.from}</span>
             </div>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+/** Les nouvelles des habitués, une fois leur histoire finie. */
+export function Epilogues({ s }: { s: GameState }) {
+  const got = epiloguesRead(s)
+  if (!got.length) return null
+  return (
+    <details className="help">
+      <summary>Des nouvelles des habitués, {got.length} lettre{got.length > 1 ? 's' : ''}</summary>
+      <ul className="journal">
+        {got.map(({ who, from, text }) => (
+          <li key={who.id}>
+            <img src={contentImg(who.img)} alt="" loading="lazy" />
+            <div className="grow"><b>À propos de {who.name}</b><span>{fr(`« ${text} »`)}</span><span className="muted small">{from}</span></div>
           </li>
         ))}
       </ul>
