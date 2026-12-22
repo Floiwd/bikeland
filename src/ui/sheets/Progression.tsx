@@ -17,6 +17,7 @@ import { requestLine } from '../../game/content/requests'
 import { midwayLine, offerLine, PARTNERS, partnerImg } from '../../game/content/partners'
 import { CONTRACTS, CONTRACT_DAYS, CONTRACT_LEVEL, contractDaysLeft, contractProgress } from '../../game/contracts'
 import { complaint, nothingWrong } from '../../game/content/complaints'
+import { courseWord, nextCourse } from '../../game/content/courses'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
@@ -32,13 +33,18 @@ export function ManagerTraining({ id }: { id: BuildingId }) {
   const max = st.mlv >= MANAGER_MAX
   const cost = managerCost(base, st.mlv)
   const pct = (l: number) => Math.round(l * MANAGER_BONUS * 100)
+  const word = courseWord(id, st.mlv)
   return (
+    <>
     <div className="manager">
       <img src={icon('personnel')} alt="" />
       <p className="grow"><b>Formation · {st.mlv}/{MANAGER_MAX}</b><br />
-        <span className="muted">Recettes ici : +{pct(st.mlv)} %{!max && <> → <b className="up">+{pct(st.mlv + 1)} %</b></>}</span></p>
+        <span className="muted">Recettes ici : +{pct(st.mlv)} %{!max && <> → <b className="up">+{pct(st.mlv + 1)} %</b></>}</span>
+        {!max && <><br /><span className="muted">{fr(`Prochain stage : « ${nextCourse(st.mlv)} »`)}</span></>}</p>
       {max ? <span className="max">Max</span> : <Buy cost={cost} repeat onBuy={() => e.trainManager(id)} />}
     </div>
+    {word && <p className="small">{fr(`Son avis sur les stages : « ${word} »`)}</p>}
+    </>
   )
 }
 

@@ -1,4 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { courseDone } from './content/courses'
 import { houseStage, noteHouse } from './content/houseNames'
 import { BRAVOS } from './content/bravos'
 import { PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './content/gestures'
@@ -528,7 +529,12 @@ export class Engine {
   signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), gesture('contrat')) }
   acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), gesture('groupe')) }
   storeBuilding(b: BuildingId) { if (this.apply(sim.storeBuilding(this.state, b), 'Bâtiment rangé : reconstruis-le où tu veux, ses améliorations sont gardées')) this.select(null) }
-  trainManager(b: BuildingId) { if (this.apply(sim.trainManager(this.state, b), 'Gérant formé')) introduce(this.state, b) }
+  trainManager(b: BuildingId) { if (this.applyTraining(b)) introduce(this.state, b) }
+  /** Le compte rendu dépend du niveau atteint : il s'écrit après l'achat. */
+  private applyTraining(b: BuildingId) {
+    const r = sim.trainManager(this.state, b)
+    return this.apply(r, r.ok ? courseDone(this.state, b) : undefined)
+  }
   upgradeElement(pisteId: string, slot: number) { this.apply(sim.upgradeElement(this.state, pisteId, slot), gesture('renforce')) }
   buyGemPerk(id: PerkId) { this.apply(buyGemPerk(this.state, id), PERK_LINES[id]) }
   buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), TALENT_LINES[id]) }

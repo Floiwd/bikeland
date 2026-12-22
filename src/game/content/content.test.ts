@@ -52,6 +52,7 @@ import { CLIENTS, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClient
 import { eventEffects, eventText } from './eventEffects'
 import { crowdReasons } from './crowdReasons'
 import { COMPLAINTS, NOTHING_WRONG, complaint } from './complaints'
+import { COURSES, COURSE_WORDS, courseDone, courseWord, nextCourse } from './courses'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3047,5 +3048,20 @@ describe('réclamations', () => {
     const s = newGame()
     expect(complaint(s, 'chute')).not.toBe((s.totalDays++, complaint(s, 'chute')))
     expect(complaint(s, 'inconnu')).toBe('')
+  })
+})
+
+describe('stages des gérants', () => {
+  it('un stage par niveau, et deux mots pour chaque gérant', () => {
+    expect(COURSES.length).toBe(MANAGER_MAX)
+    expect(Object.keys(COURSE_WORDS).sort()).toEqual(Object.keys(STAFF).sort())
+    const all = [...COURSES.flat(), ...Object.values(COURSE_WORDS).flat()]
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame()
+    s.buildings.caisse.mlv = 1
+    expect(courseDone(s, 'caisse')).toContain('Maurice')
+    expect([courseWord('caisse', 4), nextCourse(MANAGER_MAX)]).toEqual(['', ''])
+    expect(courseWord('caisse', MANAGER_MAX)).toBe(COURSE_WORDS.caisse![1])
   })
 })
