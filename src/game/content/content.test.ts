@@ -1391,13 +1391,14 @@ describe('portraits des gérants', () => {
     expect(told.flatMap((x, i) => (x ? [i] : []))).toEqual([0, 2, 5, 9])
     expect(introduce(s, 'toilettes')).toBe(false)
   })
-  it('vu sur place : quatre instants par bâtiment, un différent chaque jour', () => {
+  it('vu sur place : huit instants par bâtiment, un différent chaque jour', () => {
     const s = newGame()
     expect(Object.keys(SEEN_HERE).sort()).toEqual(Object.keys(BUILDINGS).sort())
     const all = Object.values(SEEN_HERE).flat()
     expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(120)
     for (const id of Object.keys(SEEN_HERE) as (keyof typeof SEEN_HERE)[]) {
-      expect(new Set([1, 2, 3, 4].map((d) => { s.totalDays = d; return seenHere(s, id) })).size, id).toBe(4)
+      expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map((d) => { s.totalDays = d; return seenHere(s, id) })).size, id).toBe(8)
     }
   })
   it('mot du shaper : trois voix, et il parle de l’état réel de la piste', () => {

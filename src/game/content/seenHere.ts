@@ -1,8 +1,9 @@
 // « Vu sur place » : ce qui se passe aujourd'hui dans un bâtiment, sur sa fiche. Change chaque jour, rien n'est sauvegardé.
 import type { BuildingId } from '../data'
 import type { GameState } from '../state'
+import { MORE_SEEN_HERE } from './seenHere2'
 
-export const SEEN_HERE: Record<BuildingId, [string, string, string, string]> = {
+const FIRST: Record<BuildingId, [string, string, string, string]> = {
   caisse: ['Un monsieur demande un tarif réduit pour son vélo, qui a plus de soixante ans.', 'Une petite fille paie sa place toute seule, pièce par pièce. Personne ne s’impatiente.', 'Quelqu’un a oublié son code. Toute la file cherche avec lui.', 'Un couple se dispute pour payer. Le plus rapide a gagné, l’autre boude très bien.'],
   navette: ['Le chauffeur raconte la même histoire à chaque montée. Elle s’améliore.', 'Neuf vélos, neuf riders, un seul sait où est passé son gant.', 'Au fond, trois inconnus ont déjà prévu de redescendre ensemble.', 'La radio du bord ne capte qu’une chanson. Tout le monde la connaît, maintenant.'],
   telesiege: ['Un enfant salue chaque pylône par son numéro.', 'Deux voisins de siège ont découvert qu’ils habitent la même rue.', 'Quelqu’un a lâché sa barre de céréales. En bas, un chien n’en revient pas.', 'Le siège 14 grince en la mineur. Un musicien refait la queue exprès.'],
@@ -19,7 +20,7 @@ export const SEEN_HERE: Record<BuildingId, [string, string, string, string]> = {
   ecole: ['Une élève explique à son moniteur que tomber fait partie du programme. Elle a raison.', 'Six enfants en file indienne, comme des canards, mais plus bruyants.', 'Un adulte débute aujourd’hui. Les petits l’encouragent très sérieusement.', 'La leçon de freinage a commencé tôt, dans la haie.'],
   pumptrack: ['Un tout-petit fait le tour en draisienne. Il a sa propre foule.', 'Deux ados comparent leurs lignes à la craie. On dirait un tableau de maths.', 'Une maman a essayé « juste une fois ». C’était il y a quarante minutes.', 'Quelqu’un a fait dix tours sans pédaler. Il en parle encore.'],
   lavage: ['Sous la boue, un rider a retrouvé un autocollant qu’il croyait perdu.', 'Deux inconnus se sont arrosés par erreur. La deuxième fois, c’était moins clair.', 'Un vélo est ressorti si propre que son maître est passé devant sans le voir.', 'L’eau est marron, le ciel est bleu, tout le monde est content.'],
-  camping: ['Une tente a gagné contre deux adultes. Les voisins applaudissent la tente.', 'Quelqu’un fait sécher ses chaussettes sur une guitare. Le son est meilleur.', 'Ça sent le café, le pin et la pâte à crêpes.', 'Un hérisson passe à heure fixe. Il a ses habitués.'],
+  camping: ['Une tente a gagné contre deux adultes. Les voisins applaudissent la tente.', 'Quelqu’un fait sécher ses chaussettes sur une guitare. Le son est meilleur.', 'Ça sent le café, le feu de bois et la pâte à crêpes.', 'Un hérisson passe à heure fixe. Il a ses habitués.'],
   bureau: ['Sur le tableau, quelqu’un a écrit « idée géniale », puis plus rien.', 'La plante verte a une nouvelle feuille. Une réunion a été organisée.', 'Trois tasses, deux plans, une gomme introuvable.', 'Le téléphone sonne. Tout le monde regarde la plante.'],
   solaire: ['Un lézard occupe le panneau du milieu. C’est le mieux chauffé.', 'Un enfant remercie le soleil, au cas où ce serait payant.', 'Les panneaux suivent le ciel. Les siestes aussi.', 'Quelqu’un s’est recoiffé dans le reflet. La production n’a pas baissé.'],
   parking2: ['Une petite voiture est sortie d’un coffre deux fois plus grand qu’elle. On n’a pas posé de question.', 'Un père a rangé quatre vélos en un seul essai. Trois inconnus l’ont félicité.', 'Quelqu’un cherche une voiture grise. Il y en a trente et une.', 'Sur une plaque arrière, on lit encore le nom d’un pays, sous la poussière.'],
@@ -36,6 +37,7 @@ export const SEEN_HERE: Record<BuildingId, [string, string, string, string]> = {
   observatoire: ['En plein jour, un petit cherche les étoiles. On lui a montré le Soleil, c’en est une.', 'La carte du ciel est épinglée. Quelqu’un y a ajouté le snack.', 'Un rider demande s’il y a des pistes sur Mars. La réponse dure une heure.', 'La coupole tourne à vide, pour s’échauffer.'],
   spa: ['Une équipe entière trempe en silence. C’est leur première réunion réussie.', 'Un orteil sort de la mousse. On ignore à qui il appartient.', 'Quelqu’un a chuchoté un secret. Toutes les vapeurs étaient au courant.', 'Un rider s’est endormi assis, le casque encore à la main.'],
 }
+export const SEEN_HERE = Object.fromEntries((Object.keys(FIRST) as BuildingId[]).map((b) => [b, [...FIRST[b], ...MORE_SEEN_HERE[b]]])) as Record<BuildingId, string[]>
 /** L'instant du jour : décalé d'un bâtiment à l'autre pour ne pas tous changer de la même façon. */
 export const seenHere = (s: GameState, id: BuildingId) => {
   const list = SEEN_HERE[id]
