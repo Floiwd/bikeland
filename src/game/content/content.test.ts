@@ -35,6 +35,7 @@ import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, f
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
+import { RECEIPTS, receipt, receiptText, signReceipt } from './receipts'
 import { INVITES, invitePlay } from './invites'
 import { SHOW, SHOW_AFTER, SHOW_GEMS, SHOW_LAST_GEMS, showRead, showsDone, takeTicket, tickets } from './show'
 import { DELIVERIES, DROPS, NEAR_ENOUGH, PARCEL_REST, POSTED, TOP, WIDE, courier, dropped, finishParcels, landsAt, parcelBest, parcelCount, parcelWait, round } from './parcel'
@@ -1927,6 +1928,23 @@ describe('le colis volant', () => {
     s.content.counters['colis-jour'] = NaN
     expect(parcelWait(s)).toBe(0)
     for (const t of POSTED.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+})
+
+describe('les accusés de réception', () => {
+  it('chaque destinataire écrit un mot, l’allonge au premier colis dans le mille, et la page se remplit', () => {
+    expect(Object.keys(RECEIPTS).sort()).toEqual(DELIVERIES.map((d) => d.to).sort())
+    for (const r of Object.values(RECEIPTS)) for (const t of [r.note, r.extra]) expect(t.length, t).toBeLessThanOrEqual(150)
+    const s = newGame(), l = Object.values(s.lots)[0], page = ALBUM.find((p) => p.id === 'accuses')!
+    l.building = 'tyrolienne'; l.buildLeft = 0
+    const to = round(0).map((x) => x.to)
+    s.totalDays = 0
+    expect(finishParcels(s, ['mille', 'livre', 'rate'])!.thanks).toBe(2)
+    expect(to.map((x) => receipt(s, x))).toEqual([2, 1, 0, 0, 0])
+    expect(page.items.filter((i) => page.found(s, i.key)).map((i) => i.key).sort()).toEqual(to.slice(0, 2).sort())
+    expect(receiptText(s, to[0])).toContain(RECEIPTS[to[0]].extra)
+    expect(receiptText(s, to[1])).not.toContain(RECEIPTS[to[1]].extra)
+    expect([signReceipt(s, to[0], false), signReceipt(s, to[1], false), signReceipt(s, to[1], true)]).toEqual([false, false, true])
   })
 })
 

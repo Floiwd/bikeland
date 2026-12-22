@@ -116,6 +116,7 @@ function Session({ engine: e }: { engine: Engine }) {
       <img className="story-img portrait" src={contentImg(`eleves/${who.id}-${end.points >= 9 ? 'diplome' : end.points >= 2 ? 'roule' : 'chute'}`)} alt="" />
       <h2>{end.sent ? `${end.sent} colis livré${end.sent > 1 ? 's' : ''} sur ${DROPS}` : 'Aucun colis livré'}</h2>
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
+      {end.thanks > 0 && <p>{fr(`${end.thanks > 1 ? `${end.thanks} nouveaux mots` : 'Un nouveau mot'} de remerciement dans l’album, page « Accusés de réception ».`)}</p>}
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}${end.points} point${end.points > 1 ? 's' : ''} sur ${TOP}. ${end.record ? 'Nouveau record !' : `Ton record : ${parcelBest(e.state)}.`}`)}</p>
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>

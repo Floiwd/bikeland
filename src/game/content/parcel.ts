@@ -3,6 +3,7 @@
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { PUMPERS } from './pump'
+import { signReceipt } from './receipts'
 
 export const DROPS = 5
 export const PARCEL_REST = 3 // jours entre deux tournées
@@ -83,7 +84,7 @@ export const POSTED: string[][] = [
   ['Presque tout est à bon port. Le reste a trouvé un meilleur port.', 'Beau travail. J’ai vérifié le harnais trois fois, je n’ai pas eu besoin de vérifier les colis.', 'Même le facteur a levé les yeux. Il a retiré sa casquette.'],
   ['Tout au bon endroit. J’ai oublié d’avoir le vertige.', 'Un sans-faute. Il y a un tampon pour ça. Je vais fabriquer le tampon.', 'Parfait ! La poste a appelé. Elle voulait savoir comment on fait, sans timbre.'],
 ]
-export interface ParcelEnd { points: number; sent: number; gems: number; record: boolean; text: string }
+export interface ParcelEnd { points: number; sent: number; gems: number; record: boolean; text: string; thanks: number } // thanks : les nouveaux mots de remerciement
 export function finishParcels(s: GameState, drops: Drop[]): ParcelEnd | null {
   if (!parcelOpen(s) || parcelWait(s)) return null
   const list = drops.slice(0, DROPS), points = list.reduce((n, d) => n + POINTS[d], 0), sent = list.filter((d) => d !== 'rate').length
@@ -93,5 +94,6 @@ export function finishParcels(s: GameState, drops: Drop[]): ParcelEnd | null {
   c['colis-livres'] = parcelCount(s) + sent
   if (record) c['colis-record'] = points
   s.gems += gems
-  return { points, sent, gems, record, text: lines[Math.floor(today(s) / PARCEL_REST) % lines.length] }
+  const thanks = round(today(s)).filter((l, i) => list[i] && list[i] !== 'rate' && signReceipt(s, l.to, list[i] === 'mille')).length
+  return { points, sent, gems, record, thanks, text: lines[Math.floor(today(s) / PARCEL_REST) % lines.length] }
 }
