@@ -854,15 +854,15 @@ describe('formats et récits de course', () => {
       expect(text).not.toContain('undefined')
     }
   })
-  it('quatre formats se gagnent en organisant des courses, et chacun aime son tracé', () => {
+  it('six formats se gagnent en organisant des courses, et chacun aime son tracé', () => {
     const s = newGame()
     const id = PISTES.find((p) => p.level === 'bleue')!.id
     s.pistes[id].open = true
     expect(FORMATS.filter((f) => formatOpen(s, f))).toHaveLength(8)
     expect(raceAllowed(s, id, 'gadoue')).toMatch('15 courses')
     let news = 0
-    for (let n = 1; n <= 16; n++) { s.content.counters.races = n; s.news = []; announceFormat(s); news += s.news.length; for (const x of s.news) expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true) }
-    expect(news).toBe(4)
+    for (let n = 1; n <= 29; n++) { s.content.counters.races = n; s.news = []; announceFormat(s); news += s.news.length; for (const x of s.news) expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true) }
+    expect(news).toBe(6)
     expect(nextFormat(s)).toBeNull()
     expect(raceAllowed(s, id, 'gadoue')).toBeNull()
     const n = s.pistes[id].slots.length
@@ -871,6 +871,8 @@ describe('formats et récits de course', () => {
     expect(fit(['table', 'table', 'virage', 'virage'], 'duo')).toBeGreaterThan(fit(jumps, 'duo') + 0.2)
     expect(fit(['virage', 'racines', 'baleine', 'passerelle'], 'epoque')).toBeGreaterThan(fit(jumps, 'epoque') + 0.4)
     expect(fit(['virage', 'racines', 'table', 'table'], 'eliminatoire')).toBeGreaterThan(fit(jumps, 'eliminatoire') + 0.2)
+    expect(fit(['table', 'racines', 'virage', 'table'], 'chaudfroid')).toBeGreaterThan(fit(jumps, 'chaudfroid') + 0.4)
+    expect(fit(jumps, 'refrain')).toBeGreaterThan(fit(['table', 'racines', 'virage', 'baleine'], 'refrain') + 0.3)
     s.pistes[id].cond = 20
     expect(courseFit(s, id, 'gadoue')).toBeCloseTo(0.8)
     for (const f of FORMATS) expect(SCENES[f.id]).toHaveLength(3)

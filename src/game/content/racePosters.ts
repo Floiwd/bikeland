@@ -21,6 +21,8 @@ export const POSTERS: Record<FormatId, [img: string, speaker: string]> = {
   epoque: ['an-retro', 'Admirez ce fluo ! On le voit depuis la vallée. On l’entend presque.'],
   duo: ['duo', 'Le petit donne le rythme, le champion porte le goûter. Ne vous trompez pas de vedette.'],
   gadoue: ['boue', 'Je commenterai les dossards tant que je les verrai. Soit onze secondes.'],
+  chaudfroid: ['arcenciel', 'Oubliez l’obstacle d’avant. Oubliez aussi le suivant. Voilà, vous êtes prêts !'],
+  refrain: ['pumpages', 'Vous l’avez vu ? Le revoilà ! Reprenez avec moi, je bats la mesure !'],
 }
 /** Qui se déplace, selon le niveau : trois variantes, une par jour. Même ordre que COMPET_TIERS (testé). */
 export const TIER_WORDS: [string, string, string][] = [
