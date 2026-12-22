@@ -86,6 +86,7 @@ import { describe, expect, it } from 'vitest'
 import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MAP, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER, WORLDS } from '../data'
 import { deserialize, newGame, serialize, type GameState } from '../state'
 import * as sim from '../sim'
+import { LOCAL_DILEMMAS } from './localDilemmas'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { PENPAL_DILEMMAS } from './penpalDilemmas'
 import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
@@ -321,6 +322,10 @@ describe('décisions', () => {
   })
   it('chaque bâtiment qu’on construit amène au moins une décision', () => {
     for (const b of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) if (b !== 'caisse') expect(DILEMMAS.some((d) => d.needs === b && !d.followUp), b).toBe(true)
+  })
+  it('chaque montagne a ses histoires à elle, et leur suite reste sur la même montagne', () => {
+    for (const w of ['alpes', 'canyon', 'ile']) expect(LOCAL_DILEMMAS.filter((d) => !d.followUp && d.world?.[0] === w), w).toHaveLength(3)
+    for (const d of LOCAL_DILEMMAS) for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0])!.world).toEqual(d.world)
   })
   it('chaque issue s’applique sans casser l’état', () => {
     for (const d of DILEMMAS) d.choices.forEach((c, i) => {
