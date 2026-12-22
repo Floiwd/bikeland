@@ -353,3 +353,11 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .mystery ol { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: indice; }
 .mystery li { counter-increment: indice; display: flex; gap: 8px; align-items: baseline; padding: 8px 10px; background: #ffe9ad; border-radius: 10px; font-size: 14.5px; line-height: 1.3; } .mystery li::before { content: counter(indice); font-weight: 700; } .mystery li.later { background: #f3ead8; opacity: .75; }
 .mystery .suspects { display: grid; gap: 8px; margin: 8px 0; } .mystery .choice small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 400; line-height: 1.3; } .mystery .choice.on { border-color: #c8901c; background: #fff0c2; }
+.encore-dots { display: flex; justify-content: center; gap: 8px; margin: 4px 0 14px; padding: 0; list-style: none; }
+.encore-dots li { width: 12px; height: 12px; border-radius: 50%; background: #e5d8bd; } .encore-dots li.on { background: #e8a10d; }
+.encore-band { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.encore-band button { display: grid; place-items: center; height: min(34vw, 19dvh, 140px); padding: 10px; border: 3px solid #e2c48f; border-radius: 20px; background: #fffaf0; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .12s, background-color .12s; }
+.encore-band img { width: 100%; height: 100%; min-height: 0; object-fit: contain; pointer-events: none; }
+.encore-band.wait button { opacity: .72; }
+.encore-band button.lit { opacity: 1; background: #ffd23f; border-color: #e8a10d; transform: scale(1.05); }
+.encore-band button.bad { background: #f6b9ad; border-color: #e5533d; }

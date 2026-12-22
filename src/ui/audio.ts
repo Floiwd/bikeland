@@ -218,6 +218,16 @@ export function sfx(kind: Sfx, vol = 1) {
   }
 }
 
+// ---------- Les quatre instruments du rappel, à la scène de concert ----------
+export function playNote(who: 'accordeon' | 'flute' | 'harmonica' | 'ukulele') {
+  if (!ctx || !soundOn || ctx.state !== 'running') return
+  const t = ctx.currentTime
+  if (who === 'accordeon') for (const f of [260.4, 262.9, 523.3]) tone(f, t, 0.5, 'sawtooth', 0.045, sfxBus) // do, deux lames un peu désaccordées
+  if (who === 'harmonica') for (const f of [329.6, 392]) tone(f, t, 0.48, 'square', 0.035, sfxBus) // mi et sol, en soufflant
+  if (who === 'ukulele') [67, 71].forEach((m, i) => pluck(m, t + i * 0.03, 0.8, [sfxBus, reverb])) // sol
+  if (who === 'flute') { tone(1046.5, t, 0.45, 'sine', 0.13, sfxBus); burst(t, 0.3, 2100, 0.03, { attack: 0.03 }) } // do aigu
+}
+
 // ---------- Ambiance : vent, pluie, foule, pneus, oiseaux, grillons ----------
 function bed(kind: 'brown' | 'white', type: BiquadFilterType, freq: number, q = 0.7) {
   const c = ctx!
