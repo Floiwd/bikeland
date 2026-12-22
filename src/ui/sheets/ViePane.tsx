@@ -37,6 +37,7 @@ import { hasMap, riddle, treasureDone } from '../../game/content/treasure'
 import { attempt, featsOpen } from '../../game/content/feats'
 import { readyToGo, tripsOpen } from '../../game/content/trips'
 import { duel } from '../../game/content/duel'
+import { SecretSanta } from '../content/SecretSanta'
 import { hosting } from '../../game/content/hosting'
 import { formerParks } from '../../game/content/heirs'
 import { invited } from '../../game/content/visits'
@@ -57,6 +58,7 @@ export function ViePane() {
   const cards = { star: <Hosting engine={e} />, enquete: <Mystery engine={e} />, fete: <Party engine={e} />, duel: <Duel engine={e} />, chien: <Dog engine={e} />, tresor: <Treasure engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <><Pupils engine={e} /><Monitors engine={e} /></>, record: <Feats engine={e} />, voyage: <Trips engine={e} /> }
   return (
     <>
+      <SecretSanta engine={e} />
       <Rounds engine={e} />
       <Games engine={e} />
       <Outings engine={e} />

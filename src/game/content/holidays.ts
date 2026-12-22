@@ -66,7 +66,7 @@ export function greetDate(s: GameState, now: Date): boolean {
   const h = holidayOf(now), gift = giftWaiting(s, now)
   if (!h && !gift) return false
   s.content.counters[K + 'vu'] = stamp(now)
-  if (gift) s.news.push({ title: 'Un paquet sous l’arbre', text: 'L’équipe a décoré l’entrée du parc. Touche l’arbre sur la carte : il y a un cadeau par jour jusqu’au 3 janvier.', img: 'noel/ferme' })
+  if (gift) s.news.push({ title: 'Un paquet sous l’arbre', text: 'L’équipe a décoré l’entrée du parc. Touche l’arbre sur la carte : il y a un cadeau par jour jusqu’au 3 janvier.' + (giftIndex(now) >= 7 ? ' Et dans Gestion, onglet Vie, on joue au Père Noël secret.' : ''), img: 'noel/ferme' })
   else if (h) {
     s.gems += HOLIDAY_GEMS
     s.news.push({ title: h.name, text: `${h.text} +${HOLIDAY_GEMS} gemmes.`, img: h.img })

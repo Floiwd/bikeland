@@ -160,6 +160,7 @@ import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
+import { PARCELS, SANTA_DAYS, SANTA_FIRST, SANTA_GEMS, guessSanta, santaDone, santaNext, santaOut, suspects } from './secretSanta'
 import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { BACK } from './tripsAgain'
 import { lastTrip, BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
@@ -3740,6 +3741,24 @@ describe('fêtes du vrai calendrier', () => {
     expect(openGift(s, new Date(2026, 11, 25, 22))).toBeNull()
     expect(openGift(s, new Date(2026, 11, 26))).toBeTruthy()
     expect(s.gems).toBe(gems + giftGems(10) + giftGems(11))
+  })
+  it('le Père Noël secret : un paquet de plus par jour, les retards se rattrapent, et tout recommence l’hiver suivant', () => {
+    expect([PARCELS.length, giftIndex(new Date(2026, 11, 22))]).toEqual([SANTA_DAYS, SANTA_FIRST])
+    PARCELS.forEach((p, i) => {
+      expect(new Set(suspects(i)).size).toBe(3)
+      for (const id of suspects(i)) { expect(STAFF[id], id).toBeTruthy(); expect(exists('gerants/' + id), id).toBe(true); expect(STAFF[id]!.name).not.toBe(p.to) }
+      for (const t of [p.label, p.back]) { expect(t.length, t).toBeLessThanOrEqual(150); expect(t).not.toMatch(/['"]/) }
+    })
+    const s = newGame(), gems = s.gems, d = (day: number, month = 11, year = 2026) => new Date(year, month, day, 12)
+    s.totalDays = 5
+    expect([santaOut(d(21)), santaNext(s, d(21)), santaOut(d(22)), santaOut(d(3, 0, 2027)), santaOut(d(4, 0, 2027))]).toEqual([0, -1, 1, 13, 0])
+    expect(guessSanta(s, d(22), 'cafe')).toMatchObject({ ok: false, from: 'boutique', gems: SANTA_GEMS.second })
+    expect(guessSanta(s, d(22), 'boutique')).toBeNull()
+    expect(guessSanta(s, d(24), 'caisse')).toBeNull() // pas sur la liste de ce paquet
+    for (let i = 1; i < 13; i++) expect(guessSanta(s, d(3, 0, 2027), PARCELS[i].from ?? 'snack')!.ok).toBe(true)
+    expect([santaDone(s, d(3, 0, 2027)), santaNext(s, d(3, 0, 2027))]).toEqual([13, -1])
+    expect(s.gems - gems).toBe(SANTA_GEMS.second + 11 * SANTA_GEMS.first + SANTA_GEMS.last)
+    expect(santaNext(s, d(22, 11, 2027))).toBe(0)
   })
   it('chaque date se fête une seule fois, jamais pendant les premiers jours, et a son image', () => {
     const s = newGame(), day = new Date(2027, 5, 21, 12)
