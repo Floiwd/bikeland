@@ -2,6 +2,7 @@
 import { WORLD_ID, type WorldId } from '../data'
 import type { GameState, Rider } from '../state'
 import { count } from './state'
+import { tailorToday } from './tailored'
 
 /** `img` : une scène de art/histoires. Les excuses gardent leur identifiant : l'ordre peut changer. */
 export interface Excuse { id: string; name: string; img: string; text: string }
@@ -72,7 +73,9 @@ export const excusesHeard = (s: GameState) => EXCUSES.filter((x) => hasExcuse(s,
 const heardToday = (s: GameState) => (num(s, 'excuse-jour') === s.totalDays ? num(s, 'excuse-nb') : 0)
 /** Ce rider est tombé pendant cette descente et brûle de se justifier. */
 export const hasStory = (s: GameState, r: Rider) =>
-  r.phase === 'riding' && !!r.fell && !r.told && heardToday(s) < EXCUSE_DAILY && excusesHeard(s) < EXCUSES.length
+  r.phase === 'riding' && !!r.fell && !r.told && (bookFull(s) ? tailorToday(s) : heardToday(s) < EXCUSE_DAILY)
+/** Tout le livre est entendu : les riders demandent qu'on leur souffle une excuse (tailored.ts). */
+export const bookFull = (s: GameState) => excusesHeard(s) >= EXCUSES.length
 
 /** Le rider à relever sous le doigt : on le vise un peu plus large, car il roule. */
 export function fallenAt(s: GameState, x: number, y: number, reach: number): Rider | null {
@@ -86,7 +89,7 @@ export function fallenAt(s: GameState, x: number, y: number, reach: number): Rid
 }
 /** On l'aide à se relever, et il raconte. */
 export function hearExcuse(s: GameState, r: Rider, rnd: () => number = Math.random): Excuse | null {
-  if (!hasStory(s, r)) return null
+  if (!hasStory(s, r) || bookFull(s)) return null
   const left = EXCUSES.filter((x) => !hasExcuse(s, x.id))
   const x = left[Math.min(left.length - 1, Math.floor(rnd() * left.length))]
   const today = heardToday(s)

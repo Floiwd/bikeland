@@ -23,6 +23,7 @@ import { RaceBar } from './content/RaceBar'
 import { isLive } from '../game/content/raceLive'
 import { Asking } from './content/Asking'
 import { LittleNote } from './content/LittleNote'
+import { Tailored } from './content/Tailored'
 import { Descent } from './content/Descent'
 import { Orders } from './content/Orders'
 import { Mud } from './content/Mud'
@@ -67,6 +68,7 @@ export default function App() {
       <Decision engine={e} hidden={!free || teaching || s.dayOver > 0} />
       {s.dayOver <= 0 && <Asking engine={e} />}
       {s.dayOver <= 0 && <LittleNote engine={e} />}
+      {s.dayOver <= 0 && <Tailored engine={e} />}
       {s.dayOver <= 0 && <Descent engine={e} />}
       {s.dayOver <= 0 && <Repairs engine={e} />}
       {s.dayOver <= 0 && <Orders engine={e} />}

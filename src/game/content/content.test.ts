@@ -187,6 +187,7 @@ import { CHRONICLES_6 } from './chronicles6'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { SAGAS, sagaTalk } from './sagaEchoes'
+import { LISTENERS, PIECES, TASTES, convinced, convincedCount, listenerNow, piecesNow, tailorToday, tell, whisper } from './tailored'
 import { ALL_NOTES, NOTES as MOTS, NOTES_END, NOTES_END_GEMS, NOTE_GEMS, NOTE_MISS_GEMS, deliver, noteChoices, noteSent, noteToday, notesSent } from './littleNotes'
 import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
 import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, teaser, tellLegends } from './legends'
@@ -2844,7 +2845,42 @@ describe('livre des excuses', () => {
       expect(excusesHeard(s)).toBe((day + 1) * EXCUSE_DAILY)
       s.totalDays++
     }
+    // le livre est plein : plus rien à entendre, mais une excuse à souffler par jour
+    expect(hearExcuse(s, fall(s))).toBeNull()
+    expect(hasStory(s, fall(s))).toBe(true)
+    expect(whisper(s, [0, 0, 0])).toBeTruthy()
     expect(hasStory(s, fall(s))).toBe(false)
+    s.totalDays++
+    expect(hasStory(s, fall(s))).toBe(true)
+  })
+  it('l’excuse sur mesure : trois morceaux au goût de qui attend, une fois par jour', () => {
+    const s = newGame(), seen = new Map<string, string>()
+    s.totalDays = 40
+    for (let n = 0; n < LISTENERS.length * 2; n++, s.totalDays++) {
+      const who = listenerNow(s), steps = PIECES.map((_, k) => piecesNow(s, k))
+      for (const list of steps) expect(new Set(list.map((x) => x.taste)).size).toBe(3)
+      expect(seen.get(who.id)).not.toBe(steps[0].map((x) => x.text).sort().join())
+      seen.set(who.id, steps[0].map((x) => x.text).sort().join())
+      const best = steps.map((list) => list.findIndex((x) => x.taste === who.taste)), gems = s.gems
+      const wrong = n < LISTENERS.length // d'abord tout faux, puis tout juste
+      const r = whisper(s, wrong ? best.map((i) => (i + 1) % 3) : best)!
+      expect([r.score, r.reply, r.gems, s.gems - gems]).toEqual(wrong ? [0, who.none, 1, 1] : [3, who.all, 2, 2])
+      expect(convinced(s, who.id)).toBe(!wrong)
+      expect([tailorToday(s), whisper(s, best)]).toEqual([false, null])
+    }
+    expect(convincedCount(s)).toBe(LISTENERS.length)
+    // le bon morceau n'est pas toujours à la même place
+    for (const t of TASTES) expect(new Set(Array.from({ length: 12 }, (_, n) => { s.content.counters['sur-mesure:nb'] = n; return piecesNow(s, 0).findIndex((x) => x.taste === t) })).size).toBe(3)
+  })
+  it('l’excuse sur mesure : des textes propres, trois goûts à égalité', () => {
+    for (const t of TASTES) expect(LISTENERS.filter((x) => x.taste === t)).toHaveLength(4)
+    for (const step of PIECES) for (const t of TASTES) expect(new Set(step[t]).size).toBe(6)
+    const longest = PIECES.map((p) => Object.values(p).flat().sort((a, b) => b.length - a.length)[0])
+    expect(tell(longest).length).toBeLessThanOrEqual(180)
+    for (const x of LISTENERS) {
+      expect(exists(x.img), x.img).toBe(true)
+      for (const t of [x.said, x.all, x.half, x.none]) { expect(t.length, t).toBeLessThanOrEqual(100); expect(t).not.toMatch(/['"]/) }
+    }
   })
   it('chaque excuse a son dessin', () => {
     for (const x of EXCUSES) expect(files.has(`/public/art/histoires/${x.img}.png`), x.img).toBe(true)

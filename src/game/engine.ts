@@ -85,7 +85,8 @@ import { judge } from './content/monitors'
 import { setTraining } from './content/coach'
 import { applyTrailNames, nameTrail } from './content/trailnames'
 import { setProno } from './content/pronos'
-import { EXCUSES, EXCUSE_GEMS, excusesHeard, fallenAt, hearExcuse } from './content/excuses'
+import { whisper } from './content/tailored'
+import { EXCUSES, EXCUSE_GEMS, bookFull, excusesHeard, fallenAt, hearExcuse } from './content/excuses'
 import { counterPloy, ployOf } from './content/ploys'
 import { ring } from './content/raceLive'
 import { sponsorPro } from './content/races'
@@ -313,6 +314,15 @@ export class Engine {
     return r
   }
   closeQuestion() { this.question = null; this.notify() }
+  tailoring: string | null = null // le rider à court d'excuses, affiché en grand
+  whisperExcuse(picks: number[]) {
+    const r = whisper(this.state, picks)
+    if (!r) return null
+    haptic(r.score === picks.length ? 'success' : 'light'); sfx('coin')
+    this.notify(); this.save()
+    return r
+  }
+  closeExcuse() { this.tailoring = null; this.notify() }
   note = -1 // le petit mot d'un habitué, affiché en grand : son rang, ou -1
   deliverNote(id: string) {
     const r = deliver(this.state, this.note, id)
@@ -572,6 +582,13 @@ export class Engine {
   }
   greetRider(x: number, y: number, reach: number): boolean {
     const fallen = fallenAt(this.state, x, y, reach * 1.6)
+    if (fallen && bookFull(this.state)) {
+      haptic('light'); sfx('tap')
+      fallen.told = true
+      this.tailoring = riderName(fallen)
+      this.notify()
+      return true
+    }
     const excuse = fallen && hearExcuse(this.state, fallen)
     if (excuse) {
       haptic('success'); sfx('coin')

@@ -141,6 +141,7 @@ export const BRAVOS: Record<string, string> = {
   plaques8: 'Huit plaques. Le tournevis du parc a demandé une augmentation.',
   clients12: 'Douze clients qu’on n’oubliera pas. Maurice leur a donné des surnoms.',
   croisements6: 'Ils se connaissent tous, maintenant. Ils parlent beaucoup de toi.',
+  surmesure6: 'Six excuses parfaites. Personne n’est jamais tombé, officiellement.',
   mots12: 'Douze mots remis. La Poste a demandé ton secret. Tu as répondu : « La pluie. »',
   lettres6: 'Six lettres dans le tiroir. On les relit quand il pleut.',
   tresor2: 'Sous le trésor, un trésor. Quelqu’un avait un drôle de sens du rangement.',
