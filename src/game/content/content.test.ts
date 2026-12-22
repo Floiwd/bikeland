@@ -3,7 +3,7 @@ import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, RE
 import { deserialize, newGame, serialize } from '../state'
 import * as sim from '../sim'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
-import { DILEMMAS, choiceCost, dilemmaById, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
+import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
 import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
@@ -387,6 +387,13 @@ describe('saisons à thème', () => {
 })
 
 describe('album', () => {
+  it('donne un indice utile pour chaque histoire à vivre', () => {
+    const hint = (page: string, key: string) => ALBUM.find((p) => p.id === page)!.items.find((i) => i.key === key)!.hint
+    expect(hint('saga', 'ancien-parc')).toBe('Après un nouveau parc')
+    expect(hint('saga', 'ambre4')).toBe('Après 5 nouveaux parcs')
+    expect(hint('histoires', 'tyro-mamie')).toMatch(/^Avec : /)
+    for (const p of ALBUM) for (const i of p.items) expect(i.hint, i.key).toBeTruthy()
+  })
   it('pages valides, découvertes gardées et récompense prise une seule fois', () => {
     for (const p of ALBUM) {
       expect(p.items.length, p.id).toBeGreaterThan(3)
@@ -468,7 +475,8 @@ describe('saga des parcs', () => {
   it('ne commence qu’après un premier parc transmis, et se vit dans l’ordre', () => {
     const s = newGame()
     s.xp = 1e9
-    const open = () => LEGACY_DILEMMAS.filter((d) => !d.followUp && d.when!(s)).map((d) => d.id)
+    s.totalDays = 100
+    const open = () => LEGACY_DILEMMAS.filter((d) => eligible(s, d)).map((d) => d.id)
     s.prestige.count = 0
     expect(open()).toEqual([])
     s.prestige.count = 20
@@ -478,7 +486,8 @@ describe('saga des parcs', () => {
       expect(open()).toContain(next)
     }
     s.content.seen['ancien-parc'] = s.content.seen.stagiaire = 1
-    expect(open().length).toBe(LEGACY_DILEMMAS.filter((d) => !d.followUp).length)
+    // ambre2 et ambre3, déjà vécues, ne reviennent pas
+    expect(open().length).toBe(LEGACY_DILEMMAS.filter((d) => !d.followUp).length - 2)
   })
 })
 
