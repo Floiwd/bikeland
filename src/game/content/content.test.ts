@@ -23,6 +23,7 @@ import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, tellLegends } from './le
 import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
 import { GROUPS } from '../bookings'
 import { riderAt, riderThought, thoughtsOf } from './thoughts'
+import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { writePage } from './yearbook'
@@ -903,5 +904,19 @@ describe('pensées des riders', () => {
     r.phase = 'inNavette'
     s.riders = [r]
     expect(riderAt(s, r.x, r.y - 10, 20)).toBeNull()
+  })
+})
+
+describe('verso des cartes de l’album', () => {
+  it('chaque carte trouvée a quelque chose à raconter', () => {
+    expect(Object.keys(ELEMENT_LORE).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    expect(Object.keys(SOUVENIR_LORE).sort()).toEqual(SOUVENIRS.map((x) => x.from).sort())
+    const s = newGame()
+    for (const st of STARS) s.stars[st.id] = { visits: 1, review: 'Très bien.' }
+    for (const p of ALBUM) for (const i of p.items) {
+      const back = typeof i.back === 'function' ? i.back(s) : i.back
+      expect(back?.length, i.key).toBeGreaterThan(8)
+      expect(back, i.key).not.toMatch(/undefined|, puis \./)
+    }
   })
 })
