@@ -33,6 +33,7 @@ export const HANDBOOK: HelpPage[] = [
     ['Le projet du mois', 'Gestion, Bilan : un but pour quatre jours, différent chaque mois.'],
     ['L’album et les trophées', 'Ils se remplissent tout seuls. Pense à y passer.'],
     ['Les plaques et les clients', 'Chaque piste compte ses descentes, chaque service ses clients. Les grands nombres se fêtent le soir.'],
+    ['À toi de jouer', 'Gestion, Vie : descente, atelier et snack, les petites activités du jour au même endroit.'],
     ['Ta descente', 'Une fois par jour, dans Pistes : touche « Rouler », lis l’indice de chaque passage et choisis ton allure.'],
     ['Le diagnostic', 'Une fois par jour, sur la fiche de l’atelier : trois vélos à écouter, trois pannes à trouver.'],
     ['Le coup de feu', 'Une fois par jour, sur la fiche du snack : retiens la commande de trois clients et sers-les de tête.'],

@@ -1,3 +1,4 @@
+import { gamesRest, gamesToday, nextTrail } from './games'
 import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
 import { AUTOGRAPHS as RACERS } from './autographs'
@@ -3584,5 +3585,20 @@ describe('ce que les riders disent du parc', () => {
     expect(orderRight(run[0], right[0].map((c) => (c + 1) % 3))).toBe(false)
     expect(finishOrders(s, run, right)).toMatchObject({ good: 3, gems: 3 })
     expect([ordersServed(s), ordersDone(s), finishOrders(s, run, right)]).toEqual([3, true, null])
+  })
+  it('à toi de jouer : seulement ce qui existe au parc, coché une fois fait, et la piste la moins maîtrisée d’abord', () => {
+    const s = newGame(), [a, b] = PISTES
+    for (const p of PISTES) s.pistes[p.id].slots = s.pistes[p.id].slots.map(() => null)
+    expect(gamesToday(s)).toEqual([])
+    for (const p of [a, b]) { s.pistes[p.id].open = true; s.pistes[p.id].slots = s.pistes[p.id].slots.map(() => 'bosses') }
+    s.content.counters['descente-or:' + a.id] = 1; s.totalDays = 1
+    expect(nextTrail(s)).toBe(b.id)
+    const lots = Object.values(s.lots)
+    lots[0].building = 'atelier'; lots[1].building = 'snack'; lots[0].buildLeft = lots[1].buildLeft = 0
+    expect(gamesToday(s).map((g) => [g.id, g.done])).toEqual([['descente', false], ['atelier', false], ['snack', false]])
+    for (const g of gamesToday(s)) expect(exists(g.img), g.img).toBe(true)
+    finishDescent(s, b.id, descent(s, b.id).map((p) => p.right))
+    expect(gamesToday(s)[0]).toMatchObject({ id: 'descente', done: true })
+    for (let d = 0; d < 5; d++) { s.totalDays = d; expect(gamesRest(s).length).toBeLessThanOrEqual(100) }
   })
 })
