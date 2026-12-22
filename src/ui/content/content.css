@@ -255,3 +255,7 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .poster > img { width: 112px; height: 112px; object-fit: contain; } .poster h4 { margin: 0 0 2px; font-size: 18px; } .poster p { margin: 0; font-size: 14px; line-height: 1.35; } .poster .poster-says { margin-top: 6px; }
 .poster .poster-foot, .poster-pros { grid-column: 1 / -1; font-size: 13.5px; } .poster-pros { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .poster-pros span { display: inline-flex; align-items: center; gap: 5px; }
 .tier-word { display: block; margin-top: 2px; }
+
+/* le petit guide, dans le menu */
+.help.guide { padding: 2px 12px; } .guide summary { gap: 10px; min-height: 48px; } .guide summary img { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.guide dl { margin: 0 0 10px; } .guide dt { font-weight: 600; font-size: 14.5px; } .guide dd { margin: 0 0 8px; font-size: 14px; line-height: 1.35; }
