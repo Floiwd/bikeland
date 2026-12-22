@@ -57,6 +57,7 @@ import { MATTER, WORKS, workDone, workName } from './reinforce'
 import { ALL_LIT, LIGHTS, LIGHT_IMG, RELIGHT, lightUp } from './lights'
 import { CAMPAIGNS, launchCampaign, nextCampaign, runningCampaign } from './campaigns'
 import { TILL_FINDS, tillFind } from './tillFinds'
+import { KEEPERS, keeperLine } from './keepers'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3131,5 +3132,18 @@ describe('au fond du coffre', () => {
     expect(tillFind(s)).toBe('')
     for (let i = 0; i < TILL_FINDS.length + 3; i++) { s.totalDays++; tillFind(s) }
     expect(s.gems - gems).toBe(TILL_FINDS.length)
+  })
+})
+
+describe('ceux qui veillent sur les lieux', () => {
+  it('tout bâtiment sans gérant a quelqu’un', () => {
+    const alone = Object.values(BUILDINGS).filter((b) => b.upgrades.length && !b.managerCost).map((b) => b.id)
+    expect(Object.keys(KEEPERS).sort()).toEqual(alone.sort())
+    const all = Object.values(KEEPERS).flatMap((k) => k.lines)
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(150)
+    const names = [...Object.values(KEEPERS), ...Object.values(STAFF)].map((k) => k.name)
+    expect(new Set(names).size).toBe(names.length)
+    expect(keeperLine(newGame(), 'navette')).toBe(KEEPERS.navette!.lines[0])
   })
 })
