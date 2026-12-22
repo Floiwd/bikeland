@@ -27,6 +27,9 @@ export const ELEMENT_LORE: Record<string, string> = {
   arete: 'De la largeur d’un pneu et demi. Le demi est là par politesse.',
 }
 export const SOUVENIR_LORE: Record<string, string> = {
+  'exploit-moustache': 'Crin de cheval, colle d’acteur, trente ans de service. Elle a plus d’expérience que l’inspecteur.',
+  'exploit-reserve': 'La garde l’a laissé en partant. La dernière photo de la pellicule, c’est elle, prise par une marmotte.',
+  'exploit-encheres': 'Adjugé, vendu, puis racheté le lendemain par le parc. Il n’avait jamais été aussi cher.',
   bague2: 'Dessus, deux mains boueuses et une alliance propre. Le photographe pleurait. Il dit que non.',
   retro2: 'Rose, turquoise, et deux tailles trop petit. Pascal affirme qu’il lui va encore.',
   pelle: 'Le manche a été changé trois fois, et la lame deux fois. C’est toujours la même pelle.',
