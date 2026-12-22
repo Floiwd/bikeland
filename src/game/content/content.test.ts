@@ -9,6 +9,7 @@ import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors,
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
+import { FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
@@ -1016,5 +1017,24 @@ describe('duel contre Mega Ride', () => {
     s.xp = 1e6
     tickDuel(s); tickDuel(s)
     expect(s.content.followUps.filter((f) => f.id === 'concurrent')).toHaveLength(1)
+  })
+})
+
+describe('objets trouvés', () => {
+  it('au plus un objet par jour, chacun rendu une seule fois à son propriétaire', () => {
+    const s = newGame()
+    const gems = s.gems
+    for (let d = 0; d < 400; d++) {
+      s.totalDays++
+      returnItem(s)
+      const got = Array.from({ length: 5 }, () => findItem(s)).filter(Boolean)
+      expect(got.length).toBeLessThanOrEqual(1)
+    }
+    expect(LOST_ITEMS.every((x) => isFound(s, x.id) && isReturned(s, x.id))).toBe(true)
+    expect(s.gems - gems).toBe(LOST_ITEMS.length * RETURN_GEMS)
+    expect(FIND_CHANCE).toBeLessThan(1)
+  })
+  it('chaque objet a son dessin', () => {
+    for (const x of LOST_ITEMS) expect(files.has(`/public/art/objets/${x.id}.png`), x.id).toBe(true)
   })
 })

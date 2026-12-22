@@ -1,4 +1,5 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
+import { LOST_ITEMS, isFound } from './content/lostfound'
 import { loyalGroups } from './content/letters'
 import { BUILDINGS, PISTES, SEASON_DAYS, WORLD_ID, type BuildingId } from './data'
 import type { GameState } from './state'
@@ -91,6 +92,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'groupe1', title: 'Reçois un groupe et rends-le heureux', progress: (s) => [Math.min(1, s.stats.groups), 1], money: 20000, gems: 20 },
   { id: 'fidele1', title: 'Rends un premier groupe fidèle (3 visites réussies)', progress: loyal(1), money: 25000, gems: 20 },
   { id: 'record1', title: 'Fais tomber un record de piste en course', progress: counter('records', 1), money: 30000, gems: 20 },
+  { id: 'objets5', title: 'Retrouve 5 objets perdus en touchant les riders', progress: (s) => [Math.min(5, LOST_ITEMS.filter((x) => isFound(s, x.id)).length), 5], money: 25000, gems: 15 },
   { id: 'duel1', title: 'Gagne un duel de la semaine contre Mega Ride', progress: counter('duel:gagnes', 1), money: 30000, gems: 15 },
   { id: 'renfort5', title: 'Renforce des éléments de piste 5 fois', progress: (s) => [Math.min(5, reinforced(s)), 5], money: 30000, gems: 25 },
   { id: 'formation3', title: 'Forme un gérant jusqu’au niveau 3', progress: (s) => [Math.min(3, bestManager(s)), 3], money: 40000, gems: 30 },

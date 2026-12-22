@@ -7,11 +7,12 @@ import { claim } from './objectives'
 import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
-import { riderAt, riderThought } from './content/thoughts'
+import { riderAt, riderName, riderThought } from './content/thoughts'
 import { claimDaily } from './daily'
 import { claimAlbum, noteAlbum } from './content/album'
 import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
+import { findItem } from './content/lostfound'
 import { writePage } from './content/yearbook'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
@@ -208,6 +209,12 @@ export class Engine {
     const r = riderAt(this.state, x, y, reach)
     if (!r) return false
     this.greeted = { id: r.id, turn: this.greeted.id === r.id ? this.greeted.turn + 1 : r.id % 3 }
+    const item = r.star ? null : findItem(this.state)
+    if (item) {
+      haptic('success'); sfx('coin')
+      this.state.news.unshift({ title: `${riderName(r)} a trouvé : ${item.name.charAt(0).toLowerCase()}${item.name.slice(1)}`, text: `${item.found} Son propriétaire finira bien par venir.`, img: 'objets/' + item.id })
+      return true
+    }
     haptic('light'); sfx('tap')
     this.showToast(fr(riderThought(this.state, r, this.greeted.turn)))
     return true
