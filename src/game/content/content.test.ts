@@ -18,6 +18,7 @@ import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { SEASON_THEMES, seasonTheme } from './seasons'
+import { TEAM, parkTeam } from './team'
 import { FORMATS, PROS, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
 import { OBJECTIVES } from '../objectives'
 import { DAILIES, checkDaily } from '../daily'
@@ -195,6 +196,31 @@ describe('compétitions', () => {
     expect(wins['Kenji Mori']).toBeGreaterThan(300)
     expect(wins['Kenji Mori']).toBeLessThan(1500)
     expect(Object.keys(wins).length).toBeGreaterThan(3)
+  })
+  it('l’équipe du parc : seules les stars au bout de leur histoire courent, et leurs victoires comptent', () => {
+    const s = newGame()
+    s.xp = LEVEL_XP[6]
+    s.money = 1e5
+    expect(parkTeam(s)).toHaveLength(0)
+    s.content.stories = Object.fromEntries(STARS.map((x) => [x.id, STORY_LENGTH]))
+    const team = parkTeam(s)
+    expect(team.map((x) => x.id).sort()).toEqual(Object.keys(TEAM).sort())
+    // une équipe complète gagne souvent, jamais toujours
+    for (const f of FORMATS) {
+      let home = 0
+      for (let i = 0; i < 400; i++) if (team.some((x) => x.name === runRace(f.id, Math.random, team)[0].name)) home++
+      expect(home / 400, f.id).toBeGreaterThan(0.15)
+      expect(home / 400, f.id).toBeLessThan(0.75)
+    }
+    expect(sim.organizeCompetition(s, 'lac', 0, 'descente').ok).toBe(true)
+    const gems = s.gems
+    const res = recordRace(s, [team[0], ...PROS], 1000)
+    expect(res.team).toContain(TEAM[team[0].id].win)
+    expect(s.gems).toBe(gems + 8)
+    expect(s.content.counters['equipe-victoires']).toBe(1)
+    closeSeason(s, 1)
+    expect(s.gems).toBe(gems + 38)
+    expect(recordRace(s, PROS, 1000).team).toBe('')
   })
   it('une saison complète : course, points, prime du coureur parrainé, titre', () => {
     const s = newGame()

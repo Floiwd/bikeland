@@ -2,7 +2,8 @@
 import { PISTES, STYLE, WORLD_ID, type Level, type Style, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { pisteFun } from '../sim'
-import { addJournal } from './state'
+import { addJournal, count } from './state'
+import { TEAM, teamRider } from './team'
 
 export type FormatId = 'descente' | 'slopestyle' | 'enduro' | 'xc' | 'nocturne' | 'fourcross' | 'relais' | 'classique'
 export interface RaceFormat {
@@ -89,10 +90,10 @@ export function raceAllowed(s: GameState, pisteId: string, format?: string): str
   return null
 }
 
-/** Classement complet d'une course : qualités du coureur selon le format, plus la forme du jour. */
-export function runRace(format: string | undefined, rnd: () => number = Math.random): Pro[] {
+/** Classement complet d'une course : qualités du coureur selon le format, plus la forme du jour. `team` : les stars du parc qui prennent le départ. */
+export function runRace(format: string | undefined, rnd: () => number = Math.random, team: Pro[] = []): Pro[] {
   const w = formatOf(format).weights
-  return PROS
+  return [...PROS, ...team]
     .map((p) => ({ p, score: p.skill.flow * w.flow + p.skill.saut * w.saut + p.skill.technique * w.technique + (rnd() + rnd() - 1) * 16 }))
     .sort((a, b) => b.score - a.score)
     .map((x) => x.p)
@@ -143,8 +144,24 @@ export function raceStory(format: string | undefined, order: Pro[], rnd: () => n
   return `${pick(WINS[best])(a.name)} ${pick(CHASERS)(order[1].name, order[2].name)}`
 }
 
+export const TEAM_WIN = { gems: 8, demand: 12, days: 2 }
+/** Une star du parc sur le podium : un mot au micro, de la réputation, et du monde le lendemain d'une victoire. */
+function teamPodium(s: GameState, podium: string[]): string {
+  const place = podium.findIndex((n) => teamRider(n))
+  const star = teamRider(podium[place] ?? '')
+  if (!star) return ''
+  count(s, 'equipe-podiums')
+  s.reputation = Math.min(100, s.reputation + 2)
+  if (place > 0) return `${star.name}, pour l’équipe du parc : « ${TEAM[star.id].podium} »`
+  count(s, 'equipe-victoires')
+  s.gems += TEAM_WIN.gems
+  s.content.effects.push({ label: `Victoire de ${star.name}`, demand: TEAM_WIN.demand, until: s.totalDays + TEAM_WIN.days })
+  addJournal(s, `${star.name} gagne à la maison`, `« ${TEAM[star.id].win} »`, 'portraits/' + star.id)
+  return `Victoire à la maison ! ${star.name} : « ${TEAM[star.id].win} » +${TEAM_WIN.gems} gemmes et ${TEAM_WIN.demand} % d’affluence en plus.`
+}
+
 /** Enregistre l'arrivée : points, podium, prime du coureur parrainé (part de la dotation). */
-export function recordRace(s: GameState, order: Pro[], prize: number): { podium: string[]; bonus: number; place: number; story: string } {
+export function recordRace(s: GameState, order: Pro[], prize: number): { podium: string[]; bonus: number; place: number; story: string; team: string } {
   const comp = s.competition!
   const c = s.content.championship
   order.forEach((p, i) => { if (POINTS[i]) c.points[p.name] = (c.points[p.name] ?? 0) + POINTS[i] * (comp.tier + 1) })
@@ -156,7 +173,7 @@ export function recordRace(s: GameState, order: Pro[], prize: number): { podium:
   const bonus = place >= 1 && place <= 3 ? Math.round((prize * [0.3, 0.2, 0.1][place - 1]) / 10) * 10 : 0
   s.money += bonus
   s.today.services += bonus
-  return { podium, bonus, place, story }
+  return { podium, bonus, place, story, team: teamPodium(s, podium) }
 }
 
 export const standings = (s: GameState) =>
@@ -169,8 +186,9 @@ export function closeSeason(s: GameState, year: number) {
   if (first) {
     const sponsored = first.name === c.sponsored
     c.palmares = [{ year, name: first.name, points: first.points, sponsored }, ...c.palmares].slice(0, 20)
-    if (sponsored) s.gems += 30
-    const text = `${first.name} remporte le championnat du parc avec ${first.points} points.${sponsored ? ' C’est ton coureur : +30 gemmes !' : ''}`
+    const home = !sponsored && !!teamRider(first.name)
+    if (sponsored || home) s.gems += 30
+    const text = `${first.name} remporte le championnat du parc avec ${first.points} points.${sponsored ? ' C’est ton coureur : +30 gemmes !' : home ? ' Le titre reste au parc : +30 gemmes !' : ''}`
     s.news.push({ title: `Champion de la saison ${year}`, text, img: 'competition' })
     addJournal(s, `Champion de la saison ${year}`, text, 'ico-trophee-or')
   }
