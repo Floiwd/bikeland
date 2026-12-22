@@ -8,6 +8,7 @@ import { sfx } from '../../ui/audio'
 import type { ViewRect } from './sky'
 import { lotOf } from '../sim'
 import type { Frames } from './atlas'
+import { Pals } from './pals'
 import type { Particles } from './particles'
 
 const SCALE = 0.25
@@ -82,7 +83,11 @@ export class RidersLayer {
     private tex: Record<string, Texture>,
     private shadowTex: Texture,
     private fx: Particles,
-  ) { this.emotes.eventMode = 'none' }
+  ) {
+    this.emotes.eventMode = 'none'
+    this.pals = new Pals(depth, frames, shadowTex, CHARS)
+  }
+  private pals: Pals
 
   /** À appeler quand les pistes changent : repère les aménagements le long de chaque tracé. */
   rebuild() {
@@ -185,6 +190,7 @@ export class RidersLayer {
     const k = 1 - Math.exp(-dt * 18)
     const seen = this.seen
     seen.clear()
+    this.pals.begin()
     for (const b in SEATS) this.terraces[b] = lotOf(s, b as BuildingId)
     for (const r of s.riders) {
       if (r.phase === 'inNavette' || r.phase === 'gone' || (r.phase === 'inLift' && r.pisteId === 'rouge')) continue
@@ -248,7 +254,9 @@ export class RidersLayer {
       v.c.position.set(v.x, v.y)
       v.c.alpha = v.alpha
       v.c.zIndex = seat ? Math.max(v.y, seat.z) : v.y
+      if (r.phase === 'riding' && (r.n ?? 1) > 1) this.pals.follow({ id: r.id, dist: r.dist, n: r.n!, x: v.x, y: v.y, h: v.h, dir: v.dir, tilt: v.tilt, pose: v.pose, scale: SCALE })
     }
+    this.pals.end(dt)
     for (const id of this.seats.keys()) if (!seen.has(id)) this.seats.delete(id)
     for (const [id, v] of this.views) {
       if (seen.has(id)) continue
