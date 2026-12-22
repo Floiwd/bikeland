@@ -2467,3 +2467,26 @@ describe('petits gestes', () => {
     expect(gesture('repare', 10000)).not.toBe(gesture('repare', 15000))
   })
 })
+
+describe('défis de terrain', () => {
+  it('ne sont tirés que s’ils sont faisables, et se gagnent par le geste', () => {
+    const def = (id: string) => DAILIES.find((d) => d.id === id)!
+    const s = newGame()
+    s.totalDays = 1
+    for (const id of ['bonjour', 'cliche', 'trouvaille', 'mascotte', 'lecon', 'chez-cafe', 'chez-snack', 'chez-boutique']) expect(def(id).when!(s), id).toBe(false)
+    s.totalDays = 11
+    s.xp = LEVEL_XP[4]
+    s.content.flags.mascotte = true
+    s.buildings.cafe.lastDayRevenue = 500
+    for (const id of ['bonjour', 'cliche', 'trouvaille', 'mascotte', 'lecon', 'chez-cafe']) expect(def(id).when!(s), id).toBe(true)
+    expect(def('chez-cafe').target(s)).toBe(560)
+    const start = (id: string) => { s.daily = { id, target: def(id).target(s), claimed: false, done: false, day: s.totalDays, from: def(id).from?.(s) } }
+    const wins = (id: string, act: () => void) => { start(id); checkDaily(s); expect(s.daily!.done, id).toBe(false); act(); checkDaily(s); expect(s.daily!.done, id).toBe(true) }
+    wins('bonjour', () => { s.content.counters.saluts = (s.content.counters.saluts ?? 0) + def('bonjour').target(s) })
+    wins('cliche', () => { const x = sighting(s)!.spot; snapAnimal(s, x.x, x.y - 14, 30) })
+    wins('trouvaille', () => { s.time = SURPRISE_HOUR; const x = surprise(s)!.spot; pickSurprise(s, x.x, x.y - 12, 30) })
+    wins('mascotte', () => careDog(s, 'jouer'))
+    wins('lecon', () => teach(s, 0))
+    wins('chez-cafe', () => { s.buildings.cafe.todayRevenue = 600 })
+  })
+})
