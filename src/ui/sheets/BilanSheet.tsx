@@ -3,6 +3,7 @@ import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, eur, WEATHER_ICON } from '../format'
 import { Sheet } from '../common/Sheet'
+import { Guestbook } from '../content/Guestbook'
 import { Journal } from '../content/Journal'
 import { PBar } from '../common/PBar'
 
@@ -38,6 +39,7 @@ export function BilanSheet({ onClose }: { onClose: () => void }) {
         </div>
       )}
       <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
+      <Guestbook s={s} />
       <Journal s={s} />
     </Sheet>
   )

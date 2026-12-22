@@ -70,7 +70,7 @@ export const DILEMMAS: Dilemma[] = [
     world: ['alpes'], once: true,
   },
   {
-    id: 'agriculteur2', title: 'Le fromage de Mme Perrin', img: 'histoires/vache', followUp: true, once: true,
+    id: 'agriculteur2', title: 'Le fromage de Mme Perrin', img: 'histoires/perrin', followUp: true, once: true,
     text: 'Elle propose de fournir le parc en fromage : son « Tomme-bée » plaît beaucoup aux riders qui l’ont goûtée.',
     choices: [
       { label: 'Signer pour la saison', cost: 0.15, text: 'Les croque-monsieur du parc deviennent une étape à eux seuls.', out: { sat: [5, 8] } },
@@ -97,7 +97,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'benevoles', title: 'Journée bénévoles', img: 'ico-upgrade-outils',
+    id: 'benevoles', title: 'Journée bénévoles', img: 'histoires/benevoles',
     text: 'Vingt habitués proposent de passer la matinée à remettre les pistes en état, pelle à la main.',
     choices: [
       { label: 'Leur offrir le repas', cost: 0.12, text: 'Les virages sont neufs et la tablée finit tard.', out: { cond: 40, sat: [3, 2] } },
@@ -124,7 +124,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'foudre', title: 'Orage annoncé sur les crêtes', img: 'ico-orage', weather: ['orage', 'pluie'],
+    id: 'foudre', title: 'Orage annoncé sur les crêtes', img: 'histoires/foudre', weather: ['orage', 'pluie'],
     text: 'Le ciel noircit au-dessus du sommet. Vingt personnes attendent encore la navette.',
     choices: [
       { label: 'Arrêter les montées une heure', cost: 0.1, text: 'La foudre tombe à cent mètres du départ. Tout le monde était à l’abri.', out: { rep: 6, sat: [2, 2] } },
@@ -132,7 +132,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'velo-vole', title: 'Un vélo a disparu', img: 'ico-cadenas', level: 2,
+    id: 'velo-vole', title: 'Un vélo a disparu', img: 'histoires/antivol', level: 2,
     text: 'Un rider ne retrouve plus son vélo devant le café. Il avait mis trois ans à se le payer.',
     choices: [
       { label: 'Lui prêter un vélo et chercher', cost: 0.1, text: 'Retrouvé derrière la boutique : un autre client s’était trompé de vélo. Tout finit autour d’un verre.', out: { rep: 5 } },
@@ -151,7 +151,7 @@ export const DILEMMAS: Dilemma[] = [
     once: true,
   },
   {
-    id: 'hopital', title: 'Projet handisport', img: 'location', level: 4,
+    id: 'hopital', title: 'Projet handisport', img: 'histoires/handisport', level: 4,
     text: 'Une association cherche un parc pour ses fauteuils de descente. Il faudrait élargir quelques passages.',
     choices: [
       { label: 'Adapter les pistes', cost: 0.45, text: 'Première descente aujourd’hui. Beaucoup de casques, quelques larmes, énormément de vitesse.', out: { rep: 6, demand: [10, 10], sat: [4, 6], then: ['hopital2', 8] } },
@@ -161,7 +161,7 @@ export const DILEMMAS: Dilemma[] = [
     once: true,
   },
   {
-    id: 'hopital2', title: 'Un prix pour le parc', img: 'ico-trophee-or', followUp: true, once: true,
+    id: 'hopital2', title: 'Un prix pour le parc', img: 'histoires/handisport', followUp: true, once: true,
     text: 'L’association t’annonce que BikeLand reçoit le prix régional du sport accessible. Il y a une dotation.',
     choices: [
       { label: 'Reverser la dotation à l’association', text: 'Ils achètent deux fauteuils de plus. La salle se lève.', out: { gems: 15, sat: [5, 6] } },
@@ -177,7 +177,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'mecano', title: 'Zoé veut partir', img: 'atelier', needs: 'atelier',
+    id: 'mecano', title: 'Zoé veut partir', img: 'histoires/zoe', needs: 'atelier',
     text: 'Zoé, ta meilleure mécano, a reçu une offre d’une équipe de coupe du monde. Elle hésite.',
     choices: [
       { label: 'L’augmenter', cost: 0.25, text: 'Elle reste, et forme deux apprentis.', out: { sat: [5, 8] } },
@@ -187,7 +187,7 @@ export const DILEMMAS: Dilemma[] = [
     once: true,
   },
   {
-    id: 'mecano2', title: 'Des nouvelles de Zoé', img: 'atelier', followUp: true, once: true,
+    id: 'mecano2', title: 'Des nouvelles de Zoé', img: 'histoires/zoe', followUp: true, once: true,
     text: 'Promesse tenue : Zoé débarque avec le camion de son équipe et propose un entraînement public.',
     choices: [
       { label: 'Ouvrir l’entraînement à tous', cost: 0.1, text: 'Le public longe la piste sur trois rangs. Zoé règle des dérailleurs jusqu’à la nuit.', out: { demand: [30, 2], rep: 4 } },
@@ -228,7 +228,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'concurrent2', title: 'Le directeur de Mega Ride', img: 'ico-gerant', followUp: true, once: true,
+    id: 'concurrent2', title: 'Le directeur de Mega Ride', img: 'histoires/directeur', followUp: true, once: true,
     text: 'Il t’appelle, un peu gêné : leurs pistes se dégradent et il cherche quelqu’un qui sait les entretenir.',
     choices: [
       { label: 'Proposer un partenariat', text: 'Un forfait commun pour les deux parcs. Tout le monde y gagne.', out: { demand: [15, 10], money: 0.2 } },
@@ -262,7 +262,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'fossile2', title: 'Il lui faut un nom', img: 'histoires/fossile', followUp: true, once: true,
+    id: 'fossile2', title: 'Il lui faut un nom', img: 'histoires/paleontologue', followUp: true, once: true,
     text: 'Nouvelle espèce ! Les chercheurs te laissent proposer le nom et veulent en installer un moulage.',
     choices: [
       { label: 'Pedalosaurus rex', text: 'La revue scientifique a hésité, puis accepté. Le moulage trône près du parking.', out: { demand: [20, 8], gems: 10 } },

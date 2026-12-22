@@ -5,6 +5,7 @@ import { clearSave, snapshotNow, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
 import { claim } from './objectives'
 import { claimDaily } from './daily'
+import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
@@ -204,6 +205,12 @@ export class Engine {
     if (r) { haptic('success'); sfx('buy'); this.structVersion++; this.save() } else { haptic('light'); sfx('error') }
     this.notify()
     return r
+  }
+  finishChronicle(): Chapter | null {
+    const c = finishChronicleChapter(this.state)
+    if (c) { haptic('heavy'); sfx('cheer'); this.save() }
+    this.notify()
+    return c
   }
   finishStory(id: string): Chapter | null {
     const c = finishChapter(this.state, id, starDef(id).name)

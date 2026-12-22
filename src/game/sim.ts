@@ -9,7 +9,7 @@ import {
 import { emptyDay, type GameState, type Rider } from './state'
 import { checkDaily, rollDaily } from './daily'
 import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
-import { contentStartDay, contentTick, rollEvent } from './content'
+import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
 import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef, starReview } from './events'
 
@@ -910,6 +910,7 @@ function endDay(s: GameState) {
       s.today.services += Math.round(amount)
     }
   }
+  contentEndDay(s)
   const revenue = s.today.forfaits + s.today.services
   s.history = [...s.history, { day: s.totalDays, revenue, riders: n, sat: s.today.satisfaction }].slice(-28)
   s.stats.revenue += revenue

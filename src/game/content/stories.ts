@@ -14,23 +14,25 @@ export interface Chapter {
   out: Outcome
 }
 
+// ---------- Objectifs mesurables, partagés avec les chroniques ----------
 const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
-const placed = (s: GameState) => open(s).flatMap((p) => s.pistes[p.id].slots.filter(Boolean) as string[])
-const cap = (n: number, max: number): [number, number] => [Math.min(max, Math.floor(n)), max]
-const styleCount = (st: Style, max: number) => (s: GameState) => cap(placed(s).filter((e) => STYLE[e] === st).length, max)
-const bestFun = (max: number) => (s: GameState) => cap(Math.max(0, ...open(s).map((p) => pisteFun(s, p.id))), max)
-const kinds = (max: number) => (s: GameState) => cap(new Set(placed(s)).size, max)
-const named = (max: number) => (s: GameState) =>
+export const placed = (s: GameState) => open(s).flatMap((p) => s.pistes[p.id].slots.filter(Boolean) as string[])
+export const cap = (n: number, max: number): [number, number] => [Math.min(max, Math.floor(n)), max]
+export const styleCount = (st: Style, max: number) => (s: GameState) => cap(placed(s).filter((e) => STYLE[e] === st).length, max)
+export const bestFun = (max: number) => (s: GameState) => cap(Math.max(0, ...open(s).map((p) => pisteFun(s, p.id))), max)
+export const kinds = (max: number) => (s: GameState) => cap(new Set(placed(s)).size, max)
+export const named = (max: number) => (s: GameState) =>
   cap(open(s).flatMap((p) => pisteCombos(s, p.id)).filter((c) => COMBOS.some((x) => x.name === c.name)).length, max)
-const hasCombo = (name: string) => (s: GameState) => cap(open(s).some((p) => pisteCombos(s, p.id).some((c) => c.name === name)) ? 1 : 0, 1)
-const has = (...ids: BuildingId[]) => (s: GameState) => cap(ids.filter((b) => isBuilt(s, b)).length, ids.length)
-const upgraded = (b: BuildingId, max: number) => (s: GameState) => cap(isBuilt(s, b) ? Object.values(s.buildings[b].levels).reduce((a, n) => a + n, 0) : 0, max)
-const minCond = (max: number) => (s: GameState) => cap(Math.min(100, ...open(s).map((p) => s.pistes[p.id].cond)), max)
-const riders = (max: number) => (s: GameState) => cap(Math.max(s.today.riders, s.lastDay?.riders ?? 0), max)
-const daySat = (max: number) => (s: GameState) => cap(s.lastDay?.satisfaction ?? 0, max)
-const races = (max: number) => (s: GameState) => cap(s.content.counters.races ?? 0, max)
-const lit = (max: number) => (s: GameState) => cap(open(s).filter((p) => s.pistes[p.id].lit).length, max)
-const fullPistes = (max: number) => (s: GameState) => cap(open(s).filter((p) => s.pistes[p.id].slots.every(Boolean)).length, max)
+export const hasCombo = (name: string) => (s: GameState) => cap(open(s).some((p) => pisteCombos(s, p.id).some((c) => c.name === name)) ? 1 : 0, 1)
+export const has = (...ids: BuildingId[]) => (s: GameState) => cap(ids.filter((b) => isBuilt(s, b)).length, ids.length)
+export const upgraded = (b: BuildingId, max: number) => (s: GameState) => cap(isBuilt(s, b) ? Object.values(s.buildings[b].levels).reduce((a, n) => a + n, 0) : 0, max)
+export const minCond = (max: number) => (s: GameState) => cap(Math.min(100, ...open(s).map((p) => s.pistes[p.id].cond)), max)
+export const riders = (max: number) => (s: GameState) => cap(Math.max(s.today.riders, s.lastDay?.riders ?? 0), max)
+export const daySat = (max: number) => (s: GameState) => cap(s.lastDay?.satisfaction ?? 0, max)
+export const races = (max: number) => (s: GameState) => cap(s.content.counters.races ?? 0, max)
+export const lit = (max: number) => (s: GameState) => cap(open(s).filter((p) => s.pistes[p.id].lit).length, max)
+export const fullPistes = (max: number) => (s: GameState) => cap(open(s).filter((p) => s.pistes[p.id].slots.every(Boolean)).length, max)
+export const openCount = (max: number) => (s: GameState) => cap(open(s).length, max)
 
 export const STORIES: Record<string, Chapter[]> = {
   // Léa Morin, descente, 24 ans : revient de blessure

@@ -50,3 +50,11 @@
 .skills { display: flex; flex-wrap: wrap; gap: 4px; }
 .skills i { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #fff; }
 .skills .flow { color: #1f6d9b; } .skills .saut { color: #a34f08; } .skills .technique { color: #5a3db3; }
+.chronicle { background: #f3e6cc; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+.chronicle-head { display: flex; align-items: center; gap: 10px; }
+.chronicle-head img { width: 72px; height: 72px; object-fit: contain; flex: none; }
+.reviews { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.reviews li { background: #f3e6cc; border-radius: 12px; padding: 8px 12px; font-size: 13.5px; }
+.reviews li > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.reviews p { margin: 3px 0 0; line-height: 1.35; }
+.rating { display: inline-flex; gap: 1px; } .rating img { width: 16px; height: 16px; } .rating .off { filter: grayscale(1); opacity: .3; }

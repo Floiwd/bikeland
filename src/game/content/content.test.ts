@@ -4,9 +4,11 @@ import { deserialize, newGame, serialize } from '../state'
 import * as sim from '../sim'
 import { DILEMMAS, choiceCost, dilemmaById, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
 import { eventPossible, rollEvent } from './index'
-import { STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
+import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
+import { CHRONICLES, chronicleStep, finishChronicleChapter } from './chronicles'
+import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { closeSeason, courseFit, raceAllowed, recordRace, runRace, sponsorPro, standings } from './races'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
@@ -210,5 +212,38 @@ describe('compétitions', () => {
     for (let i = 0; i < 400 && !s.competition!.done; i++) sim.tick(s, 0.05)
     expect(s.content.championship.results).toHaveLength(1)
     expect(s.content.counters.races).toBe(1)
+  })
+})
+
+describe('livre d’or et chroniques', () => {
+  it('trois avis chaque soir, liés à l’état du parc, sans répétition', () => {
+    const s = newGame()
+    expect(new Set(REVIEW_TEMPLATES.map((t) => t.id)).size).toBe(REVIEW_TEMPLATES.length)
+    s.lastDay = { ...s.today, riders: 60 }
+    const seen = new Set<string>()
+    for (let i = 0; i < 30; i++) {
+      s.totalDays++
+      writeReviews(s)
+      const day = s.content.guestbook.filter((r) => r.day === s.totalDays)
+      expect(day.length).toBeGreaterThan(0)
+      for (const r of day) { seen.add(r.id); expect(r.name).toBeTruthy(); expect(r.text).not.toContain('undefined') }
+    }
+    expect(seen).toContain('no-wc')
+    expect(seen).not.toContain('camping')
+    expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
+  })
+  it('chaque montagne a sa chronique complète, avec image', () => {
+    for (const c of Object.values(CHRONICLES)) {
+      expect(c.chapters).toHaveLength(CHRONICLE_LENGTH)
+      expect(exists(c.img)).toBe(true)
+      for (const ch of c.chapters) expect(ch.progress(newGame())[1]).toBeGreaterThan(0)
+    }
+  })
+  it('terminer un chapitre avance l’histoire une seule fois', () => {
+    const s = newGame()
+    expect(finishChronicleChapter(s)).toBeNull()
+    s.pistes.lac.slots = ['virage', 'bosses', 'table', 'virage']
+    expect(finishChronicleChapter(s)!.title).toBe('On se présente')
+    expect(chronicleStep(s)).toBe(1)
   })
 })

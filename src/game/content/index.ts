@@ -2,6 +2,7 @@
 import { EVENTS, WORLD_ID, type EventDef } from '../data'
 import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
+import { writeReviews } from './guestbook'
 import { planDilemma, tickDilemma } from './dilemmas'
 
 const EVENT_CHANCE = 0.4
@@ -28,6 +29,10 @@ export function rollEvent(s: GameState): string | null {
 export function contentStartDay(s: GameState) {
   s.content.effects = s.content.effects.filter((e) => e.until >= s.totalDays)
   planDilemma(s)
+}
+/** À la fermeture, avant la remise à zéro de la journée. */
+export function contentEndDay(s: GameState) {
+  writeReviews(s)
 }
 export function contentTick(s: GameState) {
   tickDilemma(s)

@@ -4,6 +4,7 @@ import { dailyDef, dailyGems, dailyMoney } from '../../game/daily'
 import { useEngine } from '../context'
 import { icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
+import { ChronicleCard } from '../content/ChronicleCard'
 import { PBar } from '../common/PBar'
 
 export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
@@ -23,6 +24,7 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       <DailyCard />
+      <ChronicleCard engine={e} />
       {objs.length === 0 && <p className="muted">Tous les objectifs sont faits. Bravo !</p>}
       <ul className="objectives">
         {objs.map((o) => {

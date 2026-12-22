@@ -1,0 +1,87 @@
+// Livre d'or : chaque soir, quelques riders racontent leur journée. Leurs avis reflètent l'état réel du parc.
+import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
+import type { GameState } from '../state'
+import { eventDef, fairPrice, isBuilt, pisteCombos, pisteFun } from '../sim'
+
+export interface Review { id: string; name: string; stars: number; text: string; day: number }
+interface Template { id: string; stars: number; text: string | ((s: GameState) => string); when: (s: GameState) => boolean; weight?: number }
+
+const NAMES = ['Camille, 34 ans', 'Hugo, 12 ans', 'Bernard, 66 ans', 'Sarah et Tom', 'Nadia, 41 ans', 'La famille Roche', 'Enzo, 19 ans', 'Mireille, 58 ans', 'Karim, 29 ans', 'Les cousins Vasseur', 'Agathe, 23 ans', 'Paul, 47 ans', 'Ingrid, 37 ans', 'Louis, 8 ans et demi', 'Fatou, 31 ans', 'Le club de Vif', 'Marco, 52 ans', 'Chloé, 16 ans', 'Yves, 70 ans', 'Priya, 27 ans']
+
+const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
+const best = (s: GameState) => open(s).reduce((a, p) => (pisteFun(s, p.id) > pisteFun(s, a.id) ? p : a), open(s)[0])
+const worst = (s: GameState) => open(s).reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a), open(s)[0])
+const element = (s: GameState, id: string) => open(s).some((p) => s.pistes[p.id].slots.includes(id))
+const here = (w: WorldId) => WORLD_ID === w
+
+const T: Template[] = [
+  // ce qui manque ou va mal : des conseils utiles pour le joueur
+  { id: 'no-wc', stars: 2, text: 'Très belles pistes. Mais pas de toilettes. J’ai fait la connaissance d’un buisson.', when: (s) => !isBuilt(s, 'toilettes'), weight: 3 },
+  { id: 'no-food', stars: 3, text: 'On a déjeuné d’une barre de céréales écrasée au fond du sac. Un snack, ce serait royal.', when: (s) => !isBuilt(s, 'snack'), weight: 2 },
+  { id: 'no-cafe', stars: 3, text: 'Personne pour me servir un café avant dix heures. J’ai roulé les yeux fermés.', when: (s) => !isBuilt(s, 'cafe'), weight: 2 },
+  { id: 'no-fix', stars: 2, text: 'Crevaison à la première descente, et pas d’atelier. J’ai regardé les autres rouler. Longtemps.', when: (s) => !isBuilt(s, 'atelier'), weight: 2 },
+  { id: 'no-rent', stars: 3, text: 'Venus sans vélo, on pensait en louer. Nous avons donc fait une très jolie promenade.', when: (s) => !isBuilt(s, 'location') },
+  { id: 'worn', stars: 2, text: (s) => `${worst(s).name} est complètement défoncée. Mes poignets demandent une pause, et moi un râteau.`, when: (s) => s.pistes[worst(s).id].cond < 50, weight: 4 },
+  { id: 'pricey', stars: 2, text: (s) => `${s.price} € la journée, tout de même. J’ai compté mes descentes pour rentabiliser.`, when: (s) => s.price > fairPrice(s) * 1.2, weight: 4 },
+  { id: 'cheap', stars: 5, text: (s) => `${s.price} € pour tout ça ? N’en parlez à personne, ils vont augmenter.`, when: (s) => s.price < fairPrice(s) * 0.85, weight: 3 },
+  { id: 'empty-slots', stars: 3, text: (s) => `${best(s).name} a du potentiel, mais il manque encore des modules. On sent que ça va venir.`, when: (s) => !s.pistes[best(s).id].slots.every(Boolean), weight: 2 },
+  { id: 'wait-bus', stars: 2, text: 'La navette est sympa, mais je connais maintenant le prénom de toute la file d’attente.', when: (s) => (s.lastDay?.riders ?? 0) > 120 && s.buildings.navette.levels.places < 2, weight: 2 },
+  { id: 'wait-desk', stars: 2, text: 'Un seul guichet pour autant de monde ! Ma glace a fondu, et je ne l’avais même pas encore achetée.', when: (s) => (s.lastDay?.riders ?? 0) > 90 && s.buildings.caisse.levels.guichets < 1, weight: 2 },
+  // ce qui va bien
+  { id: 'dream', stars: 5, text: (s) => `${best(s).name}… Je l’ai descendue sept fois. La huitième, c’était en rêve, cette nuit.`, when: (s) => pisteFun(s, best(s).id) >= 60, weight: 3 },
+  { id: 'combo', stars: 5, text: (s) => `L’enchaînement « ${pisteCombos(s, best(s).id)[0].name} » sur ${best(s).name}, c’est de l’orfèvrerie.`, when: (s) => pisteCombos(s, best(s).id).length > 0, weight: 3 },
+  { id: 'smooth', stars: 5, text: 'Pistes impeccables. On dirait que quelqu’un les coiffe chaque matin.', when: (s) => s.crew && s.pistes[worst(s).id].cond > 80, weight: 2 },
+  { id: 'cafe', stars: 5, text: 'Le café en terrasse face aux pistes. Je suis venu pour le vélo, je reste pour la chaise.', when: (s) => isBuilt(s, 'cafe') },
+  { id: 'burger', stars: 4, text: 'Le burger du snack mérite son propre forfait.', when: (s) => isBuilt(s, 'snack') },
+  { id: 'atelier', stars: 5, text: 'Dérailleur plié, réparé en dix minutes, avec le sourire et sans soupir. Du jamais vu.', when: (s) => isBuilt(s, 'atelier') },
+  { id: 'ecole', stars: 5, text: 'Première leçon à 58 ans. Je sais désormais freiner. Mon mari est soulagé.', when: (s) => isBuilt(s, 'ecole') },
+  { id: 'kids', stars: 5, text: 'Les petits au parc enfants, les grands sur la rouge. Première fois que nous finissons une journée sans dispute.', when: (s) => isBuilt(s, 'parcenfants') },
+  { id: 'camping', stars: 4, text: 'Nuit au camping, réveil avec vue sur le sommet. Le voisin ronflait en rythme avec le ruisseau.', when: (s) => isBuilt(s, 'camping') },
+  { id: 'wash', stars: 4, text: 'La station de lavage a retrouvé la couleur de mon vélo. Il est bleu. J’avais oublié.', when: (s) => isBuilt(s, 'lavage') },
+  { id: 'pump', stars: 5, text: 'Le pumptrack ! J’ai battu papa. Trois fois. Il dit que c’est à cause du vent.', when: (s) => isBuilt(s, 'pumptrack') },
+  { id: 'ebike', stars: 5, text: 'L’e-bike m’a rendu vingt ans. Il a fallu le rendre aussi.', when: (s) => isBuilt(s, 'ebike') },
+  { id: 'night', stars: 5, text: 'La descente de nuit sous les lampadaires, avec les grillons. Inoubliable.', when: (s) => open(s).some((p) => s.pistes[p.id].lit), weight: 2 },
+  { id: 'tunnel', stars: 5, text: 'Le tunnel dans le tronc ! J’ai crié dedans à chaque passage. Pardon à ceux qui suivaient.', when: (s) => element(s, 'tunnel') },
+  { id: 'gue', stars: 4, text: 'Le passage du gué : pieds mouillés, moral au sec.', when: (s) => element(s, 'gue') },
+  { id: 'spirale', stars: 5, text: 'La spirale en bois donne le tournis juste ce qu’il faut.', when: (s) => element(s, 'spirale') },
+  { id: 'jumps', stars: 4, text: 'Des sauts partout. Mon chirurgien vous passe le bonjour.', when: (s) => open(s).flatMap((p) => s.pistes[p.id].slots).filter((e) => e && STYLE[e] === 'saut').length >= 4 },
+  { id: 'dog', stars: 5, text: 'Votre chien Dérailleur a dormi sur mes gants tout l’après-midi. Je n’ai pas osé les reprendre.', when: (s) => !!s.content.flags.mascotte, weight: 2 },
+  // météo et événements
+  { id: 'rain', stars: 4, text: 'Trempés, boueux, ravis. La machine à laver, elle, l’est moins.', when: (s) => s.weather === 'pluie', weight: 3 },
+  { id: 'storm', stars: 2, text: 'L’orage nous a cloués sous un auvent pendant une heure. On a appris un jeu de cartes.', when: (s) => s.weather === 'orage', weight: 3 },
+  { id: 'sun', stars: 5, text: 'Grand soleil, terre souple, zéro souci. Je signe pour toute la saison.', when: (s) => s.weather === 'soleil' && s.reputation > 60 },
+  { id: 'event', stars: 5, text: (s) => `Tombés par hasard sur « ${eventDef(s)!.name} » : quelle ambiance !`, when: (s) => !!eventDef(s) && (eventDef(s)!.sat ?? 0) > 0, weight: 3 },
+  // selon la montagne
+  { id: 'alpes', stars: 5, text: 'Une marmotte m’a regardé tomber. Elle avait l’air d’avoir vu pire.', when: () => here('alpes') },
+  { id: 'canyon', stars: 5, text: 'La roche rouge au coucher du soleil… J’ai du sable jusque dans mes souvenirs.', when: () => here('canyon') },
+  { id: 'ile', stars: 5, text: 'VTT le matin, baignade à midi, volcan au dîner. Je ne rentre pas.', when: () => here('ile') },
+  // toujours possibles
+  { id: 'plain1', stars: 3, text: 'Un parc à taille humaine. Je reviendrai voir comment il grandit.', when: (s) => (s.lastDay?.riders ?? 0) < 80 },
+  { id: 'plain2', stars: 4, text: 'Bonne journée, bon accueil, bonnes courbatures.', when: (s) => s.reputation >= 50 },
+  { id: 'plain3', stars: 2, text: 'Pas convaincu. J’ai connu des journées plus organisées, y compris à la préfecture.', when: (s) => s.reputation < 50, weight: 3 },
+]
+export const REVIEW_TEMPLATES = T
+const KEEP = 12
+
+/** Ajoute les avis du soir (appelé à la fermeture). */
+export function writeReviews(s: GameState, rnd: () => number = Math.random) {
+  const book = s.content.guestbook
+  const recent = new Set(book.slice(0, 9).map((r) => r.id))
+  const usedNames = new Set(book.slice(0, 9).map((r) => r.name))
+  const list = T.filter((t) => !recent.has(t.id) && t.when(s))
+  const fresh: Review[] = []
+  for (let n = 0; n < 3 && list.length; n++) {
+    let k = rnd() * list.reduce((a, t) => a + (t.weight ?? 1), 0)
+    const at = Math.max(0, list.findIndex((t) => (k -= t.weight ?? 1) <= 0))
+    const [t] = list.splice(at, 1)
+    const names = NAMES.filter((x) => !usedNames.has(x))
+    const name = names[Math.floor(rnd() * names.length)]
+    usedNames.add(name)
+    fresh.push({ id: t.id, name, stars: t.stars, text: typeof t.text === 'string' ? t.text : t.text(s), day: s.totalDays })
+  }
+  s.content.guestbook = [...fresh, ...book].slice(0, KEEP)
+}
+export const averageStars = (s: GameState) => {
+  const b = s.content.guestbook
+  return b.length ? b.reduce((a, r) => a + r.stars, 0) / b.length : 0
+}

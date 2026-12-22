@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { LEVEL_XP, MONTHS, WEATHER, levelOf } from '../game/data'
 import { claimable } from '../game/objectives'
 import { STARS } from '../game/events'
+import { CHRONICLE_LEVEL, chronicleReady } from '../game/content/chronicles'
 import { storiesReady } from '../game/content/stories'
 import * as sim from '../game/sim'
 import { useEngine } from './context'
@@ -36,7 +37,7 @@ export default function App() {
   const hi = LEVEL_XP[lvl] ?? lo + 1
   const pct = Math.min(1, (s.xp - lo) / (hi - lo))
   const ev = sim.eventDef(s)
-  const nObj = claimable(s) + (s.daily?.done && !s.daily.claimed ? 1 : 0)
+  const nObj = claimable(s) + (s.daily?.done && !s.daily.claimed ? 1 : 0) + (lvl >= CHRONICLE_LEVEL && chronicleReady(s) ? 1 : 0)
 
   return (
     <div className="app">
