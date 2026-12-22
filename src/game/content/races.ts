@@ -3,7 +3,9 @@ import { PISTES, STYLE, WORLD_ID, type Level, type Style, type WorldId } from '.
 import type { GameState } from '../state'
 import { pisteFun } from '../sim'
 import { addJournal, count } from './state'
+import { proFace } from './autographs'
 import { resetCoach } from './coach'
+import { notePodium } from './podiums'
 import { TEAM, teamRider } from './team'
 
 export type FormatId = 'descente' | 'slopestyle' | 'enduro' | 'xc' | 'nocturne' | 'fourcross' | 'relais' | 'classique' | 'eliminatoire' | 'epoque' | 'duo' | 'gadoue'
@@ -259,6 +261,7 @@ export function recordRace(s: GameState, order: Pro[], prize: number): { podium:
   const c = s.content.championship
   order.forEach((p, i) => { if (POINTS[i]) c.points[p.name] = (c.points[p.name] ?? 0) + POINTS[i] * (comp.tier + 1) })
   const podium = order.slice(0, 3).map((p) => p.name)
+  notePodium(s, formatOf(comp.format).id)
   const piste = PISTES.find((p) => p.id === comp.pisteId)?.name ?? ''
   const story = raceStory(comp.format, order)
   c.results = [{ day: s.totalDays, year: s.year, format: formatOf(comp.format).name, tier: comp.tier, piste, podium, story }, ...c.results].slice(0, 12)
@@ -282,7 +285,7 @@ export function closeSeason(s: GameState, year: number) {
     const home = !sponsored && !!teamRider(first.name)
     if (sponsored || home) s.gems += 30
     const text = `${first.name} remporte le championnat du parc avec ${first.points} points.${sponsored ? ' C’est ton coureur : +30 gemmes !' : home ? ' Le titre reste au parc : +30 gemmes !' : ''}`
-    s.news.push({ title: `Champion de la saison ${year}`, text, img: 'competition' })
+    s.news.push({ title: `Champion de la saison ${year}`, text, img: proFace(first.name) ?? (teamRider(first.name) ? 'portraits/' + teamRider(first.name)!.id : 'competition') })
     addJournal(s, `Champion de la saison ${year}`, text, 'ico-trophee-or')
   }
   c.points = {}

@@ -12,6 +12,8 @@ import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
 import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
 import { FEATS, featRank } from './feats'
 import { HERE, found } from './surprises'
+import { PODIUM_NOTES, podiumImg, podiums } from './podiums'
+import { FORMATS } from './races'
 import { TRIPS, tripRank } from './trips'
 import { NIGHTS, hasSeenNight } from './nights'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
@@ -133,6 +135,11 @@ export const ALBUM: AlbumPage[] = [
   {
     id: 'stars', name: 'Riders stars', found: (s, k) => !!s.stars[k],
     items: STARS.map((st) => ({ key: st.id, name: st.name, img: st.file.replace('.png', ''), hint: 'Attends sa visite', back: (s: GameState) => s.stars[st.id]?.review && `« ${s.stars[st.id].review} »` })),
+  },
+  {
+    id: 'podiums', name: 'Photos de podium', found: (s, id) => podiums(s, id) > 0,
+    note: 'Une photo par format de course. Les formats les plus étranges s’ouvrent quand le parc a déjà bien couru.',
+    items: FORMATS.filter((f) => f.levels.some((l) => levels.has(l))).map((f) => ({ key: f.id, name: f.name, img: podiumImg(f.id), hint: `Course : ${f.name}`, back: (s: GameState) => `${PODIUM_NOTES[f.id]} ${podiums(s, f.id) > 1 ? `${podiums(s, f.id)} podiums ici.` : ''}` })),
   },
   {
     id: 'dedicaces', name: 'Dédicaces', found: (s, k) => signed(s, k) > 0,

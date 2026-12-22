@@ -44,8 +44,9 @@ export function Album() {
                   const ok = p.found(s, i.key)
                   const back = ok ? (typeof i.back === 'function' ? i.back(s) : i.back) : undefined
                   const shown = card === i.key && !!back
+                  const painted = /^(histoires|nuits|voyages|partenaires)\//.test(i.img)
                   const face = <>
-                    <img className={isPortrait(i.img) ? 'portrait' : ''} src={ok || !/^(ico-|histoires\/|nuits\/|voyages\/|partenaires\/)/.test(i.img) ? src(i.img) : icon('cadenas')} alt="" loading="lazy" />
+                    <img className={isPortrait(i.img) ? 'portrait' : ok && painted ? 'scene' : ''} src={ok || !(painted || i.img.startsWith('ico-')) ? src(i.img) : icon('cadenas')} alt="" loading="lazy" />
                     <b>{ok ? i.name : '???'}</b>
                     {!ok && <span>{i.hint}</span>}
                   </>
@@ -54,7 +55,7 @@ export function Album() {
                       <li className={(ok ? '' : 'todo') + (shown ? ' on' : '')}>
                         {back ? <button aria-expanded={shown} onClick={() => { haptic('light'); setCard(shown ? null : i.key) }}>{face}</button> : face}
                       </li>
-                      {shown && <li className="back"><p><b>{i.name}</b>{fr(back)}</p></li>}
+                      {shown && <li className="back">{painted && <img className="big" src={src(i.img)} alt="" />}<p><b>{i.name}</b>{fr(back)}</p></li>}
                     </Fragment>
                   )
                 })}
