@@ -2,6 +2,7 @@
 // Mega Ride copie chaque jour ce que le parc a fait la veille, plus ou moins bien : on le bat en progressant.
 import type { GameState } from '../state'
 import { parkLevel } from '../sim'
+import { FRIEND_BOASTS, FRIEND_GEMS, FRIEND_LOST, FRIEND_REST, FRIEND_WON } from './friendly'
 import { PLOY_CUT, foiled } from './ploys'
 import { MORE_BOASTS, MORE_LOST, inTurn } from './returning'
 import { addJournal, count } from './state'
@@ -48,11 +49,16 @@ const set = (s: GameState, key: string, v: number) => { s.content.counters['duel
 
 export const duelWins = (s: GameState) => num(s, 'gagnes')
 export const duelLosses = (s: GameState) => num(s, 'perdus')
+/** La rivalité est finie : les matchs deviennent amicaux, et se comptent à part. */
+export const friendly = (s: GameState) => duelWins(s) >= DUEL_WINS
+export const friendWins = (s: GameState) => num(s, 'amis-gagnes')
+export const friendLosses = (s: GameState) => num(s, 'amis-perdus')
+const played = (s: GameState) => (friendly(s) ? friendWins(s) + friendLosses(s) : duelWins(s) + duelLosses(s))
 
 /** Sa provocation de la semaine : elle change à chaque retour sur le même terrain. */
 export function boast(s: GameState, kind: number) {
-  const k = DUEL_KINDS[kind]
-  return inTurn([k.boast, ...MORE_BOASTS[k.id]], (duelWins(s) + duelLosses(s)) / DUEL_KINDS.length)
+  const k = DUEL_KINDS[kind], round = played(s) / DUEL_KINDS.length
+  return inTurn(friendly(s) ? FRIEND_BOASTS[kind] : [k.boast, ...MORE_BOASTS[k.id]], round)
 }
 
 type Day = GameState['history'][number]
@@ -81,14 +87,25 @@ export function duel(s: GameState): Duel | null {
 }
 
 function start(s: GameState) {
-  const kind = (duelWins(s) + duelLosses(s)) % DUEL_KINDS.length
+  const kind = played(s) % DUEL_KINDS.length
   set(s, 'debut', s.totalDays); set(s, 'terrain', kind); set(s, 'riposte', 0)
   const k = DUEL_KINDS[kind]
+  if (friendly(s)) {
+    s.news.push({ title: `Match amical : ${k.name}`, text: `« ${boast(s, kind)} » ${k.rule} Il a aussi un conseil à te demander : Gestion, onglet Vie.`, img: 'histoires/burgers' })
+    return
+  }
   s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `« ${boast(s, kind)} » ${k.rule} Une rumeur court sur son plan : elle t’attend dans Gestion, onglet Vie.`, img: IMG })
 }
 
 function finish(s: GameState, d: Duel) {
   const won = d.score >= d.rival
+  if (friendly(s)) {
+    count(s, won ? 'duel:amis-gagnes' : 'duel:amis-perdus')
+    const said = won ? inTurn(FRIEND_WON, friendWins(s) - 1) : inTurn(FRIEND_LOST, friendLosses(s) - 1), pay = won ? FRIEND_GEMS.won : FRIEND_GEMS.lost
+    s.gems += pay
+    s.news.push({ title: won ? 'Match amical gagné' : 'Match amical : bravo à Mega Ride', text: `« ${said} » +${pay} gemme${pay > 1 ? 's' : ''}.`, img: 'histoires/burgers' })
+    return
+  }
   count(s, won ? 'duel:gagnes' : 'duel:perdus')
   const n = won ? duelWins(s) : duelLosses(s)
   const text = won ? DUEL_WON[Math.min(n, DUEL_WON.length) - 1] : DUEL_LOST[(n - 1) % DUEL_LOST.length]
@@ -117,13 +134,13 @@ export function tickDuel(s: GameState) {
     if (s.totalDays < from + DUEL_DAYS) return
     const d = duel(s)
     set(s, 'debut', 0)
-    set(s, 'repos', s.totalDays + DUEL_REST)
     // un nouveau parc lancé en pleine semaine : le duel est oublié, sans vainqueur
     if (d && d.day >= DUEL_DAYS) finish(s, d)
+    set(s, 'repos', s.totalDays + (friendly(s) ? FRIEND_REST : DUEL_REST))
     return
   }
   // l'histoire de Mega Ride peut aussi finir par ses décisions
-  if (duelWins(s) >= DUEL_WINS || c.seen['rival-fin'] !== undefined) return
+  if (c.seen['rival-fin'] !== undefined) return
   if (s.totalDays < num(s, 'repos') || s.totalDays < c.seen.concurrent + 2 || !s.history.length) return
   start(s)
 }
