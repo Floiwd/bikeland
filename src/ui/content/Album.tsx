@@ -45,7 +45,7 @@ export function Album() {
                   const back = ok ? (typeof i.back === 'function' ? i.back(s) : i.back) : undefined
                   const shown = card === i.key && !!back
                   const face = <>
-                    <img className={isPortrait(i.img) ? 'portrait' : ''} src={ok || !/^(ico-|histoires\/|nuits\/|voyages\/)/.test(i.img) ? src(i.img) : icon('cadenas')} alt="" loading="lazy" />
+                    <img className={isPortrait(i.img) ? 'portrait' : ''} src={ok || !/^(ico-|histoires\/|nuits\/|voyages\/|partenaires\/)/.test(i.img) ? src(i.img) : icon('cadenas')} alt="" loading="lazy" />
                     <b>{ok ? i.name : '???'}</b>
                     {!ok && <span>{i.hint}</span>}
                   </>

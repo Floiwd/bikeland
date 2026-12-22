@@ -1,4 +1,6 @@
 // Album : tout ce que le joueur a découvert, rangé par pages, avec une récompense tous les quarts de page.
+import type { ContractKind } from '../contracts'
+import { dealsWith, PARTNERS, partnerImg } from './partners'
 import { elementById, BUILDINGS, COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, MONTHS, PISTES, WORLD_ID, type BuildingId, type Weather } from '../data'
 import { STARS } from '../events'
 import type { GameState } from '../state'
@@ -86,6 +88,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'visiteurs', name: 'Visiteurs mémorables', found: (s, id) => milestonesSeen(s) >= Number(id),
     note: 'Le centième, le millième… Chaque cap amène quelqu’un qui a une histoire à raconter.',
     items: MILESTONES.map((m, i) => ({ key: String(i + 1), name: m.title, img: milestoneImg(i), hint: `${m.riders.toLocaleString('fr-FR')} visiteurs depuis l’ouverture`, back: m.text })),
+  },
+  {
+    id: 'partenaires', name: 'Carnet d’adresses', found: (s, k) => dealsWith(s, k as ContractKind) > 0,
+    note: 'Dans Gestion, chaque contrat est signé par quelqu’un. Réussis-en un, et cette personne te laisse son numéro.',
+    items: (Object.keys(PARTNERS) as ContractKind[]).map((k) => ({ key: k, name: PARTNERS[k].who, img: partnerImg(k), hint: PARTNERS[k].job, back: PARTNERS[k].note })),
   },
   {
     id: 'voyages', name: 'Voyages du club', found: (s, id) => tripRank(s, id) > 0,

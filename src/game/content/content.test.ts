@@ -1,3 +1,4 @@
+import { CONTRACTS } from '../contracts'
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MAP, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER, WORLDS } from '../data'
 import { deserialize, newGame, serialize } from '../state'
@@ -1271,6 +1272,7 @@ describe('cartes des anciens parcs', () => {
 describe('portraits des gérants', () => {
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
+    for (const k of Object.keys(CONTRACTS)) expect(files.has(`/public/art/partenaires/${k}.png`), k).toBe(true)
   })
 })
 
