@@ -692,6 +692,7 @@ function startRun(s: GameState, r: Rider, pisteId: string, from: Pt) {
   const crash = (s.pistes[pisteId].cond < 30 ? 0.15 : 0.03) + (r.kind === 'debutant' && d.level !== 'verte' ? 0.05 : 0)
   r.crashAt = Math.random() < crash ? r.pathLen * (0.2 + Math.random() * 0.65) : undefined
   r.fell = false
+  r.told = false
   r.down = 0
 }
 

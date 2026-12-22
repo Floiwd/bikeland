@@ -24,6 +24,7 @@ import { condense } from './content/digest'
 import { teach } from './content/pupils'
 import { setTraining } from './content/coach'
 import { setProno } from './content/pronos'
+import { EXCUSES, EXCUSE_GEMS, excusesHeard, fallenAt, hearExcuse } from './content/excuses'
 import { ring } from './content/raceLive'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
@@ -252,6 +253,14 @@ export class Engine {
     return true
   }
   greetRider(x: number, y: number, reach: number): boolean {
+    const fallen = fallenAt(this.state, x, y, reach * 1.6)
+    const excuse = fallen && hearExcuse(this.state, fallen)
+    if (excuse) {
+      haptic('success'); sfx('coin')
+      this.state.news.unshift({ title: `${riderName(fallen)} t’explique sa chute`, text: `« ${excuse.text} » +${EXCUSE_GEMS} gemme. Excuses notées : ${excusesHeard(this.state)} sur ${EXCUSES.length}.`, img: 'histoires/' + excuse.img })
+      this.notify(); this.save()
+      return true
+    }
     const r = riderAt(this.state, x, y, reach)
     if (!r) return false
     this.greeted = { id: r.id, turn: this.greeted.id === r.id ? this.greeted.turn + 1 : r.id % 3 }

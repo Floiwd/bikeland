@@ -14,6 +14,7 @@ import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
 import { BELL_GEMS, BELL_GOAL, LIVE_END, LIVE_START, LIVE_STEPS, PASSAGE, bellThanks, canRing, finalOrder, followed, isLive, livePassage, ring, startFinal } from './raceLive'
 import { STYLES, TRAIN_AGAIN, TRAIN_FULL, VOICES as PRO_VOICES, lastWord, phoneCall, setTraining, startList, training } from './coach'
+import { EXCUSES, EXCUSE_DAILY, excusesHeard, fallenAt, hasStory, hearExcuse } from './excuses'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
@@ -1649,5 +1650,38 @@ describe('coureur parrainé', () => {
     s.time = LIVE_START
     startFinal(s)
     for (const st of STYLES) expect(setTraining(s, st)).toBe(false)
+  })
+})
+
+describe('livre des excuses', () => {
+  const fall = (s: ReturnType<typeof newGame>) => {
+    const r = { id: 1, phase: 'riding', fell: true, told: false, down: 2, sat: 50, x: 100, y: 100 } as Rider
+    s.riders = [r]
+    return r
+  }
+  it('un rider tombé raconte une seule fois, et repart plus vite', () => {
+    const s = newGame(), r = fall(s)
+    expect(fallenAt(s, 100, 90, 30)).toBe(r)
+    expect(fallenAt(s, 300, 90, 30)).toBeNull()
+    const gems = s.gems
+    expect(hearExcuse(s, r)).toBeTruthy()
+    expect(s.gems).toBe(gems + 1)
+    expect(r.down).toBeLessThan(1)
+    expect(hasStory(s, r)).toBe(false)
+    expect(hearExcuse(s, r)).toBeNull()
+  })
+  it('deux nouvelles excuses par jour au plus, jamais deux fois la même, jusqu’à la dernière', () => {
+    const s = newGame()
+    for (let day = 0; day < EXCUSES.length / EXCUSE_DAILY; day++) {
+      for (let i = 0; i < EXCUSE_DAILY; i++) expect(hearExcuse(s, fall(s))).toBeTruthy()
+      expect(hearExcuse(s, fall(s))).toBeNull()
+      expect(excusesHeard(s)).toBe((day + 1) * EXCUSE_DAILY)
+      s.totalDays++
+    }
+    expect(hasStory(s, fall(s))).toBe(false)
+  })
+  it('chaque excuse a son dessin', () => {
+    for (const x of EXCUSES) expect(files.has(`/public/art/histoires/${x.img}.png`), x.img).toBe(true)
+    expect(new Set(EXCUSES.map((x) => x.img)).size).toBe(EXCUSES.length)
   })
 })
