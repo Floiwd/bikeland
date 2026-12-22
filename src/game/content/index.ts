@@ -8,6 +8,7 @@ import { noteAlbum } from './album'
 import { checkMilestones } from './milestones'
 import { staffVisits } from './staffDilemmas'
 import { tellLegends } from './legends'
+import { overhear } from './banter'
 import { announceAnimal } from './animals'
 import { tickParty } from './festival'
 import { announceTreasure } from './treasure'
@@ -52,6 +53,7 @@ export function contentStartDay(s: GameState) {
   scheduleDog(s)
   schedulePainter(s, parkLevel(s))
   returnItem(s)
+  overhear(s)
   announceAnimal(s)
   announcePupil(s)
   announceTreasure(s)
