@@ -28,6 +28,7 @@ import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
 import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, lineUp, openCase, tickMystery } from './mystery'
 import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, lastCase, nickname } from './detective'
+import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from './hosting'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
@@ -1653,6 +1654,45 @@ describe('après l’enquête', () => {
   })
   it('les surnoms sont tous à portée', () => {
     expect(NICKNAMES.at(-1)!.at).toBeLessThanOrEqual(CASES.length)
+  })
+})
+
+describe('l’accueil des stars', () => {
+  const day = (id = 'star1') => { const s = newGame(); s.totalDays = 12; s.starToday = id; return s }
+  it('chaque star a quatre scènes à elle, et la bonne idée ne se voit pas à sa longueur', () => {
+    expect(Object.keys(HOSTING).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const scenes = Object.values(HOSTING).flatMap((h) => h.scenes)
+    expect(new Set(scenes.flatMap((x) => [x.ask, x.yes, x.no])).size).toBe(scenes.length * 3)
+    for (const x of scenes) {
+      expect(new Set(x.picks).size).toBe(3)
+      for (const p of x.picks) expect(p.length, p).toBeLessThanOrEqual(46)
+      expect(x.ask + x.picks + x.yes + x.no, x.ask).not.toMatch(/['"]|sapin|neige|vache|mouette|forêt/)
+    }
+    const longest = scenes.filter((x) => x.picks[0].length >= Math.max(...x.picks.map((p) => p.length))).length
+    expect(longest / scenes.length).toBeLessThan(0.6)
+  })
+  it('deux attentions par visite, une amitié la première fois, et d’autres scènes à la visite suivante', () => {
+    const s = day(), gems = s.gems, asked: string[] = []
+    for (let i = 0; i < HOST_TURNS; i++) { asked.push(hosting(s)!.scene!.ask); expect(host(s, 0)!.right).toBe(true) }
+    expect([s.gems - gems, isFriend(s, 'star1'), friends(s), hosting(s)!.scene]).toEqual([HOST_TURNS * HOST_GEMS, true, 1, null])
+    expect(host(s, 0)).toBeNull()
+    expect(s.content.journal[0].text).toBe(HOSTING.star1.friend)
+    s.totalDays += 9
+    for (let i = 0; i < HOST_TURNS; i++) { asked.push(hosting(s)!.scene!.ask); expect(host(s, 0)!.friend).toBeNull() }
+    expect(new Set(asked).size).toBe(4)
+    expect(friends(s)).toBe(1)
+  })
+  it('une maladresse ne coûte rien, mais l’amitié attendra ; sans star, pas d’accueil', () => {
+    const s = day('star8'), gems = s.gems
+    expect(host(s, 2)).toMatchObject({ right: false, gems: 0, last: false })
+    expect(host(s, 0)).toMatchObject({ right: true, last: true, friend: null })
+    expect([s.gems - gems, isFriend(s, 'star8')]).toEqual([HOST_GEMS, false])
+    s.starToday = null
+    expect([hosting(s), host(s, 0)]).toEqual([null, null])
+  })
+  it('la bonne idée passe par les trois places', () => {
+    const at = STARS.flatMap((x) => [12, 13, 14, 15].map((d) => { const s = day(x.id); s.totalDays = d; return hosting(s)!.order.indexOf(0) }))
+    for (const i of [0, 1, 2]) expect(at.filter((x) => x === i).length).toBeGreaterThan(9)
   })
 })
 

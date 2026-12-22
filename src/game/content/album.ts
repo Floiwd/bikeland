@@ -5,6 +5,7 @@ import { ENCOUNTERS } from './encounters'
 import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
 import { caseBack } from './detective'
+import { HOSTING, isFriend } from './hosting'
 import { CASES, casesClosed } from './mystery'
 import { ALL_SHOTS, keptPhoto, photoBack, type Point, type Shot } from './photos'
 import { COMBO_LINES } from './comboLines'
@@ -187,7 +188,7 @@ export const ALBUM: AlbumPage[] = [
   },
   {
     id: 'stars', name: 'Riders stars', found: (s, k) => !!s.stars[k],
-    items: STARS.map((st) => ({ key: st.id, name: st.name, img: st.file.replace('.png', ''), hint: 'Attends sa visite', back: (s: GameState) => s.stars[st.id]?.review && `« ${s.stars[st.id].review} »` })),
+    items: STARS.map((st) => ({ key: st.id, name: st.name, img: st.file.replace('.png', ''), hint: 'Attends sa visite', back: (s: GameState) => s.stars[st.id]?.review && `« ${s.stars[st.id].review} »${isFriend(s, st.id) ? ` ${HOSTING[st.id].friend}` : ''}` })),
   },
   {
     id: 'podiums', name: 'Photos de podium', found: (s, id) => podiums(s, id) > 0,

@@ -11,6 +11,7 @@ export const BRAVOS: Record<string, string> = {
   boue15: 'Quinze objets sauvés de la boue. L’éponge demande une prime.',
   dates15: 'Quinze dates à leur place. Le passé te remercie, il ne savait plus où se mettre.',
   enquetes3: 'Trois affaires résolues. Hippolyte te prête sa loupe, une heure par jour.',
+  accueil5: 'Cinq stars reçues comme en famille. Elles se passent ton adresse, et ta recette de café.',
   tournee3: 'Trois cartes pleines. Il a fallu recharger le tampon, et le stagiaire.',
   lieux12: 'Douze endroits, douze histoires. La carte te connaît autant que tu la connais.',
   projets5: 'Cinq mois, cinq projets. Le frigo n’a plus une liste, il a un palmarès.',
