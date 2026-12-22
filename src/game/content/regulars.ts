@@ -98,6 +98,7 @@ export function regularToday(s: GameState): Regular | null {
   if (!left.length) return REGULARS[s.totalDays % REGULARS.length] // tout est raconté : ils continuent de passer dire bonjour
   return left.reduce((a, x) => (chaptersOf(s, x.id) < chaptersOf(s, a.id) ? x : a))
 }
+const introducedOn = 'habitue-presente' // jour de la dernière présentation
 /** Un visiteur qui arrive devient l'habitué du jour, s'il n'est pas déjà là. Il reste rouler toute la journée. */
 export function welcomeRegular(s: GameState, r: Rider) {
   if (s.time < REGULAR_HOUR || r.star || r.pro || r.book || r.night) return
@@ -108,7 +109,15 @@ export function welcomeRegular(s: GameState, r: Rider) {
   r.needs = []
   r.rents = false
   r.runsLeft = 12
-  if (!chaptersOf(s, who.id) && tip(s, 'habitue-' + who.id, 2)) s.news.push({ title: `Un visage à connaître : ${who.name}`, text: `${who.who}. Cherche le cœur au-dessus de sa tête et touche son vélo.`, img: who.img, hint: true })
+  // Présenté deux fois au plus, jamais deux fois le même jour : parti déjeuner, il peut revenir l'après-midi.
+  const c = s.content.counters
+  if (chaptersOf(s, who.id) || c[introducedOn] === s.totalDays) return
+  const again = !!c['conseil:habitue-' + who.id]
+  if (!tip(s, 'habitue-' + who.id, 2)) return
+  c[introducedOn] = s.totalDays
+  s.news.push(again
+    ? { title: `Revoilà ${who.name}`, text: 'Vous ne vous êtes pas encore parlé. Le cœur au-dessus d’un casque, sur la carte, c’est là : touche son vélo, et l’histoire commence.', img: who.img, hint: true }
+    : { title: `Un visage à connaître : ${who.name}`, text: `${who.who}. Cherche le cœur au-dessus de sa tête et touche son vélo.`, img: who.img, hint: true })
 }
 export const isRegular = (s: GameState, r: Rider) => !!r.regular && regularToday(s)?.id === r.regular
 export const regularName = (id: string) => REGULARS.find((x) => x.id === id)!.name

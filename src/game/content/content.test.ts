@@ -4517,6 +4517,20 @@ describe('habitués', () => {
       for (const c of x.chapters) { expect(c.length, c).toBeLessThanOrEqual(190); expect(c, c).not.toMatch(/sapin|vache|neige/i) }
     }
   })
+  it('présenté une fois par jour au plus, et autrement la deuxième fois', () => {
+    const s = newGame()
+    const visitor = (id: number) => { s.riders = []; const r = { id, phase: 'toCaisse', needs: [], runsLeft: 1 } as unknown as Rider; s.riders.push(r); welcomeRegular(s, r) }
+    s.time = REGULAR_HOUR
+    s.totalDays = REGULAR_FROM
+    s.news = []
+    visitor(1)
+    visitor(2)
+    expect(s.news).toHaveLength(1)
+    const who = regularToday(s)!
+    for (let d = 0; d < 40; d++) { s.totalDays++; if (regularToday(s)!.id === who.id) visitor(3) }
+    const told = s.news.filter((n) => n.title.includes(who.name))
+    expect(told.map((n) => n.title)).toEqual([`Un visage à connaître : ${who.name}`, `Revoilà ${who.name}`])
+  })
   it('un seul par jour, un chapitre par rencontre, toutes les histoires finies en trente jours', () => {
     const s = newGame()
     const visitor = (id: number) => { const r = { id, phase: 'toCaisse', needs: ['faim'], runsLeft: 1 } as unknown as Rider; s.riders.push(r); welcomeRegular(s, r); return r }
