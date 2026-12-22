@@ -94,7 +94,7 @@ export function contentStartDay(s: GameState) {
   scheduleDeeds(s)
   announceGuide(s)
   const issue = writeGazette(s)
-  if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title} » À lire dans Gestion, onglet Vie, avec un grand jeu au dos.`, img: issue.img })
+  if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title.replace(/« /g, '“').replace(/ »/g, '”')} » À lire dans Gestion, onglet Vie, avec un grand jeu au dos.`, img: issue.img })
   startMonthGoal(s)
   announceMonth(s)
   if (s.day === 1) announceTheme(s)

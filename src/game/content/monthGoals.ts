@@ -117,7 +117,7 @@ export function startMonthGoal(s: GameState) {
   const key = monthKey(s), c = s.content.counters
   if (read(s, MONTH) === key) return
   const old = monthGoal(s)
-  if (old && claimMonthGoal(s)) s.news.push({ title: inTurn(GOAL_DONE, Math.max(0, read(s, 'projets')) - 1).replace('{x}', old.name), text: `${old.done} +${MONTH_GEMS} gemmes.`, img: 'ico-objectifs' })
+  if (old && claimMonthGoal(s)) s.news.push({ title: inTurn(GOAL_DONE, read(s, TIMES + read(s, KIND)) + read(s, KIND) - 1).replace('{x}', old.name), text: `${old.done} +${MONTH_GEMS} gemmes.`, img: 'ico-objectifs' })
   const last = read(s, KIND)
   // remplir le parc reste toujours possible : la liste peut donc être vide, jamais le projet
   const list = MONTH_KINDS.map((k, i) => ({ k, i })).filter(({ k, i }) => i !== last && (!k.when || k.when(s)))
