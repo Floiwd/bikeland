@@ -1,0 +1,73 @@
+// Cinq phrases de plus par longue histoire : on en parle des semaines entières, il faut de quoi varier.
+export const MORE_SAGA_TALK: Record<string, string[]> = {
+  cartes: [
+    'Le facteur m’a demandé mon adresse. Je crois qu’il veut seulement parler à quelqu’un.',
+    'J’ai lu la carte au mur de l’accueil. Le dos aussi. Surtout le dos.',
+    'Une carte postale qui part d’ici arrive en trois jours. Moi, j’arrive en bas en trois minutes.',
+    'Je collectionne les timbres. Je suis venu pour le vélo, mais j’ai vu ton courrier.',
+    'Ma grand-mère écrit encore des cartes. Elle voudrait savoir si ton facteur est marié.',
+  ],
+  visites: [
+    'Il paraît qu’il y a encore ta tasse dans l’ancien parc. Personne n’ose la laver.',
+    'Je connais l’ancien parc. J’y ai laissé une dent et un très bon souvenir.',
+    'Quand tu y retournes, tu fais la queue ? Moi, je ferais la queue. Pour le principe.',
+    'On m’a dit que l’ancien parc allait bien. Celui-ci fait semblant de ne pas être jaloux.',
+    'Tu as gardé la clé de là-bas ? Moi, je garde toutes les clés. Je ne sais plus ce qu’elles ouvrent.',
+  ],
+  rencontre: [
+    'J’ai vu quatre personnes discuter d’un caillou pendant une heure. Le caillou a été déplacé, puis remis.',
+    'Greta m’a corrigé une trajectoire, Silas l’a recorrigée. Tavita m’a offert un biscuit.',
+    'Ils reviennent quand, tes amis ? J’ai appris à dire bonjour en trois langues. Et « attention ».',
+    'Un homme à chapeau m’a dit que j’avais un bon râteau. Je tenais mon vélo.',
+    'Tout le monde s’est échangé ses recettes. Depuis, la soupe du parc a un accent.',
+  ],
+  'megaride-ami': [
+    'Le directeur d’en face m’a tenu la barrière. J’ai failli tomber de surprise. Je suis tombé après.',
+    'Je roule ici le samedi et chez Mega Ride le dimanche. Je peux enfin le dire à table.',
+    'Vous vous prêtez des outils, maintenant ? Mon voisin et moi, on n’en est qu’au tournevis.',
+    'J’ai demandé qui avait gagné le match. On m’a répondu « le goûter ». Je n’ai pas insisté.',
+    'Chez Mega Ride, ils ont mis des bancs. Ils ressemblent beaucoup aux tiens. Ils sont confortables.',
+  ],
+  moniteurs: [
+    'Mon moniteur tremblait plus que moi l’an dernier. Aujourd’hui, il me dit « respire ». Je respire.',
+    'J’ai demandé une leçon particulière. Elle était très particulière. J’en reprends une demain.',
+    'On m’a appris à regarder loin. Du coup, j’ai vu le snack.',
+    'À l’école, on m’a mis un bon point. J’ai quarante-sept ans. Il est sur mon frigo.',
+    'La règle numéro un, c’est de lâcher les freins. La règle numéro deux arrive très vite après.',
+  ],
+  'chien-secret': [
+    'J’ai suivi le chien hier soir. Au deuxième virage, c’est lui qui me suivait.',
+    'Il a une double vie, ce chien. Moi, j’en ai déjà du mal avec une.',
+    'J’ai demandé à l’équipe où allait le chien. Tout le monde a regardé ses chaussures.',
+    'Le chien a pris un raccourci que je ne connais pas. Je roule ici depuis le premier jour.',
+    'Je lui ai offert un biscuit contre un renseignement. Il a mangé le renseignement avec.',
+  ],
+  'chien-garde': [
+    'Je suis resté lacer ma chaussure. Le chien m’a attendu, puis il a soupiré.',
+    'Avec ce chien, personne ne reste en haut. Même ceux qui voudraient bien.',
+    'J’ai essayé d’être le dernier. Impossible. La place est prise, et elle remue la queue.',
+    'Ma mère dort mieux depuis qu’elle sait que le chien compte. Elle ne me demande plus rien, à moi.',
+    'Hier, il manquait quelqu’un à l’appel. Le chien l’a retrouvé au snack. Moi aussi, j’aurais cherché là.',
+  ],
+  'carte-futur': [
+    'Cinq pas vers le banc, trois pas vers l’est… Pardon, je lisais par-dessus ton épaule.',
+    'Si le futur t’écrit, demande-lui les résultats du loto. Ou au moins la météo de samedi.',
+    'Tu as tracé une ligne droite entre deux endroits. J’ai roulé dessus. C’était très droit.',
+    'Moi, je m’écris des mots sur la main. Le futur, c’est ce soir, et je n’arrive déjà plus à me lire.',
+    'J’ai trouvé un bout de ficelle. Je te le rends. On ne sait jamais ce qu’il y a au bout.',
+  ],
+  'carte-futur-fin': [
+    'J’ai promis à mon moi du futur de faire des étirements. Il va être déçu.',
+    'Dans dix ans, mon fils ira plus vite que moi. En fait, c’est déjà fait. C’était mardi.',
+    'J’ai enterré une lettre hier. Ce matin, j’avais déjà oublié où. C’est donc un vrai trésor.',
+    'Si la carte est blanche, on a le droit de dessiner dessus ? J’ai apporté mes feutres.',
+    'Rendez-vous dans dix ans au portail. Le premier arrivé garde une place à l’ombre.',
+  ],
+  'records-dix': [
+    'Je m’entraîne au record de la plus longue hésitation avant un départ. Ne me pousse pas.',
+    'Le notaire a chronométré mon éternuement. Il a dit « prometteur ».',
+    'Chez moi, j’ai une étagère pour les coupes. Il y a un diplôme, et une plante pour faire du volume.',
+    'Mon record n’a tenu qu’une journée. Mon voisin l’a battu avec une passoire sur la tête.',
+    'On m’a homologué quelque chose. Je n’ai pas bien compris quoi. J’ai signé avec fierté.',
+  ],
+}
