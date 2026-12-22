@@ -28,9 +28,10 @@ import { finishOrders, orders, type Order } from './content/orders'
 import { finishMud, lumps, type Lump } from './content/mud'
 import { finishPump } from './content/pump'
 import { finishSky } from './content/sky'
-import { finishTidy } from './content/tidy'
+import { takeTicket } from './content/show'
+import { ASKED, finishTidy } from './content/tidy'
 import { finishParcels, type Drop } from './content/parcel'
-import { finishEncore } from './content/encore'
+import { ROUNDS, finishEncore } from './content/encore'
 import { finishLeaps, type Leap } from './content/leap'
 import { facts, finishTimeline, type Fact } from './content/timeline'
 import { stampTour } from './content/tour'
@@ -420,6 +421,7 @@ export class Engine {
   endSky(misses: number) {
     const r = this.gazing ? finishSky(this.state, misses) : null
     if (!r) return null
+    takeTicket(this.state, 'ciel', r.found)
     sfx(r.first ? 'level' : 'tap')
     this.notify(); this.save()
     return r
@@ -430,6 +432,7 @@ export class Engine {
   endLeap(leaps: Leap[]) {
     const r = this.leaping ? finishLeaps(this.state, leaps) : null
     if (!r) return null
+    takeTicket(this.state, 'saut', r.best >= 9)
     haptic(r.gems ? 'success' : 'light'); sfx(r.best >= 9 ? 'level' : r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
     return r
@@ -440,6 +443,7 @@ export class Engine {
   endEncore(rounds: number) {
     const r = this.encoring ? finishEncore(this.state, rounds) : null
     if (!r) return null
+    takeTicket(this.state, 'rappel', r.rounds === ROUNDS)
     haptic(r.gems ? 'success' : 'light'); if (r.gems) sfx(r.gems >= 4 ? 'level' : 'coin')
     this.notify(); this.save()
     return r
@@ -450,6 +454,7 @@ export class Engine {
   endTidy(found: number, left: number) {
     const r = this.tidying ? finishTidy(this.state, found, left) : null
     if (!r) return null
+    takeTicket(this.state, 'rangement', r.found === ASKED)
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems >= 4 ? 'level' : r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
     return r
@@ -460,6 +465,7 @@ export class Engine {
   endParcels(drops: Drop[]) {
     const r = this.posting ? finishParcels(this.state, drops) : null
     if (!r) return null
+    takeTicket(this.state, 'colis', r.points >= 8)
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems >= 4 ? 'level' : r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
     return r

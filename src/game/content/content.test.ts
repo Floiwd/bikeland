@@ -35,6 +35,7 @@ import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, f
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
+import { SHOW, SHOW_AFTER, SHOW_GEMS, SHOW_LAST_GEMS, showRead, showsDone, takeTicket, tickets } from './show'
 import { DELIVERIES, DROPS, NEAR_ENOUGH, PARCEL_REST, POSTED, TOP, WIDE, courier, dropped, finishParcels, landsAt, parcelBest, parcelCount, parcelWait, round } from './parcel'
 import { ALL_KINDS, KINDS, WALL, fallen, markName, nextMark, wallDone } from './wall'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
@@ -1925,6 +1926,28 @@ describe('le colis volant', () => {
     s.content.counters['colis-jour'] = NaN
     expect(parcelWait(s)).toBe(0)
     for (const t of POSTED.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+})
+
+describe('le Grand Numéro', () => {
+  it('un billet par rendez-vous réussi, une scène par poignée pleine, puis un mot à chaque reprise', () => {
+    const s = newGame(), lots = Object.values(s.lots)
+    s.totalDays = 5
+    const build = (...ids: ('airbag' | 'scene' | 'parcenfants' | 'tyrolienne' | 'observatoire')[]) => ids.forEach((id, i) => { lots[i].owned = true; lots[i].building = id; lots[i].buildLeft = 0 })
+    build('airbag', 'scene')
+    expect([tickets(s), takeTicket(s, 'saut', true)]).toEqual([null, null])
+    build('airbag', 'scene', 'parcenfants', 'tyrolienne', 'observatoire')
+    expect(tickets(s)!.slots).toHaveLength(5)
+    expect(takeTicket(s, 'saut', false)).toBeNull()
+    expect([takeTicket(s, 'saut', true), takeTicket(s, 'saut', true), tickets(s)!.left]).toEqual(['billet', null, 4])
+    const gems = s.gems
+    for (const x of tickets(s)!.slots) if (!x.on) takeTicket(s, x.id, true) // la poignée commencée
+    for (let n = 1; n < SHOW.length + 2; n++) for (const x of tickets(s)!.slots) takeTicket(s, x.id, true)
+    expect([showsDone(s), showRead(s), tickets(s)!.left]).toEqual([SHOW.length + 2, SHOW, 5])
+    expect(s.gems - gems).toBe((SHOW.length + 1) * SHOW_GEMS + SHOW_LAST_GEMS)
+    expect(OBJECTIVES.find((o) => o.id === 'numero')!.progress(s)).toEqual([SHOW.length, SHOW.length])
+    for (const c of SHOW) expect(files.has(`/public/art/${c.img}.png`), c.img).toBe(true)
+    for (const t of SHOW_AFTER) expect(t.length, t).toBeLessThanOrEqual(115)
   })
 })
 

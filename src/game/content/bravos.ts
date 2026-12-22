@@ -16,6 +16,7 @@ export const BRAVOS: Record<string, string> = {
   rappel20: 'Vingt phrases rejouées. Cyprien compte maintenant jusqu’à trois, pour toi.',
   range24: 'Vingt-quatre objets rangés. Marius a posé une plaque sur le coffre. Elle a disparu dedans.',
   colis20: 'Vingt colis livrés. Le facteur t’a serré la main, puis il a regardé son vélo autrement.',
+  numero: 'Le Grand Numéro a eu lieu. Les chaises sont encore dehors, personne ne veut les ranger.',
   enquetes3: 'Trois affaires résolues. Hippolyte te prête sa loupe, une heure par jour.',
   accueil5: 'Cinq stars reçues comme en famille. Elles se passent ton adresse, et ta recette de café.',
   tournee3: 'Trois cartes pleines. Il a fallu recharger le tampon, et le stagiaire.',
