@@ -27,6 +27,7 @@ export function GameCanvas() {
       <div className="canvas" ref={ref} />
       {progress < 1 && (
         <div className="loading">
+          <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" />
           <b>BikeLand</b>
           <span>Le parc se prépare…</span>
           <div className="loadbar"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>

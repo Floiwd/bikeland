@@ -4,9 +4,8 @@ import { COMPET_LEVEL, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PE
 import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { ART, icon, eur } from '../format'
-import { Sheet } from '../common/Sheet'
 
-export function EventsSheet({ onClose }: { onClose: () => void }) {
+export function EventsPane() {
   const e = useEngine()
   const s = e.state
   const lvl = sim.parkLevel(s)
@@ -15,7 +14,7 @@ export function EventsSheet({ onClose }: { onClose: () => void }) {
   const c = s.competition && !s.competition.done ? s.competition : null
   const cd = sim.competCooldown(s)
   return (
-    <Sheet title="Courses et stars" sub="Organise des compétitions, accueille les riders stars." img={icon('competition')} onClose={onClose}>
+    <>
       <h3 className="section">Compétitions</h3>
       {lvl < COMPET_LEVEL ? (
         <p className="muted"><img className="inline" src={icon('cadenas')} alt="" /> Se débloque au niveau {COMPET_LEVEL}.</p>
@@ -65,6 +64,6 @@ export function EventsSheet({ onClose }: { onClose: () => void }) {
           )
         })}
       </div>
-    </Sheet>
+    </>
   )
 }

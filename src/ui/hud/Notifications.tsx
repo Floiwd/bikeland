@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useEngine } from '../context'
+import { engine, useEngine } from '../context'
 import { ART, icon } from '../format'
+
+type BannerMsg = NonNullable<typeof engine.banner>
 
 export function Toast() {
   const e = useEngine()
@@ -8,10 +10,10 @@ export function Toast() {
   useEffect(() => {
     if (!e.toast) return
     setVisible(e.toast)
-    const t = setTimeout(() => setVisible(null), 2200)
+    const t = setTimeout(() => setVisible(null), 1600 + e.toast.text.length * 25)
     return () => clearTimeout(t)
   }, [e.toast?.id])
-  return visible ? <div className="toast" key={visible.id}>{visible.text}</div> : null
+  return <div className="toast-zone" role="status" aria-live="polite">{visible && <div className="toast" key={visible.id}>{visible.text}</div>}</div>
 }
 
 export function ComboPop() {
@@ -32,19 +34,39 @@ export function ComboPop() {
   ) : null
 }
 
+/** Grandes annonces : mises en file pour qu'aucune n'écrase la précédente, balayées d'un geste vers le haut. */
 export function Banner() {
-  const e = useEngine()
-  const [visible, setVisible] = useState<{ title: string; text: string; id: number; img?: string } | null>(null)
+  const [queue, setQueue] = useState<BannerMsg[]>([])
+  const [out, setOut] = useState(false)
   useEffect(() => {
-    if (!e.banner) return
-    setVisible(e.banner)
-    const t = setTimeout(() => setVisible(null), 4400)
+    let last = engine.banner
+    if (last) setQueue([last])
+    const off = engine.subscribe(() => {
+      if (!engine.banner || engine.banner === last) return
+      last = engine.banner
+      const b = last
+      setQueue((q) => [...q.slice(-4), b])
+    })
+    return () => { off() }
+  }, [])
+  const cur = queue[0]
+  const next = () => setOut(true)
+  useEffect(() => {
+    if (!cur) return
+    const t = setTimeout(next, queue.length > 1 ? 2600 : 4200)
     return () => clearTimeout(t)
-  }, [e.banner?.id])
-  return visible ? (
-    <div className="banner" key={visible.id} onClick={() => setVisible(null)}>
-      <img className={visible.img?.startsWith('portraits') ? 'portrait' : ''} src={visible.img ? (visible.img.startsWith('portraits') ? `${ART}${visible.img}.png` : icon(visible.img)) : icon('trophee-or')} alt="" />
-      <div><b>{visible.title}</b><p>{visible.text}</p></div>
-    </div>
-  ) : null
+  }, [cur, queue.length > 1])
+  useEffect(() => {
+    if (!out) return
+    const t = setTimeout(() => { setOut(false); setQueue((q) => q.slice(1)) }, 200)
+    return () => clearTimeout(t)
+  }, [out])
+  if (!cur) return null
+  const portrait = cur.img?.startsWith('portraits')
+  return (
+    <button className={'banner' + (out ? ' out' : '')} key={cur.id + cur.title} onPointerDown={next} aria-live="polite">
+      <img className={portrait ? 'portrait' : ''} src={cur.img ? (portrait ? `${ART}${cur.img}.png` : icon(cur.img)) : icon('trophee-or')} alt="" />
+      <span><b>{cur.title}</b><span>{cur.text}</span></span>
+    </button>
+  )
 }
