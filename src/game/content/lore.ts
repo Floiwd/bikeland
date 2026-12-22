@@ -30,6 +30,9 @@ export const ELEMENT_LORE: Record<string, string> = {
   cascade: 'L’eau vient du glacier et met quatre jours à descendre. Le rider passe dessous en une seconde et trouve ça long.',
 }
 export const SOUVENIR_LORE: Record<string, string> = {
+  'saga-lucette4': 'Rouge, un peu rayée, garantie sans confort. Lucette vérifie qu’elle est toujours là.',
+  'saga-radio4': 'Dolores l’a prêté, pas donné. Elle le redemande à l’antenne, avec beaucoup de tendresse.',
+  'saga-bouteille4': 'Le message dit : « Et chez toi ? » La réponse tient sur une montagne entière.',
   'piste-fresque': 'Trempé dans trois montagnes et un oiseau. Il reste un peu de ciel entre les poils.',
   'piste-cadenas': 'Plus vieux que le pont. Au dos, deux initiales. La clé n’a jamais été retrouvée. Personne ne l’a vraiment cherchée.',
   'piste-charpentier': 'Quarante ans de planches. Le manche a gardé la forme de sa main, et le ruban est de Maud.',
