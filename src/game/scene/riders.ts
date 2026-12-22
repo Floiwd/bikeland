@@ -160,7 +160,7 @@ export class RidersLayer {
       let h = 0, tilt = 0, shadow = 1
       if (r.phase === 'riding') {
         if (r.down) {
-          if (!v.fell) { v.fell = true; this.crash(v, wet) }
+          if (!v.fell) { v.fell = true; v.air = false; this.crash(v, wet) }
           this.setPose(v, 'chute')
           this.helper(r.id, v, r.down)
         } else ({ h, tilt, shadow } = this.ride(r, v, speed, now, wet))

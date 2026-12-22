@@ -1,6 +1,7 @@
 // Particules peintes : poussière, terre, boue, eau, fumée, feuilles, éclats. Un seul bassin réutilisé.
 import { Container, Sprite } from 'pixi.js'
 import type { Frames } from './atlas'
+import { SOIL, isEarth } from './soil'
 
 interface Kind { life: number; from: number; to: number; alpha: number; gravity: number; spin: number }
 const KINDS: Record<string, Kind> = {
@@ -39,6 +40,7 @@ export class Particles {
     }
     const tex = this.frames[name]
     p.sp.texture = tex
+    p.sp.tint = isEarth(name) ? SOIL.dust : 0xffffff
     p.sp.anchor.copyFrom(tex.defaultAnchor!)
     p.sp.position.set(x, y)
     p.sp.rotation = kind.spin ? Math.random() * Math.PI * 2 : 0

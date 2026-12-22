@@ -5,6 +5,7 @@ import { BG_FILE, BUILDINGS, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, P
 import { loadTextures } from './assets'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
+import { SOIL } from './scene/soil'
 import { Particles } from './scene/particles'
 import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
@@ -94,7 +95,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   bg.eventMode = 'static'
   const cam = new Camera(world, app.canvas, MAP)
   // accès de test (développement seulement) : état du jeu et caméra
-  if (import.meta.env.DEV) Object.assign(window, { __bk: { sky: () => sky, engine, cam, world, app, tick, spots: () => riders.spots } })
+  if (import.meta.env.DEV) Object.assign(window, { __bk: { sky: () => sky, engine, cam, world, app, tick, spots: () => riders.spots, riders: () => riders } })
   cam.insetBottom = 96 // barre de boutons
   /** tap qui ignore la fin d'un glissement de caméra */
   const onTap = (obj: Container, fn: () => void) => {
@@ -425,6 +426,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           // l'aménagement est tourné dans le sens de la descente
           const natural = el === 'gap' || el === 'northshore' ? -1 : 1
           sp.scale.set(ELEMENT_SCALE * (p.dx * natural < 0 ? -1 : 1), ELEMENT_SCALE)
+          if (el !== 'wallride' && el !== 'northshore') sp.tint = SOIL.element // le bois garde sa couleur
           sp.zIndex = p.y - 26 // les riders passent toujours par-dessus
           onTap(sp, () => engine.showToast(`${elementById(el).name} (+${elementById(el).fun} de fun)`))
           depth.addChild(sp)
