@@ -6,6 +6,7 @@ import { craftGoal, hardOpen } from '../../game/content/crafts'
 import { haptic } from '../haptics'
 import { contentImg } from './img'
 import { fr } from './text'
+import { Tour } from './Tour'
 import './content.css'
 
 export function Games({ engine: e }: { engine: Engine }) {
@@ -41,6 +42,7 @@ export function Games({ engine: e }: { engine: Engine }) {
             ))}
           </ul>
         )}
+      <Tour engine={e} />
     </section>
   )
 }
