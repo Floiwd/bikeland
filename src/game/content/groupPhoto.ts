@@ -29,6 +29,7 @@ export const groupPhotos = (s: GameState, id: string) => {
   const v = s.content.counters[key(id)]
   return Number.isFinite(v) ? Math.max(0, Math.min(3, Math.floor(v))) : 0
 }
+export const photoShot = (s: GameState, id: string) => s.content.counters[day(id)] === s.totalDays
 const bookingOf = (s: GameState, r: Rider) => (r.book === undefined ? undefined : s.bookings.accepted.find((b) => b.id === r.book))
 /** Ce rider appartient à un groupe qui attend sa photo. */
 export function wantsPhoto(s: GameState, r: Rider): boolean {
