@@ -50,7 +50,7 @@ import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
 import { ELEMENT_MAX, MANAGER_MAX } from '../progress'
 import { VOICES, starReview } from './starReviews'
-import { MILESTONES, checkMilestones } from './milestones'
+import { MILESTONES, checkMilestones, milestoneImg } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
 import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES_4 } from './chronicles4'
@@ -828,6 +828,7 @@ describe('avis des stars et visiteurs mémorables', () => {
     checkMilestones(s)
     expect(s.news.map((n) => n.title)).toEqual(['10 000 visiteurs'])
     expect(s.gems).toBe(gems + MILESTONES[3].gems)
+    MILESTONES.forEach((m, i) => expect(exists(milestoneImg(i)), m.title).toBe(true))
   })
 })
 

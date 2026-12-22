@@ -15,6 +15,7 @@ import { NIGHTS, hasSeenNight } from './nights'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
+import { MILESTONES, milestoneImg, milestonesSeen } from './milestones'
 import { LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
@@ -80,6 +81,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'surprises', name: 'Posé là', found,
     note: 'Un jour sur deux, vers 10 h, quelque chose attend au bord d’une piste. Cherche sur la carte et touche l’objet.',
     items: HERE.map((x) => ({ key: x.id, name: x.name, img: 'surprises/' + x.id, hint: x.world ? 'Seulement sur cette montagne' : 'Au bord d’une piste', back: `${x.found} ${x.after}` })),
+  },
+  {
+    id: 'visiteurs', name: 'Visiteurs mémorables', found: (s, id) => milestonesSeen(s) >= Number(id),
+    note: 'Le centième, le millième… Chaque cap amène quelqu’un qui a une histoire à raconter.',
+    items: MILESTONES.map((m, i) => ({ key: String(i + 1), name: m.title, img: milestoneImg(i), hint: `${m.riders.toLocaleString('fr-FR')} visiteurs depuis l’ouverture`, back: m.text })),
   },
   {
     id: 'voyages', name: 'Voyages du club', found: (s, id) => tripRank(s, id) > 0,
