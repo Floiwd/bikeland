@@ -3,13 +3,13 @@
 import type { GameState } from '../state'
 import type { Dilemma } from './dilemmas'
 
-/** Au moins n parcs transmis, et l'histoire précédente déjà vécue. */
-const parks = (n: number, after?: string) => (s: GameState) => s.prestige.count >= n && (!after || s.content.seen[after] !== undefined)
+/** L'histoire précédente doit avoir été vécue. */
+const after = (id: string) => (s: GameState) => s.content.seen[id] !== undefined
 
 export const LEGACY_DILEMMAS: Dilemma[] = [
   // --- Ambre, l'apprentie ---
   {
-    id: 'ambre2', title: 'La colline d’Ambre déborde', img: 'histoires/ambre1', once: true, priority: true, when: parks(3, 'apprentie'),
+    id: 'ambre2', title: 'La colline d’Ambre déborde', img: 'histoires/ambre1', once: true, priority: true, parks: 3, when: after('apprentie'),
     text: 'Ambre, à qui tu as appris le métier, a ouvert sa colline. Elle attendait trente riders, il en est venu quatre cents. Elle t’appelle, la voix un peu haute.',
     choices: [
       { label: 'Lui envoyer deux navettes', cost: 0.2, text: 'Tes navettes ramènent chez toi ceux qui ne tenaient plus chez elle. Tout le monde a roulé, personne n’a attendu.', out: { demand: [20, 4], rep: 3 } },
@@ -17,7 +17,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'ambre3', title: 'Le duel des collines', img: 'histoires/ambre2', once: true, priority: true, when: parks(4, 'ambre2'), level: 4,
+    id: 'ambre3', title: 'Le duel des collines', img: 'histoires/ambre2', once: true, priority: true, parks: 4, when: after('ambre2'), level: 4,
     text: 'Ambre te lance un défi : ses riders contre les tiens, une manche chez elle, une chez toi. Le perdant porte le maillot de l’autre pendant une semaine.',
     choices: [
       { label: 'Aligner tes meilleurs riders', text: 'Victoire d’une demi-seconde. Ambre porte ton maillot avec beaucoup de dignité, et à l’envers.', out: { demand: [20, 6], rep: 3 }, risk: { chance: 0.45, text: 'Défaite d’une demi-seconde. Le maillot d’Ambre est orange vif. On te voit de très loin, et on vient te voir de plus près.', out: { demand: [16, 6], sat: [4, 4] } } },
@@ -25,7 +25,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'ambre4', title: 'Ambre rend le carnet', img: 'histoires/ambre3', once: true, priority: true, when: parks(5, 'ambre3'),
+    id: 'ambre4', title: 'Ambre rend le carnet', img: 'histoires/ambre3', once: true, priority: true, parks: 5, when: after('ambre3'),
     text: 'Ambre revient avec ton vieux carnet. Les dernières pages sont remplies de son écriture. « Quelqu’un m’a demandé conseil ce matin », dit-elle.',
     choices: [
       { label: 'Lui dire de le transmettre', text: 'Le carnet repart vers une troisième colline. À l’intérieur, ton nom est désormais le premier d’une liste.', out: { rep: 8, gems: 10 } },
@@ -34,7 +34,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
   },
   // --- le premier parc ---
   {
-    id: 'banc-premier', title: 'Un banc par la route', img: 'histoires/vieuxbanc', once: true, priority: true, when: parks(2, 'ancien-parc'),
+    id: 'banc-premier', title: 'Un banc par la route', img: 'histoires/vieuxbanc', once: true, priority: true, parks: 2, when: after('ancien-parc'),
     text: 'Un camion livre un colis encombrant : le tout premier banc de ton premier parc. L’équipe là-bas en a mis un neuf et pense que celui-ci te revient.',
     choices: [
       { label: 'L’installer face à la meilleure piste', text: 'Il grince toujours au même endroit. Les anciens s’y assoient sans regarder, comme avant.', out: { sat: [5, 6] } },
@@ -42,7 +42,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'premiere-nuit', title: 'Une nuit sur la première piste', img: 'histoires/premiernuit', once: true, priority: true, when: parks(5), level: 5,
+    id: 'premiere-nuit', title: 'Une nuit sur la première piste', img: 'histoires/premiernuit', once: true, priority: true, parks: 5, level: 5,
     text: 'L’équipe a une idée : remonter dormir une nuit en haut de ta toute première piste, sans banderole et sans photographe.',
     choices: [
       { label: 'Y aller avec toute l’équipe', cost: 0.15, text: 'Un thermos, quatre frontales, zéro discours. Au matin, vous descendez dans la rosée sans dire un mot, puis vous parlez tous en même temps.', out: { sat: [8, 7], cond: 10, gems: 5 } },
@@ -51,7 +51,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
   },
   // --- le passeport des parcs ---
   {
-    id: 'passeport', title: 'Un tampon par parc', img: 'histoires/passeport', once: true, priority: true, when: parks(2), level: 3,
+    id: 'passeport', title: 'Un tampon par parc', img: 'histoires/passeport', once: true, priority: true, parks: 2, level: 3,
     text: 'La caissière propose un passeport à faire tamponner dans chacun de tes parcs. Elle a déjà dessiné les tampons, avec une gomme et un cutter.',
     choices: [
       { label: 'Imprimer mille passeports', cost: 0.2, text: 'Il n’en reste plus le samedi soir. Certains se font tamponner la main, d’autres le casque.', out: { demand: [18, 7], then: ['passeport2', 14] } },
@@ -68,7 +68,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
   },
   // --- la réputation ---
   {
-    id: 'virage-copie', title: 'Le virage qu’on recopie', img: 'histoires/virage', once: true, priority: true, when: parks(3), level: 3,
+    id: 'virage-copie', title: 'Le virage qu’on recopie', img: 'histoires/virage', once: true, priority: true, parks: 3, level: 3,
     text: 'Deux constructeurs venus de très loin mesurent ton plus beau virage au centimètre. L’un photographie, l’autre avoue : « C’est pour faire le même. »',
     choices: [
       { label: 'Leur donner les plans', text: 'Trois mois plus tard, une photo arrive : le même virage, sous des palmiers. Ils lui ont donné ton nom.', out: { rep: 7 } },
@@ -77,7 +77,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'deux-maires', title: 'Deux maires, une seule chaise', img: 'histoires/maires', once: true, priority: true, when: parks(4), level: 6,
+    id: 'deux-maires', title: 'Deux maires, une seule chaise', img: 'histoires/maires', once: true, priority: true, parks: 4, level: 6,
     text: 'Deux communes veulent ton prochain parc. Leurs maires sont arrivés en même temps, chacun avec une carte plus grande que la table.',
     choices: [
       { label: 'Les faire rouler ensemble', text: 'Après deux chutes et un fou rire, ils proposent un parc à cheval sur les deux communes. Ils ont déjà réservé pour dimanche.', out: { rep: 6, sat: [3, 4] } },
@@ -85,7 +85,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'sacha-chef', title: 'Le stagiaire a bien grandi', img: 'histoires/sacha', once: true, priority: true, when: parks(3, 'stagiaire'),
+    id: 'sacha-chef', title: 'Le stagiaire a bien grandi', img: 'histoires/sacha', once: true, priority: true, parks: 3, when: after('stagiaire'),
     text: 'Tu te souviens de Sacha, le stagiaire qui s’ennuyait ? Il dirige aujourd’hui les remontées d’une grande station. Il cherche où former ses équipes.',
     choices: [
       { label: 'Les accueillir gratuitement', text: 'Vingt mécaniciens révisent tout ce qui tourne dans ton parc, pour apprendre. Même la machine à glaces.', out: { cond: 25, rep: 4 } },
@@ -93,7 +93,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'ecole-nom', title: 'Une école à ton nom', img: 'histoires/ecolenom', once: true, priority: true, when: parks(4), level: 5,
+    id: 'ecole-nom', title: 'Une école à ton nom', img: 'histoires/ecolenom', once: true, priority: true, parks: 4, level: 5,
     text: 'Le village de ton deuxième parc a rouvert son école : trop d’enfants, grâce aux familles venues pour le vélo. Il manque un nom sur la plaque. Ils pensent au tien.',
     choices: [
       { label: 'Accepter, très ému', text: 'Tu avais préparé un discours. Tu as dit « merci » et tu as montré le garage à vélos. C’était parfait.', out: { rep: 9 } },
@@ -102,7 +102,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'maquette', title: 'Tous tes parcs sur une table', img: 'histoires/maquette', once: true, priority: true, when: parks(5), level: 6,
+    id: 'maquette', title: 'Tous tes parcs sur une table', img: 'histoires/maquette', once: true, priority: true, parks: 5, level: 6,
     text: 'Un musée prépare une exposition : tous tes parcs en maquette, au millimètre. Il manque un détail, dit le maquettiste : celui que toi seul connais.',
     choices: [
       { label: 'Lui parler du caillou', text: 'Le caillou du premier virage, celui que tout le monde évite et que personne n’a jamais voulu enlever. Il y est, gros comme un grain de riz.', out: { rep: 7, gems: 8 } },

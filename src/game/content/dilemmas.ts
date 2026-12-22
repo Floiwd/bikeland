@@ -43,6 +43,7 @@ export interface Dilemma {
   once?: boolean
   priority?: boolean // passe avant les autres quand elle est possible (jour de course)
   level?: number
+  parks?: number // nouveaux parcs déjà lancés : la saga des parcs
   months?: number[]
   weather?: Weather[]
   world?: WorldId[]
@@ -321,11 +322,12 @@ export function dayScale(s: GameState): number {
 export const amount = (s: GameState, frac: number) => Math.sign(frac) * Math.max(10, Math.round((Math.abs(frac) * dayScale(s)) / 10) * 10)
 export const choiceCost = (s: GameState, c: Choice) => (c.cost ? amount(s, c.cost) : 0)
 
-const eligible = (s: GameState, d: Dilemma) =>
+export const eligible = (s: GameState, d: Dilemma) =>
   !d.followUp
   && !(d.once && s.content.seen[d.id])
   && s.totalDays - (s.content.seen[d.id] ?? -99) >= 20
   && parkLevel(s) >= (d.level ?? 1)
+  && s.prestige.count >= (d.parks ?? 0)
   && (!d.months || d.months.includes(monthIndex(s)))
   && (!d.weather || d.weather.includes(s.weather))
   && (!d.world || d.world.includes(WORLD_ID))

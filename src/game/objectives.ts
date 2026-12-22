@@ -3,6 +3,7 @@ import { BUILDINGS, PISTES, SEASON_DAYS, WORLD_ID, type BuildingId } from './dat
 import type { GameState } from './state'
 import { isBuilt, parkLevel } from './sim'
 import { CHRONICLE_LENGTH } from './content/state'
+import { souvenirCount } from './content/souvenirs'
 import { hasCombo, kinds, named } from './content/stories'
 
 export interface Objective {
@@ -78,6 +79,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'chapitres6', title: 'Termine 6 chapitres avec les riders stars', progress: (s) => [Math.min(6, s.content.counters.chapters ?? 0), 6], money: 15000, gems: 40 },
   { id: 'chronique6', title: 'Termine la première chronique de la montagne', progress: counter('chronique', CHRONICLE_LENGTH), money: 20000, gems: 50 },
   { id: 'spa', title: 'Construis le Spa des Cimes', progress: built('spa'), money: 30000, gems: 60 },
+  { id: 'souvenirs5', title: 'Rassemble 5 souvenirs dans la vitrine', progress: (s) => [Math.min(5, souvenirCount(s)), 5], money: 40000, gems: 50 },
   { id: 'telecabine', title: 'Lance la télécabine panoramique', progress: built('telecabine'), money: 50000, gems: 90 },
   { id: 'saison5', title: 'Tiens 5 saisons', progress: (s) => [Math.min(5, Math.floor((s.totalDays - 1) / SEASON_DAYS)), 5], money: 60000, gems: 100 },
   { id: 'decisions25', title: 'Prends 25 décisions', progress: counter('decisions', 25), money: 60000, gems: 60 },
@@ -97,10 +99,12 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'groupes15', title: 'Rends 15 groupes heureux', progress: (s) => [Math.min(15, s.stats.groups), 15], money: 300000, gems: 80 },
   { id: 'ecurie', title: 'Gagne le championnat avec un coureur que tu parraines', progress: (s) => [s.content.championship.palmares.some((p) => p.sponsored) ? 1 : 0, 1], money: 300000, gems: 120 },
   { id: 'sat90', title: 'Termine une journée à 90 % avec 1 000 riders', progress: (s) => [(s.lastDay?.riders ?? 0) >= 1000 ? Math.min(90, s.lastDay!.satisfaction) : 0, 90], money: 400000, gems: 100 },
+  { id: 'souvenirs12', title: 'Rassemble 12 souvenirs dans la vitrine', progress: (s) => [Math.min(12, souvenirCount(s)), 12], money: 400000, gems: 120 },
   { id: 'label3', title: 'Lance 3 nouveaux parcs', progress: (s) => [Math.min(3, s.prestige.count), 3], money: 500000, gems: 150 },
   { id: 'ca1000000', title: 'Encaisse 1 million d’euros en une journée', progress: (s) => [Math.min(1e6, dayRevenue(s)), 1e6], money: 1000000, gems: 200 },
   { id: 'niveau25', title: 'Atteins le niveau 25', progress: (s) => [Math.min(25, parkLevel(s)), 25], money: 1500000, gems: 200 },
   { id: 'gerantmax', title: 'Forme un gérant au maximum', progress: (s) => [Math.min(10, bestManager(s)), 10], money: 3000000, gems: 250 },
+  { id: 'ambre', title: 'Vis l’histoire d’Ambre jusqu’au bout', progress: (s) => [['apprentie', 'ambre2', 'ambre3', 'ambre4'].filter((id) => s.content.seen[id] !== undefined).length, 4], money: 2000000, gems: 200 },
   { id: 'label7', title: 'Lance 7 nouveaux parcs', progress: (s) => [Math.min(7, s.prestige.count), 7], money: 5000000, gems: 300 },
   { id: 'chronique18', title: 'Termine la troisième chronique de la montagne', progress: counter('chronique', 3 * CHRONICLE_LENGTH), money: 2000000, gems: 250 },
   { id: 'chronique24', title: 'Termine la quatrième chronique de la montagne', progress: counter('chronique', 4 * CHRONICLE_LENGTH), money: 5000000, gems: 400 },

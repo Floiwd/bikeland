@@ -94,6 +94,15 @@ const T: Template[] = [
   { id: 'd-phare', stars: 5, text: 'Le soir, la lampe du phare passe sur les pistes comme une main sur une épaule.', when: did('phare2'), weight: 2 },
   { id: 'd-rival', stars: 4, text: 'Je viens de chez Mega Ride. Là-bas, il y a un écran géant. Ici, il y a des gens.', when: did('concurrent'), weight: 2 },
   { id: 'd-decisions', stars: 5, text: 'On sent que quelqu’un réfléchit, ici. Et parfois qu’il a tiré à pile ou face.', when: (s) => (s.content.counters.decisions ?? 0) >= 15 },
+  // la saga des parcs
+  { id: 'l-ambre', stars: 5, text: 'Je viens de la colline d’Ambre. Elle dit que tout ce qu’elle sait vient d’ici. J’ai vérifié : même café froid.', when: did('ambre2'), weight: 2 },
+  { id: 'l-duel', stars: 5, text: 'J’étais au duel des collines. J’ai perdu ma voix, mon bob et mon sens de la mesure.', when: did('ambre3'), weight: 2 },
+  { id: 'l-banc', stars: 5, text: 'Je me suis assis sur le vieux banc. Il a grincé. Mon grand-père a dit : « Ah, il va bien. »', when: did('banc-premier'), weight: 2 },
+  { id: 'l-passeport', stars: 5, text: 'Passeport tamponné ! Le vrai, celui pour l’avion, aussi. Ma femme n’était pas d’accord.', when: did('passeport'), weight: 2 },
+  { id: 'l-virage', stars: 4, text: 'J’ai mesuré le fameux virage avec mes bras. Trois fois et demie moi.', when: did('virage-copie'), weight: 2 },
+  { id: 'l-sacha', stars: 5, text: 'Je travaille aux remontées avec Sacha. Il nous parle de son stage ici comme d’autres parlent du service militaire.', when: did('sacha-chef'), weight: 2 },
+  { id: 'l-ecole', stars: 5, text: 'Dans mon école, on range les vélos avant les cartables. C’est écrit dans le règlement. C’est moi qui l’ai écrit.', when: did('ecole-nom'), weight: 2 },
+  { id: 'l-maquette', stars: 5, text: 'J’ai vu la maquette au musée, puis le vrai parc. Le vrai est plus grand. Je le signale au musée.', when: did('maquette'), weight: 2 },
   // stars et équipe du parc
   { id: 't-win', stars: 5, text: 'L’équipe du parc a gagné ! J’ai embrassé un inconnu, un poteau, puis ma femme.', when: (s) => (s.content.counters['equipe-victoires'] ?? 0) > 0 && s.totalDays - s.lastCompetition <= 3, weight: 4 },
   { id: 't-marguerite', stars: 5, text: 'Une dame de 67 ans m’a corrigé ma position et mon orthographe. Merci madame Lenoir.', when: (s) => !!s.stars.star7, weight: 2 },

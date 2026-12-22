@@ -1,9 +1,9 @@
 // Album : tout ce que le joueur a découvert, rangé par pages, avec une récompense tous les quarts de page.
-import { COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, PISTES, WORLD_ID } from '../data'
+import { BUILDINGS, COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, MONTHS, PISTES, WORLD_ID, type BuildingId, type Weather } from '../data'
 import { STARS } from '../events'
 import type { GameState } from '../state'
 import { isBuilt, pisteCombos } from '../sim'
-import { DILEMMAS } from './dilemmas'
+import { DILEMMAS, type Dilemma } from './dilemmas'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
 export interface AlbumItem { key: string; name: string; img: string; hint: string }
@@ -14,6 +14,23 @@ const elements = ELEMENTS.filter((e) => e.levels.some((l) => levels.has(l)))
 const elIds = new Set(elements.map((e) => e.id))
 const elName = (id: string) => elements.find((e) => e.id === id)?.name ?? ''
 const noted = (s: GameState, key: string) => !!s.content.album[key]
+
+const SKY: Record<Weather, string> = { soleil: 'de grand soleil', nuageux: 'nuageux', pluie: 'de pluie', orage: 'd’orage' }
+/** Un indice honnête sur ce qu'il faut pour vivre une histoire ou un événement. */
+export function clue(d: { needs?: BuildingId; weather?: Weather[]; months?: number[]; level?: number; priority?: boolean; parks?: number }): string {
+  if (d.parks) return d.parks > 1 ? `Après ${d.parks} nouveaux parcs` : 'Après un nouveau parc'
+  if (d.priority) return 'Un jour de course'
+  if (d.needs) return `Avec : ${BUILDINGS[d.needs].name}`
+  if (d.weather?.length === 1) return `Un jour ${SKY[d.weather[0]]}`
+  if (d.months) {
+    const m = d.months.map((i) => MONTHS[i].toLowerCase())
+    const inRow = d.months.every((x, i) => !i || x === d.months![i - 1] + 1)
+    return 'Mois : ' + (inRow && m.length > 2 ? `${m[0]} à ${m[m.length - 1]}` : m.join(', '))
+  }
+  return (d.level ?? 1) > 1 ? `Dès le niveau ${d.level}` : 'Un jour ou l’autre'
+}
+const story = (d: Dilemma): AlbumItem => ({ key: d.id, name: d.title, img: d.img, hint: clue(d) })
+const lived = (s: GameState, k: string) => s.content.seen[k] !== undefined
 
 export const ALBUM: AlbumPage[] = [
   {
@@ -42,13 +59,18 @@ export const ALBUM: AlbumPage[] = [
     items: STARS.map((st) => ({ key: st.id, name: st.name, img: st.file.replace('.png', ''), hint: 'Attends sa visite' })),
   },
   {
-    id: 'evenements', name: 'Événements', found: (s, k) => s.content.seen[k] !== undefined,
-    items: EVENTS.filter((e) => !e.world || e.world.includes(WORLD_ID)).map((e) => ({ key: 'ev-' + e.id, name: e.name, img: e.scene ? 'histoires/' + e.scene : 'ico-' + (e.icon ?? 'calendrier'), hint: 'Pas encore vécu' })),
+    id: 'evenements', name: 'Événements', found: lived,
+    items: EVENTS.filter((e) => !e.world || e.world.includes(WORLD_ID)).map((e) => ({ key: 'ev-' + e.id, name: e.name, img: e.scene ? 'histoires/' + e.scene : 'ico-' + (e.icon ?? 'calendrier'), hint: clue(e) })),
   },
   {
     // sans les suites ni les histoires qu'un choix ou une construction peut faire manquer pour toujours
-    id: 'histoires', name: 'Histoires du parc', found: (s, k) => s.content.seen[k] !== undefined,
-    items: DILEMMAS.filter((d) => !d.followUp && !d.missing && (!d.world || d.world.includes(WORLD_ID))).map((d) => ({ key: d.id, name: d.title, img: d.img, hint: 'Pas encore vécue' })),
+    id: 'histoires', name: 'Histoires du parc', found: lived,
+    items: DILEMMAS.filter((d) => !d.followUp && !d.missing && !d.parks && (!d.world || d.world.includes(WORLD_ID))).map(story),
+  },
+  {
+    id: 'saga', name: 'Saga des parcs', found: lived,
+    note: 'Ces histoires n’arrivent qu’à ceux qui ont déjà transmis un parc.',
+    items: DILEMMAS.filter((d) => d.parks).map(story),
   },
 ]
 
