@@ -86,7 +86,7 @@ const CANYON: Dilemma[] = [
     ],
   },
   {
-    id: 'crue', title: 'Le lit de la rivière sèche', img: 'ico-orage', world: ['canyon'], weather: ['orage', 'pluie'],
+    id: 'crue', title: 'Le lit de la rivière sèche', img: 'histoires/crue', world: ['canyon'], weather: ['orage', 'pluie'],
     text: 'Orage en amont : la rivière sèche peut se remplir en vingt minutes. Il fait encore grand soleil au-dessus des riders.',
     choices: [
       { label: 'Évacuer tout de suite', text: 'Des râleurs, puis un grondement, puis plus aucun râleur.', out: { rep: 6, demand: [-5, 1] } },
@@ -97,7 +97,7 @@ const CANYON: Dilemma[] = [
 
 const ILE: Dilemma[] = [
   {
-    id: 'cacao', title: 'La plantation de Célestine', img: 'glacier', world: ['ile'], once: true, level: 3,
+    id: 'cacao', title: 'La plantation de Célestine', img: 'histoires/cacao', world: ['ile'], once: true, level: 3,
     text: 'Célestine cultive du cacao au-dessus de la piste. Elle propose que les riders traversent sa plantation, contre un coup de main à la récolte.',
     choices: [
       { label: 'Envoyer l’équipe récolter', cost: 0.12, text: 'Tout le monde revient plein de feuilles et de chocolat chaud. Le passage sous les cacaoyers est magnifique.', out: { sat: [6, 8], demand: [8, 5], then: ['cacao2', 16] } },

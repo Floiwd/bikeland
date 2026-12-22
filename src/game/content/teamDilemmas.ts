@@ -43,7 +43,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
   },
   // --- la fin de saison ---
   {
-    id: 'inventaire', title: 'Le grand inventaire', img: 'boutique', months: [6],
+    id: 'inventaire', title: 'Le grand inventaire', img: 'histoires/inventaire', months: [6],
     text: 'Fin de saison : on compte tout. Il manque deux casques, il y a trois guitares en trop et personne ne sait d’où vient le canoë.',
     choices: [
       { label: 'Tout vendre aux enchères', text: 'Le canoë déclenche une bataille mémorable. Le parc ferme ses comptes avec le sourire.', out: { money: 0.4 } },
