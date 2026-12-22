@@ -11,6 +11,7 @@ import { freshParty, preparing } from './festival'
 import { graduates } from './pupils'
 import { cluesFound, treasureDone } from './treasure'
 import { isLive } from './raceLive'
+import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
 import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
 import { seasonTheme } from './seasons'
 import type { GameState, Rider } from '../state'
@@ -56,45 +57,9 @@ const UNHAPPY: Lines = [
   'Je vais écrire un avis. Avec des majuscules.',
   'On m’avait promis une belle journée. Je cherche encore laquelle.',
 ]
-const WANT: Record<string, Lines> = {
-  faim: ['J’ai si faim que mon guidon ressemble à une saucisse.', 'Mon ventre fait plus de bruit que ma roue libre.'],
-  pause: ['Un café, un banc, et je redeviens quelqu’un de bien.', 'Je m’assois cinq minutes. Réveillez-moi au printemps.'],
-  toilettes: ['Ne me faites pas rire. Vraiment. Pas maintenant.', 'Je marche vite et je ne donne aucune explication.'],
-  reparation: ['Il fait clic, puis clac. Avant, il ne faisait que clic.', 'J’ai réparé moi-même. Donc, je cherche l’atelier.'],
-  shopping: ['Je regarde seulement. Oui, avec ma carte à la main.', 'Il me faut un maillot assorti à mes bleus.'],
-}
-const SERVICE: Partial<Record<string, Lines>> = {
-  cafe: ['Ce café ferait remonter la piste à un mort.'],
-  snack: ['Les frites d’abord. La discussion ensuite.'],
-  toilettes: ['Un instant, s’il vous plaît.'],
-  atelier: ['Il a souri en voyant mon dérailleur. Un sourire triste.'],
-  boutique: ['Il existe en vert ? Je prends le vert. Et le bleu.'],
-  glacier: ['Trois boules. J’ai fait trois descentes, c’est logique.'],
-  observatoire: ['J’ai vu un cratère. Il est mieux shapé que ma ligne préférée.'],
-  spa: ['Ne me parlez pas. Je suis une nouille.'],
-  camping: ['J’ai planté la tente. Elle penche. Nous aussi.'],
-  musee: ['Ils descendaient avec ça ? Sans suspension ? Et sans dentiste ?'],
-  lavage: ['Je le lave, et je le salis dans dix minutes. C’est un cycle.'],
-}
 const WEATHER: Partial<Record<GameState['weather'], Lines>> = {
   pluie: ['Il pleut ? Je n’avais pas remarqué. Je suis de l’eau, maintenant.', 'La pluie, c’est de la boue qui se prépare.'],
   orage: ['C’était un éclair ou une photo ? Je souris, au cas où.'],
-}
-const GROUP: Record<string, string> = {
-  scolaire: 'Maîtresse a dit de rester groupés. Maîtresse est dans le fossé.',
-  club: 'Notre président note nos temps. Personne ne lui a demandé.',
-  famille: 'Mamie est devant. On ne la voit même plus.',
-  entreprise: 'Officiellement, je suis en réunion.',
-  agence: 'Le programme disait « balade ». J’ai des doutes sur le programme.',
-  equipe: 'Quatre secondes à gagner. Je sais où. Je ne dirai rien.',
-  colonie: 'On a une chanson ! Vous voulez l’entendre ? Il y a dix-sept couplets !',
-  aines: 'À mon âge, jeune homme, on ne freine plus : on négocie.',
-  celibataire: 'Je me marie samedi. Je suis en tutu. Tout va très bien.',
-  secouristes: 'Si vous tombez, prévenez-nous avant, c’est pour l’exercice.',
-  handisport: 'Quatre roues, un guidon, et tout le monde derrière. Comme prévu.',
-  guides: 'Redescendre sans marcher… Trente ans que l’on nous cachait ça.',
-  fouilles: 'Ce caillou, là, c’est un fémur. Je repasserai avec un pinceau.',
-  croisiere: 'Le sol ne bouge pas. C’est très perturbant.',
 }
 
 export const PUPIL_SEEN: Record<string, string> = {
@@ -105,8 +70,6 @@ export const PUPIL_SEEN: Record<string, string> = {
   aldebert: 'Un monsieur à moustache m’a doublé en précisant « sous toutes réserves ».',
 }
 
-/** La même liste, commencée à un endroit différent pour chaque rider : deux voisins ne disent pas la même chose. */
-const from = (list: Lines, r: Rider): Lines => list.map((_, i) => list[(i + r.id) % list.length])
 const seenIn = (s: GameState) => (Object.keys(SEEN) as BuildingId[]).filter((b) => isBuilt(s, b)).map((b) => SEEN[b]!)
 
 /** Toutes les phrases qui collent au moment, les plus précises d'abord. */
@@ -115,12 +78,12 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   if (r.pro) return ['Pas maintenant. Je visualise.', 'J’ai compté les virages cette nuit, à la place des moutons.']
   if (isLive(s)) out.push('Chut, c’est la finale ! Enfin non, criez ! ALLEZ !', 'Le monsieur au micro n’a pas respiré depuis le départ. On s’inquiète un peu.')
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
-  if (g && GROUP[g.type]) out.push(GROUP[g.type])
+  if (g && GROUP_LINES[g.type]) out.push(...from(GROUP_LINES[g.type], r).slice(0, 4))
   if (r.down) return ['Je ne suis pas tombé. Je regarde le ciel.', 'Tout va bien ! C’était voulu ! Où est ma chaussure ?']
   if (r.sat < 35) out.push(...UNHAPPY)
-  if (r.phase === 'atService' && r.service) return [...(SERVICE[r.service] ?? [`${BUILDINGS[r.service].name} : exactement ce qu’il me fallait.`]), ...out]
+  if (r.phase === 'atService' && r.service) return [...(AT_SERVICE[r.service] ? from(AT_SERVICE[r.service]!, r) : [`${BUILDINGS[r.service].name} : exactement ce qu’il me fallait.`]), ...out]
   const need = r.needs[0]
-  if (need && r.phase === 'toService') out.push(...WANT[need])
+  if (need && r.phase === 'toService') out.push(...from(WANTS[need], r))
   if (r.phase === 'riding') {
     const p = PISTES.find((x) => x.id === r.pisteId)
     const st = p && s.pistes[p.id]
