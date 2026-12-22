@@ -41,6 +41,7 @@ import { PITCHES, pitchOf } from './pitches'
 import { RIDDLES, SAYS, shaperIdea } from './ideas'
 import { COMPET_TIERS } from '../events'
 import { POSTERS, TIER_WORDS } from './racePosters'
+import { HANDBOOK } from './handbook'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
@@ -2802,5 +2803,15 @@ describe('affiches de course', () => {
     for (const [k, text] of Object.values(POSTERS)) { expect(files, k).toContain(img('histoires/' + k)); expect(k).not.toMatch(/^podium/); expect(text.length, text).toBeLessThanOrEqual(115) }
     expect(TIER_WORDS).toHaveLength(COMPET_TIERS.length)
     for (const t of TIER_WORDS.flat()) expect(t.length, t).toBeLessThanOrEqual(65)
+  })
+})
+
+describe('petit guide', () => {
+  it('des réponses courtes, une image par page', () => {
+    expect(new Set(HANDBOOK.map((h) => h.id)).size).toBe(HANDBOOK.length)
+    for (const h of HANDBOOK) {
+      expect(files, h.id).toContain(img(h.img))
+      for (const [what, how] of h.rows) { expect(what.length).toBeLessThanOrEqual(40); expect(how.length, how).toBeLessThanOrEqual(120) }
+    }
   })
 })
