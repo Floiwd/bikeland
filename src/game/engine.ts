@@ -25,6 +25,7 @@ import { teach } from './content/pupils'
 import { setTraining } from './content/coach'
 import { setProno } from './content/pronos'
 import { EXCUSES, EXCUSE_GEMS, excusesHeard, fallenAt, hearExcuse } from './content/excuses'
+import { counterPloy, ployOf } from './content/ploys'
 import { ring } from './content/raceLive'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
@@ -345,6 +346,12 @@ export class Engine {
     if (at) this.focusOn(at.x, at.y)
   }
   setTraining(st: Style) { if (setTraining(this.state, st)) { this.notify(); this.save() } }
+  counterPloy(i: number) {
+    if (!counterPloy(this.state, i)) return
+    const right = ployOf(this.state)?.right
+    haptic(right ? 'success' : 'light'); sfx(right ? 'cheer' : 'error')
+    this.notify(); this.save()
+  }
   setProno(name: string) { if (setProno(this.state, name)) { this.notify(); this.save() } }
   sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }
   organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), 'Course prévue demain ! Les riders vont affluer.') }

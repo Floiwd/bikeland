@@ -1,3 +1,4 @@
+import { ployOf } from '../../game/content/ploys'
 import { useEffect, useRef } from 'react'
 import { MONTHS } from '../../game/data'
 import * as sim from '../../game/sim'
@@ -26,7 +27,7 @@ const TABS: { id: GestionTab; label: string; ic: string; Pane: () => React.React
 export function GestionSheet() {
   const s = useEngine().state
   const { tab } = usePanel()
-  const waiting = Number(hasDog(s) && !caredToday(s)) + Number(lessonWaiting(s)) + Number(preparing(s) && !programReady(s)) // ce qui attend un geste dans Vie
+  const waiting = Number(hasDog(s) && !caredToday(s)) + Number(lessonWaiting(s)) + Number(preparing(s) && !programReady(s)) + Number(ployOf(s)?.picked === null) // ce qui attend un geste dans Vie
   const { Pane } = TABS.find((t) => t.id === tab)!
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.parentElement?.scrollTo(0, 0) }, [tab])
