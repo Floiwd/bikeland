@@ -14,7 +14,7 @@ const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
 const ON_FOOT = new Set<Rider['phase']>(['toCaisse', 'queueCaisse', 'atCaisse', 'toService', 'atService', 'toLocation', 'atLocation'])
 
 /** Comportement sur chaque aménagement : hauteur du saut, demi-longueur de la zone (unités du monde). */
-type Feature = { type: 'jump' | 'berm' | 'bump' | 'wood'; h: number; half: number; trick?: boolean; deck?: number }
+type Feature = { type: 'jump' | 'berm' | 'bump' | 'wood' | 'roll' | 'tunnel'; h: number; half: number; trick?: boolean; deck?: number; splash?: boolean }
 const FEATURES: Record<string, Feature> = {
   table: { type: 'jump', h: 17, half: 30, trick: true },
   stepdown: { type: 'jump', h: 6, half: 30, deck: 20 },
