@@ -26,6 +26,7 @@ import { returnItem } from './lostfound'
 import { schedulePainter } from './parkname'
 import { tickCards } from './heirs'
 import { scheduleDog } from './dog'
+import { inviteDescent } from './descent'
 import { tickDuel } from './duel'
 import { gazette, writeGazette } from './gazette'
 import { announceTheme } from './seasons'
@@ -67,6 +68,7 @@ export function contentStartDay(s: GameState) {
   announceAnimal(s)
   announcePupil(s)
   announceTreasure(s)
+  inviteDescent(s)
   tickParty(s)
   tickTrips(s)
   tickEpilogues(s)

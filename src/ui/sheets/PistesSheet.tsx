@@ -17,6 +17,7 @@ import { shaperWord } from '../../game/content/shapers'
 import { contentImg } from '../content/img'
 import { fr } from '../content/text'
 import { TrailName } from '../content/TrailName'
+import { DescentCall } from '../content/Descent'
 import { Plaque } from '../content/Plaque'
 import { Legend } from '../content/Legend'
 import { PBar } from '../common/PBar'
@@ -79,6 +80,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
               <button className="btn gold" onClick={() => { haptic('light'); openSlot(e, id, idea.slot) }}>Essayer</button>
             </div>
           )}
+          <DescentCall engine={e} id={id} />
           <PisteElements id={id} />
           <div className="cond">
             <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
