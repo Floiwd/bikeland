@@ -1,6 +1,7 @@
 // Ouvertures : la petite cérémonie quand un bâtiment sort de terre ou qu'une piste est inaugurée.
 import { BUILDINGS, PISTES, WORLD_ID, type BuildingId, type WorldId } from '../data'
 import type { GameState } from '../state'
+import { invitation } from './invites'
 
 export const BUILDING_OPENINGS: Partial<Record<BuildingId, string>> = {
   telesiege: 'Premier siège, premier passager : un monsieur avec un parapluie. Il voulait juste voir.',
@@ -67,7 +68,7 @@ export function openBuilding(s: GameState, b: BuildingId) {
   const first = BUILDING_OPENINGS[b]
   if (!first) return false
   const n = visits(s, 'ouvert:' + b)
-  s.news.push({ title: `${BUILDINGS[b].name} : c’est ouvert !`, text: n ? REOPENINGS[(n + b.length) % REOPENINGS.length] : first, img: 'b:' + b })
+  s.news.push({ title: `${BUILDINGS[b].name} : c’est ouvert !`, text: (n ? REOPENINGS[(n + b.length) % REOPENINGS.length] : first) + invitation(s, b), img: 'b:' + b })
   return true
 }
 /** Les images portent le nom des pistes des Alpes. Ailleurs, la dernière piste a une autre scène quand on la rouvre. */

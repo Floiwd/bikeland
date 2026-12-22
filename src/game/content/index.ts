@@ -27,6 +27,7 @@ import { schedulePainter } from './parkname'
 import { tickCards } from './heirs'
 import { scheduleDog } from './dog'
 import { inviteDescent } from './descent'
+import { invitePlay } from './invites'
 import { tickDuel } from './duel'
 import { tickMystery } from './mystery'
 import { gazette, writeGazette } from './gazette'
@@ -71,6 +72,7 @@ export function contentStartDay(s: GameState) {
   announcePupil(s)
   announceTreasure(s)
   inviteDescent(s)
+  invitePlay(s)
   tickParty(s)
   tickTrips(s)
   tickEpilogues(s)

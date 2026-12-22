@@ -35,6 +35,7 @@ import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, f
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
+import { INVITES, invitePlay } from './invites'
 import { SHOW, SHOW_AFTER, SHOW_GEMS, SHOW_LAST_GEMS, showRead, showsDone, takeTicket, tickets } from './show'
 import { DELIVERIES, DROPS, NEAR_ENOUGH, PARCEL_REST, POSTED, TOP, WIDE, courier, dropped, finishParcels, landsAt, parcelBest, parcelCount, parcelWait, round } from './parcel'
 import { ALL_KINDS, KINDS, WALL, fallen, markName, nextMark, wallDone } from './wall'
@@ -1948,6 +1949,23 @@ describe('le Grand Numéro', () => {
     expect(OBJECTIVES.find((o) => o.id === 'numero')!.progress(s)).toEqual([SHOW.length, SHOW.length])
     for (const c of SHOW) expect(files.has(`/public/art/${c.img}.png`), c.img).toBe(true)
     for (const t of SHOW_AFTER) expect(t.length, t).toBeLessThanOrEqual(115)
+  })
+})
+
+describe('les invitations à jouer', () => {
+  it('chaque activité de bâtiment est annoncée à l’ouverture, puis rappelée une seule fois à qui n’y a jamais joué', () => {
+    expect(PLAYS.filter((id) => !INVITES[id])).toEqual([])
+    for (const x of Object.values(INVITES)) expect(x!.line.length, x!.line).toBeLessThanOrEqual(80)
+    const s = newGame(), lots = Object.values(s.lots)
+    openBuilding(s, 'airbag'); openBuilding(s, 'airbag')
+    const [first, again] = s.news.slice(-2).map((n) => n.text)
+    expect(first).toContain(INVITES.airbag!.line)
+    expect(again).not.toContain(INVITES.airbag!.line)
+    ;(['airbag', 'scene', 'snack', 'musee'] as const).forEach((id, i) => { lots[i].owned = true; lots[i].building = id; lots[i].buildLeft = 0 })
+    s.content.counters[INVITES.musee!.day] = 4 // déjà joué
+    s.news = []
+    for (let n = 0; n < 6; n++) invitePlay(s)
+    expect(s.news.map((n) => n.title)).toEqual([INVITES.snack!.title, INVITES.scene!.title])
   })
 })
 
