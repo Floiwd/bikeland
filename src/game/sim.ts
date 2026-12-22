@@ -16,6 +16,7 @@ import { parkTeam } from './content/team'
 import { writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
 import { settleProno } from './content/pronos'
+import { LIVE_END, bellThanks, finalOrder, startFinal } from './content/raceLive'
 import { signPodium } from './content/autographs'
 import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
@@ -206,14 +207,15 @@ function finishCompetition(s: GameState) {
   s.today.services += prize
   s.stats.races++
   s.lastCompetition = s.totalDays
-  const order = runRace(c.format, Math.random, parkTeam(s))
+  const order = finalOrder(s) ?? runRace(c.format, Math.random, parkTeam(s))
+  const thanks = bellThanks(s, order[0].name)
   const prono = settleProno(s, order) // avant de clore : le pronostic porte sur la course en cours
   c.done = true
   count(s, 'races')
   const mark = noteRecord(s, c.pisteId, c.format, order[0], winningMark(s, c.pisteId, c.format, order[0], c.tier))
   const { podium: [a, b, d], bonus, place, story, team } = recordRace(s, order, prize)
   const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
-  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}`, img: 'competition' })
+  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: 'competition' })
   if (prono) s.news.push({ ...prono, img: 'histoires/roger' })
   signPodium(s, [a, b, d])
 }
@@ -771,7 +773,8 @@ export function tick(s: GameState, dt: number) {
       goRide(s, r)
     }
   }
-  if (competToday(s) && s.time >= 16 * 60) {
+  startFinal(s)
+  if (competToday(s) && s.time >= LIVE_END) {
     for (const r of s.riders) if (r.pro && r.phase !== 'gone') r.runsLeft = 0
     finishCompetition(s)
   }

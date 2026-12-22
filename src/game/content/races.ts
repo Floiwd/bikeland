@@ -132,7 +132,7 @@ const CHASERS: ((b: string, d: string) => string)[] = [
   (b, d) => `${b} échoue à deux dixièmes, ${d} à un souffle.`,
   (b, d) => `${b} termine avec un pneu à plat, et ${d} avec le sourire.`,
   (b, d) => `${b} promet une revanche, ${d} promet une tournée.`,
-  (b, d) => `${d} menait à mi-course, puis ${b} a pris les commandes.`,
+  (b, d) => `${b} a tout gardé pour la fin, ${d} avait tout donné au départ.`,
   (b, d) => `${b} et ${d} ont franchi la ligne presque ensemble, en riant.`,
   (b, d) => `${b} a perdu un gant, ${d} l’a rapporté au podium.`,
 ]

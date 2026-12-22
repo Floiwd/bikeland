@@ -45,7 +45,7 @@ export function Races({ engine: e }: { engine: Engine }) {
       {c ? (<>
         <div className="compet-card on">
           <b>{formatOf(c.format).name}, {COMPET_TIERS[c.tier].name.toLowerCase()}, sur {PISTES.find((p) => p.id === c.pisteId)?.name}</b>
-          <span className="muted">{sim.competToday(s) ? 'C’est aujourd’hui ! Départ des pros à 10 h, podium à 16 h.' : 'Prévue demain.'} Gains des sponsors estimés : {fr(eur(sim.competPrize(s)))}.</span>
+          <span className="muted">{sim.competToday(s) ? 'C’est aujourd’hui ! Essais des pros à 10 h, finale en direct à 14 h 30, podium à 16 h.' : 'Prévue demain.'} Gains des sponsors estimés : {fr(eur(sim.competPrize(s)))}.</span>
         </div>
         <Prono engine={e} />
       </>) : cd > 0 ? (
