@@ -20,6 +20,7 @@ import { tickTrips } from './trips'
 import { tickParty } from './festival'
 import { announceTreasure } from './treasure'
 import { announcePupil } from './pupils'
+import { announceMonitors } from './monitors'
 import { announceGuide, publishGuide } from './guide'
 import { scheduleDeeds } from './deeds'
 import { returnItem } from './lostfound'
@@ -73,6 +74,7 @@ export function contentStartDay(s: GameState) {
   overhear(s)
   announceAnimal(s)
   announcePupil(s)
+  announceMonitors(s)
   announceTreasure(s)
   inviteDescent(s)
   invitePlay(s)

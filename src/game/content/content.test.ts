@@ -157,6 +157,7 @@ import { PARTY_DAY, PARTY_GEMS, PUBLICS, SLOTS, nextPublic, partyReport, planPar
 import { SEQUELS } from './treasure2'
 import { CHEST_GEMS, CLUE_GEMS, HUNTS, SEQUEL_AFTER, sequel, secondClues, TREASURE_KEY, announceTreasure, dig, hunt, riddle, treasureDone } from './treasure'
 import { DIGEST, MAX_WAITING, condense } from './digest'
+import { CLAIMS, CLAIM_GEMS, MONITORS, MONITOR_GEMS, announceMonitors, claimWaiting, claimsDone, claimsRight, currentClaim, judge } from './monitors'
 import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
 import { PUPIL_SEEN } from './thoughts'
 import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
@@ -2134,6 +2135,34 @@ describe('la rencontre de Greta, Silas et Tavita', () => {
     s.content.counters['carte-postale:' + PENPALS[0]] = 8
     expect(eligible(s, first)).toBe(true)
     PENPAL_DILEMMAS.forEach((d, i) => { for (const c of d.choices) expect(c.out.then?.[0]).toBe(PENPAL_DILEMMAS[i + 1]?.id) })
+  })
+})
+
+describe('les anciens élèves enseignent', () => {
+  it('trente affirmations après le dernier diplôme, un jour sur deux, avec leur explication', () => {
+    const s = newGame()
+    s.content.counters['eleve:cours'] = 7
+    s.totalDays = 40
+    expect(currentClaim(s)).toBeNull() // en cours de formation, même tout en bas des niveaux
+    s.content.counters['eleve:cours'] = PUPILS.length * LESSONS
+    s.content.counters['eleve:jour'] = 40
+    expect(claimWaiting(s)).toBe(false)
+    s.totalDays = 42
+    announceMonitors(s); announceMonitors(s)
+    expect(s.news).toHaveLength(1)
+    const gems = s.gems
+    expect(judge(s, !CLAIMS[0].claim.right)).toMatchObject({ ok: false, gems: 0 })
+    expect(judge(s, true)).toBeNull()
+    for (let i = 1; i < CLAIMS.length; i++) { s.totalDays += 2; expect(judge(s, CLAIMS[i].claim.right)!.ok, CLAIMS[i].key).toBe(true) }
+    s.totalDays += 2
+    expect([claimsDone(s), claimsRight(s), currentClaim(s), judge(s, true)]).toEqual([30, 29, null, null])
+    expect(s.gems - gems).toBe(29 * CLAIM_GEMS + 5 * MONITOR_GEMS)
+  })
+  it('autant de justes que de faux, sans ordre à deviner', () => {
+    expect(Object.keys(MONITORS)).toEqual(PUPILS.map((p) => p.id))
+    expect(CLAIMS.filter((c) => c.claim.right).length).toBe(15)
+    expect(new Set(CLAIMS.map((c) => c.claim.title)).size).toBe(CLAIMS.length)
+    expect(CLAIMS.some((c, i) => i > 3 && [1, 2, 3, 4].every((k) => CLAIMS[i - k].claim.right === c.claim.right))).toBe(false)
   })
 })
 
