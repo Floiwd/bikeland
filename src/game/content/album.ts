@@ -5,6 +5,7 @@ import { ENCOUNTERS } from './encounters'
 import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
 import { LEAP_BOOK, bestOf } from './leap'
+import { dozers, jumpedOver } from './wheelJumps'
 import { WHEEL_BOOK, riderBest } from './wheelRiders'
 import { RACE_BOOK, RACE_M, raceBest } from './wheelRaces'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
@@ -139,6 +140,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'coudes', name: 'Coude à coude', found: (s, k) => raceBest(s, k) > 0,
     note: `En « Roue libre », les champions t’attendent l’un après l’autre pour une course de ${RACE_M} mètres. Ils roulent à côté de toi.`,
     items: RACE_BOOK.map((x) => ({ key: x.id, name: x.name, img: 'coureurs/' + x.id, hint: x.rank === 1 ? 'La première course' : `La course numéro ${x.rank}`, back: (s: GameState) => `« ${x.text} » Ton meilleur temps : ${(raceBest(s, x.id) / 10).toLocaleString('fr-FR')} secondes.` })),
+  },
+  {
+    id: 'sautes', name: 'Sautés en roue libre', found: (s, k) => jumpedOver(s, k) > 0,
+    note: 'Sur la pente du jour, en « Roue libre », des animaux font la sieste derrière les bosses. Passe-leur par-dessus, sans les réveiller.',
+    items: dozers().map((d) => ({ key: d.id, name: d.name, img: 'animaux/' + d.id, hint: 'Endormi derrière une bosse', back: (s: GameState) => `${d.tale} ${jumpedOver(s, d.id) > 1 ? `${jumpedOver(s, d.id)} sauts en tout.` : 'Un saut.'}` })),
   },
   {
     id: 'carnets', name: 'Carnets de roue libre', found: (s, k) => { const [id, at] = k.split(':'); return riderBest(s, id) >= Number(at) },

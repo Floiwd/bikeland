@@ -1,7 +1,8 @@
 // « Roue libre », la suite : le record, et les photos que les champions ont laissées au bord de la pente, là où ils se sont arrêtés.
 import type { GameState } from '../state'
 import { AUTOGRAPHS } from './autographs'
-import { hills, type Bike, type Line } from './freewheel'
+import { DOZER_KINDS, keepJumps } from './wheelJumps'
+import { hills, withDozers, type Bike, type Line } from './freewheel'
 import { PISTES, STYLE, WORLD_ID, elementById, type Level } from '../data'
 import { tip } from './tips'
 
@@ -43,10 +44,10 @@ export const WHEEL_WORDS: { from: number; lines: string[] }[] = [
 ]
 /** Le relief du jour, sur cette montagne. */
 export const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
-export const slopeToday = (day: number) => hills(day, WORLD_ID)
+export const slopeToday = (day: number) => withDozers(hills(day, WORLD_ID), day, DOZER_KINDS)
 
 /** Le défi du jour : un seul par jour, de plus en plus relevé à mesure que l'on en réussit. */
-export type Feat = Pick<Bike, 'clean' | 'longest' | 'best' | 'sun'> & { distance: number }
+export type Feat = Pick<Bike, 'clean' | 'longest' | 'best' | 'sun' | 'over'> & { distance: number }
 export const DARE_GEMS = 2
 const DARE_STEP = 5 // défis réussis avant que la barre monte
 const DARES: { goals: number[]; say: (n: number) => string; got: (f: Feat) => number; score: (n: number) => string }[] = [
@@ -55,6 +56,7 @@ const DARES: { goals: number[]; say: (n: number) => string; got: (f: Feat) => nu
   { goals: [0.8, 0.9, 1.1, 1.2], say: (n) => `un saut de ${n.toLocaleString('fr-FR')} seconde`, got: (f) => Math.floor(f.longest * 10) / 10, score: (n) => `${n.toLocaleString('fr-FR')} s` },
   { goals: [1, 2, 3, 4], say: (n) => `${n} rayon${n > 1 ? 's' : ''} de soleil`, got: (f) => f.sun, score: (n) => `${n}` },
   { goals: [2, 3, 4, 5], say: (n) => `${n} réceptions parfaites de suite`, got: (f) => f.best, score: (n) => `${n}` },
+  { goals: [3, 5, 7, 9], say: (n) => `${n} animaux sautés`, got: (f) => f.over.length, score: (n) => `${n}` },
 ]
 export interface WheelDare { text: string; done: boolean; met: (f: Feat) => boolean; score: (f: Feat) => string }
 /** Vrai le jour d'une descente et le lendemain. */
@@ -71,6 +73,7 @@ export function finishWheel(s: GameState, feat: Feat): WheelEnd {
   const passed = POSTS.filter((p) => p.at <= d && !isPassed(s, p.id)).map(({ id, say }) => ({ id, name: postName(id), say })), gems = passed.length * PASS_GEMS + (won ? DARE_GEMS : 0)
   if (won) { c['roue-defi-jour'] = today(s) + 1; c['roue-defis'] = daresMet(s) + 1 }
   for (const p of passed) c['roue:' + p.id] = 1
+  keepJumps(s, feat.over)
   c['roue-descentes'] = n + 1
   c['roue-jour'] = today(s) + 1
   if (record) c['roue-record'] = d

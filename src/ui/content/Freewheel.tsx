@@ -4,6 +4,7 @@ import { FIRE, KNACKS, METER, RUN_TIME, STEP, SUN_TIME, daylight, heightAt, mete
 import { DARE_GEMS, PASS_GEMS, POSTS, STARS_AT, RIDE_GEMS, elementName, rides, slopeOf, slopeToday, type Ride, today, wheelDare, type Feat, type WheelDare, isPassed, nextPost, postName, wheelBest, wheelRuns, type WheelEnd } from '../../game/content/freewheelRun'
 import { PUMPERS } from '../../game/content/pump'
 import { GHOST_EVERY, RACE_GEMS, RACE_M, raceBest, raceNext, raceSlope, raceTrace, type Race, type RaceEnd } from '../../game/content/wheelRaces'
+import { dozers } from '../../game/content/wheelJumps'
 import { RIDER_WAY, pickRider, riderBest, wheelRider, type WheelRider } from '../../game/content/wheelRiders'
 import { SHAPERS } from '../../game/content/shapers'
 import { WORLD_ID } from '../../game/data'
@@ -48,7 +49,8 @@ function Slope({ land, race, onRace, ride, name, rider, best, dare, onEnd }: { l
     const sky = load(`${art}thumb-${WORLD_ID}.webp`), soil = load(art + 'boue.webp'), bike = load(contentImg(`eleves/${rider}-roule`)), sign = load(contentImg('panneau')), star = load(contentImg('ico-star')), sun = load(contentImg('ico-soleil')), arch = load(contentImg('arrivee'))
     const faces = POSTS.map((p) => load(contentImg('coureurs/' + p.id)))
     const built = ride?.elements.map((id) => ({ name: elementName(id), img: load(contentImg(id)) })) ?? []
-    const foe = race && raceTrace(land, race.rank), face = race && load(contentImg('coureurs/' + race.id)), ghost = ghosts.get(name), old = foe?.path ?? ghost?.path, shade = load(contentImg(`eleves/${race ? (rider === 'bastien' ? 'aldebert' : 'bastien') : ghost?.rider ?? rider}-roule`)), path: number[] = [], caught = new Set<number>()
+    const naps = land.dozers.length ? dozers().map((d) => load(contentImg('animaux/' + d.id))) : [], foe = race && raceTrace(land, race.rank), face = race && load(contentImg('coureurs/' + race.id)), ghost = ghosts.get(name), old = foe?.path ?? ghost?.path, shade = load(contentImg(`eleves/${race ? (rider === 'bastien' ? 'aldebert' : 'bastien') : ghost?.rider ?? rider}-roule`)), path: number[] = [], caught = new Set<number>()
+    let startled = { who: -1, at: 0 }
     let frame = 0, before = 0, owed = 0, steps = 0, zoom = 0.8, camY = b.y, tilt = 0, said = 0, shown = -1, post = 0, passed = 0, over = false, beaten = !!race || best === 0, won = !aim || aim.done
     const tell = (text: string, good: boolean) => setSay({ n: ++said, text, good })
     const draw = (dt: number) => {
@@ -94,6 +96,14 @@ function Slope({ land, race, onRace, ride, name, rider, best, dare, onEnd }: { l
         g.save(); g.beginPath(); g.arc(px, y - s * 0.72, r, 0, 7); g.fillStyle = '#fffaf0'; g.fill(); g.clip()
         g.drawImage(faces[i], px - r, y - s * 0.72 - r, r * 2, r * 2); g.restore()
       })
+      for (let i = Math.max(0, b.met - 2); i < land.dozers.length; i++) { // l'animal qui dort derrière la crête
+        const d = land.dozers[i], px = X(d.x), art = naps[d.kind]
+        if (px > W + 80) break
+        if (px < -80 || !ok(art)) continue
+        const s = Math.max(44, 78 * k), h = (s * art.naturalHeight) / art.naturalWidth, big = Math.min(1, s * 1.15 / h), since = (steps - startled.at) / 80
+        const lift = i === startled.who && since < 1 ? Math.sin(Math.PI * since) * 110 * k : 0 // réveillé, il fait un bond de côté
+        g.drawImage(art, px - (s * big) / 2, Y(heightAt(land, d.x)) - h * big * 0.94 - lift, s * big, h * big)
+      }
       if (ok(sun)) for (let i = Math.max(0, b.seen - 3); i < land.suns.length; i++) { // les rayons encore à prendre
         const p = land.suns[i], px = X(p.x)
         if (px > W + 60) break
@@ -120,13 +130,14 @@ function Slope({ land, race, onRace, ride, name, rider, best, dare, onEnd }: { l
       before = now; owed += dt
       while (owed >= STEP && !over) {
         owed -= STEP
-        const up = b.flying, lit = b.sun, how = step(land, b, hold.current)
+        const up = b.flying, lit = b.sun, jumped = b.over.length, met = b.met, how = step(land, b, hold.current)
         if (steps++ % GHOST_EVERY === 0) path.push(b.x, b.y)
         if (!up && b.flying && hold.current === false) sfx('jump', 0.35)
         if (how) {
           tell(how === 'parfait' && b.row >= FIRE ? `En feu ! ×${b.row}` : SAY[how], how === 'parfait')
           sfx(how === 'parfait' ? 'land' : how === 'bien' ? 'tap' : 'crash', how === 'dur' ? 0.5 : 1); if (how !== 'bien') haptic(how === 'parfait' ? 'light' : 'success')
         }
+        if (b.met > met) { const d = dozers()[land.dozers[met].kind]; if (b.over.length > jumped) { tell(`Par-dessus ${d.over} !`, true); sfx('bell', 0.6); haptic('light') } else { startled = { who: met, at: steps }; tell('Pardon !', false); sfx('tap') } }
         if (b.sun > lit) { caught.add(b.seen - 1); tell(race ? 'Soleil ! De l’élan' : `Soleil ! +${SUN_TIME} s`, true); sfx('coin'); haptic('light') }
         const far = meters(b)
         if (b.mark > passed) { passed = b.mark; tell(`${built[land.marks[b.mark - 1].at].name} !`, true) }
@@ -142,7 +153,7 @@ function Slope({ land, race, onRace, ride, name, rider, best, dare, onEnd }: { l
         const far = meters(b)
         if (race) return finish.current(far >= RACE_M ? b.time : null, RACE_M - far)
         if (far > (ghosts.get(name)?.far ?? 0)) ghosts.set(name, { far, path, rider })
-        return end.current({ distance: far, clean: b.clean, longest: b.longest, best: b.best, sun: b.sun })
+        return end.current({ distance: far, clean: b.clean, longest: b.longest, best: b.best, sun: b.sun, over: b.over })
       }
       frame = requestAnimationFrame(tick)
     }
