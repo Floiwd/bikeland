@@ -6,7 +6,7 @@ import { ALBUM, albumReady, pageCount, type AlbumPage } from './album'
 export const SHELVES: { id: string; name: string; pages: string[] }[] = [
   { id: 'parc', name: 'Le parc', pages: ['elements', 'combos', 'batiments', 'souvenirs', 'capsule', 'visiteurs', 'partenaires', 'fetes'] },
   { id: 'carte', name: 'Sur la carte', pages: ['habitues', 'animaux', 'surprises', 'objets', 'excuses', 'surmesure', 'groupes', 'duos', 'mots', 'nuits'] },
-  { id: 'jouer', name: 'À jouer', pages: ['descente', 'roue', 'coudes', 'sautes', 'carnets', 'serviettes', 'parfums', 'tablees', 'chansons', 'coffres', 'confidences', 'lumiere', 'eleves', 'moniteurs', 'titres', 'cliches', 'ciel', 'cris', 'loge', 'jouets', 'accuses', 'mur'] },
+  { id: 'jouer', name: 'À jouer', pages: ['descente', 'roue', 'coudes', 'sautes', 'carnets', 'serviettes', 'parfums', 'tablees', 'chansons', 'coffres', 'confidences', 'lumiere', 'gravures', 'eleves', 'moniteurs', 'titres', 'cliches', 'ciel', 'cris', 'loge', 'jouets', 'accuses', 'mur'] },
   { id: 'champions', name: 'Champions', pages: ['stars', 'podiums', 'dedicaces', 'voyages', 'farfelus'] },
   { id: 'recits', name: 'Récits', pages: ['histoires', 'evenements', 'enquetes', 'etiquettes', 'cartes', 'visites', 'memoires', 'derailleur', 'saga'] },
 ]
