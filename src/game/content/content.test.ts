@@ -187,6 +187,7 @@ import { CHRONICLES_6 } from './chronicles6'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { SAGAS, sagaTalk } from './sagaEchoes'
+import { ALL_NOTES, NOTES as MOTS, NOTES_END, NOTES_END_GEMS, NOTE_GEMS, NOTE_MISS_GEMS, deliver, noteChoices, noteSent, noteToday, notesSent } from './littleNotes'
 import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
 import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, teaser, tellLegends } from './legends'
 import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
@@ -3609,6 +3610,54 @@ describe('habitués', () => {
       said.add(t.text)
     }
     expect([said.size, s.gems - gems]).toEqual([18, 18]) // leurs dix-huit mots d’après, sans répétition
+  })
+})
+
+describe('petits mots des habitués', () => {
+  it('sur chaque montagne : deux mots écrits et deux reçus par chacun, sans nommer personne', () => {
+    for (const [w, list] of Object.entries(ALL_NOTES)) {
+      expect(list).toHaveLength(12)
+      const people = [...new Set(list.map((n) => n.from))]
+      expect(people, w).toHaveLength(6)
+      for (const id of people) {
+        expect([list.filter((n) => n.from === id).length, list.filter((n) => n.to === id).length], id).toEqual([2, 2])
+        for (const n of list) expect(n.text.toLowerCase().includes(n.to), n.text).toBe(false)
+      }
+      for (const n of list) {
+        expect(n.from).not.toBe(n.to)
+        expect(n.text.length, n.text).toBeLessThanOrEqual(130)
+        expect(n.back.length, n.back).toBeLessThanOrEqual(130)
+        expect(n.text + n.back).not.toMatch(/['"«»]/)
+      }
+      expect(exists(NOTES_END[w as 'alpes'].img)).toBe(true)
+    }
+    MOTS.forEach((n, i) => {
+      const ids = noteChoices(i).map((x) => x.id)
+      expect(new Set(ids).size, `mot ${i}`).toBe(3)
+      expect(ids).toContain(n.to); expect(ids).not.toContain(n.from)
+    })
+    for (const at of [0, 1, 2]) expect(MOTS.filter((n, i) => noteChoices(i)[at].id === n.to).length).toBeGreaterThanOrEqual(2)
+  })
+  it('après les six histoires : un par jour, puis la table des six, puis les mots d’après', () => {
+    const s = newGame()
+    s.totalDays = 40
+    for (const x of REGULARS.slice(1)) s.content.counters['habitue:' + x.id] = 5
+    expect(noteToday(s)).toBe(-1)
+    s.content.counters['habitue:' + REGULARS[0].id] = 5
+    const start = s.gems
+    for (let d = 0; d < 12; d++, s.totalDays++) {
+      const i = noteToday(s)
+      expect(MOTS[i].from).toBe(regularToday(s)!.id)
+      const right = MOTS[i].to, id = d ? right : noteChoices(i).find((x) => x.id !== right)!.id
+      const r = deliver(s, i, id)!
+      expect([r.ok, r.end, noteSent(s, i)]).toEqual([d > 0, d === 11, true])
+      expect(deliver(s, i, right)).toBeNull()
+      expect(noteToday(s)).toBe(-1)
+    }
+    expect([notesSent(s), s.gems - start]).toEqual([12, NOTE_MISS_GEMS + 11 * NOTE_GEMS + NOTES_END_GEMS])
+    expect(s.content.journal[0].title).toBe(NOTES_END.alpes.title)
+    expect([noteToday(s), regularToday(s)]).not.toContain(null)
+    expect(noteToday(s)).toBe(-1)
   })
 })
 
