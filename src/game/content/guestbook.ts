@@ -64,7 +64,7 @@ const T: Template[] = [
   { id: 'spirale', stars: 5, text: 'La spirale en bois donne le tournis juste ce qu’il faut.', when: (s) => element(s, 'spirale') },
   { id: 'jumps', stars: 4, text: 'Des sauts partout. Mon chirurgien vous passe le bonjour.', when: (s) => open(s).flatMap((p) => s.pistes[p.id].slots).filter((e) => e && STYLE[e] === 'saut').length >= 4 },
   { id: 'dog', stars: 5, text: 'Votre chien Dérailleur a dormi sur mes gants tout l’après-midi. Je n’ai pas osé les reprendre.', when: (s) => !!s.content.flags.mascotte, weight: 2 },
-  { id: 'b-glacier', stars: 4, text: 'Deux boules après la noire : la meilleure récupération connue de la science.', when: (s) => isBuilt(s, 'glacier') },
+  { id: 'b-glacier', stars: 4, text: 'Deux boules après la rouge : la meilleure récupération connue de la science.', when: (s) => isBuilt(s, 'glacier') },
   { id: 'b-photo', stars: 5, text: 'La photo de mon saut est au-dessus de la cheminée. Ma femme a choisi le cadre, et le grenier.', when: (s) => isBuilt(s, 'photo') },
   { id: 'b-airbag', stars: 5, text: 'Vingt-trois chutes sur l’airbag, zéro bleu. Je recommande cette façon d’échouer.', when: (s) => isBuilt(s, 'airbag') },
   { id: 'b-scene', stars: 4, text: 'Venu pour rouler, resté pour le concert, reparti sans voix.', when: (s) => isBuilt(s, 'scene') },

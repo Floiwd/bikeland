@@ -1,4 +1,5 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
+import { landmarksSeen } from './content/landmarks'
 import { toursDone } from './content/memoirs'
 import { excusesHeard } from './content/excuses'
 import { species } from './content/animals'
@@ -115,15 +116,19 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'objets5', title: 'Retrouve 5 objets perdus en touchant les riders', progress: (s) => [Math.min(5, LOST_ITEMS.filter((x) => isFound(s, x.id)).length), 5], money: 25000, gems: 15 },
   { id: 'animaux4', title: 'Photographie 4 animaux sauvages sur la carte', progress: (s) => [Math.min(4, species(s).length), 4], money: 20000, gems: 15 },
   { id: 'tresor', title: 'Retrouve le trésor de la carte déchirée', progress: (s) => [cluesFound(s), hunt.riddles.length], money: 50000, gems: 20 },
+  { id: 'lieux4', title: 'Touche 4 endroits du paysage', progress: (s) => [Math.min(4, landmarksSeen(s)), 4], money: 15000, gems: 10 },
   { id: 'excuses5', title: 'Écoute 5 excuses de riders tombés', progress: (s) => [Math.min(5, excusesHeard(s)), 5], money: 25000, gems: 15 },
   { id: 'farfelus4', title: 'Fais homologuer 4 records farfelus', progress: (s) => [Math.min(4, featsDone(s)), 4], money: 40000, gems: 15 },
   { id: 'annonces5', title: 'Réponds à 5 petites annonces de la gazette', progress: counter('annonces', 5), money: 40000, gems: 15 },
+  { id: 'coffre10', title: 'Trouve 10 objets au fond des coffres', progress: counter('coffre-n', 10), money: 30000, gems: 15 },
   { id: 'surprises6', title: 'Ramasse 6 objets posés au bord des pistes', progress: (s) => [Math.min(6, surprisesFound(s)), 6], money: 40000, gems: 15 },
   { id: 'course15', title: 'Organise 15 compétitions, et ouvre tous les formats', progress: (s) => [Math.min(15, s.content.counters.races ?? 0), 15], money: 90000, gems: 30 },
   { id: 'tresor2', title: 'Retrouve le deuxième trésor, sous le premier', progress: (s) => [secondClues(s), sequel.riddles.length], money: 80000, gems: 25 },
   { id: 'voyages6', title: 'Envoie le minibus du club vers 6 destinations', progress: (s) => [Math.min(6, tripsSeen(s)), 6], money: 60000, gems: 20 },
   { id: 'affiche1', title: 'Réussis une fête du parc : 3 bons choix sur 3', progress: (s) => [Math.min(1, posters(s).length), 1], money: 40000, gems: 15 },
   { id: 'eleves3', title: 'Mène 3 élèves jusqu’au diplôme', progress: (s) => [Math.min(3, graduates(s).length), 3], money: 60000, gems: 25 },
+  { id: 'pub3', title: 'Lance 3 campagnes de pub', progress: counter('campagnes', 3), money: 50000, gems: 20 },
+  { id: 'lieux12', title: 'Touche les 12 endroits du paysage', progress: (s) => [landmarksSeen(s), 12], money: 60000, gems: 20 },
   { id: 'animaux10', title: 'Photographie 10 espèces d’une même montagne', progress: (s) => [Math.min(10, species(s).length), 10], money: 70000, gems: 25 },
   { id: 'plaques8', title: 'Fais visser 8 plaques au départ des pistes', progress: (s) => [Math.min(8, plaquesTotal(s)), 8], money: 50000, gems: 20 },
   { id: 'clients12', title: 'Garde le souvenir de 12 clients mémorables', progress: (s) => [Math.min(12, clientsRemembered(s)), 12], money: 60000, gems: 20 },
@@ -135,6 +140,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'habitues6', title: 'Écoute les 6 histoires des habitués', progress: (s) => [storiesDone(s), 6], money: 80000, gems: 30 },
   { id: 'lettres6', title: 'Reçois une lettre à propos de chaque habitué', progress: (s) => [epiloguesRead(s).length, 6], money: 90000, gems: 30 },
   { id: 'nuits10', title: 'Vis 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsSeen(s)), 10], money: 70000, gems: 25 },
+  { id: 'lumiere5', title: 'Éclaire toutes les pistes', progress: (s) => [PISTES.filter((p) => s.pistes[p.id].lit).length, PISTES.length], money: 120000, gems: 30 },
   { id: 'eleves5', title: 'Mène tes 5 élèves jusqu’au diplôme', progress: (s) => [graduates(s).length, PUPILS.length], money: 150000, gems: 35 },
   { id: 'guide3', title: 'Obtiens 3 sapins au Guide des Sentiers', progress: counter('guide:record', 3), money: 60000, gems: 30 },
   { id: 'dedicaces9', title: 'Fais signer 9 coureurs après une course', progress: (s) => [Math.min(9, autographs(s).length), 9], money: 40000, gems: 20 },

@@ -113,7 +113,7 @@ export const LETTERS: Record<string, Mail> = {
     img: 'histoires/randonneurs', from: 'La compagnie des guides',
     good: [
       'Nous passons notre vie à monter. Personne ne nous avait dit que descendre était aussi bien.',
-      'Un de nos guides a proposé d’installer un refuge au bout de la noire. Il a déjà choisi sa chambre.',
+      'Un de nos guides a proposé d’installer un refuge au bout de la plus longue piste. Il a déjà choisi sa chambre.',
       'Le plus ancien de la compagnie a accroché son piolet au mur, et son casque de VTT à côté. À la même hauteur.',
     ],
     bad: 'La montagne nous a appris la patience. Votre organisation l’a mise à l’épreuve.',
