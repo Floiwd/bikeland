@@ -27,6 +27,7 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
+import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
@@ -2511,5 +2512,20 @@ describe('paroles de stars', () => {
     s.totalDays += 9
     expect(meetStar(s, 'star2')!.again).toBe(true)
     expect(s.gems).toBe(gems + 2 * STAR_GEMS)
+  })
+})
+
+describe('paroles de la foule', () => {
+  it('chaque groupe a six phrases, chaque service et chaque envie quatre, sans doublon', () => {
+    expect(Object.keys(GROUP_LINES).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+    for (const g of GROUPS) for (const n of g.needs) expect(WANTS[n], n).toBeDefined()
+    for (const l of Object.values(GROUP_LINES)) expect(l.length).toBeGreaterThanOrEqual(6)
+    for (const l of [...Object.values(AT_SERVICE), ...Object.values(WANTS)]) expect(l!.length).toBeGreaterThanOrEqual(4)
+    const all = [GROUP_LINES, AT_SERVICE, WANTS].flatMap((x) => Object.values(x).flat() as string[])
+    expect(new Set(all).size).toBe(all.length)
+    for (const l of all) expect(l.length, l).toBeLessThanOrEqual(100)
+  })
+  it('deux voisins du même groupe ne disent pas la même chose', () => {
+    expect(from(GROUP_LINES.colonie, { id: 7 })[0]).not.toBe(from(GROUP_LINES.colonie, { id: 8 })[0])
   })
 })
