@@ -1,3 +1,4 @@
+import { GESTURES, PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './gestures'
 import { BRAVOS } from './bravos'
 import { HOUSE_NAMES, houseName, houseStage, noteHouse } from './houseNames'
 import { COMBO_LINES, comboLine } from './comboLines'
@@ -66,7 +67,7 @@ import { ECHO_EVENTS } from './dayEvents3'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
-import { ELEMENT_MAX, MANAGER_MAX, TROPHIES } from '../progress'
+import { ELEMENT_MAX, GEM_PERKS, MANAGER_MAX, TALENTS, TROPHIES } from '../progress'
 import { VOICES, starReview } from './starReviews'
 import { MILESTONES, checkMilestones, milestoneImg } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
@@ -2450,5 +2451,19 @@ describe('mots des objectifs', () => {
     const lines = Object.values(BRAVOS)
     expect(new Set(lines).size).toBe(lines.length)
     for (const l of lines) expect(l.length, l).toBeLessThanOrEqual(100)
+  })
+})
+
+describe('petits gestes', () => {
+  it('chaque geste a sa phrase, stable quelques secondes', () => {
+    const lines = Object.values(GESTURES).flat()
+    expect(new Set(lines).size).toBe(lines.length)
+    for (const l of lines) expect(l.length, l).toBeLessThanOrEqual(90)
+    expect(Object.keys(TALENT_LINES).sort()).toEqual(TALENTS.map((t) => t.id).sort())
+    expect(Object.keys(PERK_LINES).sort()).toEqual(GEM_PERKS.map((p) => p.id).sort())
+    for (const e of ELEMENTS) expect(GESTURES[elementGesture(e.id)], e.id).toBeTruthy()
+    for (const b of Object.values(BUILDINGS)) for (const u of b.upgrades) expect(gesture(upgradeGesture(u.id))).toBeTruthy()
+    expect(gesture('repare', 10000)).toBe(gesture('repare', 14000))
+    expect(gesture('repare', 10000)).not.toBe(gesture('repare', 15000))
   })
 })
