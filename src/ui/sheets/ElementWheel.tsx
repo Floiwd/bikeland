@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ELEMENTS, PISTES, STYLE, STYLE_NAME, type Style } from '../../game/data'
 import * as sim from '../../game/sim'
+import { haptic } from '../haptics'
 import { useEngine } from '../context'
 import { ART, eur, icon } from '../format'
 import { Backdrop } from '../common/Backdrop'
@@ -31,16 +32,24 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
   const comboIn = (st: Style) => all.some((el) => STYLE[el.id] === st && !locked(el) && preview(el.id).combo)
   const [style, setStyle] = useState<Style>(() => styles.find(comboIn) ?? styles[0])
   const els = all.filter((el) => STYLE[el.id] === style)
-  const R = els.length > 4 ? 122 : 112
-  const x = Math.max(R + 50, Math.min(window.innerWidth - R - 50, sel.sx))
-  const y = Math.max(R + 120, Math.min(window.innerHeight - R - 120, sel.sy))
+  // ovale : tient entre les bords d'un petit écran, sous le bandeau du haut et au-dessus de la barre du bas
+  const [top, bottom] = useState(() => [
+    document.querySelector('.hud-row.small')?.getBoundingClientRect().bottom ?? 100,
+    document.querySelector('nav.bar')?.getBoundingClientRect().top ?? window.innerHeight - 90,
+  ])[0]
+  const rx = Math.min(els.length > 4 ? 122 : 112, window.innerWidth / 2 - 51)
+  // à cinq, les deux cartes du bas remontent vers les styles : on allonge l'ovale
+  const ry = els.length > 4 ? 152 : 124
+  const low = els.length === 5 ? ry * 0.81 : ry
+  const x = Math.max(rx + 50, Math.min(window.innerWidth - rx - 50, sel.sx))
+  const y = Math.max(top + ry + 52, Math.min(bottom - low - 52, sel.sy))
   return (
     <>
       <Backdrop className="wheel-backdrop" onClose={() => e.select(null)} />
       <div className="wheel" style={{ left: x, top: y }}>
         <div className="wheel-styles" role="tablist" aria-label={piste.name}>
           {styles.map((st) => (
-            <button key={st} role="tab" aria-selected={st === style} className={st + (st === style ? ' on' : '')} onClick={() => setStyle(st)}>
+            <button key={st} role="tab" aria-selected={st === style} className={st + (st === style ? ' on' : '')} onClick={() => { haptic('light'); setStyle(st) }}>
               {STYLE_NAME[st]}{comboIn(st) && <i aria-label="combo possible" />}
             </button>
           ))}
@@ -52,12 +61,12 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
           const pv = preview(el.id)
           return (
             <button key={el.id} className={'wheel-item' + (!afford ? ' poor' : '') + (pv.combo && !lock ? ' combo' : '')}
-              style={{ transform: `translate(${Math.cos(a) * R}px, ${Math.sin(a) * R}px)`, animationDelay: `${i * 18}ms` }}
+              style={{ transform: `translate(${Math.cos(a) * rx}px, ${Math.sin(a) * ry}px)`, animationDelay: `${i * 18}ms` }}
               onClick={() => e.buyElement(sel.pisteId, sel.slot, el.id)}>
               {pv.combo && !lock && <i className="combo-tag">COMBO</i>}
               <img src={`${ART}${el.id}.png`} alt="" />
               <b>{el.name}</b>
-              {lock ? <span className="wheel-lock"><img src={icon('cadenas')} alt="" />Niveau {el.parkLevel}</span> : <span>{eur(el.cost)} · <strong>{pv.gain >= 0 ? `+${pv.gain}` : pv.gain}</strong></span>}
+              {!lock && !afford ? <span>manque {eur(Math.ceil(el.cost - e.state.money))}</span> : lock ? <span className="wheel-lock"><img src={icon('cadenas')} alt="" />Niveau {el.parkLevel}</span> : <span>{eur(el.cost)} · <strong>{pv.gain >= 0 ? `+${pv.gain}` : pv.gain}</strong></span>}
             </button>
           )
         })}

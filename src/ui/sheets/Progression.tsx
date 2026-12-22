@@ -161,7 +161,7 @@ export function Bookings() {
   return (
     <>
       <h3 className="section">Réservations de groupes</h3>
-      <p className="muted small">{bookingMax(s)} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>
+      {s.bookings.offers.length > 0 && <p className="muted small">{bookingMax(s)} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>}
       {[...today, ...next].map((b) => (
         <p key={b.id} className="event-box"><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</p>
       ))}
@@ -177,7 +177,7 @@ export function Bookings() {
           </li>
         ))}
       </ul>
-      {s.bookings.offers.length === 0 && next.length === 0 && <p className="muted small">Pas de demande pour l’instant. De nouveaux groupes écrivent chaque matin.</p>}
+      {s.bookings.offers.length === 0 && next.length === 0 && <p className="muted small">Aucune demande aujourd’hui. De nouveaux groupes écrivent chaque matin.</p>}
     </>
   )
 }
