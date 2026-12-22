@@ -147,7 +147,8 @@ import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } f
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
-import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
+import { VISITS, VISIT_GEMS, invited, payVisit, visitKey, visited } from './visits'
+import { CARD_EVERY, CARD_GEMS, HEIRS, LATER_CARDS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
 import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autographs'
 import places from '../saisons.json'
 import { PARTY_DAY, PARTY_GEMS, PUBLICS, SLOTS, nextPublic, partyReport, planParty, posters, preparing, programReady, tickParty } from './festival'
@@ -1388,6 +1389,24 @@ describe('cartes des anciens parcs', () => {
     }
     expect(seen).toBe(12)
     expect(s.gems - gems).toBe(3 * (3 * CARD_GEMS + LAST_CARD_GEMS))
+  })
+  it('après la quatrième carte, une seule visite par parc, gardée dans l’album', () => {
+    const s = newGame(), gems = s.gems
+    s.prestige.count = 7
+    s.content.counters['carte:1'] = 3
+    expect(payVisit(s, 1, 0)).toBeNull()
+    s.content.counters['carte:1'] = s.content.counters['carte:7'] = 4
+    expect(payVisit(s, 1, 5)).toBeNull()
+    expect(payVisit(s, 1, 1)!.visit).toBe(VISITS.Huguette.ways[1])
+    expect(payVisit(s, 1, 0)).toBeNull()
+    expect(formerParks(s).filter((p) => invited(s, p)).map((p) => p.no)).toEqual([7]) // la même personne, l’autre parc
+    expect(payVisit(s, 7, 0)).not.toBeNull()
+    expect([0, 1].map((w) => visited(s, visitKey(HEIRS[0], w)))).toEqual([true, true])
+    expect(s.gems - gems).toBe(2 * VISIT_GEMS)
+    expect(formerParks(s).find((p) => p.no === 7)!.cards).toEqual(LATER_CARDS[0])
+    expect(Object.keys(VISITS)).toEqual(HEIRS.map((h) => h.name))
+    expect(LATER_CARDS.length).toBe(HEIRS.length)
+    expect(new Set([...HEIRS.map((h) => h.cards), ...LATER_CARDS].flat()).size).toBe(8 * HEIRS.length)
   })
   it('repreneurs : dessins présents, textes tous différents, noms de parc retrouvés', () => {
     for (const h of HEIRS) expect(files.has(`/public/art/${h.img}.png`), h.img).toBe(true)

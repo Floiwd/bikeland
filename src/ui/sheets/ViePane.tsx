@@ -34,6 +34,8 @@ import { attempt, featsOpen } from '../../game/content/feats'
 import { readyToGo, tripsOpen } from '../../game/content/trips'
 import { duel } from '../../game/content/duel'
 import { hosting } from '../../game/content/hosting'
+import { formerParks } from '../../game/content/heirs'
+import { invited } from '../../game/content/visits'
 import { casesClosed, openCase } from '../../game/content/mystery'
 
 export function ViePane() {
@@ -45,6 +47,8 @@ export function ViePane() {
     const todo = { star: !!hosting(s)?.scene, enquete: !!openCase(s), fete: (preparing(s) && !programReady(s)) || freshParty(s)?.day === s.totalDays, guide: inspection(s) && !unmasked(s), chien: hasDog(s) && !caredToday(s), eleve: lessonWaiting(s), tresor: !!riddle(s), animal: !!sighting(s), duel: true, record: !!attempt(s), voyage: readyToGo(s) }
     return [...(['fete', 'guide', 'star', 'enquete', 'eleve', 'chien', 'tresor', 'animal', 'duel', 'voyage', 'record'] as const)].sort((a, b) => Number(todo[b]) - Number(todo[a]))
   })
+  // une invitation à rendre visite remonte la section, le temps de cette ouverture
+  const [asked] = useState(() => formerParks(s).some((p) => invited(s, p)))
   const empty = !hasDog(s) && parkLevel(s) < FAUNA_LEVEL && !currentPupil(s) && !lessonsDone(s) && !preparing(s) && !freshParty(s) && !hasMap(s) && !duel(s) && !hosting(s) && !openCase(s) && !casesClosed(s) && !featsOpen(s) && !tripsOpen(s) && !c.gazette.length && !c.guestbook.length && !c.journal.length && !c.yearbook.length
   const cards = { star: <Hosting engine={e} />, enquete: <Mystery engine={e} />, fete: <Party engine={e} />, duel: <Duel engine={e} />, chien: <Dog engine={e} />, tresor: <Treasure engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <Pupils engine={e} />, record: <Feats engine={e} />, voyage: <Trips engine={e} /> }
   return (
@@ -53,11 +57,12 @@ export function ViePane() {
       <Games engine={e} />
       <Outings engine={e} />
       <FreewheelCall engine={e} />
+      {asked && <FormerParks engine={e} />}
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
       {empty && <div className="event-box with-scene calm"><img src={contentImg('histoires/carnet')} alt="" /><p><b>Une page blanche</b> · Les premières histoires du parc s’écriront ici : avis des visiteurs, gazette, rencontres.</p></div>}
       <Crew engine={e} />
       <Gazette engine={e} />
-      <FormerParks s={s} />
+      {!asked && <FormerParks engine={e} />}
       <Guestbook s={s} />
       <Epilogues s={s} />
       <Journal s={s} />

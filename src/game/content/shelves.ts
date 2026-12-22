@@ -8,7 +8,7 @@ export const SHELVES: { id: string; name: string; pages: string[] }[] = [
   { id: 'carte', name: 'Sur la carte', pages: ['habitues', 'animaux', 'surprises', 'objets', 'excuses', 'groupes', 'duos', 'nuits'] },
   { id: 'jouer', name: 'À jouer', pages: ['descente', 'roue', 'coudes', 'sautes', 'carnets', 'eleves', 'titres', 'cliches', 'ciel', 'cris', 'loge', 'jouets', 'accuses', 'mur'] },
   { id: 'champions', name: 'Champions', pages: ['stars', 'podiums', 'dedicaces', 'voyages', 'farfelus'] },
-  { id: 'recits', name: 'Récits', pages: ['histoires', 'evenements', 'enquetes', 'cartes', 'memoires', 'saga'] },
+  { id: 'recits', name: 'Récits', pages: ['histoires', 'evenements', 'enquetes', 'cartes', 'visites', 'memoires', 'saga'] },
 ]
 export const shelfPages = (id: string): AlbumPage[] => SHELVES.find((x) => x.id === id)!.pages.map((p) => ALBUM.find((a) => a.id === p)!)
 export const shelfReady = (s: GameState, id: string) => shelfPages(id).filter((p) => albumReady(s, p)).length

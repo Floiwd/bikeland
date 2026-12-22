@@ -5,6 +5,8 @@ import { ENCOUNTERS } from './encounters'
 import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
 import { LEAP_BOOK, bestOf } from './leap'
+import { HEIRS } from './heirs'
+import { VISITS, visitKey, visited } from './visits'
 import { FIRST_CARDS, PENPALS, POSTCARDS, cardSays, cardsFrom, penName } from './postcards'
 import { dozers, jumpedOver } from './wheelJumps'
 import { WHEEL_BOOK, riderBest } from './wheelRiders'
@@ -111,6 +113,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'surprises', name: 'Posé là', found: (s, k) => found(s, k),
     note: 'Un jour sur deux, vers 10 h, quelque chose attend au bord d’une piste. Cherche sur la carte et touche l’objet.',
     items: HERE.map((x) => ({ key: x.id, name: x.name, img: 'surprises/' + x.id, hint: x.world ? 'Seulement sur cette montagne' : 'Au bord d’une piste', back: `${x.found} ${x.after}` })),
+  },
+  {
+    id: 'visites', name: 'Chez les repreneurs', found: (s, k) => visited(s, k),
+    note: 'Quand un repreneur a envoyé ses quatre cartes, il t’invite. Ce que tu apportes change la visite.',
+    items: HEIRS.flatMap((h) => VISITS[h.name].ways.map((v, i) => ({ key: visitKey(h, i), name: v.title, img: h.img, hint: `Une visite chez ${h.name}`, back: v.text }))),
   },
   {
     id: 'cartes', name: 'Cartes postales', found: (s, k) => { const [w, n] = k.split(':'); return cardsFrom(s, w as WorldId) > Number(n) },
