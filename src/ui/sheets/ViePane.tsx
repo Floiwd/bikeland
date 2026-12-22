@@ -6,6 +6,7 @@ import { Crew } from '../content/Crew'
 import { Dog } from '../content/Dog'
 import { Games } from '../content/Games'
 import { Outings } from '../content/Outings'
+import { FreewheelCall } from '../content/Freewheel'
 import { Duel } from '../content/Duel'
 import { Hosting } from '../content/Hosting'
 import { Mystery } from '../content/Mystery'
@@ -51,6 +52,7 @@ export function ViePane() {
       <Rounds engine={e} />
       <Games engine={e} />
       <Outings engine={e} />
+      <FreewheelCall engine={e} />
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
       {empty && <div className="event-box with-scene calm"><img src={contentImg('histoires/carnet')} alt="" /><p><b>Une page blanche</b> · Les premières histoires du parc s’écriront ici : avis des visiteurs, gazette, rencontres.</p></div>}
       <Crew engine={e} />

@@ -35,6 +35,8 @@ import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, f
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
+import { RUN_TIME, hills, meters, slopeAt, start, step, type Bike } from './freewheel'
+import { POSTS, PASS_GEMS, WHEEL_WORDS, finishWheel, inviteWheel, isPassed, nextPost, wheelBest } from './freewheelRun'
 import { SHELVES, albumTotal, firstShelf, shelfReady } from './shelves'
 import { TOY_TALES, toldToy } from './toys'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
@@ -1931,6 +1933,33 @@ describe('le colis volant', () => {
     s.content.counters['colis-jour'] = NaN
     expect(parcelWait(s)).toBe(0)
     for (const t of POSTED.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+})
+
+describe('la roue libre', () => {
+  it('savoir quand appuyer porte plus loin que ne rien faire ou tout écraser, quel que soit le relief', () => {
+    const run = (day: number, heavy: (b: Bike, slope: number) => boolean) => { const h = hills(day), b = start(h); while (b.time < RUN_TIME) step(h, b, heavy(b, slopeAt(h, b.x))); return meters(b) }
+    for (let day = 0; day < 12; day++) {
+      const idle = run(day, () => false), all = run(day, () => true), smart = run(day, (_b, slope) => slope > 0.05)
+      expect(idle, String(day)).toBeLessThan(700)
+      expect(all).toBeLessThan(900)
+      expect(smart).toBeGreaterThan(all + 80)
+      expect([idle, all, smart].every(Number.isFinite)).toBe(true)
+      expect(idle).toBeGreaterThan(POSTS[0].at) // même au premier essai, une photo
+    }
+  })
+  it('dix-huit photos de champions, une récompense chacune, une seule fois', () => {
+    expect(POSTS.map((p) => p.id).sort()).toEqual(AUTOGRAPHS.map((a) => a.id).sort())
+    POSTS.forEach((p, i) => { if (i) expect(p.at - POSTS[i - 1].at, p.id).toBeGreaterThanOrEqual(60); expect(p.say.length, p.say).toBeLessThanOrEqual(110) })
+    for (const l of WHEEL_WORDS.flatMap((w) => w.lines)) expect(l.length, l).toBeLessThanOrEqual(110)
+    const s = newGame(), gems = s.gems
+    expect(finishWheel(s, 660)).toMatchObject({ record: true, gems: 3 * PASS_GEMS })
+    expect(finishWheel(s, 655)).toMatchObject({ record: false, gems: 0, passed: [] })
+    expect(finishWheel(s, NaN).distance).toBe(0)
+    expect([s.gems - gems, wheelBest(s), nextPost(s)!.id, isPassed(s, 'tom')]).toEqual([3 * PASS_GEMS, 660, 'rafa', true])
+    s.news = []
+    s.totalDays = 3; inviteWheel(s)
+    expect(s.news).toHaveLength(0) // qui a déjà roulé n'a plus besoin d'invitation
   })
 })
 

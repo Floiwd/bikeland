@@ -28,6 +28,7 @@ import { tickCards } from './heirs'
 import { scheduleDog } from './dog'
 import { inviteDescent } from './descent'
 import { invitePlay } from './invites'
+import { inviteWheel } from './freewheelRun'
 import { tickDuel } from './duel'
 import { tickMystery } from './mystery'
 import { gazette, writeGazette } from './gazette'
@@ -73,6 +74,7 @@ export function contentStartDay(s: GameState) {
   announceTreasure(s)
   inviteDescent(s)
   invitePlay(s)
+  inviteWheel(s)
   tickParty(s)
   tickTrips(s)
   tickEpilogues(s)

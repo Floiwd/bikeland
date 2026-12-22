@@ -33,6 +33,7 @@ import { Leap } from './content/Leap'
 import { Encore } from './content/Encore'
 import { Tidy } from './content/Tidy'
 import { Parcel } from './content/Parcel'
+import { Freewheel } from './content/Freewheel'
 import { Repairs } from './content/Repairs'
 import { Decision } from './content/Decision'
 
@@ -75,6 +76,7 @@ export default function App() {
       {s.dayOver <= 0 && <Encore engine={e} />}
       {s.dayOver <= 0 && <Tidy engine={e} />}
       {s.dayOver <= 0 && <Parcel engine={e} />}
+      {s.dayOver <= 0 && <Freewheel engine={e} />}
       {s.dayOver <= 0 && <Mud engine={e} />}
       <Tutorial />
       {free && s.dayOver <= 0 && !e.welcome && e.levelUp && <LevelUp up={e.levelUp} />}

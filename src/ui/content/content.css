@@ -378,4 +378,7 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .mark { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 8px 12px; border-radius: 14px; background: #f3e6cc; text-align: left; } .mark.won { background: #ffe9ad; }
 .mark img { flex: none; width: 50px; height: 50px; object-fit: contain; } .card.story .mark p { margin: 0; font-size: 14.5px; line-height: 1.25; } .mark small { display: block; margin-top: 2px; font-size: 13px; }
 .pump-track.parcel-sky { aspect-ratio: 640 / 480; }
+.pump-track.wheel-slope { aspect-ratio: 640 / 740; width: min(100%, calc((84dvh - 130px) * .865)); margin: 0 auto; }
+.pump-lap.wheel-time { left: auto; right: 10px; } .pump-lap.wheel-time.late { color: #a5281a; }
+.pump-say.wheel-say { top: 50px; right: auto; left: 10px; }
 .pump .tidy-ask { min-height: 64px; }
