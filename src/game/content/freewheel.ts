@@ -1,6 +1,8 @@
 // « Roue libre » : une minute de descente sans pédaler, autant de fois que l'on veut. On pèse de tout son poids dans les descentes,
 // on s'allège dans les montées, et le vélo s'envole. Ici, seulement la physique : rien n'y touche à la sauvegarde (freewheelRun.ts).
 
+import type { WorldId } from '../data'
+
 export const RUN_TIME = 60 // secondes avant la nuit
 export const METER = 25 // pixels par mètre
 const G = 1150, HEAVY = 2.5 // pesanteur, et ce qu'elle devient quand on appuie
@@ -15,14 +17,21 @@ export const STEP = 1 / 120
 
 const dice = (n: number) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x) }
 export interface Hills { xs: number[]; ys: number[] }
+/** Le caractère de chaque montagne : la largeur d'une demi-bosse, ce qui la fait varier, et sa hauteur. */
+const RELIEF: Record<WorldId, { half: number; vary: number; tall: number }> = {
+  alpes: { half: 190, vary: 150, tall: 55 }, // des alpages réguliers
+  canyon: { half: 180, vary: 260, tall: 62 }, // des mesas : du très court, puis du très long
+  ile: { half: 200, vary: 100, tall: 54 }, // des vagues de lave, serrées
+}
 /** Le relief du jour : une crête, un creux, une crête… y grandit vers le bas, et la montagne descend toujours un peu. */
-export function hills(day: number): Hills {
+export function hills(day: number, world: WorldId = 'alpes'): Hills {
+  const land = RELIEF[world]
   const xs = [-600, 0], ys = [-60, 0]
   let base = 0
   for (let i = 0; xs[xs.length - 1] < 120000; i++) {
-    const grow = Math.min(1, i / 14), half = 190 + 90 * grow + 150 * dice(day * 7 + i * 3) // de plus en plus ample
+    const grow = Math.min(1, i / 14), half = land.half + 90 * grow + land.vary * dice(day * 7 + i * 3) // de plus en plus ample
     base += half * 0.03
-    const down = i % 2 === 0, tall = (55 + 45 * grow) * (0.7 + 0.7 * dice(day * 11 + i * 5))
+    const down = i % 2 === 0, tall = (land.tall + 45 * grow) * (0.7 + 0.7 * dice(day * 11 + i * 5))
     xs.push(xs[xs.length - 1] + half)
     ys.push(base + (down ? tall : -tall))
   }
@@ -40,8 +49,8 @@ export function slopeAt(h: Hills, x: number): number {
 
 export type Landing = 'parfait' | 'bien' | 'dur'
 /** `vx`, `vy` : la vitesse ; `air` : secondes depuis l'envol ; `row` : réceptions parfaites de suite. */
-export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number }
-export const start = (h: Hills): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0 })
+export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number; best: number } // best : la plus longue série de réceptions parfaites
+export const start = (h: Hills): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0 })
 /** Un pas de temps. Rend la réception, s'il y en a eu une vraie. */
 export function step(h: Hills, b: Bike, heavy: boolean): Landing | null {
   const g = G * (heavy ? HEAVY : 1)
@@ -67,7 +76,7 @@ export function step(h: Hills, b: Bike, heavy: boolean): Landing | null {
   if (real) {
     b.longest = Math.max(b.longest, b.air)
     how = off <= CLEAN ? 'parfait' : off <= HARD ? 'bien' : 'dur'
-    if (how === 'parfait') { b.row++; b.clean++; v += BOOST } else b.row = 0
+    if (how === 'parfait') { b.row++; b.clean++; b.best = Math.max(b.best, b.row); v += BOOST } else b.row = 0
   }
   v = Math.max(SLOW, Math.min(FAST, v))
   b.y = floor; b.vx = v * Math.cos(a); b.vy = v * Math.sin(a); b.flying = false; b.air = 0
