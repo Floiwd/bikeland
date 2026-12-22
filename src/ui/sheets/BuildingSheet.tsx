@@ -3,6 +3,7 @@ import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, sprite, eur } from '../format'
 import { Sheet } from '../common/Sheet'
+import { Buy } from '../common/Buy'
 import { ManagerTraining, StoreBuilding } from './Progression'
 import { PBar } from '../common/PBar'
 
@@ -49,7 +50,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
                   ? <span className="dots">{u.costs.map((_, i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</span>
                   : <span className="lvl-bar"><PBar v={lvl / u.costs.length} /><em>{lvl}/{u.costs.length}</em></span>}
               </div>
-              <button className="btn green" disabled={max || s.money < cost} onClick={() => e.buyUpgrade(id, u.id)}>{max ? 'Max' : eur(cost)}</button>
+              {max ? <span className="max">Max</span> : <Buy cost={cost} repeat onBuy={() => e.buyUpgrade(id, u.id)} />}
             </li>
           )
         })}
@@ -62,7 +63,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           ) : (
             <>
               <p className="grow"><b>{def.managerName}</b><br /><span className="muted">Récolte à ta place et gagne hors ligne.</span></p>
-              <button className="btn green" disabled={s.money < def.managerCost} onClick={() => e.hireManager(id)}>{eur(def.managerCost)}</button>
+              <Buy cost={def.managerCost} onBuy={() => e.hireManager(id)} />
             </>
           )}
         </div>
