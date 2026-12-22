@@ -70,4 +70,11 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'Mon record n’a tenu qu’une journée. Mon voisin l’a battu avec une passoire sur la tête.',
     'On m’a homologué quelque chose. Je n’ai pas bien compris quoi. J’ai signé avec fierté.',
   ],
+  marthe: [
+    'La boulangère a mis le portrait de Marthe au-dessus du four. Le pain se tient plus droit.',
+    'Mon grand-père a appris avec Marthe. Il freine encore du même pied.',
+    'Les pierres en forme de flèche, je les suis toutes. J’ai fini dans un potager. Très bien tenu.',
+    'En 1931, elle descendait ça sans suspension, avec trente pains. Moi, j’ai mal avec une banane.',
+    'Le carnet dit « Continue ». Je voulais m’arrêter là, mais on ne discute pas avec Marthe.',
+  ],
 }
