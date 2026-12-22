@@ -399,3 +399,5 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .notebook-chapters summary::-webkit-details-marker { display: none; }
 .notebook-chapters details[open] summary { border-bottom: 1px dashed rgba(150, 110, 50, .4); }
 .notebook-chapters details p { margin: 10px 0; }
+.capsule-choices .choice { flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; }
+.capsule-choices .choice img { width: 48px; height: 48px; object-fit: contain; }
