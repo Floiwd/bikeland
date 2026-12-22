@@ -7,6 +7,7 @@ import { from } from './crowdLines'
 import { CRAFT_TALK, PLAYS, craftRank } from './crafts'
 import { lastDescent } from './descent'
 import { caseTalk } from './detective'
+import { echoes } from './echoes'
 
 /** `{x}` : le nom de l'événement, toujours entre guillemets. */
 export const EVENT_TALK = [
@@ -88,6 +89,7 @@ export function dayTalk(s: GameState, r: Pick<Rider, 'id'>): string[] {
   if (boss) out.push(from(BOSS_TALK[boss.medal], r)[0].replace('{x}', boss.piste))
   const gossip = caseTalk(s)
   if (gossip.length) out.push(from(gossip, r)[0])
+  for (const list of echoes(s)) out.push(from(list, r)[0])
   const known = PLAYS.filter((id) => craftRank(s, id) >= 2)
   if (known.length) out.push(from(CRAFT_TALK[known[Math.abs(s.totalDays) % known.length]], r)[0]) // un métier par jour
   if (s.time >= 12 * 60 && s.time < 14 * 60) out.push(from(NOON, r)[0])

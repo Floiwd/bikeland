@@ -1,0 +1,46 @@
+// Ce que le parc retient de ce que le joueur a fait : l'accueil d'une star, la séance du ciel, les tours en rythme.
+import { starDef } from '../events'
+import type { GameState } from '../state'
+import { HOST_TURNS, friends, hosting } from './hosting'
+import { pumpDone } from './pump'
+import { bestStreak, streak } from './pumpStreak'
+import { SKY, SKY_REST, skyCount, skyWait } from './sky'
+
+/** `{x}` : le nom de la star. */
+export const HOSTED_TALK = [
+  'J’ai vu comment tu as reçu {x}. Moi, on m’a donné un plan. Il était très bien, le plan.',
+  '{x} a dit du bien de toi dans la file. J’ai hoché la tête, comme si on se connaissait.',
+  'Tu connais {x} pour de vrai ? Tu peux lui dire que je roule en bleu ? Sans raison.',
+  '{x} rit avec l’équipe. J’ai ri aussi, de loin. Je n’avais pas entendu la blague.',
+]
+export const CLUMSY_TALK = [
+  'Avec {x}, tu as fait de ton mieux. On a tous fait semblant de regarder un oiseau.',
+  '{x} m’a demandé si tu étais toujours comme ça. J’ai dit oui, avec tendresse.',
+  'J’aurais fait pire avec {x}. J’ai déjà serré la main d’un mannequin de vitrine.',
+]
+export const SKY_TALK = [
+  'La nuit dernière, j’ai cherché la Polaire. J’ai trouvé un lampadaire. Très beau aussi.',
+  'On m’a montré une constellation. Je l’ai perdue, puis retrouvée, puis j’ai eu froid.',
+  'Il paraît que certaines étoiles sont doubles. Comme mon menton quand je lève la tête.',
+  'J’ai fait un vœu à une étoile. C’était un avion. Il l’a peut-être transmis.',
+]
+/** `{n}` : la série en cours ou le record. */
+export const PUMP_TALK = [
+  '{n} creux de suite ? Moi, mon record, c’est deux. Et je compte celui où je suis tombé.',
+  'On t’entend crier « Pousse ! ». Mon grand-père a poussé la porte du snack. Elle se tire.',
+  '{n} de suite, il paraît. Capucine marche en rond et elle marmonne des chiffres.',
+]
+/** Une phrase de chaque souvenir encore frais, ou rien. */
+export function echoes(s: GameState): string[][] {
+  const out: string[][] = [], host = hosting(s)
+  if (host && !host.scene) out.push((host.good === HOST_TURNS ? HOSTED_TALK : CLUMSY_TALK).map((t) => t.replace('{x}', starDef(host.id).name)))
+  if (skyWait(s) === SKY_REST || skyWait(s) === SKY_REST - 1) out.push(SKY_TALK)
+  if (pumpDone(s) && bestStreak(s) >= 10) out.push(PUMP_TALK.map((t) => t.replace('{n}', String(Math.max(streak(s), bestStreak(s))))))
+  return out
+}
+interface Une { id: string; img: string; weight: number; when: (s: GameState) => boolean; title: (s: GameState) => string; lead: (s: GameState) => string }
+export const ECHO_NEWS: Une[] = [
+  { id: 'ami-des-stars', img: 'histoires/dedicaces', weight: 4, when: (s) => friends(s) >= 3, title: () => 'Les champions ont leur rond de serviette au parc', lead: (s) => `${friends(s)} célébrités s’y disent « comme à la maison ». L’une d’elles aurait même débarrassé la table. Nous n’avons pas pu obtenir de photo : elle essuyait.` },
+  { id: 'carnet-du-ciel', img: 'histoires/telescope', weight: 4, when: (s) => skyCount(s) >= 4, title: () => 'Le patron connaît le ciel, il cherche encore ses clés', lead: (s) => `${skyCount(s)} constellations retrouvées à l’observatoire, sur ${SKY.length}. Les clés, elles, étaient dans la porte. Aïssatou parle d’un « classique de la profession ».` },
+  { id: 'serie-capucine', img: 'portraits/star8', weight: 4, when: (s) => bestStreak(s) >= 18, title: (s) => `${bestStreak(s)} creux de suite : Capucine, onze ans, exige un recomptage`, lead: () => 'La championne conteste, trépigne, puis demande des conseils. « Ce n’est pas pour moi, c’est pour une amie. » L’amie n’a pas été retrouvée.' },
+]

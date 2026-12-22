@@ -32,6 +32,7 @@ import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
+import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from './echoes'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
@@ -1768,6 +1769,27 @@ describe('la séance du ciel', () => {
     for (const c of SKY) { s.totalDays += SKY_REST; expect(tonight(s)).toBe(c); expect(finishSky(s, 0)).toMatchObject({ first: true, gems: 4, text: c.tale }) }
     s.totalDays += SKY_REST
     expect([skyCount(s), finishSky(s, 1)!.gems]).toEqual([SKY.length, 1])
+  })
+})
+
+describe('ce que le parc retient', () => {
+  it('les riders parlent de l’accueil, du ciel et de la série, seulement quand c’est frais', () => {
+    const s = newGame()
+    s.totalDays = 12
+    expect(echoes(s)).toEqual([])
+    const [a, b] = Object.values(s.lots)
+    a.building = 'observatoire'; b.building = 'pumptrack'; a.buildLeft = b.buildLeft = 0
+    s.starToday = 'star2'
+    expect(echoes(s)).toEqual([])
+    host(s, 0); host(s, 0); finishSky(s, 0); finishPump(s, Array.from({ length: HOLLOWS }, (_, i) => i + 1))
+    const said = echoes(s)
+    expect(said.map((x) => x.length)).toEqual([HOSTED_TALK.length, SKY_TALK.length, PUMP_TALK.length])
+    expect(said.flat().join()).not.toMatch(/[{}]|undefined/)
+    expect(said[0][0]).toContain('Gus Barbier'); expect(said[2][0]).toContain('18')
+    s.totalDays += 2; s.starToday = null
+    expect(echoes(s)).toEqual([])
+    expect(ECHO_NEWS.map((x) => x.when(s))).toEqual([false, false, true])
+    for (const t of [...HOSTED_TALK, ...CLUMSY_TALK, ...SKY_TALK, ...PUMP_TALK]) expect(t.length, t).toBeLessThanOrEqual(110)
   })
 })
 
