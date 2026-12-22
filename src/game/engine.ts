@@ -5,6 +5,8 @@ import { clearSave, snapshotNow, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
 import { claim } from './objectives'
 import { claimDaily } from './daily'
+import { finishChapter, type Chapter } from './content/stories'
+import { starDef } from './events'
 import { resolveDilemma, type Resolution } from './content/dilemmas'
 import { BUILDINGS, EVENTS, levelOf } from './data'
 import { haptic } from '../ui/haptics'
@@ -200,6 +202,12 @@ export class Engine {
     if (r) { haptic('success'); sfx('buy'); this.structVersion++; this.save() } else { haptic('light'); sfx('error') }
     this.notify()
     return r
+  }
+  finishStory(id: string): Chapter | null {
+    const c = finishChapter(this.state, id, starDef(id).name)
+    if (c) { haptic('heavy'); sfx('cheer'); this.save() }
+    this.notify()
+    return c
   }
   setPriceHalf(p: number) { this.state.autoPrice = false; sim.setPriceHalf(this.state, p); this.notify() }
   buyUpgrade(b: BuildingId, up: string) { this.apply(sim.buyUpgrade(this.state, b, up), 'Amélioration faite') }

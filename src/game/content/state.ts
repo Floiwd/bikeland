@@ -17,6 +17,7 @@ export interface ContentState {
   seen: Record<string, number> // jour de la dernière apparition, par identifiant
   followUps: { id: string; day: number }[] // suites programmées
   flags: Record<string, true>
+  stories: Record<string, number> // chapitres terminés, par rider star
   effects: TimedEffect[]
   journal: JournalEntry[]
   counters: Record<string, number>
@@ -24,7 +25,7 @@ export interface ContentState {
 
 export const newContent = (): ContentState => ({
   dilemma: null, dilemmaAt: 0, dilemmaNext: null, lastDilemma: 0,
-  seen: {}, followUps: [], flags: {}, effects: [], journal: [], counters: {},
+  seen: {}, followUps: [], flags: {}, stories: {}, effects: [], journal: [], counters: {},
 })
 
 /** Fusion prudente avec une sauvegarde plus ancienne ou abîmée. */
@@ -46,7 +47,11 @@ export function mergeContent(data: unknown): ContentState {
 type WithContent = { content: ContentState; totalDays: number }
 const active = (s: WithContent) => s.content.effects.filter((e) => e.until >= s.totalDays)
 export const activeEffects = active
-export const contentDemand = (s: WithContent) => active(s).reduce((m, e) => m * (1 + (e.demand ?? 0) / 100), 1)
+export const STORY_LENGTH = 4
+export const AMBASSADOR_DEMAND = 3 // % d'affluence permanent par star devenue ambassadrice
+export const ambassadors = (s: WithContent) => Object.values(s.content.stories).filter((n) => n >= STORY_LENGTH).length
+export const contentDemand = (s: WithContent) =>
+  active(s).reduce((m, e) => m * (1 + (e.demand ?? 0) / 100), 1) * (1 + (ambassadors(s) * AMBASSADOR_DEMAND) / 100)
 export const contentSat = (s: WithContent) => active(s).reduce((n, e) => n + (e.sat ?? 0), 0)
 
 export const JOURNAL_MAX = 40

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { EVENTS, MONTHS, WEATHER } from '../data'
+import { EVENTS, MONTHS, PISTES, WEATHER } from '../data'
 import { deserialize, newGame, serialize } from '../state'
 import * as sim from '../sim'
 import { DILEMMAS, choiceCost, dilemmaById, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
 import { eventPossible, rollEvent } from './index'
-import { activeEffects } from './state'
+import { STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
+import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
+import { STARS } from '../events'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -103,5 +105,38 @@ describe('compatibilité des sauvegardes', () => {
     s.content.dilemma = 'chien'
     s.content.flags.mascotte = true
     expect(deserialize(serialize(s))!.content).toEqual(s.content)
+  })
+})
+
+describe('histoires des stars', () => {
+  it('chaque star a quatre chapitres mesurables, tous réalisables dans un parc complet', () => {
+    expect(Object.keys(STORIES).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const s = newGame()
+    for (const id of Object.keys(STORIES)) {
+      expect(STORIES[id]).toHaveLength(STORY_LENGTH)
+      expect(currentChapter(s, id)).toBeUndefined() // pas encore venue
+      for (const c of STORIES[id]) { const [a, b] = c.progress(s); expect(b).toBeGreaterThan(0); expect(a).toBeLessThanOrEqual(b) }
+    }
+    for (const p of PISTES) {
+      const st = s.pistes[p.id]
+      st.open = true; st.lit = true
+      st.slots = st.slots.map((_, i) => ({ verte: ['virage', 'bosses'], bleue: ['bosses', 'table', 'virage', 'northshore'], rouge: ['northshore', 'rockgarden', 'drop', 'wallride', 'drop'], noire: ['northshore', 'rockgarden', 'drop', 'gap', 'wallride'] })[p.level][i % (p.level === 'verte' ? 2 : p.level === 'bleue' ? 4 : 5)])
+    }
+    const lots = Object.values(s.lots).filter((l) => !l.building)
+    ;(['cafe', 'snack', 'atelier', 'secours', 'ecole', 'pumptrack', 'lavage', 'toilettes', 'piquenique', 'location', 'bureau'] as const).forEach((b, i) => {
+      lots[i].building = b
+      for (const u of Object.keys(s.buildings[b].levels)) s.buildings[b].levels[u] = 3
+    })
+    s.content.counters.races = 3
+    s.lastDay = { ...s.today, riders: 400, satisfaction: 95 }
+    for (const id of Object.keys(STORIES)) {
+      s.stars[id] = { visits: 1 }
+      for (let k = 0; k < STORY_LENGTH; k++) expect(finishChapter(s, id, id), `${id} chapitre ${k + 1}`).toBeTruthy()
+      expect(isAmbassador(s, id)).toBe(true)
+      expect(finishChapter(s, id, id)).toBeNull()
+    }
+    expect(ambassadors(s)).toBe(6)
+    s.content.effects = []
+    expect(contentDemand(s)).toBeCloseTo(1.18)
   })
 })

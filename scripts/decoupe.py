@@ -15,6 +15,7 @@ rows = -(-len(names) // cols)
 im = Image.open(src).convert('RGB')
 bg = im.getpixel((2, 2))
 MARK = (1, 254, 3)
+EDGE = 5  # pixels de bord retirés, pour éviter un liseré clair
 
 def cut(cell):
     w, h = cell.size
@@ -26,8 +27,23 @@ def cut(cell):
         for x in (0, w - 1):
             if f.getpixel((x, y)) != MARK: ImageDraw.floodfill(f, (x, y), MARK, thresh=22)
     solid = ~np.all(np.asarray(f) == MARK, axis=2)
+    # trous fermés (rayons d'une roue, rambarde) : zones assez grandes exactement de la couleur du fond
+    same = np.all(np.abs(np.asarray(cell).astype(int) - np.array(bg)) <= 5, axis=2)
+    hole = Image.fromarray((same * 255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5))
+    solid &= np.asarray(hole) == 0
+    # un morceau de la case voisine peut dépasser : on ne garde que les gros blocs
+    m = Image.fromarray((solid * 255).astype('uint8'))
+    keep = np.zeros_like(solid)
+    for y in range(4, h, 12):
+        for x in range(4, w, 12):
+            if m.getpixel((x, y)) != 255: continue
+            ImageDraw.floodfill(m, (x, y), 128)
+            blob = np.asarray(m) == 128
+            if blob.sum() > 0.02 * w * h: keep |= blob
+            m = Image.fromarray(np.where(blob, 0, np.asarray(m)).astype('uint8'))
+    solid = keep
     # bord adouci, puis couleur du fond retirée des pixels à moitié transparents
-    a = np.asarray(Image.fromarray((solid * 255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))).astype('float32') / 255
+    a = np.asarray(Image.fromarray((solid * 255).astype('uint8')).filter(ImageFilter.MinFilter(EDGE)).filter(ImageFilter.GaussianBlur(0.8))).astype('float32') / 255
     rgb = np.asarray(cell).astype('float32')
     k = np.clip(a, 0.15, 1)[..., None]
     rgb = np.where(a[..., None] < 1, (rgb - (1 - k) * np.array(bg)) / k, rgb)

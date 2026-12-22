@@ -9,7 +9,7 @@ import {
 import { emptyDay, type GameState, type Rider } from './state'
 import { checkDaily, rollDaily } from './daily'
 import { contentStartDay, contentTick, rollEvent } from './content'
-import { contentDemand, contentSat } from './content/state'
+import { contentDemand, contentSat, count } from './content/state'
 import { COMPET_COOLDOWN, COMPET_PISTE_OK, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, pickPodium, starDef, starReview } from './events'
 
 const WALK = 55
@@ -176,6 +176,7 @@ function finishCompetition(s: GameState) {
   s.reputation = Math.min(100, s.reputation + 5 * (c.tier + 1))
   s.today.services += prize
   c.done = true
+  count(s, 'races')
   s.lastCompetition = s.totalDays
   const [a, b, d] = pickPodium()
   s.news.push({ title: `${t.name} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.`, img: 'competition' })

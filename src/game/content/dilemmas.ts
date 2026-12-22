@@ -43,7 +43,7 @@ const worn = (s: GameState) => PISTES.some((p) => s.pistes[p.id].open && s.piste
 
 export const DILEMMAS: Dilemma[] = [
   {
-    id: 'chien', title: 'Un chien sans collier', img: 'ico-sat-moyen',
+    id: 'chien', title: 'Un chien sans collier', img: 'histoires/chien',
     text: 'Un border collie suit les riders depuis ce matin et attend la navette comme tout le monde. Personne ne le réclame.',
     choices: [
       { label: 'L’adopter comme mascotte', cost: 0.05, text: 'Il s’appelle désormais Dérailleur. Les enfants l’adorent.', out: { sat: [4, 5], flag: 'mascotte', then: ['chien2', 6] } },
@@ -52,7 +52,7 @@ export const DILEMMAS: Dilemma[] = [
     once: true,
   },
   {
-    id: 'chien2', title: 'Dérailleur fait des siennes', img: 'ico-sat-bon', followUp: true, once: true,
+    id: 'chien2', title: 'Dérailleur fait des siennes', img: 'histoires/chien', followUp: true, once: true,
     text: 'La mascotte a volé trois burgers et un gant. Une photo d’elle avec le gant dans la gueule fait le tour des réseaux.',
     choices: [
       { label: 'En faire l’affiche du parc', cost: 0.1, text: 'L’affiche est partout dans la vallée. Le propriétaire du gant l’a fait dédicacer.', out: { demand: [15, 4] } },
@@ -60,7 +60,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'agriculteur', title: 'Les vaches de Mme Perrin', img: 'ico-personnel',
+    id: 'agriculteur', title: 'Les vaches de Mme Perrin', img: 'histoires/vache',
     text: 'L’agricultrice voisine se plaint : des riders coupent par son pré et ses vaches ne donnent plus de lait.',
     choices: [
       { label: 'Poser une clôture', cost: 0.25, text: 'La clôture tient bon. Mme Perrin t’apporte un fromage et te propose une affaire.', out: { rep: 2, then: ['agriculteur2', 5] } },
@@ -70,7 +70,7 @@ export const DILEMMAS: Dilemma[] = [
     world: ['alpes'], once: true,
   },
   {
-    id: 'agriculteur2', title: 'Le fromage de Mme Perrin', img: 'snack', followUp: true, once: true,
+    id: 'agriculteur2', title: 'Le fromage de Mme Perrin', img: 'histoires/vache', followUp: true, once: true,
     text: 'Elle propose de fournir le parc en fromage : son « Tomme-bée » plaît beaucoup aux riders qui l’ont goûtée.',
     choices: [
       { label: 'Signer pour la saison', cost: 0.15, text: 'Les croque-monsieur du parc deviennent une étape à eux seuls.', out: { sat: [5, 8] } },
@@ -79,11 +79,11 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'inspecteur', title: 'Contrôle de sécurité', img: 'ico-objectifs-liste', level: 2,
-    text: 'Un inspecteur se présente à l’improviste. Il veut voir les pistes, les panneaux et les registres.',
+    id: 'inspecteur', title: 'Contrôle de sécurité', img: 'histoires/inspectrice', level: 2,
+    text: 'Une inspectrice se présente à l’improviste. Elle veut voir les pistes, les panneaux et les registres.',
     choices: [
-      { label: 'Tout remettre au propre avant la visite', cost: 0.2, text: 'Rien à signaler. Il repart avec un autocollant du parc sur sa mallette.', out: { cond: 25, rep: 3 } },
-      { label: 'Le faire rouler avec toi', text: 'Il ressort de la piste verte le sourire aux lèvres. Rapport excellent.', out: { rep: 5 }, risk: { chance: 0.35, text: 'Il a fini dans un buisson. Le rapport parle d’« axes d’amélioration ».', out: { rep: -4, money: -0.1 } } },
+      { label: 'Tout remettre au propre avant la visite', cost: 0.2, text: 'Rien à signaler. Elle repart avec un autocollant du parc sur son casque.', out: { cond: 25, rep: 3 } },
+      { label: 'La faire rouler avec toi', text: 'Elle ressort de la piste verte le sourire aux lèvres. Rapport excellent.', out: { rep: 5 }, risk: { chance: 0.35, text: 'Elle a fini dans un buisson. Le rapport parle d’« axes d’amélioration ».', out: { rep: -4, money: -0.1 } } },
       { label: 'L’accompagner à pied, sans rien cacher', text: 'Deux remarques mineures, réglées dans la journée.', out: { money: -0.05 } },
     ],
   },
@@ -115,7 +115,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'marmottes', title: 'Terrier sous la piste', img: 'ico-pistes', world: ['alpes'], months: [0, 1, 2],
+    id: 'marmottes', title: 'Terrier sous la piste', img: 'histoires/marmottes', world: ['alpes'], months: [0, 1, 2],
     text: 'Une famille de marmottes a creusé sous un virage. Les petits sortent la tête à chaque passage de vélo.',
     choices: [
       { label: 'Dévier légèrement le tracé', cost: 0.18, text: 'Le nouveau virage est même plus fluide. Les marmottes ont leur propre panneau.', out: { sat: [5, 4], rep: 2 } },
@@ -141,7 +141,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'mariage', title: 'Un mariage au sommet', img: 'ico-calendrier', months: [2, 3, 4, 5], level: 3,
+    id: 'mariage', title: 'Un mariage au sommet', img: 'histoires/maries', months: [2, 3, 4, 5], level: 3,
     text: 'Deux riders qui se sont rencontrés sur ta piste bleue veulent s’y marier. Descente en tenue prévue.',
     choices: [
       { label: 'Leur offrir la navette', cost: 0.12, text: 'La robe a fini marron, le sourire est resté. Les photos sont superbes.', out: { sat: [5, 3], demand: [8, 3] } },
@@ -211,7 +211,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'record', title: 'Le chrono de Papi Roger', img: 'portraits/star2',
+    id: 'record', title: 'Le chrono de Papi Roger', img: 'histoires/roger',
     text: 'Roger, 71 ans, prétend détenir le record de la piste verte et demande un chronométrage officiel.',
     choices: [
       { label: 'Sortir le grand chrono', cost: 0.04, text: 'Record battu de quatre secondes. Le village entier était en bas.', out: { demand: [10, 2], sat: [3, 2] }, risk: { chance: 0.3, text: 'Il rate son record d’une seconde et exige une revanche. Quelle ambiance !', out: { sat: [5, 2] } } },
@@ -254,7 +254,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'fossile', title: 'Un os sous la pelle', img: 'ico-construire', world: ['canyon'], once: true,
+    id: 'fossile', title: 'Un os sous la pelle', img: 'histoires/fossile', world: ['canyon'], once: true,
     text: 'En refaisant un virage, l’équipe tombe sur une vertèbre grande comme une roue de VTT.',
     choices: [
       { label: 'Appeler les paléontologues', text: 'C’est un dinosaure, et il est presque entier. Les chercheurs campent au parc.', out: { rep: 5, then: ['fossile2', 6] } },
@@ -262,7 +262,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'fossile2', title: 'Il lui faut un nom', img: 'ico-trophee-or', followUp: true, once: true,
+    id: 'fossile2', title: 'Il lui faut un nom', img: 'histoires/fossile', followUp: true, once: true,
     text: 'Nouvelle espèce ! Les chercheurs te laissent proposer le nom et veulent en installer un moulage.',
     choices: [
       { label: 'Pedalosaurus rex', text: 'La revue scientifique a hésité, puis accepté. Le moulage trône près du parking.', out: { demand: [20, 8], gems: 10 } },
@@ -270,7 +270,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'serpent', title: 'Crotale au soleil', img: 'ico-soleil', world: ['canyon'], weather: ['soleil'],
+    id: 'serpent', title: 'Crotale au soleil', img: 'histoires/crotale', world: ['canyon'], weather: ['soleil'],
     text: 'Un crotale fait la sieste sur le départ. Il ne semble pas pressé.',
     choices: [
       { label: 'Appeler un spécialiste', cost: 0.08, text: 'Déplacé en douceur vers un rocher plus tranquille.', out: { rep: 3 } },
@@ -278,7 +278,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'tortues', title: 'Les tortues traversent', img: 'ico-pistes', world: ['ile'], months: [2, 3, 4],
+    id: 'tortues', title: 'Les tortues traversent', img: 'histoires/tortue', world: ['ile'], months: [2, 3, 4],
     text: 'C’est la saison des pontes : une dizaine de tortues traversent la fin de la piste chaque soir.',
     choices: [
       { label: 'Fermer plus tôt et poser des veilleuses', cost: 0.15, text: 'Les riders s’assoient en silence pour les regarder passer. On en parlera longtemps.', out: { sat: [6, 4], rep: 3 } },
