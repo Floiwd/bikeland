@@ -143,10 +143,10 @@ const GLOWS: Partial<Record<string, Glow[]>> = {
 }
 export const glowsOf = (b: string): Glow[] => GLOWS[b] ?? WINDOWS
 
-export type Place = 'concert' | 'repas' | 'feu' | 'eau' | null
-const SOUNDS: Partial<Record<BuildingId, Place>> = { scene: 'concert', cafe: 'repas', snack: 'repas', resto: 'repas', piquenique: 'repas', camping: 'feu' }
+export type Place = 'concert' | 'repas' | 'feu' | 'eau' | 'eolienne' | 'route' | null
+const SOUNDS: Partial<Record<BuildingId, Place>> = { scene: 'concert', cafe: 'repas', snack: 'repas', resto: 'repas', piquenique: 'repas', camping: 'feu', solaire: 'eolienne' }
 /** Ce qu'on entend à l'endroit regardé (centre de l'écran), et à quel point (0..1). */
-export function placeAt(s: GameState, view: ViewRect, open: boolean, night: number): { place: Place; close: number } {
+export function placeAt(s: GameState, view: ViewRect, open: boolean, night: number, car: { x: number; y: number } | null = null): { place: Place; close: number } {
   const x = view.x + view.w / 2, y = view.y + view.h / 2
   const best: { place: Place; close: number } = { place: null, close: 0 }
   const hear = (place: Place, px: number, py: number, reach: number) => {
@@ -156,9 +156,10 @@ export function placeAt(s: GameState, view: ViewRect, open: boolean, night: numb
   for (const lot of LOTS) {
     const st = s.lots[lot.id]
     const place = st.building && st.buildLeft <= 0 ? SOUNDS[st.building as BuildingId] : null
-    if (place && (place === 'feu' ? night > 0.15 : open)) hear(place, lot.x, lot.y, place === 'concert' ? 260 : 150)
+    if (place && (place === 'eolienne' || (place === 'feu' ? night > 0.15 : open))) hear(place, lot.x, lot.y, place === 'concert' ? 260 : 150)
   }
   if (LAKE) hear('eau', LAKE.x, LAKE.y, 140)
+  if (car) hear('route', car.x, car.y, 130)
   for (const f of FALLS) hear('eau', f.x, f.y, 240)
   return best
 }

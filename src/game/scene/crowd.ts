@@ -4,6 +4,7 @@ import { PISTES, pathLength, pointDirAt } from '../data'
 import type { GameState } from '../state'
 import { podiumSpot, raceDay } from './ceremony'
 import type { Frames } from './atlas'
+import type { Particles } from './particles'
 import { LAKE } from './wildlife'
 
 const FANS = ['public1', 'public2', 'public3', 'public4', 'photographe']
@@ -11,9 +12,9 @@ const JUMPS = ['table', 'stepdown', 'drop', 'gap', 'wallride', 'hip', 'rampe', '
 const hash = (n: number) => { const x = Math.sin(n * 91.7) * 43758.5453; return x - Math.floor(x) }
 
 export class Crowd {
-  private fans: { c: Container; body: Sprite; seed: number; y: number; still: boolean }[] = []
+  private fans: { c: Container; body: Sprite; seed: number; hype: number; still: boolean }[] = []
   private lastFan = -1
-  constructor(private depth: Container, private frames: Frames, private shadowTex: Texture) {}
+  constructor(private depth: Container, private frames: Frames, private shadowTex: Texture, private fx: Particles) {}
 
   private add(x: number, y: number, seed: number, facing: number) {
     let k = Math.floor(hash(seed) * FANS.length)
@@ -33,7 +34,7 @@ export class Crowd {
     c.position.set(x, y)
     c.zIndex = y
     this.depth.addChild(c)
-    this.fans.push({ c, body, seed, y, still: key === 'photographe' })
+    this.fans.push({ c, body, seed, hype: 0, still: key === 'photographe' })
   }
 
   rebuild(s: GameState) {
@@ -65,12 +66,20 @@ export class Crowd {
     for (let i = 0; i < 7; i++) this.add(p.x - 42 + i * 13, p.y + 24 + hash(i + 3) * 12, i + 50, i < 4 ? -1 : 1)
   }
 
-  update(now: number, open: boolean) {
+  /** racers : le peloton de la finale ; le public se lève à son passage et les flashs partent. */
+  update(dt: number, now: number, open: boolean, racers: { x: number; y: number }[]) {
     for (const f of this.fans) {
       f.c.visible = open
-      if (f.still) continue
+      let near = 0
+      for (const r of racers) near = Math.max(near, 1.6 - Math.hypot(r.x - f.c.x, r.y - f.c.y) / 45)
+      f.hype += (Math.min(1, near) - f.hype) * Math.min(1, dt * (near > f.hype ? 7 : 1.6))
+      if (f.still) {
+        if (open && f.hype > 0.6 && Math.random() < dt * 2.2) this.fx.emit('eclat', f.c.x, f.c.y - 17, { vx: 0, vy: 0, life: 0.22, size: 1.2 })
+        continue
+      }
       const w = now * 6 + f.seed * 3
-      f.body.y = -Math.max(0, Math.sin(w)) * (Math.sin(now * 0.7 + f.seed) > 0.2 ? 3 : 0.6)
+      const calm = Math.max(0, Math.sin(w)) * (Math.sin(now * 0.7 + f.seed) > 0.2 ? 3 : 0.6)
+      f.body.y = -calm * (1 - f.hype) - Math.abs(Math.sin(now * 8 + f.seed)) * 7 * f.hype
       f.body.rotation = Math.sin(w * 0.5) * 0.04
     }
   }

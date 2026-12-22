@@ -81,6 +81,8 @@ export const PROS: Pro[] = [
   pro('Pablo Reyes', 'Medellín', 'part dernier, finit devant', 86, 76, 74),
   pro('Solène Dubois', 'Le Puy', 'répare plus vite que son ombre', 76, 66, 92),
 ]
+/** Tenue sur la piste : celle de la star du parc, ou une des trois tenues de course. */
+export const racerSkin = (name: string) => teamRider(name)?.id ?? `pro${1 + (Math.max(0, PROS.findIndex((p) => p.name === name)) % 3)}`
 export const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
 
 export interface RaceResult { day: number; year: number; format: string; tier: number; piste: string; podium: string[]; story?: string }

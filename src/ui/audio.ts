@@ -2,7 +2,7 @@
 // Sur iPhone, l'audio ne démarre qu'après un premier toucher.
 import { WORLD_ID } from '../game/data'
 
-export type Sfx = 'tap' | 'coin' | 'buy' | 'combo' | 'level' | 'error' | 'cheer' | 'thunder' | 'jump' | 'land' | 'crash' | 'build' | 'bell'
+export type Sfx = 'tap' | 'coin' | 'buy' | 'combo' | 'level' | 'error' | 'cheer' | 'thunder' | 'jump' | 'land' | 'crash' | 'build' | 'bell' | 'start'
 
 /** Ce que l'on voit à l'écran : l'ambiance s'y adapte. */
 export interface SoundScene {
@@ -17,7 +17,7 @@ export interface SoundScene {
   /** heure du parc, de 9 à 21 */
   hour: number
   /** endroit regardé de près : concert, repas, feu de camp ou eau */
-  place: 'concert' | 'repas' | 'feu' | 'eau' | null
+  place: 'concert' | 'repas' | 'feu' | 'eau' | 'eolienne' | 'route' | null
   close: number
 }
 
@@ -202,6 +202,9 @@ export function sfx(kind: Sfx, vol = 1) {
       for (let i = 0; i < 26; i++) burst(t + 0.2 + Math.random() * 1.5, 0.03, 1100 + Math.random() * 900, v(0.2), { q: 1.5 })
       break
     case 'bell': for (let i = 0; i < 4; i++) { tone(660, t + i * 0.16, 0.22, 'square', v(0.02), sfxBus); tone(1712, t + i * 0.16, 0.16, 'sine', v(0.035), sfxBus) } break
+    case 'start': // trois bips, puis le long : la grille tombe
+      for (let i = 0; i < 4; i++) { tone(i < 3 ? 784 : 1175, t + i * 0.45, i < 3 ? 0.16 : 0.7, 'triangle', v(0.16), sfxBus); if (i === 3) burst(t + i * 0.45, 0.2, 500, v(0.3), { type: 'lowpass', kind: 'brown' }) }
+      break
     case 'jump': burst(t, 0.32, 500, v(0.28), { attack: 0.12, to: 1500, q: 1 }); break
     case 'land': burst(t, 0.13, 240, v(0.5), { type: 'lowpass', kind: 'brown' }); burst(t + 0.01, 0.16, 2200, v(0.07)); break
     case 'crash':
@@ -227,7 +230,7 @@ function bed(kind: 'brown' | 'white', type: BiquadFilterType, freq: number, q = 
   src.start(0, Math.random() * 2)
   return g.gain
 }
-let beds: Record<'wind' | 'rain' | 'drops' | 'crowd' | 'tires' | 'water', AudioParam> | null = null
+let beds: Record<'wind' | 'rain' | 'drops' | 'crowd' | 'tires' | 'water' | 'motor', AudioParam> | null = null
 function startAmbience() {
   const c = ctx!
   beds = {
@@ -237,6 +240,7 @@ function startAmbience() {
     crowd: bed('brown', 'bandpass', 620, 1.1),
     tires: bed('brown', 'bandpass', 1500, 0.6),
     water: bed('white', 'bandpass', 900, 0.5),
+    motor: bed('brown', 'lowpass', 210),
   }
   const lfo = c.createOscillator(); lfo.frequency.value = 0.07
   const lg = c.createGain(); lg.gain.value = 0.012
@@ -271,9 +275,10 @@ function startAmbience() {
     if (ctx && soundOn && ctx.state === 'running' && v > 0.05) {
       const t = ctx.currentTime
       if (place === 'repas') for (let i = 0; i < 1 + Math.random() * 3; i++) tone(2300 + Math.random() * 1900, t + i * (0.07 + Math.random() * 0.12), 0.14, 'triangle', 0.1 * v, ambBus)
+      if (place === 'eolienne') burst(t, 0.75, 260, 0.5 * v, { attack: 0.35, to: 520, kind: 'brown', bus: ambBus }) // une pale qui passe
       if (place === 'feu') for (let i = 0; i < 5; i++) burst(t + Math.random() * 0.5, 0.02 + Math.random() * 0.03, 900 + Math.random() * 2600, 0.65 * v, { q: 2, bus: ambBus })
     }
-    setTimeout(around, scene.place === 'feu' ? 420 : 500 + Math.random() * 1300)
+    setTimeout(around, scene.place === 'feu' ? 420 : scene.place === 'eolienne' ? 850 : 500 + Math.random() * 1300)
   }
   around()
 }
@@ -299,6 +304,7 @@ function mix() {
   set(beds.crowd, Math.min(0.32, people * 0.006) * (0.25 + near * 0.75) * (scene.race ? 1.6 : 1))
   const { place, close } = scene
   set(beds.water, place === 'eau' ? 0.2 * close * near : 0)
+  set(beds.motor, place === 'route' ? 0.18 * close * near : 0)
   set(beds.tires, Math.min(0.3, riding * 0.05) * near)
 }
 /** Appelé quelques fois par seconde par le rendu. */
