@@ -8,15 +8,19 @@ import type { Plugin } from 'vite'
 
 export function optimizeArt(): Plugin {
   let out = 'dist'
+  let rootImages = new Set<string>() // icônes de public/ (icon-192.png…), qui restent en PNG
   return {
     name: 'bikeland-optimize-art',
     apply: 'build',
     enforce: 'pre',
-    configResolved(c) { out = join(c.root, c.build.outDir) },
+    configResolved(c) {
+      out = join(c.root, c.build.outDir)
+      rootImages = new Set(readdirSync(c.publicDir).filter((f) => f.endsWith('.png')))
+    },
     // toutes les images citées dans src/ viennent de public/art : on change juste l'extension
     transform(code, id) {
       if (!/\/src\/.*\.(tsx?|json|css)$/.test(id.replaceAll('\\', '/').split('?')[0])) return null
-      return code.includes('.png') ? { code: code.replace(/\.png\b/g, '.webp'), map: null } : null
+      return code.includes('.png') ? { code: code.replace(/([\w-]*)\.png\b/g, (all, name) => (rootImages.has(all) ? all : `${name}.webp`)), map: null } : null
     },
     async closeBundle() {
       const art = join(out, 'art')

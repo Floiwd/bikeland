@@ -88,7 +88,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const lotViews: Container[] = []
   const chantierBars: { g: Graphics; lotId: string; total: number }[] = []
   function drawLots() {
-    for (const c of lotViews.splice(0)) c.destroy({ children: true })
+    for (const c of lotViews.splice(0)) c.destroy({ children: true, context: true })
     chantierBars.length = 0
     const s = engine.state
     for (const def of LOTS) {
@@ -300,13 +300,13 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   function drawPistes() {
     const s = engine.state
     overlay.clear()
-    signs.removeChildren().forEach((c) => c.destroy())
-    slotsLayer.removeChildren().forEach((c) => c.destroy())
+    signs.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
+    slotsLayer.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
     for (const sp of elementSprites.splice(0)) sp.destroy()
 
     for (const sp of overlaySprites.splice(0)) sp.destroy()
     for (const sp of lampSprites.splice(0)) sp.destroy()
-    glowLayer.removeChildren()
+    glowLayer.removeChildren().forEach((c) => c.destroy())
     // décor de course le jour d'une compétition
     if (s.competition && !s.competition.done && s.competition.day === s.totalDays) {
       const def = PISTES.find((p) => p.id === s.competition!.pisteId)!
@@ -423,7 +423,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   liftsSlot.addChild(liftLayer, seatLayer)
   const liftSeats: { sp: Sprite; id: LiftId; k: number }[] = []
   function drawLifts() {
-    liftLayer.removeChildren().forEach((c) => c.destroy())
+    liftLayer.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
     for (const sp of liftSeats.splice(0)) sp.sp.destroy()
     const s = engine.state
     for (const id of Object.keys(LIFTS) as LiftId[]) {
