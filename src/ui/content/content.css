@@ -119,6 +119,14 @@ div.event-box { margin: 10px 0; }
 /* Casques d'or, dans le livre du parc */
 .awards summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 .awards p { margin: 0 0 8px; line-height: 1.4; } .awards p b { display: block; }
+.card.welcome-back { max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 24px); overflow-y: auto; }
+.welcome-back .btn.wide { position: sticky; bottom: 0; }
+@media (max-height: 720px) { .welcome-back img.staff-face.big { width: 64px; height: 64px; } .welcome-back h2 { margin: 6px 0; } .welcome-back .staff-word.left { margin: 0 0 6px; } .welcome-back .recap { margin-bottom: 6px; } }
+.recap { list-style: none; margin: 0 0 14px; padding: 0; text-align: left; font-size: 14.5px; line-height: 1.35; }
+.recap li { display: flex; align-items: center; gap: 12px; padding: 7px 4px; }
+.recap li + li { border-top: 1px solid #ecd9b4; }
+@media (max-height: 600px) { .recap li:nth-child(n + 2) { display: none; } }
+.recap img { width: 38px; height: 38px; object-fit: contain; flex: none; border-radius: 9px; }
 .staff-word.left { text-align: left; margin: 4px 0 14px; }
 
 /* duel contre Mega Ride */

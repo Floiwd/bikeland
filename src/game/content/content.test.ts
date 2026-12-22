@@ -43,6 +43,7 @@ import { COMPET_TIERS } from '../events'
 import { POSTERS, TIER_WORDS } from './racePosters'
 import { HANDBOOK } from './handbook'
 import { GOODNIGHTS, goodnight, rememberTalk } from './goodnights'
+import { RECAP_MAX, recap } from './recap'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -2858,5 +2859,31 @@ describe('au revoir des habitués', () => {
     expect(eveningWord(s)!.who).toBe('')
     s.totalDays = 8
     expect(goodnight(s)).toBeNull()
+  })
+})
+
+describe('où tu en étais', () => {
+  it('rien à dire dans un parc neuf, puis le plus pressé d’abord, trois lignes au plus', () => {
+    const s = newGame()
+    expect(recap(s)).toEqual([])
+    s.totalDays = 12
+    expect(recap(s)).toEqual([]) // l'habitué jamais rencontré reste une surprise
+    for (const x of REGULARS) s.content.counters['habitue:' + x.id] = 2
+    s.content.counters['tresor:pas'] = 1
+    s.content.counters['tresor:jour'] = 11
+    s.content.counters['voyage:no'] = 1
+    s.content.counters['voyage:retour'] = 13
+    expect(recap(s).map((x) => x.id)).toEqual(['habitue', 'tresor', 'minibus'])
+    expect(recap(s)[2].text).toContain('demain')
+    s.competition = { pisteId: 'verte', day: 14, tier: 0 }
+    expect(recap(s).map((x) => x.id)).toEqual(['habitue', 'course-bientot', 'tresor'])
+    expect(recap(s)[1].text).toContain('dans 2 jours')
+    s.competition.day = 12
+    s.starToday = 'star1'
+    s.bookings.accepted = [{ id: 1, type: 'club', size: 12, price: 10, minSat: 60, day: 12, left: 0, seen: 0, satSum: 0 }]
+    const l = recap(s)
+    expect([l.length, ...l.map((x) => x.id)]).toEqual([RECAP_MAX, 'course', 'star', 'groupe'])
+    expect(l[2].text).toContain('9 h 30')
+    for (const x of l) expect(files.has(`/public/art/${x.img.startsWith('ico-') ? 'ui/' : ''}${x.img}.png`), x.img).toBe(true)
   })
 })
