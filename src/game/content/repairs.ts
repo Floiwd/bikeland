@@ -3,6 +3,7 @@ import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { FIXED, bikesFixed } from './bikesFixed'
 import { AID_WORDS, WOUNDS } from './firstAid'
+import { keepNote } from './played'
 import { count } from './state'
 export { bikesFixed }
 
@@ -73,6 +74,7 @@ export function finishRepairs(s: GameState, run: Bike[], picks: number[], id: Be
   const good = run.filter((b, i) => picks[i] === b.right).length, gems = REPAIR_GEMS[good], { words, day, perfect } = BENCHES[id]
   s.content.counters[day] = s.totalDays
   s.content.counters[FIXED[id]] = bikesFixed(s, id) + good
+  keepNote(s, id, good)
   if (good === BIKES_A_DAY) count(s, perfect)
   s.gems += gems
   return { good, gems, text: words[good][today(s) % words[good].length] }
