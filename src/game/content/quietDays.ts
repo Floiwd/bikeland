@@ -31,13 +31,13 @@ export const INSTANTS: Instant[] = [
 export const HERE: Record<WorldId, Instant[]> = {
   alpes: [
     { title: 'La montagne s’étire', img: 'histoires/marmottes', text: 'Une marmotte s’est assise au bord de la piste et a compté les riders. Elle s’est trompée. Elle a recommencé.' },
-    { title: 'Un nuage passe', img: 'histoires/melezes', text: 'Il a fait le tour du sommet, il a hésité, puis il est allé pleuvoir chez Mega Ride.' },
+    { title: 'Un nuage passe', img: 'histoires/aube', text: 'Il a fait le tour du sommet, il a hésité, puis il est allé pleuvoir chez Mega Ride.' },
     { title: 'La cloche du pré', img: 'histoires/vache', text: 'Une vache a suivi des yeux les vélos pendant une heure, de gauche à droite. On lui a trouvé l’air d’une arbitre.' },
   ],
   canyon: [
     { title: 'L’heure de l’ombre', img: 'histoires/desert', text: 'Le grand rocher a posé son ombre sur le parking. Tout le monde a déplacé sa chaise, d’un mètre, toutes les dix minutes.' },
     { title: 'Un buisson a fait la queue', img: 'histoires/virevoltants', text: 'Il a roulé jusqu’à la caisse, il a attendu un moment, puis il est reparti. Personne n’a su quel tarif lui faire.' },
-    { title: 'Le lézard du panneau', img: 'histoires/orpailleur', text: 'Il fait des pompes sur le panneau de départ. Les riders comptent à voix haute. Son record est à vingt-six.' },
+    { title: 'Le lézard du panneau', img: 'histoires/desert', text: 'Il fait des pompes sur le panneau de départ. Les riders comptent à voix haute. Son record est à vingt-six.' },
   ],
   ile: [
     { title: 'La marée est à l’heure', img: 'histoires/alizes', text: 'Elle est montée, elle est redescendue. La doyenne l’a notée huit sur dix, pour le style.' },

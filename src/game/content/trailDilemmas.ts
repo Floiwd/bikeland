@@ -212,7 +212,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-drop', title: 'La file des hésitants', img: 'histoires/file', element: 'drop', once: true,
+    id: 'piste-drop', title: 'La file des hésitants', img: 'histoires/debutantes', element: 'drop', once: true,
     text: 'En haut du drop, on ne saute plus : on discute. Douze personnes comparent leurs raisons d’attendre. Certaines sont excellentes.',
     choices: [
       { label: 'Installer un banc', cost: 0.02, text: 'Le banc des hésitants est toujours plein. On y a fêté deux anniversaires et un premier saut.', out: { sat: [4, 4], rep: 1 } },
