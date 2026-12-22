@@ -31,6 +31,7 @@ import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
 import { RACER_TALK, meetRacer, racerOf, racersMet } from './racerTalk'
 import { REGULARS, REGULAR_FROM, REGULAR_HOUR, chaptersOf, regularToday, storyDone, talkRegular, welcomeRegular } from './regulars'
 import { ASKS, ASK_FROM, ASK_GEMS, ASK_HOUR, ASK_IMG, answer, askToday, isAsking, question, welcomeAsker, wellTold } from './askers'
+import { ALL_MORE } from './askers2'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
@@ -2612,7 +2613,11 @@ describe('questions des visiteurs', () => {
     for (const p of PISTES) { full.pistes[p.id].open = true }
     full.content.flags.mascotte = true
     expect(files).toContain(img(ASK_IMG))
-    for (const w of [s, full]) for (const a of ASKS) {
+    full.buildings.caisse.manager = true
+    const every = [...new Set([...ASKS, ...ALL_MORE])]
+    expect(new Set(every.map((a) => a.id)).size).toBe(every.length)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(ALL_MORE.filter((a) => a.world === w)).toHaveLength(3)
+    for (const w of [s, full]) for (const a of every) {
       const b = a.build(w)
       if (!b) continue
       expect(new Set([b.ok, ...b.no]).size, a.id).toBe(3)
