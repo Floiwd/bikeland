@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { taleDone, talePages, talePathsLeft, tales, type Tale } from '../../game/content/storybook'
+import { met, meetingsHere } from '../../game/content/meetings'
 import type { GameState } from '../../game/state'
 import { Modal } from '../common/Modal'
 import { haptic } from '../haptics'
@@ -13,6 +14,7 @@ export function Storybook({ s }: { s: GameState }) {
   const [open, setOpen] = useState<Tale | null>(null)
   const list = tales().map((t) => ({ t, pages: talePages(s, t), done: taleDone(s, t) })).sort((a, b) => Math.sign(b.pages.length) - Math.sign(a.pages.length))
   if (!list.some((x) => x.pages.length)) return null
+  const seen = met(s)
   const read = open && list.find((x) => x.t === open)
   const left = read ? talePathsLeft(s, read.t) : 0
   return (
@@ -28,6 +30,12 @@ export function Storybook({ s }: { s: GameState }) {
           <p key={t.first} className="tale-ahead"><b>Une histoire t’attend</b><small>{fr(t.hint)}</small></p>
         ))}
       </div>
+      {seen.length > 0 && (
+        <details className="help meetings">
+          <summary>Quand ils se croisent · {seen.length} sur {meetingsHere().length}</summary>
+          {seen.map((m) => <div key={m.title}><img src={contentImg(m.img)} alt="" loading="lazy" /><p><b>{fr(m.title)}</b>{fr(m.text)}</p></div>)}
+        </details>
+      )}
       {read && createPortal(
         <Modal label={read.t.name} className="story tale" onClose={() => setOpen(null)}>
           <h2>{fr(read.t.name)}</h2>

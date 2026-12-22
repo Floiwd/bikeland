@@ -96,6 +96,7 @@ import { HOLE_DILEMMAS } from './holeDilemmas'
 import { recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
 import { HERE as QUIET_HERE, INSTANTS, QUIET_HOUR, instants, noteTold, quietMoment } from './quietDays'
+import { MEETINGS, MEET_GAP, meetPeople, meetingsHere, met } from './meetings'
 import { STAR_REST, pickStar } from './starInvite'
 import { polish } from './polish'
 import { RESTARTS, RESTART_DILEMMAS } from './restartDilemmas'
@@ -435,6 +436,28 @@ describe('décisions', () => {
     expect(polish('Il paraît que Océane suit le chien de Hippolyte.')).toBe('Il paraît qu’Océane suit le chien d’Hippolyte.')
     for (const t of ['La canne à pêche de Hina', 'Le monde Idéal', 'Une borne de UCI', '« Un » et « deux »', '« pas fermé', 'Il dit « oui » « ']) expect(polish(t)).toBe(t)
     expect(polish('« Il m’a dit « bonjour ». » +3 gemmes.')).toBe('« Il m’a dit “bonjour”. » +3 gemmes.')
+  })
+  it('deux grandes histoires terminées finissent par se croiser, une fois', () => {
+    const firsts = TALES.map((t) => t.first), common = TALES.filter((t) => !t.world).map((t) => t.first)
+    for (const m of MEETINGS) {
+      expect(m.of.every((id) => firsts.includes(id)), m.title).toBe(true)
+      expect(exists(m.img), m.img).toBe(true)
+      expect(m.title.length).toBeLessThanOrEqual(45); expect(m.text.length, m.text).toBeLessThanOrEqual(215)
+      expect(m.title + m.text).not.toMatch(/['"]/)
+      if (m.of.every((id) => common.includes(id))) expect(m.title + m.text).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte|montagne/)
+    }
+    for (let i = 0; i < common.length; i++) for (let j = i + 1; j < common.length; j++) expect(MEETINGS.some((m) => m.of.includes(common[i]) && m.of.includes(common[j])), common[i] + common[j]).toBe(true)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(MEETINGS.filter((m) => m.of.some((id) => TALES.find((t) => t.first === id)!.world === w)).length, w).toBe(5)
+    const s = newGame(), seen = s.content.seen
+    s.totalDays = 100; s.news = []
+    for (const id of ['marthe1', 'marthe2', 'marthe3a', 'marthe4', 'marthe5', 'marthe6a', 'trace1', 'trace2a', 'trace3']) seen[id] = 50
+    meetPeople(s)
+    expect(s.news).toEqual([])
+    seen.trace4a = 60; meetPeople(s); meetPeople(s)
+    expect(met(s).map((m) => m.of)).toEqual([['marthe1', 'trace1']])
+    s.totalDays += MEET_GAP; meetPeople(s)
+    expect(s.news.length).toBe(1)
+    expect(meetingsHere().length).toBe(15)
   })
   it('un jour sans annonce a son petit instant, un seul, jamais un jour animé', () => {
     const all = [...INSTANTS, ...Object.values(QUIET_HERE).flat()]

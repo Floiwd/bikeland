@@ -1,4 +1,5 @@
 // Point d'entrée du contenu : appelé par la simulation au fil des journées.
+import { meetPeople } from './meetings'
 import { quietMoment } from './quietDays'
 import { startMonthGoal } from './monthGoals'
 import { announceMonth } from './months'
@@ -90,6 +91,7 @@ export function contentStartDay(s: GameState) {
   tickParty(s)
   tickTrips(s)
   tickEpilogues(s)
+  meetPeople(s)
   scheduleDeeds(s)
   announceGuide(s)
   // les invitations passent en dernier, s'il reste de la place : deux découvertes par matin, le reste attend le lendemain
