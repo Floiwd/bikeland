@@ -1,5 +1,5 @@
 // « La frise » : une fois par jour au musée, trois vraies dates de l'histoire du vélo à ranger au bon endroit.
-// Dates vérifiées le 22/12/2026 : Wikipédia (histoire du vélo, Repack, dérailleur, pédale, BMX, Rampage, Crankworx), UCI, Bike Magazin, BikeRadar.
+// Dates vérifiées le 22/12/2026 : Wikipédia (histoire du vélo, Repack, dérailleur, pédale, BMX, Rampage, Crankworx, tours du monde, courses, Campagnolo, casque), UCI, Bike Magazin, BikeRadar.
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { datesPlaced } from './datesPlaced'
@@ -14,21 +14,33 @@ export const FACTS: Fact[] = [
   { year: 1861, date: 'vers 1861', what: 'Des Français posent des pédales sur la roue avant', note: 'Les Anglais l’ont surnommé « le secoueur d’os ». Avec affection, je crois.' },
   { year: 1870, date: 'vers 1870', what: 'Le grand-bi agrandit sa roue avant', note: 'Plus la roue est haute, plus on va vite. Et plus la chute est instructive.' },
   { year: 1885, what: 'Deux roues égales et une chaîne : le vélo moderne', note: 'Le Rover de John Starley. Tout ce que tu vends à la boutique en descend.' },
+  { year: 1886, what: 'Thomas Stevens boucle le tour du monde en grand-bi', note: 'Parti de San Francisco. Personne n’a osé lui demander s’il avait mal aux fesses.' },
   { year: 1888, what: 'John Boyd Dunlop met de l’air dans les pneus', note: 'Les fesses du monde entier lui doivent une statue.' },
+  { year: 1895, what: 'Annie Londonderry, première femme autour du monde à vélo', note: 'Partie avec presque rien, revenue avec mille histoires. Certaines étaient vraies.' },
+  { year: 1896, what: 'Premier Paris-Roubaix', note: 'Les pavés étaient déjà là. Ils n’ont fait aucun effort depuis.' },
   { year: 1903, what: 'Le premier Tour de France prend le départ', note: 'Il a été créé pour vendre un journal. Le journal a disparu, pas le vélo.' },
   { year: 1905, what: 'Paul de Vivie roule avec un dérailleur à deux vitesses', note: 'Il signait « Vélocio » et montait des cols pour prouver qu’il avait raison.' },
+  { year: 1909, what: 'Le premier Tour d’Italie s’élance', note: 'Encore un journal derrière tout ça. La presse a beaucoup pédalé.' },
+  { year: 1919, what: 'Le premier maillot jaune du Tour de France', note: 'Eugène Christophe le portait. On dit que le public le traitait de canari.' },
+  { year: 1930, what: 'Un coureur italien brevette le serrage rapide des roues', note: 'Tullio Campagnolo. Ton atelier lui dit merci à chaque crevaison.' },
   { year: 1937, what: 'Le dérailleur est enfin permis sur le Tour de France', note: 'Avant, on démontait la roue pour changer de vitesse. Au pied du col, dans le vent.' },
+  { year: 1955, what: 'Un premier Tour de France féminin, sans lendemain', note: 'Une seule édition. Il a fallu patienter longtemps pour la suite.' },
   { year: 1971, date: 'vers 1971', what: 'Des enfants de Californie inventent le BMX', note: 'Ils voulaient faire comme les motos. Il leur manquait seulement les motos.' },
+  { year: 1975, what: 'Le premier casque de vélo en polystyrène à se vendre bien', note: 'Un fabricant de casques de course auto l’a lancé. On aurait dit un champignon.' },
   { year: 1976, what: 'La Repack, première grande course de descente, en Californie', note: 'Le frein chauffait tant qu’il fallait le regraisser à chaque descente : « repack ».' },
   { year: 1981, what: 'Le premier VTT fabriqué en grande série', note: 'Avant lui, il fallait connaître quelqu’un qui savait souder.' },
   { year: 1984, what: 'Les pédales automatiques arrivent, copiées sur le ski', note: 'Une marque de fixations de ski s’est dit : « Et si on attachait aussi les cyclistes ? »' },
+  { year: 1989, what: 'La première Coupe du monde de cross-country', note: 'Des bosses, de la boue et un classement. Je n’ai jamais retrouvé mes chaussettes.' },
   { year: 1990, what: 'Premiers championnats du monde de VTT, à Durango', note: 'C’est au Colorado. L’air y est rare, les excuses aussi.' },
   { year: 1996, what: 'Le VTT entre aux Jeux olympiques, à Atlanta', note: 'Vingt ans plus tôt, c’étaient des copains dans un camion. J’ai la larme facile.' },
   { year: 2001, what: 'Premier Rampage, dans les falaises de l’Utah', note: 'J’ai regardé la vidéo entre mes doigts. Deux fois.' },
   { year: 2004, what: 'Premier Crankworx, le grand festival de Whistler', note: 'Une montagne entière pour des vélos. Cela ne te rappelle rien ?' },
   { year: 2008, what: 'Le BMX entre aux Jeux olympiques, à Pékin', note: 'La première championne olympique est française : Anne-Caroline Chausson.' },
   { year: 2019, what: 'Premier titre mondial de VTT électrique', note: 'C’était au Canada. La batterie, elle, n’a pas eu de médaille.' },
+  { year: 2021, what: 'Le BMX freestyle entre aux Jeux olympiques, à Tokyo', note: 'Des saltos arrière pour une médaille. Mon dos a regardé ailleurs.' },
+  { year: 2022, what: 'Le premier Tour de France Femmes', note: 'Il est parti de la tour Eiffel. Cette fois, il y a eu une suite.' },
 ]
+// Le tirage avance de 5 et de 7 : la longueur de la liste ne doit être un multiple ni de l'un ni de l'autre (testé).
 export const dateOf = (f: Fact) => f.date ?? String(f.year)
 export const CARDS_A_DAY = 3
 export const DATE_GEMS = [0, 0, 1, 3]
