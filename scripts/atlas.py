@@ -97,6 +97,14 @@ figures = cells('figures')
 for name, row, rng in [('rider1', 0, []), ('rider6', 0, [(165, 200, 110, 0.9, 0.9)]), ('rider4', 4, []), ('rider2', 8, [])]:
     for n, im in zip(['sansmains', 'superman', 'salto'], figures[row:]):
         frames[f'{name}-{n}'] = (trim(recolor(im, rng) if rng else im, 0.44), 0.5, 0.9)
+trafic = cells('trafic', ys=(0, 320, 620, 960))
+for i, n in enumerate(['suv', 'break', 'fourgon', 'combi']):
+    frames[f'{n}-dos'] = (trim(trafic[i], 0.4), 0.5, 0.86)
+    frames[f'{n}-face'] = (trim(trafic[4 + i], 0.4), 0.5, 0.86)
+frames['rotor'] = (trim(trafic[8], 0.6), 0.5, 0.634)
+frames['eclair'] = (trim(trafic[9], 0.9), 0.5, 0)
+frames['arcenciel'] = (trim(trafic[10], 0.8), 0.5, 1)
+frames['tourbillon'] = (trim(trafic[11], 0.6), 0.5, 0.95)
 saison = cells('saisons', ys=(0, 300, 630, 960))
 
 
