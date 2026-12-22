@@ -2,6 +2,7 @@
 import { BUILDINGS, PISTES, WEATHER, type BuildingId, type Weather } from '../data'
 import { isBuilt, pisteFun } from '../sim'
 import type { GameState, Rider } from '../state'
+import { MORE_ASKS } from './askers2'
 import { count } from './state'
 
 export const ASK_FROM = 1 // premier jour (compteur de jours)
@@ -51,6 +52,7 @@ export const ASKS: Ask[] = [
   { id: 'freins', text: 'On me dit de moins freiner. Alors, quand est-ce que je freine ?', build: always('Avant le virage, puis tu relâches dedans', ['Au milieu du virage, d’un coup', 'En bas, quand tout est fini']), yes: 'Le virage m’a recraché tout droit, propre et content. Magique.', miss: 'J’ai suivi ton conseil. Le buisson s’en souvient.' },
   { id: 'casque', text: 'Mon casque a pris un gros choc, mais il n’a rien, je crois. Je le garde ?', build: always('Change-le, un choc suffit à l’user', ['Tourne-le, l’autre côté est neuf', 'Garde-le, il est habitué']), yes: 'Tu as raison. Je garde l’ancien pour y mettre une plante.', miss: 'Ma mère, au téléphone, a crié. Je n’avais même pas composé le numéro.' },
   { id: 'regard', text: 'Je fonce toujours dans ce que je veux éviter. C’est normal ?', build: always('Regarde où tu veux aller, pas l’obstacle', ['Ferme les yeux juste avant', 'Regarde ta roue, elle sait']), yes: 'J’ai regardé la sortie, et je suis sorti ! C’est de la sorcellerie.', miss: 'L’arbre et moi, on se tutoie, maintenant.' },
+  ...MORE_ASKS,
 ]
 const key = (id: string) => 'question:' + id
 const DAY = 'question-jour'
