@@ -63,7 +63,7 @@ export const ALPINE_REGULARS: Regular[] = [
     'Quelqu’un a rempli le blanc de ma carte, au crayon. C’est écrit « là aussi ».',
     'Je commence la carte des bruits. Ta roue libre y est déjà.',
   ] },
-  { id: 'kevin', name: 'Kévin', who: 'Une chaussette porte-bonheur, et une seule', img: 'objets/chaussette', skin: 'rider5', chapters: [
+  { id: 'kevin', name: 'Loris', who: 'Une chaussette porte-bonheur, et une seule', img: 'objets/chaussette', skin: 'rider5', chapters: [
     'Tu n’as pas vu une chaussette rayée ? La gauche. Avec les deux, je ne tombe jamais. Avec une seule, je tombe à gauche.',
     'J’ai collé des affiches. On m’a rapporté neuf chaussettes. Aucune n’est la bonne. J’ai neuf nouveaux amis avec un pied nu.',
     'J’ai essayé avec une chaussette empruntée. Je suis tombé à gauche, mais poliment.',

@@ -5159,6 +5159,7 @@ describe('ceux qui veillent sur les lieux', () => {
     expect(new Set(all).size).toBe(all.length)
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(150)
     const names = [...Object.values(KEEPERS), ...Object.values(STAFF)].map((k) => k.name)
+    names.push(...[...REGULARS, ...CANYON_REGULARS, ...ISLE_REGULARS.filter((x) => !REGULARS.includes(x))].map((k) => k.name))
     expect(new Set(names).size).toBe(names.length)
     expect(keeperLine(newGame(), 'navette')).toBe(KEEPERS.navette!.lines[0])
     expect(Object.keys(KEEPER_DAYS).sort()).toEqual(alone.sort())
