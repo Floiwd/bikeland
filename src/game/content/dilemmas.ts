@@ -19,6 +19,7 @@ import { TRACE_DILEMMAS } from './traceDilemmas'
 import { CROSSED_DILEMMAS, LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
 import { HOLE_DILEMMAS } from './holeDilemmas'
+import { FAR_FIRSTS, FAR_STORIES } from './farStories'
 import { MARGAUX_DILEMMAS } from './margauxDilemmas'
 import { noteChoice } from './recall'
 import { FIRSTS, FIRST_DAY, FIRST_DILEMMAS } from './firstDilemmas'
@@ -340,7 +341,7 @@ export const DILEMMAS: Dilemma[] = [
   },
   ...BUILDING_DILEMMAS, ...MORE_BUILDING_DILEMMAS, ...TRAIL_DILEMMAS, ...MOUNTAIN_SAGAS,
   ...LONG_DILEMMAS,
-  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...MORE_SEQUELS, ...MARTHE_DILEMMAS, ...TRACE_DILEMMAS, ...LOAN_DILEMMAS, ...CROSSED_DILEMMAS, ...LAST_DILEMMAS, ...HOLE_DILEMMAS, ...FIRST_DILEMMAS, ...RESTART_DILEMMAS, ...MARGAUX_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS, ...LOCAL_DILEMMAS,
+  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...MORE_SEQUELS, ...MARTHE_DILEMMAS, ...TRACE_DILEMMAS, ...LOAN_DILEMMAS, ...CROSSED_DILEMMAS, ...LAST_DILEMMAS, ...HOLE_DILEMMAS, ...FAR_STORIES, ...FIRST_DILEMMAS, ...RESTART_DILEMMAS, ...MARGAUX_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS, ...LOCAL_DILEMMAS,
   ...PENPAL_DILEMMAS, ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, ...DEED_DILEMMAS, ...TRIP_DILEMMAS, NAME_DILEMMA,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
@@ -374,7 +375,7 @@ const DILEMMA_GAP = 1 // jours de calme entre deux décisions
 const SAGAS = new Set(MOUNTAIN_SAGAS.map((d) => d.id))
 /** Les longues histoires communes : sans ce coup de pouce, on finirait une partie sans en croiser une seule. */
 export const LONG_STORIES = ['marthe1', 'trace1', 'pret1', 'dernier1', 'trou1']
-const closeness = (d: Dilemma) => (SAGAS.has(d.id) ? 20 : LONG_STORIES.includes(d.id) ? 12 : d.world ? 8 : d.element || d.needs ? 4 : 1)
+const closeness = (d: Dilemma) => (SAGAS.has(d.id) || FAR_FIRSTS.includes(d.id) ? 20 : LONG_STORIES.includes(d.id) ? 12 : d.world ? 8 : d.element || d.needs ? 4 : 1)
 const pick = (from: Dilemma[]): Dilemma | undefined => {
   let k = Math.random() * from.reduce((a, d) => a + closeness(d), 0)
   return from.find((d) => (k -= closeness(d)) < 0) ?? from[from.length - 1]
