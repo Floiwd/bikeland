@@ -1609,7 +1609,7 @@ describe('les enquêtes', () => {
   const start = () => { const s = newGame(); s.xp = 1e6; s.totalDays = 10; tickMystery(s); return s }
   it('chaque affaire a quatre suspects, trois indices et un seul coupable possible', () => {
     const every = [...CASES, ...LOCAL_CASES.canyon, ...LOCAL_CASES.ile]
-    expect(CASES).toHaveLength(16)
+    expect(CASES).toHaveLength(24)
     expect(new Set(every.map((c) => c.id)).size).toBe(every.length)
     for (const c of every) {
       expect(new Set(c.out).size, c.id).toBe(3)
@@ -1643,7 +1643,7 @@ describe('les enquêtes', () => {
     for (let d = 0; d < MYSTERY_DAYS; d++) { s.totalDays++; tickMystery(s) }
     expect(s.news.at(-1)!.title).toBe('Affaire classée')
     expect([openCase(s), casesClosed(s), casesSolved(s)]).toEqual([null, 1, 0])
-    for (let d = 0; d < 200; d++) { s.totalDays++; tickMystery(s) }
+    for (let d = 0; d < 300; d++) { s.totalDays++; tickMystery(s) }
     expect([openCase(s), casesClosed(s)]).toEqual([null, CASES.length])
   })
 })

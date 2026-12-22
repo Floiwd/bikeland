@@ -3,6 +3,7 @@
 import { WORLD_ID, levelOf } from '../data'
 import type { GameState } from '../state'
 import { LOCAL_CASES, MORE_CASES } from './mystery2'
+import { LATE_CASES } from './mystery3'
 import { addJournal, count } from './state'
 
 export const MYSTERY_LEVEL = 5
@@ -54,9 +55,9 @@ const COMMON: Case[] = [
     clues: ['La personne en avait besoin. Elle n’en a donc pas de vraie.', 'Autour de la pierre, pas une seule carte.', 'La moustache sent le café et le crayon taillé. Rien d’autre.'], out: [0, 1, 3],
     truth: 'C’était Hippolyte, l’enquêteur. Il enquêtait sur sa propre moustache depuis le début. Il range sa loupe, et il t’offre son chapeau.' },
 ]
-/** Dans l'ordre où elles arrivent, celles de la montagne parmi les autres. La dernière referme l'histoire d'Hippolyte. */
+/** Dans l'ordre où elles arrivent, celles de la montagne parmi les autres. La seizième referme la première série d'Hippolyte, puis vient la seconde. Une nouvelle affaire va toujours à la fin. */
 const [HERE1, HERE2, HERE3] = LOCAL_CASES[WORLD_ID], [MORE1, MORE2, MORE3] = MORE_CASES
-export const CASES: Case[] = [...COMMON.slice(0, 3), HERE1, ...COMMON.slice(3, 6), HERE2, MORE1, ...COMMON.slice(6, 9), HERE3, MORE2, MORE3, ...COMMON.slice(9)]
+export const CASES: Case[] = [...COMMON.slice(0, 3), HERE1, ...COMMON.slice(3, 6), HERE2, MORE1, ...COMMON.slice(6, 9), HERE3, MORE2, MORE3, ...COMMON.slice(9), ...LATE_CASES]
 const K = 'enquete:'
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0 }
 const put = (s: GameState, k: string, v: number) => { s.content.counters[K + k] = v }
