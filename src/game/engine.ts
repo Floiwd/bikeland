@@ -5,6 +5,7 @@ import { clearSave, savedElsewhere, snapshotNow, suspendSaves, takePreloaded, wr
 import * as sim from './sim'
 import { claim } from './objectives'
 import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
+import { openBuilding, openTrail } from './content/openings'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { riderAt, riderName, riderThought } from './content/thoughts'
@@ -182,7 +183,7 @@ export class Engine {
       else if (this.building.has(id)) {
         this.building.delete(id)
         this.structVersion++
-        if (lot.building && lot.building !== 'parking') this.showToast(`${BUILDINGS[lot.building].name} : construction terminée !`)
+        if (lot.building && lot.building !== 'parking' && !openBuilding(s, lot.building)) this.showToast(`${BUILDINGS[lot.building].name} : construction terminée !`)
       }
     }
     // annonces de la simulation (compétitions, stars), une à la fois
@@ -193,14 +194,14 @@ export class Engine {
       this.banner = { ...n, id: Date.now() }
       this.newsTimer = 4.5
       haptic('heavy')
-      sfx(n.img === 'competition' ? 'cheer' : 'level')
+      sfx(/podium-|ouvre-|^b:/.test(n.img ?? '') ? 'cheer' : 'level')
       this.notify()
     }
     if (s.totalDays !== this.lastDay) {
       this.structVersion++
       if (this.lastDay && s.event) {
         const ev = EVENTS.find((e) => e.id === s.event)
-        if (ev) this.showBanner(ev.name, ev.desc, ev.icon)
+        if (ev) this.showBanner(ev.name, ev.desc, ev.scene ? 'histoires/' + ev.scene : ev.icon)
       }
       this.lastDay = s.totalDays
     }
@@ -353,7 +354,7 @@ export class Engine {
   }
   unlockPiste(id: string) {
     const ok = this.apply(sim.unlockPiste(this.state, id), 'Nouvelle piste ouverte !')
-    if (ok) this.select(null)
+    if (ok) { this.select(null); openTrail(this.state, id) }
   }
   buyLot(id: string) { this.apply(sim.buyLot(this.state, id), 'Emplacement acheté : choisis quoi y construire') }
   construct(id: string, b: Constructible) {
