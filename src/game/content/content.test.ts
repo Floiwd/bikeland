@@ -2814,7 +2814,7 @@ describe('écran de chargement', () => {
     const all = [...WARMUP, ...HINTS, ...Object.values(WARMUP_HERE).flat()]
     expect(new Set(all).size).toBe(all.length)
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(80)
-    for (const w of ['alpes', 'canyon', 'ile']) expect(WARMUP_HERE[w]).toHaveLength(6)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(WARMUP_HERE[w]).toHaveLength(10)
     for (const t of [...WARMUP, ...HINTS]) expect(t).not.toMatch(/vache|sapin|neige|cactus|volcan/i)
     for (const seed of [0, 7]) {
       const l = [0, 1, 2].map((t) => warmupLine(seed, t))
