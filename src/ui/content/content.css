@@ -88,3 +88,15 @@ div.event-box { margin: 10px 0; }
 .story .souvenir p { margin: 0; font-size: 14px; text-align: left; }
 
 .team-face { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+
+/* gazette : du papier journal, pas une carte de plus */
+.gazette { background: linear-gradient(#fbf6e9, #f1e8d2); border: 1px solid #cdbd99; border-radius: 4px; padding: 12px 14px 14px; margin-bottom: 10px; color: #2c2418; box-shadow: 0 2px 0 #d9caa6, 0 4px 0 #cbbb95; font-size: 13.5px; line-height: 1.4; }
+.gazette header { text-align: center; border-bottom: 3px double #6d5d43; padding-bottom: 6px; margin-bottom: 8px; }
+.gazette header b { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 25px; line-height: 1.1; }
+.gazette header span { font-size: 12px; color: #6d5d43; }
+.gazette h4 { font-family: Georgia, 'Times New Roman', serif; font-size: 19px; line-height: 1.15; margin: 0 0 6px; }
+.gazette .une { width: 112px; height: 104px; object-fit: contain; float: right; margin: 0 -4px 4px 8px; }
+.gazette p { margin: 0 0 8px; }
+.gazette .rub { clear: both; margin-top: 9px; border-top: 1px solid #b9a884; padding-top: 7px; }
+.gazette .rub b { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 14.5px; }
+.gazette .rub p:last-child { margin: 0; }

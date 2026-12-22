@@ -1,0 +1,145 @@
+// La gazette locale : une édition par semaine, écrite d'après ce qui s'est vraiment passé au parc.
+import { PISTES, WORLD_ID, type WorldId } from '../data'
+import type { GameState } from '../state'
+import { fairPrice, isBuilt, pisteFun } from '../sim'
+import { count, type JournalEntry } from './state'
+
+export interface Issue {
+  no: number
+  day: number
+  title: string // la une
+  lead: string
+  img: string
+  story: string // l'autre article, vide s'il n'y a rien à raconter
+  saga: string // la petite annonce à suivre
+  ad: string
+  tip: string // l'horoscope du rider
+}
+const KEEP = 12
+export const GAZETTE: Record<WorldId, { name: string; motto: string }> = {
+  alpes: { name: 'L’Écho des Cimes', motto: 'Le journal qui monte, puis qui redescend' },
+  canyon: { name: 'Le Crotale enchaîné', motto: 'Toute la poussière, rien que la poussière' },
+  ile: { name: 'La Gazette du Lagon', motto: 'Parfois livrée sèche' },
+}
+export const gazette = GAZETTE[WORLD_ID]
+
+const n = (x: number) => Math.round(x).toLocaleString('fr-FR')
+const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
+const best = (s: GameState) => open(s).reduce((a, p) => (pisteFun(s, p.id) > pisteFun(s, a.id) ? p : a))
+const worst = (s: GameState) => open(s).reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a))
+
+/** Les chiffres de la semaine, et ceux d'avant pour comparer. */
+function week(s: GameState) {
+  const sum = (h: GameState['history']) => ({ days: h.length, riders: h.reduce((a, d) => a + d.riders, 0), sat: h.length ? h.reduce((a, d) => a + d.sat, 0) / h.length : 0 })
+  const now = s.history.slice(-7)
+  const before = s.history.slice(-14, -7)
+  const top = now.reduce((a, d) => (d.riders > a.riders ? d : a))
+  return { ...sum(now), top, before: before.length === 7 ? sum(before) : null }
+}
+type Week = ReturnType<typeof week>
+interface Angle { id: string; img: string; weight: number; when: (s: GameState, w: Week) => boolean; title: (s: GameState, w: Week) => string; lead: (s: GameState, w: Week) => string }
+
+/** Les unes possibles : la plus parlante passe d'abord, et on évite de répéter une une récente. */
+export const ANGLES: Angle[] = [
+  { id: 'boom', img: 'histoires/file', weight: 9, when: (_s, w) => !!w.before && w.riders > w.before.riders * 1.5, title: () => 'Mais d’où viennent tous ces gens ?', lead: (_s, w) => `${n(w.riders)} visiteurs cette semaine, contre ${n(w.before!.riders)} la précédente. Le boulanger a fermé à dix heures, faute de pain, et de force.` },
+  { id: 'hausse', img: 'histoires/vacanciers', weight: 5, when: (_s, w) => !!w.before && w.riders > w.before.riders * 1.15, title: () => 'Le parc grandit, le parking transpire', lead: (_s, w) => `Avec ${n(w.riders)} visiteurs en sept jours, la fréquentation monte encore. Notre envoyé spécial cherche toujours sa voiture.` },
+  { id: 'baisse', img: 'histoires/parkingvide', weight: 7, when: (_s, w) => !!w.before && w.riders < w.before.riders * 0.8, title: () => 'Semaine calme : on a entendu un oiseau', lead: (_s, w) => `Seulement ${n(w.riders)} visiteurs, contre ${n(w.before!.riders)} la semaine d’avant. L’oiseau, interrogé, se dit satisfait.` },
+  { id: 'adore', img: 'histoires/debutantes', weight: 5, when: (_s, w) => w.sat >= 85, title: () => 'Ils repartent avec le sourire, et c’est louche', lead: (_s, w) => `${n(w.sat)} % de satisfaction moyenne. Notre rédaction a cherché un mécontent pendant deux jours. Il s’était trompé de parc.` },
+  { id: 'grogne', img: 'histoires/critique', weight: 8, when: (_s, w) => w.sat < 55, title: () => 'Ça râle en bas des pistes', lead: (_s, w) => `La satisfaction plafonne à ${n(w.sat)} %. Le livre d’or a dû être remplacé : le précédent était rempli de points d’exclamation.` },
+  { id: 'usee', img: 'histoires/ornieres', weight: 7, when: (s) => s.pistes[worst(s).id].cond < 45, title: (s) => `${worst(s).name} : la piste qui secoue`, lead: (s) => `État mesuré par nos soins : ${n(s.pistes[worst(s).id].cond)} %. Un lecteur y a perdu un plombage, et retrouvé celui de l’an dernier.` },
+  { id: 'nickel', img: 'histoires/benevoles', weight: 3, when: (s) => s.pistes[worst(s).id].cond > 88, title: () => 'Pistes : on pourrait manger dessus', lead: () => 'Un lecteur a essayé, avec une tartine. Il recommande la confiture, et déconseille le deuxième virage.' },
+  { id: 'cher', img: 'histoires/inventaire', weight: 6, when: (s) => s.price > fairPrice(s) * 1.2, title: (s) => `${n(s.price)} € la journée : le débat du comptoir`, lead: () => 'Les uns trouvent cela trop cher, les autres aussi, mais ils y retournent. Le patron du café se frotte les mains.' },
+  { id: 'donne', img: 'histoires/surplus', weight: 5, when: (s) => s.price < fairPrice(s) * 0.8, title: (s) => `À ${n(s.price)} €, est-ce encore un prix ?`, lead: () => 'Des familles viennent de loin pour vérifier que ce n’est pas une faute de frappe. Notre imprimeur, vexé, dément.' },
+  { id: 'sans-wc', img: 'histoires/panneau', weight: 7, when: (s) => !isBuilt(s, 'toilettes'), title: () => 'Toilettes : l’enquête qui presse', lead: () => 'Toujours rien à l’horizon. Les buissons du bas de la piste ont lancé une pétition.' },
+  { id: 'sans-snack', img: 'histoires/frigo', weight: 5, when: (s) => !isBuilt(s, 'snack'), title: () => 'Où manger au parc ? Nulle part.', lead: () => 'Notre critique gastronomique a noté sa propre barre de céréales. Deux étoiles, pour la vue.' },
+  { id: 'coqueluche', img: 'histoires/virage', weight: 4, when: (s) => pisteFun(s, best(s).id) >= 60, title: (s) => `${best(s).name}, la piste dont tout le monde parle`, lead: () => 'À la boulangerie, chez le coiffeur, et même pendant le discours du maire. Surtout pendant le discours du maire.' },
+  { id: 'grande-journee', img: 'histoires/bougies', weight: 3, when: (_s, w) => w.top.riders > (w.riders / w.days) * 1.4, title: (_s, w) => `${n(w.top.riders)} visiteurs en une seule journée`, lead: () => 'Un témoin parle d’« une marée de casques ». Un autre parle surtout de sa place dans la file.' },
+  { id: 'chantier', img: 'histoires/travaux', weight: 5, when: (s) => Object.values(s.lots).some((l) => l.buildLeft > 0), title: () => 'Ça construit, ça construit', lead: () => 'Un nouveau bâtiment sort de terre. Six retraités surveillent les travaux depuis la barrière et ne sont pas d’accord avec la grue.' },
+  { id: 'noire', img: 'histoires/peur', weight: 3, when: (s) => open(s).some((p) => p.level === 'noire'), title: () => 'Nous avons essayé la noire', lead: () => 'Notre journaliste sportif l’a descendue pour vous. L’article paraîtra dès qu’il aura retrouvé l’usage de ses mains.' },
+  // toujours possibles
+  { id: 'comptoir', img: 'histoires/cafetiere', weight: 1, when: () => true, title: () => 'Le café du parc, ce lieu de pouvoir', lead: () => 'C’est là, entre deux tartines, que se décide l’avenir des virages. Nous y avons passé la semaine, par pure conscience professionnelle.' },
+  { id: 'mystere', img: 'histoires/perdu', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },
+  { id: 'dictionnaire', img: 'histoires/carnet', weight: 1, when: () => true, title: () => 'Parlez-vous le rider ?', lead: () => '« Ça passe » signifie « je n’ai pas regardé ». « Petite montée » signifie « prends à manger ». Notre lexique complet, à découper.' },
+  { id: 'sondage', img: 'histoires/randonneurs', weight: 1, when: () => true, title: () => 'Sondage : 100 % des riders ont mal quelque part', lead: () => 'Parmi eux, 94 % reviennent le lendemain. Les 6 % restants sont revenus le soir même.' },
+  { id: 'chien', img: 'histoires/chien', weight: 1, when: (s) => !!s.content.flags.mascotte, title: () => 'Dérailleur élu personnalité de la semaine', lead: () => 'Le chien du parc devance le maire de deux cents voix. Il a accepté son prix, puis l’a enterré derrière l’atelier.' },
+]
+
+/** Une petite annonce à suivre, semaine après semaine, puis on recommence avec une autre histoire. */
+export const SAGA = [
+  'PERDU gant gauche, bleu, près de la navette. Grande valeur sentimentale. Écrire à Paulin.',
+  'TROUVÉ gant gauche, bleu. J’en avais justement perdu un droit. Écrire à Rosalie.',
+  'À ROSALIE. C’est bien le mien. Il sent maintenant la lavande. Comment faites-vous ? Paulin.',
+  'À PAULIN. C’est un secret de famille. Je vous le rends samedi, en bas de la verte, à dix heures. Rosalie.',
+  'À ROSALIE. J’étais en bas de la verte. Il y avait trois cents personnes. Quel casque portiez-vous ? Paulin.',
+  'À PAULIN. Le vert. Je suis restée jusqu’à midi. J’ai gardé le gant, il commençait à pleuvoir. Rosalie.',
+  'À ROSALIE. Samedi prochain, je serai celui qui n’a qu’un gant. Paulin.',
+  'À PAULIN. Vous roulez très mal d’une main. J’ai beaucoup ri. Samedi prochain ? Rosalie.',
+  'CHERCHONS tandem d’occasion, bon état, freins indispensables. Rosalie et Paulin.',
+  'REMERCIEMENTS à la personne du tandem. Nous avons tourné à gauche tous les deux, mais pas au même moment. R. et P.',
+  'Rosalie et Paulin ont la joie d’annoncer leur mariage. Tenue correcte, casque obligatoire, gants dépareillés.',
+  'À VENDRE tandem, un seul tour, à cause d’un heureux événement. Cherchons plutôt une remorque. R. et P.',
+]
+export const ADS = [
+  'VENDS vélo de course, jamais servi en descente, jamais servi en montée non plus.',
+  'CHERCHE partenaire de VTT, niveau moyen, pour pouvoir gagner.',
+  'ÉCHANGE home-trainer contre n’importe quoi qui roule vraiment.',
+  'DONNE conseils de pilotage. Beaucoup. Ma femme n’en veut plus.',
+  'PERDU l’équilibre, mardi, dans le troisième virage. Si vous avez des photos, merci de les détruire.',
+  'VENDS casque taille S. Il était censé m’aller.',
+  'COURS de réparation de crevaison. Prévoir trois heures, un clou et de la patience.',
+  'LOUE chambre avec vue sur les pistes et sur un voisin qui commente.',
+  'TROUVÉ chaussure droite sur le toit de la navette. Nous sommes inquiets pour la suite.',
+  'CHERCHE le monsieur qui a dit « suivez-moi, je connais ». Nous sommes rentrés jeudi.',
+  'VENDS compteur de vélo. Ses chiffres sont vexants.',
+  'À DONNER chaton très calme, élevé au bord d’une piste noire. Plus rien ne l’étonne.',
+  'REMPLACE selle dure par selle confortable. Urgent. Vraiment.',
+  'CHERCHE témoins de mon saut de samedi. Personne ne me croit.',
+  'VENDS remorque enfant. L’enfant a dix-neuf ans.',
+  'RECHERCHE recette du cookie du snack. Offre en échange celle de ma grand-mère, qui n’est pas au courant.',
+  'ATELIER de respiration avant départ de piste noire. On inspire, on expire, on y va quand même.',
+  'PERDU la notion du temps, dimanche. Ne pas rapporter.',
+  'VENDS trottinette. J’ai compris.',
+  'CHERCHE maison près du parc, trois chambres, garage pour onze vélos.',
+]
+export const TIPS = [
+  'BÉLIER. Vous foncerez. Le virage aussi.',
+  'TAUREAU. Une longue montée vous attend. La poche arrière gauche cache un biscuit.',
+  'GÉMEAUX. Vous hésiterez entre deux trajectoires et prendrez la troisième.',
+  'CANCER. Restez près du sol. Vous y arriverez sans effort.',
+  'LION. On vous regardera sauter. Fermez la bouche, il y a des moucherons.',
+  'VIERGE. Votre vélo est impeccable. Il pleuvra jeudi.',
+  'BALANCE. L’équilibre reviendra, juste après la passerelle.',
+  'SCORPION. Un piqué dans la descente. Ou une guêpe.',
+  'SAGITTAIRE. Visez loin. Freinez avant.',
+  'CAPRICORNE. Vous monterez sans vous plaindre. Vos amis se plaindront pour vous.',
+  'VERSEAU. Gourde pleine, cœur léger. Attention à l’inverse.',
+  'POISSONS. Le gué vous appelle. Ne répondez pas.',
+]
+
+/** Le fait illustré de la semaine, raconté au journal du parc. */
+const moment = (s: GameState, since: number): JournalEntry | undefined =>
+  s.content.journal.find((j) => j.day >= since && /^(histoires|portraits)\//.test(j.img ?? ''))
+
+/** Chaque début de semaine. Renvoie l'édition, ou null s'il n'y a pas encore de quoi écrire. */
+export function writeGazette(s: GameState, rnd: () => number = Math.random): Issue | null {
+  if (s.day % 7 !== 1 || s.history.length < 5) return null
+  const c = s.content
+  const w = week(s)
+  const recent = (a: Angle) => s.totalDays - (c.seen['une-' + a.id] ?? -99) < 28
+  const list = ANGLES.filter((a) => a.when(s, w))
+  const fresh = list.filter((a) => !recent(a))
+  const from = fresh.length ? fresh : list
+  let k = rnd() * from.reduce((a, x) => a + x.weight, 0)
+  const angle = from.find((a) => (k -= a.weight) <= 0) ?? from[0]
+  c.seen['une-' + angle.id] = s.totalDays
+  const no = c.counters.gazette ?? 0
+  count(s, 'gazette')
+  const m = moment(s, s.totalDays - 7)
+  const issue: Issue = {
+    no: no + 1, day: s.totalDays, title: angle.title(s, w), lead: angle.lead(s, w), img: angle.img,
+    story: m ? `${m.title}. ${m.text}` : '',
+    saga: SAGA[no % SAGA.length], ad: ADS[(no * 7) % ADS.length], tip: TIPS[no % TIPS.length],
+  }
+  c.gazette = [issue, ...c.gazette].slice(0, KEEP)
+  return issue
+}
