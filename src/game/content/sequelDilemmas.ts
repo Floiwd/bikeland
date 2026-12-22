@@ -43,7 +43,7 @@ export const SEQUEL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'cacao2', title: 'La première tablette', img: 'glacier', followUp: true, once: true, world: ['ile'],
+    id: 'cacao2', title: 'La première tablette', img: 'histoires/cacao', followUp: true, once: true, world: ['ile'],
     text: 'Célestine a fini sa première tablette, « 70 % cacao, 30 % descente ». Elle voudrait la vendre ici, et connaître ton avis sincère.',
     choices: [
       { label: 'Organiser une dégustation', cost: 0.05, text: 'Il n’en reste pas une miette. Un visiteur a demandé s’il pouvait lécher la table.', out: { demand: [14, 5], sat: [3, 4] } },

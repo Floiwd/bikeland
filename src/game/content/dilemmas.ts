@@ -117,7 +117,7 @@ export const DILEMMAS: Dilemma[] = [
     when: worn,
   },
   {
-    id: 'sponsor', title: 'Une boisson très verte', img: 'ico-marketing', level: 3,
+    id: 'sponsor', title: 'Une boisson très verte', img: 'histoires/sponsorvert', level: 3,
     text: 'La marque « Volt-Gazon » veut repeindre l’arrivée à ses couleurs contre un chèque confortable.',
     choices: [
       { label: 'Signer le contrat', text: 'L’argent est sur le compte. L’arrivée est vraiment très, très verte.', out: { money: 0.6, sat: [-4, 4] } },
@@ -180,7 +180,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'meteo-app', title: 'La météo s’est trompée', img: 'ico-meteo', weather: ['soleil', 'nuageux'],
+    id: 'meteo-app', title: 'La météo s’est trompée', img: 'histoires/parkingvide', weather: ['soleil', 'nuageux'],
     text: 'Une application annonçait des orages toute la journée. Résultat : grand calme et parking à moitié vide.',
     choices: [
       { label: 'Publier une photo du ciel', text: 'La photo est partagée partout. Les voitures arrivent avant midi.', out: { demand: [20, 1] } },
@@ -214,7 +214,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'toilettes-manque', title: 'La pétition des toilettes', img: 'toilettes', missing: 'toilettes',
+    id: 'toilettes-manque', title: 'La pétition des toilettes', img: 'histoires/file', missing: 'toilettes',
     text: 'Trente-deux signatures sur une feuille gondolée : « Des toilettes, par pitié. »',
     choices: [
       { label: 'Louer des cabines pour la semaine', cost: 0.15, text: 'Pas glamour, mais très applaudi.', out: { sat: [5, 5] } },
@@ -230,7 +230,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'concurrent', title: 'Un parc s’ouvre à côté', img: 'ico-competition', level: 5, once: true,
+    id: 'concurrent', title: 'Un parc s’ouvre à côté', img: 'histoires/concurrent', level: 5, once: true,
     text: 'À trente minutes de route, « Mega Ride » ouvre avec des forfaits cassés et une communication tapageuse.',
     choices: [
       { label: 'Miser sur l’accueil', cost: 0.25, text: 'Les riders qui sont allés voir ailleurs reviennent, et le disent.', out: { sat: [6, 6], then: ['concurrent2', 7] } },
@@ -298,7 +298,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'secousse', title: 'Petite secousse', img: 'ico-nuage', world: ['ile'],
+    id: 'secousse', title: 'Petite secousse', img: 'histoires/secousse', world: ['ile'],
     text: 'Le sol a tremblé trois secondes. Quelques pierres sur la piste et beaucoup de messages inquiets.',
     choices: [
       { label: 'Inspecter toutes les pistes', cost: 0.2, text: 'Tout est solide, et c’est affiché à l’entrée. Les riders sont rassurés.', out: { cond: 15, rep: 4 } },
