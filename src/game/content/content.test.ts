@@ -88,7 +88,8 @@ import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
 import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
-import { AHEAD, PLACE, THEME } from './riderLines'
+import { MORE_SEEN, MORE_THEME, PARK_TALK, say } from './parkTalk'
+import { AHEAD, PLACE, SEEN, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
@@ -2189,7 +2190,7 @@ describe('phrases des riders', () => {
     r.dist = p.slots[0] * 100 + 1
     expect(thoughtsOf(s, r)).toContain(AHEAD.tunnel[0])
     r.dist = 100
-    expect(thoughtsOf(s, r).some((t) => t.includes('un peu sage'))).toBe(false)
+    for (const t of say('nue', p.name)) expect(thoughtsOf(s, r)).not.toContain(t)
   })
 })
 
@@ -3456,5 +3457,20 @@ describe('le mot du soir n’oublie aucune phrase', () => {
   it('dix phrases par scène, six par gérant', () => {
     for (const x of EVENING_SCENES) expect(x.lines, x.id).toHaveLength(10)
     for (const [b, l] of Object.entries(EVENING_STAFF)) expect(l, b).toHaveLength(6)
+  })
+})
+
+describe('ce que les riders disent du parc', () => {
+  it('chaque service et chaque année ont trois phrases, sans doublon', () => {
+    expect(Object.keys(MORE_SEEN).sort()).toEqual(Object.keys(SEEN).sort())
+    expect(Object.keys(MORE_THEME).sort()).toEqual(Object.keys(THEME).sort())
+    const all = [...Object.values(PARK_TALK), ...Object.values(MORE_SEEN), ...Object.values(MORE_THEME)].flat().concat(Object.values(SEEN), Object.values(THEME))
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(115); expect(t).not.toMatch(/forêt|sapin|neige|vache/) }
+  })
+  it('deux riders voisins ne disent pas la même chose des toilettes', () => {
+    const s = newGame()
+    const says = (id: number) => thoughtsOf(s, { id, kind: 'debutant', phase: 'toCaisse', needs: [], sat: 70 } as unknown as Rider).find((t) => say('toilettes').includes(t))
+    expect(new Set([1, 2, 3, 4, 5].map(says)).size).toBe(5)
   })
 })
