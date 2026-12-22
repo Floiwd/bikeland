@@ -2,6 +2,8 @@
 import { BUILDINGS, PISTES, SEASON_DAYS, WORLD_ID, type BuildingId } from './data'
 import type { GameState } from './state'
 import { isBuilt, parkLevel } from './sim'
+import { CHRONICLE_LENGTH } from './content/state'
+import { hasCombo, kinds, named } from './content/stories'
 
 export interface Objective {
   id: string
@@ -20,6 +22,7 @@ const dayRevenue = (s: GameState) => Math.max(s.stats.bestDay, s.today.forfaits 
 const reinforced = (s: GameState) => Object.values(s.pistes).reduce((a, p) => a + p.lv.reduce((x, y) => x + y, 0), 0)
 const bestManager = (s: GameState) => Math.max(0, ...Object.values(s.buildings).map((b) => (b.manager ? b.mlv : 0)))
 const talentLevels = (s: GameState) => Object.values(s.prestige.talents).reduce((a, x) => a + x, 0)
+const counter = (key: string, max: number) => (s: GameState): [number, number] => [Math.min(max, s.content.counters[key] ?? 0), max]
 const openPistes = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open).length
 
 const ALL_OBJECTIVES: Objective[] = [
@@ -30,22 +33,27 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'amenager4', title: 'Aménage 4 emplacements de piste', progress: (s) => [Math.min(4, elements(s)), 4], money: 500, gems: 5 },
   { id: 'upgrade3', title: 'Fais 3 améliorations de bâtiments', progress: (s) => [Math.min(3, upgrades(s)), 3], money: 600, gems: 5 },
   { id: 'riders80', title: 'Accueille 80 riders en une journée', progress: (s) => [Math.min(80, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 80], money: 800, gems: 8 },
+  { id: 'combo1', title: 'Réussis un enchaînement (deux éléments qui vont bien ensemble)', progress: named(1), money: 600, gems: 5 },
   { id: 'gerant', title: 'Engage un premier gérant', progress: (s) => [Math.min(1, managers(s)), 1], money: 500, gems: 8 },
   { id: 'niveau2', title: 'Atteins le niveau 2 du parc', progress: (s) => [Math.min(2, parkLevel(s)), 2], money: 500, gems: 10 },
   { id: 'foret', title: 'Ouvre La Forestière', progress: (s) => [s.pistes.foret?.open ? 1 : 0, 1], money: 1000, gems: 10 },
   { id: 'location', title: 'Construis la location de vélos', progress: built('location'), money: 800, gems: 8 },
   { id: 'snack', title: 'Construis le snack', progress: built('snack'), money: 800, gems: 8 },
+  { id: 'decisions3', title: 'Prends 3 décisions dans les histoires du parc', progress: counter('decisions', 3), money: 1000, gems: 8 },
   { id: 'atelier', title: 'Construis l’atelier', progress: built('atelier'), money: 900, gems: 8 },
   { id: 'sat80', title: 'Termine une journée à 80 % de satisfaction', progress: (s) => [Math.min(80, s.lastDay?.satisfaction ?? 0), 80], money: 1200, gems: 10 },
   { id: 'ca3000', title: 'Encaisse 3 000 € en une journée', progress: (s) => [Math.min(3000, dayRevenue(s)), 3000], money: 1500, gems: 12 },
+  { id: 'elements6', title: 'Installe 6 éléments différents', progress: kinds(6), money: 1500, gems: 10 },
   { id: 'boutique', title: 'Ouvre la boutique', progress: built('boutique'), money: 1500, gems: 10 },
   { id: 'secours', title: 'Construis le poste de secours', progress: built('secours'), money: 1500, gems: 10 },
   { id: 'managers3', title: 'Aie 3 gérants', progress: (s) => [Math.min(3, managers(s)), 3], money: 2000, gems: 12 },
   { id: 'rouge', title: 'Ouvre la piste rouge et son télésiège', progress: (s) => [s.pistes.rouge?.open ? 1 : 0, 1], money: 4000, gems: 20 },
   { id: 'hotel', title: 'Construis le chalet-hôtel', progress: built('hebergement'), money: 4000, gems: 15 },
+  { id: 'chronique1', title: 'Termine un chapitre de la chronique', progress: counter('chronique', 1), money: 3000, gems: 12 },
   { id: 'riders200', title: 'Accueille 200 riders en une journée', progress: (s) => [Math.min(200, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 200], money: 5000, gems: 20 },
   { id: 'noire', title: 'Ouvre la piste noire et son téléski', progress: (s) => [s.pistes.noire?.open ? 1 : 0, 1], money: 8000, gems: 30 },
   { id: 'pistes5', title: 'Fais tourner les 5 pistes', progress: (s) => [openPistes(s), 5], money: 5000, gems: 20 },
+  { id: 'ligne', title: 'Réussis une « Ligne de rêve » (3 enchaînements de suite)', progress: hasCombo('Ligne de rêve'), money: 6000, gems: 20 },
   { id: 'ca15000', title: 'Encaisse 15 000 € en une journée', progress: (s) => [Math.min(15000, dayRevenue(s)), 15000], money: 10000, gems: 40 },
   { id: 'pique', title: 'Installe une aire de pique-nique', progress: built('piquenique'), money: 800, gems: 6 },
   { id: 'pump', title: 'Construis un pumptrack', progress: built('pumptrack'), money: 2000, gems: 10 },
@@ -65,11 +73,14 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'photo', title: 'Ouvre le studio photo', progress: built('photo'), money: 3000, gems: 12 },
   { id: 'course3', title: 'Organise 3 compétitions', progress: (s) => [Math.min(3, s.content.counters.races ?? 0), 3], money: 8000, gems: 25 },
   { id: 'scene', title: 'Construis la scène de concert', progress: built('scene'), money: 8000, gems: 25 },
+  { id: 'champion', title: 'Sacre un champion en fin de saison', progress: (s) => [Math.min(1, s.content.championship.palmares.length), 1], money: 12000, gems: 30 },
   { id: 'resto', title: 'Ouvre le restaurant panoramique', progress: built('resto'), money: 15000, gems: 35 },
   { id: 'chapitres6', title: 'Termine 6 chapitres avec les riders stars', progress: (s) => [Math.min(6, s.content.counters.chapters ?? 0), 6], money: 15000, gems: 40 },
+  { id: 'chronique6', title: 'Termine la première chronique de la montagne', progress: counter('chronique', CHRONICLE_LENGTH), money: 20000, gems: 50 },
   { id: 'spa', title: 'Construis le Spa des Cimes', progress: built('spa'), money: 30000, gems: 60 },
   { id: 'telecabine', title: 'Lance la télécabine panoramique', progress: built('telecabine'), money: 50000, gems: 90 },
   { id: 'saison5', title: 'Tiens 5 saisons', progress: (s) => [Math.min(5, Math.floor((s.totalDays - 1) / SEASON_DAYS)), 5], money: 60000, gems: 100 },
+  { id: 'decisions25', title: 'Prends 25 décisions', progress: counter('decisions', 25), money: 60000, gems: 60 },
   { id: 'niveau16', title: 'Atteins le niveau 16 : légende du VTT', progress: (s) => [Math.min(16, parkLevel(s)), 16], money: 100000, gems: 200 },
   // suite longue : label, groupes, équipe et records
   { id: 'groupe1', title: 'Reçois un groupe et rends-le heureux', progress: (s) => [Math.min(1, s.stats.groups), 1], money: 20000, gems: 20 },
@@ -78,9 +89,11 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'ca100000', title: 'Encaisse 100 000 € en une journée', progress: (s) => [Math.min(1e5, dayRevenue(s)), 1e5], money: 80000, gems: 50 },
   { id: 'label1', title: 'Lance ton premier nouveau parc', progress: (s) => [Math.min(1, s.prestige.count), 1], money: 50000, gems: 100 },
   { id: 'talents5', title: 'Apprends 5 niveaux de talents', progress: (s) => [Math.min(5, talentLevels(s)), 5], money: 100000, gems: 50 },
+  { id: 'chronique12', title: 'Termine la deuxième chronique de la montagne', progress: counter('chronique', 2 * CHRONICLE_LENGTH), money: 120000, gems: 100 },
   { id: 'riders1000', title: 'Accueille 1 000 riders en une journée', progress: (s) => [Math.min(1000, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 1000], money: 150000, gems: 60 },
   { id: 'upgrades120', title: 'Fais 120 améliorations dans un même parc', progress: (s) => [Math.min(120, upgrades(s)), 120], money: 250000, gems: 80 },
   { id: 'groupes15', title: 'Rends 15 groupes heureux', progress: (s) => [Math.min(15, s.stats.groups), 15], money: 300000, gems: 80 },
+  { id: 'ecurie', title: 'Gagne le championnat avec un coureur que tu parraines', progress: (s) => [s.content.championship.palmares.some((p) => p.sponsored) ? 1 : 0, 1], money: 300000, gems: 120 },
   { id: 'sat90', title: 'Termine une journée à 90 % avec 1 000 riders', progress: (s) => [(s.lastDay?.riders ?? 0) >= 1000 ? Math.min(90, s.lastDay!.satisfaction) : 0, 90], money: 400000, gems: 100 },
   { id: 'label3', title: 'Lance 3 nouveaux parcs', progress: (s) => [Math.min(3, s.prestige.count), 3], money: 500000, gems: 150 },
   { id: 'ca1000000', title: 'Encaisse 1 million d’euros en une journée', progress: (s) => [Math.min(1e6, dayRevenue(s)), 1e6], money: 1000000, gems: 200 },

@@ -105,7 +105,7 @@ export interface GameState {
   stars: Record<string, { visits: number; review?: string; day?: number }> // riders stars venus au parc
   starToday: string | null // star présente aujourd'hui
   news: { title: string; text: string; img?: string }[] // annonces à afficher (vidées par le moteur)
-  daily: { id: string; target: number; claimed: boolean; done: boolean; day: number } | null // défi du jour
+  daily: { id: string; target: number; claimed: boolean; done: boolean; day: number; from?: number } | null // défi du jour
   buildings: Record<BuildingId, BuildingState>
   pistes: Record<string, PisteState>
   lots: Record<string, LotState>
