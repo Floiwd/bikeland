@@ -1032,6 +1032,20 @@
     0.55
    ]
   },
+  "observatoire": {
+   "file": "observatoire.png",
+   "hd": "hd/observatoire.png",
+   "w": 274,
+   "h": 220,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.614
+   ]
+  },
   "spa": {
    "file": "spa.png",
    "hd": "hd/spa.png",

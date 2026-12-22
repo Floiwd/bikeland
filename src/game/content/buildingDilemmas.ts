@@ -95,6 +95,22 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
+    id: 'observatoire-lampes', title: 'Trop de lumière', img: 'histoires/nuit', needs: 'observatoire',
+    text: 'Aïssatou a compté les étoiles visibles : il en manque deux mille. Les lampes du parking les effacent. Elle demande une soirée dans le noir complet.',
+    choices: [
+      { label: 'Tout éteindre un soir', text: 'Le parc a disparu, et le ciel est arrivé d’un coup. Personne n’a trouvé sa voiture avant minuit. Personne n’a cherché.', out: { sat: [7, 4], rep: 4 } },
+      { label: 'Poser des lampes orientées vers le sol', cost: 0.18, text: 'On voit ses pieds et la Voie lactée. Les papillons de nuit ont envoyé, à leur façon, des remerciements.', out: { rep: 7, demand: [10, 6] } },
+    ],
+  },
+  {
+    id: 'observatoire-comete', title: 'Une comète sans nom', img: 'histoires/telescope', needs: 'observatoire', once: true,
+    text: 'Une petite tache floue bouge un peu chaque nuit dans le télescope. Aïssatou a vérifié onze fois : personne ne l’a encore signalée. Il faut lui trouver un nom.',
+    choices: [
+      { label: 'Lui donner le nom du parc', text: 'L’union des astronomes a accepté. Elle repassera dans quatre cent douze ans. Il faudra garder les pistes en état.', out: { rep: 8, demand: [18, 6] } },
+      { label: 'Laisser choisir les enfants de l’école', text: 'Elle s’appelle donc « Pouêt ». C’est officiel, c’est imprimé, et Aïssatou l’annonce avec un sérieux admirable.', out: { sat: [8, 6], gems: 10 } },
+    ],
+  },
+  {
     id: 'spa-panne', title: 'Le jacuzzi est froid', img: 'histoires/chaudiere', needs: 'spa',
     text: 'La chaudière du spa a lâché. Le technicien peut venir tout de suite au tarif urgence, ou demain au tarif normal.',
     choices: [

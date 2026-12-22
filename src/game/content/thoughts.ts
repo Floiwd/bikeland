@@ -69,6 +69,7 @@ const SERVICE: Partial<Record<string, Lines>> = {
   atelier: ['Il a souri en voyant mon dérailleur. Un sourire triste.'],
   boutique: ['Il existe en vert ? Je prends le vert. Et le bleu.'],
   glacier: ['Trois boules. J’ai fait trois descentes, c’est logique.'],
+  observatoire: ['J’ai vu un cratère. Il est mieux shapé que ma ligne préférée.'],
   spa: ['Ne me parlez pas. Je suis une nouille.'],
   camping: ['J’ai planté la tente. Elle penche. Nous aussi.'],
   musee: ['Ils descendaient avec ça ? Sans suspension ? Et sans dentiste ?'],

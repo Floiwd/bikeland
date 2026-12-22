@@ -233,7 +233,7 @@ export const COMBOS: { a: string[]; b: string[]; name: string; bonus: number }[]
 // ---------- Bâtiments et améliorations (3 axes max) ----------
 export type BuildingId = 'caisse' | 'navette' | 'cafe' | 'location' | 'snack' | 'toilettes' | 'atelier' | 'boutique' | 'secours' | 'hebergement' | 'telesiege' | 'teleski'
   | 'ecole' | 'pumptrack' | 'lavage' | 'camping' | 'bureau' | 'solaire' | 'parking2' | 'piquenique' | 'ebike' | 'parcenfants'
-  | 'glacier' | 'photo' | 'airbag' | 'scene' | 'musee' | 'resto' | 'tyrolienne' | 'spa' | 'telecabine'
+  | 'glacier' | 'photo' | 'airbag' | 'scene' | 'musee' | 'resto' | 'tyrolienne' | 'spa' | 'telecabine' | 'observatoire'
 export type Need = 'pause' | 'faim' | 'toilettes' | 'reparation' | 'shopping'
 export interface UpgradeDef {
   id: string
@@ -626,6 +626,20 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     build: { cost: 15000, time: 60, level: 8 },
     perk: { demand: 7, sale: { chance: 'cables', price: 'ticket' } },
   },
+  observatoire: {
+    id: 'observatoire',
+    name: 'Observatoire',
+    desc: 'Le soir, on range les vélos et on lève la tête. Des séances payantes chaque soir, et bien plus d’histoires pendant les nocturnes.',
+    upgrades: [
+      { id: 'places', name: 'Places', values: [30, 45, 62, 85], costs: [9000, 22000, 46000], unit: ' places' },
+      { id: 'seance', name: 'Prix de la séance', values: [15, 19, 24, 30], costs: [8000, 20000, 42000], unit: ' €' },
+      TIROIR([3000, 8000, 19000, 44000]),
+    ],
+    managerCost: 12000,
+    managerName: 'Astronome',
+    build: { cost: 17000, time: 60, level: 9 },
+    perk: { demand: 5, nightly: { count: 'places', price: 'seance' } },
+  },
   spa: {
     id: 'spa',
     name: 'Spa des Cimes',
@@ -677,7 +691,7 @@ function extendUpgrade(u: UpgradeDef) {
 }
 for (const b of Object.values(BUILDINGS)) b.upgrades.forEach(extendUpgrade)
 
-export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement', 'ecole', 'lavage', 'camping', 'ebike', 'glacier', 'photo', 'musee', 'resto', 'tyrolienne', 'spa']
+export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement', 'ecole', 'lavage', 'camping', 'ebike', 'glacier', 'photo', 'musee', 'resto', 'tyrolienne', 'spa', 'observatoire']
 export const SERVICE_BY_NEED: Record<Need, BuildingId> = {
   pause: 'cafe', faim: 'snack', toilettes: 'toilettes', reparation: 'atelier', shopping: 'boutique',
 }

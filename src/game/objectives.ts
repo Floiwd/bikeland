@@ -92,6 +92,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'resto', title: 'Ouvre le restaurant panoramique', progress: built('resto'), money: 15000, gems: 35 },
   { id: 'chapitres6', title: 'Termine 6 chapitres avec les riders stars', progress: (s) => [Math.min(6, s.content.counters.chapters ?? 0), 6], money: 15000, gems: 40 },
   { id: 'chronique6', title: 'Termine la première chronique de la montagne', progress: counter('chronique', CHRONICLE_LENGTH), money: 20000, gems: 50 },
+  { id: 'observatoire', title: 'Construis l’observatoire', progress: built('observatoire'), money: 25000, gems: 50 },
   { id: 'spa', title: 'Construis le Spa des Cimes', progress: built('spa'), money: 30000, gems: 60 },
   { id: 'souvenirs5', title: 'Rassemble 5 souvenirs dans la vitrine', progress: (s) => [Math.min(5, souvenirCount(s)), 5], money: 40000, gems: 50 },
   { id: 'telecabine', title: 'Lance la télécabine panoramique', progress: built('telecabine'), money: 50000, gems: 90 },

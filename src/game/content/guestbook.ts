@@ -68,6 +68,7 @@ const T: Template[] = [
   { id: 'b-musee', stars: 5, text: 'Mon premier VTT est au musée. J’ai trente-quatre ans. On en est là.', when: (s) => isBuilt(s, 'musee') },
   { id: 'b-resto', stars: 5, text: 'La vue du restaurant fait oublier la montée. Le dessert fait oublier la vue.', when: (s) => isBuilt(s, 'resto') },
   { id: 'b-tyrolienne', stars: 4, text: 'Mon mari a fait la tyrolienne en silence complet. Il dit que c’était de la concentration.', when: (s) => isBuilt(s, 'tyrolienne') },
+  { id: 'b-observatoire', stars: 5, text: 'Venu pour le vélo, reparti avec la date de la prochaine éclipse et un torticolis très heureux.', when: (s) => isBuilt(s, 'observatoire'), weight: 2 },
   { id: 'b-spa', stars: 5, text: 'Descente, spa, sieste. J’ai enfin compris le triathlon.', when: (s) => isBuilt(s, 'spa') },
   { id: 'b-telecabine', stars: 5, text: 'Monter au chaud avec son vélo et un café : le luxe tient à peu de chose.', when: (s) => isBuilt(s, 'telecabine') },
   { id: 'equipe', stars: 5, text: 'Ma fille court pour « Les Retournés ». Elle dort avec le maillot.', when: (s) => !!s.content.flags.equipe, weight: 2 },

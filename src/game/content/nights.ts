@@ -31,6 +31,7 @@ export const NIGHTS: Night[] = [
 ]
 export const NIGHT_HOUR = 19 * 60
 export const NIGHT_CHANCE = 0.4
+export const NIGHT_CHANCE_STARS = 0.7 // avec un observatoire
 export const NIGHT_GEMS = 2
 const DAY = 'nuit-jour'
 // comme hasNight de sim.ts, sans l'importer : les objectifs lisent ce fichier, et sim.ts lit les objectifs
@@ -38,6 +39,8 @@ const lit = (s: GameState) => PISTES.some((p) => s.pistes[p.id].open && s.pistes
 
 export const hasSeenNight = (s: GameState, id: string) => (s.content.counters['nuit:' + id] ?? 0) > 0
 export const nightsSeen = (s: GameState) => NIGHTS.filter((n) => hasSeenNight(s, n.id)).length
+
+const chance = (s: GameState) => (Object.values(s.lots).some((l) => l.building === 'observatoire' && l.buildLeft <= 0) ? NIGHT_CHANCE_STARS : NIGHT_CHANCE)
 
 /** Une fois par soirée, à 19 h, si le parc est encore ouvert. */
 export function nightMoment(s: GameState, rnd: () => number = Math.random): Night | null {
@@ -47,7 +50,7 @@ export function nightMoment(s: GameState, rnd: () => number = Math.random): Nigh
   const clear = s.weather === 'soleil' || s.weather === 'nuageux'
   const list = NIGHTS.filter((n) => !hasSeenNight(s, n.id) && (clear || !n.clear) && (!clear || !n.rain))
   // la première nocturne a toujours son histoire
-  if (!list.length || (nightsSeen(s) > 0 && rnd() >= NIGHT_CHANCE)) return null
+  if (!list.length || (nightsSeen(s) > 0 && rnd() >= chance(s))) return null
   const n = list[Math.min(list.length - 1, Math.floor(rnd() * list.length))]
   c['nuit:' + n.id] = s.totalDays
   s.gems += NIGHT_GEMS
