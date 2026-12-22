@@ -25,6 +25,8 @@ export interface ContentState {
   journal: JournalEntry[]
   counters: Record<string, number>
   championship: Championship
+  album: Record<string, true> // éléments, bâtiments et combos déjà vus
+  albumClaimed: Record<string, number> // récompenses prises, par page
   guestbook: Review[] // livre d'or, du plus récent au plus ancien
 }
 
@@ -32,7 +34,7 @@ export const newContent = (): ContentState => ({
   dilemma: null, dilemmaAt: 0, dilemmaNext: null, lastDilemma: 0,
   seen: {}, followUps: [], flags: {}, stories: {}, effects: [], journal: [], counters: {},
   championship: { points: {}, results: [], palmares: [], sponsored: null },
-  guestbook: [],
+  guestbook: [], album: {}, albumClaimed: {},
 })
 
 /** Fusion prudente avec une sauvegarde plus ancienne ou abîmée. */
@@ -60,10 +62,10 @@ export const AMBASSADOR_DEMAND = 3 // % d'affluence permanent par star devenue a
 export const ambassadors = (s: WithContent) => Object.values(s.content.stories).filter((n) => n >= STORY_LENGTH).length
 export const CHRONICLE_KEY = 'chronique'
 export const CHRONICLE_LENGTH = 6
-export const CHRONICLE_DEMAND = 6 // % d'affluence permanent quand la chronique est terminée
-const chronicleDone = (s: WithContent) => (s.content.counters[CHRONICLE_KEY] ?? 0) >= CHRONICLE_LENGTH
+export const CHRONICLE_DEMAND = 6 // % d'affluence permanent par chronique terminée
+const chroniclesDone = (s: WithContent) => Math.floor((s.content.counters[CHRONICLE_KEY] ?? 0) / CHRONICLE_LENGTH)
 export const contentDemand = (s: WithContent) =>
-  active(s).reduce((m, e) => m * (1 + (e.demand ?? 0) / 100), 1) * (1 + (ambassadors(s) * AMBASSADOR_DEMAND + (chronicleDone(s) ? CHRONICLE_DEMAND : 0)) / 100)
+  active(s).reduce((m, e) => m * (1 + (e.demand ?? 0) / 100), 1) * (1 + (ambassadors(s) * AMBASSADOR_DEMAND + chroniclesDone(s) * CHRONICLE_DEMAND) / 100)
 export const contentSat = (s: WithContent) => active(s).reduce((n, e) => n + (e.sat ?? 0), 0)
 
 export const JOURNAL_MAX = 40

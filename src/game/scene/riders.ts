@@ -6,15 +6,18 @@ import type { Rider } from '../state'
 import { isBuilt } from '../sim'
 import { sfx } from '../../ui/audio'
 import type { ViewRect } from './sky'
+import { lotOf } from '../sim'
 import type { Frames } from './atlas'
 import type { Particles } from './particles'
 
 const SCALE = 0.25
 const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6']
+/** Places en terrasse du café, depuis le point au sol du bâtiment (unités du monde). */
+const SEATS = [[-16, 9], [9, 9], [20, 5], [40, 5], [49, -11], [69, -10]]
 const ON_FOOT = new Set<Rider['phase']>(['toCaisse', 'queueCaisse', 'atCaisse', 'toService', 'atService', 'toLocation', 'atLocation'])
 
 /** Comportement sur chaque aménagement : hauteur du saut, demi-longueur de la zone (unités du monde). */
-type Feature = { type: 'jump' | 'berm' | 'bump' | 'wood'; h: number; half: number; trick?: boolean; deck?: number }
+type Feature = { type: 'jump' | 'berm' | 'bump' | 'wood' | 'roll' | 'tunnel'; h: number; half: number; trick?: boolean; deck?: number; splash?: boolean }
 const FEATURES: Record<string, Feature> = {
   table: { type: 'jump', h: 17, half: 30, trick: true },
   stepdown: { type: 'jump', h: 6, half: 30, deck: 20 },
@@ -26,6 +29,15 @@ const FEATURES: Record<string, Feature> = {
   rockgarden: { type: 'bump', h: 4, half: 22 },
   passerelle: { type: 'wood', h: 10, half: 23 },
   northshore: { type: 'wood', h: 14, half: 24 },
+  gue: { type: 'bump', h: 3, half: 22, splash: true },
+  baleine: { type: 'roll', h: 10, half: 24 },
+  racines: { type: 'bump', h: 3, half: 20 },
+  tunnel: { type: 'tunnel', h: 0, half: 24 },
+  bascule: { type: 'roll', h: 11, half: 24 },
+  hip: { type: 'jump', h: 18, half: 30, trick: true },
+  escalier: { type: 'bump', h: 4, half: 24 },
+  spirale: { type: 'wood', h: 17, half: 24 },
+  rampe: { type: 'jump', h: 9, half: 34, trick: true, deck: 24 },
 }
 interface Spot extends Feature { rem: number; i: number }
 
@@ -108,6 +120,29 @@ export class RidersLayer {
     v.body.anchor.copyFrom(t.defaultAnchor!)
   }
 
+  private seats = new Map<number, number>()
+  private cafe: { x: number; y: number } | undefined
+  /** Place en terrasse d'un client du café ; rien si tout est pris (il reste debout). */
+  private seatOf(r: Rider) {
+    if (r.phase !== 'atService' || r.service !== 'cafe' || !this.cafe) { this.seats.delete(r.id); return null }
+    let n = this.seats.get(r.id)
+    if (n === undefined) {
+      const used = new Set(this.seats.values())
+      n = SEATS.findIndex((_, i) => !used.has(i))
+      if (n < 0) return null
+      this.seats.set(r.id, n)
+    }
+    const [dx, dy] = SEATS[n]
+    return { x: this.cafe.x + dx, y: this.cafe.y + dy, dir: n % 2 ? 1 : -1, z: this.cafe.y + 1 + n * 0.1 }
+  }
+  private sit(v: View) {
+    if (v.pose === 'assis') return
+    v.pose = 'assis'
+    const f = this.frames[`assis${1 + (v.id % 4)}`]
+    v.body.texture = f
+    v.body.anchor.copyFrom(f.defaultAnchor!)
+  }
+
   private emote(key: string, x: number, y: number) {
     if (this.emoteList.length > 24) return
     let e = this.emoteFree.pop()
@@ -139,6 +174,7 @@ export class RidersLayer {
     const k = 1 - Math.exp(-dt * 18)
     const seen = this.seen
     seen.clear()
+    this.cafe = lotOf(s, 'cafe')
     for (const r of s.riders) {
       if (r.phase === 'inNavette' || r.phase === 'gone' || (r.phase === 'inLift' && r.pisteId === 'rouge')) continue
       seen.add(r.id)
@@ -146,7 +182,9 @@ export class RidersLayer {
       if (v.phase !== r.phase) { this.onPhase(r, v, v.phase); v.phase = r.phase }
       // gros saut (embarquement, changement de lieu) : on recale sans glisser à travers la carte
       if (Math.hypot(r.x - v.x, r.y - v.y) > 60) { v.x = r.x; v.y = r.y; v.vx = v.vy = 0 }
-      const nx = v.x + (r.x - v.x) * k, ny = v.y + (r.y - v.y) * k
+      const seat = this.seatOf(r)
+      const gx = seat ? seat.x : r.x, gy = seat ? seat.y : r.y, kk = seat ? 1 - Math.exp(-dt * 5) : k
+      const nx = v.x + (gx - v.x) * kk, ny = v.y + (gy - v.y) * kk
       const inv = 1 / Math.max(dt, 1e-3), kv = Math.min(1, dt * 10)
       v.vx += ((nx - v.x) * inv - v.vx) * kv
       v.vy += ((ny - v.y) * inv - v.vy) * kv
@@ -170,9 +208,11 @@ export class RidersLayer {
           this.setPose(v, (up ? 'monte' : 'marche') + (Math.floor(v.step / 7) % 2 ? '1' : '2'))
           h = Math.abs(Math.sin((v.step / 7) * Math.PI)) * 1
         } else {
-          this.setPose(v, 'debout')
-          h = Math.max(0, Math.sin(now * 1.6 + r.id)) * 0.4 // respiration
-          if (r.phase !== 'queueCaisse' || hash(r.id) < 0.25) v.dir = hash(r.id * 3 + Math.floor(now / 5 + hash(r.id) * 5)) < 0.5 ? 1 : -1
+          if (seat) this.sit(v)
+          else this.setPose(v, 'debout')
+          h = seat ? 0 : Math.max(0, Math.sin(now * 1.6 + r.id)) * 0.4 // respiration
+          if (seat) v.dir = seat.dir
+          else if (r.phase !== 'queueCaisse' || hash(r.id) < 0.25) v.dir = hash(r.id * 3 + Math.floor(now / 5 + hash(r.id) * 5)) < 0.5 ? 1 : -1
         }
       } else if (r.phase === 'inLift') {
         this.setPose(v, 'dos')
@@ -196,8 +236,9 @@ export class RidersLayer {
       v.shadow.scale.set(sh)
       v.c.position.set(v.x, v.y)
       v.c.alpha = v.alpha
-      v.c.zIndex = v.y
+      v.c.zIndex = seat ? Math.max(v.y, seat.z) : v.y
     }
+    for (const id of this.seats.keys()) if (!seen.has(id)) this.seats.delete(id)
     for (const [id, v] of this.views) {
       if (seen.has(id)) continue
       v.c.visible = false
@@ -283,10 +324,13 @@ export class RidersLayer {
         const ease = Math.sin(Math.min(1, u * 3.4, (1 - u) * 3.4) * (Math.PI / 2))
         if (f.type === 'berm') { pose = 'penche'; tilt = 0; h = f.h * ease }
         else if (f.type === 'wood') h = f.h * ease
+        else if (f.type === 'roll') h = f.h * Math.sin(u * Math.PI)
+        else if (f.type === 'tunnel') { pose = 'bas'; tilt = 0 } // on baisse la tête dans le tronc
         else {
           const wave = Math.sin(u * Math.PI * 6)
           h = Math.max(0, wave) * f.h
           if (wave < 0) pose = 'bas'
+          if (f.splash && Math.random() < dt60(speed)) this.fx.emit('eau', v.x + (Math.random() - 0.5) * 8, v.y, { vx: v.dir * 10, vy: -16, size: 0.8 })
         }
       }
       break

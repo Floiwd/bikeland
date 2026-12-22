@@ -1,5 +1,6 @@
 import { claimable } from '../../game/objectives'
 import { CHRONICLE_LEVEL, chronicleReady } from '../../game/content/chronicles'
+import { albumsReady } from '../../game/content/album'
 import { storiesReady } from '../../game/content/stories'
 import * as sim from '../../game/sim'
 import { trophiesReady } from '../../game/progress'
@@ -12,7 +13,7 @@ export function NavBar() {
   const s = useEngine().state
   const { panel } = usePanel()
   const sel = useEngine().selection
-  const nObj = claimable(s) + (s.daily?.done && !s.daily.claimed ? 1 : 0) + trophiesReady(s) + (sim.parkLevel(s) >= CHRONICLE_LEVEL && chronicleReady(s) ? 1 : 0)
+  const nObj = claimable(s) + (s.daily?.done && !s.daily.claimed ? 1 : 0) + trophiesReady(s) + albumsReady(s) + (sim.parkLevel(s) >= CHRONICLE_LEVEL && chronicleReady(s) ? 1 : 0)
   const urgent = alerts(s).filter((a) => a.level === 'urgent').length
   const items: [NonNullable<Panel>, string, string, number][] = [
     ['construire', 'construire', 'Construire', 0],

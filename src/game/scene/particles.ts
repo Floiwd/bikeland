@@ -16,6 +16,10 @@ const KINDS: Record<string, Kind> = {
   feuille1: { life: 7, from: 0.12, to: 0.12, alpha: 1, gravity: 0, spin: 1.6 },
   feuille2: { life: 7, from: 0.12, to: 0.12, alpha: 1, gravity: 0, spin: 1.9 },
   piece: { life: 0.75, from: 0.1, to: 0.1, alpha: 1, gravity: 190, spin: 4 },
+  confetti1: { life: 2.8, from: 0.15, to: 0.24, alpha: 1, gravity: 26, spin: 1.2 },
+  confetti2: { life: 3.2, from: 0.15, to: 0.24, alpha: 1, gravity: 22, spin: 1.5 },
+  confetti3: { life: 3, from: 0.14, to: 0.14, alpha: 1, gravity: 24, spin: 2.4 },
+  confetti4: { life: 3, from: 0.14, to: 0.14, alpha: 1, gravity: 24, spin: 2.4 },
   eclat: { life: 0.9, from: 0.1, to: 0.4, alpha: 1, gravity: 0, spin: 1.5 },
 }
 const MAX = 260
