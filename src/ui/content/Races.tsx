@@ -7,6 +7,7 @@ import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
 import { proFace } from '../../game/content/autographs'
 import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, formatOpen, nextFormat, raceAllowed, standings } from '../../game/content/races'
 import { POSTERS, tierWord } from '../../game/content/racePosters'
+import { crownWords } from '../../game/content/crowns'
 import { favourites } from '../../game/content/pronos'
 import { markLabel, recordBoard } from '../../game/content/records'
 import { parkTeam, teamRider } from '../../game/content/team'
@@ -147,7 +148,7 @@ export function Races({ engine: e }: { engine: Engine }) {
       {champ.palmares.length > 0 && (
         <details className="help">
           <summary>Palmarès</summary>
-          {champ.palmares.map((r) => <p key={r.year}>Saison {r.year} : <b>{r.name}</b>, {r.points} points{r.sponsored ? ', sous tes couleurs' : ''}</p>)}
+          {champ.palmares.map((r, i) => <p key={i}>{r.park && r.park > 1 ? `Parc n° ${r.park}, saison` : 'Saison'} {r.year} : <b>{r.name}</b>, {r.points} points{r.sponsored ? ', sous tes couleurs' : ''}{crownWords(r.name) && <><br /><span className="muted">{fr(`« ${crownWords(r.name)} »`)}</span></>}</p>)}
         </details>
       )}
     </>
