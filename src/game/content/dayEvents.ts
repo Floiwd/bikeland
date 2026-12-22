@@ -1,5 +1,6 @@
 // Événements du jour : ce qui rend chaque journée de la saison différente.
-// Fichier de données pur (types seulement), importé par data.ts.
+// Fichiers de données purs (types seulement), importé par data.ts.
+import { MORE_EVENTS } from './dayEvents2'
 import type { BuildingId, Weather, WorldId } from '../data'
 
 export interface EventDef {
@@ -111,4 +112,5 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'marche-plage', scene: 'chapeaux', name: 'Marché sur la plage', desc: 'Chapeaux tressés, mangues et musique au pied des pistes : +20 % d’affluence.', demand: 1.2, sat: 4, icon: 'star', world: ['ile'] },
   { id: 'arrivage', scene: 'bateau', name: 'Le bateau des vélos', desc: 'Une cargaison de vélos neufs débarque. Tout le port veut les essayer : +20 %.', demand: 1.2, sat: 2, icon: 'riders', world: ['ile'] },
   { id: 'cascade-pleine', scene: 'cascade', name: 'La cascade déborde', desc: 'Après la pluie, la baignade est magnifique. Les pauses s’allongent, les sourires aussi.', demand: 1.1, sat: 7, icon: 'star', world: ['ile'], weather: ['soleil', 'nuageux'] },
+  ...MORE_EVENTS,
 ]
