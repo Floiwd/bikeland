@@ -1,4 +1,6 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { lightUp } from './content/lights'
+import { placeOf } from './content/places'
 import { workDone } from './content/reinforce'
 import { courseDone } from './content/courses'
 import { houseStage, noteHouse } from './content/houseNames'
@@ -440,7 +442,7 @@ export class Engine {
     const ok = this.apply(sim.unlockPiste(this.state, id), 'Nouvelle piste ouverte !')
     if (ok) { this.select(null); openTrail(this.state, id) }
   }
-  buyLot(id: string) { this.apply(sim.buyLot(this.state, id), 'Emplacement acheté : choisis quoi y construire') }
+  buyLot(id: string) { this.apply(sim.buyLot(this.state, id), `${placeOf(id)?.name ?? 'L’emplacement'}, c’est à toi ! Choisis quoi y construire`) }
   construct(id: string, b: Constructible) {
     const ok = this.apply(sim.construct(this.state, id, b), gesture('chantier'))
     if (ok) sfx('build')
@@ -480,7 +482,7 @@ export class Engine {
   setProno(name: string) { if (setProno(this.state, name)) { this.notify(); this.save() } }
   sponsorPro(name: string) { this.apply(sponsorPro(this.state, name), `${name} court sous tes couleurs !`) }
   organizeCompetition(pisteId: string, tier: number, format?: string) { this.apply(sim.organizeCompetition(this.state, pisteId, tier, format), gesture('course')) }
-  lightPiste(id: string) { this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') }
+  lightPiste(id: string) { if (this.apply(sim.lightPiste(this.state, id), 'Piste éclairée : ouverte en nocturne jusqu’à 21 h') && lightUp(this.state, id)) this.save() }
   repairPiste(id: string) { this.apply(sim.repairPiste(this.state, id), gesture('repare')) }
   hireCrew() { this.apply(sim.hireCrew(this.state), gesture('equipe')) }
   buyBoost() { this.apply(sim.buyBoost(this.state), `Campagne lancée : +50 % d’affluence pendant ${campaignDays(this.state)} jours`) }

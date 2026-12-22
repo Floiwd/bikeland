@@ -54,6 +54,7 @@ import { crowdReasons } from './crowdReasons'
 import { COMPLAINTS, NOTHING_WRONG, complaint } from './complaints'
 import { COURSES, COURSE_WORDS, courseDone, courseWord, nextCourse } from './courses'
 import { MATTER, WORKS, workDone, workName } from './reinforce'
+import { ALL_LIT, LIGHTS, LIGHT_IMG, RELIGHT, lightUp } from './lights'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3075,5 +3076,21 @@ describe('renforts', () => {
     expect(new Set(all).size).toBe(all.length)
     for (const e of ELEMENTS) for (let l = 1; l <= ELEMENT_MAX; l++) expect(workDone(e.id, l).length, e.id + l).toBeLessThanOrEqual(150)
     expect(workName('virage', ELEMENT_MAX + 1)).toBe('')
+  })
+})
+
+describe('éclairage des pistes', () => {
+  it('chaque piste de chaque montagne a son soir', () => {
+    const all = [ALL_LIT, ...RELIGHT, ...Object.values(LIGHTS).flatMap((w) => Object.values(w).flat())]
+    expect(new Set(all).size).toBe(all.length)
+    for (const w of Object.values(LIGHTS)) expect(Object.keys(w)).toEqual(PISTES.map((p) => p.id))
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(150)
+    for (const i of Object.values(LIGHT_IMG)) expect(exists(i), i).toBe(true)
+    const s = newGame()
+    s.news.length = 0
+    PISTES.forEach((p) => { s.pistes[p.id].lit = true })
+    lightUp(s, 'lac'); lightUp(s, 'lac')
+    expect(s.news.map((n) => n.text)).toEqual([LIGHTS.alpes.lac[0], ALL_LIT, expect.any(String), ALL_LIT])
+    expect(RELIGHT).toContain(s.news[2].text)
   })
 })

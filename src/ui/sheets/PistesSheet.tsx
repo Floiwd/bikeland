@@ -9,6 +9,7 @@ import { Sheet } from '../common/Sheet'
 import { haptic } from '../haptics'
 import { closePanel } from '../panels'
 import { Buy } from '../common/Buy'
+import { nightView } from '../../game/content/lights'
 import { PisteElements } from './Progression'
 import { shaperIdea } from '../../game/content/ideas'
 import { shaperWord } from '../../game/content/shapers'
@@ -83,7 +84,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
             {st.cond < 99 && <Buy cost={rc} label="Réparer" onBuy={() => e.repairPiste(id)} />}
           </div>
           {st.lit
-            ? <p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p>
+            ? <><p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p><p className="muted small">{fr(nightView(id))}</p></>
             : lvl < LIGHT_LEVEL ? <p className="muted small"><img className="inline" src={icon('nuit')} alt="" /> Éclairage nocturne au niveau {LIGHT_LEVEL}</p>
             : <Buy wide tone="night" cost={LIGHT_COST[def.level]} label="Éclairer pour les nocturnes" onBuy={() => e.lightPiste(id)} />}
           <Plaque s={s} id={id} />
