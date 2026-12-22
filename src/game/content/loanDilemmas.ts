@@ -1,5 +1,9 @@
 // « Le vélo de personne » : une histoire en cinq étapes, commune aux trois montagnes. Trois personnes à qui le prêter, et deux fins.
+import type { GameState } from '../state'
 import type { Dilemma } from './dilemmas'
+
+/** Marthe, la trace du matin et le vélo de personne : les trois histoires ont eu leur fin. */
+const allTold = (s: GameState) => [['marthe6a', 'marthe6b'], ['trace4a', 'trace4b'], ['pret5a', 'pret5b']].every((ends) => ends.some((e) => s.content.seen[e] !== undefined))
 
 export const LOAN_DILEMMAS: Dilemma[] = [
   {
@@ -65,6 +69,17 @@ export const LOAN_DILEMMAS: Dilemma[] = [
     choices: [
       { label: 'Lire les pages à voix haute, un soir', cost: 0.03, text: 'Armande a commencé. Puis le plongeur a pris la suite, puis la salle entière. On a fini à minuit, avec le nez qui coulait.', out: { gems: 7, sat: [7, 5], rep: 3 } },
       { label: 'Envoyer un deuxième vélo', cost: 0.05, text: 'Vert, cette fois. L’étiquette dit : « Je cherche un vélo jaune. Si vous le voyez, dites-lui que tout va bien. »', out: { gems: 7, rep: 8, demand: [8, 5] } },
+    ],
+  },
+]
+
+export const CROSSED_DILEMMAS: Dilemma[] = [
+  {
+    id: 'croisee', title: 'Trois histoires à la même table', img: 'histoires/banquet', once: true, priority: true, when: allTold,
+    text: 'Le hasard, un orage et une seule table libre. Édith rentre de sa nuit, Armande a le carnet jaune sous le bras, et la boulangère pose le portrait de Marthe pour découper le pain.',
+    choices: [
+      { label: 'S’asseoir avec elles', text: 'Armande lit une page. Édith pleure un peu. La boulangère dit que Marthe prêtait aussi son vélo, tous les dimanches. Personne n’a vu l’orage finir.', out: { gems: 8, sat: [6, 6], rep: 3 } },
+      { label: 'Garder cette table pour de bon', cost: 0.04, text: 'Un petit mot est gravé dessous : « Réservée à ceux qui ont quelque chose à raconter. » Elle n’est jamais vide.', out: { gems: 8, rep: 8, demand: [8, 5] } },
     ],
   },
 ]

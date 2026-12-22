@@ -93,7 +93,7 @@ import { LOAN_DILEMMAS } from './loanDilemmas'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { PENPAL_DILEMMAS } from './penpalDilemmas'
-import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
+import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma, LONG_STORIES } from './dilemmas'
 import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
@@ -350,6 +350,16 @@ describe('décisions', () => {
       expect(met.size).toBe(story.length)
       expect(story.map((d) => d.title + d.text + d.choices.map((c) => c.label + c.text)).join()).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/)
     }
+  })
+  it('les longues histoires existent toutes, et se croisent une fois les trois finies', () => {
+    for (const id of LONG_STORIES) expect(dilemmaById(id)?.followUp, id).toBeUndefined()
+    const s = newGame(), d = dilemmaById('croisee')!, seen = s.content.seen
+    seen.marthe6b = 20; seen.trace4a = 30; seen.pret4 = 38
+    expect(eligible(s, d)).toBe(false)
+    seen.pret5b = 40
+    expect(eligible(s, d)).toBe(true)
+    seen.croisee = 41
+    expect(eligible(s, d)).toBe(false)
   })
   it('chaque bâtiment qu’on construit amène au moins une décision', () => {
     for (const b of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) if (b !== 'caisse') expect(DILEMMAS.some((d) => d.needs === b && !d.followUp), b).toBe(true)
