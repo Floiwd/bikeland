@@ -25,6 +25,7 @@ import { firstDays } from './content/firstdays'
 import { settleProno } from './content/pronos'
 import { LIVE_END, bellThanks, finalOrder, startFinal } from './content/raceLive'
 import { AUTOGRAPHS, proFace, signPodium } from './content/autographs'
+import { welcomeRegular } from './content/regulars'
 import { racersMet } from './content/racerTalk'
 import { announceFormat, closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
@@ -753,7 +754,7 @@ export function tick(s: GameState, dt: number) {
     s.spawnAcc += perSec * curve * dt
     while (s.spawnAcc >= 1 && s.riders.length < 240) {
       s.spawnAcc -= 1
-      spawnRider(s, undefined, crowd)
+      welcomeRegular(s, spawnRider(s, undefined, crowd))
     }
     s.spawnAcc = Math.min(s.spawnAcc, 5) // parc plein : ceux qui attendent renoncent
     const g = eventDef(s)?.group

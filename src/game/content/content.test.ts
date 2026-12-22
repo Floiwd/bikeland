@@ -29,6 +29,7 @@ import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
 import { RACER_TALK, meetRacer, racerOf, racersMet } from './racerTalk'
+import { REGULARS, REGULAR_FROM, REGULAR_HOUR, chaptersOf, regularToday, storyDone, talkRegular, welcomeRegular } from './regulars'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
 import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
@@ -2560,5 +2561,38 @@ describe('variété des pensées', () => {
     }
     const down = [...Array(8)].map((_, i) => thoughtsOf(s, { id: i, phase: 'riding', down: 3, needs: [], sat: 70 } as unknown as Rider)[0])
     expect(new Set(down).size).toBe(8)
+  })
+})
+
+describe('habitués', () => {
+  it('six histoires de cinq chapitres, avec leur image', () => {
+    expect(REGULARS).toHaveLength(6)
+    expect(new Set(REGULARS.map((x) => x.skin)).size).toBe(6)
+    for (const x of REGULARS) {
+      expect(x.chapters).toHaveLength(5)
+      expect(files, x.id).toContain(img(x.img))
+      for (const c of x.chapters) { expect(c.length, c).toBeLessThanOrEqual(190); expect(c, c).not.toMatch(/sapin|vache|neige/i) }
+    }
+  })
+  it('un seul par jour, un chapitre par rencontre, toutes les histoires finies en trente jours', () => {
+    const s = newGame()
+    const visitor = (id: number) => { const r = { id, phase: 'toCaisse', needs: ['faim'], runsLeft: 1 } as unknown as Rider; s.riders.push(r); welcomeRegular(s, r); return r }
+    s.time = REGULAR_HOUR
+    s.totalDays = REGULAR_FROM - 1
+    expect(visitor(1).regular).toBeUndefined()
+    for (let d = 0; d < 30; d++) {
+      s.totalDays = REGULAR_FROM + d
+      s.riders = []
+      const a = visitor(10), b = visitor(11)
+      expect(a.regular, `jour ${d}`).toBeDefined()
+      expect(b.regular).toBeUndefined()
+      expect(talkRegular(s, b)).toBeNull()
+      expect(talkRegular(s, a)!.text).toBeTruthy()
+      expect(talkRegular(s, a)).toBeNull()
+      expect(visitor(12).regular).toBeUndefined()
+    }
+    for (const x of REGULARS) expect([chaptersOf(s, x.id), storyDone(s, x)]).toEqual([5, true])
+    s.totalDays++
+    expect(regularToday(s)).toBeNull()
   })
 })
