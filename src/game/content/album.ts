@@ -40,6 +40,7 @@ import { GROUP_PHOTOS, groupPhotos } from './groupPhoto'
 import { letterImg } from './letters'
 import { REGULARS, storyDone } from './regulars'
 import { NOTES, noteSent, who } from './littleNotes'
+import { LISTENERS, convinced } from './tailored'
 import { HERE, found } from './surprises'
 import { PODIUM_NOTES, podiumImg, podiums } from './podiums'
 import { FORMATS } from './races'
@@ -137,6 +138,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'duos', name: 'Quand ils se croisent', found: (s, k) => duoSeen(s, k),
     note: 'À partir de leur troisième chapitre, les habitués se rencontrent entre eux. Continue de leur parler.',
     items: REGULARS.map((x) => ({ key: x.id, name: `${x.name} et ${duoWith(x.id).name}`, img: duoWith(x.id).img, hint: 'Parle souvent aux deux', back: `${DUOS[x.id].title}. ${DUOS[x.id].text}` })),
+  },
+  {
+    id: 'surmesure', name: 'Excuses sur mesure', found: (s, id) => convinced(s, id),
+    note: 'Quand le livre des excuses est complet, les riders tombés te demandent d’en souffler une. Choisis trois morceaux au goût de qui attend en bas.',
+    items: LISTENERS.map((x) => ({ key: x.id, name: x.name, img: x.img, hint: 'À convaincre avec trois morceaux à son goût', back: `« ${x.all} »` })),
   },
   {
     id: 'mots', name: 'Petits mots', found: (s, k) => noteSent(s, Number(k)),
