@@ -11,6 +11,7 @@ import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repair
 import { AUTOGRAPHS as RACERS } from './autographs'
 import { RIVALS, RIVAL_EVERY, isBeaten, rivalToday, rivalsBeaten } from './rivals'
 import { ENCOUNTERS } from './encounters'
+import { AGAIN } from './encounters2'
 import { CLUES, FINISH, OUTCOMES, PILOT, hasMet, pilotRank, canDescend, cleanDescents, descent, descents, finishDescent, freshWin, lastDescent } from './descent'
 import { GESTURES, PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './gestures'
 import { BRAVOS } from './bravos'
@@ -3515,7 +3516,20 @@ describe('ce que les riders disent du parc', () => {
       }
     }
     for (let d = 1; d <= 30; d++) { s.totalDays = d; const run = descent(s, id); expect(run.filter((p) => p.meet).length).toBe(1); expect(run[0].meet).toBeUndefined() }
+    // les retrouvailles : deux scènes de plus par animal, l'une après l'autre
+    const animals = Object.values(ENCOUNTERS).flat().map((m) => m.img.replace('animaux/', ''))
+    expect(Object.keys(AGAIN).sort()).toEqual([...animals].sort())
+    const more = Object.values(AGAIN).flat()
+    expect(new Set([...more, ...Object.values(ENCOUNTERS).flat()].map((m) => m.clue)).size).toBe(animals.length * 3)
+    for (const m of more) {
+      for (const t of [m.clue, m.good, m.bad]) expect(t.length, t).toBeLessThanOrEqual(125)
+      for (const l of m.lines) expect(l.length, l).toBeLessThanOrEqual(44)
+    }
+    for (const r of [0, 1, 2]) expect(more.filter((m) => m.right === r).length).toBeGreaterThanOrEqual(12)
     s.totalDays = 5
+    const animal = descent(s, id).find((p) => p.meet)!, clues = [0, 1, 2, 3].map((n) => { s.content.counters['rencontre:' + animal.img] = n; return descent(s, id).find((p) => p.meet)!.clue })
+    expect(clues).toEqual([animal.clue, ...AGAIN[animal.img.replace('animaux/', '')].map((m) => m.clue), animal.clue])
+    delete s.content.counters['rencontre:' + animal.img]
     const run = descent(s, id), gems = s.gems
     expect(finishDescent(s, id, run.map(() => 7))).toBeNull()
     const good = finishDescent(s, id, run.map((p) => p.right))!

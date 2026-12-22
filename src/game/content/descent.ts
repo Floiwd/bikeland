@@ -3,6 +3,7 @@ import { PISTES, STYLE, WORLD_ID, type Style } from '../data'
 import type { GameState } from '../state'
 import { AUTOGRAPHS } from './autographs'
 import { ENCOUNTERS, type Encounter } from './encounters'
+import { AGAIN } from './encounters2'
 import { RIDDLES } from './ideas'
 import { RIVAL_GEMS, beat, rivalToday, type RivalToday } from './rivals'
 import { SHAPERS } from './shapers'
@@ -104,7 +105,9 @@ export function descent(s: GameState, id: string): Passage[] {
   })
   if (run.length < DESCENT_MIN) return run
   // une rencontre par descente, jamais au départ ; une piste après l'autre, chaque animal revient tous les huit jours
-  const list = ENCOUNTERS[WORLD_ID], meet = list[(day + t * 3) % list.length]
+  const list = ENCOUNTERS[WORLD_ID], met = list[(day + t * 3) % list.length]
+  // un animal déjà croisé se souvient du patron : ses trois scènes se suivent, une réussite après l'autre
+  const scene = num(s, 'rencontre:' + met.img) % 3, meet = scene ? { ...met, ...AGAIN[met.img.slice(met.img.indexOf('/') + 1)][scene - 1] } : met
   run.splice(1 + pick(day * 5 + t * 17 + 3, run.length - 1), 0, { meet, img: meet.img, name: meet.name, clue: meet.clue, lines: meet.lines, right: meet.right })
   return run
 }
