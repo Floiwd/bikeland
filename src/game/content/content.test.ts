@@ -25,6 +25,7 @@ import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
+import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
 import { RANKS, newRank, rankOf } from './ranks'
@@ -1575,6 +1576,32 @@ describe('carnet nature', () => {
     announceAnimal(s)
     announceAnimal(s)
     expect(s.news.length).toBe(1)
+  })
+})
+
+describe('la carte de tournée', () => {
+  it('un tampon par activité sans faute, une carte pleine par chapitre, puis un mot de l’équipe', () => {
+    const s = newGame()
+    s.totalDays = 5
+    expect(tourCard(s)).toBeNull()
+    expect(stampTour(s, 'snack', true)).toBeNull()
+    const lots = Object.values(s.lots)
+    for (const [i, id] of (['atelier', 'snack', 'secours', 'photo', 'lavage'] as const).entries()) { lots[i].owned = true; lots[i].building = id; lots[i].buildLeft = 0 }
+    const card = tourCard(s)!
+    expect(card.slots.length).toBeGreaterThanOrEqual(TOUR_MIN)
+    expect(stampTour(s, card.slots[0].id, false)).toBeNull()
+    expect(stampTour(s, card.slots[0].id, true)).toBe('tampon')
+    expect(stampTour(s, card.slots[0].id, true)).toBeNull() // jamais deux fois le même
+    expect(tourCard(s)!.left).toBe(card.left - 1)
+    const gems = s.gems
+    for (let n = 0; n < TOUR.length + 2; n++) for (const x of tourCard(s)!.slots) stampTour(s, x.id, true)
+    expect(toursDone(s)).toBe(TOUR.length + 2)
+    expect(tourRead(s)).toEqual(TOUR)
+    expect(tourCard(s)!.left).toBe(card.slots.length)
+    expect(s.gems - gems).toBe((TOUR.length + 1) * TOUR_GEMS + TOUR_LAST_GEMS)
+    expect(s.content.journal.filter((j) => TOUR.some((c) => c.title === j.title))).toHaveLength(TOUR.length)
+    for (const c of TOUR) if (c.img.includes('/')) expect(files.has(`/public/art/${c.img}.png`), c.img).toBe(true)
+    for (const t of TOUR_AFTER) expect(t.length, t).toBeLessThanOrEqual(115)
   })
 })
 

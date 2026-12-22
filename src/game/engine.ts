@@ -27,6 +27,7 @@ import { AUTOGRAPHS } from './content/autographs'
 import { finishOrders, orders, type Order } from './content/orders'
 import { finishMud, lumps, type Lump } from './content/mud'
 import { facts, finishTimeline, type Fact } from './content/timeline'
+import { stampTour } from './content/tour'
 import { finishPhotos, shots, type Point as Aim, type Shot } from './content/photos'
 import { bikes, finishRepairs, type BenchId, type Bike } from './content/repairs'
 import { rivalToday, type RivalToday } from './content/rivals'
@@ -304,6 +305,7 @@ export class Engine {
   arrive() {
     const d = this.descending, r = d && !descentDone(this.state) ? finishDescent(this.state, d.id, d.picks, d.run, d.rival, d.fast) : null
     if (!r) return null
+    stampTour(this.state, 'descente', r.medal === 0)
     haptic('success'); sfx(r.medal ? 'coin' : 'level')
     this.notify(); this.save()
     return r
@@ -314,6 +316,7 @@ export class Engine {
   endRepairs() {
     const d = this.repairing, r = d && finishRepairs(this.state, d.run, d.picks, d.id, this.hard)
     if (!r) return null
+    stampTour(this.state, d.id, r.good === d.run.length)
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
     return r
@@ -334,6 +337,7 @@ export class Engine {
   endOrders() {
     const d = this.serving, r = d && finishOrders(this.state, d.run, d.picks, this.hard)
     if (!r) return null
+    stampTour(this.state, 'snack', r.good === d.run.length)
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
     return r
@@ -350,6 +354,7 @@ export class Engine {
   endPhotos() {
     const d = this.shooting, r = d && finishPhotos(this.state, d.run, d.taken, this.hard)
     if (!r) return null
+    stampTour(this.state, 'photo', r.good === d.run.length)
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
     return r
@@ -366,6 +371,7 @@ export class Engine {
   endMud() {
     const d = this.washing, r = d && finishMud(this.state, d.run, d.picks, this.hard)
     if (!r) return null
+    stampTour(this.state, 'lavage', r.good === d.run.length)
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
     return r
@@ -383,6 +389,7 @@ export class Engine {
   endTimeline() {
     const d = this.dating, r = d && finishTimeline(this.state, d.run, d.picks, this.hard)
     if (!r) return null
+    stampTour(this.state, 'musee', r.good === 3)
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()
     return r
