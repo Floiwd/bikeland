@@ -14,6 +14,7 @@ import { graduates } from './pupils'
 import { cluesFound, treasureDone } from './treasure'
 import { isLive } from './raceLive'
 import { dayTalk, monthTalk } from './riderDay'
+import { MORE_CROWD } from './crowdLines2'
 import { AT_SERVICE, GROUP_LINES, WANTS, from, shuffled } from './crowdLines'
 import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
 import { MORE_AHEAD } from './ahead2'
@@ -35,6 +36,7 @@ const QUEUE: Lines = [
   'Je fais la connaissance de ma file. Ils viennent à mon anniversaire.',
   'Mon vélo est appuyé sur moi, ou l’inverse. On ne sait plus.',
   'J’ai choisi la file la plus rapide. L’autre avance.',
+  ...MORE_CROWD.queue,
 ]
 const ARRIVE: Lines = [
   'Ça sent la terre, la crème solaire et la bonne journée.',
@@ -47,6 +49,7 @@ const ARRIVE: Lines = [
   'Je m’échauffe. J’ai déjà levé un bras.',
   'J’ai regardé quarante vidéos. En vrai, ça penche.',
   'Je connais le parc par cœur. C’est par où ?',
+  ...MORE_CROWD.arrive,
 ]
 const UP: Lines = [
   'Dans la montée, je suis toujours très courageux.',
@@ -58,6 +61,7 @@ const UP: Lines = [
   'On monte moins vite que mon cœur ne bat.',
   'Mon voisin de siège m’a tout raconté. Je connais son dentiste.',
   'C’est le moment où l’on dit : « Après celle-ci, on rentre. » On ment très bien.',
+  ...MORE_CROWD.up,
 ]
 const BEGINNER: Lines = [
   'Regarder loin, regarder loin, regarder… Bonjour, l’arbre !',
@@ -70,6 +74,7 @@ const BEGINNER: Lines = [
   'J’ai lâché une main pour me gratter le nez. Je suis pro, maintenant.',
   'À gauche, il y a une fleur. À droite, il y a un trou. Je regarde la fleur.',
   'Mes genoux font leur vie. Je les laisse faire.',
+  ...MORE_CROWD.beginner,
 ]
 const EXPERT: Lines = [
   'Trajectoire extérieure, corde, relance. Et ce papillon, qu’est-ce qu’il est beau.',
@@ -82,6 +87,7 @@ const EXPERT: Lines = [
   'Ce virage-là, je le passe les yeux fermés. Enfin, un œil.',
   'Fourche ouverte, esprit fermé. C’est l’inverse, je crois.',
   'Je ne fais pas de bruit. C’est ma roue libre qui raconte sa vie.',
+  ...MORE_CROWD.expert,
 ]
 const HOME: Lines = [
   'Mes jambes ont démissionné. Mes yeux, eux, veulent encore une descente.',
@@ -94,6 +100,7 @@ const HOME: Lines = [
   'Je vais raconter mes sauts. Ils vont grandir sur la route.',
   'Je m’assois dans la voiture et je ne sais plus me relever. On verra à la maison.',
   'Silence sur le parking. Tout le monde refait ses virages dans sa tête.',
+  ...MORE_CROWD.home,
 ]
 const DOWN: Lines = [
   'Je ne suis pas tombé. Je regarde le ciel.',
@@ -104,6 +111,7 @@ const DOWN: Lines = [
   'Quelqu’un a filmé ? Non ? Quel dommage. Quelle chance.',
   'Le sol est plus ferme que la semaine dernière.',
   'Je vérifiais l’adhérence. Il n’y en a pas.',
+  ...MORE_CROWD.down,
 ]
 const UNHAPPY: Lines = [
   'Je vais écrire un avis. Avec des majuscules.',
@@ -112,6 +120,7 @@ const UNHAPPY: Lines = [
   'Mon vélo aussi est déçu. Regardez sa tête.',
   'On me dira que ça forge le caractère. Il était déjà forgé.',
   'J’ai souri une fois. C’était à cause du soleil.',
+  ...MORE_CROWD.unhappy,
 ]
 const WEATHER: Partial<Record<GameState['weather'], Lines>> = {
   pluie: ['Il pleut ? Je n’avais pas remarqué. Je suis de l’eau, maintenant.', 'La pluie, c’est de la boue qui se prépare.', 'Mes chaussures font « flotch ». Au début, c’était « flitch ».', 'Je ne vois plus rien derrière mes lunettes. Je roule de mémoire.', 'La boue, c’est gratuit et ça tient chaud.', 'J’ai un essuie-glace. C’est ma langue.'],
