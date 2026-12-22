@@ -4,6 +4,7 @@ import { STARS } from '../events'
 import type { GameState } from '../state'
 import { isBuilt, pisteCombos } from '../sim'
 import { DILEMMAS, type Dilemma } from './dilemmas'
+import { SEASON_THEMES } from './seasons'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
 export interface AlbumItem { key: string; name: string; img: string; hint: string }
@@ -17,8 +18,9 @@ const noted = (s: GameState, key: string) => !!s.content.album[key]
 
 const SKY: Record<Weather, string> = { soleil: 'de grand soleil', nuageux: 'nuageux', pluie: 'de pluie', orage: 'd’orage' }
 /** Un indice honnête sur ce qu'il faut pour vivre une histoire ou un événement. */
-export function clue(d: { needs?: BuildingId; weather?: Weather[]; months?: number[]; level?: number; priority?: boolean; parks?: number }): string {
+export function clue(d: { needs?: BuildingId; weather?: Weather[]; months?: number[]; level?: number; priority?: boolean; parks?: number; theme?: string }): string {
   if (d.parks) return d.parks > 1 ? `Après ${d.parks} nouveaux parcs` : 'Après un nouveau parc'
+  if (d.theme) return SEASON_THEMES.find((t) => t.id === d.theme)!.name
   if (d.priority) return 'Un jour de course'
   if (d.needs) return `Avec : ${BUILDINGS[d.needs].name}`
   if (d.weather?.length === 1) return `Un jour ${SKY[d.weather[0]]}`

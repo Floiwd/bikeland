@@ -18,6 +18,7 @@ import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicle
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
+import { THEME_DILEMMAS } from './themeDilemmas'
 import { SEASON_THEMES, seasonTheme } from './seasons'
 import { TEAM, parkTeam } from './team'
 import { FORMATS, PROS, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
@@ -383,6 +384,19 @@ describe('saisons à thème', () => {
     s.prestige.count = 2
     expect(seasonTheme(s)?.id).toBe('shapers')
     for (const t of SEASON_THEMES) expect(exists('ico-' + t.img), t.img).toBe(true)
+  })
+})
+
+describe('histoires des saisons à thème', () => {
+  it('une par thème, seulement cette saison-là', () => {
+    expect(THEME_DILEMMAS.map((d) => d.theme).sort()).toEqual(SEASON_THEMES.map((t) => t.id).sort())
+    const s = newGame()
+    s.totalDays = 40
+    expect(THEME_DILEMMAS.filter((d) => eligible(s, d))).toEqual([])
+    SEASON_THEMES.forEach((t, i) => {
+      s.year = i + 2
+      expect(THEME_DILEMMAS.filter((d) => eligible(s, d)).map((d) => d.theme)).toEqual([t.id])
+    })
   })
 })
 
