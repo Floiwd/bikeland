@@ -2,10 +2,13 @@
 import type { GameState } from '../state'
 import { CAPSULE_DAYS, buried, capsuleWait, unearthedCount } from './capsule'
 import { EATERS, napkinsUp } from './eaters'
+import { CRAVINGS, menuCount, onMenu } from './flavors'
 import { thanked } from './lostfound'
 import { notebook } from './notebooks'
 import { quizDone, quizGood, quizLast } from './paperQuiz'
+import { VERSES, campsDone } from './pitchCamp'
 import { placesVisited } from './placesAgain'
+import { DINNERS, dinnerCount, dinnerTold } from './seating'
 
 /** `{x}` : l'objet enterré, avec une minuscule. */
 export const BURIED_TALK = [
@@ -42,16 +45,39 @@ export const THANKS_TALK = [
   'Le comptoir a encore reçu un colis. J’ai perdu un gant exprès, on ne sait jamais.',
   'Tu rends les choses, et les gens écrivent. Ma banque devrait venir voir comment tu fais.',
 ]
+/** `{x}` : un parfum de la carte de Luigi. */
+export const FLAVOR_TALK = [
+  'J’ai pris le parfum « {x} ». Je ne sais pas ce qu’il y a dedans. Je ne veux pas savoir. J’en veux un autre.',
+  'Au camion à glaces, on dit « {x} » comme on dirait un mot de passe. J’ai chuchoté. J’ai eu double boule.',
+  '« {x} », il paraît que c’est toi. Mon cornet te remercie. Ma manche aussi.',
+]
+/** `{x}` : une soirée au restaurant, « Le dessert chronométré ». */
+export const DINNER_TALK = [
+  'Tu y étais, au restaurant, le soir où ils racontent « {x} » ? Moi non. J’en parle comme si j’y étais.',
+  'J’ai demandé la table des stars. On m’a donné la chaise d’à côté. Elle est très bien, la chaise d’à côté.',
+  'Chez moi, à Noël, on est neuf et personne ne se parle. Tu fais les plans de table à domicile ?',
+]
+/** `{x}` : deux vers du livre de chansons. */
+export const SONG_TALK = [
+  'Je l’ai dans la tête depuis le camping : « {x} » Aide-moi.',
+  'Ma tente est montée droite. Je tenais à le dire à quelqu’un. Voilà. Bonne journée.',
+  '« {x} » La file chantait. Même le monsieur qui râlait. Surtout le monsieur qui râlait.',
+]
+const oneOf = <T,>(list: T[], day: number): T => list[Math.floor(day / 7) % list.length]
 export function echoes2(s: GameState): string[][] {
   const out: string[][] = [], item = buried(s), wait = capsuleWait(s), day = Math.abs(s.totalDays)
   if (wait === 0) out.push(DUE_TALK)
   else if (item && wait !== null && wait >= CAPSULE_DAYS - 2) out.push(BURIED_TALK.map((t) => t.replace('{x}', item.name.charAt(0).toLowerCase() + item.name.slice(1))))
   if (quizGood(s) > 0 && quizDone(s) && s.totalDays - (s.content.gazette[0]?.day ?? -9) <= 2) out.push(QUIZ_TALK.map((t) => t.replace('{n}', String(quizLast(s)))))
-  // ce qui dure ne revient qu'un jour sur quatre, chacun le sien
-  if (day % 4 === 0 && napkinsUp(s) >= 6) out.push(NAPKIN_TALK)
-  if (day % 4 === 1 && notebook(s, 'atelier')[0] + notebook(s, 'secours')[0] >= 12) out.push(NOTEBOOK_TALK)
-  if (day % 4 === 2 && placesVisited(s) >= 2) out.push(PLACES_TALK)
-  if (day % 4 === 3 && thanked(s) >= 2) out.push(THANKS_TALK)
+  // ce qui dure ne revient qu'un jour sur sept, chacun le sien
+  if (day % 7 === 0 && napkinsUp(s) >= 6) out.push(NAPKIN_TALK)
+  if (day % 7 === 1 && notebook(s, 'atelier')[0] + notebook(s, 'secours')[0] >= 12) out.push(NOTEBOOK_TALK)
+  if (day % 7 === 2 && placesVisited(s) >= 2) out.push(PLACES_TALK)
+  if (day % 7 === 3 && thanked(s) >= 2) out.push(THANKS_TALK)
+  const cones = CRAVINGS.filter((_, i) => onMenu(s, i)), nights = Object.keys(DINNERS).filter((x) => dinnerTold(s, x)), songs = VERSES.slice(0, campsDone(s))
+  if (day % 7 === 4 && cones.length) out.push(FLAVOR_TALK.map((t) => t.replace('{x}', oneOf(cones, day).cone)))
+  if (day % 7 === 5 && nights.length) out.push(DINNER_TALK.map((t) => t.replace('{x}', DINNERS[oneOf(nights, day)].title)))
+  if (day % 7 === 6 && songs.length) out.push(SONG_TALK.map((t) => t.replace('{x}', oneOf(songs, day).lines.slice(0, 2).join(' '))))
   return out
 }
 export const ECHO_NEWS_2: { id: string; img: string; weight: number; when: (s: GameState) => boolean; title: (s: GameState) => string; lead: (s: GameState) => string }[] = [
@@ -60,4 +86,7 @@ export const ECHO_NEWS_2: { id: string; img: string; weight: number; when: (s: G
   { id: 'mur-serviettes', img: 'snack', weight: 4, when: (s) => napkinsUp(s) >= 12, title: () => 'Au snack, on lit désormais les murs', lead: (s) => `${napkinsUp(s)} serviettes signées sur ${EATERS.length}. Un critique littéraire a fait le déplacement. Il a aimé « la spontanéité » et repris des frites.` },
   { id: 'carnet-pannes', img: 'atelier', weight: 4, when: (s) => notebook(s, 'atelier')[0] >= 25, title: (s) => `${notebook(s, 'atelier')[0]} pannes au carnet, et toujours le même tablier`, lead: () => 'À la tête du bike park, on sait maintenant pourquoi ça grince, où, et depuis quand. Notre rotative couine depuis mars. Nous disons cela sans arrière-pensée.' },
   { id: 'terrains-avant', img: 'histoires/plaque', weight: 4, when: (s) => placesVisited(s) >= 5, title: () => 'Ils reviennent voir leur terrain, et repartent avec un forfait', lead: (s) => `${placesVisited(s)} anciens voisins ont déjà fait la visite. Tous disent que « ça a changé ». Tous ajoutent que « ça a du bon ». Un seul a demandé à récupérer sa barrière.` },
+  { id: 'carte-luigi', img: 'glacier', weight: 4, when: (s) => menuCount(s) >= 5, title: (s) => `${menuCount(s)} parfums, et toujours pas de boule chaude`, lead: () => 'Le camion à glaces compose désormais selon l’envie du client. Un lecteur a demandé « comme avant, mais mieux ». Il a été servi.' },
+  { id: 'grandes-tablees', img: 'resto', weight: 4, when: (s) => dinnerCount(s) >= 4, title: () => 'Au restaurant, les stars dînent ensemble et personne ne boude', lead: (s) => `${dinnerCount(s)} grandes tablées réussies. La préfecture aimerait emprunter le plan de table pour sa prochaine réunion.` },
+  { id: 'livre-chansons', img: 'histoires/guitare', weight: 4, when: (s) => campsDone(s) >= 5, title: () => 'Le livre de chansons du camping manque déjà de pages', lead: (s) => `${Math.min(campsDone(s), VERSES.length)} couplets, trois accords, et une seule lanterne pour lire. Notre critique musical a repris du café.` },
 ]
