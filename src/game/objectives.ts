@@ -8,6 +8,7 @@ import { pumpLaps } from './content/pumpLaps'
 import { datesPlaced } from './content/datesPlaced'
 import { photosTaken } from './content/photosTaken'
 import { landmarksSeen } from './content/landmarks'
+import { TAGS } from './content/tags'
 import { marcelPages, toursDone } from './content/memoirs'
 import { excusesHeard } from './content/excuses'
 import { species, talesDone } from './content/animals'
@@ -27,7 +28,7 @@ import { cluesFound, hunt, secondClues, sequel } from './content/treasure'
 import { PUPILS, graduates } from './content/pupils'
 import { LOST_ITEMS, isFound } from './content/lostfound'
 import { loyalGroups } from './content/letters'
-import { surprisesFound } from './content/surprises'
+import { surprisesFound, tagsRead } from './content/surprises'
 import { tripsSeen } from './content/trips'
 import { featsDone } from './content/feats'
 import { BUILDINGS, PISTES, SEASON_DAYS, WORLD_ID, type BuildingId } from './data'
@@ -173,6 +174,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'habitues6', title: 'Écoute les 6 histoires des habitués', progress: (s) => [storiesDone(s), 6], money: 80000, gems: 30 },
   { id: 'lettres6', title: 'Reçois une lettre à propos de chaque habitué', progress: (s) => [epiloguesRead(s).length, 6], money: 90000, gems: 30 },
   { id: 'mots12', title: 'Remets les 12 petits mots des habitués', progress: (s) => [notesSent(s), NOTES.length], money: 90000, gems: 25 },
+  { id: 'etiquettes12', title: 'Découvre qui pose des objets au bord des pistes', progress: (s) => [tagsRead(s), TAGS.length], money: 90000, gems: 25 },
   { id: 'faune12', title: 'Raconte 12 animaux en quatre photos chacun', progress: (s) => [talesDone(s), 12], money: 90000, gems: 30 },
   { id: 'marcel20', title: 'Écoute les corrections de Marcel', progress: (s) => [marcelPages(s), 20], money: 90000, gems: 30 },
   { id: 'nuits2', title: 'Vis la suite de 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsAgain(s)), 10], money: 90000, gems: 25 },

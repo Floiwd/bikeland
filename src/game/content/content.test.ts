@@ -138,7 +138,8 @@ import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from
 import { ELSEWHERE, FIRST_DAYS, FIRST_MOMENTS, NEW_PARK, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
-import { SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
+import { SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
+import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
 import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { BACK } from './tripsAgain'
 import { lastTrip, BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
@@ -3259,6 +3260,23 @@ describe('objets posés au bord des pistes', () => {
     expect(surprisesFound(s)).toBe(HERE.length)
     for (const w of ['alpes', 'canyon', 'ile']) expect(SURPRISES.filter((x) => x.world === w), w).toHaveLength(4)
     for (const x of SURPRISES) expect(files.has(`/public/art/surprises/${x.id}.png`), x.id).toBe(true)
+  })
+  it('tout est trouvé : douze étiquettes dans l’ordre, puis on repose les objets soi-même', () => {
+    const s = newGame()
+    s.xp = 9000
+    s.time = SURPRISE_HOUR
+    const pick = () => { s.totalDays += 2; const at = surprise(s)!.spot; return pickSurprise(s, at.x, at.y - 12, 20)! }
+    s.totalDays = 3
+    for (const x of HERE) s.content.counters['surprise:' + x.id] = 1
+    s.content.counters['surprise:etiquettes'] = 0
+    TAGS.forEach((x, i) => {
+      expect(pick()).toMatchObject({ first: false, title: x.name, text: x.text, gems: i === TAGS.length - 1 ? TAG_LAST_GEMS : 1 })
+      expect(tagsRead(s)).toBe(i + 1)
+    })
+    expect(s.content.journal[0].title).toBe(TAGS[11].name)
+    for (const t of [...PLACED, PLACED[0]]) expect(pick()).toMatchObject({ text: t, gems: 1 })
+    expect(tagsRead(s)).toBe(TAGS.length)
+    for (const t of [...TAGS.map((x) => x.text), ...PLACED]) { expect(t.length, t).toBeLessThanOrEqual(215); expect(t).not.toMatch(/['"]/) }
   })
 })
 

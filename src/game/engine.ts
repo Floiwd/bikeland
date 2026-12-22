@@ -576,7 +576,7 @@ export class Engine {
     const p = pickSurprise(this.state, x, y, reach)
     if (!p) return false
     haptic('success'); sfx('coin')
-    this.state.news.unshift({ title: p.item.name, text: `${p.first ? p.item.found : p.item.after} +${p.gems} gemme${p.gems > 1 ? 's' : ''}.`, img: 'surprises/' + p.item.id })
+    this.state.news.unshift({ title: p.title, text: `${p.text} +${p.gems} gemme${p.gems > 1 ? 's' : ''}.`, img: 'surprises/' + p.item.id })
     this.notify(); this.save()
     return true
   }
