@@ -1,5 +1,6 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
+import { rogerSays } from './content/dares'
 import { podiumImg } from './content/podiums'
 import {
   WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
@@ -1130,7 +1131,8 @@ function endDay(s: GameState) {
 
 function startDay(s: GameState) {
   // défi réussi mais pas encore réclamé (certains se valident à la fermeture) : on verse la récompense
-  if (claimDaily(s)) s.news.push({ title: 'Défi du jour réussi !', text: `Récompense versée : +${dailyGems(s)} gemmes, +${dailyMoney(s).toLocaleString('fr-FR')} €.`, img: 'defi' })
+  const roger = rogerSays(s)
+  if (claimDaily(s)) s.news.push({ title: 'Défi du jour réussi !', text: `${roger ? `« ${roger} » ` : ''}Récompense versée : +${dailyGems(s)} gemmes, +${dailyMoney(s).toLocaleString('fr-FR')} €.`, img: 'partenaires/roger' })
   s.dayOver = 0
   s.day++
   s.totalDays++
