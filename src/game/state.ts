@@ -39,6 +39,7 @@ export interface Rider {
   pisteId?: string
   crashAt?: number // distance de la chute pendant cette descente
   fell?: boolean // chute déjà passée
+  told?: boolean // a déjà raconté sa chute (content/excuses.ts)
   down?: number // secondes restantes au sol
   lane: number // décalage latéral sur le tracé
   cur: number // vitesse actuelle (lissée)

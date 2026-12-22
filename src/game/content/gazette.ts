@@ -3,6 +3,7 @@ import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { fairPrice, isBuilt, pisteFun } from '../sim'
 import { species } from './animals'
+import { excusesHeard } from './excuses'
 import { partyReport, lower } from './festival'
 import { guideReport } from './guide'
 import { graduates } from './pupils'
@@ -80,6 +81,7 @@ export const ANGLES: Angle[] = [
   // toujours possibles
   { id: 'comptoir', img: 'histoires/cafetiere', weight: 1, when: () => true, title: () => 'Le café du parc, ce lieu de pouvoir', lead: () => 'C’est là, entre deux tartines, que se décide l’avenir des virages. Nous y avons passé la semaine, par pure conscience professionnelle.' },
   { id: 'direct', img: 'histoires/roger', weight: 9, when: (s) => s.totalDays - (s.content.counters['direct:jour'] ?? -99) <= 7, title: () => 'Papi Roger au micro : la sono a survécu', lead: (s) => `La finale commentée en direct a réveillé trois villages. ${s.content.championship.results[0]?.podium[0] ?? 'Le vainqueur'} a gagné, dit-on. Personne n’a entendu le nom, Roger criait.` },
+  { id: 'excuses', img: 'histoires/photochute', weight: 4, when: (s) => excusesHeard(s) >= 3, title: () => 'Chutes : ce n’était jamais leur faute', lead: (s) => `Le parc tient un livre des excuses. ${excusesHeard(s)} pages déjà. Les vaches du secteur ont pris un avocat.` },
   { id: 'parrain', img: 'histoires/maillots', weight: 7, when: (s) => !!s.content.championship.sponsored && (s.content.counters['coach:place'] ?? 0) > 0, title: (s) => `Dans la roue de ${s.content.championship.sponsored}`, lead: () => 'Notre journaliste a suivi une séance d’entraînement aux couleurs du parc. Il a tenu quatre minutes, dont trois à lacer ses chaussures.' },
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },
   { id: 'dictionnaire', img: 'histoires/carnet', weight: 1, when: () => true, title: () => 'Parlez-vous le rider ?', lead: () => '« Ça passe » signifie « je n’ai pas regardé ». « Petite montée » signifie « prends à manger ». Notre lexique complet, à découper.' },

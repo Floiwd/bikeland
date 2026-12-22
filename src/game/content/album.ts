@@ -7,6 +7,7 @@ import { DILEMMAS, type Dilemma } from './dilemmas'
 import { SEASON_THEMES } from './seasons'
 import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
+import { EXCUSES, EXCUSE_DAILY, hasExcuse } from './excuses'
 import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { PARTY_DAY, PUBLICS, hasPoster } from './festival'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
@@ -58,6 +59,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'animaux', name: 'Carnet nature', found: (s, k) => photos(s, k) > 0,
     note: `Un animal sauvage se montre chaque jour quelque part sur la carte. L’onglet Vie dit où chercher. Une nouvelle espèce rapporte ${PHOTO_GEMS} gemmes.`,
     items: ANIMALS.map((a) => ({ key: a.id, name: a.name, img: 'animaux/' + a.id, hint: a.rain ? 'Un jour de pluie' : 'Quelque part sur la carte', back: a.photo })),
+  },
+  {
+    id: 'excuses', name: 'Le livre des excuses', found: hasExcuse,
+    note: `Un rider qui vient de tomber a un visage au-dessus de la tête. Touche-le avant la fin de sa descente : il t’expliquera tout. ${EXCUSE_DAILY} nouvelles excuses par jour au plus.`,
+    items: EXCUSES.map((x) => ({ key: x.id, name: x.name, img: 'histoires/' + x.img, hint: 'Après une chute', back: `« ${x.text} »` })),
   },
   {
     id: 'eleves', name: 'Carnet de pilotage', found: (s, k) => lessonsDone(s) > LESSON_CARDS.findIndex((c) => c.key === k),

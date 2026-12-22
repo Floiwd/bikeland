@@ -1,4 +1,5 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
+import { excusesHeard } from './content/excuses'
 import { species } from './content/animals'
 import { autographs } from './content/autographs'
 import { learned } from './content/dog'
@@ -102,6 +103,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'objets5', title: 'Retrouve 5 objets perdus en touchant les riders', progress: (s) => [Math.min(5, LOST_ITEMS.filter((x) => isFound(s, x.id)).length), 5], money: 25000, gems: 15 },
   { id: 'animaux4', title: 'Photographie 4 animaux sauvages sur la carte', progress: (s) => [Math.min(4, species(s).length), 4], money: 20000, gems: 15 },
   { id: 'tresor', title: 'Retrouve le trésor de la carte déchirée', progress: (s) => [cluesFound(s), hunt.riddles.length], money: 50000, gems: 20 },
+  { id: 'excuses5', title: 'Écoute 5 excuses de riders tombés', progress: (s) => [Math.min(5, excusesHeard(s)), 5], money: 25000, gems: 15 },
   { id: 'affiche1', title: 'Réussis une fête du parc : 3 bons choix sur 3', progress: (s) => [Math.min(1, posters(s).length), 1], money: 40000, gems: 15 },
   { id: 'eleves3', title: 'Mène tes 3 élèves jusqu’au diplôme', progress: (s) => [graduates(s).length, PUPILS.length], money: 60000, gems: 25 },
   { id: 'guide3', title: 'Obtiens 3 sapins au Guide des Sentiers', progress: counter('guide:record', 3), money: 60000, gems: 30 },

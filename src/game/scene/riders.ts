@@ -4,6 +4,7 @@ import { PISTES, pathLength, type BuildingId } from '../data'
 import type { Engine } from '../engine'
 import type { Rider } from '../state'
 import { isBuilt } from '../sim'
+import { hasStory } from '../content/excuses'
 import { sfx } from '../../ui/audio'
 import type { ViewRect } from './sky'
 import { lotOf } from '../sim'
@@ -58,7 +59,7 @@ interface View {
   x: number; y: number; vx: number; vy: number
   dir: number; tilt: number; alpha: number; h: number
   step: number; dust: number; air: boolean; lean: number; joy: number
-  phase: Rider['phase'] | ''; fell: boolean
+  phase: Rider['phase'] | ''; fell: boolean; call: number
 }
 interface Emote { sp: Sprite; life: number }
 
@@ -120,7 +121,7 @@ export class RidersLayer {
     const skin = r.skin && this.frames[`${r.skin}-roule1`] ? r.skin : CHARS[r.id % CHARS.length]
     Object.assign(v, {
       id: r.id, char: skin, pose: '', x: r.x, y: r.y, vx: 0, vy: 0, dir: 1, tilt: 0, alpha: 0, h: 0,
-      step: hash(r.id) * 10, dust: 0, air: false, lean: 0, joy: 0, phase: '', fell: false,
+      step: hash(r.id) * 10, dust: 0, air: false, lean: 0, joy: 0, phase: '', fell: false, call: 0,
     } satisfies Partial<View>)
     v.c.visible = true
     this.views.set(r.id, v)
@@ -220,6 +221,8 @@ export class RidersLayer {
           this.setPose(v, 'chute')
           this.helper(r.id, v, r.down)
         } else ({ h, tilt, shadow } = this.ride(r, v, speed, now, wet))
+        // un rider tombé a quelque chose à raconter : son visage revient au-dessus de lui jusqu'à ce qu'on le touche
+        if (r.fell && hasStory(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('ico-sat-mauvais', v.x, v.y) }
       } else if (ON_FOOT.has(r.phase) || (r.phase === 'toParking' && r.rents)) {
         if (moving) {
           const up = v.vy < -speed * 0.25
