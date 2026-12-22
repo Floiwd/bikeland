@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS, LEVEL_XP, levelOf } from './data'
 import { buyGemPerk, offlineMaxSeconds, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, revenueMult, trophyTier } from './progress'
+import { contractProgress, rollContracts, settleContract, signContract } from './contracts'
 import { acceptBooking } from './bookings'
 import { topWoes } from './woes'
 import * as sim from './sim'
@@ -182,5 +183,33 @@ describe('progression longue', () => {
     expect(before).toBeGreaterThan(0)
     s.buildings.caisse.lastDayRevenue = 0 // journée d'orage
     expect(sim.offlineGains(s, 8 * 3600)).toBe(before)
+  })
+
+  it('contrat : signé, suivi, payé une seule fois, ou clos sans pénalité', () => {
+    const s = rich()
+    s.history = [{ day: 1, revenue: 10000, riders: 100, sat: 80 }]
+    rollContracts(s)
+    expect(s.contract.offers).toHaveLength(3)
+    s.contract.offers = [{ kind: 'groupes', target: 2, money: 5000, gems: 40 }]
+    expect(signContract(s, 'groupes').ok).toBe(true)
+    expect(signContract(s, 'groupes').ok).toBe(false)
+    const money = s.money
+    s.stats.groups += 1
+    settleContract(s)
+    expect([s.money, contractProgress(s)]).toEqual([money, 1])
+    s.stats.groups += 1
+    settleContract(s)
+    settleContract(s)
+    expect(s).toMatchObject({ money: money + 5000, contract: { active: null }, stats: { contracts: 1 }, prestige: { stars: 1 } })
+    s.contract.offers = [{ kind: 'courses', target: 4, money: 5000, gems: 40 }]
+    signContract(s, 'courses')
+    s.totalDays += 9
+    settleContract(s)
+    expect(s).toMatchObject({ money: money + 5000, contract: { active: null }, stats: { contracts: 1 } })
+  })
+  it('contrat abîmé dans une sauvegarde : ignoré', () => {
+    const d = JSON.parse(serialize(newGame()))
+    d.contract = { offers: 'x', active: { kind: 'inconnu' } }
+    expect(deserialize(JSON.stringify(d))!.contract).toEqual({ offers: [], active: null })
   })
 })
