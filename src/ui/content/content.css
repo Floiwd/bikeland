@@ -218,3 +218,4 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .shaper-word img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #c9a46a; flex: none; } .shaper-word b { display: block; }
 .dare { display: flex; align-items: center; gap: 10px; margin: 4px 0; font-size: 14.5px; line-height: 1.35; } .dare img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid #a582ff; background: #fbf1dc; }
 .farewell { margin: 10px 0; } .farewell p { margin: 8px 0; } .heir { display: flex; align-items: center; gap: 12px; } .heir img { width: 104px; height: 104px; object-fit: cover; border-radius: 12px; flex: none; }
+.trophy > img { width: 62px; height: 62px; border-radius: 10px; object-fit: cover; flex: none; align-self: flex-start; } .trophy > img.off { filter: grayscale(1); opacity: .5; } .trophy p { margin: 3px 0 5px; }

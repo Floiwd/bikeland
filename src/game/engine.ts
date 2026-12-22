@@ -1,4 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { trophyTitle } from './content/trophyTitles'
 import { handKeys } from './content/farewell'
 import type { BuildingId, Constructible, Style } from './data'
 import { deserialize, newGame, serialize, type GameState } from './state'
@@ -444,7 +445,10 @@ export class Engine {
   upgradeElement(pisteId: string, slot: number) { this.apply(sim.upgradeElement(this.state, pisteId, slot), 'Élément renforcé') }
   buyGemPerk(id: PerkId) { this.apply(buyGemPerk(this.state, id), 'Avantage permanent acheté') }
   buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), 'Talent amélioré') }
-  claimTrophy(id: string) { this.apply(claimTrophy(this.state, id), 'Trophée obtenu : +1 % de recettes') }
+  claimTrophy(id: string) {
+    const title = trophyTitle(id, (this.state.trophies[id] ?? 0) + 1)
+    this.apply(claimTrophy(this.state, id), `${title ? `« ${title[0]} »` : 'Trophée obtenu'} : +1 % de recettes`)
+  }
   /** Vend le parc et repart de zéro avec des étoiles (une copie de la partie est faite avant). */
   async prestige() {
     if (!canPrestige(this.state).ok) return

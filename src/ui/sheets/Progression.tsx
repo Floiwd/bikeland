@@ -7,6 +7,7 @@ import {
 } from '../../game/progress'
 import { happyVisits, letterImg, visitLabel } from '../../game/content/letters'
 import { goodbyes, nextHeir } from '../../game/content/farewell'
+import { TROPHY_TITLES, trophyTitle } from '../../game/content/trophyTitles'
 import { Letters } from '../content/Letters'
 import { BOOKING_LEVEL, acceptedFor, bookingBonus, bookingMax, groupDef } from '../../game/bookings'
 import { lotOf } from '../../game/sim'
@@ -145,15 +146,18 @@ export function TrophiesSection() {
           const v = t.value(s)
           const fmt = (n: number) => (t.money ? eur(n) : Math.floor(n).toLocaleString('fr-FR'))
           const ready = trophyReady(s, t)
+          const title = trophyTitle(t.id, tier)
           return (
-            <li key={t.id} className={ready ? 'done' : ''}>
+            <li key={t.id} className={'trophy' + (ready ? ' done' : '')}>
+              <img className={tier ? '' : 'off'} src={contentImg(TROPHY_TITLES[t.id].img)} alt="" loading="lazy" />
               <div className="grow">
                 <b>{t.name} · palier {tier}/{t.tiers.length}</b>
+                {title && <p className="small"><b>{title[0]}</b><br />{title[1]}</p>}
                 {goal !== undefined
                   ? <><PBar v={v / goal} /><span className="muted">{fmt(Math.min(v, goal))} / {fmt(goal)} {t.what} · {trophyGems(tier)} gemmes</span></>
                   : <span className="muted">Tous les paliers sont atteints</span>}
               </div>
-              {goal !== undefined && <button className="btn gold" disabled={!ready} onClick={() => e.claimTrophy(t.id)}>Prendre</button>}
+              {ready && <button className="btn gold" onClick={() => e.claimTrophy(t.id)}>Prendre</button>}
             </li>
           )
         })}

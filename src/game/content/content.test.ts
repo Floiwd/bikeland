@@ -1,3 +1,4 @@
+import { TROPHY_TITLES, trophyTitle } from './trophyTitles'
 import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
 import { DARES, rogerSays } from './dares'
@@ -61,7 +62,7 @@ import { ECHO_EVENTS } from './dayEvents3'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
-import { ELEMENT_MAX, MANAGER_MAX } from '../progress'
+import { ELEMENT_MAX, MANAGER_MAX, TROPHIES } from '../progress'
 import { VOICES, starReview } from './starReviews'
 import { MILESTONES, checkMilestones, milestoneImg } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
@@ -2348,5 +2349,17 @@ describe('vente du parc', () => {
       handKeys(s)
       expect(s.news[0].title).toContain(heir.name)
     }
+  })
+})
+
+describe('titres des trophées', () => {
+  it('un titre unique et une phrase par palier', () => {
+    expect(Object.keys(TROPHY_TITLES).sort()).toEqual(TROPHIES.map((t) => t.id).sort())
+    for (const t of TROPHIES) expect(TROPHY_TITLES[t.id].tiers, t.id).toHaveLength(t.tiers.length)
+    const all = Object.values(TROPHY_TITLES).flatMap((t) => t.tiers)
+    expect(new Set(all.map((x) => x[0])).size).toBe(all.length)
+    for (const [name, line] of all) { expect(name.length).toBeLessThanOrEqual(34); expect(line.length).toBeGreaterThan(10) }
+    for (const t of Object.values(TROPHY_TITLES)) expect(files.has(img(t.img)), t.img).toBe(true)
+    expect(trophyTitle('riders', 0)).toBeUndefined()
   })
 })
