@@ -58,6 +58,7 @@ import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { MILESTONES, milestoneImg, milestonesSeen } from './milestones'
 import { ALL_ITEMS, LOST_ITEMS, RETURN_GEMS, isFound, isReturned, isThanked } from './lostfound'
 import { THANKS } from './thanks'
+import { CRAVINGS, onMenu } from './flavors'
 import { KEEPSAKES, unearthed } from './capsule'
 import { EATERS, napkinUp } from './eaters'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
@@ -154,6 +155,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'capsule', name: 'Dans la capsule', found: (s, k) => unearthed(s, Number(k)),
     note: 'Enterre un objet et un mot sur le parc, dans l’onglet Vie. Une saison plus tard, on déterre le tout.',
     items: KEEPSAKES.map((x, i) => ({ key: String(i), name: x.name, img: x.img, hint: 'À enterrer, puis à attendre', back: `${x.put} ${x.out}` })),
+  },
+  {
+    id: 'parfums', name: 'La carte de Luigi', found: (s, k) => onMenu(s, Number(k)),
+    note: 'Au glacier, une envie tous les quatre jours. Réunis les trois goûts demandés, sans celui qui fâche : le parfum reçoit un nom.',
+    items: CRAVINGS.map((x, i) => ({ key: String(i), name: x.cone, img: x.img, hint: 'À composer au glacier', back: `Pour ${x.who.charAt(0).toLowerCase()}${x.who.slice(1)}. ${x.happy}` })),
   },
   {
     id: 'serviettes', name: 'Le mur du snack', found: (s, k) => napkinUp(s, Number(k)),

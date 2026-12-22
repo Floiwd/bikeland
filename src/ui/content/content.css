@@ -401,3 +401,10 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .notebook-chapters details p { margin: 10px 0; }
 .capsule-choices .choice { flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; }
 .capsule-choices .choice img { width: 48px; height: 48px; object-fit: contain; }
+
+/* Le parfum du mois */
+.flavors > div { text-align: left; margin-top: 8px; }
+.flavor-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.flavor { flex: 1 1 30%; min-height: 48px; padding: 5px 6px; border: 2px solid #e2cfa0; border-radius: 12px; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: inherit; line-height: 1.15; }
+.flavor small { display: block; font-size: 12px; font-weight: 500; opacity: .75; }
+.flavor.on { border-color: #d9a441; background: #ffeebb; }

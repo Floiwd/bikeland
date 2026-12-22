@@ -25,6 +25,7 @@ import { EncoreCall } from '../content/Encore'
 import { TidyCall } from '../content/Tidy'
 import { ParcelCall } from '../content/Parcel'
 import { PhotosCall } from '../content/Photos'
+import { FlavorCall } from '../content/Flavors'
 import { RepairsCall } from '../content/Repairs'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
@@ -65,6 +66,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       {id === 'scene' && <EncoreCall engine={e} />}
       {id === 'parcenfants' && <TidyCall engine={e} />}
       {id === 'tyrolienne' && <ParcelCall engine={e} />}
+      {id === 'glacier' && <FlavorCall engine={e} />}
       {id === 'lavage' && <MudCall engine={e} />}
       {(id === 'atelier' || id === 'secours') && <RepairsCall engine={e} id={id} />}
       {def.managerCost && !bs.manager && (
