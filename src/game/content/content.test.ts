@@ -1236,6 +1236,7 @@ describe('gérants', () => {
     expect([staffNext(0), staffNext(4), staffNext(10)]).toEqual([2, 5, undefined])
   })
   it('un gérant formé vient avec sa demande, une seule fois, et jamais deux gérants coup sur coup', () => {
+    expect(STAFF_DILEMMAS.map((d) => d.staff!).sort()).toEqual(Object.keys(STAFF).sort()) // chaque gérant a la sienne
     for (const d of STAFF_DILEMMAS) expect(d.title + d.text, d.id).toContain(STAFF[d.staff!]!.name)
     const s = newGame()
     s.totalDays = 20

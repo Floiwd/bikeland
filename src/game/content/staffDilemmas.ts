@@ -1,10 +1,8 @@
 // Quand un gérant bien formé pousse la porte du bureau : une demande par gérant, une seule fois.
-import type { BuildingId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt } from '../sim'
 import type { Dilemma } from './dilemmas'
-
-const ask = (staff: BuildingId, img: string, d: Omit<Dilemma, 'id' | 'img' | 'once' | 'followUp' | 'staff'>): Dilemma => ({ id: 'gerant-' + staff, img: 'histoires/' + img, once: true, followUp: true, staff, ...d })
+import { MORE_STAFF_DILEMMAS, ask } from './staffDilemmas2'
 
 export const STAFF_DILEMMAS: Dilemma[] = [
   ask('caisse', 'carnet', {
@@ -79,6 +77,7 @@ export const STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Envoyer un télescope là-bas', cost: 0.05, text: 'Ils l’ont installé sur le toit de l’école. Le mercredi, tout l’immeuble monte. Aïssatou commente au téléphone.', out: { rep: 6, demand: [10, 6] } },
     ],
   }),
+  ...MORE_STAFF_DILEMMAS,
 ]
 export const STAFF_LEVEL = 3
 const REST = 4 // jours entre deux visites de gérants
