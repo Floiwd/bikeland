@@ -17,6 +17,7 @@ import { dayTalk, monthTalk } from './riderDay'
 import { AT_SERVICE, GROUP_LINES, WANTS, from, shuffled } from './crowdLines'
 import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
 import { MORE_AHEAD } from './ahead2'
+import { raceToday } from './raceTalk'
 import { MORE_SEEN, MORE_THEME, say } from './parkTalk'
 import { seasonTheme } from './seasons'
 import type { GameState, Rider } from '../state'
@@ -131,7 +132,7 @@ const seenIn = (s: GameState, r: Rider) => (Object.keys(SEEN) as BuildingId[]).f
 export function thoughtsOf(s: GameState, r: Rider): Lines {
   const out: Lines = []
   if (r.pro) return [...RACER_TALK[racerOf(r).id].lines, 'Pas maintenant. Je visualise.', 'J’ai compté les virages cette nuit, à la place des moutons.']
-  if (isLive(s)) out.push(...from(say('live'), r).slice(0, 2))
+  if (isLive(s)) out.push(...from([...say('live'), ...(raceToday(s)?.talk ?? [])], r).slice(0, 2))
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
   if (g && GROUP_LINES[g.type]) out.push(...from(GROUP_LINES[g.type], r).slice(0, 4))
   if (r.down) return from(DOWN, r)
