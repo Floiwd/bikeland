@@ -25,6 +25,7 @@ import { checkFeat } from './content/feats'
 import { nightMoment } from './content/nights'
 import { firstDays } from './content/firstdays'
 import { settleProno } from './content/pronos'
+import { seatQueue } from './queue'
 import { LIVE_END, bellThanks, finalOrder, startFinal } from './content/raceLive'
 import { AUTOGRAPHS, proFace, signPodium } from './content/autographs'
 import { welcomeAsker } from './content/askers'
@@ -912,7 +913,7 @@ export function tick(s: GameState, dt: number) {
     r.phase = 'atCaisse'
     s.caisseServing.push({ id, t: CAISSE_SERVICE * loadOf(r) })
   }
-  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 12, y: 6 }, 8, { x: 12, y: -6 })
+  seatQueue(s.caisseQueue.flatMap((id) => byId.get(id) ?? []))
 
   // --- services ---
   for (const [b, slots] of Object.entries(s.serviceSlots) as [BuildingId, { id: number; t: number; load?: number }[]][]) {
