@@ -28,6 +28,7 @@ import { finishOrders, orders, type Order } from './content/orders'
 import { finishMud, lumps, type Lump } from './content/mud'
 import { facts, finishTimeline, type Fact } from './content/timeline'
 import { stampTour } from './content/tour'
+import { accuse } from './content/mystery'
 import { finishPhotos, shots, type Point as Aim, type Shot } from './content/photos'
 import { bikes, finishRepairs, type BenchId, type Bike } from './content/repairs'
 import { rivalToday, type RivalToday } from './content/rivals'
@@ -579,6 +580,7 @@ export class Engine {
   cancelFeat() { cancelFeat(this.state); this.notify(); this.save() }
   replyAd(i: number) { if (sendReply(this.state, i)) { this.notify(); this.save() } }
   sendBus(id: string, bag: Bag) { if (sendBus(this.state, id, bag)) { this.notify(); this.save() } }
+  accuse(who: number) { const r = accuse(this.state, who); if (r) { haptic(r.right ? 'success' : 'light'); sfx(r.right ? 'level' : 'tap'); this.notify(); this.save() } return r }
   teach(tip: number) { const r = teach(this.state, tip); if (r) { this.notify(); this.save() } return r }
   /** Un coup de cloche au bord de la piste, une fois par passage. */
   ringBell(): boolean {

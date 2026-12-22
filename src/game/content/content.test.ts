@@ -25,6 +25,7 @@ import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
+import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, openCase, tickMystery } from './mystery'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
@@ -1577,6 +1578,45 @@ describe('carnet nature', () => {
     announceAnimal(s)
     announceAnimal(s)
     expect(s.news.length).toBe(1)
+  })
+})
+
+describe('les enquêtes', () => {
+  const start = () => { const s = newGame(); s.xp = 1e6; s.totalDays = 10; tickMystery(s); return s }
+  it('chaque affaire a quatre suspects, trois indices et un seul coupable possible', () => {
+    expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length)
+    for (const c of CASES) {
+      expect(new Set(c.out).size, c.id).toBe(3)
+      expect(new Set(c.suspects.map((x) => x.name)).size).toBe(4)
+      expect(files.has(`/public/art/${c.img}.png`), c.img).toBe(true)
+      for (const t of [...c.clues, ...c.suspects.map((x) => x.trait)]) expect(t.length, t).toBeLessThanOrEqual(90)
+      for (const t of [c.ask, c.truth]) expect(t.length, t).toBeLessThanOrEqual(170)
+    }
+    for (const i of [0, 1, 2, 3]) expect(CASES.filter((c) => culprit(c) === i).length, `place ${i}`).toBeGreaterThan(0)
+  })
+  it('un indice par jour, une seule accusation, et moins de gemmes quand on attend', () => {
+    const s = start(), gems = s.gems
+    expect(openCase(s)).toMatchObject({ clues: 1, gems: MYSTERY_GEMS[0] })
+    s.totalDays++
+    expect(openCase(s)).toMatchObject({ clues: 2, gems: MYSTERY_GEMS[1] })
+    expect(accuse(s, 9)).toBeNull()
+    expect(accuse(s, culprit(CASES[0]))).toMatchObject({ right: true, gems: MYSTERY_GEMS[1] })
+    expect([s.gems - gems, casesSolved(s), casesClosed(s), openCase(s), accuse(s, 0)]).toEqual([MYSTERY_GEMS[1], 1, 1, null, null])
+    tickMystery(s)
+    expect(openCase(s)).toBeNull() // quelques jours de calme
+    s.totalDays += MYSTERY_REST
+    tickMystery(s)
+    expect(openCase(s)!.file).toBe(CASES[1])
+    expect(accuse(s, CASES[1].out[0])).toMatchObject({ right: false, gems: 1 })
+    expect(casesSolved(s)).toBe(1)
+  })
+  it('une affaire oubliée se dénoue toute seule, et la dernière ne recommence pas', () => {
+    const s = start()
+    for (let d = 0; d < MYSTERY_DAYS; d++) { s.totalDays++; tickMystery(s) }
+    expect(s.news.at(-1)!.title).toBe('Affaire classée')
+    expect([openCase(s), casesClosed(s), casesSolved(s)]).toEqual([null, 1, 0])
+    for (let d = 0; d < 200; d++) { s.totalDays++; tickMystery(s) }
+    expect([openCase(s), casesClosed(s)]).toEqual([null, CASES.length])
   })
 })
 

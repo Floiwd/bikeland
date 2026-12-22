@@ -28,6 +28,7 @@ import { tickCards } from './heirs'
 import { scheduleDog } from './dog'
 import { inviteDescent } from './descent'
 import { tickDuel } from './duel'
+import { tickMystery } from './mystery'
 import { gazette, writeGazette } from './gazette'
 import { announceTheme } from './seasons'
 
@@ -60,6 +61,7 @@ export function contentStartDay(s: GameState) {
   s.content.effects = s.content.effects.filter((e) => e.until >= s.totalDays)
   planDilemma(s)
   tickDuel(s)
+  tickMystery(s)
   tickCards(s)
   scheduleDog(s)
   schedulePainter(s, parkLevel(s))
