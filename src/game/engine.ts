@@ -25,7 +25,7 @@ import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
 import { finishOrders, orders, type Order } from './content/orders'
-import { bikes, finishRepairs, type Bike } from './content/repairs'
+import { bikes, finishRepairs, type BenchId, type Bike } from './content/repairs'
 import { rivalToday, type RivalToday } from './content/rivals'
 import { descent, descentDone, finishDescent, type Passage } from './content/descent'
 import { answer, isAsking, question, type Question } from './content/askers'
@@ -305,11 +305,11 @@ export class Engine {
     this.notify(); this.save()
     return r
   }
-  repairing: { run: Bike[]; picks: number[] } | null = null // les trois vélos du jour, à l'atelier
-  openRepairs() { this.repairing = { run: bikes(this.state), picks: [] }; this.notify() }
+  repairing: { id: BenchId; run: Bike[]; picks: number[] } | null = null // les trois vélos de l'atelier, ou les trois blessés du poste
+  openRepairs(id: BenchId = 'atelier') { this.repairing = { id, run: bikes(this.state, id), picks: [] }; this.notify() }
   pickFault(choice: number) { this.repairing?.picks.push(choice); this.notify() }
   endRepairs() {
-    const d = this.repairing, r = d && finishRepairs(this.state, d.run, d.picks)
+    const d = this.repairing, r = d && finishRepairs(this.state, d.run, d.picks, d.id)
     if (!r) return null
     haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
     this.notify(); this.save()

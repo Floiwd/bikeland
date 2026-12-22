@@ -12,13 +12,13 @@ export function Games({ engine: e }: { engine: Engine }) {
   const play = (g: Game) => {
     haptic('light')
     if (g.id === 'descente') e.openDescent(g.piste!)
-    else if (g.id === 'atelier') e.openRepairs()
+    else if (g.id === 'atelier' || g.id === 'secours') e.openRepairs(g.id)
     else e.openOrders()
   }
   return (
     <section className="dog games">
       <h3>À toi de jouer</h3>
-      {list.length === 3 && list.every((g) => g.done)
+      {list.length >= 3 && list.every((g) => g.done)
         ? <p>{fr(gamesRest(e.state))}</p>
         : (
           <ul>

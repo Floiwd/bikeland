@@ -1,3 +1,4 @@
+import { AID_WORDS, WOUNDS } from './firstAid'
 import { gamesRest, gamesToday, nextTrail } from './games'
 import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
@@ -3600,5 +3601,24 @@ describe('ce que les riders disent du parc', () => {
     finishDescent(s, b.id, descent(s, b.id).map((p) => p.right))
     expect(gamesToday(s)[0]).toMatchObject({ id: 'descente', done: true })
     for (let d = 0; d < 5; d++) { s.totalDays = d; expect(gamesRest(s).length).toBeLessThanOrEqual(100) }
+  })
+  it('le bon geste : trois blessés par jour au poste de secours, à part de l’atelier', () => {
+    expect(new Set(WOUNDS.map((f) => f.id)).size).toBe(WOUNDS.length)
+    for (const f of WOUNDS) {
+      expect(new Set(f.fix).size).toBe(3)
+      for (const t of f.fix) expect(t.length, t).toBeLessThanOrEqual(44)
+      for (const t of [f.say, f.why]) expect(t.length, t).toBeLessThanOrEqual(120)
+    }
+    for (const t of AID_WORDS.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), seen = new Set<string>(), places = [0, 0, 0]
+    for (let d = 0; d < 6; d++) { s.totalDays = d; for (const b of bikes(s, 'secours')) { seen.add(b.fault.id); places[b.right]++ } }
+    expect(seen.size).toBe(WOUNDS.length)
+    for (const n of places) expect(n).toBeGreaterThanOrEqual(3)
+    const run = bikes(s, 'secours'), right = run.map((b) => b.right)
+    expect(finishRepairs(s, run, right, 'secours')).toBeNull()
+    Object.values(s.lots)[0].building = 'secours'; Object.values(s.lots)[0].buildLeft = 0
+    expect(gamesToday(s).find((g) => g.id === 'secours')).toMatchObject({ done: false })
+    expect(finishRepairs(s, run, right, 'secours')).toMatchObject({ good: 3, gems: 3 })
+    expect([bikesFixed(s, 'secours'), bikesFixed(s), repairsDone(s, 'secours'), repairsDone(s)]).toEqual([3, 0, true, false])
   })
 })
