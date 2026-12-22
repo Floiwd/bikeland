@@ -3,6 +3,8 @@ import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, eur } from '../format'
 import { campaignDays } from '../../game/progress'
+import { tillTalk } from '../../game/content/bulletin'
+import { contentImg } from '../content/img'
 import { GemPerks } from './Progression'
 
 import { useRepeat } from '../common/Buy'
@@ -34,6 +36,7 @@ export function ForfaitsPane() {
       </label>
       <PriceControl label="Journée" value={s.price} fair={sim.fairPrice(s)} set={(n) => e.setPrice(n)} />
       <PriceControl label="Demi-journée (après 13 h)" value={s.priceHalf} fair={sim.fairHalf(s)} set={(n) => e.setPriceHalf(n)} />
+      <p className="dare"><img src={contentImg('gerants/caisse')} alt="" /><span><b>Maurice</b>, à la caisse<br />« {tillTalk(s)} »</span></p>
       <p className="muted">Affluence prévue aujourd’hui : environ <b>{sim.expectedRiders(s)}</b> riders. Plus cher que le prix juste : moins de monde et moins de satisfaction.</p>
       <div className="manager">
         <img src={icon('marketing')} alt="" />

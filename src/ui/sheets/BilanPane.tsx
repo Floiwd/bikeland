@@ -6,6 +6,7 @@ import { icon, eur, WEATHER_ICON } from '../format'
 import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
 import { contentImg } from '../content/img'
+import { bulletin } from '../../game/content/bulletin'
 import { fr } from '../content/text'
 
 export function BilanPane() {
@@ -16,12 +17,17 @@ export function BilanPane() {
   const max = Math.max(1, ...hist.map((h) => h.revenue))
   const ev = sim.eventDef(s)
   const theme = seasonTheme(s)
+  const sky = bulletin(s)
   return (
     <>
       <div className="season"><span className="muted">Jour {s.day}/{SEASON_DAYS}</span><PBar v={s.day / SEASON_DAYS} /></div>
       <div className="weather-row">
         <div><img src={icon(WEATHER_ICON[s.weather])} alt="" /><span>Aujourd’hui<br /><b>{WEATHER[s.weather].name}</b></span></div>
         <div><img src={icon(WEATHER_ICON[s.forecast])} alt="" /><span>Demain<br /><b>{WEATHER[s.forecast].name}</b></span></div>
+      </div>
+      <div className="event-box calm with-scene">
+        <img src={contentImg(sky.img)} alt="" />
+        <p><b>{sky.name}</b>, {sky.about}<br />« {sky.line} »</p>
       </div>
       {theme && <p className="event-box"><b>{theme.name}</b> · {theme.effect} toute la saison</p>}
       {ev && (
