@@ -59,6 +59,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   bg.height = MAP.h
   bg.eventMode = 'static'
   const cam = new Camera(world, app.canvas, MAP)
+  cam.insetBottom = 96 // barre de boutons
   /** tap qui ignore la fin d'un glissement de caméra */
   const onTap = (obj: Container, fn: () => void) => {
     obj.eventMode = 'static'
@@ -475,6 +476,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   }
   layout()
   app.renderer.on('resize', layout)
+
+  engine.toScreen = (x, y) => ({ x: world.x + x * cam.zoom, y: world.y + y * cam.zoom })
 
   let lastFocus = 0
   // ---------- Boucle ----------

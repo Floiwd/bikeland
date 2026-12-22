@@ -57,7 +57,7 @@ export function Races({ engine: e }: { engine: Engine }) {
               {COMPET_TIERS.map((t, i) => (
                 <div className="manager" key={t.name}>
                   <img src={icon('competition')} alt="" />
-                  <p className="grow"><b>{t.name}</b><span className="muted">{t.pros} pros · points ×{i + 1} · {lvl < t.level ? `niveau ${t.level}` : `gains ×${String(t.prize).replace('.', ',')}`}</span></p>
+                  <p className="grow"><b>{t.name}</b><br /><span className="muted">{t.pros} pros · points ×{i + 1} · {lvl < t.level ? `niveau ${t.level}` : `gains ×${String(t.prize).replace('.', ',')}`}</span></p>
                   <button className="btn gold" disabled={!pick || lvl < t.level || s.money < t.cost} onClick={() => e.organizeCompetition(pick, i, format)}>{eur(t.cost)}</button>
                 </div>
               ))}

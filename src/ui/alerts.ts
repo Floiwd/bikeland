@@ -1,0 +1,45 @@
+// Ce qui mérite l'attention du joueur, du plus urgent au moins urgent, avec l'action pour régler le problème.
+import { BUILDINGS, PISTES, REVENUE_BUILDINGS } from '../game/data'
+import { storiesReady } from '../game/content/stories'
+import type { GameState } from '../game/state'
+import * as sim from '../game/sim'
+import { engine } from './context'
+import { missingNeeds, queues } from './flow'
+import { openPanel } from './panels'
+import { applyUpdate, isStandalone, markInstallSeen, pwaState } from './pwa'
+
+export interface Alert { id: string; level: 'urgent' | 'conseil'; icon: string; text: string; action: string; run: () => void }
+
+export function alerts(s: GameState): Alert[] {
+  const out: Alert[] = []
+  for (const id of REVENUE_BUILDINGS) {
+    if (!sim.isBuilt(s, id) || s.buildings[id].manager || !BUILDINGS[id].managerCost) continue
+    if (s.buildings[id].pending >= sim.capOf(s, id) * 0.9) {
+      out.push({ id: 'coffre-' + id, level: 'urgent', icon: 'argent', text: `Coffre plein : ${BUILDINGS[id].name}`, action: 'Récolter', run: () => { engine.collect(id) } })
+    }
+  }
+  for (const q of queues(s)) {
+    if (q.load >= 1.5) out.push({ id: 'file-' + q.id, level: 'urgent', icon: 'chrono', text: `${q.waiting} riders en attente : ${q.name}`, action: 'Voir', run: () => engine.select({ type: 'building', id: q.id }) })
+  }
+  for (const p of PISTES) {
+    const st = s.pistes[p.id]
+    if (st.open && st.cond < 45) out.push({ id: 'etat-' + p.id, level: 'urgent', icon: 'upgrade-outils', text: `${p.name} est usée (${Math.round(st.cond)} %)`, action: 'Voir', run: () => engine.select({ type: 'piste', pisteId: p.id }) })
+  }
+  const lvl = sim.parkLevel(s)
+  const miss = missingNeeds(s)[0]
+  if (miss && miss.count >= 4 && lvl >= (BUILDINGS[miss.building].build?.level ?? 1)) {
+    out.push({ id: 'besoin-' + miss.need, level: 'conseil', icon: 'sat-moyen', text: `${miss.count} riders cherchent ${miss.label}`, action: 'Construire', run: () => openPanel('construire') })
+  }
+  if (storiesReady(s) > 0) {
+    out.push({ id: 'star', level: 'conseil', icon: 'star', text: 'Un défi de rider star est réussi', action: 'Voir', run: () => openPanel('gestion', 'courses') })
+  }
+  if (!s.autoPrice && s.price > sim.fairPrice(s) * 1.25) {
+    out.push({ id: 'prix', level: 'conseil', icon: 'forfait', text: 'Ton forfait est bien plus cher que le prix juste', action: 'Régler', run: () => openPanel('gestion', 'forfaits') })
+  }
+  const pwa = pwaState()
+  if (pwa.update) out.push({ id: 'maj', level: 'conseil', icon: 'star', text: 'Une nouvelle version est prête', action: 'Mettre à jour', run: applyUpdate })
+  if (!pwa.seen && !isStandalone() && s.totalDays >= 3) {
+    out.push({ id: 'installer', level: 'conseil', icon: 'cloud', text: 'Installe BikeLand sur ton écran d’accueil', action: 'Voir', run: () => { markInstallSeen(); openPanel('menu') } })
+  }
+  return out
+}

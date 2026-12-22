@@ -3,6 +3,7 @@ import { ELEMENTS, PISTES, STYLE, STYLE_NAME, type Style } from '../../game/data
 import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { ART, eur, icon } from '../format'
+import { Backdrop } from '../common/Backdrop'
 
 export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx: number; sy: number } }) {
   const e = useEngine()
@@ -32,7 +33,7 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
   const y = Math.max(R + 120, Math.min(window.innerHeight - R - 120, sel.sy))
   return (
     <>
-      <div className="wheel-backdrop" onClick={() => e.select(null)} />
+      <Backdrop className="wheel-backdrop" onClose={() => e.select(null)} />
       <div className="wheel" style={{ left: x, top: y }}>
         <div className="wheel-styles" role="tablist" aria-label={piste.name}>
           {styles.map((st) => (
@@ -53,7 +54,7 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
               {pv.combo && !lock && <i className="combo-tag">COMBO</i>}
               <img src={`${ART}${el.id}.png`} alt="" />
               <b>{el.name}</b>
-              {lock ? <span className="wheel-lock"><img src={icon('cadenas')} alt="" />Niveau {el.parkLevel}</span> : <span>{eur(el.cost)} · <strong>+{pv.gain}</strong></span>}
+              {lock ? <span className="wheel-lock"><img src={icon('cadenas')} alt="" />Niveau {el.parkLevel}</span> : <span>{eur(el.cost)} · <strong>{pv.gain >= 0 ? `+${pv.gain}` : pv.gain}</strong></span>}
             </button>
           )
         })}

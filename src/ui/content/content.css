@@ -1,6 +1,6 @@
 /* Contenu : décisions, journal, histoires, trophées */
 .story-call {
-  position: absolute; left: calc(env(safe-area-inset-left, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); z-index: 3;
+  position: absolute; left: calc(env(safe-area-inset-left, 0px) + 10px); bottom: calc(var(--above-bar) + 126px); z-index: 3;
   display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 5px; border-radius: 999px; min-height: 52px;
   background: linear-gradient(#fffaf0, #ffe2a1); border: 2px solid #c99a1d; box-shadow: 0 3px 0 #8a6634, 0 6px 14px rgba(0,0,0,.28);
   font-weight: 700; font-size: 14px; color: #3a2a00; animation: storyin .4s cubic-bezier(.2, 1.4, .4, 1);
