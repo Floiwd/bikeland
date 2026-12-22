@@ -8,6 +8,9 @@ import { FormerParks } from '../content/FormerParks'
 import { Gazette } from '../content/Gazette'
 import { Guestbook } from '../content/Guestbook'
 import { Journal } from '../content/Journal'
+import { Sighting } from '../content/Sighting'
+import { FAUNA_LEVEL } from '../../game/content/animals'
+import { parkLevel } from '../../game/sim'
 import { hasDog } from '../../game/content/dog'
 import { duel } from '../../game/content/duel'
 
@@ -15,11 +18,12 @@ export function ViePane() {
   const e = useEngine()
   const s = e.state
   const c = s.content
-  const empty = !hasDog(s) && !duel(s) && !c.gazette.length && !c.guestbook.length && !c.journal.length && !c.yearbook.length
+  const empty = !hasDog(s) && parkLevel(s) < FAUNA_LEVEL && !duel(s) && !c.gazette.length && !c.guestbook.length && !c.journal.length && !c.yearbook.length
   return (
     <>
       <Duel s={s} />
       <Dog engine={e} />
+      <Sighting s={s} />
       {empty && <div className="event-box with-scene calm"><img src={contentImg('histoires/carnet')} alt="" /><p><b>Une page blanche</b> · Les premières histoires du parc s’écriront ici : avis des visiteurs, gazette, rencontres.</p></div>}
       <Crew engine={e} />
       <Gazette s={s} />

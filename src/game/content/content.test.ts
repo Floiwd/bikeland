@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER } from '../data'
+import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MAP, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER } from '../data'
 import { deserialize, newGame, serialize } from '../state'
 import * as sim from '../sim'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
@@ -16,6 +16,8 @@ import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, se
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
 import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autographs'
+import places from '../saisons.json'
+import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
 import { DAY_EVENTS } from './dayEvents'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
@@ -1213,5 +1215,61 @@ describe('dédicaces', () => {
     const seen = new Set<string>()
     for (const f of FORMATS) for (let i = 0; i < 300; i++) runRace(f.id).slice(0, 3).forEach((p) => seen.add(p.name))
     expect(PROS.filter((p) => !seen.has(p.name)).map((p) => p.name)).toEqual([])
+  })
+})
+
+describe('carnet nature', () => {
+  it('chaque animal a son dessin, chaque montagne ses 8 espèces dont une de pluie', () => {
+    for (const { animals, spots } of Object.values(FAUNA)) {
+      expect(animals.length).toBe(8)
+      expect(animals.filter((a) => a.rain).length).toBe(1)
+      expect(spots.length).toBeGreaterThanOrEqual(8)
+      for (const a of animals) expect(files.has(`/public/art/animaux/${a.id}.png`), a.id).toBe(true)
+    }
+  })
+  it('les cachettes sont sur la carte, loin des terrains et des pistes', () => {
+    for (const p of FAUNA.alpes.spots) {
+      expect(p.x > MAP.x + 40 && p.x < MAP.x + MAP.w - 40 && p.y > MAP.y + 40 && p.y < MAP.y + MAP.h - 40, p.hint).toBe(true)
+      for (const l of LOTS) expect(Math.abs(l.x - p.x) > 60 || l.y < p.y - 30 || l.y > p.y + 95, `${p.hint} / ${l.id}`).toBe(true)
+      for (const t of PISTES) for (const q of t.path) expect(Math.hypot(q.x - p.x, q.y - p.y), `${p.hint} / ${t.id}`).toBeGreaterThan(20)
+    }
+  })
+  it('aucun arbre des saisons ne cache un animal', () => {
+    for (const w of Object.keys(FAUNA) as (keyof typeof FAUNA)[])
+      for (const p of FAUNA[w].spots) for (const [x, y] of places[w].arbres) expect(Math.abs(x - p.x) > 30 || y < p.y || y > p.y + 75, `${w}, ${p.hint}`).toBe(true)
+  })
+  it('une photo par jour, d’abord les espèces inconnues, puis tout le carnet', () => {
+    const s = newGame()
+    expect(sighting(s)).toBeNull()
+    s.xp = 5000
+    s.weather = 'soleil'
+    const gems = s.gems
+    for (let d = 1; d <= 7; d++) {
+      s.totalDays = d
+      const { animal, spot } = sighting(s)!
+      expect(animal.rain).toBeFalsy()
+      expect(snapAnimal(s, spot.x + 200, spot.y, 20)).toBeNull()
+      expect(snapAnimal(s, spot.x, spot.y - 14, 20)!.first).toBe(true)
+      expect(sighting(s)).toBeNull()
+      expect(snapAnimal(s, spot.x, spot.y - 14, 20)).toBeNull()
+      expect(photoToday(s)).toBe(animal)
+    }
+    expect(species(s).length).toBe(7)
+    s.totalDays = 8
+    s.weather = 'pluie'
+    const rainy = sighting(s)!
+    expect(rainy.animal.rain).toBe(true)
+    snapAnimal(s, rainy.spot.x, rainy.spot.y, 20)
+    expect(s.gems - gems).toBe(8 * PHOTO_GEMS)
+    s.totalDays = 9
+    const again = sighting(s)!
+    expect(snapAnimal(s, again.spot.x, again.spot.y, 20)).toMatchObject({ first: false, gems: AGAIN_GEMS })
+  })
+  it('on explique une seule fois', () => {
+    const s = newGame()
+    s.xp = 5000
+    announceAnimal(s)
+    announceAnimal(s)
+    expect(s.news.length).toBe(1)
   })
 })
