@@ -19,45 +19,69 @@ export const HOSTED_TALK = [
   '{x} a dit du bien de toi dans la file. J’ai hoché la tête, comme si on se connaissait.',
   'Tu connais {x} pour de vrai ? Tu peux lui dire que je roule en bleu ? Sans raison.',
   '{x} rit avec l’équipe. J’ai ri aussi, de loin. Je n’avais pas entendu la blague.',
+  'Depuis que {x} est venu ici, mon beau-frère veut le même casque. Il ne roule pas.',
+  'On m’a dit que {x} avait fini son assiette. C’est rare, chez les champions.',
+  '{x} a signé mon gant. Je roule avec l’autre, maintenant.',
 ]
 export const CLUMSY_TALK = [
   'Avec {x}, tu as fait de ton mieux. On a tous fait semblant de regarder un oiseau.',
   '{x} m’a demandé si tu étais toujours comme ça. J’ai dit oui, avec tendresse.',
   'J’aurais fait pire avec {x}. J’ai déjà serré la main d’un mannequin de vitrine.',
+  'Il y a eu un blanc avec {x}, non ? Je l’ai entendu depuis la file.',
+  'Tu as appelé {x} par un autre prénom ? Moi, j’appelle mes enfants par le nom du chien.',
+  'Ne t’en fais pas pour {x}. J’ai renversé un café sur le maire. On se fait la bise, depuis.',
 ]
 export const SKY_TALK = [
   'La nuit dernière, j’ai cherché la Polaire. J’ai trouvé un lampadaire. Très beau aussi.',
   'On m’a montré une constellation. Je l’ai perdue, puis retrouvée, puis j’ai eu froid.',
   'Il paraît que certaines étoiles sont doubles. Comme mon menton quand je lève la tête.',
   'J’ai fait un vœu à une étoile. C’était un avion. Il l’a peut-être transmis.',
+  'J’ai compté les étoiles. À trois cents, quelqu’un m’a parlé. J’ai recommencé.',
+  'Mon fils demande qui éteint les étoiles le matin. J’ai dit que c’était l’équipe du parc.',
+  'J’ai reconnu la Grande Ourse. Elle ne m’a pas reconnu.',
 ]
 /** `{n}` : la série en cours ou le record. */
 export const PUMP_TALK = [
   '{n} creux de suite ? Moi, mon record, c’est deux. Et je compte celui où je suis tombé.',
   'On t’entend crier « Pousse ! ». Mon grand-père a poussé la porte du snack. Elle se tire.',
   '{n} de suite, il paraît. Capucine marche en rond et elle marmonne des chiffres.',
+  'J’ai essayé de pousser dans les creux. J’ai poussé un cri, surtout.',
+  '{n} de suite ! Ma chaîne n’a jamais tenu aussi longtemps.',
+  'Au pumptrack, on n’a pas besoin de pédaler. J’attends encore que ça marche.',
 ]
 /** `{n}` : le record du cri. */
 export const LEAP_ECHO = [
   'J’étais au parking quand j’ai entendu le cri. J’ai refermé la voiture et je suis revenu.',
   'Ton record, c’est {n} sur 10 ? Moi, j’ai crié dans la file. Yolande a dit : « Pas ici. »',
   'J’ai sauté sur l’airbag. J’ai fait un demi-tour. L’autre moitié est restée en haut.',
+  'Mon voisin de palier a entendu le cri. Il habite à quarante kilomètres.',
+  'Le secret, c’est de lâcher la peur avant le guidon. Moi, j’ai lâché les deux.',
+  '{n} sur 10, c’est ma moyenne en orthographe. En saut, c’est beaucoup mieux.',
 ]
 export const ENCORE_TALK = [
   'Je t’ai vu sur scène. J’ai applaudi au mauvais moment, mais très fort.',
   'J’ai la musique d’hier dans la tête. Elle s’arrête toujours juste avant la fin.',
   'Le groupe cherche un batteur. J’ai montré comment je freine. Ils réfléchissent.',
   'Cyprien m’a laissé tenir un câble. Un câble important, il a dit.',
+  'Le public criait « une autre ! ». Moi, je criais « ma place ! ». On m’a mal compris.',
+  'J’ai dansé tout le concert. Ce matin, mes jambes ont demandé un avocat.',
+  'Ma tante a lancé son écharpe sur scène. Elle voudrait la récupérer, il fait frais.',
 ]
 export const TIDY_TALK = [
   'Mon fils range sa chambre en criant ton nom. Je ne sais pas si je dois te remercier.',
   'Marius fait la sieste dans le coffre à jouets. Il a dit que c’était pour l’inventaire.',
   'Il paraît que tu retrouves tout. J’ai perdu une vis en 2009, si jamais.',
+  'J’ai retrouvé un doudou dans mon sac. Ce n’est pas le mien. Enfin, pas celui-là.',
+  'Ici, même les jouets rentrent à la maison le soir. Chez moi, je marche dessus.',
+  'Marius m’a rangé avec les grands. J’ai été très touché.',
 ]
 export const PARCEL_TALK = [
   'Un colis est passé au-dessus de moi. J’ai fait un vœu. On m’a dit que c’était un cactus.',
   'J’ai demandé une livraison par le câble. On m’a répondu de rester immobile. J’hésite.',
   'Quelqu’un roulait sur un fil, tout là-haut. J’ai décidé d’arrêter de me plaindre du vent.',
+  'Un paquet m’a doublé dans la montée. Il ne pédalait même pas.',
+  'J’attends un colis depuis lundi. Tu pourrais regarder si je suis sur ta liste ?',
+  'Un carton est passé au-dessus de la file. Il y avait écrit « fragile ». Moi aussi, c’est écrit.',
 ]
 /** `{n}` : le record en mètres. */
 export const WHEEL_TALK = [
@@ -65,6 +89,9 @@ export const WHEEL_TALK = [
   '{n} mètres sans pédaler ? Moi, je pédale même en vacances. Même assis.',
   'Tu as attrapé un rayon de soleil, là-haut. Il paraît que ça brûle un peu, au début.',
   'J’ai planté ma photo au bord de la pente. À quatre mètres du départ. On ne se moque pas.',
+  '{n} mètres ! J’ai compté sur mes doigts, puis sur ceux de ma famille.',
+  'On m’a expliqué la roue libre : ne rien faire, mais au bon moment. J’ai la moitié.',
+  'Une bosse, un creux, une bosse. J’ai fermé les yeux et j’étais en bateau.',
 ]
 /** `{x}` : le dernier champion battu au coude à coude ; `{n}` : combien le sont. */
 export const RACE_TALK = [
@@ -73,12 +100,18 @@ export const RACE_TALK = [
   '{x} est en bas, l’air pensif. Le vélo aussi.',
   'J’étais sur la ligne d’arrivée. Enfin, juste après. Enfin, à la buvette.',
   'Victoire numéro {n}, il paraît. Tu les collectionnes ou tu les ranges ?',
+  '{x} veut sa revanche. Il y a eu un échauffement devant le miroir des toilettes.',
+  'Un coup d’épaule, un clin d’œil, et {x} derrière. Je l’ai raconté trois fois, déjà.',
+  'Ma fille a un poster de {x}. Elle a ajouté ta photo dessus, au feutre.',
 ]
 /** `{x}` : l'élève qui roule. */
 export const PUPIL_TALK = [
   'J’ai vu {x} passer sans pédaler. J’ai arrêté de pédaler aussi. J’étais dans une montée.',
   '{x} descend de mieux en mieux. Moi, je descends de plus en plus prudemment.',
   'J’ai demandé un conseil à {x}. Réponse : « Lève le doigt. » Je l’ai levé. On m’a servi un café.',
+  '{x} m’a doublé en disant « pardon ». C’est le « pardon » qui fait mal.',
+  'Il paraît que {x} s’entraîne même en dormant. Son oreiller est aérodynamique.',
+  'Qui a appris ça à {x} ? Toi ? Tu fais aussi les adultes ? Les cas difficiles ?',
 ]
 /** Une phrase de chaque souvenir encore frais, ou rien. */
 export function echoes(s: GameState): string[][] {
