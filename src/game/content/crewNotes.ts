@@ -1,9 +1,10 @@
 // Le mot de l'équipe d'entretien : ce que ceux qui travaillent la nuit laissent au tableau pour le matin.
 import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
+import { MORE_CREW } from './crewNotes2'
 
-type Mood = 'usee' | 'pluie' | 'impeccable' | 'nuit'
-export const CREWS: Record<WorldId, { names: string; offer: string; says: Record<Mood, string[]> }> = {
+export type CrewMood = 'usee' | 'pluie' | 'impeccable' | 'nuit'
+export const CREWS: Record<WorldId, { names: string; offer: string; says: Record<CrewMood, string[]> }> = {
   alpes: {
     names: 'Léonce et Marcelin',
     offer: 'On a nos pelles et un thermos.',
@@ -45,8 +46,8 @@ export function crewNote(s: GameState): { names: string; text: string } {
   const cond = s.pistes[worst.id].cond
   const n = s.totalDays
   const perfect = cond >= 97
-  const mood: Mood = cond < 60 ? 'usee' : (s.weather === 'pluie' || s.weather === 'orage') ? 'pluie' : perfect && n % 2 === 0 ? 'impeccable' : 'nuit'
-  const list = c.says[mood]
+  const mood: CrewMood = cond < 60 ? 'usee' : (s.weather === 'pluie' || s.weather === 'orage') ? 'pluie' : perfect && n % 2 === 0 ? 'impeccable' : 'nuit'
+  const list = [...c.says[mood], ...MORE_CREW[WORLD_ID][mood]]
   // pistes parfaites : les deux listes alternent, on avance donc d'un cran tous les deux matins
   const text = list[(perfect ? Math.floor(n / 2) : n) % list.length]
   return { names: c.names, text: text.replace('{piste}', worst.name) }
