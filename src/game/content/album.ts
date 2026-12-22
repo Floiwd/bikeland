@@ -1,54 +1,82 @@
 // Album : tout ce que le joueur a découvert, rangé par pages, avec une récompense tous les quarts de page.
-import { COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, PISTES, WORLD_ID } from '../data'
+import { BUILDINGS, COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, MONTHS, PISTES, WORLD_ID, type BuildingId, type Weather } from '../data'
 import { STARS } from '../events'
 import type { GameState } from '../state'
 import { isBuilt, pisteCombos } from '../sim'
-import { DILEMMAS } from './dilemmas'
+import { DILEMMAS, type Dilemma } from './dilemmas'
+import { SEASON_THEMES } from './seasons'
+import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
 
-export interface AlbumItem { key: string; name: string; img: string; hint: string }
+export interface AlbumItem { key: string; name: string; img: string; hint: string; back?: string | ((s: GameState) => string | undefined) } // back : le verso, lu en touchant une carte trouvée
 export interface AlbumPage { id: string; name: string; note?: string; items: AlbumItem[]; found: (s: GameState, key: string) => boolean }
 
 const levels = new Set(PISTES.map((p) => p.level))
 const elements = ELEMENTS.filter((e) => e.levels.some((l) => levels.has(l)))
 const elIds = new Set(elements.map((e) => e.id))
 const elName = (id: string) => elements.find((e) => e.id === id)?.name ?? ''
+const names = (ids: string[]) => ids.filter((x) => elIds.has(x)).map((x) => elName(x).toLowerCase()).join(' ou ')
+const recipe = (c: (typeof COMBOS)[number]) => `Recette : ${names(c.a)}, puis ${names(c.b)}. Fun de la piste : +${c.bonus}.`
 const noted = (s: GameState, key: string) => !!s.content.album[key]
+
+const SKY: Record<Weather, string> = { soleil: 'de grand soleil', nuageux: 'nuageux', pluie: 'de pluie', orage: 'd’orage' }
+/** Un indice honnête sur ce qu'il faut pour vivre une histoire ou un événement. */
+export function clue(d: { needs?: BuildingId; weather?: Weather[]; months?: number[]; level?: number; priority?: boolean; parks?: number; theme?: string; star?: string }): string {
+  if (d.parks) return d.parks > 1 ? `Après ${d.parks} nouveaux parcs` : 'Après un nouveau parc'
+  if (d.star) return `Finis l’histoire de ${STARS.find((x) => x.id === d.star)!.name}`
+  if (d.theme) return SEASON_THEMES.find((t) => t.id === d.theme)!.name
+  if (d.priority) return 'Un jour de course'
+  if (d.needs) return `Avec : ${BUILDINGS[d.needs].name}`
+  if (d.weather?.length === 1) return `Un jour ${SKY[d.weather[0]]}`
+  if (d.months) {
+    const m = d.months.map((i) => MONTHS[i].toLowerCase())
+    const inRow = d.months.every((x, i) => !i || x === d.months![i - 1] + 1)
+    return 'Mois : ' + (inRow && m.length > 2 ? `${m[0]} à ${m[m.length - 1]}` : m.join(', '))
+  }
+  return (d.level ?? 1) > 1 ? `Dès le niveau ${d.level}` : 'Un jour ou l’autre'
+}
+const story = (d: Dilemma): AlbumItem => ({ key: d.id, name: d.title, img: d.img, hint: clue(d), back: d.text })
+const lived = (s: GameState, k: string) => s.content.seen[k] !== undefined
 
 export const ALBUM: AlbumPage[] = [
   {
     id: 'souvenirs', name: 'Vitrine des souvenirs', found: hasSouvenir,
     note: `Certaines décisions laissent un objet au parc. Chacun attire ${SOUVENIR_DEMAND} % de visiteurs en plus, pour toujours.`,
-    items: SOUVENIRS.filter((x) => !x.world || x.world.includes(WORLD_ID)).map((x) => ({ key: x.from, name: x.name, img: 'souvenirs/' + x.img, hint: x.hint })),
+    items: SOUVENIRS.filter((x) => !x.world || x.world.includes(WORLD_ID)).map((x) => ({ key: x.from, name: x.name, img: 'souvenirs/' + x.img, hint: x.hint, back: SOUVENIR_LORE[x.from] })),
   },
   {
     id: 'elements', name: 'Éléments de piste', found: noted,
-    items: elements.map((e) => ({ key: 'el-' + e.id, name: e.name, img: e.id, hint: e.parkLevel ? `Niveau ${e.parkLevel}` : 'À poser sur une piste' })),
+    items: elements.map((e) => ({ key: 'el-' + e.id, name: e.name, img: e.id, hint: e.parkLevel ? `Niveau ${e.parkLevel}` : 'À poser sur une piste', back: ELEMENT_LORE[e.id] })),
   },
   {
     id: 'batiments', name: 'Bâtiments', found: noted,
-    items: CONSTRUCTIBLES.map((b) => ({ key: 'ba-' + b.id, name: b.name, img: 'b:' + b.id, hint: `Niveau ${b.build.level}` })),
+    items: CONSTRUCTIBLES.map((b) => ({ key: 'ba-' + b.id, name: b.name, img: 'b:' + b.id, hint: `Niveau ${b.build.level}`, back: b.desc })),
   },
   {
     id: 'combos', name: 'Combos', found: noted,
     // un combo se devine : on donne le premier élément, pas le second
     items: COMBOS.filter((c) => c.a.some((x) => elIds.has(x)) && c.b.some((x) => elIds.has(x))).map((c) => {
       const first = c.a.find((x) => elIds.has(x))!
-      return { key: 'co-' + c.name, name: c.name, img: first, hint: `Commence par : ${elName(first).toLowerCase()}` }
+      return { key: 'co-' + c.name, name: c.name, img: first, hint: `Commence par : ${elName(first).toLowerCase()}`, back: recipe(c) }
     }),
   },
   {
     id: 'stars', name: 'Riders stars', found: (s, k) => !!s.stars[k],
-    items: STARS.map((st) => ({ key: st.id, name: st.name, img: st.file.replace('.png', ''), hint: 'Attends sa visite' })),
+    items: STARS.map((st) => ({ key: st.id, name: st.name, img: st.file.replace('.png', ''), hint: 'Attends sa visite', back: (s: GameState) => s.stars[st.id]?.review && `« ${s.stars[st.id].review} »` })),
   },
   {
-    id: 'evenements', name: 'Événements', found: (s, k) => s.content.seen[k] !== undefined,
-    items: EVENTS.filter((e) => !e.world || e.world.includes(WORLD_ID)).map((e) => ({ key: 'ev-' + e.id, name: e.name, img: e.scene ? 'histoires/' + e.scene : 'ico-' + (e.icon ?? 'calendrier'), hint: 'Pas encore vécu' })),
+    id: 'evenements', name: 'Événements', found: lived,
+    items: EVENTS.filter((e) => !e.world || e.world.includes(WORLD_ID)).map((e) => ({ key: 'ev-' + e.id, name: e.name, img: e.scene ? 'histoires/' + e.scene : 'ico-' + (e.icon ?? 'calendrier'), hint: clue(e), back: e.desc })),
   },
   {
     // sans les suites ni les histoires qu'un choix ou une construction peut faire manquer pour toujours
-    id: 'histoires', name: 'Histoires du parc', found: (s, k) => s.content.seen[k] !== undefined,
-    items: DILEMMAS.filter((d) => !d.followUp && !d.missing && (!d.world || d.world.includes(WORLD_ID))).map((d) => ({ key: d.id, name: d.title, img: d.img, hint: 'Pas encore vécue' })),
+    id: 'histoires', name: 'Histoires du parc', found: lived,
+    items: DILEMMAS.filter((d) => !d.followUp && !d.missing && !d.parks && (!d.world || d.world.includes(WORLD_ID))).map(story),
+  },
+  {
+    id: 'saga', name: 'Saga des parcs', found: lived,
+    note: 'Ces histoires n’arrivent qu’à ceux qui ont déjà transmis un parc.',
+    items: DILEMMAS.filter((d) => d.parks).map(story),
   },
 ]
 

@@ -7,14 +7,17 @@ import { claim } from './objectives'
 import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
+import { riderAt, riderThought } from './content/thoughts'
 import { claimDaily } from './daily'
 import { claimAlbum, noteAlbum } from './content/album'
 import { finishChronicleChapter } from './content/chronicles'
 import { finishChapter, type Chapter } from './content/stories'
+import { writePage } from './content/yearbook'
 import { sponsorPro } from './content/races'
 import { starDef } from './events'
 import { resolveDilemma, type Resolution } from './content/dilemmas'
 import { BUILDINGS, EVENTS, levelOf } from './data'
+import { fr } from '../ui/content/text'
 import { haptic } from '../ui/haptics'
 import { setNight, sfx } from '../ui/audio'
 
@@ -199,6 +202,16 @@ export class Engine {
     this.toast = { text, id: Date.now() }
     this.notify()
   }
+  private greeted = { id: 0, turn: 0 }
+  /** Un tap sur un rider : il dit ce qu'il pense. Renvoie faux si personne n'est sous le doigt. */
+  greetRider(x: number, y: number, reach: number): boolean {
+    const r = riderAt(this.state, x, y, reach)
+    if (!r) return false
+    this.greeted = { id: r.id, turn: this.greeted.id === r.id ? this.greeted.turn + 1 : r.id % 3 }
+    haptic('light'); sfx('tap')
+    this.showToast(fr(riderThought(this.state, r, this.greeted.turn)))
+    return true
+  }
   select(sel: Selection) {
     if (sel) { haptic('light'); sfx('tap') }
     this.selection = sel
@@ -299,11 +312,13 @@ export class Engine {
     if (!canPrestige(this.state).ok) return
     await snapshotNow(this.state, 'Avant le nouveau parc')
     const gain = prestigeStars(this.state)
+    const page = writePage(this.state, true)
     if (!this.apply(applyPrestige(this.state, newGame()))) return
     this.lastLevel = 1
     this.selection = null
     this.building.clear()
     this.showBanner('Nouveau parc !', `Ta renommée te suit : +${gain} étoiles à dépenser dans les talents.`)
+    if (page?.awards?.length) this.state.news.push({ title: 'Les Casques d’or', text: `Avant de partir, ton ancien parc a remis ses prix. ${page.awards[0].prize} : ${page.awards[0].winner}. La suite est dans le livre du parc (Gestion, onglet Bilan).`, img: 'trophee-or' })
   }
   collect(b: BuildingId) {
     const n = sim.collect(this.state, b)

@@ -2,7 +2,7 @@
 import { PISTES, WORLD_ID, type BuildingId, type Weather, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
-import { addJournal, count } from './state'
+import { STORY_LENGTH, addJournal, count } from './state'
 import { souvenirOf, type Souvenir } from './souvenirs'
 import { BUILDING_DILEMMAS } from './buildingDilemmas'
 import { LONG_DILEMMAS } from './longDilemmas'
@@ -13,6 +13,12 @@ import { TEAM_DILEMMAS } from './teamDilemmas'
 import { SEQUEL_DILEMMAS } from './sequelDilemmas'
 import { SEASON_DILEMMAS } from './seasonDilemmas'
 import { FAR_DILEMMAS } from './farDilemmas'
+import { LEGACY_DILEMMAS } from './legacyDilemmas'
+import { THEME_DILEMMAS } from './themeDilemmas'
+import { STAR_DILEMMAS } from './starDilemmas'
+import { GROUP_DILEMMAS } from './groupDilemmas'
+import { STAFF_DILEMMAS } from './staffDilemmas'
+import { seasonTheme } from './seasons'
 
 /** Conséquences. L'argent est une fraction d'une journée de recette, pour rester juste à tous les niveaux. */
 export interface Outcome {
@@ -40,8 +46,13 @@ export interface Dilemma {
   choices: Choice[]
   followUp?: boolean // seulement comme suite d'une autre
   once?: boolean
-  priority?: boolean // passe avant les autres quand elle est possible (jour de course)
+  priority?: boolean // passe avant les autres quand elle est possible (jour de course, saga, saison à thème)
   level?: number
+  theme?: string // seulement pendant cette saison à thème
+  star?: string // seulement quand les quatre chapitres de cette star sont finis
+  group?: string // proposée par ce groupe quand il devient fidèle (letters.ts)
+  staff?: BuildingId // la demande de ce gérant (staffDilemmas.ts)
+  parks?: number // nouveaux parcs déjà lancés : la saga des parcs
   months?: number[]
   weather?: Weather[]
   world?: WorldId[]
@@ -117,7 +128,7 @@ export const DILEMMAS: Dilemma[] = [
     when: worn,
   },
   {
-    id: 'sponsor', title: 'Une boisson très verte', img: 'ico-marketing', level: 3,
+    id: 'sponsor', title: 'Une boisson très verte', img: 'histoires/sponsorvert', level: 3,
     text: 'La marque « Volt-Gazon » veut repeindre l’arrivée à ses couleurs contre un chèque confortable.',
     choices: [
       { label: 'Signer le contrat', text: 'L’argent est sur le compte. L’arrivée est vraiment très, très verte.', out: { money: 0.6, sat: [-4, 4] } },
@@ -180,7 +191,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'meteo-app', title: 'La météo s’est trompée', img: 'ico-meteo', weather: ['soleil', 'nuageux'],
+    id: 'meteo-app', title: 'La météo s’est trompée', img: 'histoires/parkingvide', weather: ['soleil', 'nuageux'],
     text: 'Une application annonçait des orages toute la journée. Résultat : grand calme et parking à moitié vide.',
     choices: [
       { label: 'Publier une photo du ciel', text: 'La photo est partagée partout. Les voitures arrivent avant midi.', out: { demand: [20, 1] } },
@@ -214,7 +225,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'toilettes-manque', title: 'La pétition des toilettes', img: 'toilettes', missing: 'toilettes',
+    id: 'toilettes-manque', title: 'La pétition des toilettes', img: 'histoires/file', missing: 'toilettes',
     text: 'Trente-deux signatures sur une feuille gondolée : « Des toilettes, par pitié. »',
     choices: [
       { label: 'Louer des cabines pour la semaine', cost: 0.15, text: 'Pas glamour, mais très applaudi.', out: { sat: [5, 5] } },
@@ -230,7 +241,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'concurrent', title: 'Un parc s’ouvre à côté', img: 'ico-competition', level: 5, once: true,
+    id: 'concurrent', title: 'Un parc s’ouvre à côté', img: 'histoires/concurrent', level: 5, once: true,
     text: 'À trente minutes de route, « Mega Ride » ouvre avec des forfaits cassés et une communication tapageuse.',
     choices: [
       { label: 'Miser sur l’accueil', cost: 0.25, text: 'Les riders qui sont allés voir ailleurs reviennent, et le disent.', out: { sat: [6, 6], then: ['concurrent2', 7] } },
@@ -298,7 +309,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'secousse', title: 'Petite secousse', img: 'ico-nuage', world: ['ile'],
+    id: 'secousse', title: 'Petite secousse', img: 'histoires/secousse', world: ['ile'],
     text: 'Le sol a tremblé trois secondes. Quelques pierres sur la piste et beaucoup de messages inquiets.',
     choices: [
       { label: 'Inspecter toutes les pistes', cost: 0.2, text: 'Tout est solide, et c’est affiché à l’entrée. Les riders sont rassurés.', out: { cond: 15, rep: 4 } },
@@ -308,6 +319,7 @@ export const DILEMMAS: Dilemma[] = [
   ...BUILDING_DILEMMAS,
   ...LONG_DILEMMAS,
   ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS,
+  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
@@ -319,11 +331,14 @@ export function dayScale(s: GameState): number {
 export const amount = (s: GameState, frac: number) => Math.sign(frac) * Math.max(10, Math.round((Math.abs(frac) * dayScale(s)) / 10) * 10)
 export const choiceCost = (s: GameState, c: Choice) => (c.cost ? amount(s, c.cost) : 0)
 
-const eligible = (s: GameState, d: Dilemma) =>
+export const eligible = (s: GameState, d: Dilemma) =>
   !d.followUp
   && !(d.once && s.content.seen[d.id])
   && s.totalDays - (s.content.seen[d.id] ?? -99) >= 20
   && parkLevel(s) >= (d.level ?? 1)
+  && (!d.star || (s.content.stories[d.star] ?? 0) >= STORY_LENGTH)
+  && (!d.theme || seasonTheme(s)?.id === d.theme)
+  && s.prestige.count >= (d.parks ?? 0)
   && (!d.months || d.months.includes(monthIndex(s)))
   && (!d.weather || d.weather.includes(s.weather))
   && (!d.world || d.world.includes(WORLD_ID))
@@ -338,7 +353,11 @@ export function planDilemma(s: GameState) {
   c.dilemmaNext = null
   c.dilemmaAt = 0
   if (c.dilemma) return // une décision attend déjà
-  const due = c.followUps.find((f) => f.day <= s.totalDays)
+  // après un nouveau parc, la demande d'un gérant attend que son bâtiment soit reconstruit
+  const due = c.followUps.find((f) => {
+    const b = dilemmaById(f.id)?.staff
+    return f.day <= s.totalDays && (!b || isBuilt(s, b))
+  })
   let id = due?.id
   if (due) c.followUps = c.followUps.filter((f) => f !== due)
   else if (s.totalDays >= 3 && s.totalDays - c.lastDilemma > DILEMMA_GAP && Math.random() < 0.75) {

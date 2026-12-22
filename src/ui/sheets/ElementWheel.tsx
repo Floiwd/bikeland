@@ -41,6 +41,9 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
   // à cinq, les deux cartes du bas remontent vers les styles : on allonge l'ovale
   const ry = els.length > 4 ? 152 : 124
   const low = els.length === 5 ? ry * 0.81 : ry
+  // à huit, les cartes en diagonale s'écartent pour ne pas mordre sur celles du haut et du bas
+  const spread = els.length > 7 ? 1.16 : 1
+  const dx = (a: number) => Math.max(-rx, Math.min(rx, Math.cos(a) * rx * spread))
   const x = Math.max(rx + 50, Math.min(window.innerWidth - rx - 50, sel.sx))
   const y = Math.max(top + ry + 52, Math.min(bottom - low - 52, sel.sy))
   return (
@@ -61,7 +64,7 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
           const pv = preview(el.id)
           return (
             <button key={el.id} className={'wheel-item' + (!afford ? ' poor' : '') + (pv.combo && !lock ? ' combo' : '')}
-              style={{ transform: `translate(${Math.cos(a) * rx}px, ${Math.sin(a) * ry}px)`, animationDelay: `${i * 18}ms` }}
+              style={{ transform: `translate(${dx(a)}px, ${Math.sin(a) * ry}px)`, animationDelay: `${i * 18}ms` }}
               onClick={() => e.buyElement(sel.pisteId, sel.slot, el.id)}>
               {pv.combo && !lock && <i className="combo-tag">COMBO</i>}
               <img src={`${ART}${el.id}.png`} alt="" />

@@ -1,0 +1,117 @@
+// Le duel contre Mega Ride : une semaine pour faire mieux que le parc voisin, sur trois terrains à tour de rôle.
+// Mega Ride copie chaque jour ce que le parc a fait la veille, plus ou moins bien : on le bat en progressant.
+import type { GameState } from '../state'
+import { parkLevel } from '../sim'
+import { addJournal, count } from './state'
+
+export const DUEL_DAYS = 7
+export const DUEL_REST = 2 // jours de calme entre deux duels
+export const DUEL_WINS = 8 // victoires pour refermer la rivalité
+export const DUEL_GEMS = 3
+export const DUEL_FINAL_GEMS = 25
+
+export const DUEL_KINDS = [
+  { id: 'riders', name: 'la foule', rule: 'Accueille plus de riders que lui en sept jours.', boast: 'Une semaine, nos deux parkings, et on compte les voitures. J’ai acheté un compteur.' },
+  { id: 'sat', name: 'le sourire', rule: 'Garde une meilleure satisfaction moyenne que lui pendant sept jours.', boast: 'Cette semaine, on compare les sourires. Les miens sont fournis avec le forfait Premium.' },
+  { id: 'revenue', name: 'la caisse', rule: 'Encaisse plus que lui en sept jours.', boast: 'À la fin de la semaine, celui qui a la plus petite recette appelle l’autre « patron ».' },
+] as const
+
+/** Une carte postale par victoire : le ton change à mesure qu'il perd. */
+export const DUEL_WON = [
+  'Le compteur devait être mal réglé. J’en commande un autre.',
+  'Bon. Mon équipe demande où tu achètes ton café. Je leur ai dit que ce n’était pas le sujet. Est-ce que c’est le sujet ?',
+  'J’ai agrandi l’écran géant. Les gens l’ont regardé, puis ils sont allés rouler chez toi.',
+  'Je suis venu voir, incognito. Ton gérant à la caisse m’a dit « bonjour, monsieur le directeur ».',
+  'J’ai fait la piste bleue. Trois fois. C’était de l’espionnage, naturellement.',
+  'Mes shapers ont pris des notes chez toi. Leur rapport tient en une ligne : « Ils font attention. »',
+  'J’ai éteint l’écran géant hier soir. On entendait les grillons. Personne n’est parti.',
+  'Huit défaites. J’ai encadré la dernière. Viens rouler dimanche : j’ai enlevé les lasers et gardé les virages. Ton ami d’en face.',
+]
+export const DUEL_LOST = [
+  'Victoire de Mega Ride ! J’ai fait imprimer des tee-shirts. Je t’en envoie un, taille « perdant ».',
+  'Encore gagné. L’écran géant diffuse ton score en boucle. Avec de la musique.',
+  'Gagné. Entre nous, j’étais inquiet jusqu’à jeudi.',
+  'Je gagne, et mon équipe a applaudi poliment. Reviens plus fort, c’est moins drôle sinon.',
+  'Victoire serrée. J’ai mal dormi toute la semaine. Toi aussi, j’espère.',
+]
+
+export interface Duel { kind: number; from: number; day: number; score: number; rival: number }
+const IMG = 'histoires/directeur'
+const num = (s: GameState, key: string) => {
+  const v = s.content.counters['duel:' + key]
+  return Number.isFinite(v) ? v : 0
+}
+const set = (s: GameState, key: string, v: number) => { s.content.counters['duel:' + key] = v }
+
+export const duelWins = (s: GameState) => num(s, 'gagnes')
+export const duelLosses = (s: GameState) => num(s, 'perdus')
+
+type Day = GameState['history'][number]
+const value = (kind: number, h: Day) => (kind === 0 ? h.riders : kind === 1 ? h.sat : h.revenue)
+/** Forme de Mega Ride un jour donné, entre 0 et 1 : toujours la même pour un même jour, donc rien à sauvegarder. */
+const form = (day: number) => { const x = Math.sin(day * 12.9898) * 43758.5453; return x - Math.floor(x) }
+const copy = (kind: number, eve: Day, day: number, push: number) =>
+  kind === 1 ? Math.min(96, eve.sat - 4 + 10 * form(day) + push) : value(kind, eve) * (0.9 + 0.45 * form(day) + push / 100)
+
+/** Le duel en cours et les deux scores, après `day` jours joués. */
+export function duel(s: GameState): Duel | null {
+  const from = num(s, 'debut')
+  if (!from || s.totalDays < from || s.totalDays > from + DUEL_DAYS) return null
+  const kind = Math.abs(Math.floor(num(s, 'terrain'))) % DUEL_KINDS.length
+  const days = s.history.filter((h) => h.day >= from)
+  let score = 0, rival = 0
+  for (const h of days) {
+    const eve = s.history[s.history.indexOf(h) - 1] ?? h
+    score += value(kind, h)
+    rival += copy(kind, eve, h.day, duelWins(s))
+  }
+  const by = kind === 1 ? Math.max(1, days.length) : 1 // la satisfaction est une moyenne
+  return { kind, from, day: days.length, score: score / by, rival: rival / by }
+}
+
+function start(s: GameState) {
+  const kind = (duelWins(s) + duelLosses(s)) % DUEL_KINDS.length
+  set(s, 'debut', s.totalDays); set(s, 'terrain', kind)
+  const k = DUEL_KINDS[kind]
+  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `Mega Ride te défie. ${k.rule} Le score est dans Gestion, onglet Bilan.`, img: IMG })
+}
+
+function finish(s: GameState, d: Duel) {
+  const won = d.score >= d.rival
+  count(s, won ? 'duel:gagnes' : 'duel:perdus')
+  const n = won ? duelWins(s) : duelLosses(s)
+  const text = won ? DUEL_WON[Math.min(n, DUEL_WON.length) - 1] : DUEL_LOST[(n - 1) % DUEL_LOST.length]
+  const last = won && n >= DUEL_WINS
+  const gems = won ? (last ? DUEL_FINAL_GEMS : DUEL_GEMS) : 0
+  s.gems += gems
+  const title = last ? 'Mega Ride dépose les armes' : won ? 'Duel gagné contre Mega Ride' : 'Mega Ride gagne la semaine'
+  s.news.push({ title, text: `« ${text} »${gems ? ` +${gems} gemmes.` : ''}`, img: IMG })
+  addJournal(s, title, text, IMG)
+}
+
+/** Chaque matin, après la préparation des décisions. */
+export function tickDuel(s: GameState) {
+  const c = s.content
+  if (c.seen.concurrent === undefined) {
+    // tout le monde doit rencontrer Mega Ride : son arrivée ne dépend plus du hasard
+    if (parkLevel(s) >= 5 && !c.flags['duel-annonce'] && c.dilemma !== 'concurrent' && c.dilemmaNext !== 'concurrent') {
+      c.flags['duel-annonce'] = true
+      c.followUps.push({ id: 'concurrent', day: s.totalDays + 1 })
+    }
+    return
+  }
+  const from = num(s, 'debut')
+  if (from) {
+    if (s.totalDays < from + DUEL_DAYS) return
+    const d = duel(s)
+    set(s, 'debut', 0)
+    set(s, 'repos', s.totalDays + DUEL_REST)
+    // un nouveau parc lancé en pleine semaine : le duel est oublié, sans vainqueur
+    if (d && d.day >= DUEL_DAYS) finish(s, d)
+    return
+  }
+  // l'histoire de Mega Ride peut aussi finir par ses décisions
+  if (duelWins(s) >= DUEL_WINS || c.seen['rival-fin'] !== undefined) return
+  if (s.totalDays < num(s, 'repos') || s.totalDays < c.seen.concurrent + 2 || !s.history.length) return
+  start(s)
+}

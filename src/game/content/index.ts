@@ -6,6 +6,10 @@ import { writeReviews } from './guestbook'
 import { planDilemma, tickDilemma } from './dilemmas'
 import { noteAlbum } from './album'
 import { checkMilestones } from './milestones'
+import { staffVisits } from './staffDilemmas'
+import { tellLegends } from './legends'
+import { tickDuel } from './duel'
+import { gazette, writeGazette } from './gazette'
 import { seasonTheme } from './seasons'
 import { addJournal } from './state'
 
@@ -33,6 +37,9 @@ export function rollEvent(s: GameState): string | null {
 export function contentStartDay(s: GameState) {
   s.content.effects = s.content.effects.filter((e) => e.until >= s.totalDays)
   planDilemma(s)
+  tickDuel(s)
+  const issue = writeGazette(s)
+  if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title} » À lire dans Gestion, onglet Bilan.`, img: issue.img })
   const theme = seasonTheme(s)
   if (s.day === 1 && theme) {
     s.news.push({ title: theme.name, text: `${theme.desc} ${theme.effect} toute la saison.`, img: theme.img })
@@ -44,6 +51,8 @@ export function contentEndDay(s: GameState) {
   noteAlbum(s)
   writeReviews(s)
   checkMilestones(s)
+  tellLegends(s)
+  staffVisits(s)
 }
 export function contentTick(s: GameState) {
   tickDilemma(s)

@@ -2,12 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER } from '../data'
 import { deserialize, newGame, serialize } from '../state'
 import * as sim from '../sim'
-import { DILEMMAS, choiceCost, dilemmaById, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
+import { LEGACY_DILEMMAS } from './legacyDilemmas'
+import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
 import { contentStartDay, eventPossible, rollEvent } from './index'
-import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, ambassadors, contentDemand } from './state'
+import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
-import { ELEMENT_MAX } from '../progress'
+import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
+import { NOTES, absenceNote } from './absence'
+import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
+import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
+import { ELEMENT_MAX, MANAGER_MAX } from '../progress'
 import { VOICES, starReview } from './starReviews'
 import { MILESTONES, checkMilestones } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
@@ -15,8 +20,20 @@ import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES_4 } from './chronicles4'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
+import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
+import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, tellLegends } from './legends'
+import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
+import { GROUPS } from '../bookings'
+import { riderAt, riderThought, thoughtsOf } from './thoughts'
+import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
+import { AWARDS, PRIZES, giveAwards } from './awards'
+import { writePage } from './yearbook'
+import { markLabel, noteRecord, recordBoard, winningMark } from './records'
+import { GROUP_DILEMMAS } from './groupDilemmas'
+import { STAR_DILEMMAS } from './starDilemmas'
+import { THEME_DILEMMAS } from './themeDilemmas'
 import { SEASON_THEMES, seasonTheme } from './seasons'
 import { TEAM, parkTeam } from './team'
 import { FORMATS, PROS, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
@@ -63,7 +80,7 @@ describe('décisions', () => {
       for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0]), o.then[0]).toBeTruthy()
     }
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
-    for (const d of DILEMMAS) if (d.followUp) expect(linked.has(d.id), d.id).toBe(true)
+    for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff) expect(linked.has(d.id), d.id).toBe(true)
   })
   it('chaque issue s’applique sans casser l’état', () => {
     for (const d of DILEMMAS) d.choices.forEach((c, i) => {
@@ -385,7 +402,41 @@ describe('saisons à thème', () => {
   })
 })
 
+describe('retour des stars', () => {
+  it('une par star, seulement après son quatrième chapitre', () => {
+    expect(STAR_DILEMMAS.map((d) => d.star).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const s = newGame()
+    s.totalDays = 40
+    for (const d of STAR_DILEMMAS) {
+      s.content.stories[d.star!] = 3
+      expect(eligible(s, d), d.id).toBe(false)
+      s.content.stories[d.star!] = 4
+      expect(eligible(s, d), d.id).toBe(true)
+    }
+  })
+})
+
+describe('histoires des saisons à thème', () => {
+  it('une par thème, seulement cette saison-là', () => {
+    expect(THEME_DILEMMAS.map((d) => d.theme).sort()).toEqual(SEASON_THEMES.map((t) => t.id).sort())
+    const s = newGame()
+    s.totalDays = 40
+    expect(THEME_DILEMMAS.filter((d) => eligible(s, d))).toEqual([])
+    SEASON_THEMES.forEach((t, i) => {
+      s.year = i + 2
+      expect(THEME_DILEMMAS.filter((d) => eligible(s, d)).map((d) => d.theme)).toEqual([t.id])
+    })
+  })
+})
+
 describe('album', () => {
+  it('donne un indice utile pour chaque histoire à vivre', () => {
+    const hint = (page: string, key: string) => ALBUM.find((p) => p.id === page)!.items.find((i) => i.key === key)!.hint
+    expect(hint('saga', 'ancien-parc')).toBe('Après un nouveau parc')
+    expect(hint('saga', 'ambre4')).toBe('Après 5 nouveaux parcs')
+    expect(hint('histoires', 'tyro-mamie')).toMatch(/^Avec : /)
+    for (const p of ALBUM) for (const i of p.items) expect(i.hint, i.key).toBeTruthy()
+  })
   it('pages valides, découvertes gardées et récompense prise une seule fois', () => {
     for (const p of ALBUM) {
       expect(p.items.length, p.id).toBeGreaterThan(3)
@@ -406,6 +457,62 @@ describe('album', () => {
     const again = deserialize(serialize(s))!
     expect(pageCount(again, page)).toBe(page.items.length)
     expect(albumReady(again, page)).toBe(false)
+  })
+})
+
+describe('records des pistes', () => {
+  it('donne un chrono crédible, meilleur sur une piste mieux adaptée', () => {
+    const s = newGame()
+    const p = PISTES.find((x) => x.level === 'bleue')!.id
+    const mark = (f: string) => winningMark(s, p, f, PROS[0], 0, () => 0.5)
+    const bare = mark('descente')
+    const note = mark('slopestyle')
+    expect(bare).toBeGreaterThan(150)
+    expect(bare).toBeLessThan(300)
+    s.pistes[p].slots = s.pistes[p].slots.map(() => 'table')
+    expect(mark('descente')).toBeLessThan(bare)
+    expect(mark('slopestyle')).toBeGreaterThan(note)
+    for (const f of FORMATS) expect(Number.isFinite(mark(f.id)), f.id).toBe(true)
+    expect(markLabel('descente', 159.96)).toBe('2 min 40,0 s')
+    expect(markLabel('descente', 125.3)).toBe('2 min 05,3 s')
+  })
+  it('garde la meilleure marque, récompense un record battu et survit à la sauvegarde', () => {
+    const s = newGame()
+    const p = PISTES[1].id
+    const gems = s.gems
+    expect(noteRecord(s, p, 'descente', PROS[0], 200)).toMatch('première référence')
+    expect(noteRecord(s, p, 'descente', PROS[1], 201)).toMatch('record : 3 min 20,0 s')
+    expect(s.gems).toBe(gems)
+    expect(noteRecord(s, p, 'descente', PROS[1], 199)).toMatch('Record battu')
+    expect(s.gems).toBe(gems + 3)
+    noteRecord(s, p, 'slopestyle', PROS[0], 80)
+    expect(noteRecord(s, p, 'slopestyle', PROS[1], 85)).toMatch('Record battu')
+    s.content.records['xc:' + p] = { value: NaN, name: 'abîmé', year: 1 }
+    const again = deserialize(serialize(s))!
+    expect(recordBoard(again)[0].marks.map((m) => m.value)).toEqual([199, 85])
+  })
+})
+
+describe('livre du parc', () => {
+  it('raconte seulement la période écoulée, retient une histoire et survit à la sauvegarde', () => {
+    const s = newGame()
+    s.totalDays = 29 // le matin de la saison 2
+    s.stats.riders = 900
+    s.stats.revenue = 50000.4
+    s.content.counters.decisions = 3
+    addJournal(s, 'Une histoire', 'texte', 'histoires/chien')
+    addJournal(s, 'Un résultat', 'texte', 'ico-star')
+    const first = writePage(s)!
+    expect(first).toMatchObject({ title: 'Là où tout a commencé', days: 28, riders: 900, revenue: 50000, park: 1, img: 'histoires/chien' })
+    expect(first.text).toContain('3 décisions')
+    expect(writePage(s)).toBeNull()
+    s.totalDays = 41
+    s.stats.riders = 1900
+    const next = writePage(s, true)!
+    expect(next).toMatchObject({ days: 12, riders: 1000, title: 'Le jour où tu as transmis les clés' })
+    expect(next.text).not.toContain('Une histoire')
+    s.content.yearbook.push({ title: 'abîmée' } as never)
+    expect(deserialize(serialize(s))!.content.yearbook).toEqual([next, first])
   })
 })
 
@@ -460,6 +567,26 @@ describe('décisions des jours de course', () => {
     expect(race.length).toBeGreaterThan(50)
     expect(race.every((d) => d.priority)).toBe(true)
     expect(picks(false).some((d) => d.priority)).toBe(false)
+  })
+})
+
+describe('saga des parcs', () => {
+  it('ne commence qu’après un premier parc transmis, et se vit dans l’ordre', () => {
+    const s = newGame()
+    s.xp = 1e9
+    s.totalDays = 100
+    const open = () => LEGACY_DILEMMAS.filter((d) => eligible(s, d)).map((d) => d.id)
+    s.prestige.count = 0
+    expect(open()).toEqual([])
+    s.prestige.count = 20
+    expect(open()).not.toContain('ambre2')
+    for (const [before, next] of [['apprentie', 'ambre2'], ['ambre2', 'ambre3'], ['ambre3', 'ambre4']]) {
+      s.content.seen[before] = 1
+      expect(open()).toContain(next)
+    }
+    s.content.seen['ancien-parc'] = s.content.seen.stagiaire = 1
+    // ambre2 et ambre3, déjà vécues, ne reviennent pas
+    expect(open().length).toBe(LEGACY_DILEMMAS.filter((d) => !d.followUp).length - 2)
   })
 })
 
@@ -542,6 +669,31 @@ describe('objectifs et défis du jour', () => {
     expect(s.daily.done).toBe(true)
     expect(deserialize(serialize(s))!.daily).toEqual(s.daily)
   })
+  it('les défis de circonstance ne sont tirés que les bons jours', () => {
+    const s = newGame()
+    s.totalDays = 10
+    s.weather = 'soleil'
+    const possible = () => DAILIES.filter((d) => !d.when || d.when(s)).map((d) => d.id)
+    for (const id of ['accueil', 'reserver', 'histoire', 'averse']) expect(possible()).not.toContain(id)
+    s.weather = 'pluie'
+    s.history = [1, 2, 3].map((day) => ({ day, revenue: 1000, riders: 100, sat: 70 }))
+    s.content.dilemmaNext = 'chien2'
+    s.bookings.accepted = [{ id: 1, type: 'club', size: 10, price: 10, minSat: 60, day: 10, left: 0, seen: 0, satSum: 0 }]
+    s.bookings.offers = [{ id: 2, type: 'club', size: 10, price: 10, minSat: 60, day: 11, left: 0, seen: 0, satSum: 0 }]
+    for (const id of ['accueil', 'reserver', 'histoire', 'averse']) expect(possible()).toContain(id)
+    for (const d of DAILIES) expect(d.title(d.target(s)) + d.value(s), d.id).not.toMatch(/undefined|NaN/)
+  })
+  it('le défi « lève-tôt » se gagne le matin, et reste gagné l’après-midi', () => {
+    const s = newGame()
+    s.today.riders = 50
+    s.daily = { id: 'matin', target: 40, claimed: false, done: false, day: 1 }
+    s.time = 13 * 60
+    checkDaily(s)
+    expect(s.daily.done).toBe(false)
+    s.time = 11 * 60
+    checkDaily(s)
+    expect(s.daily.done).toBe(true)
+  })
   it('le défi « coffres » se perd dès qu’un coffre déborde, et se gagne le soir', () => {
     const s = newGame()
     s.daily = { id: 'coffres', target: 1, claimed: false, done: false, day: 1 }
@@ -600,5 +752,269 @@ describe('relire la chronique', () => {
     expect(finishedTomes(s)).toEqual([])
     s.content.counters.chronique = CHRONICLE_LENGTH + 2
     expect(finishedTomes(s).map((x) => [x.chapters.length, x.over])).toEqual([[CHRONICLE_LENGTH, true], [2, false]])
+  })
+})
+
+describe('courrier des groupes', () => {
+  it('chaque groupe a ses lettres et son image, et les groupes locaux restent sur leur montagne', () => {
+    expect(Object.keys(LETTERS).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+    for (const [id, m] of Object.entries(LETTERS)) {
+      expect(exists(m.img), id).toBe(true)
+      expect(new Set([...m.good, m.bad]).size, id).toBe(4)
+    }
+    expect(mailbox(newGame()).filter((x) => x.group.world).map((x) => x.group.id)).toEqual(['guides'])
+  })
+  it('un groupe devient fidèle une seule fois, et une visite ratée ne compte pas', () => {
+    const s = newGame()
+    const gems = s.gems
+    expect(groupLetter(s, 'club', false)).toContain(LETTERS.club.bad)
+    expect(happyVisits(s, 'club')).toBe(0)
+    for (let i = 0; i < LOYAL_VISITS; i++) expect(groupLetter(s, 'club', true)).toContain(LETTERS.club.good[i])
+    expect(groupLetter(s, 'club', true)).toBe('')
+    expect(s.gems).toBe(gems + LOYAL_GEMS)
+    expect(s.content.journal.filter((j) => j.title.startsWith('Groupe fidèle'))).toHaveLength(1)
+    expect(loyalGroups(s)).toBe(1)
+    expect(happyVisits(deserialize(serialize(s))!, 'club')).toBe(LOYAL_VISITS + 1)
+    expect(mailbox(s).find((x) => x.group.id === 'club')!.read).toHaveLength(LOYAL_VISITS)
+  })
+  it('chaque groupe devenu fidèle revient avec sa proposition, trois jours plus tard', () => {
+    expect(GROUP_DILEMMAS.map((d) => [d.group, d.world?.[0]])).toEqual(GROUPS.map((g) => [g.id, g.world]))
+    const s = newGame()
+    s.totalDays = 30
+    for (let i = 0; i < LOYAL_VISITS + 2; i++) groupLetter(s, 'aines', true)
+    expect(s.content.followUps).toEqual([{ id: 'fidele-aines', day: 33 }])
+    s.totalDays = 33
+    planDilemma(s)
+    expect(s.content.dilemmaNext).toBe('fidele-aines')
+  })
+})
+
+describe('gazette', () => {
+  const played = () => {
+    const s = newGame()
+    s.day = 8
+    s.totalDays = 8
+    s.history = Array.from({ length: 7 }, (_, i) => ({ day: i + 1, revenue: 1000, riders: 100, sat: 70 }))
+    return s
+  }
+  it('images présentes, textes uniques, et toujours de quoi faire une une', () => {
+    for (const a of ANGLES) expect(exists(a.img), a.id).toBe(true)
+    for (const l of [ADS, SAGA, TIPS]) expect(new Set(l).size).toBe(l.length)
+    expect(ANGLES.filter((a) => a.weight === 1 && a.when(newGame(), {} as never)).length).toBeGreaterThanOrEqual(4)
+  })
+  it('une édition par semaine, sans répéter la une ni les annonces, et gardée dans la sauvegarde', () => {
+    const s = played()
+    const seen: string[] = []
+    for (let w = 0; w < 12; w++) {
+      const g = writeGazette(s)!
+      expect(g.no).toBe(w + 1)
+      expect(Object.values(g).join(' ')).not.toMatch(/undefined|NaN/)
+      expect(seen.slice(-3)).not.toContain(g.title)
+      seen.push(g.title)
+      s.day++
+      expect(writeGazette(s)).toBeNull()
+      s.day = [8, 15, 22, 1][(w + 1) % 4]
+      s.totalDays += 7
+    }
+    expect(new Set(s.content.gazette.map((g) => g.ad)).size).toBe(12)
+    expect(deserialize(serialize(s))!.content.gazette).toEqual(s.content.gazette)
+  })
+  it('chaque une parle juste : aucun trou dans les textes', () => {
+    const s = played()
+    const w = { days: 7, riders: 700, sat: 70, top: s.history[0], before: { days: 7, riders: 400, sat: 60 } }
+    for (const a of ANGLES) expect(a.title(s, w) + a.lead(s, w), a.id).not.toMatch(/undefined|NaN/)
+  })
+})
+
+describe('légendes des pistes', () => {
+  it('quatre chapitres par piste, sur les trois montagnes', () => {
+    expect(Object.keys(LEGENDS.alpes)).toEqual(PISTES.map((p) => p.id))
+    for (const w of [LEGENDS.canyon, LEGENDS.ile]) expect(Object.keys(w)).toEqual(['t1', 't2', 't3'])
+    const all = Object.values(LEGENDS).flatMap((w) => Object.values(w).flat())
+    expect(new Set(all).size).toBe(44)
+  })
+  it('se dévoile dans l’ordre, un chapitre par soir, et reste acquise', () => {
+    const s = newGame()
+    const gems = s.gems
+    const p = s.pistes.lac
+    expect(legendKnown(s, 'lac')).toBe(1)
+    p.lit = true
+    tellLegends(s)
+    expect(legendKnown(s, 'lac')).toBe(1)
+    p.slots = p.slots.map(() => 'virage')
+    p.lv = p.slots.map(() => 1)
+    for (const n of [2, 3, 4, 4]) { tellLegends(s); expect(legendKnown(s, 'lac')).toBe(n) }
+    expect(legendNext(s, 'lac')).toBeUndefined()
+    expect(s.gems).toBe(gems + 3 * LEGEND_GEMS)
+    p.slots = p.slots.map(() => null)
+    expect(legendKnown(deserialize(serialize(s))!, 'lac')).toBe(4)
+  })
+})
+
+describe('gérants', () => {
+  it('chaque gérant a un nom et une histoire en quatre temps, racontée au fil des formations', () => {
+    expect(Object.keys(STAFF).sort()).toEqual(Object.values(BUILDINGS).filter((b) => b.managerCost).map((b) => b.id).sort())
+    expect(new Set(Object.values(STAFF).map((x) => x.name)).size).toBe(Object.keys(STAFF).length)
+    expect(new Set(Object.values(STAFF).flatMap((x) => x.lines)).size).toBe(4 * Object.keys(STAFF).length)
+    expect(STAFF_STEPS.at(-1)).toBeLessThanOrEqual(MANAGER_MAX)
+    expect([0, 1, 2, 5, 10].map((l) => staffLines('cafe', l).length)).toEqual([1, 1, 2, 3, 4])
+    expect([staffNext(0), staffNext(4), staffNext(10)]).toEqual([2, 5, undefined])
+  })
+  it('un gérant formé vient avec sa demande, une seule fois, et jamais deux gérants coup sur coup', () => {
+    for (const d of STAFF_DILEMMAS) expect(d.title + d.text, d.id).toContain(STAFF[d.staff!]!.name)
+    const s = newGame()
+    s.totalDays = 20
+    staffVisits(s)
+    expect(s.content.followUps).toEqual([])
+    s.buildings.caisse.mlv = STAFF_LEVEL
+    s.buildings.cafe.mlv = STAFF_LEVEL
+    s.lots[LOTS.find((l) => !l.initial)!.id].building = 'cafe'
+    for (s.totalDays = 21; s.totalDays < 40; s.totalDays++) staffVisits(s)
+    expect(s.content.followUps).toEqual([{ id: 'gerant-caisse', day: 23 }, { id: 'gerant-cafe', day: 27 }])
+    // sans son café, Gaspard attend
+    s.content.followUps = [{ id: 'gerant-cafe', day: 27 }]
+    for (const l of LOTS) if (s.lots[l.id].building === 'cafe') s.lots[l.id].building = null
+    planDilemma(s)
+    expect(s.content.dilemmaNext).not.toBe('gerant-cafe')
+    expect(s.content.followUps).toHaveLength(1)
+  })
+})
+
+describe('pensées des riders', () => {
+  it('chaque rider a toujours quelque chose à dire, dans toutes les situations d’une journée', () => {
+    const s = newGame()
+    s.price = 5
+    const said = new Set<string>()
+    for (let i = 0; i < 9000; i++) {
+      sim.tick(s, 0.1)
+      if (i % 20) continue
+      for (const r of s.riders) {
+        const list = thoughtsOf(s, r)
+        expect(list.length, r.phase).toBeGreaterThan(0)
+        const t = riderThought(s, r, i / 20)
+        expect(t).not.toMatch(/undefined|NaN/)
+        said.add(t.split(' : ')[1])
+      }
+    }
+    expect(said.size).toBeGreaterThan(20)
+  })
+  it('on attrape le rider sous le doigt, jamais celui qui est dans la navette', () => {
+    const s = newGame()
+    for (let i = 0; i < 400 && !s.riders.length; i++) sim.tick(s, 0.1)
+    const r = s.riders[0]
+    expect(riderAt(s, r.x, r.y - 10, 20)).toBe(r)
+    expect(riderAt(s, r.x + 500, r.y, 20)).toBeNull()
+    r.phase = 'inNavette'
+    s.riders = [r]
+    expect(riderAt(s, r.x, r.y - 10, 20)).toBeNull()
+  })
+})
+
+describe('verso des cartes de l’album', () => {
+  it('chaque carte trouvée a quelque chose à raconter', () => {
+    expect(Object.keys(ELEMENT_LORE).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    expect(Object.keys(SOUVENIR_LORE).sort()).toEqual(SOUVENIRS.map((x) => x.from).sort())
+    const s = newGame()
+    for (const st of STARS) s.stars[st.id] = { visits: 1, review: 'Très bien.' }
+    for (const p of ALBUM) for (const i of p.items) {
+      const back = typeof i.back === 'function' ? i.back(s) : i.back
+      expect(back?.length, i.key).toBeGreaterThan(8)
+      expect(back, i.key).not.toMatch(/undefined|, puis \./)
+    }
+  })
+})
+
+describe('Casques d’or', () => {
+  it('quatre prix à chaque fois, même dans un parc tout neuf, et un palmarès qui change', () => {
+    const s = newGame()
+    const first = giveAwards(s)
+    expect(first).toHaveLength(AWARDS)
+    s.content.yearbook = [{} as never]
+    expect(giveAwards(s).map((a) => a.prize)).not.toEqual(first.map((a) => a.prize))
+  })
+  it('chaque prix a un lauréat dans une partie avancée, et un palmarès abîmé est retiré', () => {
+    const s = newGame()
+    s.pistes.lac.slots = ['virage', 'bosses', 'table', 'virage']
+    s.buildings.caisse.manager = true
+    s.content.counters['groupe:club'] = 2
+    s.content.flags.mascotte = true
+    s.stars.star1 = { visits: 2 }
+    s.content.records = { 'descente:lac': { value: 200, name: 'Inès', year: 1 } }
+    for (const p of PRIZES) {
+      const a = p(s)!
+      expect(Object.values(a).join(' ')).not.toMatch(/undefined|NaN/)
+      expect(a.winner.length).toBeGreaterThan(2)
+    }
+    s.totalDays = 20
+    const page = writePage(s, true)!
+    expect(deserialize(serialize(s))!.content.yearbook[0].awards).toEqual(page.awards)
+    page.awards = [null] as never
+    expect(deserialize(serialize(s))!.content.yearbook[0].awards).toBeUndefined()
+  })
+})
+
+describe('mot laissé pendant l’absence', () => {
+  it('chaque gérant a trois mots, et seuls les gérants engagés écrivent', () => {
+    expect(Object.keys(NOTES).sort()).toEqual(Object.keys(STAFF).sort())
+    const all = Object.values(NOTES).flat()
+    expect(new Set(all).size).toBe(3 * Object.keys(NOTES).length)
+    const s = newGame()
+    expect(absenceNote(s, 600)).toBeNull()
+    s.buildings.caisse.manager = true
+    s.buildings.cafe.manager = true // engagé, mais le café n'est pas construit
+    const seen = new Set([0, 1, 2, 3.7].map((n) => absenceNote(s, n)!.text))
+    expect([...seen].sort()).toEqual([...NOTES.caisse!].sort())
+  })
+})
+
+describe('duel contre Mega Ride', () => {
+  const day = (s: ReturnType<typeof newGame>, riders: number, sat = 70) => {
+    s.history = [...s.history, { day: s.totalDays, riders, sat, revenue: riders * 30 }].slice(-28)
+    s.totalDays++
+    tickDuel(s)
+  }
+  const ready = () => {
+    const s = newGame()
+    s.content.seen.concurrent = 1
+    for (let i = 0; i < DUEL_DAYS && !duel(s); i++) day(s, 100)
+    return s
+  }
+  it('dure sept jours, récompense une victoire, puis laisse souffler', () => {
+    const s = ready()
+    const gems = s.gems
+    expect(duel(s)).toMatchObject({ kind: 0, day: 0, score: 0, rival: 0 })
+    for (let i = 0, n = 100; i < DUEL_DAYS; i++) day(s, n *= 1.4)
+    expect([duelWins(s), duelLosses(s), s.gems - gems]).toEqual([1, 0, DUEL_GEMS])
+    expect(duel(s)).toBeNull()
+    expect(s.content.journal[0].text).toBe(DUEL_WON[0])
+  })
+  it('une semaine plus faible est perdue, sans rien coûter', () => {
+    const s = ready()
+    const { gems, money } = s
+    for (let i = 0, n = 100; i < DUEL_DAYS; i++) day(s, n *= 0.8)
+    expect([duelWins(s), duelLosses(s), s.gems, s.money]).toEqual([0, 1, gems, money])
+    expect(s.content.journal[0].text).toBe(DUEL_LOST[0])
+  })
+  it('un nouveau parc en pleine semaine annule le duel', () => {
+    const s = ready()
+    day(s, 200)
+    s.history = []
+    for (let i = 0; i < DUEL_DAYS - 1; i++) day(s, 200)
+    expect([duelWins(s), duelLosses(s), duel(s)]).toEqual([0, 0, null])
+  })
+  it('la rivalité se termine à la huitième victoire', () => {
+    const s = ready()
+    let riders = 110, before = s.gems
+    for (let i = 0; i < 200 && duelWins(s) < DUEL_WINS; i++) { before = s.gems; day(s, riders *= 1.5, 99) }
+    expect([duelWins(s), s.gems - before]).toEqual([DUEL_WINS, DUEL_FINAL_GEMS])
+    for (let i = 0; i < 30; i++) day(s, 1e6, 99)
+    expect(duel(s)).toBeNull()
+    expect(DUEL_WON).toHaveLength(DUEL_WINS)
+  })
+  it('Mega Ride s’annonce tout seul au niveau 5, une seule fois', () => {
+    const s = newGame()
+    s.xp = 1e6
+    tickDuel(s); tickDuel(s)
+    expect(s.content.followUps.filter((f) => f.id === 'concurrent')).toHaveLength(1)
   })
 })
