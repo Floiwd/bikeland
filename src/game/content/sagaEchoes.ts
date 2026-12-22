@@ -117,6 +117,14 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'Je travaille de nuit. Ici, quelqu’un a pensé à nous. J’ai dormi comme un caillou, pour la première fois depuis mars.' },
     { stars: 5, text: 'Descente au lever du jour, café, silence, café. J’ai rarement si peu parlé pour dire autant de bien d’un endroit.' },
   ], une: { title: 'Qui descend la piste avant le soleil ?', img: 'histoires/aube', lead: 'Notre journaliste a voulu enquêter à cinq heures du matin. Il a dormi. Une couverture était posée sur ses genoux, et un biscuit sur son carnet.' } },
+  { id: 'pret', when: (s) => s.content.seen.pret5a !== undefined || s.content.seen.pret5b !== undefined, talk: [
+    'J’ai emprunté un vélo qui n’est à personne. Je l’ai rendu plus propre que le mien.',
+    'Dans le carnet, j’ai écrit deux lignes. J’ai lu les autres pendant une heure.',
+    'Je n’osais pas demander. On m’a tendu un guidon, et je n’ai pas eu le temps d’avoir honte.',
+  ], reviews: [
+    { stars: 5, text: 'Je n’ai pas de vélo. Personne ne me l’a fait remarquer. On m’en a donné un, avec un carnet et une sonnette.' },
+    { stars: 5, text: 'J’ai appris à cinquante-sept ans, sur un vélo jaune. Ma femme commence lundi. Elle a déjà choisi sa ligne à onze mètres.' },
+  ], une: { title: 'Le vélo que personne ne vole', img: 'histoires/antivol', lead: 'Il dort dehors, sans antivol, et il est toujours là. Notre rédaction a laissé un parapluie à côté, pour comparer. Le parapluie a disparu.' } },
 ]
 /** L'histoire dont on parle aujourd'hui, ou rien : une seule par jour, chacune son tour. */
 export function sagaTalk(s: GameState): string[] {
