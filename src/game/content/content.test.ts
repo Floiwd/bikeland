@@ -35,6 +35,7 @@ import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, f
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
+import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
 import { RECEIPTS, receipt, receiptText, signReceipt } from './receipts'
 import { INVITES, invitePlay } from './invites'
 import { SHOW, SHOW_AFTER, SHOW_GEMS, SHOW_LAST_GEMS, showRead, showsDone, takeTicket, tickets } from './show'
@@ -1928,6 +1929,24 @@ describe('le colis volant', () => {
     s.content.counters['colis-jour'] = NaN
     expect(parcelWait(s)).toBe(0)
     for (const t of POSTED.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+})
+
+describe('la loge des groupes', () => {
+  it('deux confidences par groupe, la première à quatre phrases, la seconde au morceau entier', () => {
+    expect(LODGE.map((g) => g.band)).toEqual(GROUPS_ON.map((g) => g.name))
+    expect(LODGE_AT[1]).toBe(ROUNDS)
+    for (const x of LODGE.flatMap((g) => g.secrets)) expect(x.text.length, x.title).toBeLessThanOrEqual(230)
+    const s = newGame(), l = Object.values(s.lots)[0], page = ALBUM.find((p) => p.id === 'loge')!
+    const open = () => page.items.filter((i) => page.found(s, i.key)).length
+    l.building = 'scene'; l.buildLeft = 0
+    s.totalDays = 9
+    const seen: [boolean, number][] = []
+    for (const rounds of [LODGE_AT[0] - 1, LODGE_AT[0], ROUNDS, 2]) { seen.push([finishEncore(s, rounds)!.secret, open()]); s.totalDays += ENCORE_REST }
+    expect(seen).toEqual([[false, 0], [true, 1], [true, 3], [false, 3]])
+    s.content.counters['rappel-concerts'] = 1 // le même groupe revient : rien de neuf sans mieux jouer
+    expect(finishEncore(s, LODGE_AT[0])!.secret).toBe(false)
+    expect(lodgeOpen(s, 'Chambre à Air:1')).toBe(false)
   })
 })
 

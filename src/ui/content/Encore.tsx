@@ -75,6 +75,7 @@ function Concert({ engine: e }: { engine: Engine }) {
       <h2>{end.rounds === ROUNDS ? 'Le morceau entier !' : end.rounds ? `Une phrase de ${FIRST + end.rounds - 1} notes` : 'Les lumières s’éteignent'}</h2>
       <p>{fr(`${end.band} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}${end.record ? 'Nouveau record !' : encoreBest(e.state) ? `Ton record : ${encoreBest(e.state)} notes.` : `${WHO} range les câbles. On réessaiera.`}`)}</p>
+      {end.secret && <p>{fr('Le groupe t’invite dans sa loge. Une confidence de plus dans l’album, page « Dans la loge ».')}</p>}
       <Fallen s={e.state} kind="rappel" before={before} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>

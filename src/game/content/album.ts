@@ -5,6 +5,7 @@ import { ENCOUNTERS } from './encounters'
 import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
 import { LEAP_BOOK, bestOf } from './leap'
+import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
 import { DELIVERIES } from './parcel'
 import { receipt, receiptText } from './receipts'
 import { ALL_KINDS, KINDS, WALL, markName, type RecordKind } from './wall'
@@ -134,6 +135,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'cris', name: 'Le cahier des cris', found: (s, key) => { const [id, at] = key.split(':'); return bestOf(s, id) >= Number(at) },
     note: 'Tous les trois jours, à l’airbag, Yolande note le cri d’un élève différent. Un vrai tour ouvre sa page, un dix la termine.',
     items: LEAP_BOOK.map((x) => ({ key: `${x.id}:${x.at}`, name: x.title, img: x.img, hint: x.at === 10 ? `Un cri à 10 avec ${x.name}` : `Un tour bien posé avec ${x.name}`, back: `Yolande : ${x.text}` })),
+  },
+  {
+    id: 'loge', name: 'Dans la loge', found: lodgeOpen,
+    note: 'Tous les trois jours, à la scène de concert, un groupe attend un musicien de plus. Joue bien, et il te fait entrer dans sa loge.',
+    items: LODGE.flatMap((g) => g.secrets.map((x, i) => ({ key: `${g.band}:${i}`, name: x.title, img: x.img, hint: `${g.band} : ${i ? 'le morceau entier' : `${LODGE_AT[i]} phrases`}`, back: `${g.band}. ${x.text}` }))),
   },
   {
     id: 'accuses', name: 'Accusés de réception', found: (s, to) => receipt(s, to) > 0,
