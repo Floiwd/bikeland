@@ -186,6 +186,7 @@ import { CHRONICLES_5 } from './chronicles5'
 import { CHRONICLES_6 } from './chronicles6'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
+import { SAGAS, sagaTalk } from './sagaEchoes'
 import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
 import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, teaser, tellLegends } from './legends'
 import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
@@ -2319,6 +2320,38 @@ describe('les invitations à jouer', () => {
     s.news = []
     for (let n = 0; n < 6; n++) invitePlay(s)
     expect(s.news.map((n) => n.title)).toEqual([INVITES.snack!.title, INVITES.scene!.title])
+  })
+})
+
+describe('les longues histoires laissent des traces', () => {
+  const ids = (s: ReturnType<typeof newGame>) => SAGAS.filter((x) => x.when(s)).map((x) => x.id)
+  it('rien au départ, puis chaque histoire à son heure', () => {
+    const s = newGame(), c = s.content.counters
+    s.totalDays = 40
+    expect(ids(s)).toEqual([]); expect(sagaTalk(s)).toEqual([])
+    c['chien:secret'] = 3
+    expect(ids(s)).toEqual(['chien-secret'])
+    c['chien:secret'] = SECRET.length // le secret est connu : on ne fait plus d'hypothèses
+    expect(ids(s)).toEqual(['chien-garde'])
+    c['duel:amis-perdus'] = 1; c['moniteur:cours'] = 1; c['visite-chez:0-1'] = 1; c['tresor:pas3'] = 6
+    c['carte-postale:' + PENPALS[0]] = 3
+    s.content.seen.rencontre4 = 30
+    expect(ids(s)).toEqual(['cartes', 'visites', 'rencontre', 'megaride-ami', 'moniteurs', 'chien-garde', 'carte-futur', 'carte-futur-fin'])
+    const told = new Set<string>()
+    for (let i = 0; i < 8; i++, s.totalDays++) told.add(sagaTalk(s)[0])
+    expect(told.size).toBe(8)
+    expect(REVIEW_TEMPLATES.filter((x) => x.id.startsWith('saga-') && x.when(s))).toHaveLength(16)
+    expect(ANGLES.filter((x) => x.id.startsWith('saga-') && x.when(s, null as never))).toHaveLength(8)
+  })
+  it('des textes courts, tous différents, avec de vraies images', () => {
+    const all = SAGAS.flatMap((x) => [...x.talk, ...x.reviews.map((r) => r.text), x.une.title, x.une.lead])
+    expect(new Set(all).size).toBe(all.length)
+    for (const x of SAGAS) {
+      expect(exists(x.une.img), x.une.img).toBe(true)
+      for (const t of x.talk) expect(t.length, t).toBeLessThanOrEqual(110)
+      for (const r of x.reviews) expect(r.text.length, r.text).toBeLessThanOrEqual(130)
+    }
+    expect(all.join()).not.toMatch(/['"]|sapin|vache/)
   })
 })
 

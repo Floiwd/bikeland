@@ -2,6 +2,7 @@
 import { LOCALS, chaptersOf } from './regulars'
 import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
 import { featRank, featsDone } from './feats'
+import { SAGAS } from './sagaEchoes'
 import { found } from './surprises'
 import { tripsSeen } from './trips'
 import { hasSeenNight, nightsSeen } from './nights'
@@ -198,6 +199,7 @@ const T: Template[] = [
   { id: 'plain1', stars: 3, text: 'Un parc à taille humaine. Je reviendrai voir comment il grandit.', when: (s) => (s.lastDay?.riders ?? 0) < 80 },
   { id: 'plain2', stars: 4, text: 'Bonne journée, bon accueil, bonnes courbatures.', when: (s) => s.reputation >= 50 },
   { id: 'plain3', stars: 2, text: 'Pas convaincu. J’ai connu des journées plus organisées, y compris à la préfecture.', when: (s) => s.reputation < 50, weight: 3 },
+  ...SAGAS.flatMap((x) => x.reviews.map((r, i) => ({ id: `saga-${x.id}-${i}`, ...r, when: x.when, weight: 2 }))),
   ...LOCALS.map((x) => ({ id: 'r-' + x.id, stars: 5, text: x.review, when: heard(x.id), weight: 2 })),
 ]
 export const REVIEW_TEMPLATES = T
