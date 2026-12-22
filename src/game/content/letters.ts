@@ -140,6 +140,7 @@ export const LETTERS: Record<string, Mail> = {
 
 const KEY = 'groupe:'
 export const happyVisits = (s: GameState, id: string) => s.content.counters[KEY + id] ?? 0
+export const loyalGroups = (s: GameState) => GROUPS.filter((g) => happyVisits(s, g.id) >= LOYAL_VISITS).length
 export const letterImg = (id: string) => LETTERS[id].img
 export function visitLabel(s: GameState, id: string) {
   const n = happyVisits(s, id)
