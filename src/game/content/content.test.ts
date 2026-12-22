@@ -124,7 +124,8 @@ import { TIP_MAX, tip } from './tips'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
-import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, boast, duel, duelLosses, duelWins, tickDuel } from './duel'
+import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, boast, duel, duelLosses, duelWins, friendWins, friendly, tickDuel } from './duel'
+import { ADVICE, FRIEND_BOASTS, FRIEND_GEMS } from './friendly'
 import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
 import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
@@ -1242,9 +1243,30 @@ describe('duel contre Mega Ride', () => {
     let riders = 110, before = s.gems
     for (let i = 0; i < 200 && duelWins(s) < DUEL_WINS; i++) { before = s.gems; day(s, riders *= 1.5, 99) }
     expect([duelWins(s), s.gems - before]).toEqual([DUEL_WINS, DUEL_FINAL_GEMS])
-    for (let i = 0; i < 30; i++) day(s, 1e6, 99)
     expect(duel(s)).toBeNull()
     expect(DUEL_WON).toHaveLength(DUEL_WINS)
+  })
+  it('ensuite, des matchs amicaux : comptés à part, et un bon conseil est récompensé sans toucher aux scores', () => {
+    const s = ready()
+    s.content.counters['duel:debut'] = 0
+    s.content.counters['duel:gagnes'] = DUEL_WINS
+    s.content.counters['duel:repos'] = 0
+    expect(friendly(s)).toBe(true)
+    day(s, 100)
+    expect(duel(s)).not.toBeNull()
+    expect(FRIEND_BOASTS[0]).toContain(boast(s, 0))
+    day(s, 200)
+    const { rival } = duel(s)!, gems = s.gems
+    const asks = ADVICE[0].find((p) => p.rumour === ployOf(s)!.rumour)!
+    expect(counterPloy(s, ployOf(s)!.answers.indexOf(asks.answer))).toBe(true)
+    expect([ployOf(s)!.after, s.gems - gems, duel(s)!.rival]).toEqual([asks.win, FRIEND_GEMS.advice, rival])
+    for (let i = 0, n = 200; i < DUEL_DAYS - 1; i++) day(s, n *= 2)
+    expect([duelWins(s), friendWins(s), s.gems - gems]).toEqual([DUEL_WINS, 1, FRIEND_GEMS.advice + FRIEND_GEMS.won])
+    expect(duel(s)).toBeNull()
+    for (const l of [ADVICE, FRIEND_BOASTS]) for (const x of l) expect([l.length, x.length]).toEqual([3, 3])
+    s.content.seen['rival-fin'] = 1
+    for (let i = 0; i < 20; i++) day(s, 100)
+    expect(duel(s)).toBeNull()
   })
   it('Mega Ride s’annonce tout seul au niveau 5, une seule fois', () => {
     const s = newGame()

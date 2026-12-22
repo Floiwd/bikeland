@@ -1,6 +1,7 @@
 // Le coup de Mega Ride : une fois par duel, une rumeur trahit son plan. La bonne riposte le retourne contre lui.
 import type { GameState } from '../state'
-import { duel, type Duel } from './duel'
+import { duel, friendly, type Duel } from './duel'
+import { ADVICE, FRIEND_GEMS } from './friendly'
 
 /** `rumour` : l'indice ; `answer` : la riposte qui déjoue ce plan ; `win` : ce qui se passe si on la choisit ; `plan` : le plan révélé si on s'est trompé. */
 export interface Ploy { rumour: string; answer: string; win: string; plan: string }
@@ -30,20 +31,23 @@ const num = (s: GameState) => { const v = s.content.counters['duel:riposte']; re
 const planOf = (d: Pick<Duel, 'from'>) => { const x = Math.sin(d.from * 78.233) * 43758.5453; return Math.floor((x - Math.floor(x)) * 3) }
 /** La riposte choisie dans le duel en cours (0, 1 ou 2), ou rien. */
 const chosen = (s: GameState) => { const n = num(s) - 1; return n >= 0 && n < 3 ? n : null }
-export const foiled = (s: GameState, from: number) => chosen(s) === planOf({ from })
+const right = (s: GameState, from: number) => chosen(s) === planOf({ from })
+/** Un plan déjoué coûte des points à Mega Ride ; un bon conseil d'ami, jamais. */
+export const foiled = (s: GameState, from: number) => !friendly(s) && right(s, from)
 
 export interface PloyView { rumour: string; answers: string[]; picked: number | null; right: boolean; after: string }
 export function ployOf(s: GameState): PloyView | null {
   const d = duel(s)
   if (!d) return null
-  const list = PLOYS[d.kind], ploy = list[planOf(d)], picked = chosen(s), right = picked === planOf(d)
-  return { rumour: ploy.rumour, answers: list.map((p) => p.answer), picked, right, after: picked === null ? '' : right ? ploy.win : `${MISS} ${ploy.plan}.` }
+  const pals = friendly(s), list = (pals ? ADVICE : PLOYS)[d.kind], ploy = list[planOf(d)], picked = chosen(s), good = right(s, d.from)
+  return { rumour: ploy.rumour, answers: list.map((p) => p.answer), picked, right: good, after: picked === null ? '' : good ? ploy.win : pals ? ploy.plan : `${MISS} ${ploy.plan}.` }
 }
 /** Un seul choix par duel, tant qu'il n'est pas fini. */
 export function counterPloy(s: GameState, i: number): boolean {
   const d = duel(s)
   if (!d || chosen(s) !== null || !Number.isInteger(i) || i < 0 || i > 2) return false
   s.content.counters['duel:riposte'] = i + 1
-  if (foiled(s, d.from)) s.content.counters['duel:dejoues'] = (s.content.counters['duel:dejoues'] ?? 0) + 1
+  if (friendly(s)) { if (right(s, d.from)) s.gems += FRIEND_GEMS.advice }
+  else if (foiled(s, d.from)) s.content.counters['duel:dejoues'] = (s.content.counters['duel:dejoues'] ?? 0) + 1
   return true
 }
