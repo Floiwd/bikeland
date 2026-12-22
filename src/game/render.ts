@@ -419,13 +419,15 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         const p = pointDirAt(def.path, len * frac)
         const el = st.slots[i]
         if (el) {
+          // version de l'atlas si elle existe, sinon l'image d'origine ramenée à la même largeur
           const f = frames['el-' + el]
-          const sp = new Sprite(f)
-          sp.anchor.copyFrom(f.defaultAnchor!)
+          const sp = f ? new Sprite(f) : placed(el as SpriteKey, p.x, p.y)
+          if (f) sp.anchor.copyFrom(f.defaultAnchor!)
+          const size = f ? ELEMENT_SCALE : (200 * ELEMENT_SCALE) / sp.texture.width
           sp.position.set(p.x, p.y)
           // l'aménagement est tourné dans le sens de la descente
           const natural = el === 'gap' || el === 'northshore' ? -1 : 1
-          sp.scale.set(ELEMENT_SCALE * (p.dx * natural < 0 ? -1 : 1), ELEMENT_SCALE)
+          sp.scale.set(size * (p.dx * natural < 0 ? -1 : 1), size)
           if (el !== 'wallride' && el !== 'northshore') sp.tint = SOIL.element // le bois garde sa couleur
           sp.zIndex = p.y - 26 // les riders passent toujours par-dessus
           onTap(sp, () => engine.showToast(`${elementById(el).name} (+${elementById(el).fun} de fun)`))
