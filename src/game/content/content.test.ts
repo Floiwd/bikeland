@@ -32,6 +32,7 @@ import { DINNERS, DINNER_GEMS, DINNER_REST, SEATS, TABLE_WISHES, dinnerCount, di
 import { CAMP_GEMS, CAMP_REST, SMALL_CAMPS, VERSES, campNow, campSolutions, campWait, campsDone, pitchCamp, touching } from './pitchCamp'
 import { CODES, DIALS, SAFES, SAFE_FAST, SAFE_GEMS, SAFE_REST, SIGNS, codeNow, compare, guesses, safeWait, safesOpened, trySafe } from './safes'
 import { BELONGINGS, LOCKER_CALM, LOCKER_GEMS, LOCKER_REST, PAIRS, WHISPERS, lockerWait, lockersDone, shuffleLockers, sortLockers } from './lockers'
+import { PANELS, PANEL_GEMS, PANEL_REST, PANEL_SPARE, STORED, lightPanels, panelWait, panelsDone, panelsNow, solvePanels, swing } from './panels'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -1753,6 +1754,25 @@ describe('portraits des gérants', () => {
     s.totalDays += LOCKER_REST
     expect(sortLockers(s, 30)).toMatchObject({ gems: LOCKER_GEMS.later, whisper: WHISPERS[1] })
     expect([lockersDone(s), s.gems - gems]).toEqual([2, LOCKER_GEMS.calm + LOCKER_GEMS.later])
+  })
+  it('les panneaux de Nestor : chaque réglage se résout en exactement le nombre de gestes annoncé', () => {
+    for (const x of STORED) { expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true); expect(x.text.length, x.text).toBeLessThanOrEqual(125); for (const t of [x.title, x.text]) expect(t).not.toMatch(/['"]/) }
+    expect(swing(Array(PANELS).fill(true), 0)).toEqual([false, false, true, false, true, true, true, true, true])
+    const s = newGame(), lot = Object.values(s.lots)[0], seen = new Set<string>()
+    s.totalDays = 9
+    expect(lightPanels(s, solvePanels(panelsNow(s).lit))).toBeNull() // pas de centrale
+    lot.building = 'solaire'; lot.buildLeft = 0
+    for (let k = 0; k < 40; k++) {
+      const { lit, best } = panelsNow(s), picks = solvePanels(lit), gems = s.gems
+      seen.add(lit.join())
+      expect(picks.length, `réglage ${k}`).toBe(best)
+      expect(lightPanels(s, picks.slice(1))).toBeNull()
+      const moves = k % 2 ? [...Array(PANEL_SPARE + 2).fill(4), ...picks] : picks // deux fois le même panneau ne change rien
+      expect(lightPanels(s, moves)).toEqual({ gems: k % 2 ? PANEL_GEMS.later : PANEL_GEMS.neat, stored: STORED[k] ?? null, moves: moves.length, best })
+      expect([s.gems - gems, panelWait(s), panelsDone(s)]).toEqual([k % 2 ? PANEL_GEMS.later : PANEL_GEMS.neat, PANEL_REST, k + 1])
+      s.totalDays += PANEL_REST
+    }
+    expect(seen.size).toBeGreaterThan(30)
   })
   it('le parfum du mois : chaque envie a une solution, jamais évidente, et le parfum réussi reste à la carte', () => {
     const all = LAYERS[0].list.flatMap((_, a) => LAYERS[1].list.flatMap((_, b) => LAYERS[2].list.map((_, c) => [a, b, c])))
