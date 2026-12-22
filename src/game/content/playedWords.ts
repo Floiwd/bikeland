@@ -21,7 +21,7 @@ export const PLAYED: Record<PlayId | 'descente', Record<Mood, [string, string, s
     2: ['Trois pannes trouvées à l’oreille. J’ai rentré mon diplôme dans le tiroir.', 'Les vélos ont demandé si tu revenais demain. J’ai dit que je demanderais.', 'Tu m’as fait gagner une heure. Je l’ai passée à regarder un pédalier tourner. Merci.'],
   },
   snack: {
-    0: ['Un client a reçu trois compotes. Il en a parlé à toute la vallée. En bien !', 'J’ai retrouvé une commande dans l’évier. Je ne pose pas de question.', 'Tu sers avec le cœur. On va travailler la mémoire.'],
+    0: ['Un client a reçu trois compotes. Il en a parlé à toute la région. En bien !', 'J’ai retrouvé une commande dans l’évier. Je ne pose pas de question.', 'Tu sers avec le cœur. On va travailler la mémoire.'],
     1: ['Deux tables ravies, une table curieuse. C’est un très bon service.', 'Tu n’as rien écrit et presque rien oublié. Ma mère t’aurait adopté.', 'Il manquait une sauce. On m’a dit que c’était mieux sans. Voilà.'],
     2: ['Pas une erreur à midi. J’ai vérifié les assiettes : vides. J’ai vérifié les clients : pleins.', 'On a laissé un mot pour toi sur une serviette : « Encore. »', 'J’ai pensé à t’embaucher. Puis je me suis rappelé que c’est toi qui embauches.'],
   },

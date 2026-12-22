@@ -21,12 +21,18 @@ export const EVENT_TALK = [
   'On m’a parlé de « {x} ». J’ai fait semblant de savoir ce que c’était.',
   '« {x} », ça se raconte bien au bureau. Je prends des notes.',
   'Je suis là pour « {x} ». Et pour les descentes. Surtout pour les descentes.',
+  '« {x} », et moi qui venais seulement pour rouler ! J’ai annulé ma sieste.',
+  'Ma sœur a raté « {x} » l’an dernier. Je l’appelle toutes les dix minutes.',
+  'Pour « {x} », j’ai mis mes chaussettes propres. C’est dire.',
 ]
 export const STAR_SEEN = [
   '{x} est là ! J’ai dit bonjour. Puis je l’ai redit. Puis je suis parti très vite.',
   'J’ai pris la même ligne que {x}. Trois minutes plus tard, et en deux morceaux.',
   'Quelqu’un a vu {x} ? Je demande pour un ami. L’ami, c’est moi.',
   'J’ai roulé dans la trace de {x}. Je ne laverai plus jamais mes pneus.',
+  '{x} m’a tenu la porte. Je suis repassé trois fois.',
+  'Ma mère ne connaît pas {x}. Je lui explique au téléphone depuis une heure.',
+  '{x} a dit « bonjour » à toute la file. On a tous répondu en même temps, comme à l’école.',
 ]
 /** Après « Ta descente » : sans faute, presque, à revoir. `{x}` : le nom de la piste. */
 export const BOSS_TALK: [string[], string[], string[]] = [
@@ -43,6 +49,12 @@ export const BUSY = [
   'Dans la file, on s’est présentés. En haut, on se tutoyait. En bas, on avait un projet.',
   'Je cherche mon groupe. J’en ai trouvé un autre, très sympathique.',
   'Autant de casques d’un coup, on dirait un champ de champignons pressés.',
+  'On m’a pris pour le bout de la file. J’ai donc été le bout de la file.',
+  'J’ai perdu mon frère à dix heures. Je l’ai retrouvé à midi, avec une autre famille.',
+  'Il y a tant de monde que mon casque a deux propriétaires. On se le prête.',
+  'Quelqu’un m’a demandé son chemin. J’ai suivi quelqu’un d’autre. On est quatre, maintenant.',
+  'J’ai fait la queue avec un dentiste, un boulanger et un juge. On ouvre un club.',
+  'Que de monde ! J’ai levé la main pour saluer, quatre personnes ont tapé dedans.',
 ]
 export const QUIET = [
   'Presque personne. J’ai la piste pour moi, et je lui parle.',
@@ -52,6 +64,9 @@ export const QUIET = [
   'J’ai crié « piste ! ». L’écho m’a répondu « vas-y ».',
   'Un jour comme ça, on peut choisir son virage et s’y asseoir.',
   'Le parc est à moi. Je le rends ce soir, promis, et propre.',
+  'Le parc est vide. J’ai fait la queue quand même, pour l’ambiance.',
+  'J’ai doublé quelqu’un ! C’était un poteau. Très lent.',
+  'On n’entend que ma roue libre. Elle a une jolie voix.',
 ]
 export const NOON = [
   'Mon ventre a pris la parole avant moi. Il propose des frites.',
@@ -59,6 +74,11 @@ export const NOON = [
   'J’ai un sandwich dans le sac. Il a fait toutes les descentes avec moi, ça se voit.',
   'À midi, tout le monde mange. C’est le meilleur moment pour rouler. Ne le répète pas.',
   'La sieste ou la piste ? J’ai choisi la sieste au bord de la piste.',
+  'Midi pile. Mon estomac est plus précis que ma montre.',
+  'J’ai mangé trop vite. Je descends avec prudence, et avec les pommes de terre.',
+  'On partage le pique-nique. J’ai apporté les couverts. Tout le monde a apporté les couverts.',
+  'Je roule en digérant. Ou l’inverse. Les deux avancent lentement.',
+  'Quelqu’un a oublié son dessert sur une table. Je monte la garde, à une petite cuillère de distance.',
 ]
 /** Une phrase par mois et par montagne, les jours sans pluie. */
 export const MONTH_TALK: Record<WorldId, string[]> = {

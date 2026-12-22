@@ -16,7 +16,7 @@ export const TALENT_TALES: Record<TalentId, Tale> = {
   traces: ['Chaque départ efface tes lignes. La terre oublie vite.', 'Les plans voyagent dans un tube, contre ta poitrine.', 'Les plans voyagent dans un tube, contre ta poitrine.'],
   chantiers: ['Un quart du temps, on cherche le mètre.', 'Le mètre est accroché à un clou. Tout le monde respecte le clou.', 'L’équipe finit parfois avant d’avoir commencé. On ne pose pas de question.'],
   nuit: ['Loin des yeux, le parc fait ce qu’il peut.', 'Tu as laissé une liste. Elle est suivie, et un peu améliorée.', 'Le parc t’envoie des nouvelles. Elles sont toujours bonnes, c’en est presque vexant.'],
-  formation: ['On parle un peu de toi. Surtout Papi Roger.', 'Une dame l’a dit à sa sœur, qui l’a dit à un club entier.', 'La rumeur fait le tour de la vallée en onze minutes. Elle revient plus belle.'],
+  formation: ['On parle un peu de toi. Surtout Papi Roger.', 'Une dame l’a dit à sa sœur, qui l’a dit à un club entier.', 'La rumeur fait le tour du village en onze minutes. Elle revient plus belle.'],
   entretien: ['Ta terre est bonne, mais elle est susceptible.', 'Un peu d’argile, un peu d’eau, beaucoup de râteau. Elle tient.', 'On a retrouvé la trace d’un pneu de la saison passée. Bien nette.'],
   mecene: ['Quelqu’un admire ton travail, de loin, et n’ose pas le dire.', 'Une gemme sur le bureau, un mot : « Continuez. »', 'Le mécène signe maintenant d’une initiale. Les paris sont ouverts.'],
 }

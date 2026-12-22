@@ -18,6 +18,7 @@ import { MORE_CROWD } from './crowdLines2'
 import { AT_SERVICE, GROUP_LINES, WANTS, from, shuffled } from './crowdLines'
 import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
 import { MORE_AHEAD } from './ahead2'
+import { LAST_AHEAD } from './ahead3'
 import { raceToday } from './raceTalk'
 import { MORE_SEEN, MORE_THEME, say } from './parkTalk'
 import { seasonTheme } from './seasons'
@@ -123,8 +124,8 @@ const UNHAPPY: Lines = [
   ...MORE_CROWD.unhappy,
 ]
 const WEATHER: Partial<Record<GameState['weather'], Lines>> = {
-  pluie: ['Il pleut ? Je n’avais pas remarqué. Je suis de l’eau, maintenant.', 'La pluie, c’est de la boue qui se prépare.', 'Mes chaussures font « flotch ». Au début, c’était « flitch ».', 'Je ne vois plus rien derrière mes lunettes. Je roule de mémoire.', 'La boue, c’est gratuit et ça tient chaud.', 'J’ai un essuie-glace. C’est ma langue.'],
-  orage: ['C’était un éclair ou une photo ? Je souris, au cas où.', 'Le tonnerre a applaudi mon virage.', 'Je compte entre l’éclair et le bruit. Un. Bon, je m’abrite.', 'Mes cheveux se dressent sous mon casque. C’est l’orage ou le prix des freins.'],
+  pluie: ['Il pleut ? Je n’avais pas remarqué. Je suis de l’eau, maintenant.', 'La pluie, c’est de la boue qui se prépare.', 'Mes chaussures font « flotch ». Au début, c’était « flitch ».', 'Je ne vois plus rien derrière mes lunettes. Je roule de mémoire.', 'La boue, c’est gratuit et ça tient chaud.', 'J’ai un essuie-glace. C’est ma langue.', 'Sous la pluie, tout le monde roule pareil : la bouche fermée.', 'J’ai un imperméable, un pantalon étanche et de l’eau dans les deux.', 'Il pleut sur la file. On s’est serrés. On connaît maintenant nos parfums respectifs.', 'La terre sent bon quand il pleut. Je la sens de très près.', 'J’ai mis mon sac au sec. Le pique-nique va bien, merci. Moi, moins.', 'Le vélo se lave tout seul. Il faudrait seulement que ça s’arrête au bon moment.'],
+  orage: ['C’était un éclair ou une photo ? Je souris, au cas où.', 'Le tonnerre a applaudi mon virage.', 'Je compte entre l’éclair et le bruit. Un. Bon, je m’abrite.', 'Mes cheveux se dressent sous mon casque. C’est l’orage ou le prix des freins.', 'On rentre tous s’abriter. Je n’ai jamais eu autant d’amis au mètre carré.', 'L’orage gronde et mon ventre répond. Ils se sont trouvés.', 'J’ai rangé le vélo, j’ai rangé le casque, et je regarde le ciel faire son numéro.', 'Pas question de rester sur la crête. Ma mère me l’a dit. La crête aussi.', 'Le ciel est violet. Mon coude aussi, mais lui, c’est depuis hier.', 'On attend que ça passe. Quelqu’un a sorti des cartes. On ne veut plus que ça passe.'],
 }
 
 export const PUPIL_SEEN: Record<string, string> = {
@@ -159,7 +160,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
     if (p && st) {
       if (st.cond < 45) out.push(from(say('usee', p.name), r)[0])
       const el = st.slots.find((x, i) => x && p.slots[i] * r.pathLen > r.dist) // le prochain sous ses roues
-      if (el && AHEAD[el]) { const k = r.kind === 'debutant' ? 0 : 1; out.push(from([AHEAD[el][k], MORE_AHEAD[el][k]], r)[0]) }
+      if (el && AHEAD[el]) { const k = r.kind === 'debutant' ? 0 : 1; out.push(from([AHEAD[el][k], MORE_AHEAD[el][k], ...LAST_AHEAD[el][k]], shuffled(r))[0]) }
       else if (!st.slots.some(Boolean)) out.push(from(say('nue', p.name), r)[0])
     }
     if (s.time >= NIGHT_START) out.push(...from(AT_NIGHT, r))

@@ -22,7 +22,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
   },
   {
     id: 'panne-courant', title: 'Plus de courant', img: 'histoires/panne', level: 3,
-    text: 'Un transformateur a lâché dans la vallée. La remontée s’est arrêtée net, la caisse aussi, et l’électricien parle de « deux heures, ou demain ».',
+    text: 'Un transformateur a lâché au village. La remontée s’est arrêtée net, la caisse aussi, et l’électricien parle de « deux heures, ou demain ».',
     choices: [
       { label: 'Louer un groupe électrogène', cost: 0.15, text: 'Il fait un bruit de tracteur, mais tout repart en vingt minutes. Personne n’a eu le temps de râler.', out: { sat: [3, 2], rep: 2 } },
       { label: 'Faire monter les gens en navette', cost: 0.05, text: 'Le chauffeur bat son record de rotations. On chante dans le bus.', out: { sat: [2, 2] } },
@@ -89,7 +89,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'motos', title: 'Des moteurs dans la forêt', img: 'histoires/motos', level: 4, world: ['alpes', 'canyon'],
+    id: 'motos', title: 'Des moteurs dans la nuit', img: 'histoires/motos', level: 4, world: ['alpes', 'canyon'],
     text: 'Deux motos ont pris la rouge cette nuit. Les appels sont éventrés et le voisin a appelé trois fois.',
     choices: [
       { label: 'Poser des barrières', cost: 0.12, text: 'Des chicanes en bois où un vélo passe et une moto non. La nuit redevient silencieuse.', out: { cond: -4, rep: 3 } },
@@ -170,7 +170,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
     text: 'Le groupe du village joue ce soir au pied des pistes. Le batteur s’est foulé le poignet, sur ta rouge, d’ailleurs.',
     choices: [
       { label: 'Proposer la mécano au tambour', text: 'Deux bidons, une clé à molette, un sens du rythme insoupçonné. Le rappel a duré une demi-heure.', out: { sat: [6, 2], rep: 2 } },
-      { label: 'Engager un professionnel', cost: 0.09, text: 'Il est très bon. Le groupe aussi, soudain. On entend la soirée depuis l’autre vallée.', out: { demand: [16, 3], sat: [3, 2] } },
+      { label: 'Engager un professionnel', cost: 0.09, text: 'Il est très bon. Le groupe aussi, soudain. On entend la soirée jusqu’au village voisin.', out: { demand: [16, 3], sat: [3, 2] } },
     ],
   },
   {

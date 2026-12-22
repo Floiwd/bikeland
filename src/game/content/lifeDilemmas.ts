@@ -100,7 +100,7 @@ const DUOS: Dilemma[] = [
   },
   {
     id: 'duo-claire-lea', title: 'L’école des championnes', img: 'portraits/star4', once: true, when: both('star1', 'star4'),
-    text: 'Claire et Léa veulent créer un stage pour les filles de la vallée. Il leur faut un lieu, des vélos et quelqu’un qui y croie.',
+    text: 'Claire et Léa veulent créer un stage pour les filles du coin. Il leur faut un lieu, des vélos et quelqu’un qui y croie.',
     choices: [
       { label: 'Financer la première année', cost: 0.5, text: 'Vingt inscrites le premier jour, soixante le troisième. L’une d’elles a déjà ton record sur la bleue.', out: { rep: 10, demand: [18, 10], gems: 10 } },
       { label: 'Prêter les pistes le mercredi', text: 'Elles arrivent à huit heures et repartent quand on éteint les lumières.', out: { rep: 6, demand: [8, 8] } },

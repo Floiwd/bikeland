@@ -88,7 +88,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     id: 'docu3', title: 'Soir de première', img: 'histoires/cinema', followUp: true, once: true,
     text: 'Le film est prêt. Il s’appelle « Une colline et des gens ». Où veux-tu le projeter pour la première fois ?',
     choices: [
-      { label: 'Sur la façade du parc', cost: 0.2, text: 'Des couvertures, des étoiles, et toute la vallée assise dans l’herbe. À la fin, personne ne se lève.', out: { rep: 6, demand: [20, 6], sat: [5, 5] } },
+      { label: 'Sur la façade du parc', cost: 0.2, text: 'Des couvertures, des étoiles, et tout le village assis dans l’herbe. À la fin, personne ne se lève.', out: { rep: 6, demand: [20, 6], sat: [5, 5] } },
       { label: 'Au cinéma du village', text: 'Salle comble, trois séances de plus, et le projectionniste qui pleure à chaque fois.', out: { rep: 5, demand: [12, 5] } },
       { label: 'Au grand festival', text: 'Prix du public ! La réalisatrice remercie la machine à café.', out: { gems: 12, demand: [18, 5] }, risk: { chance: 0.4, text: 'Pas de prix, mais une salle debout et des dizaines de messages de futurs visiteurs.', out: { demand: [15, 5] } } },
     ],
