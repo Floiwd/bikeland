@@ -88,7 +88,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
       <button className="btn ghost wide" onClick={restartTutorial}>Revoir la prise en main</button>
       <details className="help">
         <summary>Comment jouer</summary>
-        <p>Fais glisser pour te déplacer, pince pour zoomer. Touche les bulles jaunes pour récolter. Achète des terrains (panneaux « À vendre ») et construis-y les bâtiments de ton choix. Aménage les pistes avec les pastilles +. Les riders ont faim, soif, besoin de pause ou de réparer : chaque service qui manque fait baisser la satisfaction. Surveille la météo, l’usure des pistes et le prix des forfaits.</p>
+        <p>Fais glisser pour te déplacer, pince pour zoomer. Touche les bulles jaunes pour récolter, et un rider pour savoir ce qu’il pense. Achète des terrains (panneaux « À vendre ») et construis-y les bâtiments de ton choix. Aménage les pistes avec les pastilles +. Les riders ont faim, soif, besoin de pause ou de réparer : chaque service qui manque fait baisser la satisfaction. Surveille la météo, l’usure des pistes et le prix des forfaits.</p>
       </details>
       {!confirm ? (
         <button className="btn ghost wide" onClick={() => setConfirm(true)}>Recommencer une partie</button>

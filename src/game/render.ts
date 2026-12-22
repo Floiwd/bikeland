@@ -110,7 +110,13 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     obj.cursor = 'pointer'
     obj.on('pointertap', (e) => { e.stopPropagation(); if (!cam.dragged) fn() })
   }
-  bg.on('pointertap', () => { if (!cam.dragged) engine.select(null) })
+  bg.on('pointertap', (e) => {
+    if (cam.dragged) return
+    const at = world.toLocal(e.global)
+    // 22 px d'écran autour du doigt : assez pour attraper un rider qui roule, sans gêner la carte
+    if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
+    engine.select(null)
+  })
   world.addChild(bg)
 
   const overlay = new Graphics()
