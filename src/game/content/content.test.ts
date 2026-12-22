@@ -3498,7 +3498,7 @@ describe('ce que les riders disent du parc', () => {
     expect(new Set([1, 2, 3, 4, 5].map(says)).size).toBe(5)
   })
   it('ta descente : un indice et trois allures par passage, une fois par jour, jugée sur la lecture', () => {
-    for (const st of Object.values(CLUES)) for (const l of st) { expect(new Set(l).size).toBe(5); for (const t of l) expect(t.length, t).toBeLessThanOrEqual(95) }
+    for (const st of Object.values(CLUES)) for (const l of st) { expect(new Set(l).size).toBe(12); for (const t of l) expect(t.length, t).toBeLessThanOrEqual(95) }
     for (const l of [...Object.values(OUTCOMES), ...FINISH]) for (const t of l) expect(t.length, t).toBeLessThanOrEqual(110)
     const s = newGame(), id = PISTES[0].id
     s.pistes[id].slots = s.pistes[id].slots.map(() => null)
