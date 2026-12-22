@@ -13,7 +13,7 @@ export function Games({ engine: e }: { engine: Engine }) {
   const play = (g: Game, hard = false) => {
     haptic('light')
     if (g.id === 'descente') e.openDescent(g.piste!)
-    else if (g.id === 'atelier' || g.id === 'secours') e.openRepairs(g.id)
+    else if (g.id === 'atelier' || g.id === 'secours') e.openRepairs(g.id, hard)
     else if (g.id === 'photo') e.openPhotos(hard)
     else if (g.id === 'lavage') e.openMud(hard)
     else if (g.id === 'musee') e.openTimeline(hard)

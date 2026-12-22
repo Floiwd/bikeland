@@ -2,6 +2,8 @@
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { FIXED, bikesFixed } from './bikesFixed'
+import { CLOSE_CALLS } from './closeCalls'
+import { worth } from './crafts'
 import { AID_WORDS, WOUNDS } from './firstAid'
 import { keepNote } from './played'
 import { count } from './state'
@@ -76,19 +78,24 @@ export const repairsOpen = (s: GameState, id: BenchId = 'atelier') => isBuilt(s,
 export const repairsDone = (s: GameState, id: BenchId = 'atelier') => s.content.counters[BENCHES[id].day] === s.totalDays
 export interface Bike { fault: Fault; options: string[]; right: number }
 /** Les trois cas du jour : toute la liste passe avant qu'un cas revienne, et la bonne réponse change de place. */
-export function bikes(s: GameState, id: BenchId = 'atelier'): Bike[] {
+export function bikes(s: GameState, id: BenchId = 'atelier', hard = false): Bike[] {
   const { list } = BENCHES[id], day = today(s), from = day * BIKES_A_DAY
   return Array.from({ length: BIKES_A_DAY }, (_, i) => {
     const n = (from + i) % list.length, fault = list[n], turn = (n * 2 + Math.floor((from + i) / list.length) + day) % 3
+    if (hard && CLOSE_CALLS[fault.id]) { // version corsée : deux pannes voisines, et une réponse de plus
+      const options = [fault.fix[1], ...CLOSE_CALLS[fault.id].map((x) => list.find((f) => f.id === x)!.fix[0])], right = (n * 3 + Math.floor(n / 4)) % 4
+      options.splice(right, 0, fault.fix[0])
+      return { fault, options, right }
+    }
     const options = [0, 1, 2].map((k) => fault.fix[(k + turn) % 3])
     return { fault, options, right: options.indexOf(fault.fix[0]) }
   })
 }
-export function finishRepairs(s: GameState, run: Bike[], picks: number[], id: BenchId = 'atelier'): { good: number; gems: number; text: string } | null {
+export function finishRepairs(s: GameState, run: Bike[], picks: number[], id: BenchId = 'atelier', hard = false): { good: number; gems: number; text: string } | null {
   if (!repairsOpen(s, id) || repairsDone(s, id) || picks.length !== run.length || run.length !== BIKES_A_DAY) return null
   const good = run.filter((b, i) => picks[i] === b.right).length, gems = REPAIR_GEMS[good], { words, day, perfect } = BENCHES[id]
   s.content.counters[day] = s.totalDays
-  s.content.counters[FIXED[id]] = bikesFixed(s, id) + good
+  s.content.counters[FIXED[id]] = bikesFixed(s, id) + worth(good, hard)
   keepNote(s, id, good)
   if (good === BIKES_A_DAY) count(s, perfect)
   s.gems += gems
