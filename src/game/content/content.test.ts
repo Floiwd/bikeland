@@ -33,6 +33,8 @@ import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finis
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
 import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff } from './leap'
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
+import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
+import { outings } from './outings'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
 import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from './echoes'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
@@ -1832,6 +1834,41 @@ describe('le rappel', () => {
     s.content.counters['rappel-jour'] = NaN
     expect(encoreWait(s)).toBe(0)
     for (const t of GROUPS_ON.flatMap((g) => [g.hello, g.gone, g.won])) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+})
+
+describe('le grand rangement', () => {
+  it('chaque objet a sa devinette, qui ne dit pas son nom, et tout ce qui est demandé traîne bien dans l’herbe', () => {
+    expect(Object.keys(TOY_CLUES).sort()).toEqual(ALL_ITEMS.map((x) => x.id).sort())
+    for (const it of ALL_ITEMS) {
+      expect(TOY_CLUES[it.id].length, it.id).toBeLessThanOrEqual(70)
+      expect(TOY_CLUES[it.id].toLowerCase(), it.id).not.toContain(it.name.toLowerCase().split(' ')[1])
+    }
+    for (let day = 0; day < 200; day++) {
+      const { toys, asked } = mess(day)
+      expect([toys.length, new Set(toys.map((t) => t.id)).size, new Set(asked.map((a) => a.id)).size]).toEqual([COLS * ROWS, COLS * ROWS, ASKED])
+      for (const a of asked) expect(toys.some((t) => t.id === a.id)).toBe(true)
+      for (const [i, a] of toys.entries()) {
+        expect(Math.min(a.x, a.y, 1 - a.x, 1 - a.y), `${day} ${a.id}`).toBeGreaterThan(0.05)
+        for (const b of toys.slice(i + 1)) expect(Math.hypot((a.x - b.x) * COLS, (a.y - b.y) * ROWS), `${day} ${a.id} ${b.id}`).toBeGreaterThan(0.6) // aucun n'est caché par un autre
+      }
+    }
+  })
+  it('un coffre tous les trois jours, et le record demande de tout ranger', () => {
+    const s = newGame(), l = Object.values(s.lots)[0]
+    s.totalDays = 8
+    expect([finishTidy(s, 8, 20), outings(s)]).toEqual([null, []])
+    l.building = 'parcenfants'; l.buildLeft = 0
+    expect(outings(s).map((o) => [o.id, o.wait])).toEqual([['rangement', 0]])
+    expect(finishTidy(s, 5, 0)).toMatchObject({ gems: 1, record: false })
+    expect([tidyWait(s), finishTidy(s, 8, 20), tidyBest(s)]).toEqual([TIDY_REST, null, 0])
+    expect(outings(s)[0].wait).toBe(TIDY_REST)
+    s.totalDays += TIDY_REST
+    expect(finishTidy(s, ASKED, 17.8)).toMatchObject({ gems: 4, record: true })
+    expect([tidyBest(s), tidyCount(s)]).toEqual([17, 5 + ASKED])
+    s.content.counters['rangement-jour'] = NaN
+    expect(tidyWait(s)).toBe(0)
+    for (const t of TIDIED.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
   })
 })
 

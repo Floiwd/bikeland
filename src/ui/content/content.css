@@ -361,3 +361,13 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .encore-band.wait button { opacity: .72; }
 .encore-band button.lit { opacity: 1; background: #ffd23f; border-color: #e8a10d; transform: scale(1.05); }
 .encore-band button.bad { background: #f6b9ad; border-color: #e5533d; }
+.card.story.tidy { padding: 14px 12px; }
+.tidy-ask { display: grid; place-items: center; min-height: 46px; margin: 0 34px 8px !important; font-size: 17px !important; line-height: 1.25 !important; }
+.tidy-lawn { position: relative; width: min(100%, calc((84dvh - 122px) / 1.2)); aspect-ratio: 5 / 6; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #cfe0b4; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tidy-grass { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .3; filter: blur(2px); }
+.tidy-lawn button { position: absolute; width: 25%; aspect-ratio: 1; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); transition: transform .25s, opacity .25s; }
+.tidy-lawn button img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.tidy-lawn button.away { opacity: 0; transform: translate(-50%, -140%) scale(.4); }
+.tidy-lawn button.oops { animation: tidy-oops .3s; }
+@keyframes tidy-oops { 25% { transform: translate(-58%, -50%); } 75% { transform: translate(-42%, -50%); } }
+.tidy-count { display: flex; justify-content: space-between; margin: 8px 4px 0 !important; } .tidy-count .late { color: #b5301c; }

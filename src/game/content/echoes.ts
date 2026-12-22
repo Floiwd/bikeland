@@ -3,6 +3,7 @@ import { starDef } from '../events'
 import type { GameState } from '../state'
 import { LEAP_REST, leapBest, leapTurns, leapWait } from './leap'
 import { ENCORE_REST, encoreBest, encoreWait } from './encore'
+import { TIDY_REST, tidyBest, tidyWait } from './tidy'
 import { HOST_TURNS, friends, hosting } from './hosting'
 import { pumpDone } from './pump'
 import { bestStreak, streak } from './pumpStreak'
@@ -44,6 +45,11 @@ export const ENCORE_TALK = [
   'Le groupe cherche un batteur. J’ai montré comment je freine. Ils réfléchissent.',
   'Cyprien m’a laissé tenir un câble. Un câble important, il a dit.',
 ]
+export const TIDY_TALK = [
+  'Mon fils range sa chambre en criant ton nom. Je ne sais pas si je dois te remercier.',
+  'Marius fait la sieste dans le coffre à jouets. Il a dit que c’était pour l’inventaire.',
+  'Il paraît que tu retrouves tout. J’ai perdu une vis en 2009, si jamais.',
+]
 /** Une phrase de chaque souvenir encore frais, ou rien. */
 export function echoes(s: GameState): string[][] {
   const out: string[][] = [], host = hosting(s)
@@ -52,6 +58,7 @@ export function echoes(s: GameState): string[][] {
   if (pumpDone(s) && bestStreak(s) >= 10) out.push(PUMP_TALK.map((t) => t.replace('{n}', String(Math.max(streak(s), bestStreak(s))))))
   if (leapWait(s) >= LEAP_REST - 1) out.push(LEAP_ECHO.map((t) => t.replace('{n}', String(leapBest(s)))))
   if (encoreWait(s) >= ENCORE_REST - 1) out.push(ENCORE_TALK)
+  if (tidyWait(s) >= TIDY_REST - 1) out.push(TIDY_TALK)
   return out
 }
 interface Une { id: string; img: string; weight: number; when: (s: GameState) => boolean; title: (s: GameState) => string; lead: (s: GameState) => string }
@@ -60,5 +67,6 @@ export const ECHO_NEWS: Une[] = [
   { id: 'carnet-du-ciel', img: 'histoires/telescope', weight: 4, when: (s) => skyCount(s) >= 4, title: () => 'Le patron connaît le ciel, il cherche encore ses clés', lead: (s) => `${skyCount(s)} constellations retrouvées à l’observatoire, sur ${SKY.length}. Les clés, elles, étaient dans la porte. Aïssatou parle d’un « classique de la profession ».` },
   { id: 'cri-du-parc', img: 'histoires/airbag', weight: 4, when: (s) => leapBest(s) >= 9 && leapTurns(s) >= 4, title: (s) => `Un cri à ${leapBest(s)} sur 10 entendu jusqu’à la mairie`, lead: () => 'Le maire a d’abord cru à une sirène, puis à une bonne nouvelle. Yolande, qui note les cris au bord du coussin, refuse tout commentaire : « J’ai les oreilles qui sifflent. »' },
   { id: 'rappel-complet', img: 'histoires/sono', weight: 4, when: (s) => encoreBest(s) >= 7, title: () => 'Le patron rejoue tout de mémoire, sauf son code de carte bleue', lead: (s) => `${encoreBest(s)} notes répétées sans une erreur devant un public debout, faute de chaises. Un groupe local lui propose un contrat. Il est payé en jetons de vestiaire.` },
+  { id: 'coffre-range', img: 'histoires/fillette', weight: 4, when: (s) => tidyBest(s) >= 15, title: () => 'Un coffre à jouets fermé pour la première fois de son histoire', lead: (s) => `Tout rangé, avec ${tidyBest(s)} secondes d’avance sur le goûter. Marius parle d’un « moment de silence très beau, et très court ». Il a duré le temps d’une brioche.` },
   { id: 'serie-capucine', img: 'portraits/star8', weight: 4, when: (s) => bestStreak(s) >= 18, title: (s) => `${bestStreak(s)} creux de suite : Capucine, onze ans, exige un recomptage`, lead: () => 'La championne conteste, trépigne, puis demande des conseils. « Ce n’est pas pour moi, c’est pour une amie. » L’amie n’a pas été retrouvée.' },
 ]

@@ -7,7 +7,6 @@ import type { Engine } from '../../game/engine'
 import { sfx } from '../audio'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
-import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
 
@@ -84,14 +83,5 @@ export function SkyCall({ engine: e }: { engine: Engine }) {
         {fr(wait ? `${WHO} nettoie les lentilles. Prochaine séance ${wait === 1 ? 'demain' : `dans ${wait} jours`}.` : 'Une vraie constellation à retrouver, étoile par étoile. Jusqu’à 4 gemmes.')}</p>
       {!wait && <button className="btn gold" onClick={() => { haptic('light'); e.openSky() }}>Lever la tête</button>}
     </div>
-  )
-}
-/** Dans l'onglet Vie, les soirs de séance. */
-export function SkyCard({ engine: e }: { engine: Engine }) {
-  return (
-    <section className="dog">
-      <div className="dog-head"><img src={contentImg('histoires/telescope')} alt="" /><div><h3>La séance du ciel</h3><p>{fr(`${WHO} ouvre la coupole. Une constellation se cache parmi les étoiles.`)}</p></div></div>
-      <button className="btn gold wide" onClick={() => { haptic('light'); e.openSky() }}>Lever la tête</button>
-    </section>
   )
 }

@@ -14,6 +14,7 @@ export const BRAVOS: Record<string, string> = {
   ciel6: 'Six constellations. Tu lèves la tête si souvent qu’Aïssatou t’a commandé une minerve.',
   sauts12: 'Douze tours complets. Yolande a dû racheter un cahier, le premier faisait de l’écho.',
   rappel20: 'Vingt phrases rejouées. Cyprien compte maintenant jusqu’à trois, pour toi.',
+  range24: 'Vingt-quatre objets rangés. Marius a posé une plaque sur le coffre. Elle a disparu dedans.',
   enquetes3: 'Trois affaires résolues. Hippolyte te prête sa loupe, une heure par jour.',
   accueil5: 'Cinq stars reçues comme en famille. Elles se passent ton adresse, et ta recette de café.',
   tournee3: 'Trois cartes pleines. Il a fallu recharger le tampon, et le stagiaire.',

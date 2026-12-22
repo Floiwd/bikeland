@@ -46,6 +46,7 @@ export const HANDBOOK: HelpPage[] = [
     ['La séance du ciel', 'Tous les trois jours, à l’observatoire : retrouve une vraie constellation parmi les étoiles.'],
     ['Le grand saut', 'Tous les trois jours, à l’airbag : appuie au bord, garde le doigt pour tourner, lâche bien droit.'],
     ['Le rappel', 'Tous les trois jours, à la scène de concert : écoute les notes et rejoue-les dans l’ordre.'],
+    ['Le grand rangement', 'Tous les trois jours, au parc enfants : retrouve huit objets dans l’herbe avant le goûter.'],
     ['En rythme', 'Une fois par jour, sur la fiche du pumptrack : crie « Pousse ! » quand l’élève passe dans un creux.'],
     ['La frise', 'Une fois par jour, sur la fiche du musée : range trois vraies dates de l’histoire du vélo.'],
     ['La descente à fond', 'Après trois sans-faute : neuf secondes par passage, et un sans-faute compte double pour la piste.'],
