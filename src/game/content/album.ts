@@ -42,7 +42,8 @@ import { letterImg } from './letters'
 import { REGULARS, storyDone } from './regulars'
 import { NOTES, noteSent, who } from './littleNotes'
 import { LISTENERS, convinced } from './tailored'
-import { HERE, found } from './surprises'
+import { HERE, found, tagsRead } from './surprises'
+import { TAGS } from './tags'
 import { PODIUM_NOTES, podiumImg, podiums } from './podiums'
 import { FORMATS } from './races'
 import { TRIPS, tripRank } from './trips'
@@ -120,6 +121,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'surprises', name: 'Posé là', found: (s, k) => found(s, k),
     note: 'Un jour sur deux, vers 10 h, quelque chose attend au bord d’une piste. Cherche sur la carte et touche l’objet.',
     items: HERE.map((x) => ({ key: x.id, name: x.name, img: 'surprises/' + x.id, hint: x.world ? 'Seulement sur cette montagne' : 'Au bord d’une piste', back: `${x.found} ${x.after}` })),
+  },
+  {
+    id: 'etiquettes', name: 'Qui pose tout ça ?', found: (s, k) => tagsRead(s) > Number(k),
+    note: 'Quand tous les objets posés au bord des pistes sont trouvés, ils reviennent avec une étiquette.',
+    items: TAGS.map((x, i) => ({ key: String(i), name: x.name, img: 'surprises/' + HERE[i].id, hint: `Étiquette ${i + 1} sur ${TAGS.length}`, back: x.text })),
   },
   {
     id: 'visites', name: 'Chez les repreneurs', found: (s, k) => visited(s, k),
