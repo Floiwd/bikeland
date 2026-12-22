@@ -6,6 +6,8 @@ import { Sheet } from '../common/Sheet'
 import { ManagerTraining, StoreBuilding } from './Progression'
 import { PBar } from '../common/PBar'
 
+const num = (v: number) => v.toLocaleString('fr-FR')
+
 export function BuildingSheet({ id }: { id: BuildingId }) {
   const e = useEngine()
   const s = e.state
@@ -32,7 +34,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           <button className="btn gold" disabled={bs.pending < 1} onClick={() => e.collect(id)}>Récolter</button>
         </div>
       )}
-      <ul className="upgrades">
+      <ul className="rows">
         {def.upgrades.map((u) => {
           const lvl = bs.levels[u.id]
           const max = lvl >= u.costs.length
@@ -42,8 +44,10 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
               <img src={icon('upgrade')} alt="" />
               <div className="grow">
                 <b>{u.name}</b>
-                <span className="muted">{u.values[lvl]}{u.unit}{!max && <> → <b className="up">{u.values[lvl + 1]}{u.unit}</b></>}</span>
-                <span className="dots">{u.costs.map((_, i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</span>
+                <span className="muted">{num(u.values[lvl])}{u.unit}{!max && <> → <b className="up">{num(u.values[lvl + 1])}{u.unit}</b></>}</span>
+                {u.costs.length <= 5
+                  ? <span className="dots">{u.costs.map((_, i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</span>
+                  : <span className="lvl-bar"><PBar v={lvl / u.costs.length} /><em>{lvl}/{u.costs.length}</em></span>}
               </div>
               <button className="btn green" disabled={max || s.money < cost} onClick={() => e.buyUpgrade(id, u.id)}>{max ? 'Max' : eur(cost)}</button>
             </li>

@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+import { newGame, type Rider } from '../game/state'
+import { missingNeeds, queues, whereabouts } from './flow'
+import { eur } from './money'
+
+const plain = (s: string) => s.replace(/\s/g, ' ')
+const rider = (id: number, p: Partial<Rider>): Rider => ({
+  id, kind: 'debutant', phase: 'toCaisse', x: 0, y: 0, path: [], pathLen: 0, dist: 0, speed: 0, timer: 0, runsLeft: 1,
+  needs: [], rents: false, half: false, sat: 70, lane: 0, cur: 0, tx: 0, ty: 0, ...p,
+})
+
+describe('montants', () => {
+  it('reste exact sous le million et passe en format court au-delà', () => {
+    expect(plain(eur(0))).toBe('0 €')
+    expect(plain(eur(999_999.9))).toBe('999 999 €')
+    expect(plain(eur(1_000_000))).toBe('1 M€')
+    expect(plain(eur(12_480_000))).toBe('12,48 M€')
+    expect(plain(eur(3_400_000_000))).toBe('3,4 Md€')
+  })
+  it("n'affiche jamais plus que la somme réelle", () => {
+    expect(plain(eur(1_999_999))).toBe('1,99 M€')
+  })
+})
+
+describe('flux des riders', () => {
+  it("mesure l'attente réelle à la caisse", () => {
+    const s = newGame()
+    s.riders = [1, 2, 3, 4, 5, 6].map((id) => rider(id, { phase: 'queueCaisse', timer: id * 2 }))
+    s.caisseQueue = s.riders.map((r) => r.id)
+    const c = queues(s)[0]
+    expect(c.waiting).toBe(6)
+    expect(c.wait).toBe(7)
+    expect(c.load).toBeCloseTo(1.5) // un seul guichet : saturé
+  })
+  it('signale un besoin sans bâtiment, mais plus dès que le chantier est lancé', () => {
+    const s = newGame()
+    s.riders = [rider(1, { needs: ['pause', 'pause'] }), rider(2, { needs: ['pause'] })]
+    expect(missingNeeds(s)).toMatchObject([{ building: 'cafe', count: 2 }])
+    s.lots['l-centre'] = { owned: true, building: 'cafe', buildLeft: 10 }
+    expect(missingNeeds(s)).toEqual([])
+  })
+  it('range chaque rider dans une seule étape', () => {
+    const s = newGame()
+    s.riders = (['toCaisse', 'atCaisse', 'inNavette', 'riding', 'atService', 'toParking'] as const).map((phase, id) => rider(id, { phase }))
+    expect(whereabouts(s)).toEqual({ arrivent: 1, attendent: 1, montent: 1, roulent: 1, services: 1, repartent: 1 })
+  })
+})

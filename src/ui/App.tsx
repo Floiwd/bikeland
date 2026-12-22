@@ -1,111 +1,55 @@
-import { useState } from 'react'
-import { LEVEL_XP, MONTHS, WEATHER, levelOf } from '../game/data'
-import { claimable } from '../game/objectives'
-import { trophiesReady } from '../game/progress'
-import { STARS } from '../game/events'
-import * as sim from '../game/sim'
+import { APP_ICON } from './format'
 import { useEngine } from './context'
-import { icon, eur, clock, WEATHER_ICON, satIcon } from './format'
 import { GameCanvas } from './GameCanvas'
-import { NavBtn } from './hud/NavBtn'
-import { MoneyChip } from './hud/MoneyChip'
-import { Toast, ComboPop, Banner } from './hud/Notifications'
+import { closePanel, usePanel } from './panels'
+import { Hud } from './hud/Hud'
+import { NavBar } from './hud/NavBar'
+import { Tracker } from './hud/Tracker'
+import { Banner, ComboPop, Toast } from './hud/Notifications'
 import { DayEnd } from './hud/DayEnd'
+import { Welcome } from './hud/Welcome'
+import { Tutorial, useTutorial } from './hud/Tutorial'
 import { ElementWheel } from './sheets/ElementWheel'
 import { BuildingSheet } from './sheets/BuildingSheet'
-import { LotSheet, ConstruireSheet } from './sheets/LotSheet'
+import { ConstruireSheet, LotSheet } from './sheets/LotSheet'
 import { PisteSheet, PistesSheet } from './sheets/PistesSheet'
-import { ForfaitsSheet } from './sheets/ForfaitsSheet'
-import { BilanSheet } from './sheets/BilanSheet'
+import { GestionSheet } from './sheets/GestionSheet'
 import { ObjectifsSheet } from './sheets/ObjectifsSheet'
-import { EventsSheet } from './sheets/EventsSheet'
 import { MenuSheet } from './sheets/MenuSheet'
-
-export type Panel = null | 'construire' | 'pistes' | 'forfaits' | 'bilan' | 'objectifs' | 'menu' | 'events'
 
 export default function App() {
   const e = useEngine()
   const s = e.state
-  const [panel, setPanel] = useState<Panel>(null)
+  const { panel } = usePanel()
   const sel = e.selection
-  const open = (p: Panel) => { e.select(null); setPanel(panel === p ? null : p) }
-  const close = () => setPanel(null)
-  const lvl = levelOf(s.xp)
-  const lo = LEVEL_XP[lvl - 1] ?? 0
-  const hi = LEVEL_XP[lvl] ?? lo + 1
-  const pct = Math.min(1, (s.xp - lo) / (hi - lo))
-  const ev = sim.eventDef(s)
-  const nObj = claimable(s) + (s.daily?.done && !s.daily.claimed ? 1 : 0) + trophiesReady(s)
+  const free = !sel && !panel
+  const teaching = useTutorial()
 
   return (
     <div className="app">
       <GameCanvas />
-
-      <header className="hud">
-        <div className="hud-row">
-          <MoneyChip money={s.money} />
-          <button className="chip gems" onClick={() => open('forfaits')}><img src={icon('gemme')} alt="" />{s.gems}</button>
-          <button className="level" onClick={() => open('objectifs')} aria-label={`Niveau ${lvl}`}
-            style={{ background: `conic-gradient(var(--accent) ${pct * 360}deg, rgba(255,255,255,.35) 0)` }}>
-            <span>{lvl}</span>
-          </button>
-        </div>
-        <div className="hud-row small">
-          <div className="chip"><img src={icon(WEATHER_ICON[s.weather])} alt={WEATHER[s.weather].name} />{MONTHS[sim.monthIndex(s)]} · J{s.day}</div>
-          <div className="chip"><img src={icon('horloge')} alt="" />{clock(s.time)}</div>
-          <div className="chip"><img src={satIcon(s.reputation)} alt="Satisfaction" />{Math.round(s.reputation)} %</div>
-          <div className="chip"><img src={icon('riders')} alt="Riders" />{sim.visitors(s)}</div>
-          <button className="chip speed" onClick={() => e.setSpeed(e.speed === 1 ? 2 : e.speed === 2 ? 4 : 1)}>×{e.speed}</button>
-        </div>
-        {(ev || s.boost > 0 || sim.competToday(s) || s.starToday) && (
-          <div className="hud-row small">
-            {sim.competToday(s) && <div className="tagchip compet">Jour de course !</div>}
-            {s.starToday && <div className="tagchip star">Star : {STARS.find((x) => x.id === s.starToday)?.name}</div>}
-            {ev && <div className="tagchip event">{ev.name}</div>}
-            {s.boost > 0 && <div className="tagchip boost">Campagne pub · {s.boost} j</div>}
-          </div>
-        )}
-      </header>
-
-      <nav className="bar">
-        <NavBtn ic="construire" label="Construire" on={panel === 'construire'} onClick={() => open('construire')} />
-        <NavBtn ic="pistes" label="Pistes" on={panel === 'pistes'} onClick={() => open('pistes')} />
-        <NavBtn ic="forfait" label="Forfaits" on={panel === 'forfaits'} onClick={() => open('forfaits')} />
-        <NavBtn ic="competition" label="Courses" on={panel === 'events'} onClick={() => open('events')} badge={s.starToday && s.stars[s.starToday]?.day === s.totalDays ? 1 : 0} />
-        <NavBtn ic="bilan" label="Bilan" on={panel === 'bilan'} onClick={() => open('bilan')} />
-        <NavBtn ic="objectifs" label="Objectifs" on={panel === 'objectifs'} onClick={() => open('objectifs')} badge={nObj} />
-        <NavBtn ic="menu" label="Menu" on={panel === 'menu'} onClick={() => open('menu')} />
-      </nav>
+      <Hud />
+      {free && !teaching && s.dayOver <= 0 && <Tracker />}
+      <NavBar />
 
       {sel?.type === 'slot' && <ElementWheel sel={sel} />}
-      {sel?.type === 'building' && <BuildingSheet id={sel.id} />}
-      {sel?.type === 'piste' && <PisteSheet id={sel.pisteId} />}
-      {sel?.type === 'lot' && <LotSheet id={sel.lotId} />}
-      {!sel && panel === 'construire' && <ConstruireSheet onClose={close} />}
-      {!sel && panel === 'pistes' && <PistesSheet onClose={close} />}
-      {!sel && panel === 'forfaits' && <ForfaitsSheet onClose={close} />}
-      {!sel && panel === 'bilan' && <BilanSheet onClose={close} />}
-      {!sel && panel === 'events' && <EventsSheet onClose={close} />}
-      {!sel && panel === 'objectifs' && <ObjectifsSheet onClose={close} />}
-      {!sel && panel === 'menu' && <MenuSheet onClose={close} />}
+      {sel?.type === 'building' && <BuildingSheet key={sel.id} id={sel.id} />}
+      {sel?.type === 'piste' && <PisteSheet key={sel.pisteId} id={sel.pisteId} />}
+      {sel?.type === 'lot' && <LotSheet key={sel.lotId} id={sel.lotId} />}
+      {!sel && panel === 'construire' && <ConstruireSheet onClose={closePanel} />}
+      {!sel && panel === 'pistes' && <PistesSheet onClose={closePanel} />}
+      {!sel && panel === 'gestion' && <GestionSheet />}
+      {!sel && panel === 'objectifs' && <ObjectifsSheet onClose={closePanel} />}
+      {!sel && panel === 'menu' && <MenuSheet onClose={closePanel} />}
 
-      {s.dayOver > 0 && s.lastDay && <DayEnd />}
-
-      {e.welcome && (
-        <div className="modal">
-          <div className="card">
-            <img className="card-ico" src={icon('gerant')} alt="" />
-            <h2>Bon retour !</h2>
-            <p>Pendant ton absence ({Math.round(e.welcome.seconds / 60)} min), tes gérants ont encaissé</p>
-            <p className="big">{eur(e.welcome.gain)}</p>
-            <button className="btn gold wide" onClick={() => e.dismissWelcome()}>Récupérer</button>
-          </div>
-        </div>
-      )}
+      {free && s.dayOver > 0 && s.lastDay && <DayEnd />}
+      <Tutorial />
+      <Welcome />
 
       <ComboPop />
       <Banner />
       <Toast />
+      <div className="rotate"><img src={APP_ICON} alt="" /><b>Tourne ton téléphone</b><span>BikeLand se joue en portrait.</span></div>
     </div>
   )
 }
