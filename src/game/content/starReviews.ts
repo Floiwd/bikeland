@@ -2,6 +2,7 @@
 import { PISTES } from '../data'
 import type { GameState } from '../state'
 import { pisteCombos, pisteFun } from '../sim'
+import { MORE_VOICES } from './starReviews2'
 
 type Line = (piste: string, combo: string) => string
 interface Voice { worn: Line[]; great: Line[]; good: Line[]; meh: Line[]; combo: Line[] }
@@ -106,15 +107,19 @@ export const VOICES: Record<string, Voice> = {
 }
 
 export function starReview(s: GameState, star: string, rnd: () => number = Math.random): { text: string; good: boolean } {
-  const pick = (l: Line[]) => l[Math.min(l.length - 1, Math.floor(rnd() * l.length))]
-  const v = VOICES[star] ?? VOICES.star1
+  const id = VOICES[star] ? star : 'star1', v = VOICES[id], more = MORE_VOICES[id], last = s.stars[id]?.review
+  /** Une phrase au hasard, jamais celle de sa visite précédente. */
+  const pick = (l: Line[], extra: readonly string[], p: string, c = '') => {
+    const all = [...l.map((f) => f(p, c)), ...extra.map((t) => t.replace('{p}', p))], fresh = all.filter((t) => t !== last), from = fresh.length ? fresh : all
+    return from[Math.min(from.length - 1, Math.floor(rnd() * from.length))]
+  }
   const open = PISTES.filter((p) => s.pistes[p.id].open)
   const best = open.reduce((a, p) => (pisteFun(s, p.id) > pisteFun(s, a.id) ? p : a), open[0])
   const worst = open.reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a), open[0])
   const fun = pisteFun(s, best.id)
-  if (s.pistes[worst.id].cond < 50) return { text: pick(v.worn)(worst.name, ''), good: false }
-  if (fun < 30) return { text: pick(v.meh)(best.name, ''), good: false }
+  if (s.pistes[worst.id].cond < 50) return { text: pick(v.worn, more.worn, worst.name), good: false }
+  if (fun < 30) return { text: pick(v.meh, [more.meh], best.name), good: false }
   const combos = pisteCombos(s, best.id).filter((c) => c.at !== undefined && !c.name.startsWith('Rythme')).sort((a, b) => b.bonus - a.bonus)
-  if (combos.length && rnd() < 0.35) return { text: pick(v.combo)(best.name, combos[0].name), good: true }
-  return { text: pick(fun >= 60 ? v.great : v.good)(best.name, ''), good: true }
+  if (combos.length && rnd() < 0.35) return { text: pick(v.combo, [], best.name, combos[0].name), good: true }
+  return { text: fun >= 60 ? pick(v.great, more.great, best.name) : pick(v.good, more.good, best.name), good: true }
 }
