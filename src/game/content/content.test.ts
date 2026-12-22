@@ -302,6 +302,9 @@ describe('décisions', () => {
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
     for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff && !d.deed && !d.trip) expect(linked.has(d.id), d.id).toBe(true)
   })
+  it('chaque bâtiment qu’on construit amène au moins une décision', () => {
+    for (const b of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) if (b !== 'caisse') expect(DILEMMAS.some((d) => d.needs === b && !d.followUp), b).toBe(true)
+  })
   it('chaque issue s’applique sans casser l’état', () => {
     for (const d of DILEMMAS) d.choices.forEach((c, i) => {
       for (const rnd of [0, 0.999]) {

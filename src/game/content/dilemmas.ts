@@ -5,6 +5,7 @@ import { isBuilt, monthIndex, parkLevel } from '../sim'
 import { STORY_LENGTH, addJournal, count } from './state'
 import { souvenirOf, type Souvenir } from './souvenirs'
 import { BUILDING_DILEMMAS } from './buildingDilemmas'
+import { MORE_BUILDING_DILEMMAS } from './buildingDilemmas2'
 import { TRAIL_DILEMMAS } from './trailDilemmas'
 import { MOUNTAIN_SAGAS } from './mountainSagas'
 import { LONG_DILEMMAS } from './longDilemmas'
@@ -326,7 +327,7 @@ export const DILEMMAS: Dilemma[] = [
       { label: 'Vendre des tee-shirts « J’ai survécu »', text: 'Rupture de stock en deux heures.', out: { money: 0.25 }, risk: { chance: 0.3, text: 'Mauvais goût, disent certains. Il reste quatre cartons.', out: { money: -0.1, rep: -2 } } },
     ],
   },
-  ...BUILDING_DILEMMAS, ...TRAIL_DILEMMAS, ...MOUNTAIN_SAGAS,
+  ...BUILDING_DILEMMAS, ...MORE_BUILDING_DILEMMAS, ...TRAIL_DILEMMAS, ...MOUNTAIN_SAGAS,
   ...LONG_DILEMMAS,
   ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS,
   ...PENPAL_DILEMMAS, ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, ...DEED_DILEMMAS, ...TRIP_DILEMMAS, NAME_DILEMMA,
