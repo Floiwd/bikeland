@@ -51,6 +51,7 @@ import { PLAQUES, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwP
 import { CLIENTS, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClients } from './clients'
 import { eventEffects, eventText } from './eventEffects'
 import { crowdReasons } from './crowdReasons'
+import { MORE_BULLETIN, MORE_TILL } from './daily2'
 import { COMPLAINTS, NOTHING_WRONG, complaint } from './complaints'
 import { COURSES, COURSE_WORDS, courseDone, courseWord, nextCourse } from './courses'
 import { MATTER, WORKS, workDone, workName } from './reinforce'
@@ -2421,11 +2422,13 @@ describe('titres des trophées', () => {
 describe('bulletin et caisse', () => {
   it('chaque montagne a son bulletin pour chaque temps, et la caisse suit le prix', () => {
     const lines = Object.values(BULLETIN).flatMap((p) => Object.values(p.says).flatMap((w) => { expect(files.has(img(w.img)), w.img).toBe(true); return w.lines }))
-    expect(new Set(lines).size).toBe(36)
+    const more = [...Object.values(MORE_BULLETIN).flatMap((x) => Object.values(x).flat()), ...Object.values(MORE_TILL).flat()]
+    expect(new Set([...lines, ...more]).size).toBe(36 + 36 + 12)
+    for (const t of more) expect(t.length, t).toBeLessThanOrEqual(110)
     const s = newGame()
-    for (const w of Object.keys(WEATHER) as (keyof typeof WEATHER)[]) { s.forecast = w; expect(BULLETIN.ile.says[w].lines).toContain(bulletin(s, 'ile').line) }
+    for (const w of Object.keys(WEATHER) as (keyof typeof WEATHER)[]) { s.forecast = w; const all = [...BULLETIN.ile.says[w].lines, ...MORE_BULLETIN.ile[w]]; expect(new Set(all.map((_, i) => { s.totalDays = i; return bulletin(s, 'ile').line }))).toEqual(new Set(all)) }
     const fair = sim.fairPrice(s)
-    for (const [d, mood] of [[-6, 'bas'], [0, 'juste'], [6, 'haut']] as const) { s.price = fair + d; expect(priceMood(s)).toBe(mood); expect(TILL_TALK[mood]).toContain(tillTalk(s)) }
+    for (const [d, mood] of [[-6, 'bas'], [0, 'juste'], [6, 'haut']] as const) { s.price = fair + d; expect(priceMood(s)).toBe(mood); expect([...TILL_TALK[mood], ...MORE_TILL[mood]]).toContain(tillTalk(s)) }
   })
 })
 
@@ -3067,7 +3070,7 @@ describe('réclamations', () => {
     const services = Object.values(BUILDINGS).filter((b) => b.service)
     const keys = ['chute', 'prix', 'meteo', 'ennui', 'file:caisse', 'file:navette', ...new Set(PISTES.filter((p) => p.lift).map((p) => 'file:' + p.lift)),
       ...services.filter((b) => b.service!.missing > 0).map((b) => 'manque:' + b.id), ...services.map((b) => 'complet:' + b.id)]
-    for (const k of keys) expect(COMPLAINTS[k]?.length, k).toBe(3)
+    for (const k of keys) expect(COMPLAINTS[k]?.length, k).toBe(6)
     const all = [...Object.values(COMPLAINTS).flat(), ...NOTHING_WRONG]
     expect(new Set(all).size).toBe(all.length)
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(100)
