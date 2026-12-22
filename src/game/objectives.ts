@@ -1,6 +1,7 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
 import { excusesHeard } from './content/excuses'
 import { species } from './content/animals'
+import { nightsSeen } from './content/nights'
 import { autographs } from './content/autographs'
 import { learned } from './content/dog'
 import { posters } from './content/festival'
@@ -115,6 +116,8 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'voyages6', title: 'Envoie le minibus du club vers 6 destinations', progress: (s) => [Math.min(6, tripsSeen(s)), 6], money: 60000, gems: 20 },
   { id: 'affiche1', title: 'Réussis une fête du parc : 3 bons choix sur 3', progress: (s) => [Math.min(1, posters(s).length), 1], money: 40000, gems: 15 },
   { id: 'eleves3', title: 'Mène 3 élèves jusqu’au diplôme', progress: (s) => [Math.min(3, graduates(s).length), 3], money: 60000, gems: 25 },
+  { id: 'animaux10', title: 'Photographie 10 espèces d’une même montagne', progress: (s) => [Math.min(10, species(s).length), 10], money: 70000, gems: 25 },
+  { id: 'nuits10', title: 'Vis 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsSeen(s)), 10], money: 70000, gems: 25 },
   { id: 'eleves5', title: 'Mène tes 5 élèves jusqu’au diplôme', progress: (s) => [graduates(s).length, PUPILS.length], money: 150000, gems: 35 },
   { id: 'guide3', title: 'Obtiens 3 sapins au Guide des Sentiers', progress: counter('guide:record', 3), money: 60000, gems: 30 },
   { id: 'dedicaces9', title: 'Fais signer 9 coureurs après une course', progress: (s) => [Math.min(9, autographs(s).length), 9], money: 40000, gems: 20 },
