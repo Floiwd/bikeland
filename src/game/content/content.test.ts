@@ -91,6 +91,7 @@ import { MARTHE_DILEMMAS } from './martheDilemmas'
 import { TRACE_DILEMMAS } from './traceDilemmas'
 import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
+import { ECHO_DILEMMAS, FAR_FIRSTS, ISLET_DILEMMAS } from './farStories'
 import { HOLE_DILEMMAS } from './holeDilemmas'
 import { recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
@@ -346,7 +347,7 @@ describe('décisions', () => {
     }
   })
   it('les histoires à embranchements vont toujours jusqu’au bout, quels que soient les choix', () => {
-    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']]] as const) {
+    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']], [ECHO_DILEMMAS, 'reponse1', 5, ['reponse5a', 'reponse5b']], [ISLET_DILEMMAS, 'ilot1', 5, ['ilot5a', 'ilot5b']]] as const) {
       const ends = new Set<string>(), met = new Set<string>()
       const walk = (id: string, steps: number) => {
         met.add(id)
@@ -390,6 +391,7 @@ describe('décisions', () => {
   it('les grandes histoires se relisent en entier, sans dévoiler la suite', () => {
     expect(TALES.filter((t) => !t.world).map((t) => t.first)).toEqual(LONG_STORIES)
     for (const t of TALES) expect(dilemmaById(t.first), t.first).toBeDefined()
+    for (const id of FAR_FIRSTS) expect(TALES.find((t) => t.first === id)?.world, id).toBe(dilemmaById(id)!.world![0])
     const s = newGame(), c = s.content, t = TALES.find((x) => x.first === 'pret1')!
     s.money = 1e6
     const play = (id: string, choice: number) => { c.dilemma = id; c.seen[id] = s.totalDays; resolveDilemma(s, choice, 0.99); s.totalDays += 4 }

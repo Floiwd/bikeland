@@ -105,6 +105,20 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'Le préposé aux cailloux m’a rendu le mien. Il ne le trouvait pas assez rond.',
     'Je freine avant le virage. Pas par prudence : elle regarde.',
   ],
+  opal: [
+    'Mon fils a dit un secret au canyon. Opal l’a gardé. Elle me l’a crié.',
+    'À seize heures, on fait silence. C’est l’heure de son thermos.',
+    'J’ai apporté du sucre, au cas où. On m’a dit de viser l’autre bord.',
+    'Elle connaît mon prénom, mon genou et mon temps de descente. Je ne l’ai jamais vue de près.',
+    'La navette fredonne une chanson avec un âne. Je l’ai dans la tête depuis ce matin.',
+  ],
+  ilot: [
+    'Les pêcheurs m’ont vendu un poisson et une chambre à air. C’est pratique, ici.',
+    'Je tourne en rond depuis une heure. C’est exactement ce que je voulais.',
+    'Une dame du nord et une dame du sud m’ont appris à pomper. Elles n’étaient pas d’accord.',
+    'J’ai vu une chèvre près du parking. J’ai préféré ne rien dire.',
+    'Rosalie m’a montré son frein. Elle en est très fière.',
+  ],
   trou: [
     'Le cuisinier compte ses cuillères deux fois par jour. Il en a une de trop, maintenant.',
     'Chez moi, un trou, c’est un trou. Ici, il a un planning et une boîte à idées.',

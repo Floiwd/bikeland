@@ -141,6 +141,22 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'Contrôlé par une inspectrice de la taille de ma roue avant. Contrôle réussi. J’ai le tampon sur la main.' },
     { stars: 4, text: 'Une enfant m’a noté sept sur dix en politesse. J’ai demandé une deuxième chance. Elle est très juste.' },
   ], une: { title: 'Notre journal noté par Margaux : peut mieux faire', img: 'histoires/fillette', lead: 'L’inspectrice des bosses a relu notre dernier numéro au crayon rouge. Elle juge les mots croisés solides, et le rédacteur en chef un peu bavard.' } },
+  { id: 'opal', when: (s) => s.content.seen.reponse5a !== undefined || s.content.seen.reponse5b !== undefined, talk: [
+    'J’ai crié « ohé ». Opal m’a demandé si j’avais mangé.',
+    'Chez moi aussi, il y a un écho. Il n’a aucune conversation.',
+    'Opal m’a dit de moins freiner. À quatre cents mètres, elle l’avait entendu.',
+  ], reviews: [
+    { stars: 5, text: 'J’ai crié au bord du vide, et le vide m’a donné la recette de sa tarte. Je reviendrai avec un carnet.' },
+    { stars: 5, text: 'Une dame de quatre-vingt-quatre ans m’a félicité depuis l’autre bord. J’ai refait la piste exprès.' },
+  ], une: { title: 'Le canyon a répondu, et il s’appelle Opal', img: 'histoires/falaise', lead: 'Notre reporter a crié ses questions pendant une heure. Les réponses étaient claires, polies, et souvent plus courtes que les questions.' } },
+  { id: 'ilot', when: (s) => s.content.seen.ilot5a !== undefined || s.content.seen.ilot5b !== undefined, talk: [
+    'Heiata et Rosalie m’ont doublé. Elles se tenaient la main.',
+    'Ma mère a soixante-huit ans. Elle vient de me demander comment on freine.',
+    'J’ai demandé où était passée la chèvre. Tout le monde a regardé ailleurs.',
+  ], reviews: [
+    { stars: 5, text: 'J’ai appris à rouler à cinquante ans, dans un rond de sable, encouragé par deux villages. Il n’est jamais trop jeudi.' },
+    { stars: 5, text: 'On m’a offert des mangues, une rustine en forme de poisson, et aucune explication. Séjour parfait.' },
+  ], une: { title: 'Le nord et le sud se reparlent, grâce à un frein', img: 'histoires/pirogue', lead: 'Quarante ans de silence, une chèvre et un vélo de vingt-six pouces. Notre rédaction a tout vérifié, sauf la chèvre, restée injoignable.' } },
   { id: 'trou', when: (s) => s.content.seen.trou5a !== undefined || s.content.seen.trou5b !== undefined, talk: [
     'J’ai demandé où menait ce trou. On m’a dit « loin ». On m’a tendu une cuillère.',
     'Félix m’a expliqué la Terre. C’est rond, c’est grand, et il y a des gens qu’on aime de l’autre côté.',
