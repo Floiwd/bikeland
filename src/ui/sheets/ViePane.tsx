@@ -41,7 +41,7 @@ export function ViePane() {
       {order.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
       {empty && <div className="event-box with-scene calm"><img src={contentImg('histoires/carnet')} alt="" /><p><b>Une page blanche</b> · Les premières histoires du parc s’écriront ici : avis des visiteurs, gazette, rencontres.</p></div>}
       <Crew engine={e} />
-      <Gazette s={s} />
+      <Gazette engine={e} />
       <FormerParks s={s} />
       <Guestbook s={s} />
       <Journal s={s} />

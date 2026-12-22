@@ -20,6 +20,7 @@ import { BANTER, BANTER_EVERY, overhear, overheard } from './banter'
 import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from './trailnames'
 import { FIRST_DAYS, FIRST_MOMENTS, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
+import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { AHEAD, PLACE, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
@@ -1922,5 +1923,24 @@ describe('phrases des riders', () => {
     expect(thoughtsOf(s, r)).toContain(AHEAD.tunnel[0])
     r.dist = 100
     expect(thoughtsOf(s, r).some((t) => t.includes('un peu sage'))).toBe(false)
+  })
+})
+
+describe('réponses aux petites annonces', () => {
+  it('chaque annonce a deux réponses, une seule fois par édition', () => {
+    expect(REPLIES).toHaveLength(ADS.length)
+    const s = newGame(), gems = s.gems
+    expect(sendReply(s, 0)).toBe(false)
+    s.day = 8
+    s.totalDays = 8
+    s.history = [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, revenue: 900, riders: 30, sat: 70 }))
+    s.content.gazette = [writeGazette(s, () => 0.5)!]
+    const g = s.content.gazette[0]
+    expect(canReply(s, g)).toHaveLength(2)
+    expect(sendReply(s, 5)).toBe(false)
+    expect(sendReply(s, 1)).toBe(true)
+    expect(sendReply(s, 0)).toBe(false)
+    expect(replied(s, g)).toBe(REPLIES[ADS.indexOf(g.ad)][1])
+    expect(s.gems).toBe(gems + REPLY_GEMS)
   })
 })
