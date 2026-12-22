@@ -864,6 +864,90 @@
     0.648
    ]
   },
+  "rondin": {
+   "file": "rondin.png",
+   "hd": "hd/rondin.png",
+   "w": 76,
+   "h": 54,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.5
+   ]
+  },
+  "bol": {
+   "file": "bol.png",
+   "hd": "hd/bol.png",
+   "w": 76,
+   "h": 54,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.5
+   ]
+  },
+  "quarter": {
+   "file": "quarter.png",
+   "hd": "hd/quarter.png",
+   "w": 76,
+   "h": 62,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.565
+   ]
+  },
+  "dalle": {
+   "file": "dalle.png",
+   "hd": "hd/dalle.png",
+   "w": 76,
+   "h": 55,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.505
+   ]
+  },
+  "pont": {
+   "file": "pont.png",
+   "hd": "hd/pont.png",
+   "w": 76,
+   "h": 61,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.555
+   ]
+  },
+  "arete": {
+   "file": "arete.png",
+   "hd": "hd/arete.png",
+   "w": 76,
+   "h": 55,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "footCenter": [
+    0.5,
+    0.5
+   ]
+  },
   "spirale": {
    "file": "spirale.png",
    "hd": "hd/spirale.png",

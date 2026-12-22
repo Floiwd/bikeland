@@ -253,9 +253,10 @@ function sanitize(s: GameState, base: GameState) {
   for (const k of ['weather', 'forecast'] as const) if (!Object.hasOwn(WEATHER, s[k])) s[k] = base[k]
   if (!STARS.some((x) => x.id === s.starToday)) s.starToday = null
   for (const d of [s.today, s.lastDay]) if (d && (!d.woes || typeof d.woes !== 'object')) d.woes = {}
+  for (const d of [s.today, s.lastDay]) if (d) for (const k of ['riders', 'visits', 'forfaits', 'services', 'lost', 'satisfaction', 'xp'] as const) if (!Number.isFinite(d[k])) d[k] = 0
   s.time = num(s.time, base.time, OPEN_MIN)
   s.reputation = num(s.reputation, base.reputation, 0, 100)
-  if (!Array.isArray(s.history)) s.history = []
+  s.history = Array.isArray(s.history) ? s.history.filter((h) => h && [h.day, h.revenue, h.riders, h.sat].every(Number.isFinite)) : []
   if (!Array.isArray(s.news)) s.news = []
   if (!Array.isArray(s.bookings.offers) || !Array.isArray(s.bookings.accepted)) s.bookings = base.bookings
   for (const k of ['offers', 'accepted'] as const) s.bookings[k] = s.bookings[k].filter((b) => b && GROUPS.some((g) => g.id === b.type) && Number.isFinite(b.size) && Number.isFinite(b.price))

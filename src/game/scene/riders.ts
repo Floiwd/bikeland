@@ -41,6 +41,12 @@ const FEATURES: Record<string, Feature> = {
   escalier: { type: 'bump', h: 4, half: 24 },
   spirale: { type: 'wood', h: 17, half: 24 },
   rampe: { type: 'jump', h: 9, half: 34, trick: true, deck: 24 },
+  rondin: { type: 'wood', h: 9, half: 24 },
+  bol: { type: 'berm', h: 2, half: 24 },
+  quarter: { type: 'jump', h: 8, half: 32, trick: true, deck: 20 },
+  dalle: { type: 'roll', h: 12, half: 24 },
+  pont: { type: 'wood', h: 8, half: 24 },
+  arete: { type: 'jump', h: 22, half: 32, trick: true },
 }
 interface Spot extends Feature { rem: number; i: number }
 

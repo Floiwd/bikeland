@@ -5,10 +5,13 @@ import { PISTES } from '../../game/data'
 import type { Engine } from '../../game/engine'
 import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
 import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, raceAllowed, standings } from '../../game/content/races'
+import { markLabel, recordBoard } from '../../game/content/records'
 import { parkTeam, teamRider } from '../../game/content/team'
+import { Prono } from './Prono'
 import * as sim from '../../game/sim'
 import { eur, icon } from '../format'
 import { contentImg } from './img'
+import { fr } from './text'
 import './content.css'
 
 const pct = (n: number) => `${Math.round(n * 100)} %`
@@ -33,15 +36,17 @@ export function Races({ engine: e }: { engine: Engine }) {
   const champ = s.content.championship
   const table = standings(s)
   const team = parkTeam(s)
+  const board = recordBoard(s)
   return (
     <>
       <h3 className="section">Compétitions</h3>
-      {c ? (
+      {c ? (<>
         <div className="compet-card on">
           <b>{formatOf(c.format).name}, {COMPET_TIERS[c.tier].name.toLowerCase()}, sur {PISTES.find((p) => p.id === c.pisteId)?.name}</b>
-          <span className="muted">{sim.competToday(s) ? 'C’est aujourd’hui ! Départ des pros à 10 h, podium à 16 h.' : 'Prévue demain.'} Gains des sponsors estimés : {eur(sim.competPrize(s))}.</span>
+          <span className="muted">{sim.competToday(s) ? 'C’est aujourd’hui ! Départ des pros à 10 h, podium à 16 h.' : 'Prévue demain.'} Gains des sponsors estimés : {fr(eur(sim.competPrize(s)))}.</span>
         </div>
-      ) : cd > 0 ? (
+        <Prono engine={e} />
+      </>) : cd > 0 ? (
         <p className="muted">Les équipes récupèrent : prochaine course possible dans {cd} jour{cd > 1 ? 's' : ''}.</p>
       ) : (
         <>
@@ -110,6 +115,16 @@ export function Races({ engine: e }: { engine: Engine }) {
         <details className="help">
           <summary>Derniers résultats</summary>
           {champ.results.slice(0, 6).map((r, i) => <p key={i}><b>{r.format}, {r.piste}</b> (saison {r.year})<br />1. {r.podium[0]} · 2. {r.podium[1]} · 3. {r.podium[2]}{r.story && <><br /><span className="muted">{r.story}</span></>}</p>)}
+        </details>
+      )}
+      {board.length > 0 && (
+        <details className="help">
+          <summary>Records des pistes</summary>
+          {board.map((x) => (
+            <p key={x.piste.id}><b>{x.piste.name}</b>
+              {x.marks.map((m) => <span key={m.format}><br />{formatOf(m.format).name} : <b>{markLabel(m.format, m.value)}</b>, {m.name} (saison {m.year})</span>)}
+            </p>
+          ))}
         </details>
       )}
       {champ.palmares.length > 0 && (

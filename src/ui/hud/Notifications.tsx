@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { engine, useEngine } from '../context'
 import { useModalOpen } from '../panels'
 import { ART, icon } from '../format'
+import { fr } from '../content/text'
 
 type BannerMsg = NonNullable<typeof engine.banner>
 
@@ -55,7 +56,8 @@ export function Banner() {
   const next = () => setOut(true)
   useEffect(() => {
     if (!cur) return
-    const t = setTimeout(next, queue.length > 1 ? 2600 : 4200)
+    // le temps de lire : une lettre de groupe reste plus longtemps qu'une annonce courte
+    const t = setTimeout(next, Math.max(queue.length > 1 ? 2600 : 4200, Math.min(9000, cur.text.length * 40)))
     return () => clearTimeout(t)
   }, [cur, queue.length > 1])
   useEffect(() => {
@@ -68,8 +70,8 @@ export function Banner() {
   const portrait = cur.img?.startsWith('portraits')
   return (
     <div role="status"><button className={'banner' + (out ? ' out' : '')} key={cur.id + cur.title} onPointerDown={next} onClick={next}>
-      <img className={portrait ? 'portrait' : ''} src={cur.img ? (portrait ? `${ART}${cur.img}.png` : icon(cur.img)) : icon('trophee-or')} alt="" />
-      <span><b>{cur.title}</b><span>{cur.text}</span></span>
+      <img className={portrait ? 'portrait' : cur.img?.startsWith('histoires') ? 'scene' : ''} src={cur.img ? (cur.img.includes('/') ? `${ART}${cur.img}.png` : icon(cur.img)) : icon('trophee-or')} alt="" />
+      <span><b>{fr(cur.title)}</b><span>{fr(cur.text)}</span></span>
     </button></div>
   )
 }

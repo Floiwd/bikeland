@@ -32,7 +32,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'stagiaire', title: 'Le stagiaire de troisième', img: 'ico-calendrier', once: true, months: [0, 1, 6],
+    id: 'stagiaire', title: 'Le stagiaire de troisième', img: 'histoires/stagiaire', once: true, months: [0, 1, 6],
     text: 'Sacha, 14 ans, commence son stage d’observation. Il a déjà observé pendant une heure et s’ennuie beaucoup.',
     choices: [
       { label: 'Lui confier les réseaux du parc', text: 'Sa vidéo de la navette, montée sur de l’opéra, a été vue deux cent mille fois.', out: { demand: [18, 3], then: ['stagiaire2', 25] }, risk: { chance: 0.3, text: 'Il a filmé ta sieste. Trois cent mille vues.', out: { demand: [12, 2], rep: -2, then: ['stagiaire2', 25] } } },
@@ -72,7 +72,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'panneau', title: 'La faute d’orthographe', img: 'panneau',
+    id: 'panneau', title: 'La faute d’orthographe', img: 'histoires/panneau',
     text: 'Le nouveau panneau annonce « Piste réservée aux conffirmés ». Une institutrice t’a déjà écrit deux fois.',
     choices: [
       { label: 'Le refaire', cost: 0.04, text: 'L’institutrice t’envoie un bon point, un vrai, en carton.', out: { rep: 2 } },

@@ -26,7 +26,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'course-ornieres', title: 'La piste a souffert cette nuit', img: 'ico-upgrade-outils', priority: true, when: raceDay,
+    id: 'course-ornieres', title: 'La piste a souffert cette nuit', img: 'histoires/ornieres', priority: true, when: raceDay,
     text: 'À l’échauffement, deux coureurs signalent des ornières dans le virage du bas. Les juges te laissent décider.',
     choices: [
       { label: 'Retarder et réparer', cost: 0.1, text: 'Une heure de retard, dix pelles et une piste comme neuve. Les pros applaudissent les shapers.', out: { cond: 12, rep: 3 } },
