@@ -87,6 +87,7 @@ import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MAP, MONTHS, PISTE
 import { deserialize, newGame, serialize, type GameState } from '../state'
 import * as sim from '../sim'
 import { LOCAL_DILEMMAS } from './localDilemmas'
+import { MORE_SEQUELS } from './sequelDilemmas2'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { PENPAL_DILEMMAS } from './penpalDilemmas'
 import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
@@ -320,6 +321,14 @@ describe('décisions', () => {
     }
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
     for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff && !d.deed && !d.trip) expect(linked.has(d.id), d.id).toBe(true)
+  })
+  it('les suites lointaines arrivent des semaines après, jamais avant qu’on ait oublié', () => {
+    for (const d of MORE_SEQUELS) {
+      const from = DILEMMAS.flatMap((x) => x.choices.flatMap((c) => [c.out, c.risk?.out])).filter((o) => o?.then?.[0] === d.id)
+      expect(from.length, d.id).toBeGreaterThan(0)
+      for (const o of from) expect(o!.then![1], d.id).toBeGreaterThanOrEqual(20)
+      expect(d.text + d.choices.map((c) => c.label + c.text).join(), d.id).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/)
+    }
   })
   it('chaque bâtiment qu’on construit amène au moins une décision', () => {
     for (const b of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) if (b !== 'caisse') expect(DILEMMAS.some((d) => d.needs === b && !d.followUp), b).toBe(true)

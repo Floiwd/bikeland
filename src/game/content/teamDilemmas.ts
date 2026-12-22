@@ -11,7 +11,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     id: 'pelle', title: 'La pelle du chef', img: 'histoires/pelle', once: true, when: crew,
     text: 'La pelle préférée du chef shaper s’est cassée net. Il la tenait de son père, et il n’a pas dit un mot depuis ce matin.',
     choices: [
-      { label: 'La faire réparer', cost: 0.05, text: 'Le menuisier refait le manche à l’identique. Le chef creuse trois virages d’un trait, en sifflant.', out: { cond: 15, sat: [2, 3] } },
+      { label: 'La faire réparer', cost: 0.05, text: 'Le menuisier refait le manche à l’identique. Le chef creuse trois virages d’un trait, en sifflant.', out: { cond: 15, sat: [2, 3], then: ['pelle2', 36] } },
       { label: 'L’accrocher dans l’atelier', text: 'Avec une plaque à son nom. Le chef passe la saluer chaque matin, puis prend une pelle neuve.', out: { rep: 2, cond: 6 } },
     ],
   },

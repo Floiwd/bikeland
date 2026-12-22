@@ -32,7 +32,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     choices: [
       { label: 'Installer un arbre à cadenas', cost: 0.1, text: 'Un arbre en acier attend les amoureux au bout du pont. Le pont remonte de quatre centimètres.', out: { rep: 4, demand: [8, 5] } },
       { label: 'Tout couper à la pince', text: 'Un cadenas portait la date de 1987, trente ans avant le pont. Personne ne sait l’expliquer.', out: { rep: -2, sat: [-2, 2] } },
-      { label: 'Les fondre en cloche', cost: 0.05, text: 'La cloche sonne à l’entrée du pont quand un couple traverse. Elle sonne aussi pour les autres, elle n’est pas difficile.', out: { sat: [4, 5] } },
+      { label: 'Les fondre en cloche', cost: 0.05, text: 'La cloche sonne à l’entrée du pont quand un couple traverse. Elle sonne aussi pour les autres, elle n’est pas difficile.', out: { sat: [4, 5], then: ['cloche-pont2', 22] } },
     ],
   },
   {
@@ -79,8 +79,8 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     id: 'piste-tremplin', title: 'Le dernier de la file', img: 'histoires/peur', element: 'tremplin', once: true,
     text: 'Un petit garçon laisse passer tout le monde devant le petit tremplin. Cela fait deux heures. Son père propose de rentrer, il répond : « Encore un. »',
     choices: [
-      { label: 'Lui envoyer un moniteur', cost: 0.03, text: 'Ils regardent le tremplin ensemble, un long moment. Puis il y va. Dix centimètres. Il veut dormir ici.', out: { sat: [4, 4], rep: 2 } },
-      { label: 'Lui laisser le temps', text: 'À la fermeture, quand il n’y a plus personne, on entend un petit « tac », et un très grand cri.', out: { rep: 3 }, risk: { chance: 0.35, text: 'Il repart sans sauter. Le lendemain, il est le premier devant la grille.', out: { sat: [3, 2] } } },
+      { label: 'Lui envoyer un moniteur', cost: 0.03, text: 'Ils regardent le tremplin ensemble, un long moment. Puis il y va. Dix centimètres. Il veut dormir ici.', out: { sat: [4, 4], rep: 2, then: ['tremplin2', 20] } },
+      { label: 'Lui laisser le temps', text: 'À la fermeture, quand il n’y a plus personne, on entend un petit « tac », et un très grand cri.', out: { rep: 3, then: ['tremplin2', 20] }, risk: { chance: 0.35, text: 'Il repart sans sauter. Le lendemain, il est le premier devant la grille.', out: { sat: [3, 2] } } },
     ],
   },
   {
@@ -104,7 +104,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     text: 'La bascule grince, toujours la même note. Un musicien de passage assure que c’est un do dièse parfait et supplie de ne pas la graisser.',
     choices: [
       { label: 'La graisser', cost: 0.01, text: 'Silence. Le musicien enlève son chapeau. L’équipe, elle, dort enfin.', out: { cond: 6 } },
-      { label: 'La laisser chanter', text: 'Il enregistre un morceau entier avec elle. Elle est créditée « bascule, percussions et caractère ».', out: { rep: 2, demand: [7, 3] } },
+      { label: 'La laisser chanter', text: 'Il enregistre un morceau entier avec elle. Elle est créditée « bascule, percussions et caractère ».', out: { rep: 2, demand: [7, 3], then: ['bascule2', 28] } },
     ],
   },
   {
@@ -191,15 +191,15 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     id: 'piste-passerelle', title: 'Un troll sous la passerelle', img: 'histoires/scolaire', element: 'passerelle', once: true,
     text: 'Une classe refuse de traverser : il y aurait un troll dessous. La maîtresse a vérifié. Elle dit qu’elle n’a « presque rien » vu.',
     choices: [
-      { label: 'Négocier avec le troll', text: 'Il accepte un caillou par passage. Les enfants paient volontiers, et le tas dépasse déjà un mètre.', out: { sat: [4, 4], rep: 1 } },
-      { label: 'Déguiser un moniteur', cost: 0.03, text: 'Le troll sort, salue et demande l’heure. Vingt-six cris, vingt-six inscriptions pour l’an prochain.', out: { demand: [9, 4] } },
+      { label: 'Négocier avec le troll', text: 'Il accepte un caillou par passage. Les enfants paient volontiers, et le tas dépasse déjà un mètre.', out: { sat: [4, 4], rep: 1, then: ['troll2', 21] } },
+      { label: 'Déguiser un moniteur', cost: 0.03, text: 'Le troll sort, salue et demande l’heure. Vingt-six cris, vingt-six inscriptions pour l’an prochain.', out: { demand: [9, 4], then: ['troll2', 21] } },
     ],
   },
   {
     id: 'piste-table', title: 'Réservation pour quatre', img: 'histoires/banquet', element: 'table', once: true,
     text: 'Quelqu’un a pris le nom au sérieux. Une nappe, quatre couverts et un gratin attendent sur la table de saut.',
     choices: [
-      { label: 'Servir le dessert', cost: 0.02, text: 'Vingt minutes de pause, un gratin partagé en trente. Les sauts de l’après-midi sont plus bas, mais plus heureux.', out: { sat: [5, 3], rep: 1 } },
+      { label: 'Servir le dessert', cost: 0.02, text: 'Vingt minutes de pause, un gratin partagé en trente. Les sauts de l’après-midi sont plus bas, mais plus heureux.', out: { sat: [5, 3], rep: 1, then: ['gratin2', 28] } },
       { label: 'Montrer les vraies tables', text: 'Ils déménagent avec dignité. La nappe reste trois jours dans un arbre.', out: { sat: [1, 2] } },
     ],
   },
@@ -223,7 +223,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     id: 'piste-hip', title: 'La figure sans nom', img: 'histoires/tournage', element: 'hip', once: true,
     text: 'Sur le hip, une rideuse vient de poser une figure que personne n’a jamais vue. Même la caméra a l’air surprise. Il lui faut un nom.',
     choices: [
-      { label: 'La laisser choisir', text: 'Elle l’appelle « le Mercredi », parce que c’est mercredi. Samedi, tout le monde essaie un Mercredi.', out: { demand: [12, 4] } },
+      { label: 'La laisser choisir', text: 'Elle l’appelle « le Mercredi », parce que c’est mercredi. Samedi, tout le monde essaie un Mercredi.', out: { demand: [12, 4], then: ['mercredi2', 26] } },
       { label: 'Lui donner le nom du parc', text: 'Les commentateurs le prononcent mal dans quatre pays. C’est une forme de gloire.', out: { rep: 4 }, risk: { chance: 0.3, text: 'Un forum prouve que la figure existait en 1998. Le forum est très long.', out: { rep: 1 } } },
     ],
   },
@@ -231,7 +231,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     id: 'piste-escalier', title: 'Le facteur préfère l’escalier', img: 'histoires/vieuxbanc', element: 'escalier', once: true,
     text: 'L’escalier de granit était un raccourci bien avant les vélos. Un ancien facteur le remonte à pied tous les jeudis et ne compte pas s’arrêter.',
     choices: [
-      { label: 'Lui réserver le jeudi matin', text: 'Il monte, un sac vide sur l’épaule, « pour l’équilibre ». Les riders le saluent en attendant leur tour.', out: { rep: 3, sat: [2, 3] } },
+      { label: 'Lui réserver le jeudi matin', text: 'Il monte, un sac vide sur l’épaule, « pour l’équilibre ». Les riders le saluent en attendant leur tour.', out: { rep: 3, sat: [2, 3], then: ['facteur2', 27] } },
       { label: 'Poser une main courante à côté', cost: 0.05, text: 'Il la trouve très bien. Il ne la tient jamais, mais il la trouve très bien.', out: { rep: 4 } },
     ],
   },
@@ -247,7 +247,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     id: 'piste-quarter', title: 'La bande du skatepark', img: 'histoires/sprint', element: 'quarter', once: true,
     text: 'Huit skateurs ont fait deux heures de bus pour voir le quarter. Ils n’ont pas de vélo. Ils ont apporté leurs planches, au cas où.',
     choices: [
-      { label: 'Leur ouvrir à la fermeture', cost: 0.03, text: 'Une heure de roulettes et d’applaudissements. Le lendemain, trois d’entre eux louent un vélo.', out: { rep: 3, demand: [9, 4] } },
+      { label: 'Leur ouvrir à la fermeture', cost: 0.03, text: 'Une heure de roulettes et d’applaudissements. Le lendemain, trois d’entre eux louent un vélo.', out: { rep: 3, demand: [9, 4], then: ['skate2', 24] } },
       { label: 'Leur prêter des vélos', cost: 0.05, text: 'Ils tombent beaucoup, et avec style. Leur chauffeur de bus aussi.', out: { sat: [3, 2], demand: [7, 3] } },
     ],
   },
