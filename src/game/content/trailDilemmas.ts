@@ -87,7 +87,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     id: 'piste-gap', title: 'Deux mètres de plus', img: 'histoires/photochute', element: 'gap', once: true,
     text: 'Un groupe de confirmés trouve le gap « un peu court ». Ils ont mesuré, dessiné, et proposent de creuser eux-mêmes.',
     choices: [
-      { label: 'Allonger le gap', cost: 0.05, text: 'Le premier passe large et disparaît dans les fougères. On l’entend rire. Le parc a un nouveau repère.', out: { demand: [13, 4], rep: 1 }, risk: { chance: 0.35, text: 'Trois chutes dans l’après-midi. On remet les deux mètres à leur place.', out: { rep: -3, cond: -5 } } },
+      { label: 'Allonger le gap', cost: 0.05, text: 'Le premier passe large et disparaît dans les buissons. On l’entend rire. Le parc a un nouveau repère.', out: { demand: [13, 4], rep: 1 }, risk: { chance: 0.35, text: 'Trois chutes dans l’après-midi. On remet les deux mètres à leur place.', out: { rep: -3, cond: -5 } } },
       { label: 'Leur prêter la pelle ailleurs', text: 'Ils passent l’après-midi à refaire toutes les réceptions. Finalement, il était très bien, ce gap.', out: { cond: 10 } },
     ],
   },

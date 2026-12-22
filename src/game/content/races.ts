@@ -216,7 +216,7 @@ export const SCENES: Record<FormatId, ((a: string) => string)[]> = {
   epoque: [
     (a) => `${a} a gagné sur un vélo plus vieux que le parc, et plus lourd que la caisse.`,
     (a) => `Les freins de ${a} n’ont pas marché une seule fois. C’est sans doute le secret.`,
-    (a) => `La combinaison fluo de ${a} se voyait depuis la vallée. Les commissaires ont mis des lunettes.`,
+    (a) => `La combinaison fluo de ${a} se voyait depuis le parking. Les commissaires ont mis des lunettes.`,
   ],
   duo: [
     (a) => `${a} voulait passer à gauche. L’enfant du club a dit « à droite ». C’était à droite.`,

@@ -90,7 +90,7 @@ export const DILEMMAS: Dilemma[] = [
     id: 'chien2', title: 'Dérailleur fait des siennes', img: 'histoires/chien', followUp: true, once: true,
     text: 'La mascotte a volé trois burgers et un gant. Une photo d’elle avec le gant dans la gueule fait le tour des réseaux.',
     choices: [
-      { label: 'En faire l’affiche du parc', cost: 0.1, text: 'L’affiche est partout dans la vallée. Le propriétaire du gant l’a fait dédicacer.', out: { demand: [15, 4], then: ['chien3', 20] } },
+      { label: 'En faire l’affiche du parc', cost: 0.1, text: 'L’affiche est partout dans la région. Le propriétaire du gant l’a fait dédicacer.', out: { demand: [15, 4], then: ['chien3', 20] } },
       { label: 'Rembourser et passer à autre chose', cost: 0.03, text: 'Tout le monde a bien ri. Le gant est irrécupérable.', out: { sat: [3, 2], then: ['chien3', 20] } },
     ],
   },
@@ -127,7 +127,7 @@ export const DILEMMAS: Dilemma[] = [
     text: 'Malik Diallo veut fermer une piste deux heures pour filmer sa prochaine vidéo. Il promet de citer le parc.',
     choices: [
       { label: 'Lui laisser la piste', text: 'Les riders patientent, puis se pressent pour apparaître à l’image. La vidéo dépasse le million de vues.', out: { sat: [-2, 1], demand: [20, 4] } },
-      { label: 'Proposer un tournage au lever du soleil', cost: 0.08, text: 'Lumière dorée, brume dans la vallée : ses plus belles images.', out: { demand: [15, 3], rep: 2 } },
+      { label: 'Proposer un tournage au lever du soleil', cost: 0.08, text: 'Lumière dorée, brume au creux des virages : ses plus belles images.', out: { demand: [15, 3], rep: 2 } },
       { label: 'Refuser', text: 'Il tourne ailleurs. Dommage, mais les pistes sont restées ouvertes à tous.', out: { rep: 1 } },
     ],
   },

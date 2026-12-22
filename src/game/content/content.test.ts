@@ -168,6 +168,7 @@ import { GIFTS, HOLIDAYS, MOVABLE, giftGems, giftIndex, greetDate, holidayOf, op
 import { BACK } from './tripsAgain'
 import { lastTrip, BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
 import { MORE_AHEAD } from './ahead2'
+import { LAST_AHEAD } from './ahead3'
 import { MORE_SEEN, MORE_THEME, PARK_TALK, say } from './parkTalk'
 import { AHEAD, PLACE, SEEN, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, NOTARY, notaryNote, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
@@ -3752,14 +3753,17 @@ describe('records farfelus', () => {
 
 describe('phrases des riders', () => {
   it('chaque élément, chaque saison à thème et chaque montagne a les siennes', () => {
-    for (const list of [AHEAD, MORE_AHEAD]) expect(Object.keys(list).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
-    for (const t of Object.values(MORE_AHEAD).flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+    for (const list of [AHEAD, MORE_AHEAD, LAST_AHEAD]) expect(Object.keys(list).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    for (const t of [...Object.values(MORE_AHEAD).flat(), ...Object.values(LAST_AHEAD).flat(2)]) expect(t.length, t).toBeLessThanOrEqual(110)
+    const every = [AHEAD, MORE_AHEAD, LAST_AHEAD].flatMap((l) => Object.values(l).flat(2) as string[])
+    expect(new Set(every).size).toBe(every.length)
+    expect(every.join()).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/)
     expect(Object.keys(THEME).sort()).toEqual(SEASON_THEMES.map((t) => t.id).sort())
     expect(Object.keys(PLACE).sort()).toEqual(WORLDS.map((w) => w.id).sort())
   })
   it('un rider parle de l’aménagement qui arrive, pas de celui qu’il a passé', () => {
     const s = newGame(), p = PISTES[0]
-    const says = (id: string) => thoughtsOf(s, r).some((t) => t === AHEAD[id][0] || t === MORE_AHEAD[id][0])
+    const says = (id: string) => thoughtsOf(s, r).some((t) => [AHEAD[id][0], MORE_AHEAD[id][0], ...LAST_AHEAD[id][0]].includes(t))
     s.pistes[p.id].slots = p.slots.map((_, i) => (i === 0 ? 'gue' : i === 1 ? 'tunnel' : null))
     const r = { id: 3, kind: 'debutant', phase: 'riding', pisteId: p.id, pathLen: 100, dist: p.slots[0] * 100 - 1, needs: [], sat: 70 } as unknown as Rider
     expect(says('gue')).toBe(true)
