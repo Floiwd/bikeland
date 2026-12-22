@@ -33,6 +33,7 @@ import { CAMP_GEMS, CAMP_REST, SMALL_CAMPS, VERSES, campNow, campSolutions, camp
 import { CODES, DIALS, SAFES, SAFE_FAST, SAFE_GEMS, SAFE_REST, SIGNS, codeNow, compare, guesses, safeWait, safesOpened, trySafe } from './safes'
 import { BELONGINGS, LOCKER_CALM, LOCKER_GEMS, LOCKER_REST, PAIRS, WHISPERS, lockerWait, lockersDone, shuffleLockers, sortLockers } from './lockers'
 import { PANELS, PANEL_GEMS, PANEL_REST, PANEL_SPARE, STORED, lightPanels, panelWait, panelsDone, panelsNow, solvePanels, swing } from './panels'
+import { CARVED, DISHES, TILT_GEMS, TILT_REST, balances, loadNow, setTable, tablesSet, tiltWait } from './tilt'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -1773,6 +1774,26 @@ describe('portraits des gérants', () => {
       s.totalDays += PANEL_REST
     }
     expect(seen.size).toBeGreaterThan(30)
+  })
+  it('la table bancale : un seul partage possible, et chaque table à plat laisse lire une inscription', () => {
+    for (const x of [...DISHES, ...CARVED]) expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true)
+    for (const x of CARVED) { expect(x.words.length, x.words).toBeLessThanOrEqual(32); expect(x.tale.length, x.tale).toBeLessThanOrEqual(125); for (const t of [x.words, x.tale]) expect(t).not.toMatch(/['"]/) }
+    const s = newGame(), lot = Object.values(s.lots)[0], seen = new Set<string>()
+    s.totalDays = 9
+    expect(setTable(s, balances(loadNow(s))[0])).toBeNull() // pas d'aire de pique-nique
+    lot.building = 'piquenique'; lot.buildLeft = 0
+    for (let k = 0; k < 40; k++) {
+      const load = loadNow(s), all = balances(load), gems = s.gems
+      expect(all.length, `table ${k}`).toBe(1); expect(load.length).toBe(k < 4 ? 6 : k < 8 ? 7 : 8)
+      expect(new Set(load.map((x) => x.dish)).size).toBe(load.length); expect(new Set(load.map((x) => x.kilos)).size).toBe(load.length)
+      seen.add(JSON.stringify(load))
+      expect([setTable(s, []), setTable(s, all[0].slice(1))]).toEqual([null, null])
+      const other = load.map((_, i) => i).filter((i) => !all[0].includes(i)) // le même partage, retourné
+      expect(setTable(s, k % 2 ? other : all[0])).toEqual({ gems: TILT_GEMS, carved: CARVED[k] ?? null })
+      expect([s.gems - gems, tiltWait(s), tablesSet(s)]).toEqual([TILT_GEMS, TILT_REST, k + 1])
+      s.totalDays += TILT_REST
+    }
+    expect(seen.size).toBe(40)
   })
   it('le parfum du mois : chaque envie a une solution, jamais évidente, et le parfum réussi reste à la carte', () => {
     const all = LAYERS[0].list.flatMap((_, a) => LAYERS[1].list.flatMap((_, b) => LAYERS[2].list.map((_, c) => [a, b, c])))

@@ -63,6 +63,7 @@ import { VERSES, campsDone } from './pitchCamp'
 import { SAFES, safesOpened } from './safes'
 import { WHISPERS, lockersDone } from './lockers'
 import { STORED, panelsDone } from './panels'
+import { CARVED, tablesSet } from './tilt'
 import { CRAVINGS, onMenu } from './flavors'
 import { KEEPSAKES, unearthed } from './capsule'
 import { EATERS, napkinUp } from './eaters'
@@ -185,6 +186,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'lumiere', name: 'De l’après-midi mis de côté', found: (s, k) => panelsDone(s) > Number(k),
     note: 'À la centrale solaire, tous les trois jours, neuf panneaux à remettre au soleil. Chaque réglage dit à quoi la lumière a servi.',
     items: STORED.map((x, i) => ({ key: String(i), name: x.title, img: x.img, hint: 'Des panneaux à régler à la centrale', back: x.text })),
+  },
+  {
+    id: 'gravures', name: 'Gravé sous la table', found: (s, k) => tablesSet(s) > Number(k),
+    note: 'À l’aire de pique-nique, tous les trois jours, une table à remettre à plat. En ramassant sa serviette, on lit dessous.',
+    items: CARVED.map((x, i) => ({ key: String(i), name: x.words, img: x.img, hint: 'Une table à équilibrer', back: x.tale })),
   },
   {
     id: 'parfums', name: 'La carte de Luigi', found: (s, k) => onMenu(s, Number(k)),

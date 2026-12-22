@@ -466,3 +466,15 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .panel.on > img { filter: brightness(1.25); }
 .panel .panel-sun { position: absolute; right: 5px; top: 5px; width: 38%; height: 38%; }
 .panels .btn { margin-top: 6px; }
+
+/* La table bancale */
+.tilt { overflow-x: hidden; }
+.tilt-board { display: grid; grid-template-columns: 1fr 1fr; min-height: 272px; margin: 18px 6px; border-radius: 12px; background-size: 100% 100%; box-shadow: 0 8px 14px rgba(70, 40, 10, .35); transition: transform .35s ease-out; }
+.tilt-side { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px; padding: 8px 4px; min-width: 0; }
+.tilt-side + .tilt-side { border-left: 2px dashed rgba(255, 248, 230, .8); }
+.dish { position: relative; width: 60px; height: 60px; padding: 5px; border: 0; border-radius: 50%; background: #fff8e6; box-shadow: 0 2px 5px rgba(70, 40, 10, .4); }
+.dish img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.dish b { position: absolute; right: -4px; bottom: -4px; min-width: 24px; padding: 2px 5px; border-radius: 12px; background: #5b3d1e; color: #fff; font-size: 14px; line-height: 1.3; }
+.tilt-sums { display: flex; align-items: center; justify-content: space-between; margin: 4px 8px; }
+.tilt-sums b { font-size: 19px; }
+@media (prefers-reduced-motion: reduce) { .tilt-board { transition: none; } }
