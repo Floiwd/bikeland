@@ -43,6 +43,15 @@ export const NEW_PARK: Moment[] = [
   { id: 'carton', title: 'Le carton oublié', img: 'histoires/maillots', when: (s) => hour(s) >= 9.5, text: 'Au fond du dernier carton : une pelle, une tasse ébréchée, et un dessin d’enfant qui te représente plus haut que la montagne.' },
   { id: 'carte', title: 'Un habitué a fait la route', img: 'histoires/habitues', when: (s) => hour(s) >= 12, text: 'Il a vendu son abonnement là-bas pour en prendre un ici. « Je ne suis pas fidèle à un parc. Je suis fidèle à la personne qui le tient. »' },
   { id: 'plan', title: 'Le vieux plan sur la table', img: 'histoires/maquette', when: (s) => hour(s) >= 16, text: 'Tu avais dit que tu ne referais pas les mêmes erreurs. Tu en as déjà coché deux. Les autres seront nouvelles, c’est promis.' },
+  { id: 'camion', title: 'Le camion connaît la route', img: 'histoires/inventaire', when: (s) => hour(s) >= 9.5, text: 'Le livreur a tout déposé au bon endroit sans demander. « Tu ranges toujours pareil », a-t-il dit. Tu as déplacé un carton, par principe.' },
+  { id: 'question', title: 'La question de midi', img: 'histoires/fillette', when: (s) => hour(s) >= 12, text: 'Une petite voix demande : « C’est vous qui recommencez tout le temps ? » Tu dis oui. Elle réfléchit. « C’est comme moi avec les puzzles. »' },
+  { id: 'lampe', title: 'Une lampe, une chaise', img: 'histoires/carnet', when: (s) => hour(s) >= 16, text: 'Le bureau tient dans un carton. Tu as branché la lampe d’abord. Le reste peut attendre, mais pas la première page du carnet.' },
+  { id: 'voisin', title: 'Le voisin s’est renseigné', img: 'histoires/surplus', when: (s) => hour(s) >= 9.5, text: 'Il a appelé tes anciens voisins. Ils ont parlé de bruit, de poussière, de rires, et de larmes le jour de ton départ. Il t’apporte de quoi manger.' },
+  { id: 'casque', title: 'Le même casque', img: 'histoires/virage', when: (s) => hour(s) >= 12, text: 'Un casque rayé descend la première piste. Tu le reconnaîtrais entre mille. Son propriétaire te fait signe : « Je passais par hasard. » À quatre heures de route.' },
+  { id: 'bruit', title: 'Le bruit qui manquait', img: 'histoires/premiernuit', when: (s) => hour(s) >= 16, text: 'Il y avait quelque chose de bizarre depuis ce matin. Puis une roue libre a chanté dans la pente, et tout est rentré dans l’ordre.' },
+  { id: 'liste', title: 'La liste de l’équipe', img: 'histoires/equipe', when: (s) => hour(s) >= 9.5, text: 'Ils ont écrit ce qu’il ne faut surtout pas refaire. Il y a une ligne : « Rien. On refait tout. » Et une note : « Sauf la couleur du volet. »' },
+  { id: 'pari', title: 'Les paris sont ouverts', img: 'histoires/habitues', when: (s) => hour(s) >= 12, text: 'Sur le parking, on parie sur le temps qu’il te faudra. Le plus prudent a dit « une saison ». Les autres l’ont regardé avec pitié.' },
+  { id: 'etoile', title: 'Une étoile de plus', img: 'histoires/maquette', when: (s) => hour(s) >= 16, text: 'Tu as accroché tes étoiles au-dessus du bureau, une par vente. De loin, cela commence à ressembler à une constellation. De près, à du scotch.' },
 ]
 export const NEW_PARK_SHARE = 3
 export const FIRST_DAYS = 2
