@@ -26,6 +26,7 @@ import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
 import { finishOrders, orders, type Order } from './content/orders'
+import { finishMud, lumps, type Lump } from './content/mud'
 import { finishPhotos, shots, type Point as Aim, type Shot } from './content/photos'
 import { bikes, finishRepairs, type BenchId, type Bike } from './content/repairs'
 import { rivalToday, type RivalToday } from './content/rivals'
@@ -352,6 +353,23 @@ export class Engine {
     this.notify(); this.save()
     return r
   }
+  washing: { run: Lump[]; picks: number[]; shown: boolean } | null = null // sous la boue, au lavage
+  openMud() { this.washing = { run: lumps(this.state), picks: [], shown: false }; this.notify() }
+  nameLump(choice: number) {
+    const d = this.washing
+    if (!d || d.shown || d.picks.length >= d.run.length) return
+    d.picks.push(choice); d.shown = true
+    this.notify()
+  }
+  nextLump() { if (this.washing) this.washing.shown = false; this.notify() }
+  endMud() {
+    const d = this.washing, r = d && finishMud(this.state, d.run, d.picks)
+    if (!r) return null
+    haptic(r.gems ? 'success' : 'light'); sfx(r.gems ? 'coin' : 'tap')
+    this.notify(); this.save()
+    return r
+  }
+  closeMud() { this.washing = null; this.notify() }
   closePhotos() { this.shooting = null; this.notify() }
   closeOrders() { this.serving = null; this.notify() }
   closeRepairs() { this.repairing = null; this.notify() }

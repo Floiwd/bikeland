@@ -3,11 +3,12 @@ import { PISTES } from '../data'
 import type { GameState } from '../state'
 import { canDescend, cleanOn, descent, descentDone, descents } from './descent'
 import { ordersDone, ordersOpen } from './orders'
+import { mudDone, mudOpen } from './mud'
 import { photosDone, photosOpen } from './photos'
 import { repairsDone, repairsOpen } from './repairs'
 import { rivalToday } from './rivals'
 
-export interface Game { id: 'descente' | 'atelier' | 'snack' | 'secours' | 'photo'; img: string; name: string; text: string; go: string; done: boolean; piste?: string }
+export interface Game { id: 'descente' | 'atelier' | 'snack' | 'secours' | 'photo' | 'lavage'; img: string; name: string; text: string; go: string; done: boolean; piste?: string }
 
 /** La piste proposée : celle où il reste le plus à prouver, puis la plus longue. */
 export function nextTrail(s: GameState): string | null {
@@ -24,6 +25,7 @@ export function gamesToday(s: GameState): Game[] {
   if (ordersOpen(s)) out.push({ id: 'snack', img: 'snack', name: 'Le coup de feu', text: 'Trois clients ont faim, et tu n’as pas de carnet.', go: 'Servir', done: ordersDone(s) })
   if (repairsOpen(s, 'secours')) out.push({ id: 'secours', img: 'secours', name: 'Le bon geste', text: 'Trois blessés à la porte. Que fais-tu ?', go: 'Soigner', done: repairsDone(s, 'secours') })
   if (photosOpen(s)) out.push({ id: 'photo', img: 'photo', name: 'La bonne photo', text: 'Irma décrit, tu cherches, tu cadres.', go: 'Cadrer', done: photosDone(s) })
+  if (mudOpen(s)) out.push({ id: 'lavage', img: 'lavage', name: 'Sous la boue', text: 'Trois paquets de boue, un seau. Qu’y a-t-il dedans ?', go: 'Frotter', done: mudDone(s) })
   return out
 }
 /** Quand tout est joué : un mot, qui change chaque jour. */

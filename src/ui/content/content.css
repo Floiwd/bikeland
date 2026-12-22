@@ -309,3 +309,10 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .album li .photo-print { width: 78px; flex: none; border-width: 4px; border-bottom-width: 11px; }
 .album li.back:has(.photo-print) { flex-direction: row; gap: 14px; padding: 10px; } .album li.back .photo-print { width: 124px; align-self: center; }
 .photo-wall.big .photo-print { flex-basis: 156px; transform: rotate(-2deg); }
+.mud-lump { position: relative; width: min(100%, 31dvh); aspect-ratio: 1; margin: 0 auto 8px; border-radius: 22px; overflow: hidden; background: #e9dcc0; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.mud-lump img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; pointer-events: none; -webkit-touch-callout: none; }
+.mud-lump canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mud-water { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.mud-names .choice { min-height: 46px; padding: 8px 14px; justify-content: center; }
+.story-img.mud-clean { width: 132px; height: 132px; }
+.mud-later { margin-top: 8px; }

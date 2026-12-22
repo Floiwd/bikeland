@@ -1,6 +1,7 @@
 import { PLAYED, playedWord } from './playedWords'
 import { AID_WORDS, WOUNDS } from './firstAid'
 import { gamesRest, gamesToday, nextTrail } from './games'
+import { MUD, MUD_WRONG, WASHED, finishMud, lumps, mudDone, mudWashed } from './mud'
 import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
 import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
 import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
@@ -3660,9 +3661,28 @@ describe('ce que les riders disent du parc', () => {
     t.totalDays += 7; finishPhotos(t, shots(t), [off(-8), ...rest]); expect(keptPhoto(t, r)).toEqual(first)
     t.totalDays += 7; finishPhotos(t, shots(t), [off(-1), ...rest]); expect(photoBack(t, r)).toContain('étoile')
   })
+  it('sous la boue : trois objets par jour à reconnaître, chacun avec ses deux sosies', () => {
+    expect(Object.keys(MUD).sort()).toEqual(ALL_ITEMS.map((x) => x.id).sort())
+    for (const [id, m] of Object.entries(MUD)) {
+      expect(new Set([id, ...m.like]).size, id).toBe(3)
+      for (const x of m.like) expect(ALL_ITEMS.some((i) => i.id === x), x).toBe(true)
+      expect(m.said.length, m.said).toBeLessThanOrEqual(90)
+    }
+    for (const t of [...MUD_WRONG, ...WASHED.flat()]) expect(t.length, t).toBeLessThanOrEqual(90)
+    const s = newGame(), seen = new Set<string>(), places = [0, 0, 0]
+    for (let d = 0; d < 8; d++) { s.totalDays = d; for (const l of lumps(s)) { seen.add(l.item.id); places[l.right]++; expect(l.options[l.right]).toBe(l.item) } }
+    expect(seen.size).toBe(24)
+    for (const n of places) expect(n).toBeGreaterThanOrEqual(3)
+    const run = lumps(s), right = run.map((l) => l.right)
+    expect(finishMud(s, run, right)).toBeNull() // pas de lavage
+    Object.values(s.lots)[0].building = 'lavage'; Object.values(s.lots)[0].buildLeft = 0
+    expect(gamesToday(s).find((g) => g.id === 'lavage')).toMatchObject({ done: false })
+    expect(finishMud(s, run, right)).toMatchObject({ good: 3, gems: 3 })
+    expect([mudWashed(s), mudDone(s), finishMud(s, run, right)]).toEqual([3, true, null])
+  })
   it('le soir reparle de ce que l’on a joué dans la journée, selon le résultat', () => {
     const all = Object.values(PLAYED).flatMap((m) => Object.values(m).flat())
-    expect(new Set(all).size).toBe(45)
+    expect(new Set(all).size).toBe(54)
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(110)
     const s = newGame(), heard = new Set<string>()
     s.totalDays = 2
