@@ -151,6 +151,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'rappel20', title: 'Rejoue 20 phrases sur la scène de concert', progress: counter('rappel-phrases', 20), money: 45000, gems: 20 },
   { id: 'range24', title: 'Range 24 objets au parc enfants', progress: counter('rangement-objets', 24), money: 45000, gems: 20 },
   { id: 'coudes6', title: 'Bats 6 champions au coude à coude, en roue libre', progress: (s) => [Object.keys(s.content.counters).filter((k) => k.startsWith('coude:')).length, 6], money: 45000, gems: 15 },
+  { id: 'coudes18', title: 'Bats les 18 champions au coude à coude', progress: (s) => [Object.keys(s.content.counters).filter((k) => k.startsWith('coude:')).length, 18], money: 160000, gems: 30 },
   { id: 'roue-etoiles6', title: 'Gagne 6 étoiles en roulant tes pistes', progress: counter('roue-etoiles', 6), money: 45000, gems: 15 },
   { id: 'roue1000', title: 'Roule 1 000 mètres en roue libre', progress: counter('roue-record', 1000), money: 20000, gems: 15 },
   { id: 'colis20', title: 'Livre 20 colis depuis la tyrolienne', progress: counter('colis-livres', 20), money: 55000, gems: 20 },

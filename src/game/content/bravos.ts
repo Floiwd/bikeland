@@ -16,6 +16,7 @@ export const BRAVOS: Record<string, string> = {
   rappel20: 'Vingt phrases rejouées. Cyprien compte maintenant jusqu’à trois, pour toi.',
   range24: 'Vingt-quatre objets rangés. Marius a posé une plaque sur le coffre. Elle a disparu dedans.',
   coudes6: 'Six champions derrière toi. Ils demandent une photo de ton dos, c’est ce qu’ils ont le mieux vu.',
+  coudes18: 'Dix-huit sur dix-huit. Ils se cotisent pour t’offrir un frein. Un tout petit, décoratif.',
   'roue-etoiles6': 'Six étoiles sur des pistes que tu as bâties. Elles te connaissaient, elles ont aidé un peu.',
   roue1000: 'Mille mètres sans pédaler. Tes jambes demandent si on a encore besoin d’elles.',
   colis20: 'Vingt colis livrés. Le facteur t’a serré la main, puis il a regardé son vélo autrement.',
