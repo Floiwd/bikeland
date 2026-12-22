@@ -26,6 +26,15 @@ const FEATURES: Record<string, Feature> = {
   rockgarden: { type: 'bump', h: 4, half: 22 },
   passerelle: { type: 'wood', h: 10, half: 23 },
   northshore: { type: 'wood', h: 14, half: 24 },
+  gue: { type: 'bump', h: 3, half: 22, splash: true },
+  baleine: { type: 'roll', h: 10, half: 24 },
+  racines: { type: 'bump', h: 3, half: 20 },
+  tunnel: { type: 'tunnel', h: 0, half: 24 },
+  bascule: { type: 'roll', h: 11, half: 24 },
+  hip: { type: 'jump', h: 18, half: 30, trick: true },
+  escalier: { type: 'bump', h: 4, half: 24 },
+  spirale: { type: 'wood', h: 17, half: 24 },
+  rampe: { type: 'jump', h: 9, half: 34, trick: true, deck: 24 },
 }
 interface Spot extends Feature { rem: number; i: number }
 
@@ -283,10 +292,13 @@ export class RidersLayer {
         const ease = Math.sin(Math.min(1, u * 3.4, (1 - u) * 3.4) * (Math.PI / 2))
         if (f.type === 'berm') { pose = 'penche'; tilt = 0; h = f.h * ease }
         else if (f.type === 'wood') h = f.h * ease
+        else if (f.type === 'roll') h = f.h * Math.sin(u * Math.PI)
+        else if (f.type === 'tunnel') { pose = 'bas'; tilt = 0 } // on baisse la tête dans le tronc
         else {
           const wave = Math.sin(u * Math.PI * 6)
           h = Math.max(0, wave) * f.h
           if (wave < 0) pose = 'bas'
+          if (f.splash && Math.random() < dt60(speed)) this.fx.emit('eau', v.x + (Math.random() - 0.5) * 8, v.y, { vx: v.dir * 10, vy: -16, size: 0.8 })
         }
       }
       break
