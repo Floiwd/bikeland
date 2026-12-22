@@ -1,8 +1,24 @@
 // Ce que pense un rider quand on le touche sur la carte : son prénom, et une phrase selon ce qu'il est en train de vivre.
-import { BUILDINGS, PISTES, WORLD_ID, elementById } from '../data'
+import { surprise } from './surprises'
+import { away } from './trips'
+import { attempt } from './feats'
+import { BUILDINGS, NIGHT_START, PISTES, WORLD_ID, type BuildingId } from '../data'
 import { groupDef } from '../bookings'
 import { starDef } from '../events'
+import { RACER_TALK, racerOf } from './racerTalk'
+import { regularName } from './regulars'
+import { STAR_TALK } from './starTalk'
 import { fairPrice, isBuilt } from '../sim'
+import { freshParty, preparing } from './festival'
+import { graduates } from './pupils'
+import { cluesFound, treasureDone } from './treasure'
+import { isLive } from './raceLive'
+import { dayTalk, monthTalk } from './riderDay'
+import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
+import { AHEAD, AT_NIGHT, EVENING, MORNING, PLACE, SEEN, THEME } from './riderLines'
+import { MORE_AHEAD } from './ahead2'
+import { MORE_SEEN, MORE_THEME, say } from './parkTalk'
+import { seasonTheme } from './seasons'
 import type { GameState, Rider } from '../state'
 
 const NAMES = ['Alix', 'Camille', 'Sacha', 'Noa', 'Charlie', 'Lou', 'Maxence', 'Jade', 'Robin', 'Yanis', 'Inès', 'Andréa', 'Swann', 'Malo', 'Eden', 'Louison', 'Kim', 'Dominique', 'Ali', 'Capu', 'Claude', 'Maé', 'Gwen', 'Morgan', 'Sam', 'Élie', 'Ambre', 'Nour', 'Timéo', 'Frédérique', 'Pascal', 'Lena', 'Joss', 'Mika', 'Ange', 'Billie', 'Tao', 'Zélie', 'Rémi', 'Soline', 'Oscar', 'Leïla', 'Colombe', 'Stan', 'Vic', 'Marin', 'Philippine']
@@ -12,118 +28,162 @@ const QUEUE: Lines = [
   'La file avance. Je crois. J’ai vu bouger un sac.',
   'J’ai déjà serré mon casque quatre fois.',
   'Le monsieur devant moi raconte sa chute de 2011. Il en est au départ.',
+  'Je garde la place de quelqu’un qui garde la place de quelqu’un.',
+  'On avance d’un pas. J’ai applaudi. Je suis le seul.',
+  'J’ai lu le panneau des tarifs. Trois fois. La fin est décevante.',
+  'Je fais la connaissance de ma file. Ils viennent à mon anniversaire.',
+  'Mon vélo est appuyé sur moi, ou l’inverse. On ne sait plus.',
+  'J’ai choisi la file la plus rapide. L’autre avance.',
 ]
 const ARRIVE: Lines = [
-  'Ça sent le pin, la crème solaire et la bonne journée.',
+  'Ça sent la terre, la crème solaire et la bonne journée.',
   'J’ai oublié quelque chose, mais quoi ? Pas le vélo. C’est déjà ça.',
   'Je n’ai presque pas dormi. J’ai rêvé de virages.',
   'Cette fois, je reste raisonnable. Une petite descente. Ou neuf.',
+  'Le vélo est propre. Profitez-en, c’est la dernière fois.',
+  'J’ai mis mes chaussettes qui portent chance. Elles ont un trou qui porte chance.',
+  'On avait dit huit heures. Il est l’heure qu’il est, et on est là.',
+  'Je m’échauffe. J’ai déjà levé un bras.',
+  'J’ai regardé quarante vidéos. En vrai, ça penche.',
+  'Je connais le parc par cœur. C’est par où ?',
 ]
 const UP: Lines = [
   'Dans la montée, je suis toujours très courageux.',
   'D’ici, la piste a l’air plus raide que sur la photo.',
   'Je regarde les autres descendre et je prends des notes.',
+  'Ça monte tout seul ! L’être humain est parfois formidable.',
+  'Je vois ma voiture d’ici. Elle est minuscule, comme mon courage.',
+  'J’en profite pour respirer. En descente, j’oublie.',
+  'On monte moins vite que mon cœur ne bat.',
+  'Mon voisin de siège m’a tout raconté. Je connais son dentiste.',
+  'C’est le moment où l’on dit : « Après celle-ci, on rentre. » On ment très bien.',
 ]
 const BEGINNER: Lines = [
   'Regarder loin, regarder loin, regarder… Bonjour, l’arbre !',
   'Je freine avec les deux mains, les deux pieds et les deux sourcils.',
   'Je roule ! Quelqu’un filme ? Personne ne filme.',
   'C’est normal, ce bruit ? Ah non, c’est moi qui crie.',
+  'J’ai doublé quelqu’un ! Il réparait sa roue, mais je l’ai doublé !',
+  'On m’a dit de me détendre. Je suis très détendu. JE SUIS TRÈS DÉTENDU.',
+  'Une bosse. Une autre bosse. Qui range ici ?',
+  'J’ai lâché une main pour me gratter le nez. Je suis pro, maintenant.',
+  'À gauche, il y a une fleur. À droite, il y a un trou. Je regarde la fleur.',
+  'Mes genoux font leur vie. Je les laisse faire.',
 ]
 const EXPERT: Lines = [
   'Trajectoire extérieure, corde, relance. Et ce papillon, qu’est-ce qu’il est beau.',
   'Zéro frein dans celui-là. Bon. Un petit peu de frein.',
   'J’ai trouvé une ligne secrète. Je vais le dire à tout le monde.',
   'Mes amis sont derrière. Ils vont dire que c’est leur dérailleur.',
+  'J’ai tellement de vitesse que mes problèmes sont restés derrière.',
+  'Un pied dans le vide, une idée dans la tête. Je garde l’idée.',
+  'Je relève un pouce pour le public. Le public était un buisson.',
+  'Ce virage-là, je le passe les yeux fermés. Enfin, un œil.',
+  'Fourche ouverte, esprit fermé. C’est l’inverse, je crois.',
+  'Je ne fais pas de bruit. C’est ma roue libre qui raconte sa vie.',
 ]
 const HOME: Lines = [
   'Mes jambes ont démissionné. Mes yeux, eux, veulent encore une descente.',
   'Demain, j’aurai mal partout. J’ai hâte.',
   'On rentre ? Déjà ? Bon. Et si on revenait samedi ?',
   'J’ai de la boue dans les oreilles. Journée parfaite.',
+  'J’ai fait une dernière descente. Puis la vraie dernière. Puis une autre.',
+  'Le vélo rentre dans la voiture. C’est moi qui ne rentre plus.',
+  'J’ai gagné trois amis et perdu une vis.',
+  'Je vais raconter mes sauts. Ils vont grandir sur la route.',
+  'Je m’assois dans la voiture et je ne sais plus me relever. On verra à la maison.',
+  'Silence sur le parking. Tout le monde refait ses virages dans sa tête.',
+]
+const DOWN: Lines = [
+  'Je ne suis pas tombé. Je regarde le ciel.',
+  'Tout va bien ! C’était voulu ! Où est ma chaussure ?',
+  'J’ai trouvé une fourmi. Elle a vu toute la scène. Elle ne dira rien.',
+  'Le vélo est parti sans moi. On a toujours su qu’il était plus motivé.',
+  'Une seconde, je vérifie. Bras, bras, jambe… jambe ! Complet.',
+  'Quelqu’un a filmé ? Non ? Quel dommage. Quelle chance.',
+  'Le sol est plus ferme que la semaine dernière.',
+  'Je vérifiais l’adhérence. Il n’y en a pas.',
 ]
 const UNHAPPY: Lines = [
   'Je vais écrire un avis. Avec des majuscules.',
   'On m’avait promis une belle journée. Je cherche encore laquelle.',
+  'Je ne suis pas fâché. Je suis juste très silencieux, très fort.',
+  'Mon vélo aussi est déçu. Regardez sa tête.',
+  'On me dira que ça forge le caractère. Il était déjà forgé.',
+  'J’ai souri une fois. C’était à cause du soleil.',
 ]
-const WANT: Record<string, Lines> = {
-  faim: ['J’ai si faim que mon guidon ressemble à une saucisse.', 'Mon ventre fait plus de bruit que ma roue libre.'],
-  pause: ['Un café, un banc, et je redeviens quelqu’un de bien.', 'Je m’assois cinq minutes. Réveillez-moi au printemps.'],
-  toilettes: ['Ne me faites pas rire. Vraiment. Pas maintenant.', 'Je marche vite et je ne donne aucune explication.'],
-  reparation: ['Il fait clic, puis clac. Avant, il ne faisait que clic.', 'J’ai réparé moi-même. Donc, je cherche l’atelier.'],
-  shopping: ['Je regarde seulement. Oui, avec ma carte à la main.', 'Il me faut un maillot assorti à mes bleus.'],
-}
-const SERVICE: Partial<Record<string, Lines>> = {
-  cafe: ['Ce café ferait remonter la piste à un mort.'],
-  snack: ['Les frites d’abord. La discussion ensuite.'],
-  toilettes: ['Un instant, s’il vous plaît.'],
-  atelier: ['Il a souri en voyant mon dérailleur. Un sourire triste.'],
-  boutique: ['Il existe en vert ? Je prends le vert. Et le bleu.'],
-  glacier: ['Trois boules. J’ai fait trois descentes, c’est logique.'],
-  spa: ['Ne me parlez pas. Je suis une nouille.'],
-  camping: ['J’ai planté la tente. Elle penche. Nous aussi.'],
-  musee: ['Ils descendaient avec ça ? Sans suspension ? Et sans dentiste ?'],
-  lavage: ['Je le lave, et je le salis dans dix minutes. C’est un cycle.'],
-}
 const WEATHER: Partial<Record<GameState['weather'], Lines>> = {
-  pluie: ['Il pleut ? Je n’avais pas remarqué. Je suis de l’eau, maintenant.', 'La pluie, c’est de la boue qui se prépare.'],
-  orage: ['C’était un éclair ou une photo ? Je souris, au cas où.'],
+  pluie: ['Il pleut ? Je n’avais pas remarqué. Je suis de l’eau, maintenant.', 'La pluie, c’est de la boue qui se prépare.', 'Mes chaussures font « flotch ». Au début, c’était « flitch ».', 'Je ne vois plus rien derrière mes lunettes. Je roule de mémoire.', 'La boue, c’est gratuit et ça tient chaud.', 'J’ai un essuie-glace. C’est ma langue.'],
+  orage: ['C’était un éclair ou une photo ? Je souris, au cas où.', 'Le tonnerre a applaudi mon virage.', 'Je compte entre l’éclair et le bruit. Un. Bon, je m’abrite.', 'Mes cheveux se dressent sous mon casque. C’est l’orage ou le prix des freins.'],
 }
-const GROUP: Record<string, string> = {
-  scolaire: 'Maîtresse a dit de rester groupés. Maîtresse est dans le fossé.',
-  club: 'Notre président note nos temps. Personne ne lui a demandé.',
-  famille: 'Mamie est devant. On ne la voit même plus.',
-  entreprise: 'Officiellement, je suis en réunion.',
-  agence: 'Le programme disait « balade ». J’ai des doutes sur le programme.',
-  equipe: 'Quatre secondes à gagner. Je sais où. Je ne dirai rien.',
-  colonie: 'On a une chanson ! Vous voulez l’entendre ? Il y a dix-sept couplets !',
-  aines: 'À mon âge, jeune homme, on ne freine plus : on négocie.',
-  celibataire: 'Je me marie samedi. Je suis en tutu. Tout va très bien.',
-  secouristes: 'Si vous tombez, prévenez-nous avant, c’est pour l’exercice.',
-  handisport: 'Quatre roues, un guidon, et tout le monde derrière. Comme prévu.',
-  guides: 'Redescendre sans marcher… Trente ans que l’on nous cachait ça.',
-  fouilles: 'Ce caillou, là, c’est un fémur. Je repasserai avec un pinceau.',
-  croisiere: 'Le sol ne bouge pas. C’est très perturbant.',
+
+export const PUPIL_SEEN: Record<string, string> = {
+  suzon: 'Une petite avec deux tresses vient de me doubler. Elle m’a dit « talons bas, monsieur ».',
+  honorine: 'Une dame m’a doublé en disant « à gauche, mon petit ». J’ai cinquante ans.',
+  bastien: 'Le monsieur en cravate m’a expliqué les virages relevés. Avec un schéma.',
+  fanny: 'Une dame en jambières roses a pris le virage sur un air de violon. Il n’y avait pas de violon.',
+  aldebert: 'Un monsieur à moustache m’a doublé en précisant « sous toutes réserves ».',
 }
+
+const seenIn = (s: GameState, r: Rider) => (Object.keys(SEEN) as BuildingId[]).filter((b) => isBuilt(s, b)).map((b) => from([SEEN[b]!, ...MORE_SEEN[b]!], r)[0])
 
 /** Toutes les phrases qui collent au moment, les plus précises d'abord. */
 export function thoughtsOf(s: GameState, r: Rider): Lines {
   const out: Lines = []
-  if (r.pro) return ['Pas maintenant. Je visualise.', 'J’ai compté les virages cette nuit, à la place des moutons.']
+  if (r.pro) return [...RACER_TALK[racerOf(r).id].lines, 'Pas maintenant. Je visualise.', 'J’ai compté les virages cette nuit, à la place des moutons.']
+  if (isLive(s)) out.push(...from(say('live'), r).slice(0, 2))
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
-  if (g && GROUP[g.type]) out.push(GROUP[g.type])
-  if (r.down) return ['Je ne suis pas tombé. Je regarde le ciel.', 'Tout va bien ! C’était voulu ! Où est ma chaussure ?']
-  if (r.sat < 35) out.push(...UNHAPPY)
-  if (r.phase === 'atService' && r.service) return [...(SERVICE[r.service] ?? [`${BUILDINGS[r.service].name} : exactement ce qu’il me fallait.`]), ...out]
+  if (g && GROUP_LINES[g.type]) out.push(...from(GROUP_LINES[g.type], r).slice(0, 4))
+  if (r.down) return from(DOWN, r)
+  const sky = from(WEATHER[s.weather] ?? [], r).slice(0, 2)
+  const day = dayTalk(s, r)
+  if (r.id % 3 === 2) out.push(...day.slice(0, 2)) // un autre parle d’abord de sa journée
+  if (r.id % 3 === 1) out.push(...sky) // sous la pluie, un rider sur trois en parle d’abord
+  if (r.sat < 35) out.push(...from(UNHAPPY, r).slice(0, 2))
+  if (r.phase === 'atService' && r.service) return [...(AT_SERVICE[r.service] ? from(AT_SERVICE[r.service]!, r) : [`${BUILDINGS[r.service].name} : exactement ce qu’il me fallait.`]), ...out]
   const need = r.needs[0]
-  if (need && r.phase === 'toService') out.push(...WANT[need])
+  if (need && r.phase === 'toService') out.push(...from(WANTS[need], r))
   if (r.phase === 'riding') {
     const p = PISTES.find((x) => x.id === r.pisteId)
     const st = p && s.pistes[p.id]
     if (p && st) {
-      if (st.cond < 45) out.push(`${p.name}, c’est un marteau-piqueur avec une jolie vue.`)
-      const el = st.slots.filter(Boolean)[r.id % Math.max(1, st.slots.filter(Boolean).length)]
-      if (el) out.push(`${elementById(el).name} en vue… Je ferme un œil. Peut-être les deux.`)
-      else out.push(`${p.name} est belle, mais un peu sage. Il lui faudrait une bosse ou deux.`)
+      if (st.cond < 45) out.push(from(say('usee', p.name), r)[0])
+      const el = st.slots.find((x, i) => x && p.slots[i] * r.pathLen > r.dist) // le prochain sous ses roues
+      if (el && AHEAD[el]) { const k = r.kind === 'debutant' ? 0 : 1; out.push(from([AHEAD[el][k], MORE_AHEAD[el][k]], r)[0]) }
+      else if (!st.slots.some(Boolean)) out.push(from(say('nue', p.name), r)[0])
     }
-    out.push(...(r.kind === 'debutant' ? BEGINNER : EXPERT))
-  } else if (/^queue|^at(Caisse|Location)/.test(r.phase)) out.push(...QUEUE)
-  else if (r.phase === 'toParking') out.push(...(r.sat >= 35 ? HOME : []))
-  else if (r.phase === 'inLift' || r.phase === 'toLift' || r.phase === 'toNavette') out.push(...UP)
-  else if (!need || r.phase === 'toCaisse') out.push(...ARRIVE)
-  if (s.price > fairPrice(s) * 1.2 && r.phase !== 'riding') out.push(`${s.price} € ! À ce prix-là, je garde le bracelet jusqu’à Noël.`)
-  if (!isBuilt(s, 'toilettes') && r.phase !== 'riding') out.push('Où sont les toilettes ? Pardon ? Comment ça, dans la forêt ?')
-  if (s.content.flags.mascotte) out.push('J’ai caressé le chien. J’ai donc réussi ma journée.')
-  out.push(...(WEATHER[s.weather] ?? []))
+    if (s.time >= NIGHT_START) out.push(...from(AT_NIGHT, r))
+    out.push(...from(r.kind === 'debutant' ? BEGINNER : EXPERT, r))
+  } else if (/^queue|^at(Caisse|Location)/.test(r.phase)) out.push(...from(QUEUE, r))
+  else if (r.phase === 'toParking') out.push(...(r.sat >= 35 ? [...from(seenIn(s, r), r).slice(0, 2), ...from(HOME, r)] : []))
+  else if (r.phase === 'inLift' || r.phase === 'toLift' || r.phase === 'toNavette') out.push(...from(UP, r))
+  else if (!need || r.phase === 'toCaisse') out.push(...from(ARRIVE, r))
+  if (s.time < 10.5 * 60) out.push(...from(MORNING, r))
+  else if (s.time > 16.5 * 60 && s.time < NIGHT_START) out.push(...from(EVENING, r))
+  out.push(...(r.id % 3 === 2 ? day.slice(2) : day), ...monthTalk(s))
+  const theme = seasonTheme(s)
+  if (theme) out.push(from([THEME[theme.id], ...MORE_THEME[theme.id]], r)[0])
+  out.push(...from(PLACE[WORLD_ID], r).slice(0, 2))
+  if (s.price > fairPrice(s) * 1.2 && r.phase !== 'riding') out.push(from(say('cher', `${s.price} €`), r)[0])
+  if (!isBuilt(s, 'toilettes') && r.phase !== 'riding') out.push(from(say('toilettes'), r)[0])
+  if (s.content.flags.mascotte) out.push(from(say('chien'), r)[0])
+  if (preparing(s)) out.push(from(say('fete'), r)[0])
+  if (away(s)) out.push(from(say('club', away(s)!.trip.name), r)[0])
+  if (surprise(s)) out.push(from(say('objet'), r)[0])
+  if (attempt(s)?.today) out.push(from(say('notaire'), r)[0])
+  if (freshParty(s)) out.push(from(say('lendemain'), r)[0])
+  if (cluesFound(s) > 0 && !treasureDone(s)) out.push(from(say('tresor'), r)[0])
+  for (const p of graduates(s)) out.push(PUPIL_SEEN[p.id])
+  if (r.id % 3 !== 1) out.push(...sky)
   if (WORLD_ID === 'canyon' && s.weather === 'soleil') out.push('J’ai du sable jusque dans mes projets.')
   if (WORLD_ID === 'ile') out.push('La mer d’un côté, le volcan de l’autre. Je regarde surtout la piste.')
   return out.length ? out : ARRIVE
 }
-export const riderName = (r: Rider) => (r.star ? starDef(r.star).name : NAMES[r.id % NAMES.length])
+export const riderName = (r: Rider) => (r.star ? starDef(r.star).name : r.pro ? racerOf(r).name : r.regular ? regularName(r.regular) : NAMES[r.id % NAMES.length])
 /** `turn` : toucher plusieurs fois le même rider fait défiler ses pensées. */
 export function riderThought(s: GameState, r: Rider, turn = 0): string {
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
-  const list = r.star ? ['Chut. Aujourd’hui, je suis ici incognito.', 'Je dirai ce que j’en pense ce soir. Et je dis toujours ce que je pense.'] : thoughtsOf(s, r)
+  const list = r.star ? STAR_TALK[r.star].lines : thoughtsOf(s, r)
   return `${riderName(r)}${g ? `, ${groupDef(g).name.toLowerCase()}` : ''} : « ${list[turn % list.length]} »`
 }
 /** Le rider le plus proche d'un point de la carte, s'il est vraiment sous le doigt. */

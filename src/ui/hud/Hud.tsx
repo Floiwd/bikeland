@@ -45,9 +45,9 @@ export function Hud() {
       </div>
       <div className="hud-tags">
         {e.paused && <div className="tagchip pause">Jeu en pause</div>}
-        {sim.competToday(s) && <div className="tagchip compet">Jour de course !</div>}
-        {s.starToday && <div className="tagchip star">Star : {STARS.find((x) => x.id === s.starToday)?.name}</div>}
-        {ev && <div className="tagchip event">{ev.name}</div>}
+        {sim.competToday(s) && <button className="tagchip compet" onClick={go(() => openPanel('gestion', 'courses'))}>Jour de course !</button>}
+        {s.starToday && <button className="tagchip star" onClick={go(() => e.findStar())}>Star : {STARS.find((x) => x.id === s.starToday)?.name}</button>}
+        {ev && <button className="tagchip event" onClick={go(() => e.retellEvent())}>{ev.name}</button>}
         {s.boost > 0 && <div className="tagchip boost">Campagne pub · {s.boost} j</div>}
       </div>
     </header>

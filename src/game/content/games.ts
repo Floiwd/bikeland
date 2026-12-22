@@ -1,0 +1,37 @@
+// « À toi de jouer » : les petites activités du jour, réunies pour n'en oublier aucune.
+import { PISTES } from '../data'
+import type { GameState } from '../state'
+import { canDescend, cleanOn, descent, descentDone, descents } from './descent'
+import { ordersDone, ordersOpen } from './orders'
+import { photosDone, photosOpen } from './photos'
+import { repairsDone, repairsOpen } from './repairs'
+import { rivalToday } from './rivals'
+
+export interface Game { id: 'descente' | 'atelier' | 'snack' | 'secours' | 'photo'; img: string; name: string; text: string; go: string; done: boolean; piste?: string }
+
+/** La piste proposée : celle où il reste le plus à prouver, puis la plus longue. */
+export function nextTrail(s: GameState): string | null {
+  const list = PISTES.filter((p) => canDescend(s, p.id))
+  return list.sort((a, b) => cleanOn(s, a.id) - cleanOn(s, b.id) || descent(s, b.id).length - descent(s, a.id).length)[0]?.id ?? null
+}
+export function gamesToday(s: GameState): Game[] {
+  const out: Game[] = [], piste = nextTrail(s), rival = rivalToday(s)
+  if (piste || (descentDone(s) && descents(s))) {
+    const name = PISTES.find((p) => p.id === piste)?.name
+    out.push({ id: 'descente', img: rival && piste ? 'coureurs/' + rival.id : 'virage', name: 'Ta descente', text: rival && piste ? `${rival.name} te défie au chrono, sur « ${name} » ou ailleurs.` : `Un indice, trois allures, un chrono, sur « ${name} » ou ailleurs.`, go: 'Rouler', done: !piste, piste: piste ?? undefined })
+  }
+  if (repairsOpen(s)) out.push({ id: 'atelier', img: 'atelier', name: 'Le diagnostic', text: 'Trois vélos font du bruit. Trouve la panne.', go: 'Écouter', done: repairsDone(s) })
+  if (ordersOpen(s)) out.push({ id: 'snack', img: 'snack', name: 'Le coup de feu', text: 'Trois clients ont faim, et tu n’as pas de carnet.', go: 'Servir', done: ordersDone(s) })
+  if (repairsOpen(s, 'secours')) out.push({ id: 'secours', img: 'secours', name: 'Le bon geste', text: 'Trois blessés à la porte. Que fais-tu ?', go: 'Soigner', done: repairsDone(s, 'secours') })
+  if (photosOpen(s)) out.push({ id: 'photo', img: 'photo', name: 'La bonne photo', text: 'Irma décrit, tu cherches, tu cadres.', go: 'Cadrer', done: photosDone(s) })
+  return out
+}
+/** Quand tout est joué : un mot, qui change chaque jour. */
+const REST = [
+  'Tout est joué. Tu as les mains sales, le sourire propre et une excuse pour t’asseoir.',
+  'Plus rien à faire de tes mains. Mets-les dans tes poches, elles l’ont mérité.',
+  'Journée complète. Même ton ombre demande une pause.',
+  'Tu as roulé, serré, servi. On t’a vu partout. Certains pensent que vous êtes plusieurs.',
+  'C’est fini pour aujourd’hui. Demain, d’autres bruits, d’autres faims, d’autres virages.',
+]
+export const gamesRest = (s: GameState) => REST[Math.abs(s.totalDays) % REST.length]

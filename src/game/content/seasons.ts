@@ -1,5 +1,6 @@
 // Saisons à thème : à partir de la deuxième, chaque saison a son caractère et ses petits effets.
 import type { GameState } from '../state'
+import { addJournal } from './state'
 
 export interface SeasonTheme {
   id: string
@@ -28,6 +29,29 @@ const seasonIndex = (s: GameState) => s.year - 1 + s.prestige.count
 export const seasonTheme = (s: GameState): SeasonTheme | null => {
   const n = seasonIndex(s)
   return n < 1 ? null : SEASON_THEMES[(n - 1) % SEASON_THEMES.length]
+}
+/** L'année que l'on trouvera en lançant un nouveau parc : elle avance d'un cran, quelle que soit la saison en cours. */
+export const nextParkTheme = (s: GameState): SeasonTheme => seasonTheme({ ...s, year: 1, prestige: { ...s.prestige, count: s.prestige.count + 1 } })!
+/** Comment l'année se présente le premier jour d'un nouveau parc. Tout nouveau thème doit y être (testé). */
+export const THEME_ARRIVAL: Record<string, string> = {
+  familles: 'À peine le portail repeint, trois poussettes attendaient déjà devant. Le magazine avait donné l’adresse.',
+  shapers: 'Douze stagiaires sont arrivés avec leur pelle. Ils demandent où est la montagne, et s’ils peuvent commencer.',
+  dolce: 'Le premier visiteur a posé une chaise longue sur le parking vide. Il dit que tout est parfait comme cela.',
+  jeux: 'Une équipe de télévision a filmé la pancarte. La pancarte passe ce soir, juste avant la météo.',
+  retro: 'Un vélo violet et jaune fluo est garé à l’entrée. Personne n’ose avouer qu’il le trouve très beau.',
+  brume: 'Le nouveau parc a ouvert ce matin. On le suppose : on ne voyait pas à dix mètres.',
+  clubs: 'Quatre clubs se disputent déjà le titre de « club historique » de ton parc. Il a un jour.',
+  etoiles: 'Un monsieur très discret a photographié la poignée du portail. Tout le monde lui a dit bonjour deux fois.',
+  cinema: 'Le générique du film durait encore que la salle courait vers ton parking. Certains ont gardé leur pop-corn.',
+  anciens: 'Ils ont retrouvé ta trace jusqu’ici, avec un gâteau et les photos de ton tout premier parc.',
+}
+/** Le premier jour d'une saison ou d'un nouveau parc (`arrival`) : ce que l'année change. */
+export function announceTheme(s: GameState, arrival = false) {
+  const theme = seasonTheme(s)
+  if (!theme) return
+  const desc = arrival ? THEME_ARRIVAL[theme.id] : theme.desc
+  s.news.push({ title: theme.name, text: `${desc} ${theme.effect} toute la saison.`, img: 'histoires/an-' + theme.id })
+  addJournal(s, theme.name, desc, 'histoires/an-' + theme.id)
 }
 export const themeDemand = (s: GameState) => 1 + (seasonTheme(s)?.demand ?? 0) / 100
 export const themeSat = (s: GameState) => seasonTheme(s)?.sat ?? 0

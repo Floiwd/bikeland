@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { LEVEL_XP, levelOf } from '../../game/data'
 import { activeObjectives, claimable, isDone } from '../../game/objectives'
+import { rogerSays } from '../../game/content/dares'
+import { rankOf } from '../../game/content/ranks'
+import { contentImg } from '../content/img'
+import { fr } from '../content/text'
 import { EVENING, dailyDef, dailyGems, dailyMoney } from '../../game/daily'
 import { trophiesReady } from '../../game/progress'
 import { CHRONICLE_LEVEL, chronicleReady } from '../../game/content/chronicles'
@@ -44,7 +48,7 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
       <div className="level-box">
         <div className="level big-level"><span>{lvl}</span></div>
         <div className="grow">
-          <b>Niveau {lvl} du parc</b>
+          <b>Niveau {lvl} · {rankOf(lvl).name}</b>
           {hi ? <><PBar v={(s.xp - lo) / (hi - lo)} /><span className="muted">{num(s.xp - lo)} / {num(hi - lo)} XP · chaque rider content rapporte de l’XP</span></> : <span className="muted">Niveau maximum</span>}
         </div>
       </div>
@@ -79,10 +83,12 @@ export function DailyCard() {
   const st = s.daily
   if (!d || !st) return null
   const v = d.value(s)
+  const said = rogerSays(s)
   return (
     <div className={'daily' + (st.done ? ' done' : '')}>
       <div className="daily-head"><span>Défi du jour</span><span className="muted">{st.claimed ? 'Réussi ✓' : st.done ? 'Réussi !' : EVENING.has(d.id) ? 'Se juge à la fermeture' : 'Nouveau défi chaque matin'}</span></div>
       <b>{d.title(st.target)}</b>
+      {said && <p className="dare"><img src={contentImg('partenaires/roger')} alt="" /><span><b>Papi Roger</b><br />{fr(`« ${said} »`)}</span></p>}
       <PBar v={v / st.target} color={st.done ? undefined : '#ffbf1f'} />
       <div className="daily-foot">
         <span className="muted">{Math.min(v, st.target).toLocaleString('fr-FR')} / {st.target.toLocaleString('fr-FR')} · {dailyGems(s)} gemmes + {eur(dailyMoney(s))}</span>

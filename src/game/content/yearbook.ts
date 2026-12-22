@@ -13,6 +13,7 @@ export interface YearPage {
   riders: number
   revenue: number
   races: number
+  name?: string // nom du parc à ce moment-là
   awards?: Award[] // Casques d'or (absents des pages écrites avant)
 }
 const KEEP = 60
@@ -62,6 +63,7 @@ export function writePage(s: GameState, handover = false): YearPage | null {
   const page: YearPage = {
     title: handover ? 'Le jour où tu as transmis les clés' : titleOf(d, s.content.yearbook[0]), text, img: moment?.img ?? 'ico-calendrier',
     park: s.prestige.count + 1, year: s.year, days: d.days, riders: d.riders, revenue: d.revenue, races: d.races, awards: giveAwards(s),
+    ...(s.content.parkName ? { name: s.content.parkName } : {}),
   }
   s.content.yearbook = [page, ...s.content.yearbook].slice(0, KEEP)
   return page

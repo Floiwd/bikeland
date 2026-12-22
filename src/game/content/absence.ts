@@ -2,9 +2,10 @@
 import type { BuildingId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt } from '../sim'
+import { MORE_NOTES } from './absence2'
 import { STAFF } from './staff'
 
-export const NOTES: Partial<Record<BuildingId, [string, string, string]>> = {
+const FIRST: Partial<Record<BuildingId, [string, string, string]>> = {
   caisse: [
     'Rien à signaler. Si : quelqu’un a payé en pièces de deux centimes. Il en restait quand je suis parti me coucher.',
     'Un monsieur a demandé le patron. J’ai dit « il réfléchit ». C’est ce que je dis toujours.',
@@ -23,7 +24,7 @@ export const NOTES: Partial<Record<BuildingId, [string, string, string]>> = {
   snack: [
     'Il ne reste plus de frites. Il ne reste plus de clients non plus, ils dorment dans l’herbe.',
     'J’ai testé un burger au fromage dans le fromage. C’était trop de fromage. J’en refais demain.',
-    'Le chien a eu une saucisse. Ne lui dis pas que je te l’ai dit.',
+    'Un chien de passage a eu une saucisse. Il repasse demain, il me l’a fait comprendre.',
   ],
   atelier: [
     'Onze réparations, une clé de dix introuvable. Je précise que je n’accuse personne. Encore.',
@@ -85,17 +86,23 @@ export const NOTES: Partial<Record<BuildingId, [string, string, string]>> = {
     'Un directeur est passé. Petit « ah » poli. Puis il a repris trois tickets.',
     'Le vent a tourné à midi. J’ai fermé une heure et regardé les nuages. Ils n’ont pas de harnais, eux.',
   ],
+  observatoire: [
+    'Ciel couvert hier. J’ai raconté les étoiles de mémoire. Trois personnes ont applaudi un nuage.',
+    'Saturne a eu beaucoup de succès. Un monsieur a demandé si elle était livrée avec les anneaux.',
+    'Une chouette s’est installée dans la coupole. Elle regarde dans le télescope quand j’ai le dos tourné.',
+  ],
   spa: [
     'Tout le monde s’est endormi. J’ai chuchoté « on ferme » pendant une heure, sans résultat.',
     'Un rider a voulu entrer dans le bain avec son casque. Il a expliqué. C’était presque convaincant.',
     'Le silence était si beau que j’ai enregistré. Sur la bande, on entend quelqu’un manger une pomme.',
   ],
 }
+export const NOTES = Object.fromEntries(Object.entries(FIRST).map(([b, l]) => [b, [...l, ...MORE_NOTES[b as BuildingId]!]])) as Partial<Record<BuildingId, string[]>>
 /** `seed` : la durée d'absence, pour garder le même mot tant que la fenêtre est ouverte. */
-export function absenceNote(s: GameState, seed: number): { from: string; text: string } | null {
+export function absenceNote(s: GameState, seed: number): { id: BuildingId; from: string; text: string } | null {
   const ids = (Object.keys(NOTES) as BuildingId[]).filter((b) => s.buildings[b].manager && isBuilt(s, b))
   if (!ids.length) return null
   const n = Math.abs(Math.floor(seed))
   const id = ids[n % ids.length]
-  return { from: STAFF[id]!.name, text: NOTES[id]![Math.floor(n / ids.length) % 3] }
+  return { id, from: STAFF[id]!.name, text: NOTES[id]![Math.floor(n / ids.length) % NOTES[id]!.length] }
 }

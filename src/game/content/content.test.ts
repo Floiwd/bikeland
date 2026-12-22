@@ -1,6 +1,35 @@
+import { PLAYED, playedWord } from './playedWords'
+import { AID_WORDS, WOUNDS } from './firstAid'
+import { gamesRest, gamesToday, nextTrail } from './games'
+import { ALL_SHOTS, PRINTS, SCENES as VIEWS, keptPhoto, photoBack, finishPhotos, framed, gap, keepIn, missed, photosDone, photosTaken, shots } from './photos'
+import { COUNTER, EATERS, ORDER_SIZES, SERVICE, finishOrders, orderRight, orders, ordersDone, ordersServed } from './orders'
+import { BIKES_A_DAY, FAULTS, VERDICTS, bikes, bikesFixed, finishRepairs, repairsDone } from './repairs'
+import { AUTOGRAPHS as RACERS } from './autographs'
+import { RIVALS, RIVAL_EVERY, isBeaten, rivalToday, rivalsBeaten } from './rivals'
+import { ENCOUNTERS } from './encounters'
+import { CLUES, FINISH, OUTCOMES, PILOT, hasMet, pilotRank, canDescend, cleanDescents, descent, descents, finishDescent, freshWin, lastDescent } from './descent'
+import { GESTURES, PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './gestures'
+import { BRAVOS } from './bravos'
+import { HOUSE_NAMES, houseName, houseStage, noteHouse } from './houseNames'
+import { COMBO_LINES, comboLine } from './comboLines'
+import { BULLETIN, bulletin, priceMood, tillTalk, TILL_TALK } from './bulletin'
+import { TROPHY_TITLES, trophyTitle } from './trophyTitles'
+import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
+import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
+import { DARES, rogerSays } from './dares'
+import { SHAPERS, shaperWord, trailMood } from './shapers'
+import { SEEN_HERE, seenHere } from './seenHere'
+import { RANKS, newRank, rankOf } from './ranks'
+import { introduce } from './staff'
+import { CONSTRUCTIBLES } from '../data'
+import { BUILDING_OPENINGS, REOPENINGS, TRAIL_OPENINGS, openBuilding, openTrail, trailOpeningImg } from './openings'
+import { EVENING_DOG, EVENING_PLAIN, EVENING_SCENES, EVENING_STAFF, eveningWord } from './evening'
+import { REQUESTS, requestLine } from './requests'
+import { PODIUM_NOTES, podiumImg } from './podiums'
+import { CONTRACTS } from '../contracts'
 import { describe, expect, it } from 'vitest'
-import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER } from '../data'
-import { deserialize, newGame, serialize } from '../state'
+import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MAP, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER, WORLDS } from '../data'
+import { deserialize, newGame, serialize, type GameState } from '../state'
 import * as sim from '../sim'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
@@ -8,36 +37,125 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
-import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
+import { AT_SERVICE, GROUP_LINES, WANTS, from } from './crowdLines'
+import { RACER_TALK, meetRacer, racerOf, racersMet } from './racerTalk'
+import { REGULARS, REGULAR_FROM, REGULAR_HOUR, chaptersOf, regularToday, storyDone, talkRegular, welcomeRegular } from './regulars'
+import { ASKS, ASK_FROM, ASK_GEMS, ASK_HOUR, ASK_IMG, answer, askToday, isAsking, question, welcomeAsker, wellTold } from './askers'
+import { ALL_MORE } from './askers2'
+import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
+import { GROUP_PHOTOS, GROUP_PHOTO_GEMS, PHOTO_WAIT, groupPhotos, shootGroup, waves } from './groupPhoto'
+import { MEMOIRS, MEMOIR_PAGES, chapterHeard, lastPage } from './memoirs'
+import { HINTS, WARMUP, WARMUP_HERE, warmupLine } from './warmup'
+import { BROCHURES } from './brochure'
+import { PITCHES, pitchOf } from './pitches'
+import { RIDDLES, SAYS, shaperIdea } from './ideas'
+import { COMPET_TIERS } from '../events'
+import { POSTERS, TIER_WORDS } from './racePosters'
+import { HANDBOOK } from './handbook'
+import { GOODNIGHTS, goodnight, rememberTalk } from './goodnights'
+import { RECAP_MAX, recap } from './recap'
+import { ELEMENT_GLANCES, LOCAL_PARKING, PARKING_GLANCES, elementGlance, parkingGlance } from './glances'
+import { NO_GEMS, NO_MONEY, REFUSAL_WORDS, refusal, whereToFind } from './refusals'
+import { EPILOGUES, EPILOGUE_DAYS, EPILOGUE_GEMS, epiloguesRead, markEnd, tickEpilogues } from './epilogues'
+import { PLAQUES, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwPlaques } from './plaques'
+import { CLIENTS, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClients } from './clients'
+import { eventEffects, eventText } from './eventEffects'
+import { crowdReasons } from './crowdReasons'
+import { MORE_BULLETIN, MORE_TILL } from './daily2'
+import { COMPLAINTS, NOTHING_WRONG, complaint } from './complaints'
+import { COURSES, COURSE_WORDS, courseDone, courseWord, nextCourse } from './courses'
+import { MATTER, WORKS, workDone, workName } from './reinforce'
+import { ALL_LIT, LIGHTS, LIGHT_IMG, RELIGHT, lightUp } from './lights'
+import { CAMPAIGNS, launchCampaign, nextCampaign, runningCampaign } from './campaigns'
+import { TILL_FINDS, tillFind } from './tillFinds'
+import { KEEPERS, keeperLine } from './keepers'
+import { MONTH_TALES, announceMonth, monthPull, monthTale } from './months'
+import { LANDMARKS, landmarksSeen, placesOf, touchLandmark } from './landmarks'
+import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
+import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
+import { CREWS, crewNote } from './crewNotes'
+import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
+import { BOSS_TALK, BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
+import { LOYAL_WORDS } from './loyalWords'
+import { STAR_RETURNS, starAgain, starArrives } from './starReturns'
+import { CROWNS, crownAhead, crownWords } from './crowns'
+import { TIP_MAX, tip } from './tips'
+import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
+import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
+import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
+import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
+import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
+import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
+import { NAME_MAX, cleanName } from './state'
+import { BELL_GEMS, BELL_GOAL, LIVE_END, LIVE_START, LIVE_STEPS, PASSAGE, bellThanks, canRing, finalOrder, followed, isLive, livePassage, ring, startFinal } from './raceLive'
+import { STYLES, TRAIN_AGAIN, TRAIN_FULL, VOICES as PRO_VOICES, lastWord, phoneCall, setTraining, startList, training } from './coach'
+import { LOCAL_EXCUSES, EXCUSES, EXCUSE_DAILY, excusesHeard, fallenAt, hasStory, hearExcuse } from './excuses'
+import { PLOYS, counterPloy, ployOf } from './ploys'
+import { BANTER, BANTER_EVERY, overhear, overheard } from './banter'
+import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from './trailnames'
+import { ELSEWHERE, FIRST_DAYS, FIRST_MOMENTS, NEW_PARK, firstDays } from './firstdays'
+import { STAMPS, WISHES } from '../../ui/content/cardWords'
+import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
+import { HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
+import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
+import { BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
+import { MORE_AHEAD } from './ahead2'
+import { MORE_SEEN, MORE_THEME, PARK_TALK, say } from './parkTalk'
+import { AHEAD, PLACE, SEEN, THEME } from './riderLines'
+import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
+import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
+import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
+import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
+import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
+import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autographs'
+import places from '../saisons.json'
+import { PARTY_DAY, PARTY_GEMS, PUBLICS, SLOTS, nextPublic, partyReport, planParty, posters, preparing, programReady, tickParty } from './festival'
+import { SEQUELS } from './treasure2'
+import { CHEST_GEMS, CLUE_GEMS, HUNTS, SEQUEL_AFTER, sequel, secondClues, TREASURE_KEY, announceTreasure, dig, hunt, riddle, treasureDone } from './treasure'
+import { DIGEST, MAX_WAITING, condense } from './digest'
+import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
+import { PUPIL_SEEN } from './thoughts'
+import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
+import type { Rider } from '../state'
+import { CHAR_COUNT, CRITERIA, GUIDE_DAYS, disguise, guideReport, isInspector, nextVisit, publishGuide, sapins, unmask, unmasked } from './guide'
+import { DEEDS, scheduleDeeds } from './deeds'
+import { DEED_DILEMMAS } from './deedDilemmas'
+import { DAY_EVENTS } from './dayEvents'
+import { ECHO_EVENTS } from './dayEvents3'
 import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
-import { ELEMENT_MAX, MANAGER_MAX } from '../progress'
+import { ELEMENT_MAX, GEM_PERKS, MANAGER_MAX, TALENTS, TROPHIES } from '../progress'
 import { VOICES, starReview } from './starReviews'
-import { MILESTONES, checkMilestones } from './milestones'
+import { MILESTONES, checkMilestones, milestoneImg } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
 import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES_4 } from './chronicles4'
+import { ANIMALS } from './animals'
+import { CHRONICLES_5 } from './chronicles5'
+import { CHRONICLES_6 } from './chronicles6'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
-import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, tellLegends } from './legends'
+import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, teaser, tellLegends } from './legends'
 import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
 import { GROUPS } from '../bookings'
 import { riderAt, riderThought, thoughtsOf } from './thoughts'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
-import { SOUVENIRS } from './souvenirs'
+import { SOUVENIRS, hasSouvenir } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { AWARDS, PRIZES, giveAwards } from './awards'
 import { writePage } from './yearbook'
 import { markLabel, noteRecord, recordBoard, winningMark } from './records'
+import { TRIP_DILEMMAS } from './tripDilemmas'
+import { TRAIL_DILEMMAS } from './trailDilemmas'
 import { GROUP_DILEMMAS } from './groupDilemmas'
 import { STAR_DILEMMAS } from './starDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
-import { SEASON_THEMES, seasonTheme } from './seasons'
+import { SEASON_THEMES, THEME_ARRIVAL, announceTheme, nextParkTheme, seasonTheme } from './seasons'
 import { TEAM, parkTeam } from './team'
-import { FORMATS, PROS, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
-import { OBJECTIVES } from '../objectives'
+import { FORMATS, PROS, SCENES, announceFormat, formatOpen, nextFormat, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
+import { ALL_OBJECTIVES, OBJECTIVES } from '../objectives'
 import { DAILIES, checkDaily } from '../daily'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
@@ -55,6 +173,20 @@ describe('événements du jour', () => {
       s.day = 1 + m * 4
       s.weather = w as typeof s.weather
       expect(EVENTS.filter((e) => eventPossible(s, e)).length).toBeGreaterThanOrEqual(3)
+    }
+  })
+  it('un écho attend trois jours après son histoire, et chaque histoire existe', () => {
+    for (const e of ECHO_EVENTS) {
+      expect(dilemmaById(e.after!), e.id).toBeTruthy()
+      const s = newGame(), local = { ...e, world: undefined }
+      s.totalDays = 30
+      expect(eventPossible(s, local), e.id).toBe(false)
+      s.content.seen[e.after!] = 28
+      expect(eventPossible(s, local), e.id).toBe(false)
+      s.content.seen[e.after!] = 27
+      expect(eventPossible(s, local), e.id).toBe(true)
+      s.content.dilemma = e.after! // pas encore répondu
+      expect(eventPossible(s, local), e.id).toBe(false)
     }
   })
   it('un même événement ne revient pas avant six jours', () => {
@@ -80,7 +212,7 @@ describe('décisions', () => {
       for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0]), o.then[0]).toBeTruthy()
     }
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
-    for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff) expect(linked.has(d.id), d.id).toBe(true)
+    for (const d of DILEMMAS) if (d.followUp && !d.group && !d.staff && !d.deed && !d.trip) expect(linked.has(d.id), d.id).toBe(true)
   })
   it('chaque issue s’applique sans casser l’état', () => {
     for (const d of DILEMMAS) d.choices.forEach((c, i) => {
@@ -159,7 +291,7 @@ describe('histoires des stars', () => {
       lots[i].building = b
       for (const u of Object.keys(s.buildings[b].levels)) s.buildings[b].levels[u] = 3
     })
-    s.content.counters.races = 5
+    s.content.counters.races = 7
     s.lastDay = { ...s.today, riders: 400, satisfaction: 95 }
     for (const id of Object.keys(STORIES)) {
       s.stars[id] = { visits: 1 }
@@ -167,9 +299,9 @@ describe('histoires des stars', () => {
       expect(isAmbassador(s, id)).toBe(true)
       expect(finishChapter(s, id, id)).toBeNull()
     }
-    expect(ambassadors(s)).toBe(10)
+    expect(ambassadors(s)).toBe(STARS.length)
     s.content.effects = []
-    expect(contentDemand(s)).toBeCloseTo(1.3)
+    expect(contentDemand(s)).toBeCloseTo(1 + STARS.length * 0.03)
   })
 })
 
@@ -295,15 +427,15 @@ describe('livre d’or et chroniques', () => {
     expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
   })
   it('chaque montagne a sa chronique complète, avec image', () => {
-    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3), ...Object.values(CHRONICLES_4)]) {
+    for (const c of [...Object.values(CHRONICLES), ...Object.values(CHRONICLES_2), ...Object.values(CHRONICLES_3), ...Object.values(CHRONICLES_4), ...Object.values(CHRONICLES_5), ...Object.values(CHRONICLES_6)]) {
       expect(c.chapters).toHaveLength(CHRONICLE_LENGTH)
       expect(exists(c.img)).toBe(true)
       for (const ch of c.chapters) expect(ch.progress(newGame())[1]).toBeGreaterThan(0)
     }
   })
-  it('les buts du dernier tome sont tous atteignables dans un parc au maximum', () => {
+  it('les buts des trois derniers tomes sont tous atteignables dans un parc au maximum', () => {
     const slotsOf = { verte: ['tunnel', 'baleine', 'virage', 'gue', 'bosses'], bleue: ['northshore', 'hip', 'bascule', 'stepdown', 'table', 'passerelle'], rouge: ['northshore', 'spirale', 'wallride', 'drop', 'hip', 'stepdown'], noire: ['rampe', 'gap', 'drop', 'northshore', 'spirale', 'wallride'] }
-    for (const c of Object.values(CHRONICLES_4)) for (const ch of c.chapters) {
+    for (const c of [...Object.values(CHRONICLES_4), ...Object.values(CHRONICLES_5), ...Object.values(CHRONICLES_6)]) for (const ch of c.chapters) {
       // un aménagement varié, tout dans un seul style, ou le plus de combos possible
       const best = Math.max(...[null, 'flow', 'saut', 'technique', 'combos'].map((style) => {
         const s = newGame()
@@ -325,12 +457,14 @@ describe('livre d’or et chroniques', () => {
           st.lv = st.lv.map(() => ELEMENT_MAX)
         }
         const lots = Object.values(s.lots).filter((l) => !l.building)
-        ;(['snack', 'atelier', 'secours', 'ecole', 'parcenfants', 'resto'] as const).forEach((b, i) => {
+        ;(['snack', 'atelier', 'secours', 'ecole', 'parcenfants', 'resto', 'boutique', 'scene', 'camping'] as const).forEach((b, i) => {
           lots[i].building = b
           for (const u of BUILDINGS[b].upgrades) s.buildings[b].levels[u.id] = u.costs.length
         })
-        s.content.counters.races = 20
-        s.lastDay = { ...s.today, riders: 1600, satisfaction: 90 }
+        Object.assign(s.content.counters, { races: 40, saluts: 60, 'tresor:pas2': sequel.riddles.length })
+        for (const t of TRIPS) s.content.counters['voyage:vu-' + t.id] = 1
+        for (const [k, list] of [['animal:', ANIMALS], ['surprise:', SURPRISES], ['excuse:', EXCUSES], ['nuit:', NIGHTS], ['farfelu:fait-', FEATS]] as const) for (const x of list) s.content.counters[k + x.id] = 1
+        s.lastDay = { ...s.today, riders: 2000, satisfaction: 92 }
         return ch.progress(s)[0]
       }))
       const goal = ch.progress(newGame())[1]
@@ -360,6 +494,12 @@ describe('livre d’or et chroniques', () => {
     expect(chronicleOf(again)).toBe(CHRONICLES_4.alpes)
     again.content.counters.chronique = CHRONICLE_LENGTH * 4
     expect(contentDemand(again)).toBeCloseTo(1.24)
+    expect(chronicleOf(again)).toBe(CHRONICLES_5.alpes)
+    again.content.counters.chronique = CHRONICLE_LENGTH * 5
+    expect(contentDemand(again)).toBeCloseTo(1.3)
+    expect(chronicleOf(again)).toBe(CHRONICLES_6.alpes)
+    again.content.counters.chronique = CHRONICLE_LENGTH * 6
+    expect(contentDemand(again)).toBeCloseTo(1.36)
     expect(chronicleReady(again)).toBe(false)
     expect(finishChronicleChapter(again)).toBeNull()
   })
@@ -538,6 +678,27 @@ describe('formats et récits de course', () => {
       expect(text).not.toContain('undefined')
     }
   })
+  it('quatre formats se gagnent en organisant des courses, et chacun aime son tracé', () => {
+    const s = newGame()
+    const id = PISTES.find((p) => p.level === 'bleue')!.id
+    s.pistes[id].open = true
+    expect(FORMATS.filter((f) => formatOpen(s, f))).toHaveLength(8)
+    expect(raceAllowed(s, id, 'gadoue')).toMatch('15 courses')
+    let news = 0
+    for (let n = 1; n <= 16; n++) { s.content.counters.races = n; s.news = []; announceFormat(s); news += s.news.length; for (const x of s.news) expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true) }
+    expect(news).toBe(4)
+    expect(nextFormat(s)).toBeNull()
+    expect(raceAllowed(s, id, 'gadoue')).toBeNull()
+    const n = s.pistes[id].slots.length
+    const fit = (list: string[], f: string) => { s.pistes[id].slots = list.slice(0, n) as never; return courseFit(s, id, f) }
+    const jumps = Array(n).fill('table')
+    expect(fit(['table', 'table', 'virage', 'virage'], 'duo')).toBeGreaterThan(fit(jumps, 'duo') + 0.2)
+    expect(fit(['virage', 'racines', 'baleine', 'passerelle'], 'epoque')).toBeGreaterThan(fit(jumps, 'epoque') + 0.4)
+    expect(fit(['virage', 'racines', 'table', 'table'], 'eliminatoire')).toBeGreaterThan(fit(jumps, 'eliminatoire') + 0.2)
+    s.pistes[id].cond = 20
+    expect(courseFit(s, id, 'gadoue')).toBeCloseTo(0.8)
+    for (const f of FORMATS) expect(SCENES[f.id]).toHaveLength(3)
+  })
   it('les nouveaux formats récompensent le bon tracé', () => {
     const s = newGame()
     const id = PISTES[0].id
@@ -595,9 +756,10 @@ describe('souvenirs', () => {
     const outs = (id: string) => dilemmaById(id)!.choices.flatMap((c) => (c.risk ? [c.out, c.risk.out] : [c.out]))
     for (const x of SOUVENIRS) {
       expect(exists('souvenirs/' + x.img), x.img).toBe(true)
+      if (x.from.startsWith('tresor-')) { expect(HUNTS[x.world![0]].prize).toBe(x.img); continue }
       let d = dilemmaById(x.from)!
       expect(d, x.from).toBeTruthy()
-      while (d.followUp) {
+      while (d.followUp && !d.deed) {
         const id = d.id
         const src = DILEMMAS.find((y) => outs(y.id).some((o) => o.then?.[0] === id))!
         // une histoire refusée doit au moins pouvoir se représenter
@@ -743,6 +905,7 @@ describe('avis des stars et visiteurs mémorables', () => {
     checkMilestones(s)
     expect(s.news.map((n) => n.title)).toEqual(['10 000 visiteurs'])
     expect(s.gems).toBe(gems + MILESTONES[3].gems)
+    MILESTONES.forEach((m, i) => expect(exists(milestoneImg(i)), m.title).toBe(true))
   })
 })
 
@@ -770,7 +933,7 @@ describe('courrier des groupes', () => {
     expect(groupLetter(s, 'club', false)).toContain(LETTERS.club.bad)
     expect(happyVisits(s, 'club')).toBe(0)
     for (let i = 0; i < LOYAL_VISITS; i++) expect(groupLetter(s, 'club', true)).toContain(LETTERS.club.good[i])
-    expect(groupLetter(s, 'club', true)).toBe('')
+    expect(groupLetter(s, 'club', true)).toContain(LOYAL_WORDS.club.back[0])
     expect(s.gems).toBe(gems + LOYAL_GEMS)
     expect(s.content.journal.filter((j) => j.title.startsWith('Groupe fidèle'))).toHaveLength(1)
     expect(loyalGroups(s)).toBe(1)
@@ -818,6 +981,20 @@ describe('gazette', () => {
     }
     expect(new Set(s.content.gazette.map((g) => g.ad)).size).toBe(12)
     expect(deserialize(serialize(s))!.content.gazette).toEqual(s.content.gazette)
+  })
+  it('l’onglet Vie passe dans le journal, le livre d’or et les pensées, seulement quand c’est vrai', () => {
+    const s = played()
+    const possible = () => ANGLES.filter((x) => x.when(s, { days: 7, riders: 700, sat: 70, top: s.history[0], before: null })).map((x) => x.id)
+    const said = () => REVIEW_TEMPLATES.filter((x) => x.id.startsWith('v-') && x.when(s)).map((x) => x.id)
+    expect(possible().filter((x) => /^(fete|guide|tresor|eleve|faune|megaride)/.test(x))).toEqual([])
+    expect(said()).toEqual([])
+    const [m, r, cl] = PUBLICS[0].likes
+    Object.assign(s.content.counters, { 'fete:dernier': 1, 'fete:jour': 8, 'fete:joue:musique': m + 1, 'fete:joue:repas': r + 1, 'fete:joue:clou': cl + 1, 'tresor:pas': 2, 'tresor:jour': 7, 'eleve:cours': LESSONS, 'eleve:jour': 8, 'guide:jour': 7, 'guide:parc': 0, 'guide:note': 3 })
+    expect(possible()).toEqual(expect.arrayContaining(['fete', 'tresor', 'eleve', 'guide-haut']))
+    expect(said()).toEqual(['v-fete', 'v-pelles', 'v-suzon', 'v-guide'])
+    s.totalDays += 9 // une semaine plus tard, ce n'est plus une nouvelle
+    expect(possible()).not.toContain('fete')
+    expect(possible()).not.toContain('guide-haut')
   })
   it('chaque une parle juste : aucun trou dans les textes', () => {
     const s = played()
@@ -954,15 +1131,16 @@ describe('Casques d’or', () => {
 })
 
 describe('mot laissé pendant l’absence', () => {
-  it('chaque gérant a trois mots, et seuls les gérants engagés écrivent', () => {
+  it('chaque gérant a sept mots, et seuls les gérants engagés écrivent', () => {
     expect(Object.keys(NOTES).sort()).toEqual(Object.keys(STAFF).sort())
     const all = Object.values(NOTES).flat()
-    expect(new Set(all).size).toBe(3 * Object.keys(NOTES).length)
+    expect(new Set(all).size).toBe(7 * Object.keys(NOTES).length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(130)
     const s = newGame()
     expect(absenceNote(s, 600)).toBeNull()
     s.buildings.caisse.manager = true
     s.buildings.cafe.manager = true // engagé, mais le café n'est pas construit
-    const seen = new Set([0, 1, 2, 3.7].map((n) => absenceNote(s, n)!.text))
+    const seen = new Set([0, 1, 2, 3.7, 4, 5, 6].map((n) => absenceNote(s, n)!.text))
     expect([...seen].sort()).toEqual([...NOTES.caisse!].sort())
   })
 })
@@ -1016,5 +1194,2492 @@ describe('duel contre Mega Ride', () => {
     s.xp = 1e6
     tickDuel(s); tickDuel(s)
     expect(s.content.followUps.filter((f) => f.id === 'concurrent')).toHaveLength(1)
+  })
+})
+
+describe('objets trouvés', () => {
+  it('au plus un objet par jour, chacun rendu une seule fois à son propriétaire', () => {
+    const s = newGame()
+    const gems = s.gems
+    for (let d = 0; d < 400; d++) {
+      s.totalDays++
+      returnItem(s)
+      const got = Array.from({ length: 5 }, () => findItem(s)).filter(Boolean)
+      expect(got.length).toBeLessThanOrEqual(1)
+    }
+    expect(LOST_ITEMS.every((x) => isFound(s, x.id) && isReturned(s, x.id))).toBe(true)
+    expect(s.gems - gems).toBe(LOST_ITEMS.length * RETURN_GEMS)
+    expect(FIND_CHANCE).toBeLessThan(1)
+  })
+  it('chaque objet a son dessin', () => {
+    expect(new Set(ALL_ITEMS.map((x) => x.id)).size).toBe(ALL_ITEMS.length)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(ALL_ITEMS.filter((x) => x.world === w)).toHaveLength(4)
+    for (const x of ALL_ITEMS) expect(files.has(`/public/art/objets/${x.id}.png`), x.id).toBe(true)
+  })
+})
+
+describe('nom du parc', () => {
+  it('nettoie ce que le joueur écrit, sans couper un émoji en deux', () => {
+    expect(cleanName('  «Les\n Mille   Virages» ')).toBe('Les Mille Virages')
+    expect(cleanName('   ')).toBeNull()
+    expect([...cleanName('🚵'.repeat(60))!]).toHaveLength(NAME_MAX)
+  })
+  it('le peintre passe une seule fois, et son choix est gardé dans la sauvegarde', () => {
+    const s = newGame()
+    s.totalDays = 5
+    schedulePainter(s, 1)
+    expect(s.content.followUps).toEqual([])
+    schedulePainter(s, 2); schedulePainter(s, 2)
+    expect(s.content.followUps).toEqual([{ id: 'enseigne', day: 6 }])
+    s.content.dilemma = NAME_DILEMMA.id
+    resolveDilemma(s, 0, 0.5)
+    expect(`« ${s.content.parkName} »`).toBe(NAME_DILEMMA.choices[0].label)
+    expect(deserialize(serialize(s))!.content.parkName).toBe(s.content.parkName)
+    setParkName(s, '')
+    expect(s.content.parkName).toBeNull()
+  })
+  it('un nom proposé tient toujours sur le panneau', () => {
+    for (const c of NAME_DILEMMA.choices) if (c.out.name) expect(cleanName(c.out.name)).toBe(c.out.name)
+  })
+})
+
+describe('pronostic du comptoir', () => {
+  const ready = (format = 'descente') => {
+    const s = newGame()
+    s.competition = { pisteId: 'lac', day: 9, tier: 0, format }
+    s.totalDays = 9
+    return s
+  }
+  it('le bon vainqueur rapporte des gemmes, et le meilleur des deux marque un point', () => {
+    for (const f of FORMATS) {
+      const s = ready(f.id)
+      const list = favourites(s, f.id)
+      expect(list).toHaveLength(PRONO_FIELD)
+      expect(list.map((p) => p.name)).toContain(rogerProno(s))
+      expect(settleProno(s, PROS)).toBeNull() // pas de pronostic, pas de résultat
+      const i = list.findIndex((p) => p.name !== rogerProno(s))
+      expect(setProno(s, list[i].name)).toBe(true)
+      const gems = s.gems
+      settleProno(s, [list[i], ...PROS.filter((p) => p !== list[i])])
+      expect(s.gems - gems).toBe(PRONO_WIN[i])
+      expect(pronoScore(s)).toEqual({ me: 1, roger: 0, wins: 1 })
+    }
+  })
+  it('ne vaut que pour la course prévue, et seulement pour un coureur proposé', () => {
+    const s = ready()
+    expect(setProno(s, 'Personne')).toBe(false)
+    const name = favourites(s, 'descente')[0].name
+    setProno(s, name)
+    expect(myProno(s)).toBe(name)
+    s.competition!.day = 15
+    expect(myProno(s)).toBeNull()
+    s.competition = null
+    expect(setProno(s, name)).toBe(false)
+  })
+  it('trouver le vainqueur reste rare : le favori ne gagne pas à tous les coups', () => {
+    const s = ready()
+    const name = favourites(s, 'descente')[0].name
+    let won = 0
+    for (let i = 0; i < 2000; i++) if (runRace('descente')[0].name === name) won++
+    expect(won / 2000).toBeGreaterThan(0.08)
+    expect(won / 2000).toBeLessThan(0.5)
+  })
+})
+
+describe('carnet de Dérailleur', () => {
+  it('un soin par jour, le bon compte double, et tous les tours s’apprennent', () => {
+    const s = newGame()
+    expect(careDog(s, 'jouer')).toBeNull() // pas encore adopté
+    s.content.flags.mascotte = true
+    const gems = s.gems, moods = new Set<string>()
+    for (let d = 0; d < 60; d++) {
+      s.totalDays++
+      const want = dogMood(s).id, before = dogBond(s)
+      moods.add(want)
+      const id = d % 2 ? want : CARES.find((c) => c.id !== want)!.id
+      expect(careDog(s, id)!.right).toBe(id === want)
+      expect(dogBond(s) - before).toBe(id === want ? 2 : 1)
+      expect(careDog(s, want)).toBeNull()
+    }
+    expect(moods.size).toBe(CARES.length)
+    expect(learned(s)).toHaveLength(TRICKS.length)
+    expect(s.gems - gems).toBe(TRICKS.length * TRICK_GEMS)
+  })
+  it('chaque envie et chaque tour a son dessin, et Dérailleur se présente une seule fois', () => {
+    for (const x of [...CARES, ...TRICKS]) expect(files.has(`/public/art/chien/${x.img}.png`), x.img).toBe(true)
+    const s = newGame()
+    s.totalDays = 7
+    scheduleDog(s); scheduleDog(s)
+    expect(s.content.followUps).toEqual([{ id: 'chien', day: 8 }])
+  })
+})
+
+describe('cartes des anciens parcs', () => {
+  it('chaque parc transmis écrit quatre fois, à son rythme, puis se tait', () => {
+    const s = newGame()
+    for (let d = 0; d < 20; d++) { s.totalDays++; tickCards(s) }
+    expect(s.content.journal).toEqual([]) // aucun parc transmis
+    s.prestige.count = 3
+    const gems = s.gems
+    let last = s.totalDays, seen = 0
+    for (let d = 0; d < 100; d++) {
+      s.totalDays++
+      tickCards(s)
+      const n = formerParks(s).reduce((a, p) => a + p.cards.length, 0)
+      if (n === seen) continue
+      expect(n - seen).toBe(1)
+      expect(s.totalDays - last).toBeGreaterThanOrEqual(CARD_EVERY)
+      last = s.totalDays; seen = n
+    }
+    expect(seen).toBe(12)
+    expect(s.gems - gems).toBe(3 * (3 * CARD_GEMS + LAST_CARD_GEMS))
+  })
+  it('repreneurs : dessins présents, textes tous différents, noms de parc retrouvés', () => {
+    for (const h of HEIRS) expect(files.has(`/public/art/${h.img}.png`), h.img).toBe(true)
+    expect(new Set(HEIRS.flatMap((h) => h.cards)).size).toBe(4 * HEIRS.length)
+    const s = newGame()
+    setParkName(s, 'Pic et Pédale')
+    s.totalDays = 12
+    writePage(s, true)
+    s.prestige.count = 1
+    expect(formerParks(s)[0].name).toBe('Pic et Pédale')
+  })
+})
+
+describe('portraits des gérants', () => {
+  it('chaque groupe joint un mot différent selon ses visites', () => {
+    const s = newGame()
+    expect(Object.keys(REQUESTS).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+    for (const g of GROUPS) {
+      const said = [0, 1, 2, 3].map((n) => { s.content.counters['groupe:' + g.id] = n; return requestLine(s, g.id) })
+      expect(new Set(said).size, g.id).toBe(3)
+    }
+  })
+  it('mot du soir : court, illustré, chaque gérant a les siens, et il change d’un soir à l’autre', () => {
+    expect(Object.keys(EVENING_STAFF).sort()).toEqual(Object.keys(STAFF).sort())
+    const all = [...Object.values(EVENING_STAFF).flat(), ...EVENING_SCENES.flatMap((x) => x.lines), ...EVENING_PLAIN, ...EVENING_DOG]
+    expect(new Set(all).size).toBe(all.length)
+    for (const l of all) expect(l.length, l).toBeLessThan(125)
+    const s = newGame()
+    expect(eveningWord(s)).toBeNull()
+    s.lastDay = { ...s.today, riders: 40, satisfaction: 70 }
+    s.weather = 'soleil'
+    s.buildings.caisse.manager = true
+    const said = Array.from({ length: 24 }, (_, i) => { s.totalDays = i + 1; return eveningWord(s)! })
+    said.forEach((w, i) => { expect(files.has(`/public/art/${w.img}.png`), w.img).toBe(true); if (i) expect(w.text).not.toBe(said[i - 1].text) })
+    expect(said.some((w) => w.who === STAFF.caisse!.name)).toBe(true)
+    for (const x of EVENING_SCENES) expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true)
+    s.weather = 'orage'
+    s.totalDays = 1
+    expect(EVENING_SCENES.find((x) => x.id === 'orage')!.lines).toContain(eveningWord(s)!.text)
+  })
+  it('ouvertures : chaque bâtiment et chaque piste à acheter a sa cérémonie', () => {
+    for (const b of CONSTRUCTIBLES) expect(BUILDING_OPENINGS[b.id], b.id).toBeTruthy()
+    for (const w of ['alpes', 'canyon', 'ile'] as const) {
+      const ids = Object.keys(LEGENDS[w]).filter((id) => id !== 't1' && !PISTES.some((p) => p.id === id && !p.unlockCost))
+      expect(Object.keys(TRAIL_OPENINGS[w]).sort()).toEqual(ids.sort())
+      for (const id of ids) for (const again of [false, true]) expect(files.has(`/public/art/${trailOpeningImg(id, w, again)}.png`), id + w).toBe(true)
+    }
+    const s = newGame()
+    openBuilding(s, 'cafe')
+    openBuilding(s, 'cafe')
+    openTrail(s, 'rouge')
+    expect(openTrail(s, 'myrtilles')).toBe(false)
+    expect(s.news.map((n) => n.text).slice(-3, -2)).toEqual([BUILDING_OPENINGS.cafe])
+    expect(REOPENINGS).toContain(s.news.at(-2)!.text)
+    expect(s.news.at(-1)!.img).toBe(trailOpeningImg('rouge'))
+  })
+  it('surnoms du parc : croissants, uniques, annoncés une seule fois', () => {
+    expect(RANKS.map((r) => r.level)).toEqual([...new Set(RANKS.map((r) => r.level))].sort((a, b) => a - b))
+    expect(new Set(RANKS.map((r) => r.name)).size).toBe(RANKS.length)
+    expect([rankOf(1).level, rankOf(17).level, rankOf(60).level]).toEqual([1, 16, 50])
+    expect([newRank(1, 2)?.level, newRank(16, 17), newRank(3, 7)?.level]).toEqual([2, null, 7])
+  })
+  it('un gérant se présente, puis se confie seulement aux étapes de sa formation', () => {
+    const s = newGame()
+    const told = Array.from({ length: 11 }, (_, i) => { s.buildings.cafe.mlv = i; return introduce(s, 'cafe') })
+    expect(told.flatMap((x, i) => (x ? [i] : []))).toEqual([0, 2, 5, 9])
+    expect(introduce(s, 'toilettes')).toBe(false)
+  })
+  it('vu sur place : huit instants par bâtiment, un différent chaque jour', () => {
+    const s = newGame()
+    expect(Object.keys(SEEN_HERE).sort()).toEqual(Object.keys(BUILDINGS).sort())
+    const all = Object.values(SEEN_HERE).flat()
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(120)
+    for (const id of Object.keys(SEEN_HERE) as (keyof typeof SEEN_HERE)[]) {
+      expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map((d) => { s.totalDays = d; return seenHere(s, id) })).size, id).toBe(8)
+    }
+  })
+  it('mot du shaper : trois voix, et il parle de l’état réel de la piste', () => {
+    const all = Object.values(SHAPERS).flatMap((x) => Object.values(x.says).flat())
+    expect(new Set(all).size).toBe(all.length)
+    for (const w of Object.keys(SHAPERS)) expect(files.has(`/public/art/shapers/${w}.png`), w).toBe(true)
+    const s = newGame()
+    s.weather = 'soleil'
+    const p = s.pistes.myrtilles
+    p.slots = p.slots.map(() => null)
+    expect(trailMood(s, 'myrtilles')).toBe('vide')
+    p.cond = 30
+    expect(trailMood(s, 'myrtilles')).toBe('usee')
+    p.cond = 80
+    p.slots[0] = 'virage'
+    expect(trailMood(s, 'myrtilles')).toBe('reste')
+    for (let d = 0; d < 12; d++) { s.totalDays = d; expect(shaperWord(s, 'myrtilles').text).toBeTruthy() }
+  })
+  it('défi du jour : Roger a un mot pour chacun, et un autre quand il est gagné', () => {
+    expect(Object.keys(DARES).sort()).toEqual(DAILIES.map((d) => d.id).sort())
+    const s = newGame()
+    s.daily = { id: 'riders', target: 1, claimed: false, done: false, day: 1 }
+    expect(DARES.riders.dare).toContain(rogerSays(s))
+    s.daily.done = true
+    expect(rogerSays(s)).toBe(DARES.riders.win)
+  })
+  it('terrains : un lieu-dit et une histoire par terrain, sur chaque montagne', () => {
+    const lots = LOTS.filter((l) => !l.initial)
+    const all = Object.values(PLACES).flat()
+    expect(new Set(all.flat()).size).toBe(all.length * 2)
+    for (const w of ['alpes', 'canyon', 'ile'] as const) {
+      expect(PLACES[w]).toHaveLength(lots.length)
+      for (const l of lots) expect(placeOf(l.id, w)?.name.length, l.id).toBeLessThan(26)
+    }
+    expect(placeOf('l-caisse')).toBeNull()
+    expect(WORKSITE).toContain(worksiteLine('l-centre', 3))
+  })
+  it('chaque gérant a le sien', () => {
+    for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)
+    for (const f of FORMATS) { expect(files.has(`/public/art/${podiumImg(f.id)}.png`), f.id).toBe(true); expect(PODIUM_NOTES[f.id], f.id).toBeTruthy() }
+    for (const t of SEASON_THEMES) expect(files.has(`/public/art/histoires/an-${t.id}.png`), t.id).toBe(true)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(files.has(`/public/art/histoires/podium-classique-${w}.png`), w).toBe(true)
+    for (const k of Object.keys(CONTRACTS)) expect(files.has(`/public/art/partenaires/${k}.png`), k).toBe(true)
+  })
+})
+
+describe('scènes peintes', () => {
+  it('chaque événement du jour et chaque décision a la sienne', () => {
+    for (const e of DAY_EVENTS) expect(files.has(`/public/art/histoires/${e.scene}.png`), e.id).toBe(true)
+    for (const d of DILEMMAS) expect(/^(histoires|portraits|voyages)\//.test(d.img), d.id).toBe(true)
+  })
+})
+
+describe('dédicaces', () => {
+  it('chaque coureur a son portrait et son mot, sous 110 caractères', () => {
+    expect(AUTOGRAPHS.map((a) => a.name)).toEqual(PROS.map((p) => p.name))
+    for (const a of AUTOGRAPHS) {
+      expect(files.has(`/public/art/coureurs/${a.id}.png`), a.id).toBe(true)
+      expect(a.note.length, a.id).toBeLessThanOrEqual(110)
+    }
+  })
+  it('une carte par coureur, puis on compte ses podiums', () => {
+    const s = newGame()
+    const gems = s.gems
+    signPodium(s, ['Noa Lambert', 'Inès Caron', 'Une star du parc'])
+    expect(s.gems - gems).toBe(2 * SIGN_GEMS)
+    expect(s.news.length).toBe(1)
+    signPodium(s, ['Noa Lambert', 'Inès Caron', 'Noa Lambert'])
+    expect(s.gems - gems).toBe(2 * SIGN_GEMS)
+    expect(s.news.length).toBe(1)
+    expect(signed(s, 'noa')).toBe(3)
+    expect(autographs(s).length).toBe(2)
+    s.content.counters['dedicace:noa'] = NaN
+    expect(signed(s, 'noa')).toBe(0)
+  })
+  it('chaque coureur monte sur le podium d’au moins un format', () => {
+    const seen = new Set<string>()
+    for (const f of FORMATS) for (let i = 0; i < 300; i++) runRace(f.id).slice(0, 3).forEach((p) => seen.add(p.name))
+    expect(PROS.filter((p) => !seen.has(p.name)).map((p) => p.name)).toEqual([])
+  })
+})
+
+describe('carnet nature', () => {
+  it('chaque animal a son dessin, chaque montagne ses 12 espèces dont une de pluie', () => {
+    for (const { animals, spots } of Object.values(FAUNA)) {
+      expect(animals.length).toBe(12)
+      expect(animals.filter((a) => a.rain).length).toBe(1)
+      expect(spots.length).toBeGreaterThanOrEqual(8)
+      for (const a of animals) expect(files.has(`/public/art/animaux/${a.id}.png`), a.id).toBe(true)
+    }
+  })
+  it('les cachettes sont sur la carte, loin des terrains et des pistes', () => {
+    for (const p of FAUNA.alpes.spots) {
+      expect(p.x > MAP.x + 40 && p.x < MAP.x + MAP.w - 40 && p.y > MAP.y + 40 && p.y < MAP.y + MAP.h - 40, p.hint).toBe(true)
+      for (const l of LOTS) expect(Math.abs(l.x - p.x) > 60 || l.y < p.y - 30 || l.y > p.y + 95, `${p.hint} / ${l.id}`).toBe(true)
+      for (const t of PISTES) for (const q of t.path) expect(Math.hypot(q.x - p.x, q.y - p.y), `${p.hint} / ${t.id}`).toBeGreaterThan(20)
+    }
+  })
+  it('aucun arbre des saisons ne cache un animal', () => {
+    for (const w of Object.keys(FAUNA) as (keyof typeof FAUNA)[])
+      for (const p of FAUNA[w].spots) for (const [x, y] of places[w].arbres) expect(Math.abs(x - p.x) > 30 || y < p.y || y > p.y + 75, `${w}, ${p.hint}`).toBe(true)
+  })
+  it('une photo par jour, d’abord les espèces inconnues, puis tout le carnet', () => {
+    const s = newGame()
+    expect(sighting(s)).toBeNull()
+    s.xp = 5000
+    s.weather = 'soleil'
+    const gems = s.gems
+    for (let d = 1; d <= 11; d++) {
+      s.totalDays = d
+      const { animal, spot } = sighting(s)!
+      expect(animal.rain).toBeFalsy()
+      expect(snapAnimal(s, spot.x + 200, spot.y, 20)).toBeNull()
+      expect(snapAnimal(s, spot.x, spot.y - 14, 20)!.first).toBe(true)
+      expect(sighting(s)).toBeNull()
+      expect(snapAnimal(s, spot.x, spot.y - 14, 20)).toBeNull()
+      expect(photoToday(s)).toBe(animal)
+    }
+    expect(species(s).length).toBe(11)
+    s.totalDays = 12
+    s.weather = 'pluie'
+    const rainy = sighting(s)!
+    expect(rainy.animal.rain).toBe(true)
+    snapAnimal(s, rainy.spot.x, rainy.spot.y, 20)
+    expect(s.gems - gems).toBe(12 * PHOTO_GEMS)
+    s.totalDays = 13
+    const again = sighting(s)!
+    expect(snapAnimal(s, again.spot.x, again.spot.y, 20)).toMatchObject({ first: false, gems: AGAIN_GEMS })
+  })
+  it('on explique une seule fois', () => {
+    const s = newGame()
+    s.xp = 5000
+    announceAnimal(s)
+    announceAnimal(s)
+    expect(s.news.length).toBe(1)
+  })
+})
+
+describe('le Guide des Sentiers', () => {
+  const visit = () => { const s = newGame(); s.xp = 8000; s.day = GUIDE_DAYS[0]; s.totalDays = 10; return s }
+  it('chaque critère a ses mots, chaque note son image', () => {
+    for (const c of CRITERIA) for (const w of [...c.words, ...c.tip]) expect(w.length, c.id).toBeGreaterThan(8)
+    for (const f of ['inspecteur', 'demasque', 'livre', 'sapin1', 'sapin2', 'sapin3']) expect(files.has(`/public/art/guide/${f}.png`), f).toBe(true)
+  })
+  it('un parc vide n’a pas de sapin, un parc parfait en a trois', () => {
+    expect(sapins(0)).toBe(0)
+    expect(sapins(CRITERIA.length * 2)).toBe(3)
+    const s = visit()
+    s.today.satisfaction = 20
+    publishGuide(s)
+    publishGuide(s)
+    expect(s.news.length).toBe(1)
+    expect(guideReport(s)!.sapins).toBeLessThan(2)
+    expect(guideReport(s)!.lines.every((l) => l.grade === 2 || l.tip)).toBe(true)
+    s.prestige.count++
+    expect(guideReport(s)).toBeNull()
+  })
+  it('l’inspecteur se cache parmi les riders de la bonne tenue, jusqu’à ce qu’on le trouve', () => {
+    const s = visit()
+    const all = Array.from({ length: 600 }, (_, id) => ({ id }) as Rider)
+    const some = all.filter((r) => isInspector(s, r))
+    expect(some.length).toBeGreaterThan(20)
+    expect(some.length).toBeLessThan(50)
+    expect(some.every((r) => r.id % CHAR_COUNT === disguise(s).char)).toBe(true)
+    unmask(s)
+    expect(unmasked(s)).toBe(true)
+    expect(all.some((r) => isInspector(s, r))).toBe(false)
+    s.day++; s.totalDays++
+    expect(all.some((r) => isInspector(s, r))).toBe(false)
+  })
+  it('deux visites par saison, et le compte à rebours tombe juste', () => {
+    const s = visit()
+    expect(nextVisit(s)).toBe(0)
+    s.day = 25
+    expect(nextVisit(s)).toBe(13)
+  })
+})
+
+describe('les exploits', () => {
+  it('chaque exploit a sa décision, et l’inverse', () => {
+    expect(DEEDS.map((d) => d.id).sort()).toEqual(DEED_DILEMMAS.map((d) => d.id).sort())
+  })
+  it('une seule fois, un exploit à la fois', () => {
+    const s = newGame()
+    scheduleDeeds(s)
+    expect(s.content.followUps).toEqual([])
+    Object.assign(s.content.counters, { 'guide:trouve': 5, 'guide:record': 2 })
+    scheduleDeeds(s)
+    scheduleDeeds(s)
+    expect(s.content.followUps.map((f) => f.id)).toEqual(['exploit-moustache'])
+    s.content.followUps = []
+    scheduleDeeds(s)
+    expect(s.content.followUps.map((f) => f.id)).toEqual(['exploit-plaque'])
+    s.content.followUps = []
+    scheduleDeeds(s)
+    expect(s.content.followUps).toEqual([])
+  })
+})
+
+describe('les élèves', () => {
+  const ready = () => { const s = newGame(); s.xp = 1e6; return s }
+  it('un cours un jour sur deux, jusqu’au dernier diplôme, avec ou sans mention', () => {
+    const none = newGame()
+    expect(currentPupil(none)).toBeNull()
+    expect(teach(none, 0)).toBeNull()
+    const s = ready(), gems = s.gems
+    let taught = 0
+    for (let d = 0; d < 60; d++) {
+      s.totalDays++
+      if (!lessonWaiting(s)) { expect(teach(s, 0)).toBeNull(); continue }
+      const second = lessonsDone(s) >= LESSONS && lessonsDone(s) < 2 * LESSONS
+      expect(teach(s, second ? 1 : 0)!.right).toBe(!second)
+      expect(teach(s, 0)).toBeNull() // un seul conseil par question
+      taught++
+    }
+    expect(taught).toBe(PUPILS.length * LESSONS)
+    expect(graduates(s)).toHaveLength(PUPILS.length)
+    expect(PUPILS.map((p) => hasMention(s, p.id))).toEqual(PUPILS.map((_, i) => i !== 1))
+    expect(s.gems - gems).toBe((PUPILS.length - 1) * (LESSONS * RIGHT_GEMS + MENTION_GEMS) + PUPILS.length * DIPLOMA_GEMS)
+  })
+  it('le bon conseil change de place, et les trois sont toujours proposés', () => {
+    const s = ready(), places = new Set<number>()
+    for (let n = 0; n < PUPILS.length * LESSONS; n++) {
+      s.content.counters['eleve:cours'] = n
+      const list = tips(s)
+      expect(list.map((t) => t.id).sort()).toEqual([0, 1, 2])
+      places.add(list.findIndex((t) => t.id === 0))
+    }
+    expect(places.size).toBe(3)
+  })
+  it('chaque élève a ses quatre dessins, ses leçons et un mot des autres riders ; annonce unique', () => {
+    for (const p of PUPILS) {
+      expect(p.lessons).toHaveLength(LESSONS)
+      expect(PUPIL_SEEN[p.id], p.id).toBeTruthy()
+      for (const k of ['debut', 'roule', 'chute', 'diplome']) expect(files.has(`/public/art/eleves/${p.id}-${k}.png`), p.id + k).toBe(true)
+    }
+    const s = ready(), n = s.news.length
+    announcePupil(s); announcePupil(s)
+    expect(s.news).toHaveLength(n + 1)
+  })
+  it('une sauvegarde abîmée ne bloque pas les cours', () => {
+    for (const bad of [NaN, -4, 2.5, 1e9]) {
+      const s = ready()
+      Object.assign(s.content.counters, { 'eleve:cours': bad, 'eleve:jour': bad, 'eleve:suzon': bad })
+      s.totalDays += 3
+      expect(() => { currentPupil(s); tips(s); teach(s, 0) }).not.toThrow()
+    }
+  })
+})
+
+describe('la fête du parc', () => {
+  const at = (day: number) => { const s = newGame(); s.xp = 1e6; s.day = day; s.totalDays = day; return s }
+  const plan = (s: ReturnType<typeof newGame>, picks: number[]) => SLOTS.forEach((x, i) => expect(planParty(s, x.id, picks[i])).toBe(true))
+  it('chaque public a sa combinaison, ses indices et son affiche', () => {
+    expect(new Set(PUBLICS.map((p) => p.likes.join())).size).toBe(PUBLICS.length)
+    for (const p of [...PUBLICS.map((x) => x.id), 'preparation', 'correcte', 'plate']) expect(files.has(`/public/art/fetes/${p}.png`), p).toBe(true)
+    // chaque choix plaît à quelqu'un, sinon il ne servirait à rien
+    SLOTS.forEach((x, i) => expect(new Set(PUBLICS.map((p) => p.likes[i])).size).toBe(x.choices.length))
+  })
+  it('se prépare trois jours, se joue une fois, et tous les publics passent', () => {
+    expect(preparing(at(PARTY_DAY - 3))).toBe(false)
+    expect(planParty(at(PARTY_DAY + 1), 'repas', 0)).toBe(false)
+    const s = at(PARTY_DAY)
+    for (let n = 0; n < PUBLICS.length; n++) {
+      s.year = n + 1; s.day = PARTY_DAY; s.totalDays = n * 28 + PARTY_DAY
+      const guests = nextPublic(s), gems = s.gems
+      tickParty(s)
+      expect(programReady(s)).toBe(false)
+      plan(s, [...guests.likes])
+      tickParty(s)
+      expect(s.gems).toBe(gems) // rien avant le lendemain
+      s.day++; s.totalDays++
+      tickParty(s); tickParty(s)
+      expect(s.gems - gems).toBe(PARTY_GEMS[3])
+      expect(partyReport(s)).toMatchObject({ guests: { id: guests.id }, score: 3, img: guests.id })
+    }
+    expect(posters(s)).toHaveLength(PUBLICS.length)
+  })
+  it('sans programme complet, ou après un nouveau parc, rien n’est joué', () => {
+    const s = at(PARTY_DAY)
+    planParty(s, 'repas', 1)
+    s.day++; s.totalDays++
+    tickParty(s)
+    expect(partyReport(s)).toBeNull()
+    const t = at(PARTY_DAY)
+    plan(t, [0, 0, 0])
+    t.prestige.count++; t.day = PARTY_DAY + 2
+    tickParty(t)
+    expect(partyReport(t)).toBeNull()
+  })
+  it('un mauvais programme raconte ce qui a raté', () => {
+    const s = at(PARTY_DAY)
+    plan(s, nextPublic(s).likes.map((x) => (x + 1) % 3))
+    s.day++; s.totalDays++
+    tickParty(s)
+    expect(partyReport(s)).toMatchObject({ score: 0, img: 'plate' })
+    expect(posters(s)).toHaveLength(0)
+  })
+})
+
+describe('la carte au trésor', () => {
+  const ready = () => { const s = newGame(); s.xp = 1e6; s.totalDays = 9; return s }
+  it('chaque montagne a six énigmes dans la carte, loin des terrains, et ses dessins', () => {
+    for (const [w, h] of [...Object.entries(HUNTS), ...Object.entries(SEQUELS)]) {
+      expect(h.riddles).toHaveLength(6)
+      for (const r of h.riddles) {
+        expect(r.x > MAP.x + 20 && r.x < MAP.x + MAP.w - 20 && r.y > MAP.y + 20 && r.y < MAP.y + MAP.h - 20, r.place).toBe(true)
+        // les cachettes ne se touchent pas : une bonne réponse ne vaut pas pour deux énigmes
+        for (const o of h.riddles) if (o !== r) expect(Math.hypot(o.x - r.x, o.y - r.y), `${r.place} / ${o.place}`).toBeGreaterThan(150)
+      }
+      for (const k of [w, 'coffre-' + w, 'carte', 'boite', 'pelle']) expect(files.has(`/public/art/tresor/${k}.png`), k).toBe(true)
+    }
+    for (const r of [...hunt.riddles, ...sequel.riddles]) for (const l of LOTS) expect(Math.hypot(l.x - r.x, l.y - r.y), `${r.place} / ${l.id}`).toBeGreaterThan(60)
+  })
+  it('une énigme par jour, le chaud et le froid, puis le coffre et son souvenir', () => {
+    expect(riddle(newGame())).toBeNull()
+    const s = ready(), gems = s.gems
+    for (const r of hunt.riddles) {
+      s.totalDays++
+      expect(riddle(s)).toBe(r)
+      expect(dig(s, r.x + 900, r.y, null)).toMatchObject({ found: false, say: 'Froid.' })
+      expect(dig(s, r.x + 100, r.y, 900)).toMatchObject({ found: false, say: 'Brûlant ! Tu t’approches.' })
+      expect(dig(s, r.x + 5, r.y, 100)).toMatchObject({ found: true })
+      expect(riddle(s)).toBeNull()
+      expect(dig(s, r.x, r.y, null)).toBeNull()
+    }
+    expect(treasureDone(s)).toBe(true)
+    expect(hasSouvenir(s, TREASURE_KEY)).toBe(true)
+    expect(s.gems - gems).toBe((hunt.riddles.length - 1) * CLUE_GEMS + CHEST_GEMS)
+  })
+  it('trois jours après le coffre, une deuxième carte, sans rejouer la première', () => {
+    const s = ready()
+    for (const r of hunt.riddles) { s.totalDays++; dig(s, r.x, r.y, null) }
+    s.news = []
+    const gems = s.gems
+    announceTreasure(s)
+    expect(s.news).toHaveLength(0)
+    s.totalDays += SEQUEL_AFTER
+    announceTreasure(s); announceTreasure(s)
+    expect(s.news).toHaveLength(1)
+    for (const r of sequel.riddles) {
+      expect(riddle(s)).toBe(r)
+      expect(dig(s, r.x, r.y, null)).toMatchObject({ found: true })
+      expect(riddle(s)).toBeNull()
+      s.totalDays++
+    }
+    expect(riddle(s)).toBeNull()
+    expect(secondClues(s)).toBe(6)
+    expect(treasureDone(s)).toBe(true)
+    expect(s.gems - gems).toBe(5 * CLUE_GEMS + CHEST_GEMS)
+  })
+  it('la carte s’annonce une seule fois', () => {
+    const s = ready(), n = s.news.length
+    announceTreasure(s); announceTreasure(s)
+    expect(s.news).toHaveLength(n + 1)
+  })
+})
+
+describe('annonces du soir', () => {
+  const n = (title: string, minor?: boolean) => ({ title, text: 'texte de ' + title, minor })
+  it('jusqu’à trois annonces, rien ne change', () => {
+    const list = [n('a'), n('b', true), n('c')]
+    expect(condense(list)).toBe(list)
+  })
+  it('au-delà, les importantes passent en entier et toutes les autres sont citées', () => {
+    const out = condense([n('a', true), n('b'), n('c', true), n('d'), n('e')])
+    expect(out.map((x) => x.title)).toEqual(['b', 'd', DIGEST])
+    expect(out[2].text).toBe('a · c · e')
+    // une nouvelle rafale complète le même résumé
+    const more = condense([...out, n('f')])
+    expect(more).toHaveLength(MAX_WAITING)
+    expect(more.map((x) => x.title)).toEqual(['b', 'd', DIGEST])
+    expect(more[2].text).toBe('a · c · e · f')
+  })
+})
+
+describe('finale en direct', () => {
+  const ready = (draw = 0.4) => {
+    const s = newGame()
+    s.totalDays = 9
+    s.competition = { pisteId: 'lac', day: 9, tier: 0, format: 'descente' }
+    s.time = LIVE_START
+    expect(startFinal(s, () => draw)).toBe(true)
+    return s
+  }
+  const at = (s: ReturnType<typeof newGame>, step: number) => { s.time = LIVE_START + ((LIVE_END - LIVE_START) / LIVE_STEPS) * (step + 0.5) }
+  it('chaque aménagement a son passage au micro', () => {
+    for (const el of ELEMENTS) expect(PASSAGE[el.id], el.id).toBeTruthy()
+  })
+  it('ne démarre que le jour de la course, à l’heure, et une seule fois', () => {
+    const s = ready()
+    expect(startFinal(s)).toBe(false)
+    const other = newGame()
+    other.time = LIVE_START
+    expect(startFinal(other)).toBe(false)
+    expect(livePassage(other)).toBeNull()
+    s.competition!.done = true
+    expect(isLive(s)).toBe(false)
+  })
+  it('le classement ne change pas quand on rouvre le jeu, et mène au vrai podium', () => {
+    let near = 0
+    for (let i = 0; i < 60; i++) {
+      const s = ready(i / 60)
+      const final = finalOrder(s)!.map((p) => p.name)
+      for (let k = 0; k < LIVE_STEPS; k++) {
+        at(s, k)
+        const p = livePassage(s)!
+        expect(p.step).toBe(k)
+        expect([...p.order].sort()).toEqual([...final].sort())
+        expect(p.say).not.toMatch(/undefined|null/)
+        expect(livePassage(JSON.parse(JSON.stringify(s)))).toEqual(p)
+      }
+      if (final.slice(0, 3).includes(livePassage(s)!.order[0])) near++
+    }
+    expect(near).toBeGreaterThan(50)
+  })
+  it('garde les mêmes chances de victoire que le tirage d’avant', () => {
+    const wins: Record<string, number> = {}, before: Record<string, number> = {}
+    for (let i = 0; i < 3000; i++) {
+      const a = finalOrder(ready((i * 0.6180339887) % 1))![0].name, b = runRace('descente')[0].name
+      wins[a] = (wins[a] ?? 0) + 1
+      before[b] = (before[b] ?? 0) + 1
+    }
+    for (const p of PROS) expect(Math.abs((wins[p.name] ?? 0) - (before[p.name] ?? 0)) / 3000).toBeLessThan(0.05)
+  })
+  it('la course jouée par le jeu suit la finale vue en direct', () => {
+    const s = ready()
+    const order = finalOrder(s)!.map((p) => p.name)
+    s.time = LIVE_END - 1
+    for (let i = 0; i < 400 && !s.competition!.done; i++) sim.tick(s, 0.05)
+    expect(s.content.championship.results[0].podium).toEqual(order.slice(0, 3))
+  })
+  it('un coup de cloche par passage, une gemme pour les plus fidèles', () => {
+    const s = ready()
+    for (let k = 0; k < BELL_GOAL; k++) {
+      expect(bellThanks(s, 'Noa')).toBe('')
+      at(s, k)
+      expect(canRing(s)).toBe(true)
+      expect(ring(s)).toBe(true)
+      expect(ring(s)).toBe(false)
+    }
+    const gems = s.gems
+    expect(bellThanks(s, 'Noa')).toContain('Noa')
+    expect(s.gems - gems).toBe(BELL_GEMS)
+  })
+  it('le pronostic est clos dès le départ, et le coureur choisi est suivi', () => {
+    const s = ready()
+    const name = favourites(s, 'descente')[0].name
+    expect(setProno(s, name)).toBe(false)
+    s.content.counters['direct:jour'] = 0
+    expect(setProno(s, name)).toBe(true)
+    s.content.counters['direct:jour'] = s.totalDays
+    expect(followed(s, livePassage(s)!.order).map((x) => x.name)).toContain(name)
+  })
+})
+
+describe('coureur parrainé', () => {
+  const ready = () => {
+    const s = newGame()
+    s.money = 10000
+    expect(sponsorPro(s, 'Inès Caron')).toEqual({ ok: true })
+    return s
+  }
+  const skill = (s: ReturnType<typeof newGame>) => startList(s).find((p) => p.name === 'Inès Caron')!.skill
+  const base = PROS.find((p) => p.name === 'Inès Caron')!.skill
+  it('chaque coureur a sa voix, dans le même ordre', () => {
+    expect(PRO_VOICES.map((v) => v[0])).toEqual(PROS.map((p) => p.name))
+    expect(new Set(PRO_VOICES.flatMap((v) => v.slice(1))).size).toBe(PROS.length * 3)
+  })
+  it('l’entraînement aide une course, et moins si on le répète', () => {
+    const s = ready()
+    expect(startList(s)).toEqual(PROS)
+    expect(setTraining(s, 'saut')).toBe(true)
+    expect(skill(s)).toEqual({ ...base, saut: base.saut + TRAIN_FULL })
+    phoneCall(s, PROS)
+    expect(training(s)).toBeNull()
+    expect(skill(s)).toEqual(base)
+    setTraining(s, 'saut')
+    expect(skill(s).saut).toBe(base.saut + TRAIN_AGAIN)
+    setTraining(s, 'flow')
+    expect(skill(s).flow).toBe(base.flow + TRAIN_FULL)
+  })
+  it('son mot suit sa dernière course, et tout repart de zéro au parrainage suivant', () => {
+    const s = ready(), v = PRO_VOICES.find((x) => x[0] === 'Inès Caron')!
+    expect(lastWord(s)).toBe(v[1])
+    phoneCall(s, [PROS[2], ...PROS.filter((_, i) => i !== 2)])
+    expect(lastWord(s)).toBe(v[2])
+    phoneCall(s, [...PROS.filter((_, i) => i !== 2), PROS[2]])
+    expect(lastWord(s)).toBe(v[3])
+    s.content.championship.sponsored = null
+    expect(phoneCall(s, PROS)).toBeNull()
+    expect(setTraining(s, 'flow')).toBe(false)
+    s.money = 10000
+    sponsorPro(s, 'Inès Caron')
+    expect(lastWord(s)).toBe(v[1])
+  })
+  it('ne change plus une fois la finale partie, et reste un coup de pouce', () => {
+    const s = ready()
+    let plain = 0, trained = 0
+    for (let i = 0; i < 4000; i++) if (runRace('enduro')[0].name === 'Inès Caron') plain++
+    setTraining(s, 'technique')
+    for (let i = 0; i < 4000; i++) if (runRace('enduro', Math.random, [], startList(s))[0].name === 'Inès Caron') trained++
+    expect(trained).toBeGreaterThan(plain)
+    expect(trained / 4000).toBeLessThan(0.75)
+    s.competition = { pisteId: 'lac', day: s.totalDays, tier: 0, format: 'enduro' }
+    s.time = LIVE_START
+    startFinal(s)
+    for (const st of STYLES) expect(setTraining(s, st)).toBe(false)
+  })
+})
+
+describe('livre des excuses', () => {
+  const fall = (s: ReturnType<typeof newGame>) => {
+    const r = { id: 1, phase: 'riding', fell: true, told: false, down: 2, sat: 50, x: 100, y: 100 } as Rider
+    s.riders = [r]
+    return r
+  }
+  it('un rider tombé raconte une seule fois, et repart plus vite', () => {
+    const s = newGame(), r = fall(s)
+    expect(fallenAt(s, 100, 90, 30)).toBe(r)
+    expect(fallenAt(s, 300, 90, 30)).toBeNull()
+    const gems = s.gems
+    expect(hearExcuse(s, r)).toBeTruthy()
+    expect(s.gems).toBe(gems + 1)
+    expect(r.down).toBeLessThan(1)
+    expect(hasStory(s, r)).toBe(false)
+    expect(hearExcuse(s, r)).toBeNull()
+  })
+  it('deux nouvelles excuses par jour au plus, jamais deux fois la même, jusqu’à la dernière', () => {
+    const s = newGame()
+    for (let day = 0; day < EXCUSES.length / EXCUSE_DAILY; day++) {
+      for (let i = 0; i < EXCUSE_DAILY; i++) expect(hearExcuse(s, fall(s))).toBeTruthy()
+      expect(hearExcuse(s, fall(s))).toBeNull()
+      expect(excusesHeard(s)).toBe((day + 1) * EXCUSE_DAILY)
+      s.totalDays++
+    }
+    expect(hasStory(s, fall(s))).toBe(false)
+  })
+  it('chaque excuse a son dessin', () => {
+    for (const x of EXCUSES) expect(files.has(`/public/art/histoires/${x.img}.png`), x.img).toBe(true)
+    expect(new Set(EXCUSES.map((x) => x.img)).size).toBe(EXCUSES.length)
+  })
+})
+
+describe('le coup de Mega Ride', () => {
+  const ready = (from: number, kind: number) => {
+    const s = newGame()
+    s.content.counters['duel:debut'] = from
+    s.content.counters['duel:terrain'] = kind
+    s.totalDays = from + 3
+    s.history = [0, 1, 2, 3].map((i) => ({ day: from - 1 + i, revenue: 1000, riders: 100, sat: 70 })) as typeof s.history
+    return s
+  }
+  it('trois plans et trois ripostes par terrain, tous différents', () => {
+    expect(PLOYS).toHaveLength(DUEL_KINDS.length)
+    for (const l of PLOYS) expect(l).toHaveLength(3)
+    for (const k of ['rumour', 'answer', 'win', 'plan'] as const) expect(new Set(PLOYS.flat().map((p) => p[k])).size).toBe(9)
+  })
+  it('la bonne riposte fait baisser son score, une mauvaise n’y change rien, et on ne choisit qu’une fois', () => {
+    const plans = new Set<number>()
+    for (let from = 5; from < 40; from++) for (let kind = 0; kind < 3; kind++) {
+      const right = PLOYS[kind].findIndex((p) => p.rumour === ployOf(ready(from, kind))!.rumour)
+      plans.add(right)
+      for (let i = 0; i < 3; i++) {
+        const s = ready(from, kind), before = duel(s)!
+        expect(counterPloy(s, i)).toBe(true)
+        expect(counterPloy(s, right)).toBe(false)
+        expect(ployOf(s)!.right).toBe(i === right)
+        const after = duel(s)!
+        expect(after.score).toBe(before.score)
+        if (i === right) expect(after.rival).toBeLessThan(before.rival)
+        else expect(after.rival).toBe(before.rival)
+      }
+    }
+    expect(plans.size).toBe(3)
+    expect(counterPloy(newGame(), 0)).toBe(false)
+  })
+})
+
+describe('surpris à la pause', () => {
+  it('chaque gérant parle avec au moins un collègue, et les conversations tiennent en quelques bulles', () => {
+    expect(new Set(BANTER.map((b) => b.id)).size).toBe(BANTER.length)
+    const who = new Set(BANTER.flatMap((b) => b.who))
+    for (const id of Object.keys(STAFF)) expect(who.has(id as (typeof BANTER)[number]['who'][number]), id).toBe(true)
+    for (const b of BANTER) {
+      expect(b.who[0]).not.toBe(b.who[1])
+      for (const id of b.who) expect(STAFF[id], id).toBeTruthy()
+      expect(b.lines.length).toBeGreaterThanOrEqual(3)
+      expect(b.lines.length).toBeLessThanOrEqual(5)
+    }
+  })
+  it('seulement entre gérants engagés, tous les deux jours, sans répétition', () => {
+    const s = newGame()
+    s.totalDays = 10
+    for (const id of Object.keys(STAFF) as (keyof typeof s.buildings)[]) s.buildings[id].manager = false
+    expect(overhear(s)).toBeNull()
+    for (const l of Object.values(s.lots)) l.building = null as never
+    const ids = Object.keys(STAFF) as (keyof typeof s.buildings)[]
+    Object.keys(s.lots).forEach((l, i) => { if (ids[i]) { s.lots[l].building = ids[i] as never; s.lots[l].buildLeft = 0; s.buildings[ids[i]].manager = true } })
+    const first = overhear(s)
+    expect(first).toBeTruthy()
+    s.totalDays++
+    expect(overhear(s)).toBeNull()
+    for (let i = 0; i < 100; i++) { s.totalDays += BANTER_EVERY; overhear(s) }
+    const heard = overheard(s)
+    expect(heard.length).toBeGreaterThan(5)
+    expect(heard.at(-1)).toBe(first)
+    for (const b of heard) for (const id of b.who) expect(s.buildings[id].manager).toBe(true)
+  })
+})
+
+describe('nom des pistes', () => {
+  it('une piste rebaptisée garde son nom après une sauvegarde, et retrouve le sien si on l’efface', () => {
+    const s = newGame(), p = PISTES[0], first = p.name
+    expect(nameTrail(s, p.id, '  La «Fondue»  ')).toBe(true)
+    expect(p.name).toBe('La Fondue')
+    applyTrailNames(newGame())
+    expect(p.name).toBe(first)
+    applyTrailNames(deserialize(serialize(s))!)
+    expect(p.name).toBe('La Fondue')
+    expect(nameTrail(s, PISTES[1].id, 'la fondue')).toBe(false)
+    expect(nameTrail(s, PISTES[1].id, first)).toBe(false)
+    expect(nameTrail(s, 'inconnue', 'Test')).toBe(false)
+    expect(nameTrail(s, p.id, ' ')).toBe(true)
+    expect(p.name).toBe(originalName(p.id))
+    expect(s.content.pisteNames).toEqual({})
+  })
+  it('une sauvegarde abîmée ne casse pas les noms', () => {
+    const s = newGame()
+    s.content.pisteNames = { [PISTES[0].id]: 12, [PISTES[1].id]: '   ', autre: 'Oui' } as never
+    applyTrailNames(deserialize(serialize(s))!)
+    for (const p of PISTES) expect(p.name).toBe(originalName(p.id))
+  })
+  it('les idées tiennent sur le panneau', () => {
+    expect(new Set(TRAIL_IDEAS).size).toBe(TRAIL_IDEAS.length)
+    for (const n of TRAIL_IDEAS) expect(cleanName(n)).toBe(n)
+    expect(TRAIL_IDEAS).toContain(trailIdea())
+  })
+})
+
+describe('les premiers jours', () => {
+  it('le premier jour a ses moments, jamais deux à la fois ni deux fois le même', () => {
+    const s = newGame(), titles = new Set(FIRST_MOMENTS.map((m) => m.title)), seen: string[] = []
+    for (let i = 0; i < 9000 && s.totalDays <= FIRST_DAYS; i++) {
+      sim.tick(s, 0.1)
+      const now = s.news.filter((n) => titles.has(n.title)).map((n) => n.title)
+      expect(now.length).toBeLessThanOrEqual(1)
+      seen.push(...now)
+      s.news = []
+    }
+    expect(new Set(seen).size).toBe(seen.length)
+    expect(seen).toEqual(expect.arrayContaining(['La toute première descente', 'Papi Roger pousse le portail', 'Le facteur ralentit']))
+  })
+  it('se tait ensuite', () => {
+    const s = newGame()
+    s.time = 12 * 60
+    s.totalDays = FIRST_DAYS + 1
+    firstDays(s)
+    expect(s.news).toHaveLength(0)
+  })
+  it('chaque moment a son image', () => {
+    for (const m of FIRST_MOMENTS) expect(files.has(`/public/art/${m.img}.png`), m.id).toBe(true)
+  })
+})
+
+describe('carte postale', () => {
+  it('chaque timbre a son image et chaque mot tient sur une ligne', () => {
+    for (const x of STAMPS) expect(files.has(`/public/art/${x}.png`), x).toBe(true)
+    expect(new Set(WISHES).size).toBe(WISHES.length)
+    for (const w of WISHES) expect(w.length, w).toBeLessThanOrEqual(48)
+  })
+})
+
+describe('carnet de nuit', () => {
+  it('seulement avec une piste éclairée, une fois par soir, et le tout se complète', () => {
+    const s = newGame()
+    s.time = NIGHT_HOUR + 1
+    expect(nightMoment(s, () => 0)).toBeNull()
+    s.pistes[PISTES[0].id].open = true
+    s.pistes[PISTES[0].id].lit = true
+    s.weather = 'pluie'
+    expect(nightMoment(s, () => 0.99)).toBeTruthy() // la première soirée a toujours son histoire
+    expect(nightMoment(s, () => 0)).toBeNull()
+    for (let i = 0; i < 30; i++) { s.totalDays++; nightMoment(s, () => 0) }
+    expect(nightsSeen(s)).toBe(NIGHTS.filter((n) => !n.clear).length)
+    s.weather = 'soleil'
+    const dry = newGame()
+    Object.assign(dry, { time: s.time, weather: 'soleil' })
+    Object.assign(dry.pistes[PISTES[0].id], { open: true, lit: true })
+    for (let i = 0; i < 40; i++) { dry.totalDays++; nightMoment(dry, () => 0) }
+    expect(nightsSeen(dry)).toBe(NIGHTS.filter((n) => !n.rain).length)
+    for (let i = 0; i < 30; i++) { s.totalDays++; nightMoment(s, () => 0) }
+    expect(nightsSeen(s)).toBe(NIGHTS.length)
+    for (const n of NIGHTS) expect(files.has(`/public/art/${n.img}.png`), n.id).toBe(true)
+  })
+})
+
+describe('records farfelus', () => {
+  const ready = () => {
+    const s = newGame()
+    s.xp = 9000
+    s.totalDays = 10
+    s.history = [7, 8, 9].map((day) => ({ day, revenue: 1000, riders: 40, sat: 70 }))
+    s.lastDay = { ...s.today, riders: 40, forfaits: 700, services: 300, satisfaction: 70 }
+    return s
+  }
+  it('chaque record a trois objectifs croissants et une image', () => {
+    const s = ready()
+    expect(featsOpen(s)).toBe(true)
+    expect(featsOpen(newGame())).toBe(false)
+    for (const f of FEATS) {
+      const [a, b, c] = f.targets(s)
+      expect(a > 0 && b > a && c > b, f.id).toBe(true)
+      expect(files.has(`/public/art/${f.img}.png`), f.id).toBe(true)
+    }
+  })
+  it('se joue le lendemain, et un meilleur palier ne paie que la différence', () => {
+    const s = ready(), g = s.gems
+    expect(announce(s, 'tutu', 0)).toBe(true)
+    s.today.riders = 999
+    checkFeat(s)
+    expect(featRank(s, 'tutu')).toBe(0) // la veille ne compte pas
+    s.totalDays++
+    checkFeat(s)
+    expect(featRank(s, 'tutu')).toBe(1)
+    expect(attempt(s)).toBeNull()
+    expect(announce(s, 'tutu', 0)).toBe(false)
+    expect(announce(s, 'tutu', 2)).toBe(true)
+    s.totalDays++
+    checkFeat(s)
+    expect(s.gems - g).toBe(FEAT_GEMS[2])
+  })
+  it('la grasse matinée ne compte qu’après 15 h, et les bonjours partent de zéro', () => {
+    const s = ready()
+    s.content.counters.saluts = 500
+    announce(s, 'grasse', 0)
+    s.totalDays++
+    s.time = 10 * 60
+    s.today.riders = 300
+    checkFeat(s)
+    s.time = 15 * 60
+    checkFeat(s)
+    expect(featRank(s, 'grasse')).toBe(0)
+    s.today.riders += attempt(s)!.target
+    checkFeat(s)
+    expect(featRank(s, 'grasse')).toBe(1)
+    announce(s, 'poignee', 0)
+    s.totalDays++
+    checkFeat(s)
+    expect(featRank(s, 'poignee')).toBe(0)
+    s.content.counters.saluts += 8
+    checkFeat(s)
+    expect(featRank(s, 'poignee')).toBe(1)
+  })
+  it('le pyjama s’arrête à midi, le sourire se juge le soir, les travaux partent de zéro', () => {
+    const s = ready()
+    announce(s, 'pyjama', 0)
+    s.totalDays++
+    s.time = 12 * 60
+    s.today.riders = 999
+    checkFeat(s)
+    expect(attempt(s)).toBeNull()
+    expect(featRank(s, 'pyjama')).toBe(0)
+    announce(s, 'sourire', 0)
+    s.totalDays++
+    s.today.visits = 10
+    s.today.satisfaction = 900
+    checkFeat(s)
+    expect(featRank(s, 'sourire')).toBe(0)
+    checkFeat(s, 'soir')
+    expect(featRank(s, 'sourire')).toBe(1)
+    announce(s, 'pelle', 0)
+    s.totalDays++
+    checkFeat(s)
+    expect(attempt(s)!.feat.value(s)).toBe(0)
+    s.pistes[PISTES[0].id].lv = s.pistes[PISTES[0].id].lv.map(() => 3)
+    checkFeat(s)
+    expect(featRank(s, 'pelle')).toBe(1)
+  })
+})
+
+describe('phrases des riders', () => {
+  it('chaque élément, chaque saison à thème et chaque montagne a les siennes', () => {
+    for (const list of [AHEAD, MORE_AHEAD]) expect(Object.keys(list).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    for (const t of Object.values(MORE_AHEAD).flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+    expect(Object.keys(THEME).sort()).toEqual(SEASON_THEMES.map((t) => t.id).sort())
+    expect(Object.keys(PLACE).sort()).toEqual(WORLDS.map((w) => w.id).sort())
+  })
+  it('un rider parle de l’aménagement qui arrive, pas de celui qu’il a passé', () => {
+    const s = newGame(), p = PISTES[0]
+    const says = (id: string) => thoughtsOf(s, r).some((t) => t === AHEAD[id][0] || t === MORE_AHEAD[id][0])
+    s.pistes[p.id].slots = p.slots.map((_, i) => (i === 0 ? 'gue' : i === 1 ? 'tunnel' : null))
+    const r = { id: 3, kind: 'debutant', phase: 'riding', pisteId: p.id, pathLen: 100, dist: p.slots[0] * 100 - 1, needs: [], sat: 70 } as unknown as Rider
+    expect(says('gue')).toBe(true)
+    r.dist = p.slots[0] * 100 + 1
+    expect(says('tunnel')).toBe(true)
+    expect(says('gue')).toBe(false)
+    r.dist = 100
+    for (const t of say('nue', p.name)) expect(thoughtsOf(s, r)).not.toContain(t)
+  })
+})
+
+describe('réponses aux petites annonces', () => {
+  it('chaque annonce a deux réponses, une seule fois par édition', () => {
+    expect(REPLIES).toHaveLength(ADS.length)
+    const s = newGame(), gems = s.gems
+    expect(sendReply(s, 0)).toBe(false)
+    s.day = 8
+    s.totalDays = 8
+    s.history = [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, revenue: 900, riders: 30, sat: 70 }))
+    s.content.gazette = [writeGazette(s, () => 0.5)!]
+    const g = s.content.gazette[0]
+    expect(canReply(s, g)).toHaveLength(2)
+    expect(sendReply(s, 5)).toBe(false)
+    expect(sendReply(s, 1)).toBe(true)
+    expect(sendReply(s, 0)).toBe(false)
+    expect(replied(s, g)).toBe(REPLIES[ADS.indexOf(g.ad)][1])
+    expect(s.gems).toBe(gems + REPLY_GEMS)
+  })
+})
+
+describe('objets posés au bord des pistes', () => {
+  it('un jour sur deux, toujours près d’une piste ouverte, et la collection se complète', () => {
+    const s = newGame()
+    s.xp = 9000
+    s.time = SURPRISE_HOUR
+    s.totalDays = 4
+    expect(surprise(s)).toBeNull()
+    for (let d = 5; surprisesFound(s) < HERE.length && d < 60; d += 2) {
+      s.totalDays = d
+      s.time = SURPRISE_HOUR - 1
+      expect(surprise(s)).toBeNull()
+      s.time = SURPRISE_HOUR
+      s.news = []
+      announceSurprise(s)
+      announceSurprise(s)
+      expect(s.news).toHaveLength(1)
+      const now = surprise(s)!
+      expect(now.spot.x > 0 && now.spot.x < MAP.w && now.spot.y > 0 && now.spot.y < MAP.h).toBe(true)
+      expect(pickSurprise(s, now.spot.x + 200, now.spot.y, 20)).toBeNull()
+      expect(pickSurprise(s, now.spot.x, now.spot.y - 12, 20)?.first).toBe(true)
+      expect(surprise(s)).toBeNull()
+    }
+    expect(surprisesFound(s)).toBe(HERE.length)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(SURPRISES.filter((x) => x.world === w), w).toHaveLength(4)
+    for (const x of SURPRISES) expect(files.has(`/public/art/surprises/${x.id}.png`), x.id).toBe(true)
+  })
+})
+
+describe('fêtes du vrai calendrier', () => {
+  it('un cadeau par jour réel du 15 décembre au 3 janvier, même en changeant d’année', () => {
+    expect(giftIndex(new Date(2026, 11, 14, 23))).toBe(-1)
+    expect(giftIndex(new Date(2026, 11, 15, 0, 5))).toBe(0)
+    expect(GIFTS[giftIndex(new Date(2026, 11, 25))]).toMatch(/^Joyeux Noël/)
+    expect(GIFTS[giftIndex(new Date(2027, 0, 1))]).toMatch(/^Bonne année/)
+    expect(giftIndex(new Date(2027, 0, 3, 23))).toBe(GIFTS.length - 1)
+    expect(giftIndex(new Date(2027, 0, 4))).toBe(-1)
+    const s = newGame(), gems = s.gems, noel = new Date(2026, 11, 25, 9)
+    expect(openGift(s, noel)!.gems).toBe(giftGems(10))
+    expect(openGift(s, new Date(2026, 11, 25, 22))).toBeNull()
+    expect(openGift(s, new Date(2026, 11, 26))).toBeTruthy()
+    expect(s.gems).toBe(gems + giftGems(10) + giftGems(11))
+  })
+  it('chaque date se fête une seule fois, jamais pendant les premiers jours, et a son image', () => {
+    const s = newGame(), day = new Date(2027, 5, 21, 12)
+    expect(greetDate(s, day)).toBe(false)
+    s.totalDays = 5
+    expect(greetDate(s, day)).toBe(true)
+    expect(greetDate(s, day)).toBe(false)
+    expect(greetDate(s, new Date(2027, 5, 22))).toBe(false)
+    expect(greetDate(s, new Date(2028, 5, 21))).toBe(true)
+    for (const h of HOLIDAYS) {
+      expect(files.has(`/public/art/${h.img}.png`), h.name).toBe(true)
+      expect(holidayOf(new Date(2027, h.month - 1, h.day))).toBe(h)
+      expect(giftIndex(new Date(2027, h.month - 1, h.day))).toBe(-1)
+    }
+    for (const w of WORLDS) expect(files.has(`/public/art/noel/${w.id}.png`), w.id).toBe(true)
+  })
+})
+
+describe('minibus du club', () => {
+  const ready = () => { const s = newGame(); s.xp = 9000; s.totalDays = 10; tickTrips(s); s.news = []; return s }
+  it('part, revient au bon jour, et le bon bagage rapporte plus', () => {
+    const s = ready(), gems = s.gems, trip = offers(s)[0]
+    expect(readyToGo(newGame())).toBe(false)
+    expect(sendBus(s, trip.id, trip.bag)).toBe(true)
+    expect(sendBus(s, offers(s)[1].id, 'pluie')).toBe(false)
+    expect(away(s)).toEqual({ trip, left: trip.days })
+    for (let i = 1; i < trip.days; i++) { s.totalDays++; tickTrips(s); expect(s.news).toHaveLength(0) }
+    s.totalDays++
+    tickTrips(s)
+    expect(s.news).toHaveLength(1)
+    expect(away(s)).toBeNull()
+    expect(readyToGo(s)).toBe(false) // on défait les sacs
+    expect(s.gems - gems).toBe(GOOD_BAG_GEMS + FIRST_TRIP_GEMS)
+    expect(s.content.effects).toHaveLength(1)
+    s.totalDays++
+    const bad = offers(s)[0], before = s.gems
+    expect(bad.id).not.toBe(trip.id)
+    expect(sendBus(s, bad.id, BAGS.find((b) => b.id !== bad.bag)!.id)).toBe(true)
+    s.totalDays += bad.days
+    tickTrips(s)
+    expect(s.gems - before).toBe(BAD_BAG_GEMS + FIRST_TRIP_GEMS)
+    expect(tripRank(s, bad.id)).toBe(1)
+  })
+  it('les avis sur une visite citent une décision qui existe', () => {
+    const s = ready(), reviews = REVIEW_TEMPLATES.filter((r) => /^w-(bonnet|mouton|capitaine|coucou|sirop)$/.test(r.id))
+    expect(reviews.filter((r) => r.when(s))).toHaveLength(0)
+    for (const d of TRIP_DILEMMAS) s.content.seen[d.id] = 1
+    expect(reviews.filter((r) => r.when(s))).toHaveLength(5)
+  })
+  it('un voyage réussi amène une visite de retour, une seule fois par destination', () => {
+    expect(TRIP_DILEMMAS.map((d) => d.trip)).toEqual(TRIPS.map((t) => t.id))
+    const s = ready(), trip = offers(s)[0]
+    const go = (bag: string) => { s.content.counters['voyage:no'] = TRIPS.indexOf(trip) + 1; s.content.counters['voyage:bagage'] = BAGS.findIndex((b) => b.id === bag); s.content.counters['voyage:retour'] = s.totalDays; tickTrips(s) }
+    const visits = () => s.content.followUps.filter((f) => f.id === 'visite-' + trip.id).length
+    go(BAGS.find((b) => b.id !== trip.bag)!.id)
+    expect(visits()).toBe(0)
+    go(trip.bag)
+    expect(visits()).toBe(1)
+    go(trip.bag)
+    expect(visits()).toBe(1)
+  })
+  it('toutes les destinations se visitent, chacune avec son image ; un numéro abîmé ne bloque rien', () => {
+    const s = ready()
+    for (let n = 0; n < TRIPS.length; n++) {
+      const t = offers(s)[0]
+      expect(sendBus(s, t.id, t.bag)).toBe(true)
+      s.totalDays += t.days
+      tickTrips(s)
+      s.totalDays++
+    }
+    expect(tripsSeen(s)).toBe(TRIPS.length)
+    expect(offers(s)).toHaveLength(3)
+    for (const t of TRIPS) expect(files.has(`/public/art/voyages/${t.id}.png`), t.id).toBe(true)
+    for (const bad of [NaN, -3, 1e9]) {
+      const x = ready()
+      x.content.counters['voyage:no'] = 2
+      x.content.counters['voyage:retour'] = bad
+      tickTrips(x)
+      expect(away(x)).toBeNull()
+    }
+  })
+})
+
+describe('récits des éléments de piste', () => {
+  it('chaque récit attend son élément, posé sur une piste ouverte', () => {
+    const start = TRAIL_DILEMMAS.filter((d) => !d.followUp)
+    for (const d of start) {
+      const el = ELEMENTS.find((e) => e.id === d.element)
+      expect(el, d.id).toBeTruthy()
+      const s = newGame()
+      s.xp = 1e6
+      const p = PISTES.find((x) => el!.levels.includes(x.level))!
+      s.pistes[p.id].slots = s.pistes[p.id].slots.map(() => null)
+      const local = { ...d, world: undefined }
+      expect(eligible(s, local), d.id).toBe(false)
+      s.pistes[p.id].slots[0] = d.element!
+      s.pistes[p.id].open = false
+      expect(eligible(s, local), d.id).toBe(false)
+      s.pistes[p.id].open = true
+      expect(eligible(s, local), d.id).toBe(true)
+    }
+  })
+})
+
+describe('place des histoires', () => {
+  it('une histoire du parc passe entre deux demandes qui peuvent attendre', () => {
+    const waiting = DILEMMAS.filter((d) => d.group).slice(0, 4)
+    const s = newGame()
+    s.totalDays = 10
+    s.content.followUps = waiting.map((d) => ({ id: d.id, day: 1 }))
+    const kinds: boolean[] = []
+    for (let i = 0; i < 60 && kinds.length < 6; i++) {
+      s.totalDays += 2
+      planDilemma(s)
+      if (!s.content.dilemmaNext) continue
+      const d = dilemmaById(s.content.dilemmaNext)!
+      kinds.push(!!d.group)
+      s.content.seen[d.id] = s.totalDays
+      s.content.lastDilemma = s.totalDays
+      s.content.followUps = s.content.followUps.filter((f) => dilemmaById(f.id)!.group)
+    }
+    expect(kinds).toEqual([true, false, true, false, true, false])
+  })
+})
+
+describe('vente du parc', () => {
+  it('chaque gérant a son au revoir, chaque repreneur son mot, et le repreneur annoncé reçoit les clés', () => {
+    expect(Object.keys(FAREWELL).sort()).toEqual(Object.keys(STAFF).sort())
+    expect(KEYS).toHaveLength(HEIRS.length)
+    const s = newGame()
+    expect(goodbyes(s)).toEqual([])
+    for (const id of ['caisse', 'cafe', 'snack', 'atelier'] as const) s.buildings[id].manager = true
+    s.buildings.atelier.mlv = 3
+    expect(goodbyes(s)).toHaveLength(3)
+    expect(goodbyes(s)[0]).toMatchObject({ id: 'atelier', follows: false })
+    s.prestige.talents.equipe = 1
+    expect(goodbyes(s).filter((g) => g.follows).map((g) => g.id)).toEqual(['caisse'])
+    for (let i = 0; i < 8; i++) {
+      const heir = nextHeir(s)
+      s.prestige.count++
+      s.news = []
+      handKeys(s)
+      expect(s.news[0].title).toContain(heir.name)
+    }
+  })
+})
+
+describe('titres des trophées', () => {
+  it('un titre unique et une phrase par palier', () => {
+    expect(Object.keys(TROPHY_TITLES).sort()).toEqual(TROPHIES.map((t) => t.id).sort())
+    for (const t of TROPHIES) expect(TROPHY_TITLES[t.id].tiers, t.id).toHaveLength(t.tiers.length)
+    const all = Object.values(TROPHY_TITLES).flatMap((t) => t.tiers)
+    expect(new Set(all.map((x) => x[0])).size).toBe(all.length)
+    for (const [name, line] of all) { expect(name.length).toBeLessThanOrEqual(34); expect(line.length).toBeGreaterThan(10) }
+    for (const t of Object.values(TROPHY_TITLES)) expect(files.has(img(t.img)), t.img).toBe(true)
+    expect(trophyTitle('riders', 0)).toBeUndefined()
+  })
+})
+
+describe('bulletin et caisse', () => {
+  it('chaque montagne a son bulletin pour chaque temps, et la caisse suit le prix', () => {
+    const lines = Object.values(BULLETIN).flatMap((p) => Object.values(p.says).flatMap((w) => { expect(files.has(img(w.img)), w.img).toBe(true); return w.lines }))
+    const more = [...Object.values(MORE_BULLETIN).flatMap((x) => Object.values(x).flat()), ...Object.values(MORE_TILL).flat()]
+    expect(new Set([...lines, ...more]).size).toBe(36 + 36 + 12)
+    for (const t of more) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame()
+    for (const w of Object.keys(WEATHER) as (keyof typeof WEATHER)[]) { s.forecast = w; const all = [...BULLETIN.ile.says[w].lines, ...MORE_BULLETIN.ile[w]]; expect(new Set(all.map((_, i) => { s.totalDays = i; return bulletin(s, 'ile').line }))).toEqual(new Set(all)) }
+    const fair = sim.fairPrice(s)
+    for (const [d, mood] of [[-6, 'bas'], [0, 'juste'], [6, 'haut']] as const) { s.price = fair + d; expect(priceMood(s)).toBe(mood); expect([...TILL_TALK[mood], ...MORE_TILL[mood]]).toContain(tillTalk(s)) }
+  })
+})
+
+describe('phrases des combos', () => {
+  it('chaque combo a la sienne', () => {
+    expect(Object.keys(COMBO_LINES).sort()).toEqual(COMBOS.map((c) => c.name).sort())
+    expect(new Set(Object.values(COMBO_LINES)).size).toBe(COMBOS.length)
+    expect(comboLine(['Variété', 'Flow parfait'])).toBe(COMBO_LINES['Flow parfait'])
+    expect(comboLine(['Variété'])).toBeUndefined()
+  })
+})
+
+describe('surnoms des bâtiments', () => {
+  it('chaque bâtiment a quatre surnoms, et le nouveau est annoncé une seule fois', () => {
+    expect(Object.keys(HOUSE_NAMES).sort()).toEqual(Object.keys(BUILDINGS).sort())
+    const all = Object.values(HOUSE_NAMES).flat()
+    expect(new Set(all).size).toBe(all.length)
+    for (const id of Object.keys(HOUSE_NAMES) as (keyof typeof HOUSE_NAMES)[]) {
+      const s = newGame()
+      s.news = []
+      expect(houseStage(s, id)).toBe(0)
+      for (const u of BUILDINGS[id].upgrades) while (s.buildings[id].levels[u.id] < u.costs.length) {
+        const before = houseStage(s, id)
+        s.buildings[id].levels[u.id]++
+        noteHouse(s, id, before)
+      }
+      expect(s.news.map((n) => n.title), id).toEqual(HOUSE_NAMES[id].slice(1).map((n) => `« ${n} »`))
+      expect(houseName(s, id)).toBe(HOUSE_NAMES[id][3])
+    }
+  })
+})
+
+describe('premiers jours ailleurs', () => {
+  it('chaque montagne raconte ses propres débuts', () => {
+    for (const w of Object.values(ELSEWHERE)) {
+      expect(Object.keys(w).sort()).toEqual(FIRST_MOMENTS.map((m) => m.id).sort())
+      for (const m of Object.values(w)) expect(files.has(img(m.img)), m.img).toBe(true)
+    }
+    for (const m of NEW_PARK) expect(files.has(img(m.img)), m.img).toBe(true)
+  })
+  it('un parc relancé a trois moments, différents du précédent, puis se tait', () => {
+    const play = (count: number) => {
+      const s = newGame()
+      s.prestige.count = count
+      s.totalDays = 40
+      for (s.time = 9 * 60; s.time < 20 * 60; s.time += 5) firstDays(s)
+      const n = s.news.length
+      s.day = FIRST_DAYS + 1
+      s.content.flags = {}
+      s.content.counters = {}
+      firstDays(s)
+      expect(s.news).toHaveLength(n)
+      return s.news.map((x) => x.title)
+    }
+    expect(play(1)).toHaveLength(3)
+    expect(new Set([...play(1), ...play(2)]).size).toBe(6)
+    expect(play(3)).toEqual(play(1))
+  })
+})
+
+describe('textes de chaque montagne', () => {
+  it('les excuses du canyon et de l’île remplacent les mêmes, avec leur scène', () => {
+    const ids = EXCUSES.map((x) => x.id)
+    for (const w of Object.values(LOCAL_EXCUSES)) for (const [id, x] of Object.entries(w)) {
+      expect(ids).toContain(id)
+      expect(files.has(img('histoires/' + x.img)), x.img).toBe(true)
+    }
+    for (const lines of Object.values(PLACE)) expect(new Set(lines).size).toBe(10)
+  })
+})
+
+describe('mots des objectifs', () => {
+  it('chaque objectif a le sien, assez court pour être lu en passant', () => {
+    expect(Object.keys(BRAVOS)).toEqual(expect.arrayContaining(ALL_OBJECTIVES.map((o) => o.id)))
+    const lines = Object.values(BRAVOS)
+    expect(new Set(lines).size).toBe(lines.length)
+    for (const l of lines) expect(l.length, l).toBeLessThanOrEqual(100)
+  })
+})
+
+describe('petits gestes', () => {
+  it('chaque geste a sa phrase, stable quelques secondes', () => {
+    const lines = Object.values(GESTURES).flat()
+    expect(new Set(lines).size).toBe(lines.length)
+    for (const l of lines) expect(l.length, l).toBeLessThanOrEqual(90)
+    expect(Object.keys(TALENT_LINES).sort()).toEqual(TALENTS.map((t) => t.id).sort())
+    expect(Object.keys(PERK_LINES).sort()).toEqual(GEM_PERKS.map((p) => p.id).sort())
+    for (const e of ELEMENTS) expect(GESTURES[elementGesture(e.id)], e.id).toBeTruthy()
+    for (const b of Object.values(BUILDINGS)) for (const u of b.upgrades) expect(gesture(upgradeGesture(u.id))).toBeTruthy()
+    // agrandir un coffre ne change aucun prix, et les gestes les plus fréquents ont de quoi varier
+    expect([upgradeGesture('caisse'), upgradeGesture('coffre'), upgradeGesture('tarif'), upgradeGesture('campagnes')]).toEqual(['tiroir', 'tiroir', 'prix', 'cote'])
+    for (const g of ['places', 'prix', 'rythme', 'soin'] as const) expect(new Set(GESTURES[g]).size).toBeGreaterThanOrEqual(9)
+    expect(gesture('repare', 10000)).toBe(gesture('repare', 14000))
+    expect(gesture('repare', 10000)).not.toBe(gesture('repare', 15000))
+  })
+})
+
+describe('défis de terrain', () => {
+  it('ne sont tirés que s’ils sont faisables, et se gagnent par le geste', () => {
+    const def = (id: string) => DAILIES.find((d) => d.id === id)!
+    const s = newGame()
+    s.totalDays = 1
+    for (const id of ['bonjour', 'cliche', 'trouvaille', 'mascotte', 'lecon', 'chez-cafe', 'chez-snack', 'chez-boutique']) expect(def(id).when!(s), id).toBe(false)
+    s.totalDays = 11
+    s.xp = LEVEL_XP[4]
+    s.content.flags.mascotte = true
+    s.buildings.cafe.lastDayRevenue = 500
+    for (const id of ['bonjour', 'cliche', 'trouvaille', 'mascotte', 'lecon', 'chez-cafe']) expect(def(id).when!(s), id).toBe(true)
+    expect(def('chez-cafe').target(s)).toBe(560)
+    const start = (id: string) => { s.daily = { id, target: def(id).target(s), claimed: false, done: false, day: s.totalDays, from: def(id).from?.(s) } }
+    const wins = (id: string, act: () => void) => { start(id); checkDaily(s); expect(s.daily!.done, id).toBe(false); act(); checkDaily(s); expect(s.daily!.done, id).toBe(true) }
+    wins('bonjour', () => { s.content.counters.saluts = (s.content.counters.saluts ?? 0) + def('bonjour').target(s) })
+    wins('cliche', () => { const x = sighting(s)!.spot; snapAnimal(s, x.x, x.y - 14, 30) })
+    wins('trouvaille', () => { s.time = SURPRISE_HOUR; const x = surprise(s)!.spot; pickSurprise(s, x.x, x.y - 12, 30) })
+    wins('mascotte', () => careDog(s, 'jouer'))
+    wins('lecon', () => teach(s, 0))
+    wins('chez-cafe', () => { s.buildings.cafe.todayRevenue = 600 })
+  })
+})
+
+describe('paroles de stars', () => {
+  it('chaque star a sa voix, courte et à elle', () => {
+    expect(Object.keys(STAR_TALK).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const all = Object.values(STAR_TALK).flatMap((t) => [t.hello, ...t.lines])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of Object.values(STAR_TALK)) {
+      expect(t.lines.length).toBeGreaterThanOrEqual(5)
+      for (const l of [t.hello, ...t.lines]) { expect(l.length, l).toBeLessThanOrEqual(130); expect(l, l).not.toMatch(/sapin|vache|neige/i) }
+    }
+  })
+  it('un seul bonjour récompensé par visite', () => {
+    const s = newGame()
+    const gems = s.gems
+    expect(meetStar(s, 'star2')).toEqual({ again: false, text: STAR_TALK.star2.hello })
+    expect(meetStar(s, 'star2')).toBeNull()
+    expect(s.gems).toBe(gems + STAR_GEMS)
+    s.totalDays += 9
+    expect(meetStar(s, 'star2')!.again).toBe(true)
+    expect(s.gems).toBe(gems + 2 * STAR_GEMS)
+  })
+})
+
+describe('paroles de la foule', () => {
+  it('chaque groupe a six phrases, chaque service et chaque envie quatre, sans doublon', () => {
+    expect(Object.keys(GROUP_LINES).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+    for (const g of GROUPS) for (const n of g.needs) expect(WANTS[n], n).toBeDefined()
+    for (const l of Object.values(GROUP_LINES)) expect(l.length).toBeGreaterThanOrEqual(6)
+    for (const l of [...Object.values(AT_SERVICE), ...Object.values(WANTS)]) expect(l!.length).toBeGreaterThanOrEqual(4)
+    const all = [GROUP_LINES, AT_SERVICE, WANTS].flatMap((x) => Object.values(x).flat() as string[])
+    expect(new Set(all).size).toBe(all.length)
+    for (const l of all) expect(l.length, l).toBeLessThanOrEqual(100)
+  })
+  it('deux voisins du même groupe ne disent pas la même chose', () => {
+    expect(from(GROUP_LINES.colonie, { id: 7 })[0]).not.toBe(from(GROUP_LINES.colonie, { id: 8 })[0])
+  })
+})
+
+describe('coureurs sur la carte', () => {
+  it('chaque coureur a son bonjour et trois phrases à lui', () => {
+    expect(Object.keys(RACER_TALK).sort()).toEqual(AUTOGRAPHS.map((a) => a.id).sort())
+    const all = Object.values(RACER_TALK).flatMap((t) => [t.hello, ...t.lines])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of Object.values(RACER_TALK)) expect(t.lines).toHaveLength(3)
+    for (const l of all) expect(l.length, l).toBeLessThanOrEqual(125)
+  })
+  it('on fait connaissance une seule fois, et les coureurs d’une course sont tous différents', () => {
+    const s = newGame(), gems = s.gems
+    const r = { id: 21, pro: true } as Rider
+    expect(meetRacer(s, r)).toBe(RACER_TALK[racerOf(r).id].hello)
+    expect(meetRacer(s, r)).toBeNull()
+    expect([s.gems - gems, racersMet(s)]).toEqual([1, 1])
+    expect(new Set([...Array(12)].map((_, i) => racerOf({ id: 40 + i }).name)).size).toBe(12)
+  })
+})
+
+describe('variété des pensées', () => {
+  it('vingt riders au même endroit disent au moins huit choses différentes, sans se répéter', () => {
+    const s = newGame()
+    for (const [phase, weather] of [['queueCaisse', 'soleil'], ['toLift', 'soleil'], ['toParking', 'pluie'], ['riding', 'pluie']] as const) {
+      s.weather = weather
+      const said = [...Array(20)].map((_, i) => thoughtsOf(s, { id: i, phase, needs: [], sat: 70, kind: 'confirme' } as unknown as Rider))
+      expect(new Set(said.map((l) => l[0])).size, phase).toBeGreaterThanOrEqual(8)
+      for (const l of said) expect(new Set(l).size).toBe(l.length)
+    }
+    const down = [...Array(8)].map((_, i) => thoughtsOf(s, { id: i, phase: 'riding', down: 3, needs: [], sat: 70 } as unknown as Rider)[0])
+    expect(new Set(down).size).toBe(8)
+  })
+})
+
+describe('habitués', () => {
+  it('six histoires de cinq chapitres, avec leur image', () => {
+    const all = [REGULARS, CANYON_REGULARS, ISLE_REGULARS]
+    for (const l of all) expect([l.length, new Set(l.map((x) => x.skin)).size]).toEqual([6, 6])
+    expect(new Set(all.flat().map((x) => x.id)).size).toBe(18)
+    for (const x of all.flat()) {
+      expect(x.chapters).toHaveLength(5)
+      expect(x.after).toHaveLength(3)
+      expect(files, x.id).toContain(img(x.img))
+      for (const c of x.chapters) { expect(c.length, c).toBeLessThanOrEqual(190); expect(c, c).not.toMatch(/sapin|vache|neige/i) }
+    }
+  })
+  it('un seul par jour, un chapitre par rencontre, toutes les histoires finies en trente jours', () => {
+    const s = newGame()
+    const visitor = (id: number) => { const r = { id, phase: 'toCaisse', needs: ['faim'], runsLeft: 1 } as unknown as Rider; s.riders.push(r); welcomeRegular(s, r); return r }
+    s.time = REGULAR_HOUR
+    s.totalDays = REGULAR_FROM - 1
+    expect(visitor(1).regular).toBeUndefined()
+    for (let d = 0; d < 30; d++) {
+      s.totalDays = REGULAR_FROM + d
+      s.riders = []
+      const a = visitor(10), b = visitor(11)
+      expect(a.regular, `jour ${d}`).toBeDefined()
+      expect(b.regular).toBeUndefined()
+      expect(talkRegular(s, b)).toBeNull()
+      expect(talkRegular(s, a)!.text).toBeTruthy()
+      expect(talkRegular(s, a)).toBeNull()
+      expect(visitor(12).regular).toBeUndefined()
+    }
+    for (const x of REGULARS) expect([chaptersOf(s, x.id), storyDone(s, x)]).toEqual([5, true])
+    const said = new Set<string>(), gems = s.gems
+    for (let d = 0; d < 18; d++) {
+      s.totalDays++
+      s.riders = []
+      const t = talkRegular(s, visitor(20))!
+      expect(t.chapter).toBe(0)
+      said.add(t.text)
+    }
+    expect([said.size, s.gems - gems]).toEqual([18, 18]) // leurs dix-huit mots d’après, sans répétition
+  })
+})
+
+describe('questions des visiteurs', () => {
+  it('trois réponses différentes, dont une seule bonne, même dans un parc neuf', () => {
+    const s = newGame(), full = newGame()
+    for (const p of PISTES) { full.pistes[p.id].open = true }
+    full.content.flags.mascotte = true
+    expect(files).toContain(img(ASK_IMG))
+    full.buildings.caisse.manager = true
+    const every = [...new Set([...ASKS, ...ALL_MORE])]
+    expect(new Set(every.map((a) => a.id)).size).toBe(every.length)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(ALL_MORE.filter((a) => a.world === w)).toHaveLength(3)
+    for (const w of [s, full]) for (const a of every) {
+      const b = a.build(w)
+      if (!b) continue
+      expect(new Set([b.ok, ...b.no]).size, a.id).toBe(3)
+      for (const t of [a.text, a.yes, a.miss]) expect(t.length, t).toBeLessThanOrEqual(130)
+      for (const t of [b.ok, ...b.no]) expect(t.length, t).toBeLessThanOrEqual(62)
+    }
+    expect(ASKS.find((a) => a.id === 'debut')!.build(full)!.ok).toBe(PISTES.find((p) => p.level === 'verte')!.name)
+    expect(ASKS.find((a) => a.id === 'dure')!.build(full)!.ok).toBe(PISTES.find((p) => p.level === 'noire')!.name)
+  })
+  it('un visiteur par après-midi, une réponse par jour, sans reposer la même question avant d’avoir fait le tour', () => {
+    const s = newGame(), seen: string[] = []
+    const r = { id: 1, phase: 'toCaisse', needs: [], runsLeft: 1 } as unknown as Rider
+    s.totalDays = ASK_FROM; s.time = ASK_HOUR - 1
+    welcomeAsker(s, r)
+    expect(isAsking(s, r)).toBe(false)
+    s.time = ASK_HOUR
+    welcomeAsker(s, r)
+    expect(isAsking(s, r)).toBe(true)
+    const pool = ASKS.filter((a) => a.build(s)).length, gems = s.gems
+    for (let i = 0; i < pool; i++) {
+      const q = question(s), right = ASKS.find((a) => a.id === q.id)!.build(s)!.ok
+      seen.push(q.id)
+      expect(answer(s, q, q.options.indexOf(right))!.good).toBe(true)
+      expect([askToday(s), answer(s, q, 0)]).toEqual([false, null])
+      s.totalDays++
+    }
+    expect(new Set(seen).size).toBe(pool)
+    expect([wellTold(s), s.gems - gems]).toEqual([pool, pool * ASK_GEMS])
+    const q = question(s), bad = q.options.findIndex((o) => o !== ASKS.find((a) => a.id === q.id)!.build(s)!.ok)
+    expect(answer(s, q, bad)!.good).toBe(false)
+    expect(wellTold(s)).toBe(pool)
+  })
+})
+
+describe('photos de groupe', () => {
+  it('trois légendes par groupe, toutes différentes', () => {
+    expect(Object.keys(GROUP_PHOTOS).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+    const all = Object.values(GROUP_PHOTOS).flat()
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(125)
+  })
+  it('une photo par visite, trois en tout, et un seul membre fait signe', () => {
+    const s = newGame(), gems = s.gems, hour = GROUPS.find((g) => g.id === 'club')!.hour * 60
+    const [a, b] = [1, 2].map((id) => ({ id, book: 5, phase: 'riding' }) as unknown as Rider)
+    s.riders = [a, b]
+    for (let d = 1; d <= 4; d++) {
+      s.totalDays = d
+      s.bookings.accepted = [{ id: 5, type: 'club', size: 10, price: 9, minSat: 50, day: d, left: 2, seen: 0, satSum: 0, arrived: true }]
+      s.time = hour + PHOTO_WAIT - 1
+      expect(shootGroup(s, a)).toBeNull()
+      s.time = hour + PHOTO_WAIT
+      expect([waves(s, a), waves(s, b)]).toEqual([d < 4, false])
+      expect(shootGroup(s, b)?.text).toBe(GROUP_PHOTOS.club[d - 1])
+      expect(shootGroup(s, a)).toBeNull()
+    }
+    expect([groupPhotos(s, 'club'), s.gems - gems]).toEqual([3, 3 * GROUP_PHOTO_GEMS])
+  })
+})
+
+describe('tour du parc', () => {
+  it('la liste suit le niveau et le jour, et le tour complet se paie une seule fois', () => {
+    const s = newGame(), gems = s.gems
+    expect(rounds(s).map((x) => x.id)).toEqual(['question'])
+    s.xp = 1e6
+    s.totalDays = 3
+    s.bookings.accepted = [{ id: 5, type: 'club', size: 10, price: 9, minSat: 50, day: 3, left: 0, seen: 0, satSum: 0 }]
+    expect(rounds(s).map((x) => x.id)).toEqual(['habitue', 'animal', 'objet', 'photo-club', 'question'])
+    expect(claimRounds(s)).toBe(0)
+    for (const k of ['habitue-jour', 'animal-jour', 'surprise:jour', 'question-jour']) s.content.counters[k] = 3
+    expect(roundsReady(s)).toBe(false)
+    s.bookings.accepted[0].arrived = true // le groupe est reparti : sa photo ne bloque pas le tour
+    expect(roundsReady(s)).toBe(true)
+    expect([claimRounds(s), claimRounds(s), s.gems - gems]).toEqual([ROUND_GEMS, 0, ROUND_GEMS])
+    s.totalDays = 4
+    expect(rounds(s).map((x) => x.id)).toEqual(['habitue', 'animal', 'question'])
+    expect(rounds(s).some((x) => x.done)).toBe(false)
+  })
+})
+
+describe('mémoires de Papi Roger', () => {
+  it('une page par tour, quatre par chapitre, dans l’ordre', () => {
+    expect(MEMOIR_PAGES).toHaveLength(20)
+    for (const c of MEMOIRS) {
+      expect(c.pages, c.id).toHaveLength(4)
+      expect(files, c.id).toContain(img(c.img))
+      for (const p of c.pages) expect(p.length, p).toBeLessThanOrEqual(170)
+    }
+    const s = newGame()
+    expect(lastPage(s)).toBeNull()
+    s.content.counters.tours = 4
+    expect(lastPage(s)).toMatchObject({ n: 4, text: MEMOIRS[0].pages[3] })
+    expect([chapterHeard(s, 'poste'), chapterHeard(s, 'marcel')]).toEqual([true, false])
+    s.content.counters.tours = 21
+    expect(lastPage(s)).toBeNull()
+  })
+})
+
+describe('écran de chargement', () => {
+  it('des textes courts, propres à la montagne, et un conseil sur trois', () => {
+    const all = [...WARMUP, ...HINTS, ...Object.values(WARMUP_HERE).flat()]
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(80)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(WARMUP_HERE[w]).toHaveLength(6)
+    for (const t of [...WARMUP, ...HINTS]) expect(t).not.toMatch(/vache|sapin|neige|cactus|volcan/i)
+    for (const seed of [0, 7]) {
+      const l = [0, 1, 2].map((t) => warmupLine(seed, t))
+      expect(l.map((x) => x.hint)).toEqual([false, false, true])
+      expect(l.filter((x) => WARMUP_HERE.alpes.includes(x.text))).toHaveLength(1)
+    }
+  })
+})
+
+describe('dépliant des montagnes', () => {
+  it('chaque montagne a son hôte, trois choses à voir et leurs images', () => {
+    for (const w of WORLDS) {
+      const b = BROCHURES[w.id]
+      expect(b.host).toBe(SHAPERS[w.id].name)
+      expect(b.sights).toHaveLength(3)
+      for (const [k, text] of b.sights) { expect(files, k).toContain(img('histoires/' + k)); expect(text.length, text).toBeLessThanOrEqual(50) }
+    }
+  })
+})
+
+describe('plaidoyers des bâtiments', () => {
+  it('chaque bâtiment à construire est défendu par quelqu’un', () => {
+    for (const b of Object.values(BUILDINGS).filter((x) => x.build)) {
+      const p = pitchOf(b.id)
+      expect(p, b.id).not.toBeNull()
+      expect(p!.by, b.id).not.toBe('')
+      expect(p!.text.length, p!.text).toBeLessThanOrEqual(90)
+      if (p!.face) expect(files, b.id).toContain(img(p!.face))
+    }
+    for (const k of Object.keys(PITCHES)) expect(BUILDINGS[k as keyof typeof BUILDINGS].build, k).toBeTruthy()
+  })
+})
+
+describe('idée du shaper', () => {
+  it('chaque élément a sa devinette, sans citer son propre nom', () => {
+    expect(Object.keys(RIDDLES).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    for (const e of ELEMENTS) {
+      const [the, it] = RIDDLES[e.id]
+      expect(the.toLowerCase()).toContain(e.name.toLowerCase())
+      expect(it.toLowerCase(), e.id).not.toContain(e.name.split(' ')[0].toLowerCase() + ' ')
+      expect(it, e.id).not.toMatch(/[.]/)
+    }
+    for (const [a, b] of Object.values(SAYS)) for (const t of [a, b]) { expect(t).toContain('{the}'); expect(t).toContain('{it}') }
+  })
+  it('propose un combo faisable à la bonne place, et se tait quand il n’y en a pas', () => {
+    const s = newGame()
+    s.money = 1e6
+    const p = PISTES.find((x) => x.level === 'verte')!, st = s.pistes[p.id]
+    st.open = true
+    st.slots = st.slots.map(() => null)
+    expect(shaperIdea(s, p.id)).toBeNull()
+    st.slots[0] = 'virage'
+    const idea = shaperIdea(s, p.id)!
+    expect(idea.slot).toBe(1)
+    st.slots[idea.slot] = idea.element
+    expect(sim.pisteCombos(s, p.id).map((c) => c.name)).toContain(idea.combo)
+    st.slots[1] = null
+    s.content.album['co-' + idea.combo] = true // déjà connu : un autre combo passe devant
+    expect(shaperIdea(s, p.id)!.combo).not.toBe(idea.combo)
+    st.slots = st.slots.map(() => 'virage')
+    expect(shaperIdea(s, p.id)).toBeNull()
+  })
+})
+
+describe('affiches de course', () => {
+  it('chaque format a sa scène, sans dévoiler la photo du podium, et chaque niveau ses trois phrases', () => {
+    expect(Object.keys(POSTERS).sort()).toEqual(FORMATS.map((f) => f.id).sort())
+    for (const [k, text] of Object.values(POSTERS)) { expect(files, k).toContain(img('histoires/' + k)); expect(k).not.toMatch(/^podium/); expect(text.length, text).toBeLessThanOrEqual(115) }
+    expect(TIER_WORDS).toHaveLength(COMPET_TIERS.length)
+    for (const t of TIER_WORDS.flat()) expect(t.length, t).toBeLessThanOrEqual(65)
+  })
+})
+
+describe('petit guide', () => {
+  it('des réponses courtes, une image par page', () => {
+    expect(new Set(HANDBOOK.map((h) => h.id)).size).toBe(HANDBOOK.length)
+    for (const h of HANDBOOK) {
+      expect(files, h.id).toContain(img(h.img))
+      for (const [what, how] of h.rows) { expect(what.length).toBeLessThanOrEqual(40); expect(how.length, how).toBeLessThanOrEqual(120) }
+    }
+  })
+})
+
+describe('habitués qui se croisent', () => {
+  it('une ronde par montagne, et une seule rencontre par paire', () => {
+    for (const list of [REGULARS, CANYON_REGULARS, ISLE_REGULARS]) {
+      const ids = list.map((x) => x.id)
+      expect(ids.map((i) => DUOS[i].with).sort()).toEqual([...ids].sort())
+      for (const x of list) {
+        const d = DUOS[x.id]
+        expect(d.with).not.toBe(x.id)
+        expect(d.text, x.id).toContain(x.name)
+        expect(d.text.length, d.text).toBeLessThanOrEqual(190)
+      }
+    }
+    const s = newGame(), gems = s.gems
+    s.content.counters['habitue:firmin'] = 3
+    expect(crossPaths(s, 'firmin')).toBeNull()
+    s.content.counters['habitue:odette'] = 2
+    expect(crossPaths(s, 'firmin')?.title).toBe(DUOS.firmin.title)
+    expect(crossPaths(s, 'firmin')).toBeNull()
+    expect([duoSeen(s, 'firmin'), s.gems - gems]).toEqual([true, DUO_GEMS])
+  })
+})
+
+describe('au revoir des habitués', () => {
+  it('chacun a ses trois phrases, dites le soir où on lui a parlé', () => {
+    const all = Object.values(GOODNIGHTS).flat()
+    expect(Object.keys(GOODNIGHTS).sort()).toEqual([...REGULARS, ...CANYON_REGULARS, ...ISLE_REGULARS].map((x) => x.id).sort())
+    expect([all.length, new Set(all).size]).toEqual([54, 54])
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(75)
+    const s = newGame()
+    s.totalDays = 7
+    s.lastDay = { ...s.today, riders: 10, satisfaction: 70 }
+    expect(goodnight(s)).toBeNull()
+    s.content.counters['habitue-jour'] = 7
+    expect(goodnight(s)).toBeNull()
+    rememberTalk(s, 'odette')
+    expect(eveningWord(s)).toEqual({ who: 'Odette', img: 'objets/gateau', text: GOODNIGHTS.odette[1] })
+    s.weather = 'orage'
+    expect(eveningWord(s)!.who).toBe('')
+    s.totalDays = 8
+    expect(goodnight(s)).toBeNull()
+  })
+})
+
+describe('où tu en étais', () => {
+  it('rien à dire dans un parc neuf, puis le plus pressé d’abord, trois lignes au plus', () => {
+    const s = newGame()
+    expect(recap(s)).toEqual([])
+    s.totalDays = 12
+    expect(recap(s)).toEqual([]) // l'habitué jamais rencontré reste une surprise
+    for (const x of REGULARS) s.content.counters['habitue:' + x.id] = 2
+    s.content.counters['tresor:pas'] = 1
+    s.content.counters['tresor:jour'] = 11
+    s.content.counters['voyage:no'] = 1
+    s.content.counters['voyage:retour'] = 13
+    expect(recap(s).map((x) => x.id)).toEqual(['habitue', 'tresor', 'minibus'])
+    expect(recap(s)[2].text).toContain('demain')
+    s.competition = { pisteId: 'verte', day: 14, tier: 0 }
+    expect(recap(s).map((x) => x.id)).toEqual(['habitue', 'course-bientot', 'tresor'])
+    expect(recap(s)[1].text).toContain('dans 2 jours')
+    s.competition.day = 12
+    s.starToday = 'star1'
+    s.bookings.accepted = [{ id: 1, type: 'club', size: 12, price: 10, minSat: 60, day: 12, left: 0, seen: 0, satSum: 0 }]
+    const l = recap(s)
+    expect([l.length, ...l.map((x) => x.id)]).toEqual([RECAP_MAX, 'course', 'star', 'groupe'])
+    expect(l[2].text).toContain('9 h 30')
+    for (const x of l) expect(files.has(`/public/art/${x.img.startsWith('ico-') ? 'ui/' : ''}${x.img}.png`), x.img).toBe(true)
+  })
+})
+
+describe('coups d’œil sur la carte', () => {
+  it('chaque élément et le parking ont leurs scènes, courtes et jamais répétées de suite', () => {
+    const all = [...Object.values(ELEMENT_GLANCES).flat(), ...PARKING_GLANCES, ...Object.values(LOCAL_PARKING).flat()]
+    expect(Object.keys(ELEMENT_GLANCES).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(80)
+    for (const e of ELEMENTS) expect(elementGlance(e.id)).not.toBe(elementGlance(e.id))
+    expect(parkingGlance()).not.toBe(parkingGlance())
+  })
+})
+
+describe('achat refusé', () => {
+  it('dit d’abord pourquoi, puis où chercher ce qui attend vraiment', () => {
+    expect(new Set(REFUSAL_WORDS).size).toBe(REFUSAL_WORDS.length)
+    for (const t of REFUSAL_WORDS) expect(t.length, t).toBeLessThanOrEqual(75)
+    const s = newGame()
+    expect([whereToFind(s, false), whereToFind(s, true)]).toEqual([null, null])
+    expect(refusal(s, 'Inconnu')).toBe('Inconnu')
+    s.buildings.caisse.pending = 340
+    expect(whereToFind(s, false)).toContain('340 €')
+    const said = Array.from({ length: 6 }, () => refusal(s, NO_MONEY))
+    for (const t of said) expect(t.startsWith(NO_MONEY + '. ')).toBe(true)
+    said.forEach((t, i) => { if (i) expect(t).not.toBe(said[i - 1]) })
+    expect(said.filter((t) => t.includes('340 €')).length).toBe(3)
+    s.totalDays = 9 // habitué et question : le tour est ouvert
+    expect(whereToFind(s, true)).toContain('tour du parc')
+    expect(refusal(s, NO_GEMS).startsWith(NO_GEMS)).toBe(true)
+  })
+})
+
+describe('lettres après l’histoire', () => {
+  it('une lettre par habitué, quelques jours après la fin, une seule fois', () => {
+    expect(Object.keys(EPILOGUES).sort()).toEqual([...REGULARS, ...CANYON_REGULARS, ...ISLE_REGULARS].map((x) => x.id).sort())
+    for (const e of Object.values(EPILOGUES)) expect(e.text.length, e.text).toBeLessThanOrEqual(200)
+    const s = newGame(), gems = s.gems
+    s.totalDays = 20
+    tickEpilogues(s)
+    expect(epiloguesRead(s)).toEqual([])
+    s.content.counters['habitue:firmin'] = 5
+    markEnd(s, 'firmin')
+    tickEpilogues(s)
+    expect(epiloguesRead(s)).toEqual([])
+    s.totalDays += EPILOGUE_DAYS
+    tickEpilogues(s)
+    tickEpilogues(s)
+    expect(epiloguesRead(s).map((x) => x.from)).toEqual(['Lucien'])
+    expect([s.gems - gems, s.news.length]).toEqual([EPILOGUE_GEMS, 1])
+    s.content.counters['habitue:odette'] = 5 // partie plus ancienne : aucune date notée
+    tickEpilogues(s)
+    expect(epiloguesRead(s).length).toBe(2)
+  })
+})
+
+describe('plaques des pistes', () => {
+  it('un texte par piste et par palier, une plaque par soir, payée une seule fois', () => {
+    expect([PLAQUES.length, PLAQUE_GEMS.length]).toEqual([PLAQUE_AT.length, PLAQUE_AT.length])
+    for (const l of PLAQUES) expect(l.length).toBe(PISTES.length)
+    expect(new Set(PLAQUES.flat()).size).toBe(PLAQUES.flat().length)
+    for (const t of PLAQUES.flat()) expect(t.length, t).toBeLessThanOrEqual(125)
+    expect(files.has(`/public/art/${PLAQUE_IMG}.png`)).toBe(true)
+    const s = newGame(), gems = s.gems, id = PISTES[0].id
+    s.content.counters[runsKey(id)] = PLAQUE_AT[0] - 1
+    screwPlaques(s)
+    expect(plaquesOn(s, id)).toBe(0)
+    s.content.counters[runsKey(id)] = PLAQUE_AT[1]
+    screwPlaques(s)
+    expect(plaquesOn(s, id)).toBe(1)
+    screwPlaques(s)
+    screwPlaques(s)
+    expect([plaquesOn(s, id), s.gems - gems, s.news.length]).toEqual([2, PLAQUE_GEMS[0] + PLAQUE_GEMS[1], 2])
+  })
+})
+
+describe('clients mémorables', () => {
+  it('quatre par service qui encaisse, racontés deux par soir au plus', () => {
+    expect(Object.keys(CLIENTS).sort()).toEqual([...REVENUE_BUILDINGS].sort())
+    const all = Object.values(CLIENTS).flat()
+    expect([all.length, new Set(all).size, CLIENT_GEMS.length]).toEqual([REVENUE_BUILDINGS.length * 4, all.length, CLIENT_AT.length])
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(125)
+    const s = newGame(), gems = s.gems
+    s.content.counters[clientsKey('caisse')] = 99
+    rememberClients(s)
+    expect(clientTier(s, 'caisse')).toBe(0)
+    for (const b of ['caisse', 'cafe', 'snack'] as const) s.content.counters[clientsKey(b)] = 120
+    rememberClients(s)
+    expect([s.news.length, s.gems - gems]).toEqual([2, 2 * CLIENT_GEMS[0]])
+    rememberClients(s)
+    rememberClients(s)
+    expect(s.news.length).toBe(3)
+  })
+  it('chaque vente compte ses clients', () => {
+    const s = newGame()
+    for (let i = 0; i < 3000; i++) sim.tick(s, 0.1)
+    expect(s.content.counters[clientsKey('caisse')]).toBeGreaterThan(0)
+  })
+})
+
+describe('effet de l’événement du jour', () => {
+  it('chaque effet chiffré est dit, et rien d’autre', () => {
+    for (const ev of EVENTS) {
+      const t = eventEffects(ev)
+      expect(t.includes('affluence'), ev.id).toBe(Math.round(Math.abs(ev.demand - 1) * 100) > 0)
+      expect(t.includes('satisfaction'), ev.id).toBe(!!ev.sat)
+      expect(t.includes('groupe'), ev.id).toBe(!!ev.group)
+      expect(t, ev.id).not.toMatch(/NaN|undefined/)
+      expect(eventText(ev).length, ev.id).toBeLessThanOrEqual(230)
+    }
+    expect(eventEffects({ id: 'x', name: '', desc: '', demand: 0.8, sat: 1, wear: 1.5 })).toBe('−20 % d’affluence, +1 point de satisfaction, pistes usées 50 % plus vite.')
+  })
+})
+
+describe('pourquoi ce monde aujourd’hui', () => {
+  it('chaque raison annoncée correspond à ce que la simulation applique', () => {
+    const s = newGame()
+    s.price = Math.round(sim.fairPrice(s) * 1.5)
+    s.autoPrice = false
+    s.reputation = 90
+    const pct = (id: string) => crowdReasons(s).find((r) => r.id === id)?.pct ?? 0
+    const ratio = (change: () => void) => { const a = sim.expectedRiders(s); change(); return sim.expectedRiders(s) / a }
+    const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(0.05)
+    s.pistes[PISTES[0].id].slots[0] = 'virage'
+    s.weather = 'nuageux'
+    expect(pct('ciel')).toBe(0)
+    near(ratio(() => { s.weather = 'pluie' }), 1 + -0.4)
+    expect(pct('ciel')).toBe(-40)
+    near(ratio(() => { s.boost = 2 }), 1.5)
+    expect(pct('pub')).toBe(50)
+    const ev = EVENTS.find((e) => e.demand > 1.2)!
+    near(ratio(() => { s.event = ev.id }), ev.demand)
+    expect(pct('jour')).toBe(Math.round((ev.demand - 1) * 100))
+    expect(pct('avis')).toBe(30)
+    expect(pct('prix')).toBeLessThan(0)
+    for (const r of crowdReasons(s)) {
+      expect(r.line, r.id).toBeTruthy()
+      expect(files.has(`/public/art/ui/${r.img}.png`), r.img).toBe(true)
+    }
+  })
+})
+
+describe('réclamations', () => {
+  it('toute cause de mécontentement a ses phrases, courtes et uniques', () => {
+    const services = Object.values(BUILDINGS).filter((b) => b.service)
+    const keys = ['chute', 'prix', 'meteo', 'ennui', 'file:caisse', 'file:navette', ...new Set(PISTES.filter((p) => p.lift).map((p) => 'file:' + p.lift)),
+      ...services.filter((b) => b.service!.missing > 0).map((b) => 'manque:' + b.id), ...services.map((b) => 'complet:' + b.id)]
+    for (const k of keys) expect(COMPLAINTS[k]?.length, k).toBe(6)
+    const all = [...Object.values(COMPLAINTS).flat(), ...NOTHING_WRONG]
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(100)
+    const s = newGame()
+    expect(complaint(s, 'chute')).not.toBe((s.totalDays++, complaint(s, 'chute')))
+    expect(complaint(s, 'inconnu')).toBe('')
+  })
+})
+
+describe('stages des gérants', () => {
+  it('un stage par niveau, et deux mots pour chaque gérant', () => {
+    expect(COURSES.length).toBe(MANAGER_MAX)
+    expect(Object.keys(COURSE_WORDS).sort()).toEqual(Object.keys(STAFF).sort())
+    const all = [...COURSES.flat(), ...Object.values(COURSE_WORDS).flat()]
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame()
+    s.buildings.caisse.mlv = 1
+    expect(courseDone(s, 'caisse')).toContain('Maurice')
+    expect([courseWord('caisse', 4), nextCourse(MANAGER_MAX)]).toEqual(['', ''])
+    expect(courseWord('caisse', MANAGER_MAX)).toBe(COURSE_WORDS.caisse![1])
+  })
+})
+
+describe('renforts', () => {
+  it('chaque élément a sa matière, chaque matière un travail par niveau', () => {
+    expect(Object.keys(MATTER).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    for (const w of Object.values(WORKS)) expect(w.length).toBe(ELEMENT_MAX)
+    const all = Object.values(WORKS).flat(2)
+    expect(new Set(all).size).toBe(all.length)
+    for (const e of ELEMENTS) for (let l = 1; l <= ELEMENT_MAX; l++) expect(workDone(e.id, l).length, e.id + l).toBeLessThanOrEqual(150)
+    expect(workName('virage', ELEMENT_MAX + 1)).toBe('')
+  })
+})
+
+describe('éclairage des pistes', () => {
+  it('chaque piste de chaque montagne a son soir', () => {
+    const all = [ALL_LIT, ...RELIGHT, ...Object.values(LIGHTS).flatMap((w) => Object.values(w).flat())]
+    expect(new Set(all).size).toBe(all.length)
+    for (const [w, l] of Object.entries(LIGHTS)) expect(Object.keys(l), w).toEqual(w === 'alpes' ? PISTES.map((p) => p.id) : Object.keys(LEGENDS[w as 'ile']))
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(150)
+    for (const i of Object.values(LIGHT_IMG)) expect(exists(i), i).toBe(true)
+    const s = newGame()
+    s.news.length = 0
+    PISTES.forEach((p) => { s.pistes[p.id].lit = true })
+    lightUp(s, 'lac'); lightUp(s, 'lac')
+    expect(s.news.map((n) => n.text)).toEqual([LIGHTS.alpes.lac[0], ALL_LIT, expect.any(String), ALL_LIT])
+    expect(RELIGHT).toContain(s.news[2].text)
+  })
+})
+
+describe('campagnes de pub', () => {
+  it('chaque campagne a son affiche et ses échos', () => {
+    const all = Object.values(CAMPAIGNS).flat()
+    const texts = all.flatMap((c) => [c.name, c.slogan, ...c.heard])
+    expect(new Set(texts).size).toBe(texts.length)
+    for (const c of all) expect(exists(c.img), c.img).toBe(true)
+    for (const t of texts) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+  it('court le temps payé, puis laisse la place à la suivante', () => {
+    const s = newGame()
+    s.gems = 100
+    const first = nextCampaign(s)
+    s.boost = 2
+    expect(runningCampaign(s)).toBeNull()
+    s.boost = 0
+    expect(sim.buyBoost(s).ok).toBe(true)
+    launchCampaign(s)
+    expect(runningCampaign(s)).toBe(first)
+    expect(nextCampaign(s)).not.toBe(first)
+    s.totalDays += s.boost
+    expect(runningCampaign(s)).toBeNull()
+  })
+})
+
+describe('au fond du coffre', () => {
+  it('une trouvaille par jour, chacune une seule fois', () => {
+    expect(new Set(TILL_FINDS).size).toBe(TILL_FINDS.length)
+    for (const t of TILL_FINDS) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame()
+    const gems = s.gems
+    expect(tillFind(s)).toContain(TILL_FINDS[0])
+    expect(tillFind(s)).toBe('')
+    for (let i = 0; i < TILL_FINDS.length + 3; i++) { s.totalDays++; tillFind(s) }
+    expect(s.gems - gems).toBe(TILL_FINDS.length)
+  })
+})
+
+describe('ceux qui veillent sur les lieux', () => {
+  it('tout bâtiment sans gérant a quelqu’un', () => {
+    const alone = Object.values(BUILDINGS).filter((b) => b.upgrades.length && !b.managerCost).map((b) => b.id)
+    expect(Object.keys(KEEPERS).sort()).toEqual(alone.sort())
+    const all = Object.values(KEEPERS).flatMap((k) => k.lines)
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(150)
+    const names = [...Object.values(KEEPERS), ...Object.values(STAFF)].map((k) => k.name)
+    expect(new Set(names).size).toBe(names.length)
+    expect(keeperLine(newGame(), 'navette')).toBe(KEEPERS.navette!.lines[0])
+  })
+})
+
+describe('le mois qui commence', () => {
+  it('sept mois par montagne, annoncés une seule fois chacun', () => {
+    const texts = Object.values(MONTH_TALES).flat().flatMap((t) => t.slice(1))
+    expect(new Set(texts).size).toBe(texts.length)
+    for (const t of texts) expect(t.length, t).toBeLessThanOrEqual(130)
+    for (const w of Object.values(MONTH_TALES)) { expect(w.length).toBe(MONTHS.length); for (const t of w) expect(exists(t[0]), t[0]).toBe(true) }
+    expect([monthPull(2), monthPull(3), monthPull(0)]).toEqual(['Affluence du mois : normale.', 'Affluence du mois : +30 %.', 'Affluence du mois : −35 %.'])
+    const s = newGame()
+    const told = (year: number) => { s.news.length = 0; s.year = year; for (s.day = 1; s.day <= 28; s.day++) announceMonth(s); return s.news.length }
+    expect([told(1), told(2)]).toEqual([6, 7])
+    s.day = 1
+    const seasons = [0, 1, 2, 3].map((count) => { s.year = 1; s.prestige.count = count; return monthTale(s).text })
+    expect(new Set(seasons).size).toBe(4) // un nouveau parc n’entend pas les mêmes mois
+  })
+})
+
+describe('toucher le paysage', () => {
+  it('chaque endroit peint a ses deux phrases', () => {
+    const all = Object.values(LANDMARKS).flat(2)
+    expect(new Set(all).size).toBe(all.length)
+    for (const w of ['alpes', 'canyon', 'ile'] as const) expect(LANDMARKS[w].length).toBe(placesOf(w).length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(120)
+  })
+  it('une gemme la première fois, puis une autre phrase, et rien ailleurs', () => {
+    const s = newGame()
+    const gems = s.gems, lake = placesOf()[0]
+    expect(touchLandmark(s, lake.x, lake.y)?.first).toBe(true)
+    expect(touchLandmark(s, lake.x, lake.y)?.first).toBe(false)
+    expect([s.gems - gems, landmarksSeen(s)]).toEqual([1, 1])
+    expect(touchLandmark(s, 9999, 9999)).toBeNull()
+  })
+  it('ne souffle pas la réponse de l’énigme du jour', () => {
+    const s = newGame()
+    s.xp = 1e6
+    const r = riddle(s)!
+    expect(touchLandmark(s, r.x, r.y)).toBeNull()
+  })
+})
+
+describe('avantages et talents racontés', () => {
+  it('trois phrases courtes chacun, selon le niveau', () => {
+    expect(Object.keys(PERK_TALES).sort()).toEqual(GEM_PERKS.map((p) => p.id).sort())
+    expect(Object.keys(TALENT_TALES).sort()).toEqual(TALENTS.map((t) => t.id).sort())
+    for (const t of [...Object.values(PERK_TALES), ...Object.values(TALENT_TALES)].flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+    const t = PERK_TALES.sponsor
+    expect([tale(t, 0, 10), tale(t, 4, 10), tale(t, 10, 10)]).toEqual(t)
+  })
+})
+
+describe('améliorations racontées', () => {
+  it('deux phrases par amélioration, à mi-chemin et au bout', () => {
+    for (const b of Object.values(BUILDINGS)) {
+      expect(Object.keys(UPGRADE_TALES[b.id]).sort(), b.id).toEqual(b.upgrades.map((u) => u.id).sort())
+      for (const u of b.upgrades) for (const t of UPGRADE_TALES[b.id][u.id]) expect(t.length, t).toBeLessThanOrEqual(90)
+    }
+    const [half, full] = UPGRADE_TALES.cafe.places
+    expect([4, 5, 6, 10].map((n) => upgradeTale('cafe', 'places', n, 10))).toEqual([undefined, half, undefined, full])
+  })
+})
+
+describe('le mot de l’équipe d’entretien', () => {
+  it('se propose, puis raconte sa nuit selon l’état des pistes et le ciel', () => {
+    const s = newGame()
+    const c = CREWS.alpes
+    s.crew = false
+    expect(crewNote(s).text).toBe(c.offer)
+    s.crew = true; s.weather = 'soleil'
+    const open = PISTES.filter((p) => s.pistes[p.id].open)
+    const heard = new Set<string>()
+    for (let d = 0; d < 24; d++) { s.totalDays = d; heard.add(crewNote(s).text) }
+    expect(heard).toEqual(new Set([...c.says.impeccable, ...c.says.nuit]))
+    s.weather = 'pluie'
+    expect(c.says.pluie).toContain(crewNote(s).text)
+    s.pistes[open[0].id].cond = 30
+    expect(crewNote(s).text).toContain(open[0].name)
+    for (const w of Object.values(CREWS)) for (const t of [w.offer, ...Object.values(w.says).flat()]) expect(t.length, t).toBeLessThanOrEqual(100)
+  })
+})
+
+describe('noms de pistes dans les phrases des stars', () => {
+  it('un nom pluriel ou choisi par le joueur ne casse aucun accord', () => {
+    for (const v of Object.values(VOICES)) for (const line of [...v.worn, ...v.great, ...v.good, ...v.meh, ...v.combo]) {
+      const t = line('LesMyrtilles', 'Ligne')
+      expect(t).not.toMatch(/LesMyrtilles ((a|est|me|se|va|fait|passe|demande|mérite|manque|tourne|plaît|grince|y) |[nms]’)/)
+      expect(t).not.toMatch(/ (de|à|que) LesMyrtilles/)
+    }
+  })
+})
+
+describe('le projet du mois', () => {
+  const next = (s: GameState) => { s.day += 4; s.totalDays += 4; startMonthGoal(s) }
+  it('se choisit une fois par mois, avance, puis se prend une seule fois', () => {
+    const s = newGame()
+    s.day = 1; startMonthGoal(s)
+    const first = monthGoal(s)!
+    expect(first.value).toBe(0)
+    startMonthGoal(s)
+    expect(monthGoal(s)).toEqual(first)
+    s.content.counters['projet-genre'] = MONTH_KINDS.findIndex((k) => k.id === 'course')
+    s.content.counters['projet-depart'] = s.stats.races; s.content.counters['projet-but'] = 1
+    expect(claimMonthGoal(s)).toBe(0)
+    s.stats.races++
+    expect(monthGoalReady(s)).toBe(true)
+    const gems = s.gems
+    expect(claimMonthGoal(s)).toBe(MONTH_GEMS)
+    expect(claimMonthGoal(s)).toBe(0)
+    expect(s.gems).toBe(gems + MONTH_GEMS)
+    expect(s.content.counters.projets).toBe(1)
+  })
+  it('se rappelle au retour quand il est fini ou presque', () => {
+    const s = newGame()
+    const id = () => recap(s).map((x) => x.id)
+    startMonthGoal(s)
+    expect(id()).not.toContain('projet')
+    Object.assign(s.content.counters, { 'projet-genre': MONTH_KINDS.findIndex((k) => k.id === 'groupes'), 'projet-depart': 0, 'projet-but': 2 })
+    s.stats.groups = 1
+    expect(id()).not.toContain('projet')
+    s.day = 4
+    expect(id()).toContain('projet')
+    s.day = 1; s.stats.groups = 2
+    expect(id()).toContain('projet')
+    claimMonthGoal(s)
+    expect(id()).not.toContain('projet')
+    for (const k of MONTH_KINDS) for (const t of [...k.why, ...k.done]) expect(t.length, t).toBeLessThanOrEqual(90)
+  })
+  it('un projet fini mais oublié est payé, et deux mois de suite diffèrent', () => {
+    const s = newGame()
+    s.stats.races = 1; s.stats.groups = 2; s.content.counters.tours = 1; s.content.counters['questions-bonnes'] = 1
+    Object.assign(s.content.counters, { ['habitue:' + REGULARS[0].id]: 1, ['excuse:' + EXCUSES[0].id]: 1, 'photo-groupe:club': 1 })
+    startMonthGoal(s)
+    const seen = new Set<string>()
+    for (let m = 0; m < MONTH_KINDS.length; m++) { // tous passent avant qu’un seul ne revienne
+      const was = monthGoal(s)!.id
+      expect(seen.has(was)).toBe(false)
+      seen.add(was)
+      if (s.day + 4 > 28) { s.day -= 28; s.year++ }
+      next(s)
+      expect(monthGoal(s)!.id).not.toBe(was)
+    }
+    expect(seen.size).toBe(MONTH_KINDS.length)
+    s.content.counters['projet-genre'] = 5; s.content.counters['projet-depart'] = s.stats.races; s.content.counters['projet-but'] = 1
+    s.stats.races++
+    const gems = s.gems
+    if (s.day + 4 > 28) { s.day -= 28; s.year++ }
+    next(s)
+    expect(s.gems).toBe(gems + MONTH_GEMS)
+  })
+  it('un parc terminé garde un projet faisable', () => {
+    const s = newGame()
+    for (const b of Object.values(BUILDINGS)) for (const u of b.upgrades) s.buildings[b.id].levels[u.id] = u.costs.length
+    for (const p of Object.values(s.pistes)) { p.slots = p.slots.map(() => 'virage'); p.lv = p.lv.map(() => 8) }
+    s.reputation = 50
+    for (let m = 0; m < 5; m++) { next(s); expect(monthGoal(s)!.id).toBe('visiteurs') }
+  })
+  it('une sauvegarde abîmée ou ancienne n’affiche rien', () => {
+    const s = newGame()
+    expect(monthGoal(s)).toBeNull()
+    s.content.counters['projet-genre'] = 99
+    expect(monthGoal(s)).toBeNull()
+  })
+})
+
+describe('les riders parlent de leur journée', () => {
+  it('événement, star, repas, monde et mois, sans trou dans les phrases', () => {
+    const s = newGame()
+    s.weather = 'soleil'; s.event = null; s.starToday = null; s.time = 10 * 60
+    expect(dayTalk(s, { id: 1 })).toEqual([])
+    expect(monthTalk(s)).toEqual([MONTH_TALK.alpes[0]])
+    s.weather = 'pluie'
+    expect(monthTalk(s)).toEqual([])
+    const ev = EVENTS[0]
+    s.event = ev.id; s.starToday = STARS[0].id; s.time = 12.5 * 60
+    const heard = Array.from({ length: 20 }, (_, id) => dayTalk(s, { id })).flat()
+    expect(heard.some((t) => t.includes(ev.name))).toBe(true)
+    expect(heard.some((t) => t.includes(STARS[0].name))).toBe(true)
+    expect(heard.some((t) => NOON.includes(t))).toBe(true)
+    expect(heard.join()).not.toMatch(/\{x\}|undefined/)
+    for (const m of Object.values(MONTH_TALK)) expect(m).toHaveLength(7)
+    for (const t of [...EVENT_TALK, ...STAR_SEEN, ...BUSY, ...QUIET, ...NOON, ...BOSS_TALK.flat(), ...Object.values(MONTH_TALK).flat()]) expect(t.length, t).toBeLessThanOrEqual(100)
+  })
+})
+
+describe('les modes d’emploi se taisent', () => {
+  it('trois fois au plus, chacun son compte', () => {
+    const s = newGame()
+    expect(Array.from({ length: 6 }, () => tip(s, 'photo')).filter(Boolean)).toHaveLength(TIP_MAX)
+    expect(tip(s, 'question')).toBe(true)
+    s.content.counters['conseil:photo'] = NaN
+    expect(tip(s, 'photo')).toBe(true)
+  })
+  it('l’objet trouvé et la légende varient ensuite', () => {
+    for (const t of SPOTTED) { expect(t).toContain('« {x} »'); expect(t.length, t).toBeLessThanOrEqual(110) }
+    for (const w of Object.values(LEGENDS)) for (const l of Object.values(w)) for (const t of l) { expect(t.startsWith(teaser(t))).toBe(true); expect(teaser(t).length, t).toBeGreaterThan(5); expect(teaser(t).length, t).toBeLessThanOrEqual(170) }
+  })
+})
+
+describe('le mot des groupes fidèles', () => {
+  it('chaque groupe a les siens, courts et tous différents', () => {
+    expect(Object.keys(LOYAL_WORDS).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+    const all = Object.values(LOYAL_WORDS).flatMap((w) => [...w.back, w.bad])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(115)
+  })
+  it('ils se suivent sans jamais se répéter deux fois de suite, et le mauvais jour a deux versions', () => {
+    const s = newGame()
+    for (let i = 0; i < LOYAL_VISITS; i++) groupLetter(s, 'famille', true)
+    const said = Array.from({ length: 5 }, () => groupLetter(s, 'famille', true))
+    expect(new Set(said.slice(0, 4)).size).toBe(4)
+    expect(said[4]).toBe(said[0])
+    const bad = groupLetter(s, 'famille', false)
+    s.totalDays++
+    expect(groupLetter(s, 'famille', false)).not.toBe(bad)
+  })
+})
+
+describe('le retour des stars', () => {
+  it('chaque star a ses trois arrivées et ses trois retrouvailles', () => {
+    expect(Object.keys(STAR_RETURNS).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const all = Object.values(STAR_RETURNS).flatMap((r) => [...r.arrive, ...r.again])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(115)
+    for (const x of STARS) for (const t of STAR_RETURNS[x.id].arrive) expect(t, t).toContain(x.name.split(' ')[0])
+  })
+  it('présentation la première fois, puis une arrivée différente à chaque visite', () => {
+    const s = newGame()
+    expect(starArrives(s, 'star4')).toBeNull()
+    const said = [1, 2, 3].map((visits) => { s.stars.star4 = { visits }; return starArrives(s, 'star4') + starAgain(s, 'star4') })
+    expect(new Set(said).size).toBe(3)
+    s.stars.star4 = { visits: NaN }
+    expect(starAgain(s, 'star4')).toBeTruthy()
+  })
+})
+
+describe('le sacre du champion', () => {
+  it('chaque coureur a son discours', () => {
+    for (const x of [...PROS.map((p) => p.name), ...STARS.filter((x) => TEAM[x.id]).map((x) => x.name)]) expect(crownWords(x), x).toBeTruthy()
+    expect(Object.keys(CROWNS)).toHaveLength(PROS.length + Object.keys(TEAM).length)
+    for (const t of Object.values(CROWNS)) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+  it('transmettre le parc sacre le premier et vide le classement', () => {
+    const s = newGame()
+    expect(crownAhead(s)).toBeNull()
+    closeSeason(s, 1, true)
+    expect(s.content.championship.palmares).toHaveLength(0)
+    s.prestige.count = 2
+    s.content.championship.points = { 'Lou Garnier': 25, 'Elsa Brun': 43 }
+    expect(crownAhead(s)).toEqual({ name: 'Elsa Brun', points: 43 })
+    closeSeason(s, 1, true)
+    expect(s.news.at(-1)!.title).toBe('Un dernier podium avant de partir')
+    expect(s.news.at(-1)!.text).toContain(crownWords('Elsa Brun')!)
+    expect(s.content.championship.palmares[0]).toMatchObject({ park: 3, year: 1, name: 'Elsa Brun' })
+    expect(crownAhead(s)).toBeNull()
+  })
+})
+
+describe('l’année à thème d’un nouveau parc', () => {
+  it('chaque thème a son arrivée', () => {
+    expect(Object.keys(THEME_ARRIVAL).sort()).toEqual(SEASON_THEMES.map((t) => t.id).sort())
+    for (const t of Object.values(THEME_ARRIVAL)) expect(t.length, t).toBeLessThanOrEqual(125)
+  })
+  it('le thème promis avant la vente est bien celui que l’on trouve et que l’on annonce', () => {
+    const s = newGame()
+    announceTheme(s, true)
+    expect(s.news).toHaveLength(0) // pas de thème dans le tout premier parc
+    for (const [year, count] of [[1, 0], [3, 0], [1, 4], [2, 12]]) {
+      s.year = year; s.prestige.count = count
+      const promised = nextParkTheme(s)
+      s.year = 1; s.prestige.count++; s.news.length = 0
+      expect(seasonTheme(s)).toBe(promised)
+      announceTheme(s, true)
+      expect(s.news[0]).toMatchObject({ title: promised.name })
+      expect(s.news[0].text).toContain(promised.effect)
+    }
+  })
+})
+
+describe('le mot du soir n’oublie aucune phrase', () => {
+  const evenings = (weather: 'pluie' | 'orage', manager: boolean, nights: number) => {
+    const s = newGame()
+    s.lastDay = { ...s.today, riders: 40, satisfaction: 70 }
+    s.weather = weather
+    s.buildings.caisse.manager = manager
+    return new Set(Array.from({ length: nights }, (_, i) => { s.totalDays = i + 1; return eveningWord(s)!.text }))
+  }
+  it('chaque phrase d’une scène finit par sortir, avec ou sans gérant', () => {
+    for (const id of ['pluie', 'orage'] as const) for (const manager of [false, true]) {
+      const heard = evenings(id, manager, 40)
+      for (const l of EVENING_SCENES.find((x) => x.id === id)!.lines) expect(heard.has(l), `${id} ${manager} ${l}`).toBe(true)
+    }
+  })
+  it('dix phrases par scène, six par gérant', () => {
+    for (const x of EVENING_SCENES) expect(x.lines, x.id).toHaveLength(10)
+    for (const [b, l] of Object.entries(EVENING_STAFF)) expect(l, b).toHaveLength(6)
+  })
+})
+
+describe('ce que les riders disent du parc', () => {
+  it('chaque service et chaque année ont trois phrases, sans doublon', () => {
+    expect(Object.keys(MORE_SEEN).sort()).toEqual(Object.keys(SEEN).sort())
+    expect(Object.keys(MORE_THEME).sort()).toEqual(Object.keys(THEME).sort())
+    const all = [...Object.values(PARK_TALK), ...Object.values(MORE_SEEN), ...Object.values(MORE_THEME)].flat().concat(Object.values(SEEN), Object.values(THEME))
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(115); expect(t).not.toMatch(/forêt|sapin|neige|vache/) }
+  })
+  it('deux riders voisins ne disent pas la même chose des toilettes', () => {
+    const s = newGame()
+    const says = (id: number) => thoughtsOf(s, { id, kind: 'debutant', phase: 'toCaisse', needs: [], sat: 70 } as unknown as Rider).find((t) => say('toilettes').includes(t))
+    expect(new Set([1, 2, 3, 4, 5].map(says)).size).toBe(5)
+  })
+  it('ta descente : un indice et trois allures par passage, une fois par jour, jugée sur la lecture', () => {
+    for (const st of Object.values(CLUES)) for (const l of st) { expect(new Set(l).size).toBe(5); for (const t of l) expect(t.length, t).toBeLessThanOrEqual(95) }
+    for (const l of [...Object.values(OUTCOMES), ...FINISH]) for (const t of l) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), id = PISTES[0].id
+    s.pistes[id].slots = s.pistes[id].slots.map(() => null)
+    expect(canDescend(s, id)).toBe(false)
+    s.pistes[id].slots = s.pistes[id].slots.map((_, i) => ['virage', 'bosses', 'table', 'racines'][i % 4])
+    const rights = new Set<number>()
+    for (let d = 1; d <= 30; d++) { s.totalDays = d; for (const p of descent(s, id)) rights.add(p.right) }
+    expect(rights.size).toBe(3)
+    for (const [w, list] of Object.entries(ENCOUNTERS)) {
+      expect(new Set(list.map((m) => m.right)).size, w).toBe(3)
+      for (const m of list) {
+        expect(exists(m.img), m.img).toBe(true)
+        for (const t of [m.clue, m.good, m.bad]) expect(t.length, t).toBeLessThanOrEqual(125)
+        for (const l of m.lines) expect(l.length, l).toBeLessThanOrEqual(44)
+      }
+    }
+    for (let d = 1; d <= 30; d++) { s.totalDays = d; const run = descent(s, id); expect(run.filter((p) => p.meet).length).toBe(1); expect(run[0].meet).toBeUndefined() }
+    s.totalDays = 5
+    const run = descent(s, id), gems = s.gems
+    expect(finishDescent(s, id, run.map(() => 7))).toBeNull()
+    const good = finishDescent(s, id, run.map((p) => p.right))!
+    expect(good.medal).toBe(0); expect(good.first).toBe(true); expect(good.time).toBeLessThan(good.shaper); expect(s.gems - gems).toBe(3)
+    expect(good.title).toBe(PILOT[0][1]); expect(hasMet(s, run.find((p) => p.meet)!.img)).toBe(true)
+    expect(finishDescent(s, id, run.map((p) => p.right))).toBeNull()
+    s.totalDays = 6
+    const bad = finishDescent(s, id, descent(s, id).map((p) => (p.right ? 0 : 2)))!
+    expect(bad.medal).toBe(2); expect(bad.time).toBeGreaterThan(bad.shaper)
+    expect([descents(s), cleanDescents(s)]).toEqual([2, 1])
+    s.content.counters['descente-or:' + id] = 20
+    expect(pilotRank(s, id)).toBe(PILOT.length)
+    for (const [, , l] of PILOT) expect(l.length, l).toBeLessThanOrEqual(100)
+  })
+  it('les champions défient le patron : un chacun, un jour sur trois, les jamais battus d’abord', () => {
+    expect(Object.keys(RIVALS).sort()).toEqual(RACERS.map((a) => a.id).sort())
+    for (const r of Object.values(RIVALS)) for (const t of [r.dare, r.beaten, r.wins]) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), id = PISTES[0].id
+    s.pistes[id].slots = s.pistes[id].slots.map((_, i) => ['virage', 'bosses', 'table', 'racines'][i % 4])
+    s.totalDays = 3
+    expect(rivalToday(s)).toBeNull() // il faut d'abord un sans-faute
+    s.content.counters['descente-or:' + id] = 1
+    for (let d = 1; d <= RACERS.length * RIVAL_EVERY; d++) {
+      s.totalDays = d
+      const r = rivalToday(s), gems = s.gems
+      expect(!!r, String(d)).toBe(d % RIVAL_EVERY === 0)
+      const end = finishDescent(s, id, descent(s, id).map((p) => p.right))!
+      expect(end.won).toBe(true); expect(s.gems - gems).toBe(end.gems)
+      if (r) { expect(isBeaten(s, r.id)).toBe(true); expect(end.text).toContain(r.beaten) }
+    }
+    expect(rivalsBeaten(s)).toBe(RACERS.length)
+    expect(freshWin(s)).toBe(RACERS[s.content.counters['champion-qui']].name)
+    expect(lastDescent(s)).toEqual({ medal: 0, piste: PISTES[0].name })
+    expect(ANGLES.find((a) => a.id === 'patron-champion')!.when(s, null as never)).toBe(true)
+    s.totalDays = 60
+    const lost = finishDescent(s, id, descent(s, id).map((p) => (p.right ? 0 : 2)))!
+    expect(lost.won).toBe(false); expect(lost.time).toBeGreaterThan(lost.shaper)
+  })
+  it('le diagnostic : trois vélos par jour, trente pannes en dix jours, la bonne réponse change de place', () => {
+    expect(new Set(FAULTS.map((f) => f.id)).size).toBe(FAULTS.length)
+    for (const f of FAULTS) {
+      expect(new Set(f.fix).size).toBe(3)
+      for (const t of f.fix) expect(t.length, t).toBeLessThanOrEqual(44)
+      for (const t of [f.say, f.why]) expect(t.length, t).toBeLessThanOrEqual(120)
+    }
+    for (const t of VERDICTS.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), seen = new Set<string>(), places = [0, 0, 0]
+    expect(finishRepairs(s, bikes(s), [0, 0, 0])).toBeNull() // pas d'atelier
+    Object.values(s.lots)[0].building = 'atelier'; Object.values(s.lots)[0].buildLeft = 0
+    for (let d = 0; d < FAULTS.length / BIKES_A_DAY; d++) { s.totalDays = d; for (const b of bikes(s)) { seen.add(b.fault.id); places[b.right]++; expect(b.options[b.right]).toBe(b.fault.fix[0]) } }
+    expect(seen.size).toBe(FAULTS.length)
+    for (const n of places) expect(n).toBeGreaterThanOrEqual(5)
+    const run = bikes(s), gems = s.gems
+    expect(finishRepairs(s, run, run.map((b) => b.right))).toMatchObject({ good: 3, gems: 3 })
+    expect([s.gems - gems, bikesFixed(s), repairsDone(s)]).toEqual([3, 3, true])
+    expect(finishRepairs(s, run, [0, 0, 0])).toBeNull()
+  })
+  it('le coup de feu : trois commandes de plus en plus longues, à servir de mémoire, une fois par jour', () => {
+    for (const x of EATERS) for (const t of [x.hello, x.happy, x.sorry]) expect(t.length, t).toBeLessThanOrEqual(85)
+    for (const t of SERVICE.flat()) expect(t.length, t).toBeLessThanOrEqual(90)
+    for (const c of COUNTER) expect(new Set(c.items).size).toBe(3)
+    const s = newGame(), texts = new Set<string>()
+    for (let d = 0; d < 40; d++) {
+      s.totalDays = d
+      const run = orders(s)
+      expect(run.map((o) => o.lines.length)).toEqual(ORDER_SIZES)
+      expect(new Set(run.map((o) => o.eater.who)).size).toBe(3)
+      for (const o of run) { texts.add(o.text); expect(new Set(o.lines.map((l) => l.items[0])).size).toBe(o.lines.length); for (const l of o.lines) expect(o.text).toContain(l.items[l.right]) }
+    }
+    expect(texts.size).toBeGreaterThan(80)
+    const run = orders(s), right = run.map((o) => o.lines.map((l) => l.right))
+    expect(finishOrders(s, run, right)).toBeNull() // pas de snack
+    Object.values(s.lots)[0].building = 'snack'; Object.values(s.lots)[0].buildLeft = 0
+    expect(orderRight(run[0], right[0].map((c) => (c + 1) % 3))).toBe(false)
+    expect(finishOrders(s, run, right)).toMatchObject({ good: 3, gems: 3 })
+    expect([ordersServed(s), ordersDone(s), finishOrders(s, run, right)]).toEqual([3, true, null])
+  })
+  it('à toi de jouer : seulement ce qui existe au parc, coché une fois fait, et la piste la moins maîtrisée d’abord', () => {
+    const s = newGame(), [a, b] = PISTES
+    for (const p of PISTES) s.pistes[p.id].slots = s.pistes[p.id].slots.map(() => null)
+    expect(gamesToday(s)).toEqual([])
+    for (const p of [a, b]) { s.pistes[p.id].open = true; s.pistes[p.id].slots = s.pistes[p.id].slots.map(() => 'bosses') }
+    s.content.counters['descente-or:' + a.id] = 1; s.totalDays = 1
+    expect(nextTrail(s)).toBe(b.id)
+    const lots = Object.values(s.lots)
+    lots[0].building = 'atelier'; lots[1].building = 'snack'; lots[0].buildLeft = lots[1].buildLeft = 0
+    expect(gamesToday(s).map((g) => [g.id, g.done])).toEqual([['descente', false], ['atelier', false], ['snack', false]])
+    for (const g of gamesToday(s)) expect(exists(g.img), g.img).toBe(true)
+    finishDescent(s, b.id, descent(s, b.id).map((p) => p.right))
+    expect(gamesToday(s)[0]).toMatchObject({ id: 'descente', done: true })
+    for (let d = 0; d < 5; d++) { s.totalDays = d; expect(gamesRest(s).length).toBeLessThanOrEqual(100) }
+  })
+  it('le bon geste : trois blessés par jour au poste de secours, à part de l’atelier', () => {
+    expect(new Set(WOUNDS.map((f) => f.id)).size).toBe(WOUNDS.length)
+    for (const f of WOUNDS) {
+      expect(new Set(f.fix).size).toBe(3)
+      for (const t of f.fix) expect(t.length, t).toBeLessThanOrEqual(44)
+      for (const t of [f.say, f.why]) expect(t.length, t).toBeLessThanOrEqual(120)
+    }
+    for (const t of AID_WORDS.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), seen = new Set<string>(), places = [0, 0, 0]
+    for (let d = 0; d < 6; d++) { s.totalDays = d; for (const b of bikes(s, 'secours')) { seen.add(b.fault.id); places[b.right]++ } }
+    expect(seen.size).toBe(WOUNDS.length)
+    for (const n of places) expect(n).toBeGreaterThanOrEqual(3)
+    const run = bikes(s, 'secours'), right = run.map((b) => b.right)
+    expect(finishRepairs(s, run, right, 'secours')).toBeNull()
+    Object.values(s.lots)[0].building = 'secours'; Object.values(s.lots)[0].buildLeft = 0
+    expect(gamesToday(s).find((g) => g.id === 'secours')).toMatchObject({ done: false })
+    expect(finishRepairs(s, run, right, 'secours')).toMatchObject({ good: 3, gems: 3 })
+    expect([bikesFixed(s, 'secours'), bikesFixed(s), repairsDone(s, 'secours'), repairsDone(s)]).toEqual([3, 0, true, false])
+  })
+  it('la bonne photo : trois sujets par jour à trouver et à cadrer, au studio', () => {
+    for (const [world, list] of Object.entries(VIEWS)) {
+      const all = list.flatMap((x) => x.subjects)
+      expect(new Set(all.map((x) => x.title)).size, world).toBe(21)
+      for (const x of all) { expect(x.say.length, x.say).toBeLessThanOrEqual(75); expect(x.title.length, x.title).toBeLessThanOrEqual(40) }
+      for (const scene of list) {
+        expect(exists(scene.img), scene.img).toBe(true)
+        // un même cadrage ne doit jamais convenir à deux demandes
+        for (const a of scene.subjects) for (const b of scene.subjects) if (a !== b) expect(framed({ scene, subject: a }, b), a.say).toBe(false)
+      }
+    }
+    for (const t of PRINTS.flat()) expect(t.length, t).toBeLessThanOrEqual(90)
+    const s = newGame(), seen = new Set<string>()
+    for (let d = 0; d < 7; d++) { s.totalDays = d; const run = shots(s); expect(new Set(run.map((r) => r.scene.img)).size).toBe(3); for (const r of run) seen.add(r.subject.title) }
+    expect(seen.size).toBe(21)
+    expect(keepIn({ x: -5, y: NaN }, 1)).toEqual({ x: 17, y: 50 })
+    const run = shots(s), right = run.map((r) => ({ x: r.subject.x, y: r.subject.y }))
+    expect(gap(run[0], right[0])).toBe(0)
+    const shot = { scene: VIEWS.alpes[0], subject: { x: 50, y: 50, say: '', title: '' } }
+    expect(missed(shot, { x: 36, y: 50 })).toContain('dépasse du cadre, à droite')
+    expect(missed(shot, { x: 50, y: 82 })).toContain('plus en haut')
+    expect(finishPhotos(s, run, right)).toBeNull() // pas de studio
+    Object.values(s.lots)[0].building = 'photo'; Object.values(s.lots)[0].buildLeft = 0
+    expect(gamesToday(s).find((g) => g.id === 'photo')).toMatchObject({ done: false })
+    expect(finishPhotos(s, run, right)).toMatchObject({ good: 3, gems: 3 })
+    expect([photosTaken(s), photosDone(s), finishPhotos(s, run, right)]).toEqual([3, true, null])
+    // l'album garde le meilleur cadrage de chaque sujet
+    const page = ALBUM.find((p) => p.id === 'cliches')!, t = newGame()
+    Object.values(t.lots)[0].building = 'photo'; Object.values(t.lots)[0].buildLeft = 0
+    const [r] = shots(t), rest = shots(t).slice(1).map(() => ({ x: 50, y: 50 })), key = String(ALL_SHOTS.findIndex((x) => x.subject === r.subject))
+    const off = (d: number) => ({ x: keepIn(r.subject, r.scene.ratio).x + d, y: r.subject.y })
+    expect([page.items.length, page.found(t, key)]).toEqual([21, false])
+    finishPhotos(t, shots(t), [off(-7), ...rest]); const first = keptPhoto(t, r)!
+    expect(page.found(t, key)).toBe(true); expect(photoBack(t, r)).toContain('repasse me voir')
+    t.totalDays += 7; finishPhotos(t, shots(t), [off(-8), ...rest]); expect(keptPhoto(t, r)).toEqual(first)
+    t.totalDays += 7; finishPhotos(t, shots(t), [off(-1), ...rest]); expect(photoBack(t, r)).toContain('étoile')
+  })
+  it('le soir reparle de ce que l’on a joué dans la journée, selon le résultat', () => {
+    const all = Object.values(PLAYED).flatMap((m) => Object.values(m).flat())
+    expect(new Set(all).size).toBe(45)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), heard = new Set<string>()
+    s.totalDays = 2
+    expect(playedWord(s)).toBeNull()
+    for (const [i, b] of (['atelier', 'snack', 'secours'] as const).entries()) { Object.values(s.lots)[i].building = b; Object.values(s.lots)[i].buildLeft = 0 }
+    for (let d = 2; d <= 24; d++) {
+      s.totalDays = d
+      finishRepairs(s, bikes(s), bikes(s).map((b) => b.right))
+      finishRepairs(s, bikes(s, 'secours'), bikes(s, 'secours').map((b) => (b.right + 1) % 3), 'secours')
+      finishOrders(s, orders(s), orders(s).map((o) => o.lines.map((l) => l.right)))
+      const w = playedWord(s)
+      expect(!!w).toBe(d % 2 === 0)
+      if (w) { heard.add(w.text); expect(exists(w.img), w.img).toBe(true) }
+    }
+    expect(heard.size).toBe(9)
+    expect([...heard].filter((t) => PLAYED.secours[0].includes(t))).toHaveLength(3)
+    s.totalDays = 26
+    expect(playedWord(s)).toBeNull() // rien joué aujourd'hui
   })
 })

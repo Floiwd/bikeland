@@ -6,11 +6,12 @@ import { icon, eur, WEATHER_ICON } from '../format'
 import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
 import { contentImg } from '../content/img'
+import { bulletin } from '../../game/content/bulletin'
+import { eventEffects } from '../../game/content/eventEffects'
+import { monthTale } from '../../game/content/months'
+import { MONTH_GEMS, daysLeft, monthGoal } from '../../game/content/monthGoals'
+import { Reasons } from '../content/Reasons'
 import { fr } from '../content/text'
-import { Duel } from '../content/Duel'
-import { Gazette } from '../content/Gazette'
-import { Guestbook } from '../content/Guestbook'
-import { Journal } from '../content/Journal'
 
 export function BilanPane() {
   const e = useEngine()
@@ -20,6 +21,10 @@ export function BilanPane() {
   const max = Math.max(1, ...hist.map((h) => h.revenue))
   const ev = sim.eventDef(s)
   const theme = seasonTheme(s)
+  const sky = bulletin(s)
+  const month = monthTale(s)
+  const project = monthGoal(s)
+  const left = daysLeft(s)
   return (
     <>
       <div className="season"><span className="muted">Jour {s.day}/{SEASON_DAYS}</span><PBar v={s.day / SEASON_DAYS} /></div>
@@ -27,14 +32,33 @@ export function BilanPane() {
         <div><img src={icon(WEATHER_ICON[s.weather])} alt="" /><span>Aujourd’hui<br /><b>{WEATHER[s.weather].name}</b></span></div>
         <div><img src={icon(WEATHER_ICON[s.forecast])} alt="" /><span>Demain<br /><b>{WEATHER[s.forecast].name}</b></span></div>
       </div>
+      <div className="event-box calm with-scene">
+        <img src={contentImg(sky.img)} alt="" />
+        <p><b>{sky.name}</b>, {sky.about}<br />« {sky.line} »</p>
+      </div>
+      <div className="event-box calm with-scene">
+        <img src={contentImg(month.img)} alt="" />
+        <p><b>{month.name}</b> · {fr(month.text)}<br /><b>{fr(month.pull)}</b></p>
+      </div>
+      {project && (
+        <div className={'project' + (project.paid ? ' paid' : '')}>
+          <div className="grow">
+            <b>Projet du mois : {fr(project.name)}</b>
+            <span>{fr(project.paid ? project.done : project.why)}</span>
+            {!project.paid && <><span className="muted">{fr(project.ask)}</span><PBar v={project.value / project.goal} /></>}
+            <span className="muted">{project.paid ? 'Réussi. Le prochain arrive avec le mois suivant.' : `${project.value.toLocaleString('fr-FR')} / ${project.goal.toLocaleString('fr-FR')} · ${left > 1 ? `encore ${left} jours` : 'dernier jour'} · ${MONTH_GEMS} gemmes`}</span>
+          </div>
+          {project.reached && !project.paid && <button className="btn gold" onClick={() => e.claimMonth()}>Prendre</button>}
+        </div>
+      )}
       {theme && <p className="event-box"><b>{theme.name}</b> · {theme.effect} toute la saison</p>}
       {ev && (
         <div className={'event-box' + (ev.scene ? ' with-scene' : '')}>
           {ev.scene && <img src={contentImg('histoires/' + ev.scene)} alt="" />}
-          <p><b>{ev.name}</b> · {fr(ev.desc)}</p>
+          <p><b>{ev.name}</b> · {fr(ev.desc)}{eventEffects(ev) && <><br /><b>{fr(eventEffects(ev))}</b></>}</p>
         </div>
       )}
-      <Duel s={s} />
+      <Reasons s={s} />
       <Woes />
       <table className="stats">
         <tbody>
@@ -53,9 +77,6 @@ export function BilanPane() {
         </div>
       )}
       <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
-      <Gazette s={s} />
-      <Guestbook s={s} />
-      <Journal s={s} />
     </>
   )
 }

@@ -41,6 +41,9 @@ export class Camera {
 
   setBounds(b: Bounds) { this.bounds = b; this.resize(this.W, this.H, false) }
 
+  /** Hauteur cachée en bas de l'écran : la carte peut remonter d'autant. */
+  setInset(px: number) { if (px !== this.insetBottom) { this.insetBottom = px; this.clamp() } }
+
   /** Appelé au redimensionnement de l'écran. */
   resize(W: number, H: number, reset: boolean, focus?: { x: number; y: number; zoom: number }) {
     this.W = W; this.H = H
@@ -141,7 +144,7 @@ export class Camera {
     this.clamp()
   }
 
-  private target: { x: number; y: number; zoom: number } | null = null
+  private target: { x: number; y: number; zoom: number; quiet?: boolean } | null = null
   /** Centre doucement la vue sur un point du monde, en changeant de zoom si demandé. */
   flyTo(x: number, y: number, zoom = this.zoom) {
     this.vx = this.vy = 0
@@ -172,6 +175,15 @@ export class Camera {
   /** Partie du monde visible à l'écran. */
   view(): Bounds { return { x: -this.world.x / this.zoom, y: -this.world.y / this.zoom, w: this.W / this.zoom, h: this.H / this.zoom } }
 
+  /** Suit un point qui bouge, assez près pour bien le voir ; faux si le joueur a repris la main. */
+  chase(x: number, y: number, dtMs: number): boolean {
+    if (this.pointers.size) return false
+    const near = Math.min(this.maxZoom, this.minZoom * 3.4)
+    if (this.zoom < near) this.setZoom(Math.min(near, this.zoom * (1 + dtMs * 0.0011)), this.W / 2, this.H * 0.42)
+    this.target = { x, y, zoom: this.zoom, quiet: true }
+    return true
+  }
+
   /** Inertie après un lâcher. */
   update(dtMs: number) {
     if (this.target && !this.pointers.size) {
@@ -185,7 +197,7 @@ export class Camera {
       this.world.x = this.W / 2 - nx * this.zoom
       this.world.y = this.H * 0.42 - ny * this.zoom
       this.clamp()
-      this.movedAt = performance.now()
+      if (!this.target.quiet) this.movedAt = performance.now()
       // arrivé, ou arrêté par le bord de la carte
       if (this.zoom === z && Math.abs(this.world.x - px) < 0.3 && Math.abs(this.world.y - py) < 0.3) this.target = null
       return
