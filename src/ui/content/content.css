@@ -371,3 +371,5 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .tidy-lawn button.oops { animation: tidy-oops .3s; }
 @keyframes tidy-oops { 25% { transform: translate(-58%, -50%); } 75% { transform: translate(-42%, -50%); } }
 .tidy-count { display: flex; justify-content: space-between; margin: 8px 4px 0 !important; } .tidy-count .late { color: #b5301c; }
+.mark { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 8px 12px; border-radius: 14px; background: #f3e6cc; text-align: left; } .mark.won { background: #ffe9ad; }
+.mark img { flex: none; width: 50px; height: 50px; object-fit: contain; } .card.story .mark p { margin: 0; font-size: 14.5px; line-height: 1.25; } .mark small { display: block; margin-top: 2px; font-size: 13px; }

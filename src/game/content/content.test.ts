@@ -35,6 +35,7 @@ import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, f
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
+import { ALL_KINDS, KINDS, WALL, fallen, markName, nextMark, wallDone } from './wall'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
 import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from './echoes'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
@@ -1869,6 +1870,26 @@ describe('le grand rangement', () => {
     s.content.counters['rangement-jour'] = NaN
     expect(tidyWait(s)).toBe(0)
     for (const t of TIDIED.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
+  })
+})
+
+describe('le mur des records', () => {
+  it('des records qui montent, un membre de l’équipe pour chacun, et le mur se remplit avec les meilleurs résultats', () => {
+    const all = ALL_KINDS.flatMap((k) => WALL[k])
+    expect(new Set(all.map((m) => m.who)).size).toBe(all.length)
+    for (const k of ALL_KINDS) expect(WALL[k].map((m) => m.at)).toEqual([...new Set(WALL[k].map((m) => m.at))].sort((a, b) => a - b))
+    for (const m of all) for (const t of [m.dare, m.beaten]) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), c = s.content.counters
+    expect([wallDone(s), markName(nextMark(s, 'saut')!)]).toEqual([0, 'Gaspard'])
+    c['saut-record'] = 7
+    expect(fallen(s, 'saut', 0).map((m) => m.at)).toEqual([4, 6])
+    expect([fallen(s, 'saut', 7), nextMark(s, 'saut')!.at]).toEqual([[], 8])
+    c['saut-record'] = 10; c['rappel-record'] = ROUNDS; c['rangement-record'] = 60
+    for (const x of SKY) c['ciel:' + x.id] = 1
+    expect([wallDone(s), nextMark(s, 'ciel'), nextMark(s, 'rappel')]).toEqual([all.length, null, null]) // tout est atteignable
+    const page = ALBUM.find((p) => p.id === 'mur')!
+    expect(page.items.every((i) => page.found(s, i.key))).toBe(true)
+    expect(KINDS.rappel.best(s)).toBe(8)
   })
 })
 

@@ -9,6 +9,7 @@ import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
 import { contentImg } from './img'
 import { fr } from './text'
+import { Fallen, NextMark } from './Wall'
 import './content.css'
 
 const WHO = KEEPERS.parcenfants!.name
@@ -62,7 +63,7 @@ function Lawn({ day, onEnd }: { day: number; onEnd: (found: number, left: number
 }
 
 function Session({ engine: e }: { engine: Engine }) {
-  const [going, setGoing] = useState(false)
+  const [going, setGoing] = useState(false), [before] = useState(() => tidyBest(e.state))
   const [end, setEnd] = useState<ReturnType<typeof finishTidy>>(null)
   const close = () => e.closeTidy()
   if (end) return (
@@ -71,6 +72,7 @@ function Session({ engine: e }: { engine: Engine }) {
       <h2>{end.found === ASKED ? 'Tout est rangé !' : `${end.found} objet${end.found > 1 ? 's' : ''} rangé${end.found > 1 ? 's' : ''} sur ${ASKED}`}</h2>
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}${end.record ? `Record : ${tidyBest(e.state)} secondes d’avance sur le goûter !` : tidyBest(e.state) ? `Ton record : ${tidyBest(e.state)} secondes d’avance.` : 'Range tout pour marquer un record.'}`)}</p>
+      <Fallen s={e.state} kind="rangement" before={before} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )
@@ -86,6 +88,7 @@ function Session({ engine: e }: { engine: Engine }) {
       <p>{fr(`${WHO} : « Personne n’a rien fait. Ils sont neuf à me l’avoir juré, tous en même temps. »`)}</p>
       <p>{fr(`Retrouve ${ASKED} objets avant le goûter. Les premiers par leur nom, les suivants par une devinette.`)}</p>
       <p className="muted small">{TIDY_TIME} secondes, et {SLIP} de moins par erreur.</p>
+      <NextMark s={e.state} kind="rangement" />
       <button className="btn gold wide" onClick={() => { haptic('light'); setGoing(true) }}>Retrousser ses manches</button>
       <button className="btn ghost wide mud-later" onClick={close}>Plus tard</button>
     </Modal>

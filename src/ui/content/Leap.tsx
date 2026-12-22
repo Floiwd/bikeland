@@ -9,6 +9,7 @@ import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
 import { contentImg } from './img'
 import { fr } from './text'
+import { Fallen, NextMark } from './Wall'
 import './content.css'
 
 const WHO = KEEPERS.airbag!.name
@@ -140,7 +141,7 @@ function Air({ rider, onEnd }: { rider: string; onEnd: (jumps: Jump[]) => void }
 
 function Session({ engine: e }: { engine: Engine }) {
   const [who] = useState(() => leaper(e.state)) // le même du premier saut au dernier mot
-  const [going, setGoing] = useState(false)
+  const [going, setGoing] = useState(false), [before] = useState(() => leapBest(e.state))
   const [end, setEnd] = useState<(NonNullable<ReturnType<typeof finishLeaps>> & { notes: number[] }) | null>(null)
   const close = () => e.closeLeap()
   if (end) return (
@@ -149,6 +150,7 @@ function Session({ engine: e }: { engine: Engine }) {
       <h2>Un cri à {end.best} sur 10</h2>
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Les trois cris : ${end.notes.join(', ')}. ${end.record ? 'Nouveau record !' : `Ton record : ${leapBest(e.state)}.`}`)}</p>
+      <Fallen s={e.state} kind="saut" before={before} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )
@@ -164,6 +166,7 @@ function Session({ engine: e }: { engine: Engine }) {
       <p>{fr(`« ${who.hello} »`)}</p>
       <p>{fr('Appuie juste au bord du tremplin, garde le doigt posé pour tourner, et lâche quand le vélo est droit.')}</p>
       <p className="muted small">{fr(`${LEAPS} sauts. ${WHO} note le cri, de un à dix, et garde le meilleur.${bestOf(e.state, who.id) ? ` Celui de ${who.name}, pour l’instant : ${bestOf(e.state, who.id)}.` : ''}`)}</p>
+      <NextMark s={e.state} kind="saut" />
       <button className="btn gold wide" onClick={() => { haptic('light'); setGoing(true) }}>C’est parti</button>
       <button className="btn ghost wide mud-later" onClick={close}>Plus tard</button>
     </Modal>
