@@ -7,6 +7,7 @@ import { DILEMMAS, type Dilemma } from './dilemmas'
 import { SEASON_THEMES } from './seasons'
 import { ANIMALS, PHOTO_GEMS, photos } from './animals'
 import { AUTOGRAPHS, SIGN_GEMS, signed } from './autographs'
+import { DIPLOMA_GEMS, LESSON_CARDS, farewell, lessonsDone } from './pupils'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { LOST_ITEMS, RETURN_GEMS, isFound, isReturned } from './lostfound'
 import { SOUVENIRS, SOUVENIR_DEMAND, hasSouvenir } from './souvenirs'
@@ -56,6 +57,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'animaux', name: 'Carnet nature', found: (s, k) => photos(s, k) > 0,
     note: `Un animal sauvage se montre chaque jour quelque part sur la carte. L’onglet Vie dit où chercher. Une nouvelle espèce rapporte ${PHOTO_GEMS} gemmes.`,
     items: ANIMALS.map((a) => ({ key: a.id, name: a.name, img: 'animaux/' + a.id, hint: a.rain ? 'Un jour de pluie' : 'Quelque part sur la carte', back: a.photo })),
+  },
+  {
+    id: 'eleves', name: 'Carnet de pilotage', found: (s, k) => lessonsDone(s) > LESSON_CARDS.findIndex((c) => c.key === k),
+    note: `Un jour sur deux, un élève te demande conseil dans l’onglet Vie. Chaque diplôme rapporte au moins ${DIPLOMA_GEMS} gemmes.`,
+    items: LESSON_CARDS.map((c) => ({ key: c.key, name: c.lesson.tips[0], img: `eleves/${c.pupil.id}-${c.pose}`, hint: `Une leçon de ${c.pupil.name}`, back: (s: GameState) => (c.last ? `${c.lesson.why} ${farewell(s, c.pupil)}` : c.lesson.why) })),
   },
   {
     id: 'elements', name: 'Éléments de piste', found: noted,

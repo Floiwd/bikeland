@@ -17,6 +17,8 @@ import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, schedule
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
 import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autographs'
 import places from '../saisons.json'
+import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
+import { PUPIL_SEEN } from './thoughts'
 import { AGAIN_GEMS, FAUNA, PHOTO_GEMS, announceAnimal, photoToday, sighting, snapAnimal, species } from './animals'
 import type { Rider } from '../state'
 import { CHAR_COUNT, CRITERIA, GUIDE_DAYS, disguise, guideReport, isInspector, nextVisit, publishGuide, sapins, unmask, unmasked } from './guide'
@@ -1336,5 +1338,56 @@ describe('les exploits', () => {
     s.content.followUps = []
     scheduleDeeds(s)
     expect(s.content.followUps).toEqual([])
+  })
+})
+
+describe('les élèves', () => {
+  const ready = () => { const s = newGame(); s.xp = 1e6; return s }
+  it('un cours un jour sur deux, jusqu’aux trois diplômes, avec ou sans mention', () => {
+    const none = newGame()
+    expect(currentPupil(none)).toBeNull()
+    expect(teach(none, 0)).toBeNull()
+    const s = ready(), gems = s.gems
+    let taught = 0
+    for (let d = 0; d < 60; d++) {
+      s.totalDays++
+      if (!lessonWaiting(s)) { expect(teach(s, 0)).toBeNull(); continue }
+      const second = lessonsDone(s) >= LESSONS && lessonsDone(s) < 2 * LESSONS
+      expect(teach(s, second ? 1 : 0)!.right).toBe(!second)
+      expect(teach(s, 0)).toBeNull() // un seul conseil par question
+      taught++
+    }
+    expect(taught).toBe(PUPILS.length * LESSONS)
+    expect(graduates(s)).toHaveLength(PUPILS.length)
+    expect(PUPILS.map((p) => hasMention(s, p.id))).toEqual([true, false, true])
+    expect(s.gems - gems).toBe(2 * LESSONS * RIGHT_GEMS + 3 * DIPLOMA_GEMS + 2 * MENTION_GEMS)
+  })
+  it('le bon conseil change de place, et les trois sont toujours proposés', () => {
+    const s = ready(), places = new Set<number>()
+    for (let n = 0; n < PUPILS.length * LESSONS; n++) {
+      s.content.counters['eleve:cours'] = n
+      const list = tips(s)
+      expect(list.map((t) => t.id).sort()).toEqual([0, 1, 2])
+      places.add(list.findIndex((t) => t.id === 0))
+    }
+    expect(places.size).toBe(3)
+  })
+  it('chaque élève a ses quatre dessins, ses leçons et un mot des autres riders ; annonce unique', () => {
+    for (const p of PUPILS) {
+      expect(p.lessons).toHaveLength(LESSONS)
+      expect(PUPIL_SEEN[p.id], p.id).toBeTruthy()
+      for (const k of ['debut', 'roule', 'chute', 'diplome']) expect(files.has(`/public/art/eleves/${p.id}-${k}.png`), p.id + k).toBe(true)
+    }
+    const s = ready(), n = s.news.length
+    announcePupil(s); announcePupil(s)
+    expect(s.news).toHaveLength(n + 1)
+  })
+  it('une sauvegarde abîmée ne bloque pas les cours', () => {
+    for (const bad of [NaN, -4, 2.5, 1e9]) {
+      const s = ready()
+      Object.assign(s.content.counters, { 'eleve:cours': bad, 'eleve:jour': bad, 'eleve:suzon': bad })
+      s.totalDays += 3
+      expect(() => { currentPupil(s); tips(s); teach(s, 0) }).not.toThrow()
+    }
   })
 })

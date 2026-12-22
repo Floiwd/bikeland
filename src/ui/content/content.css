@@ -163,3 +163,4 @@ img.staff-face.big { width: 112px; height: 112px; }
 .crew button { width: 100%; min-height: 112px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; background: #fffaf0; border-radius: 12px; color: inherit; text-align: center; }
 .crew b { font-size: 13.5px; line-height: 1.15; } .crew span { font-size: 12px; line-height: 1.2; color: var(--ink-2); }
 img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
+.lesson-tips { display: grid; gap: 8px; margin: 10px 0 8px; } .lesson-tips .btn { min-height: 46px; font-size: 14.5px; padding: 8px 14px; text-align: left; justify-content: flex-start; white-space: normal; line-height: 1.25; }
