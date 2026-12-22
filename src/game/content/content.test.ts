@@ -139,7 +139,7 @@ import { TRAIL_DILEMMAS } from './trailDilemmas'
 import { GROUP_DILEMMAS } from './groupDilemmas'
 import { STAR_DILEMMAS } from './starDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
-import { SEASON_THEMES, seasonTheme } from './seasons'
+import { SEASON_THEMES, THEME_ARRIVAL, announceTheme, nextParkTheme, seasonTheme } from './seasons'
 import { TEAM, parkTeam } from './team'
 import { FORMATS, PROS, SCENES, announceFormat, formatOpen, nextFormat, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
 import { ALL_OBJECTIVES, OBJECTIVES } from '../objectives'
@@ -3413,5 +3413,26 @@ describe('le sacre du champion', () => {
     expect(s.news.at(-1)!.text).toContain(crownWords('Elsa Brun')!)
     expect(s.content.championship.palmares[0]).toMatchObject({ park: 3, year: 1, name: 'Elsa Brun' })
     expect(crownAhead(s)).toBeNull()
+  })
+})
+
+describe('l’année à thème d’un nouveau parc', () => {
+  it('chaque thème a son arrivée', () => {
+    expect(Object.keys(THEME_ARRIVAL).sort()).toEqual(SEASON_THEMES.map((t) => t.id).sort())
+    for (const t of Object.values(THEME_ARRIVAL)) expect(t.length, t).toBeLessThanOrEqual(125)
+  })
+  it('le thème promis avant la vente est bien celui que l’on trouve et que l’on annonce', () => {
+    const s = newGame()
+    announceTheme(s, true)
+    expect(s.news).toHaveLength(0) // pas de thème dans le tout premier parc
+    for (const [year, count] of [[1, 0], [3, 0], [1, 4], [2, 12]]) {
+      s.year = year; s.prestige.count = count
+      const promised = nextParkTheme(s)
+      s.year = 1; s.prestige.count++; s.news.length = 0
+      expect(seasonTheme(s)).toBe(promised)
+      announceTheme(s, true)
+      expect(s.news[0]).toMatchObject({ title: promised.name })
+      expect(s.news[0].text).toContain(promised.effect)
+    }
   })
 })

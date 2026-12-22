@@ -7,6 +7,8 @@ import {
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
 } from '../../game/progress'
 import { happyVisits, letterImg, visitLabel } from '../../game/content/letters'
+import { nextParkTheme } from '../../game/content/seasons'
+import { lower } from '../../game/content/festival'
 import { crownAhead } from '../../game/content/crowns'
 import { goodbyes, nextHeir } from '../../game/content/farewell'
 import { TROPHY_TITLES, trophyTitle } from '../../game/content/trophyTitles'
@@ -89,6 +91,7 @@ export function LabelSection() {
   const e = useEngine()
   const s = e.state
   const crown = crownAhead(s)
+  const year = nextParkTheme(s)
   const [confirm, setConfirm] = useState(false)
   const p = s.prestige
   const can = canPrestige(s)
@@ -112,6 +115,7 @@ export function LabelSection() {
             <div className="farewell">
               <p className="heir"><img src={contentImg(nextHeir(s).img)} alt="" /><span><b>Repreneur : {nextHeir(s).name}</b><br /><span className="muted">{nextHeir(s).about}</span></span></p>
               {crown && <p className="heir"><img src={contentImg('histoires/casques-or')} alt="" /><span><b>Champion du parc : {crown.name}</b><br /><span className="muted">{fr(`${crown.points} points. Le titre est remis juste avant ton départ.`)}</span></span></p>}
+              <p className="heir"><img src={contentImg('histoires/an-' + year.id)} alt="" /><span><b>Ton prochain parc : {lower(year.name)}</b><br /><span className="muted">{fr(`${year.effect} pendant toute la première saison.`)}</span></span></p>
               {goodbyes(s).map((g) => (
                 <p key={g.id} className="dare"><img src={contentImg('gerants/' + g.id)} alt="" /><span><b>{g.name}</b> {g.follows ? 'te suit' : 'reste au parc'}<br />« {g.line} »</span></p>
               ))}

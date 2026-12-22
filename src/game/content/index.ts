@@ -28,8 +28,7 @@ import { tickCards } from './heirs'
 import { scheduleDog } from './dog'
 import { tickDuel } from './duel'
 import { gazette, writeGazette } from './gazette'
-import { seasonTheme } from './seasons'
-import { addJournal } from './state'
+import { announceTheme } from './seasons'
 
 const EVENT_CHANCE = 0.4
 const EVENT_REST = 6 // jours avant qu'un même événement revienne
@@ -77,11 +76,7 @@ export function contentStartDay(s: GameState) {
   if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title} » À lire dans Gestion, onglet Vie.`, img: issue.img })
   startMonthGoal(s)
   announceMonth(s)
-  const theme = seasonTheme(s)
-  if (s.day === 1 && theme) {
-    s.news.push({ title: theme.name, text: `${theme.desc} ${theme.effect} toute la saison.`, img: 'histoires/an-' + theme.id })
-    addJournal(s, theme.name, theme.desc, 'histoires/an-' + theme.id)
-  }
+  if (s.day === 1) announceTheme(s)
 }
 /** À la fermeture, avant la remise à zéro de la journée. */
 export function contentEndDay(s: GameState) {
