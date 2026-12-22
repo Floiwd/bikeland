@@ -114,3 +114,4 @@ div.event-box { margin: 10px 0; }
 /* Casques d'or, dans le livre du parc */
 .awards summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 .awards p { margin: 0 0 8px; line-height: 1.4; } .awards p b { display: block; }
+.staff-word.left { text-align: left; margin: 4px 0 14px; }
