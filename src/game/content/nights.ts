@@ -1,6 +1,6 @@
 // Le carnet de nuit : quand une piste éclairée reste ouverte le soir, il se passe parfois quelque chose que le jour ne voit pas.
 import type { GameState } from '../state'
-import { hasNight } from '../sim'
+import { PISTES } from '../data'
 import { addJournal } from './state'
 
 /** `clear` : seulement par ciel dégagé, `rain` : seulement sous la pluie. `name` sert de titre à l'annonce et à la carte. */
@@ -33,6 +33,8 @@ export const NIGHT_HOUR = 19 * 60
 export const NIGHT_CHANCE = 0.4
 export const NIGHT_GEMS = 2
 const DAY = 'nuit-jour'
+// comme hasNight de sim.ts, sans l'importer : les objectifs lisent ce fichier, et sim.ts lit les objectifs
+const lit = (s: GameState) => PISTES.some((p) => s.pistes[p.id].open && s.pistes[p.id].lit)
 
 export const hasSeenNight = (s: GameState, id: string) => (s.content.counters['nuit:' + id] ?? 0) > 0
 export const nightsSeen = (s: GameState) => NIGHTS.filter((n) => hasSeenNight(s, n.id)).length
@@ -40,7 +42,7 @@ export const nightsSeen = (s: GameState) => NIGHTS.filter((n) => hasSeenNight(s,
 /** Une fois par soirée, à 19 h, si le parc est encore ouvert. */
 export function nightMoment(s: GameState, rnd: () => number = Math.random): Night | null {
   const c = s.content.counters
-  if (s.time < NIGHT_HOUR || s.dayOver > 0 || c[DAY] === s.totalDays || !hasNight(s)) return null
+  if (s.time < NIGHT_HOUR || s.dayOver > 0 || c[DAY] === s.totalDays || !lit(s)) return null
   c[DAY] = s.totalDays
   const clear = s.weather === 'soleil' || s.weather === 'nuageux'
   const list = NIGHTS.filter((n) => !hasSeenNight(s, n.id) && (clear || !n.clear) && (!clear || !n.rain))

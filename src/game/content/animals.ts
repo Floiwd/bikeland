@@ -3,6 +3,7 @@ import { WORLD_ID, levelOf, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { addJournal } from './state'
 
+/** Une nouvelle espèce va à la fin de sa liste : la sauvegarde garde un numéro. */
 export interface Animal { id: string; name: string; photo: string; rain?: boolean; size?: number } // rain : ne sort que les jours de pluie ou d'orage ; size : taille sur la carte (1 par défaut)
 export interface Spot { x: number; y: number; hint: string }
 export const FAUNA: Record<WorldId, { animals: Animal[]; spots: Spot[] }> = {
@@ -16,6 +17,10 @@ export const FAUNA: Record<WorldId, { animals: Animal[]; spots: Spot[] }> = {
       { id: 'hermine', name: 'L’hermine', size: 0.85, photo: 'Debout sur ses pattes arrière, elle contrôlait les forfaits.' },
       { id: 'blaireau', name: 'Le blaireau', photo: 'Il n’est pas grognon. C’est son visage.' },
       { id: 'salamandre', name: 'La salamandre', size: 0.75, rain: true, photo: 'Tout le monde court s’abriter. Elle, elle part en promenade.' },
+      { id: 'marmotte', name: 'La marmotte', size: 0.9, photo: 'Elle a sifflé trois fois : une fois pour le danger, deux fois pour le style.' },
+      { id: 'aigle', name: 'L’aigle royal', size: 1.1, photo: 'Il s’est posé pour souffler. Il a demandé, d’un regard, que cela reste entre nous.' },
+      { id: 'ecureuil', name: 'L’écureuil', size: 0.75, photo: 'Il cache ses pommes de pin sous la piste rouge. Trois sapins poussent déjà au mauvais endroit.' },
+      { id: 'lynx', name: 'Le lynx', size: 1.1, photo: 'Les gardes le cherchent depuis onze ans. Il était assis à côté du panneau « Ouvrez l’œil ».' },
     ],
     spots: [
       { x: 215, y: 60, hint: 'juste sous le sommet' },
@@ -39,6 +44,10 @@ export const FAUNA: Record<WorldId, { animals: Animal[]; spots: Spot[] }> = {
       { id: 'tatou', name: 'Le tatou', photo: 'Protection intégrale, dos compris. Les moniteurs l’ont donné en exemple.' },
       { id: 'mouflon', name: 'Le mouflon du désert', photo: 'Il habite la falaise depuis toujours. Il trouve que le parc a bien arrangé le bas.' },
       { id: 'crapaud', name: 'Le crapaud du désert', size: 0.75, rain: true, photo: 'Il dormait sous le sable depuis dix mois. Il a l’air très satisfait de sa sieste.' },
+      { id: 'moufette', name: 'La moufette', size: 0.9, photo: 'Prise au zoom, de très loin, par quelqu’un de très prudent. La photo sent quand même un peu.' },
+      { id: 'condor', name: 'Le condor', size: 1.15, photo: 'Il suivait un débutant depuis le matin. Le débutant va très bien. Le condor est un peu déçu.' },
+      { id: 'chien-prairie', name: 'Le chien de prairie', size: 0.8, photo: 'Il surveille l’entrée du terrier. Derrière lui, deux cents cousins demandent qui c’était.' },
+      { id: 'puma', name: 'Le puma', size: 1.1, photo: 'Il ne nous a pas quittés des yeux. Nous non plus. Personne n’a cligné, et tout le monde est reparti à reculons.' },
     ],
     spots: [
       { x: 285, y: -115, hint: 'tout en haut de la mesa' },
@@ -62,6 +71,10 @@ export const FAUNA: Record<WorldId, { animals: Animal[]; spots: Spot[] }> = {
       { id: 'aigrette', name: 'L’aigrette', photo: 'Sur une patte depuis ce matin. Le moniteur de pumptrack prend des notes.' },
       { id: 'marcassin', name: 'Le marcassin', photo: 'Il est passé au trot, très en retard, sans dire pour quoi.' },
       { id: 'grenouille', name: 'La grenouille orange', size: 0.65, rain: true, photo: 'Grande comme un pouce. On l’entend depuis la caisse.' },
+      { id: 'paresseux', name: 'Le paresseux', photo: 'Il a commencé la piste verte mardi. Il est ravi. Il pense finir pour les vacances.' },
+      { id: 'toucan', name: 'Le toucan', photo: 'Il a fallu reculer deux fois pour faire entrer le bec dans la photo.' },
+      { id: 'roussette', name: 'La roussette', size: 0.9, photo: 'Enroulée dans ses ailes comme dans un peignoir. Elle travaille de nuit, merci de parler moins fort.' },
+      { id: 'bernard', name: 'Le bernard-l’ermite', size: 0.75, photo: 'Il visitait une coquille plus grande. Trois pièces, vue sur mer. Il réfléchit.' },
     ],
     spots: [
       { x: 325, y: 15, hint: 'au bord du cratère' },

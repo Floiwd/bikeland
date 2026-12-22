@@ -1292,9 +1292,9 @@ describe('dédicaces', () => {
 })
 
 describe('carnet nature', () => {
-  it('chaque animal a son dessin, chaque montagne ses 8 espèces dont une de pluie', () => {
+  it('chaque animal a son dessin, chaque montagne ses 12 espèces dont une de pluie', () => {
     for (const { animals, spots } of Object.values(FAUNA)) {
-      expect(animals.length).toBe(8)
+      expect(animals.length).toBe(12)
       expect(animals.filter((a) => a.rain).length).toBe(1)
       expect(spots.length).toBeGreaterThanOrEqual(8)
       for (const a of animals) expect(files.has(`/public/art/animaux/${a.id}.png`), a.id).toBe(true)
@@ -1317,7 +1317,7 @@ describe('carnet nature', () => {
     s.xp = 5000
     s.weather = 'soleil'
     const gems = s.gems
-    for (let d = 1; d <= 7; d++) {
+    for (let d = 1; d <= 11; d++) {
       s.totalDays = d
       const { animal, spot } = sighting(s)!
       expect(animal.rain).toBeFalsy()
@@ -1327,14 +1327,14 @@ describe('carnet nature', () => {
       expect(snapAnimal(s, spot.x, spot.y - 14, 20)).toBeNull()
       expect(photoToday(s)).toBe(animal)
     }
-    expect(species(s).length).toBe(7)
-    s.totalDays = 8
+    expect(species(s).length).toBe(11)
+    s.totalDays = 12
     s.weather = 'pluie'
     const rainy = sighting(s)!
     expect(rainy.animal.rain).toBe(true)
     snapAnimal(s, rainy.spot.x, rainy.spot.y, 20)
-    expect(s.gems - gems).toBe(8 * PHOTO_GEMS)
-    s.totalDays = 9
+    expect(s.gems - gems).toBe(12 * PHOTO_GEMS)
+    s.totalDays = 13
     const again = sighting(s)!
     expect(snapAnimal(s, again.spot.x, again.spot.y, 20)).toMatchObject({ first: false, gems: AGAIN_GEMS })
   })
