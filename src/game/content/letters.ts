@@ -65,7 +65,7 @@ export const LETTERS: Record<string, Mail> = {
     bad: 'Une équipe nationale se prépare au détail près. Il en manquait plusieurs.',
   },
   colonie: {
-    img: 'histoires/chamois', from: 'Les moniteurs de la colonie',
+    img: 'histoires/scolaire', from: 'Les moniteurs de la colonie',
     good: [
       'Quarante enfants couchés à vingt heures, sans un bruit. Nous avons vérifié deux fois qu’ils respiraient.',
       'Ils ont inventé une chanson sur votre parc. Elle a dix-sept couplets. Nous la connaissons tous, hélas.',
