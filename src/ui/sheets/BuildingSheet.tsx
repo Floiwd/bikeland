@@ -46,7 +46,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       </div>
       <p className="seen-here">{fr(seenHere(s, id))}</p>
       {id === 'snack' && <OrdersCall engine={e} />}
-      {id === 'atelier' && <RepairsCall engine={e} />}
+      {(id === 'atelier' || id === 'secours') && <RepairsCall engine={e} id={id} />}
       {def.managerCost && !bs.manager && (
         <div className="pending">
           <div><b>Coffre : {eur(bs.pending)}</b> <span className="muted">/ {eur(cap)}</span><PBar v={bs.pending / cap} color={bs.pending >= cap ? '#e5533d' : undefined} /></div>

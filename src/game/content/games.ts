@@ -6,7 +6,7 @@ import { ordersDone, ordersOpen } from './orders'
 import { repairsDone, repairsOpen } from './repairs'
 import { rivalToday } from './rivals'
 
-export interface Game { id: 'descente' | 'atelier' | 'snack'; img: string; name: string; text: string; go: string; done: boolean; piste?: string }
+export interface Game { id: 'descente' | 'atelier' | 'snack' | 'secours'; img: string; name: string; text: string; go: string; done: boolean; piste?: string }
 
 /** La piste proposée : celle où il reste le plus à prouver, puis la plus longue. */
 export function nextTrail(s: GameState): string | null {
@@ -21,6 +21,7 @@ export function gamesToday(s: GameState): Game[] {
   }
   if (repairsOpen(s)) out.push({ id: 'atelier', img: 'atelier', name: 'Le diagnostic', text: 'Trois vélos font du bruit. Trouve la panne.', go: 'Écouter', done: repairsDone(s) })
   if (ordersOpen(s)) out.push({ id: 'snack', img: 'snack', name: 'Le coup de feu', text: 'Trois clients ont faim, et tu n’as pas de carnet.', go: 'Servir', done: ordersDone(s) })
+  if (repairsOpen(s, 'secours')) out.push({ id: 'secours', img: 'secours', name: 'Le bon geste', text: 'Trois blessés à la porte. Que fais-tu ?', go: 'Soigner', done: repairsDone(s, 'secours') })
   return out
 }
 /** Quand tout est joué : un mot, qui change chaque jour. */
@@ -28,7 +29,7 @@ const REST = [
   'Tout est joué. Tu as les mains sales, le sourire propre et une excuse pour t’asseoir.',
   'Plus rien à faire de tes mains. Mets-les dans tes poches, elles l’ont mérité.',
   'Journée complète. Même ton ombre demande une pause.',
-  'Tu as roulé, serré, servi. On t’a vu partout. Certains pensent que vous êtes trois.',
+  'Tu as roulé, serré, servi. On t’a vu partout. Certains pensent que vous êtes plusieurs.',
   'C’est fini pour aujourd’hui. Demain, d’autres bruits, d’autres faims, d’autres virages.',
 ]
 export const gamesRest = (s: GameState) => REST[Math.abs(s.totalDays) % REST.length]

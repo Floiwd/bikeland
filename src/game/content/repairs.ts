@@ -1,7 +1,8 @@
 // « Le diagnostic » : trois vélos par jour à l'atelier. Le client raconte le bruit, le joueur trouve la panne. Les pannes sont de vraies pannes.
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
-import { bikesFixed } from './bikesFixed'
+import { FIXED, bikesFixed } from './bikesFixed'
+import { AID_WORDS, WOUNDS } from './firstAid'
 import { count } from './state'
 export { bikesFixed }
 
@@ -48,27 +49,31 @@ export const VERDICTS: string[][] = [
   ['Deux sur trois ! Je te laisse la clé de dix. Cinq minutes.', 'Deux sur trois. Le troisième, je le reprends en cachette.'],
   ['Trois sur trois. J’ai sorti un tablier à ton nom. Il attendait depuis l’ouverture.', 'Sans faute. La clé de dix te regarde autrement.', 'Trois sur trois ! Tu entends ce silence ? C’est un vélo qui va bien.'],
 ]
-const DAY = 'diagnostic-jour'
+/** Un établi : la même partie en trois questions, à l'atelier ou au poste de secours. */
+export type BenchId = 'atelier' | 'secours'
+const BENCHES: Record<BenchId, { list: Fault[]; words: string[][]; day: string; perfect: string }> = {
+  atelier: { list: FAULTS, words: VERDICTS, day: 'diagnostic-jour', perfect: 'diagnostic-parfait' },
+  secours: { list: WOUNDS, words: AID_WORDS, day: 'secours-jour', perfect: 'secours-parfait' },
+}
 const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
-export const repairsOpen = (s: GameState) => isBuilt(s, 'atelier')
-export const repairsDone = (s: GameState) => s.content.counters[DAY] === s.totalDays
+export const repairsOpen = (s: GameState, id: BenchId = 'atelier') => isBuilt(s, id)
+export const repairsDone = (s: GameState, id: BenchId = 'atelier') => s.content.counters[BENCHES[id].day] === s.totalDays
 export interface Bike { fault: Fault; options: string[]; right: number }
-/** Les trois vélos du jour : toute la liste passe avant qu'une panne revienne, et la bonne réponse change de place. */
-export function bikes(s: GameState): Bike[] {
-  const day = today(s), from = day * BIKES_A_DAY
+/** Les trois cas du jour : toute la liste passe avant qu'un cas revienne, et la bonne réponse change de place. */
+export function bikes(s: GameState, id: BenchId = 'atelier'): Bike[] {
+  const { list } = BENCHES[id], day = today(s), from = day * BIKES_A_DAY
   return Array.from({ length: BIKES_A_DAY }, (_, i) => {
-    const n = (from + i) % FAULTS.length, fault = FAULTS[n], turn = (n * 2 + Math.floor((from + i) / FAULTS.length) + day) % 3
+    const n = (from + i) % list.length, fault = list[n], turn = (n * 2 + Math.floor((from + i) / list.length) + day) % 3
     const options = [0, 1, 2].map((k) => fault.fix[(k + turn) % 3])
     return { fault, options, right: options.indexOf(fault.fix[0]) }
   })
 }
-export function finishRepairs(s: GameState, run: Bike[], picks: number[]): { good: number; gems: number; text: string } | null {
-  if (!repairsOpen(s) || repairsDone(s) || picks.length !== run.length || run.length !== BIKES_A_DAY) return null
-  const good = run.filter((b, i) => picks[i] === b.right).length, gems = REPAIR_GEMS[good]
-  s.content.counters[DAY] = s.totalDays
-  s.content.counters['velos-soignes'] = bikesFixed(s) + good
-  if (good === BIKES_A_DAY) count(s, 'diagnostic-parfait')
+export function finishRepairs(s: GameState, run: Bike[], picks: number[], id: BenchId = 'atelier'): { good: number; gems: number; text: string } | null {
+  if (!repairsOpen(s, id) || repairsDone(s, id) || picks.length !== run.length || run.length !== BIKES_A_DAY) return null
+  const good = run.filter((b, i) => picks[i] === b.right).length, gems = REPAIR_GEMS[good], { words, day, perfect } = BENCHES[id]
+  s.content.counters[day] = s.totalDays
+  s.content.counters[FIXED[id]] = bikesFixed(s, id) + good
+  if (good === BIKES_A_DAY) count(s, perfect)
   s.gems += gems
-  const list = VERDICTS[good]
-  return { good, gems, text: list[today(s) % list.length] }
+  return { good, gems, text: words[good][today(s) % words[good].length] }
 }
