@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MAP, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER } from '../data'
+import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MAP, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER, WORLDS } from '../data'
 import { deserialize, newGame, serialize } from '../state'
 import * as sim from '../sim'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
@@ -20,6 +20,7 @@ import { BANTER, BANTER_EVERY, overhear, overheard } from './banter'
 import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from './trailnames'
 import { FIRST_DAYS, FIRST_MOMENTS, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
+import { AHEAD, PLACE, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
 import { NIGHTS, NIGHT_HOUR, nightMoment, nightsSeen } from './nights'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
@@ -1903,5 +1904,23 @@ describe('records farfelus', () => {
     s.pistes[PISTES[0].id].lv = s.pistes[PISTES[0].id].lv.map(() => 3)
     checkFeat(s)
     expect(featRank(s, 'pelle')).toBe(1)
+  })
+})
+
+describe('phrases des riders', () => {
+  it('chaque élément, chaque saison à thème et chaque montagne a les siennes', () => {
+    expect(Object.keys(AHEAD).sort()).toEqual(ELEMENTS.map((e) => e.id).sort())
+    expect(Object.keys(THEME).sort()).toEqual(SEASON_THEMES.map((t) => t.id).sort())
+    expect(Object.keys(PLACE).sort()).toEqual(WORLDS.map((w) => w.id).sort())
+  })
+  it('un rider parle de l’aménagement qui arrive, pas de celui qu’il a passé', () => {
+    const s = newGame(), p = PISTES[0]
+    s.pistes[p.id].slots = p.slots.map((_, i) => (i === 0 ? 'gue' : i === 1 ? 'tunnel' : null))
+    const r = { id: 3, kind: 'debutant', phase: 'riding', pisteId: p.id, pathLen: 100, dist: p.slots[0] * 100 - 1, needs: [], sat: 70 } as unknown as Rider
+    expect(thoughtsOf(s, r)).toContain(AHEAD.gue[0])
+    r.dist = p.slots[0] * 100 + 1
+    expect(thoughtsOf(s, r)).toContain(AHEAD.tunnel[0])
+    r.dist = 100
+    expect(thoughtsOf(s, r).some((t) => t.includes('un peu sage'))).toBe(false)
   })
 })
