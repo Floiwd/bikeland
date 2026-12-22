@@ -166,6 +166,8 @@ export const EVENT_LINES: Record<string, [string, string]> = {
   'echo-sherif': ['Flashé à trente-huit. J’ai demandé la photo, elle est très réussie.', 'Battu par un buisson. Je préfère ne pas en parler.'],
   'echo-loi': ['Article sept : on dit bonjour. C’est la meilleure loi que je connaisse.', 'Le cactus a toujours raison. Je l’ai contredit. J’ai encore les épines.'],
   'echo-clochette': ['J’ai cédé le passage à deux cents crabes. Un seul a dit merci : « ding ».', 'Mon vélo n’a pas de clochette. Le crabe m’a regardé de travers. Enfin, de côté.'],
+  'echo-alpage': ['J’ai repris de la soupe trois fois. Théophile compte à la craie, sur la porte.', 'Des lacets tout doux, et une soupe au bout. J’ai trouvé le sens de la vie.'],
+  'echo-abonnes': ['Je voulais la place à côté de la vache. Il y a une liste.', 'Neuf heures cinq, c’est bien aussi. Mais on n’a que l’histoire du chauffeur.'],
   'echo-nacelle': ['Le mécano a fait la traversée les yeux fermés. Opal lui a tenu la main.', 'J’ai pris un café en face. Il est meilleur, mais il faut aimer attendre.'],
   'echo-opal': ['J’ai raconté ma chute au canyon. Il a dit : « Encore ? »', 'On est deux cents à parler, et elle répond à tout le monde. Dans l’ordre.'],
   'echo-boucle': ['Mon père a lâché le guidon d’une main. Il a appelé toute la famille.', 'Je sais rouler depuis toujours. J’ai quand même pris la leçon.'],

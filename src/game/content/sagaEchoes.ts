@@ -141,6 +141,14 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'Contrôlé par une inspectrice de la taille de ma roue avant. Contrôle réussi. J’ai le tampon sur la main.' },
     { stars: 4, text: 'Une enfant m’a noté sept sur dix en politesse. J’ai demandé une deuxième chance. Elle est très juste.' },
   ], une: { title: 'Notre journal noté par Margaux : peut mieux faire', img: 'histoires/fillette', lead: 'L’inspectrice des bosses a relu notre dernier numéro au crayon rouge. Elle juge les mots croisés solides, et le rédacteur en chef un peu bavard.' } },
+  { id: 'praline', when: (s) => s.content.seen.file5a !== undefined || s.content.seen.file5b !== undefined, talk: [
+    'J’étais assis à côté de Praline dans la navette. Elle m’a laissé la fenêtre.',
+    'Théophile m’a montré le toit d’en face. Il en parle comme d’un vieil ami.',
+    'Praline a refermé la barrière derrière moi. Je me suis excusé.',
+  ], reviews: [
+    { stars: 5, text: 'La dame devant nous dans la file avait quatre pattes. Très correcte. Elle avait son forfait.' },
+    { stars: 5, text: 'Théophile nous a raconté son alpage. On a raté trois descentes, et on n’en regrette aucune.' },
+  ], une: { title: 'Elle prend la navette chaque matin, et elle a ses raisons', img: 'histoires/vache', lead: 'Notre reporter a voyagé à côté de Praline. Elle n’a fait aucune déclaration. Elle a tout de même mangé le carnet.' } },
   { id: 'opal', when: (s) => s.content.seen.reponse5a !== undefined || s.content.seen.reponse5b !== undefined, talk: [
     'J’ai crié « ohé ». Opal m’a demandé si j’avais mangé.',
     'Chez moi aussi, il y a un écho. Il n’a aucune conversation.',
