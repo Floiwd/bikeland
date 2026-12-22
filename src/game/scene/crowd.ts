@@ -37,7 +37,7 @@ export class Crowd {
   }
 
   rebuild(s: GameState) {
-    for (const f of this.fans.splice(0)) f.c.destroy({ children: true })
+    for (const f of this.fans.splice(0)) f.c.destroy({ children: true, context: true })
     for (const p of PISTES) {
       const st = s.pistes[p.id]
       if (!st.open) continue

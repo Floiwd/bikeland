@@ -63,7 +63,13 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   for (const [k, v] of Object.entries(art.sprites)) if (!SKIP.test(k)) files[k] = base + v.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
   for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent']) files[k] = `${base}ui/${k}.png`
-  const [tex, frames] = await Promise.all([loadTextures(files, ['background'], onProgress), loadAtlas(base)])
+  // la barre de chargement compte aussi l'atlas des animations, sinon elle finit avant lui
+  let texPart = 0, atlasPart = 0
+  const progress = () => onProgress?.(texPart * 0.7 + atlasPart * 0.3)
+  const [tex, frames] = await Promise.all([
+    loadTextures(files, ['background'], (p) => { texPart = p; progress() }),
+    loadAtlas(base, (p) => { atlasPart = p; progress() }),
+  ])
   parent.appendChild(app.canvas)
 
   const world = new Container()
