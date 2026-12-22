@@ -9,6 +9,7 @@ import { haptic } from '../haptics'
 import { closePanel } from '../panels'
 import { Buy } from '../common/Buy'
 import { PisteElements } from './Progression'
+import { shaperIdea } from '../../game/content/ideas'
 import { shaperWord } from '../../game/content/shapers'
 import { contentImg } from '../content/img'
 import { fr } from '../content/text'
@@ -37,6 +38,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
   const combos = st.open ? sim.pisteCombos(s, id) : []
   const filled = st.slots.filter(Boolean).length
   const unfolded = forced ?? true
+  const idea = st.open && unfolded ? shaperIdea(s, id) : null
   const word = st.open && unfolded ? shaperWord(s, id) : null
   const locked = !st.open && lvl < def.parkLevel
   const Head = onToggle && st.open ? 'button' : 'div'
@@ -63,10 +65,16 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
           {combos.length > 0 ? (
             <div className="combos">{combos.map((c, i) => <span key={i} className="combo-chip">{c.name} <b>+{c.bonus}</b></span>)}
               {sim.fullBonus(s, id) > 1 && <span className="combo-chip gold">Piste complète <b>×1,2</b></span>}</div>
-          ) : (
+          ) : !idea && (
             <p className="muted small">Enchaîne des éléments du même style ({STYLE_NAME.flow}, {STYLE_NAME.saut}, {STYLE_NAME.technique}) pour créer des combos.</p>
           )}
           <p className="shaper-word"><img src={contentImg(word!.img)} alt="" /><span><b>{word!.name}</b>{fr(`« ${word!.text} »`)}</span></p>
+          {idea && (
+            <div className="shaper-idea">
+              <p><b>L’idée de {idea.name}</b> <span className="muted">{idea.known ? idea.combo : 'combo jamais essayé'} · +{idea.bonus}</span><br />{fr(`« ${idea.text} »`)}</p>
+              <button className="btn gold" onClick={() => { haptic('light'); openSlot(e, id, idea.slot) }}>Essayer</button>
+            </div>
+          )}
           <PisteElements id={id} />
           <div className="cond">
             <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>

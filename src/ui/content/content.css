@@ -246,3 +246,6 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .pitch { position: sticky; bottom: -16px; z-index: 2; margin: 10px -14px -16px; padding: 12px 14px 14px; background: #fffaf0; border-top: 2px solid #e2c48f; box-shadow: 0 -6px 14px rgba(90,60,20,.14); }
 .pitch-head { display: flex; gap: 12px; align-items: center; } .pitch-head img { width: 64px; height: 64px; object-fit: contain; flex: none; } .pitch-head img.who { border-radius: 50%; object-fit: cover; }
 .pitch h3 { margin: 0 0 2px; font-size: 17px; } .pitch p { margin: 0; font-size: 14px; line-height: 1.35; } .pitch .pitch-says { margin: 8px 0 10px; }
+
+.shaper-idea { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 10px 12px; background: #fff6dc; border: 2px dashed #d9a441; border-radius: 12px; }
+.shaper-idea p { flex: 1; margin: 0; font-size: 14px; line-height: 1.35; } .shaper-idea .btn { flex: none; }
