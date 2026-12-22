@@ -39,6 +39,7 @@ import { tickDuel } from './duel'
 import { tickMystery } from './mystery'
 import { gazette, writeGazette } from './gazette'
 import { announceTheme } from './seasons'
+import { writeReport } from './margaux'
 
 const EVENT_CHANCE = 0.4
 const EVENT_REST = 6 // jours avant qu'un même événement revienne
@@ -110,6 +111,7 @@ export function contentEndDay(s: GameState) {
   rememberClients(s)
   staffVisits(s)
   publishGuide(s)
+  writeReport(s)
 }
 export function contentTick(s: GameState) {
   tickDilemma(s)

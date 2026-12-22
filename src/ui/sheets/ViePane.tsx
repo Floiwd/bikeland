@@ -20,6 +20,7 @@ import { Gazette } from '../content/Gazette'
 import { Guestbook } from '../content/Guestbook'
 import { Guide } from '../content/Guide'
 import { Epilogues } from '../content/Letters'
+import { SchoolReport } from '../content/SchoolReport'
 import { Storybook } from '../content/Storybook'
 import { Journal } from '../content/Journal'
 import { Monitors } from '../content/Monitors'
@@ -72,6 +73,7 @@ export function ViePane() {
       <Crew engine={e} />
       <Gazette engine={e} />
       {!asked && <FormerParks engine={e} />}
+      <SchoolReport s={s} />
       <Guestbook s={s} />
       <Epilogues s={s} />
       <Storybook s={s} />
