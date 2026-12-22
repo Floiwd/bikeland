@@ -1898,6 +1898,11 @@ describe('carnet de nuit', () => {
     for (let i = 0; i < 30; i++) { s.totalDays++; nightMoment(s, () => 0) }
     expect(nightsSeen(s)).toBe(NIGHTS.filter((n) => !n.clear).length)
     s.weather = 'soleil'
+    const dry = newGame()
+    Object.assign(dry, { time: s.time, weather: 'soleil' })
+    Object.assign(dry.pistes[PISTES[0].id], { open: true, lit: true })
+    for (let i = 0; i < 40; i++) { dry.totalDays++; nightMoment(dry, () => 0) }
+    expect(nightsSeen(dry)).toBe(NIGHTS.filter((n) => !n.rain).length)
     for (let i = 0; i < 30; i++) { s.totalDays++; nightMoment(s, () => 0) }
     expect(nightsSeen(s)).toBe(NIGHTS.length)
     for (const n of NIGHTS) expect(files.has(`/public/art/${n.img}.png`), n.id).toBe(true)

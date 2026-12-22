@@ -54,6 +54,10 @@ export const AT_NIGHT = [
   'La nuit, tous les cailloux ont l’air de dormir. Aucun ne dort.',
   'Un hibou m’a regardé passer. Il a noté quelque chose.',
   'On entend tout, la nuit : la rivière, les roues, et mon cœur qui dépasse la limite.',
+  'J’ai éteint ma lampe pour voir les étoiles. J’ai surtout vu un sapin, de très près.',
+  'La nuit, je roule plus doucement et je raconte que j’allais plus vite.',
+  'Quelqu’un me suit depuis le départ. C’est mon ombre. Elle freine mieux que moi.',
+  'Deux petits yeux verts au bord du virage. Je leur ai laissé la priorité.',
 ]
 export const MORNING = [
   'Première trace du matin. La piste n’a encore servi à personne, elle sent le neuf.',

@@ -72,7 +72,7 @@ export const ALBUM: AlbumPage[] = [
   {
     id: 'nuits', name: 'Carnet de nuit', found: hasSeenNight,
     note: 'Éclaire une piste : certains soirs, vers 19 h, il se passe quelque chose que le jour ne voit pas.',
-    items: NIGHTS.map((n) => ({ key: n.id, name: n.name, img: n.img, hint: n.clear ? 'Un soir de ciel dégagé' : 'Un soir de nocturne', back: n.text })),
+    items: NIGHTS.map((n) => ({ key: n.id, name: n.name, img: n.img, hint: n.clear ? 'Un soir de ciel dégagé' : n.rain ? 'Un soir de pluie' : 'Un soir de nocturne', back: n.text })),
   },
   {
     id: 'surprises', name: 'Posé là', found,
