@@ -31,7 +31,7 @@ import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, las
 import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from './hosting'
 import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { CAPUCINE, addStreak, bestStreak, nextDare, streak } from './pumpStreak'
-import { CLEAN, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff } from './leap'
+import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, finishLeaps, landing, leapBest, leapTurns, leapWait, leaper, takeoff } from './leap'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
 import { CLUMSY_TALK, ECHO_NEWS, HOSTED_TALK, PUMP_TALK, SKY_TALK, echoes } from './echoes'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
@@ -1796,6 +1796,10 @@ describe('le grand saut', () => {
     s.totalDays += LEAP_REST
     expect(finishLeaps(s, [leaps[0]])).toMatchObject({ best: 1, gems: 0, record: false })
     expect(leapBest(s)).toBe(10)
+    expect(LEAP_BOOK.map((x) => bestOf(s, x.id))).toEqual([10, 10, 1, 1, 0, 0, 0, 0, 0, 0])
+    const page = ALBUM.find((p) => p.id === 'cris')!
+    expect(page.items.filter((i) => page.found(s, i.key)).map((i) => i.key)).toEqual(['suzon:6', 'suzon:10'])
+    expect(new Set([0, 1, 2, 3, 4].map((n) => { s.content.counters['saut-seances'] = n; return leaper(s).id })).size).toBe(5)
     s.totalDays = -4; s.content.counters['saut-jour'] = NaN
     expect([leapWait(s), !!leaper(s).hello]).toEqual([0, true])
     for (const t of LEAP_TALK.flat()) expect(t.length, t).toBeLessThanOrEqual(110)
