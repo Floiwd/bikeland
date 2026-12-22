@@ -50,6 +50,9 @@ const FEATURES: Record<string, Feature> = {
   dalle: { type: 'roll', h: 12, half: 24 },
   pont: { type: 'wood', h: 8, half: 24 },
   arete: { type: 'jump', h: 22, half: 32, trick: true },
+  tremplin: { type: 'jump', h: 10, half: 26 },
+  toboggan: { type: 'berm', h: 4, half: 24 },
+  cascade: { type: 'tunnel', h: 0, half: 22, splash: true },
 }
 interface Spot extends Feature { rem: number; i: number }
 
@@ -354,13 +357,13 @@ export class RidersLayer {
         if (f.type === 'berm') { pose = 'penche'; tilt = 0; h = f.h * ease }
         else if (f.type === 'wood') h = f.h * ease
         else if (f.type === 'roll') h = f.h * Math.sin(u * Math.PI)
-        else if (f.type === 'tunnel') { pose = 'bas'; tilt = 0 } // on baisse la tête dans le tronc
+        else if (f.type === 'tunnel') { pose = 'bas'; tilt = 0 } // on baisse la tête dans le tronc ou sous l'eau
         else {
           const wave = Math.sin(u * Math.PI * 6)
           h = Math.max(0, wave) * f.h
           if (wave < 0) pose = 'bas'
-          if (f.splash && Math.random() < dt60(speed)) this.fx.emit('eau', v.x + (Math.random() - 0.5) * 8, v.y, { vx: v.dir * 10, vy: -16, size: 0.8 })
         }
+        if (f.splash && Math.random() < dt60(speed)) this.fx.emit('eau', v.x + (Math.random() - 0.5) * 8, v.y, { vx: v.dir * 10, vy: -16, size: 0.8 })
       }
       break
     }

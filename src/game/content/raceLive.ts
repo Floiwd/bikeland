@@ -22,7 +22,7 @@ export const PASSAGE: Record<string, string> = {
   stepdown: 'au step-down', northshore: 'sur le northshore', wallride: 'sur le wallride', drop: 'au drop', gap: 'au-dessus du gap', gue: 'dans le gué',
   baleine: 'sur le dos de baleine', racines: 'dans les racines', tunnel: 'dans le tunnel', bascule: 'sur la bascule', hip: 'sur le hip', escalier: 'dans l’escalier de granit',
   spirale: 'dans la spirale', rampe: 'sur la grande rampe', rondin: 'sur le rondin', bol: 'dans le bol', quarter: 'sur le quarter', dalle: 'sur la grande dalle',
-  pont: 'sur le pont suspendu', arete: 'sur l’arête',
+  pont: 'sur le pont suspendu', arete: 'sur l’arête', tremplin: 'sur le petit tremplin', toboggan: 'dans le toboggan de terre', cascade: 'sous la cascade',
 }
 const START = [
   (a: string) => `Et c’est parti ! ${a} jaillit en tête. Moi, j’ai renversé mon café.`,

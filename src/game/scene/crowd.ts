@@ -7,7 +7,7 @@ import type { Frames } from './atlas'
 import { LAKE } from './wildlife'
 
 const FANS = ['public1', 'public2', 'public3', 'public4', 'photographe']
-const JUMPS = ['table', 'stepdown', 'drop', 'gap', 'wallride', 'hip', 'rampe', 'quarter', 'arete']
+const JUMPS = ['table', 'stepdown', 'drop', 'gap', 'wallride', 'hip', 'rampe', 'quarter', 'arete', 'tremplin']
 const hash = (n: number) => { const x = Math.sin(n * 91.7) * 43758.5453; return x - Math.floor(x) }
 
 export class Crowd {
