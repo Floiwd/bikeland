@@ -21,7 +21,7 @@ import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from
 import { FIRST_DAYS, FIRST_MOMENTS, firstDays } from './firstdays'
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
-import { SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
+import { HERE, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound } from './surprises'
 import { GIFTS, HOLIDAYS, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
 import { AHEAD, PLACE, THEME } from './riderLines'
@@ -2037,7 +2037,7 @@ describe('objets posés au bord des pistes', () => {
     s.time = SURPRISE_HOUR
     s.totalDays = 4
     expect(surprise(s)).toBeNull()
-    for (let d = 5; surprisesFound(s) < SURPRISES.length && d < 40; d += 2) {
+    for (let d = 5; surprisesFound(s) < HERE.length && d < 60; d += 2) {
       s.totalDays = d
       s.time = SURPRISE_HOUR - 1
       expect(surprise(s)).toBeNull()
@@ -2052,7 +2052,8 @@ describe('objets posés au bord des pistes', () => {
       expect(pickSurprise(s, now.spot.x, now.spot.y - 12, 20)?.first).toBe(true)
       expect(surprise(s)).toBeNull()
     }
-    expect(surprisesFound(s)).toBe(SURPRISES.length)
+    expect(surprisesFound(s)).toBe(HERE.length)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(SURPRISES.filter((x) => x.world === w), w).toHaveLength(4)
     for (const x of SURPRISES) expect(files.has(`/public/art/surprises/${x.id}.png`), x.id).toBe(true)
   })
 })
