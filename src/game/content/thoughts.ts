@@ -5,6 +5,7 @@ import { attempt } from './feats'
 import { BUILDINGS, NIGHT_START, PISTES, WORLD_ID, type BuildingId } from '../data'
 import { groupDef } from '../bookings'
 import { starDef } from '../events'
+import { RACER_TALK, racerOf } from './racerTalk'
 import { STAR_TALK } from './starTalk'
 import { fairPrice, isBuilt } from '../sim'
 import { freshParty, preparing } from './festival'
@@ -75,7 +76,7 @@ const seenIn = (s: GameState) => (Object.keys(SEEN) as BuildingId[]).filter((b) 
 /** Toutes les phrases qui collent au moment, les plus précises d'abord. */
 export function thoughtsOf(s: GameState, r: Rider): Lines {
   const out: Lines = []
-  if (r.pro) return ['Pas maintenant. Je visualise.', 'J’ai compté les virages cette nuit, à la place des moutons.']
+  if (r.pro) return [...RACER_TALK[racerOf(r).id].lines, 'Pas maintenant. Je visualise.', 'J’ai compté les virages cette nuit, à la place des moutons.']
   if (isLive(s)) out.push('Chut, c’est la finale ! Enfin non, criez ! ALLEZ !', 'Le monsieur au micro n’a pas respiré depuis le départ. On s’inquiète un peu.')
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
   if (g && GROUP_LINES[g.type]) out.push(...from(GROUP_LINES[g.type], r).slice(0, 4))
@@ -119,7 +120,7 @@ export function thoughtsOf(s: GameState, r: Rider): Lines {
   if (WORLD_ID === 'ile') out.push('La mer d’un côté, le volcan de l’autre. Je regarde surtout la piste.')
   return out.length ? out : ARRIVE
 }
-export const riderName = (r: Rider) => (r.star ? starDef(r.star).name : NAMES[r.id % NAMES.length])
+export const riderName = (r: Rider) => (r.star ? starDef(r.star).name : r.pro ? racerOf(r).name : NAMES[r.id % NAMES.length])
 /** `turn` : toucher plusieurs fois le même rider fait défiler ses pensées. */
 export function riderThought(s: GameState, r: Rider, turn = 0): string {
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined

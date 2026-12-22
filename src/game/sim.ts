@@ -24,7 +24,8 @@ import { nightMoment } from './content/nights'
 import { firstDays } from './content/firstdays'
 import { settleProno } from './content/pronos'
 import { LIVE_END, bellThanks, finalOrder, startFinal } from './content/raceLive'
-import { proFace, signPodium } from './content/autographs'
+import { AUTOGRAPHS, proFace, signPodium } from './content/autographs'
+import { racersMet } from './content/racerTalk'
 import { announceFormat, closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
@@ -783,6 +784,7 @@ export function tick(s: GameState, dt: number) {
       r.x += (Math.random() - 0.5) * 60
       goRide(s, r)
     }
+    if (racersMet(s) < AUTOGRAPHS.length) s.news.push({ title: 'Les coureurs repèrent la piste', text: 'Touche-les sur la carte pour faire connaissance avant le départ.', img: 'competition', minor: true })
   }
   startFinal(s)
   firstDays(s)
