@@ -253,6 +253,7 @@ function sanitize(s: GameState, base: GameState) {
   for (const k of ['weather', 'forecast'] as const) if (!Object.hasOwn(WEATHER, s[k])) s[k] = base[k]
   if (!STARS.some((x) => x.id === s.starToday)) s.starToday = null
   for (const d of [s.today, s.lastDay]) if (d && (!d.woes || typeof d.woes !== 'object')) d.woes = {}
+  for (const d of [s.today, s.lastDay]) if (d) for (const k of ['riders', 'visits', 'forfaits', 'services', 'lost', 'satisfaction', 'xp'] as const) if (!Number.isFinite(d[k])) d[k] = 0
   s.time = num(s.time, base.time, OPEN_MIN)
   s.reputation = num(s.reputation, base.reputation, 0, 100)
   if (!Array.isArray(s.history)) s.history = []

@@ -16,6 +16,8 @@ import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES_4 } from './chronicles4'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
+import { LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
+import { GROUPS } from '../bookings'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { writePage } from './yearbook'
@@ -715,5 +717,28 @@ describe('relire la chronique', () => {
     expect(finishedTomes(s)).toEqual([])
     s.content.counters.chronique = CHRONICLE_LENGTH + 2
     expect(finishedTomes(s).map((x) => [x.chapters.length, x.over])).toEqual([[CHRONICLE_LENGTH, true], [2, false]])
+  })
+})
+
+describe('courrier des groupes', () => {
+  it('chaque groupe a ses lettres et son image, et les groupes locaux restent sur leur montagne', () => {
+    expect(Object.keys(LETTERS).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+    for (const [id, m] of Object.entries(LETTERS)) {
+      expect(exists(m.img), id).toBe(true)
+      expect(new Set([...m.good, m.bad]).size, id).toBe(4)
+    }
+    expect(mailbox(newGame()).filter((x) => x.group.world).map((x) => x.group.id)).toEqual(['guides'])
+  })
+  it('un groupe devient fidèle une seule fois, et une visite ratée ne compte pas', () => {
+    const s = newGame()
+    const gems = s.gems
+    expect(groupLetter(s, 'club', false)).toContain(LETTERS.club.bad)
+    expect(happyVisits(s, 'club')).toBe(0)
+    for (let i = 0; i < LOYAL_VISITS; i++) expect(groupLetter(s, 'club', true)).toContain(LETTERS.club.good[i])
+    expect(groupLetter(s, 'club', true)).toBe('')
+    expect(s.gems).toBe(gems + LOYAL_GEMS)
+    expect(s.content.journal.filter((j) => j.title.startsWith('Groupe fidèle'))).toHaveLength(1)
+    expect(happyVisits(deserialize(serialize(s))!, 'club')).toBe(LOYAL_VISITS + 1)
+    expect(mailbox(s).find((x) => x.group.id === 'club')!.read).toHaveLength(LOYAL_VISITS)
   })
 })
