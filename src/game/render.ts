@@ -14,6 +14,7 @@ import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
 import { Crowd } from './scene/crowd'
 import { Seasons } from './scene/seasons'
+import { Quality } from './scene/quality'
 import { Sky } from './scene/sky'
 import { Wildlife } from './scene/wildlife'
 import type { Engine } from './engine'
@@ -575,8 +576,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       if (!reported.has(text)) { reported.add(text); console.error(err) }
     }
   }
+  const sharpest = app.renderer.resolution
+  const quality = new Quality((k) => app.renderer.resize(parent.clientWidth, parent.clientHeight, Math.max(1, sharpest * k)))
   app.ticker.add((ticker) => safely(() => {
     const dt = ticker.deltaMS / 1000
+    quality.frame(ticker.elapsedMS)
     engine.update(dt)
     const s = engine.state
     if (drawnVersion !== engine.structVersion || drawnRace !== competToday(s)) {
