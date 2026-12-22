@@ -20,6 +20,7 @@ export const BRAVOS: Record<string, string> = {
   'roue-etoiles6': 'Six étoiles sur des pistes que tu as bâties. Elles te connaissaient, elles ont aidé un peu.',
   roue1000: 'Mille mètres sans pédaler. Tes jambes demandent si on a encore besoin d’elles.',
   colis20: 'Vingt colis livrés. Le facteur t’a serré la main, puis il a regardé son vélo autrement.',
+  'numero-tournee': 'Huit salles, huit saluts, et des géraniums partout.',
   numero: 'Le Grand Numéro a eu lieu. Les chaises sont encore dehors, personne ne veut les ranger.',
   enquetes3: 'Trois affaires résolues. Hippolyte te prête sa loupe, une heure par jour.',
   accueil5: 'Cinq stars reçues comme en famille. Elles se passent ton adresse, et ta recette de café.',

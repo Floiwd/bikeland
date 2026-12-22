@@ -48,7 +48,8 @@ import { TOY_TALES, toldToy } from './toys'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
 import { RECEIPTS, receipt, receiptText, signReceipt } from './receipts'
 import { INVITES, invitePlay } from './invites'
-import { SHOW, SHOW_AFTER, SHOW_GEMS, SHOW_LAST_GEMS, showRead, showsDone, takeTicket, tickets } from './show'
+import { SHOW, SHOW_AFTER, SHOW_GEMS, SHOW_LAST_GEMS, showRead, showTotal, showsDone, takeTicket, tickets } from './show'
+import { SHOW_TOUR } from './showTour'
 import { DELIVERIES, DROPS, NEAR_ENOUGH, PARCEL_REST, POSTED, TOP, WIDE, courier, dropped, finishParcels, landsAt, parcelBest, parcelCount, parcelWait, round } from './parcel'
 import { ALL_KINDS, KINDS, WALL, fallen, markName, nextMark, wallDone } from './wall'
 import { ALL_SKY, FIELD, SKY, SKY_MISS, SKY_REST, figure, finishSky, skyCount, skyDots, skyWait, tonight } from './sky'
@@ -2339,10 +2340,16 @@ describe('le Grand Numéro', () => {
     const gems = s.gems
     for (const x of tickets(s)!.slots) if (!x.on) takeTicket(s, x.id, true) // la poignée commencée
     for (let n = 1; n < SHOW.length + 2; n++) for (const x of tickets(s)!.slots) takeTicket(s, x.id, true)
-    expect([showsDone(s), showRead(s), tickets(s)!.left]).toEqual([SHOW.length + 2, SHOW, 5])
+    expect([showsDone(s), showRead(s), tickets(s)!.left]).toEqual([SHOW.length + 2, [...SHOW, ...SHOW_TOUR.slice(0, 2)], 5])
     expect(s.gems - gems).toBe((SHOW.length + 1) * SHOW_GEMS + SHOW_LAST_GEMS)
     expect(OBJECTIVES.find((o) => o.id === 'numero')!.progress(s)).toEqual([SHOW.length, SHOW.length])
-    for (const c of SHOW) expect(files.has(`/public/art/${c.img}.png`), c.img).toBe(true)
+    for (let n = 2; n < SHOW_TOUR.length + 1; n++) for (const x of tickets(s)!.slots) takeTicket(s, x.id, true)
+    expect([showRead(s).length, showTotal(s), showTotal(newGame())]).toEqual([SHOW.length + SHOW_TOUR.length, SHOW.length + SHOW_TOUR.length, SHOW.length])
+    expect(s.gems - gems).toBe((SHOW.length + SHOW_TOUR.length - 1) * SHOW_GEMS + 2 * SHOW_LAST_GEMS)
+    expect(OBJECTIVES.find((o) => o.id === 'numero-tournee')!.progress(s)).toEqual([SHOW_TOUR.length, SHOW_TOUR.length])
+    expect(s.news.at(-1)!.text).toContain(SHOW_AFTER[0])
+    for (const c of SHOW_TOUR) { expect(c.text.length, c.title).toBeLessThanOrEqual(290); expect(c.text).not.toMatch(/['"]/) }
+    for (const c of [...SHOW, ...SHOW_TOUR]) expect(files.has(`/public/art/${c.img}.png`), c.img).toBe(true)
     for (const t of SHOW_AFTER) expect(t.length, t).toBeLessThanOrEqual(115)
   })
 })
