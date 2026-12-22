@@ -126,3 +126,12 @@ div.event-box { margin: 10px 0; }
 .park-name img { width: 64px; height: 64px; object-fit: contain; flex: none; } .park-name label { min-width: 0; } .park-name b { display: block; font-size: 14px; }
 .park-name input { width: 100%; min-height: 44px; box-sizing: border-box; font: inherit; font-size: 17px; font-weight: 600; color: inherit; background: #fffaf0; border: 2px solid #c9a46a; border-radius: 10px; padding: 6px 10px; user-select: text; -webkit-user-select: text; }
 .park-name:has(button) img { display: none; } /* la place va au texte pendant la saisie */
+
+/* pronostic contre Papi Roger */
+.prono { background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
+.prono-head { display: flex; gap: 10px; align-items: center; } .prono-head img { width: 84px; height: 84px; object-fit: contain; flex: none; }
+.prono-head p { margin: 0; font-size: 14.5px; line-height: 1.35; } .prono-head b, .prono-head .muted { display: block; }
+.prono-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.prono-list .choice { margin: 0; padding: 8px 10px; min-height: 44px; } .prono-list .choice b { font-size: 14.5px; } .prono-list .choice span { font-size: 12.5px; line-height: 1.25; } .prono-list em { display: block; font-style: normal; font-weight: 700; font-size: 12.5px; color: #5a3db3; margin-top: 2px; }
+.prono-list .choice.on { background: #ffe9ad; border-color: #c8901c; }
+.prono > .muted { margin: 0; }
