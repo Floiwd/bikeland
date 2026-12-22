@@ -1,4 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { workDone } from './content/reinforce'
 import { courseDone } from './content/courses'
 import { houseStage, noteHouse } from './content/houseNames'
 import { BRAVOS } from './content/bravos'
@@ -535,7 +536,11 @@ export class Engine {
     const r = sim.trainManager(this.state, b)
     return this.apply(r, r.ok ? courseDone(this.state, b) : undefined)
   }
-  upgradeElement(pisteId: string, slot: number) { this.apply(sim.upgradeElement(this.state, pisteId, slot), gesture('renforce')) }
+  upgradeElement(pisteId: string, slot: number) {
+    const r = sim.upgradeElement(this.state, pisteId, slot)
+    const st = this.state.pistes[pisteId]
+    this.apply(r, r.ok ? workDone(st.slots[slot]!, st.lv[slot]) : undefined)
+  }
   buyGemPerk(id: PerkId) { this.apply(buyGemPerk(this.state, id), PERK_LINES[id]) }
   buyTalent(id: TalentId) { this.apply(buyTalent(this.state, id), TALENT_LINES[id]) }
   claimTrophy(id: string) {

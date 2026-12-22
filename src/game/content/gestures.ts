@@ -4,7 +4,6 @@ import type { PerkId, TalentId } from '../progress'
 
 export const GESTURES = {
   repare: ['Les ornières sont parties. Elles reviendront, on se connaît.', 'Trois brouettes, deux râteaux, un air sifflé.', 'La piste a retrouvé son visage du premier jour.', 'Le premier passage après la réparation est toujours le plus beau.', 'Un caillou a résisté. On l’a laissé, par respect.', 'Propre comme un sentier neuf. Vite, quelqu’un pour la salir.'],
-  renforce: ['Plus haut, plus lisse, plus solide. Même forme, autre caractère.', 'On a retassé la terre jusqu’à ce qu’elle dise oui.', 'Une planche de plus, et des riders qui crient plus fort.', 'Les anciens diront que c’était mieux avant. Ils referont la queue.', 'Renforcé. On a sauté dessus à quatre pour vérifier.'],
   places: ['Il a fallu pousser les murs. Ils ont compris.', 'Un peu plus de monde à la fois, un peu moins de soupirs dans la file.', 'Livré ce matin, déjà occupé.', 'On a trouvé de la place là où il n’y en avait pas.', 'Plus grand. On s’y perd déjà un peu, c’est bon signe.'],
   prix: ['Meilleur, donc un peu plus cher. Personne n’a sourcillé.', 'La nouvelle ardoise est écrite sans une seule rature.', 'On paie, on goûte, on comprend.', 'La qualité a monté d’un cran, l’étiquette l’a suivie.', 'Un client a relu le prix, puis il en a pris deux.'],
   rythme: ['Plus rapide. On n’a même plus le temps de s’ennuyer.', 'Un peu d’huile, un peu de réglage, beaucoup de fierté.', 'La file avance si bien que certains la refont pour le plaisir.', 'Réglé au quart de tour, puis au huitième.'],
