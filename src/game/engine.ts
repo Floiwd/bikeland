@@ -312,12 +312,13 @@ export class Engine {
     if (!canPrestige(this.state).ok) return
     await snapshotNow(this.state, 'Avant le nouveau parc')
     const gain = prestigeStars(this.state)
-    writePage(this.state, true)
+    const page = writePage(this.state, true)
     if (!this.apply(applyPrestige(this.state, newGame()))) return
     this.lastLevel = 1
     this.selection = null
     this.building.clear()
     this.showBanner('Nouveau parc !', `Ta renommée te suit : +${gain} étoiles à dépenser dans les talents.`)
+    if (page?.awards?.length) this.state.news.push({ title: 'Les Casques d’or', text: `Avant de partir, ton ancien parc a remis ses prix. ${page.awards[0].prize} : ${page.awards[0].winner}. La suite est dans le livre du parc (Gestion, onglet Bilan).`, img: 'trophee-or' })
   }
   collect(b: BuildingId) {
     const n = sim.collect(this.state, b)

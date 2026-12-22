@@ -1,4 +1,5 @@
 // Le livre du parc : une page à la fin de chaque saison, et une dernière quand on transmet le parc.
+import { giveAwards, type Award } from './awards'
 import type { GameState } from '../state'
 import type { JournalEntry } from './state'
 
@@ -12,6 +13,7 @@ export interface YearPage {
   riders: number
   revenue: number
   races: number
+  awards?: Award[] // Casques d'or (absents des pages écrites avant)
 }
 const KEEP = 60
 
@@ -59,7 +61,7 @@ export function writePage(s: GameState, handover = false): YearPage | null {
   const text = `${plural(d.days, 'jour', 'jours')}, ${facts.length ? facts.join(', ') + ' et ' : ''}${last}.${moment ? ` On retiendra « ${moment.title} ».` : ''}${handover ? ' Puis tu as confié les clés à l’équipe, et regardé une dernière fois la première piste.' : ''}`
   const page: YearPage = {
     title: handover ? 'Le jour où tu as transmis les clés' : titleOf(d, s.content.yearbook[0]), text, img: moment?.img ?? 'ico-calendrier',
-    park: s.prestige.count + 1, year: s.year, days: d.days, riders: d.riders, revenue: d.revenue, races: d.races,
+    park: s.prestige.count + 1, year: s.year, days: d.days, riders: d.riders, revenue: d.revenue, races: d.races, awards: giveAwards(s),
   }
   s.content.yearbook = [page, ...s.content.yearbook].slice(0, KEEP)
   return page

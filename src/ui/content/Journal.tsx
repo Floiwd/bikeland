@@ -3,6 +3,7 @@ import { activeEffects } from '../../game/content/state'
 import type { GameState } from '../../game/state'
 import { eur } from '../format'
 import { contentImg, isPortrait } from './img'
+import { fr } from './text'
 import './content.css'
 
 export function Journal({ s }: { s: GameState }) {
@@ -38,7 +39,14 @@ export function Journal({ s }: { s: GameState }) {
             {book.map((p, i) => (
               <li key={i}>
                 <img className={isPortrait(p.img) ? 'portrait' : ''} src={contentImg(p.img)} alt="" loading="lazy" />
-                <div className="grow"><b>{p.title}</b><span>{p.text}</span><span className="muted small">{p.park > 1 ? `Parc n° ${p.park} · ` : ''}Saison {p.year} · {eur(p.revenue)} de recette</span></div>
+                <div className="grow"><b>{p.title}</b><span>{p.text}</span><span className="muted small">{p.park > 1 ? `Parc n° ${p.park} · ` : ''}Saison {p.year} · {eur(p.revenue)} de recette</span>
+                  {!!p.awards?.length && (
+                    <details className="awards">
+                      <summary>Les Casques d’or</summary>
+                      {p.awards.map((a, k) => <p key={k}><b>{a.prize}</b>{fr(`${a.winner}. ${a.word}`)}</p>)}
+                    </details>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

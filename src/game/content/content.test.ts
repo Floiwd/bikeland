@@ -26,6 +26,7 @@ import { riderAt, riderThought, thoughtsOf } from './thoughts'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
+import { AWARDS, PRIZES, giveAwards } from './awards'
 import { writePage } from './yearbook'
 import { markLabel, noteRecord, recordBoard, winningMark } from './records'
 import { GROUP_DILEMMAS } from './groupDilemmas'
@@ -918,5 +919,34 @@ describe('verso des cartes de l’album', () => {
       expect(back?.length, i.key).toBeGreaterThan(8)
       expect(back, i.key).not.toMatch(/undefined|, puis \./)
     }
+  })
+})
+
+describe('Casques d’or', () => {
+  it('quatre prix à chaque fois, même dans un parc tout neuf, et un palmarès qui change', () => {
+    const s = newGame()
+    const first = giveAwards(s)
+    expect(first).toHaveLength(AWARDS)
+    s.content.yearbook = [{} as never]
+    expect(giveAwards(s).map((a) => a.prize)).not.toEqual(first.map((a) => a.prize))
+  })
+  it('chaque prix a un lauréat dans une partie avancée, et un palmarès abîmé est retiré', () => {
+    const s = newGame()
+    s.pistes.lac.slots = ['virage', 'bosses', 'table', 'virage']
+    s.buildings.caisse.manager = true
+    s.content.counters['groupe:club'] = 2
+    s.content.flags.mascotte = true
+    s.stars.star1 = { visits: 2 }
+    s.content.records = { 'descente:lac': { value: 200, name: 'Inès', year: 1 } }
+    for (const p of PRIZES) {
+      const a = p(s)!
+      expect(Object.values(a).join(' ')).not.toMatch(/undefined|NaN/)
+      expect(a.winner.length).toBeGreaterThan(2)
+    }
+    s.totalDays = 20
+    const page = writePage(s, true)!
+    expect(deserialize(serialize(s))!.content.yearbook[0].awards).toEqual(page.awards)
+    page.awards = [null] as never
+    expect(deserialize(serialize(s))!.content.yearbook[0].awards).toBeUndefined()
   })
 })
