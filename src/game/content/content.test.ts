@@ -22,6 +22,7 @@ import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { writePage } from './yearbook'
 import { markLabel, noteRecord, recordBoard, winningMark } from './records'
+import { GROUP_DILEMMAS } from './groupDilemmas'
 import { STAR_DILEMMAS } from './starDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
 import { SEASON_THEMES, seasonTheme } from './seasons'
@@ -70,7 +71,7 @@ describe('décisions', () => {
       for (const c of d.choices) for (const o of [c.out, c.risk?.out]) if (o?.then) expect(dilemmaById(o.then[0]), o.then[0]).toBeTruthy()
     }
     const linked = new Set(DILEMMAS.flatMap((d) => d.choices.flatMap((c) => [c.out.then?.[0], c.risk?.out.then?.[0]])))
-    for (const d of DILEMMAS) if (d.followUp) expect(linked.has(d.id), d.id).toBe(true)
+    for (const d of DILEMMAS) if (d.followUp && !d.group) expect(linked.has(d.id), d.id).toBe(true)
   })
   it('chaque issue s’applique sans casser l’état', () => {
     for (const d of DILEMMAS) d.choices.forEach((c, i) => {
@@ -740,5 +741,15 @@ describe('courrier des groupes', () => {
     expect(s.content.journal.filter((j) => j.title.startsWith('Groupe fidèle'))).toHaveLength(1)
     expect(happyVisits(deserialize(serialize(s))!, 'club')).toBe(LOYAL_VISITS + 1)
     expect(mailbox(s).find((x) => x.group.id === 'club')!.read).toHaveLength(LOYAL_VISITS)
+  })
+  it('chaque groupe devenu fidèle revient avec sa proposition, trois jours plus tard', () => {
+    expect(GROUP_DILEMMAS.map((d) => [d.group, d.world?.[0]])).toEqual(GROUPS.map((g) => [g.id, g.world]))
+    const s = newGame()
+    s.totalDays = 30
+    for (let i = 0; i < LOYAL_VISITS + 2; i++) groupLetter(s, 'aines', true)
+    expect(s.content.followUps).toEqual([{ id: 'fidele-aines', day: 33 }])
+    s.totalDays = 33
+    planDilemma(s)
+    expect(s.content.dilemmaNext).toBe('fidele-aines')
   })
 })
