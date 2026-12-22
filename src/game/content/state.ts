@@ -46,7 +46,7 @@ export function mergeContent(data: unknown): ContentState {
     const v = (data as Record<string, unknown>)[k]
     if (v === undefined) continue
     if (b === null) { if (v === null || typeof v === 'string') out[k] = v }
-    else if (Array.isArray(b)) { if (Array.isArray(v)) out[k] = v }
+    else if (Array.isArray(b)) { if (Array.isArray(v)) out[k] = v.filter((x) => x && typeof x === 'object') }
     else if (typeof b === 'number') { if (typeof v === 'number' && Number.isFinite(v)) out[k] = v }
     else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = v
   }

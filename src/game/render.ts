@@ -553,14 +553,23 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   let soundT = 0
   sky.onThunder = () => sfx('thunder')
   // ---------- Boucle ----------
-  app.ticker.add((ticker) => {
+  // Une erreur d'affichage arrêterait la boucle de Pixi, donc toute la partie : on la signale et on continue.
+  const reported = new Set<string>()
+  const safely = (draw: () => void) => {
+    try { draw() } catch (err) {
+      const text = String(err)
+      if (!reported.has(text)) { reported.add(text); console.error(err) }
+    }
+  }
+  app.ticker.add((ticker) => safely(() => {
     const dt = ticker.deltaMS / 1000
     engine.update(dt)
     const s = engine.state
     if (drawnVersion !== engine.structVersion || drawnRace !== competToday(s)) {
       drawnRace = competToday(s)
+      drawnVersion = engine.structVersion // même si un dessin échoue, on ne recommence pas à chaque image
       if (juiceState !== s) { juiceState = s; juice.forget() }
-      drawPistes(); drawLots()
+      safely(drawPistes); safely(drawLots)
       juice.buildings(s, (id) => lotBodies[id])
     }
 
@@ -696,7 +705,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       g.position.set(x - dir * 15, y + 4)
     })
     for (; lamp < headlamps.length; lamp++) headlamps[lamp].visible = false
-  })
+  }))
 
   return () => {
     cam.destroy()
