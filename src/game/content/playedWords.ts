@@ -40,6 +40,11 @@ export const PLAYED: Record<PlayId | 'descente', Record<Mood, [string, string, s
     1: ['Deux objets reconnus. Le troisième, je l’ai mis au sec, il se remet.', 'Tu frottes au bon endroit. Pas toujours, mais au bon.', 'Il restait un peu d’eau dans ton seau. Turbo a pris un bain.'],
     2: ['Trois objets, trois noms. La boue n’a plus de secrets, la pauvre.', 'Avec un seul seau ! Moi, il m’en faut deux, et je triche.', 'J’ai rangé ton éponge à côté de la mienne. Voilà, c’est dit.'],
   },
+  musee: {
+    0: ['Tu as rangé 1903 après 1990. J’ai trouvé cela très moderne.', 'J’ai remis la frise dans l’ordre. Elle avait un peu le vertige.', 'Le passé est têtu. Toi aussi, je vous laisse vous entendre.'],
+    1: ['Deux dates sur trois. J’ai gardé la troisième pour demain, elle ne vieillira pas.', 'Une visiteuse t’a pris pour le guide. Je n’ai rien dit, j’écoutais.', 'Tu as hésité devant une date. C’est ainsi que l’on devient historien.'],
+    2: ['Trois dates, trois bonnes. J’ai rangé mon encyclopédie, elle était vexée.', 'J’ai voulu te piéger. Je n’avais plus de siècle en réserve.', 'Le grand-bi a grincé à ton départ. Chez lui, c’est un compliment.'],
+  },
 }
 const SPEAKER = {
   atelier: { who: STAFF.atelier!.name, img: 'gerants/atelier' },
@@ -47,6 +52,7 @@ const SPEAKER = {
   secours: { who: KEEPERS.secours!.name, img: 'histoires/secours' },
   photo: { who: STAFF.photo!.name, img: 'gerants/photo' },
   lavage: { who: STAFF.lavage!.name, img: 'gerants/lavage' },
+  musee: { who: STAFF.musee!.name, img: 'gerants/musee' },
   descente: { who: SHAPERS[WORLD_ID].name, img: 'shapers/' + WORLD_ID },
 }
 /** Un soir sur deux au plus, et chacun son tour parmi ce qui a été joué. */

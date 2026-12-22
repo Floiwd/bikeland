@@ -16,6 +16,7 @@ export function Games({ engine: e }: { engine: Engine }) {
     else if (g.id === 'atelier' || g.id === 'secours') e.openRepairs(g.id)
     else if (g.id === 'photo') e.openPhotos()
     else if (g.id === 'lavage') e.openMud()
+    else if (g.id === 'musee') e.openTimeline()
     else e.openOrders()
   }
   return (
