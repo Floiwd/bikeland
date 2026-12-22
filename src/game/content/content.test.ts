@@ -1,3 +1,4 @@
+import { CLUES, FINISH, OUTCOMES, canDescend, cleanDescents, descent, descents, finishDescent } from './descent'
 import { GESTURES, PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './gestures'
 import { BRAVOS } from './bravos'
 import { HOUSE_NAMES, houseName, houseStage, noteHouse } from './houseNames'
@@ -3481,5 +3482,26 @@ describe('ce que les riders disent du parc', () => {
     const s = newGame()
     const says = (id: number) => thoughtsOf(s, { id, kind: 'debutant', phase: 'toCaisse', needs: [], sat: 70 } as unknown as Rider).find((t) => say('toilettes').includes(t))
     expect(new Set([1, 2, 3, 4, 5].map(says)).size).toBe(5)
+  })
+  it('ta descente : un indice et trois allures par passage, une fois par jour, jugée sur la lecture', () => {
+    for (const st of Object.values(CLUES)) for (const l of st) { expect(new Set(l).size).toBe(5); for (const t of l) expect(t.length, t).toBeLessThanOrEqual(95) }
+    for (const l of [...Object.values(OUTCOMES), ...FINISH]) for (const t of l) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), id = PISTES[0].id
+    s.pistes[id].slots = s.pistes[id].slots.map(() => null)
+    expect(canDescend(s, id)).toBe(false)
+    s.pistes[id].slots = s.pistes[id].slots.map((_, i) => ['virage', 'bosses', 'table', 'racines'][i % 4])
+    const rights = new Set<number>()
+    for (let d = 1; d <= 30; d++) { s.totalDays = d; for (const p of descent(s, id)) rights.add(p.right) }
+    expect(rights.size).toBe(3)
+    s.totalDays = 5
+    const run = descent(s, id), gems = s.gems
+    expect(finishDescent(s, id, run.map(() => 7))).toBeNull()
+    const good = finishDescent(s, id, run.map((p) => p.right))!
+    expect(good.medal).toBe(0); expect(good.first).toBe(true); expect(good.time).toBeLessThan(good.shaper); expect(s.gems - gems).toBe(3)
+    expect(finishDescent(s, id, run.map((p) => p.right))).toBeNull()
+    s.totalDays = 6
+    const bad = finishDescent(s, id, descent(s, id).map((p) => (p.right ? 0 : 2)))!
+    expect(bad.medal).toBe(2); expect(bad.time).toBeGreaterThan(bad.shaper)
+    expect([descents(s), cleanDescents(s)]).toEqual([2, 1])
   })
 })

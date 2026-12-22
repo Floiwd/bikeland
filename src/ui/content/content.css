@@ -285,3 +285,11 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .guide dl { margin: 0 0 10px; } .guide dt { font-weight: 600; font-size: 14.5px; } .guide dd { margin: 0 0 8px; font-size: 14px; line-height: 1.35; }
 .project { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: #fffaf0; border: 2px solid #e2c48f; font-size: 14px; }
 .project .grow > * { display: block; margin-bottom: 3px; } .project.paid { opacity: .85; }
+
+/* la descente du patron */
+.descent-marks { display: flex; justify-content: center; gap: 6px; list-style: none; margin: 0 0 8px; padding: 0; }
+.descent-marks li { width: 42px; height: 42px; padding: 3px; border-radius: 12px; border: 2px solid #e2c48f; background: #fffaf0; box-sizing: border-box; }
+.descent-marks img { width: 100%; height: 100%; object-fit: contain; opacity: .55; }
+.descent-marks .now { border-color: #c8901c; background: #ffe9ad; } .descent-marks li[class] img { opacity: 1; }
+.descent-marks .juste { border-color: #5a9a3c; background: #e6f3d8; } .descent-marks .mou, .descent-marks .chaud { border-color: #d98a1f; background: #ffe9c9; } .descent-marks .arret, .descent-marks .chute { border-color: #c4472f; background: #fbdcd3; }
+.descent-times { display: flex; justify-content: center; gap: 22px; } .descent-times b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
