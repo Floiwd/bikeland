@@ -14,6 +14,9 @@ export interface SoundScene {
   /** personnes à pied à l'écran */
   people: number
   race: boolean
+  /** endroit regardé de près : concert, repas, feu de camp ou eau */
+  place: 'concert' | 'repas' | 'feu' | 'eau' | null
+  close: number
 }
 
 let ctx: AudioContext | null = null
@@ -21,7 +24,7 @@ let master: GainNode, sfxBus: GainNode, musicBus: GainNode, ambBus: GainNode, re
 let soundOn = localStorage.getItem('bikeland-sound') !== 'off'
 let musicOn = localStorage.getItem('bikeland-music') !== 'off'
 let night = false
-let scene: SoundScene = { weather: 'soleil', near: 0, riding: 0, people: 0, race: false }
+let scene: SoundScene = { weather: 'soleil', near: 0, riding: 0, people: 0, race: false, place: null, close: 0 }
 const SFX_VOL = 0.9, AMB_VOL = 0.6, MUSIC_VOL = 0.5
 
 export const isSoundOn = () => soundOn
@@ -222,7 +225,7 @@ function bed(kind: 'brown' | 'white', type: BiquadFilterType, freq: number, q = 
   src.start(0, Math.random() * 2)
   return g.gain
 }
-let beds: Record<'wind' | 'rain' | 'drops' | 'crowd' | 'tires', AudioParam> | null = null
+let beds: Record<'wind' | 'rain' | 'drops' | 'crowd' | 'tires' | 'water', AudioParam> | null = null
 function startAmbience() {
   const c = ctx!
   beds = {
@@ -231,6 +234,7 @@ function startAmbience() {
     drops: bed('brown', 'bandpass', 900),
     crowd: bed('brown', 'bandpass', 620, 1.1),
     tires: bed('brown', 'bandpass', 1500, 0.6),
+    water: bed('white', 'bandpass', 900, 0.5),
   }
   const lfo = c.createOscillator(); lfo.frequency.value = 0.07
   const lg = c.createGain(); lg.gain.value = 0.012
@@ -258,6 +262,18 @@ function startAmbience() {
     setTimeout(ticks, 700 + Math.random() * 1500)
   }
   ticks()
+  // tout près : vaisselle en terrasse, crépitement du feu
+  const around = () => {
+    const { place, close, near } = scene
+    const v = close * near
+    if (ctx && soundOn && ctx.state === 'running' && v > 0.05) {
+      const t = ctx.currentTime
+      if (place === 'repas') for (let i = 0; i < 1 + Math.random() * 3; i++) tone(2300 + Math.random() * 1900, t + i * (0.07 + Math.random() * 0.12), 0.14, 'triangle', 0.1 * v, ambBus)
+      if (place === 'feu') for (let i = 0; i < 5; i++) burst(t + Math.random() * 0.5, 0.02 + Math.random() * 0.03, 900 + Math.random() * 2600, 0.65 * v, { q: 2, bus: ambBus })
+    }
+    setTimeout(around, scene.place === 'feu' ? 420 : 500 + Math.random() * 1300)
+  }
+  around()
 }
 /** Trois chants différents : pinson, mésange, coucou lointain. */
 function birdsong(t: number) {
@@ -279,6 +295,8 @@ function mix() {
   set(beds.rain, rain * 0.075)
   set(beds.drops, rain * 0.16)
   set(beds.crowd, Math.min(0.32, people * 0.006) * (0.25 + near * 0.75) * (scene.race ? 1.6 : 1))
+  const { place, close } = scene
+  set(beds.water, place === 'eau' ? 0.2 * close * near : 0)
   set(beds.tires, Math.min(0.3, riding * 0.05) * near)
 }
 /** Appelé quelques fois par seconde par le rendu. */
@@ -406,6 +424,13 @@ function startMusic() {
       if (!night) burst(t, 0.045, 7000, pos % 2 ? 0.035 : 0.018, { type: 'highpass', bus: musicBus })
       if (!night && STYLE.feel === 'western' && (pos % 4 === 0 || pos % 4 === 3)) burst(t, 0.05, pos % 4 ? 900 : 700, 0.12, { q: 6, bus: musicBus }) // sabots au pas
       if (!night && STYLE.feel === 'tropical' && (pos === 3 || pos >= 6)) tone(pos === 7 ? 240 : 190, t, 0.16, 'sine', 0.16, musicBus, 130) // congas
+      // près de la scène, la batterie du groupe se joint à la musique
+      const drums = !race && scene.place === 'concert' ? scene.close * scene.near : 0
+      if (drums > 0.05) {
+        if (pos % 4 === 0) tone(105, t, 0.2, 'sine', 0.45 * drums, musicBus, 45)
+        if (pos % 4 === 2) burst(t, 0.13, 1700, 0.2 * drums, { bus: musicBus })
+        burst(t, 0.04, 8000, 0.07 * drums, { type: 'highpass', bus: musicBus })
+      }
       if (race) {
         if (pos % 4 === 0) tone(105, t, 0.2, 'sine', 0.4, musicBus, 45)
         if (pos % 4 === 2) burst(t, 0.12, 1700, 0.14, { bus: musicBus })
