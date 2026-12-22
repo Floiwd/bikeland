@@ -30,6 +30,7 @@ import { SeatingCall } from '../content/Seating'
 import { CampCall } from '../content/PitchCamp'
 import { SafesCall } from '../content/Safes'
 import { LockersCall } from '../content/Lockers'
+import { PanelsCall } from '../content/Panels'
 import { RepairsCall } from '../content/Repairs'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
@@ -74,6 +75,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       {id === 'camping' && <CampCall engine={e} />}
       {id === 'hebergement' && <SafesCall engine={e} />}
       {id === 'spa' && <LockersCall engine={e} />}
+      {id === 'solaire' && <PanelsCall engine={e} />}
       {id === 'glacier' && <FlavorCall engine={e} />}
       {id === 'lavage' && <MudCall engine={e} />}
       {(id === 'atelier' || id === 'secours') && <RepairsCall engine={e} id={id} />}

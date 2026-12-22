@@ -157,6 +157,7 @@ export const BRAVOS: Record<string, string> = {
   camps12: 'Douze couplets, un seul feu. Aristide te garde la place où la fumée ne va jamais.',
   coffres12: 'Douze coffres ouverts sans une égratignure. Archibald a changé le code du sien.',
   casiers12: 'Douze confidences, et tu n’as rien répété. Ondine t’a réservé le casier 1.',
+  panneaux12: 'Douze réglages. Le soleil a demandé ton prénom, Nestor le lui a donné.',
   parfums12: 'Douze parfums, douze sourires. Luigi a sonné la cloche du camion, longtemps.',
   serviettes24: 'Le mur est plein. On ne voit plus le menu, et personne ne s’en plaint.',
   surmesure6: 'Six excuses parfaites. Personne n’est jamais tombé, officiellement.',

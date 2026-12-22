@@ -62,6 +62,7 @@ import { DINNERS, dinnerTold } from './seating'
 import { VERSES, campsDone } from './pitchCamp'
 import { SAFES, safesOpened } from './safes'
 import { WHISPERS, lockersDone } from './lockers'
+import { STORED, panelsDone } from './panels'
 import { CRAVINGS, onMenu } from './flavors'
 import { KEEPSAKES, unearthed } from './capsule'
 import { EATERS, napkinUp } from './eaters'
@@ -179,6 +180,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'confidences', name: 'Les confidences du spa', found: (s, k) => lockersDone(s) > Number(k),
     note: 'Au spa, tous les trois jours, des casiers à remettre en ordre. Chaque séance vaut une confidence, à ne pas répéter.',
     items: WHISPERS.map((x, i) => ({ key: String(i), name: x.by, img: x.img, hint: 'Des casiers à ranger au spa', back: x.text })),
+  },
+  {
+    id: 'lumiere', name: 'De l’après-midi mis de côté', found: (s, k) => panelsDone(s) > Number(k),
+    note: 'À la centrale solaire, tous les trois jours, neuf panneaux à remettre au soleil. Chaque réglage dit à quoi la lumière a servi.',
+    items: STORED.map((x, i) => ({ key: String(i), name: x.title, img: x.img, hint: 'Des panneaux à régler à la centrale', back: x.text })),
   },
   {
     id: 'parfums', name: 'La carte de Luigi', found: (s, k) => onMenu(s, Number(k)),
