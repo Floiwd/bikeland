@@ -1,5 +1,5 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
-import { Application, Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
+import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
 import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
 import { loadTextures } from './assets'
@@ -28,6 +28,7 @@ const flat = (pts: { x: number; y: number }[]) => pts.flatMap((p) => [p.x, p.y])
 
 type SpriteKey = keyof typeof art.sprites
 const ART_SCALE = 0.5 // sprites dessinés à l'échelle du fond (×2)
+const FREE_LOT = 'terrain libre' // masqué sur les photos
 const CABLE_H = 38 // hauteur du câble du télésiège
 const CABLE_GAP = 11 // écart entre câble montant et descendant
 const SEAT_SCALE = 0.19
@@ -217,6 +218,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         // dalle libre : losange + panneau en bois
         const g = new Graphics()
         const w = 62, h = 32
+        c.label = FREE_LOT
         const locked = !st.owned && parkLevel(s) < def.level
         g.poly([0, -h, w, 0, 0, h, -w, 0]).fill({ color: st.owned ? 0xffe9a8 : 0xffffff, alpha: st.owned ? 0.35 : 0.15 })
           .stroke({ width: 2.5, color: st.owned ? 0xffd23f : 0xffffff, alpha: locked ? 0.4 : 0.9 })
@@ -566,6 +568,14 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   layout()
   app.renderer.on('resize', layout)
 
+  engine.photo = () => {
+    const hidden = [bubbles, floaters, slotsLayer, labels, ...lotViews.filter((c) => c.label === FREE_LOT)].filter((c) => c.visible)
+    for (const c of hidden) c.visible = false
+    try {
+      const z = world.scale.x, w = app.screen.width / z, h = app.screen.height / z
+      return app.renderer.extract.canvas({ target: world, frame: new Rectangle(-world.x / z, -world.y / z, w, h), resolution: Math.min(4, 1100 / w) }) as HTMLCanvasElement
+    } finally { for (const c of hidden) c.visible = true }
+  }
   engine.toScreen = (x, y) => ({ x: world.x + x * cam.zoom, y: world.y + y * cam.zoom })
 
   let lastFocus = 0

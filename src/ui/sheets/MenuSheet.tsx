@@ -10,6 +10,7 @@ import { APP_ICON, icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { bigText, setBigText } from '../textsize'
 import { SavePanel } from '../sheets/SavePanel'
+import { Postcard } from '../content/Postcard'
 import { ParkName } from '../content/ParkName'
 import { Mountains } from '../sheets/Mountains'
 
@@ -82,6 +83,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
         <div><b>{s.totalDays}</b><span>jours</span></div>
       </div>
       <ParkName />
+      <Postcard />
       <Mountains />
       <InstallCard />
       <h3 className="section">Réglages</h3>
