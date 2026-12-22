@@ -8,6 +8,7 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
+import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
 import { ELEMENT_MAX, MANAGER_MAX } from '../progress'
@@ -948,5 +949,19 @@ describe('Casques d’or', () => {
     expect(deserialize(serialize(s))!.content.yearbook[0].awards).toEqual(page.awards)
     page.awards = [null] as never
     expect(deserialize(serialize(s))!.content.yearbook[0].awards).toBeUndefined()
+  })
+})
+
+describe('mot laissé pendant l’absence', () => {
+  it('chaque gérant a trois mots, et seuls les gérants engagés écrivent', () => {
+    expect(Object.keys(NOTES).sort()).toEqual(Object.keys(STAFF).sort())
+    const all = Object.values(NOTES).flat()
+    expect(new Set(all).size).toBe(3 * Object.keys(NOTES).length)
+    const s = newGame()
+    expect(absenceNote(s, 600)).toBeNull()
+    s.buildings.caisse.manager = true
+    s.buildings.cafe.manager = true // engagé, mais le café n'est pas construit
+    const seen = new Set([0, 1, 2, 3.7].map((n) => absenceNote(s, n)!.text))
+    expect([...seen].sort()).toEqual([...NOTES.caisse!].sort())
   })
 })
