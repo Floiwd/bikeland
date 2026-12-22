@@ -59,6 +59,7 @@ import { CAMPAIGNS, launchCampaign, nextCampaign, runningCampaign } from './camp
 import { TILL_FINDS, tillFind } from './tillFinds'
 import { KEEPERS, keeperLine } from './keepers'
 import { MONTH_TALES, announceMonth, monthPull } from './months'
+import { LANDMARKS, landmarksSeen, placesOf, touchLandmark } from './landmarks'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3159,5 +3160,28 @@ describe('le mois qui commence', () => {
     const s = newGame()
     const told = (year: number) => { s.news.length = 0; s.year = year; for (s.day = 1; s.day <= 28; s.day++) announceMonth(s); return s.news.length }
     expect([told(1), told(2)]).toEqual([6, 7])
+  })
+})
+
+describe('toucher le paysage', () => {
+  it('chaque endroit peint a ses deux phrases', () => {
+    const all = Object.values(LANDMARKS).flat(2)
+    expect(new Set(all).size).toBe(all.length)
+    for (const w of ['alpes', 'canyon', 'ile'] as const) expect(LANDMARKS[w].length).toBe(placesOf(w).length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(120)
+  })
+  it('une gemme la première fois, puis une autre phrase, et rien ailleurs', () => {
+    const s = newGame()
+    const gems = s.gems, lake = placesOf()[0]
+    expect(touchLandmark(s, lake.x, lake.y)?.first).toBe(true)
+    expect(touchLandmark(s, lake.x, lake.y)?.first).toBe(false)
+    expect([s.gems - gems, landmarksSeen(s)]).toEqual([1, 1])
+    expect(touchLandmark(s, 9999, 9999)).toBeNull()
+  })
+  it('ne souffle pas la réponse de l’énigme du jour', () => {
+    const s = newGame()
+    s.xp = 1e6
+    const r = riddle(s)!
+    expect(touchLandmark(s, r.x, r.y)).toBeNull()
   })
 })
