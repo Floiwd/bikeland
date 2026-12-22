@@ -18,6 +18,7 @@ import { AUTOGRAPHS } from './content/autographs'
 import { answer, isAsking, question, type Question } from './content/askers'
 import { GROUP_PHOTO_GEMS, shootGroup } from './content/groupPhoto'
 import { lastPage } from './content/memoirs'
+import { rememberTalk } from './content/goodnights'
 import { DUO_GEMS, crossPaths } from './content/duos'
 import { claimRounds } from './content/rounds'
 import { talkRegular } from './content/regulars'
@@ -350,6 +351,7 @@ export class Engine {
     if (story) {
       haptic('success'); sfx('coin')
       const { who, chapter, gems } = story
+      rememberTalk(this.state, who.id)
       const duo = crossPaths(this.state, who.id)
       if (duo) this.state.news.unshift({ title: duo.title, text: `${duo.text} +${DUO_GEMS} gemmes.`, img: duo.img })
       this.state.news.unshift({ title: !chapter ? `${who.name} passe te voir` : `${who.name}, ${chapter < who.chapters.length ? `chapitre ${chapter}` : 'dernier chapitre'}`, text: `« ${story.text} » +${gems} gemme${gems > 1 ? 's' : ''}.${chapter < who.chapters.length ? '' : ' Son histoire est dans l’album.'}`, img: who.img })
