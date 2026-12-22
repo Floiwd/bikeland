@@ -839,6 +839,20 @@ describe('gazette', () => {
     expect(new Set(s.content.gazette.map((g) => g.ad)).size).toBe(12)
     expect(deserialize(serialize(s))!.content.gazette).toEqual(s.content.gazette)
   })
+  it('l’onglet Vie passe dans le journal, le livre d’or et les pensées, seulement quand c’est vrai', () => {
+    const s = played()
+    const possible = () => ANGLES.filter((x) => x.when(s, { days: 7, riders: 700, sat: 70, top: s.history[0], before: null })).map((x) => x.id)
+    const said = () => REVIEW_TEMPLATES.filter((x) => x.id.startsWith('v-') && x.when(s)).map((x) => x.id)
+    expect(possible().filter((x) => /^(fete|guide|tresor|eleve|faune|megaride)/.test(x))).toEqual([])
+    expect(said()).toEqual([])
+    const [m, r, cl] = PUBLICS[0].likes
+    Object.assign(s.content.counters, { 'fete:dernier': 1, 'fete:jour': 8, 'fete:joue:musique': m + 1, 'fete:joue:repas': r + 1, 'fete:joue:clou': cl + 1, 'tresor:pas': 2, 'tresor:jour': 7, 'eleve:cours': LESSONS, 'eleve:jour': 8, 'guide:jour': 7, 'guide:parc': 0, 'guide:note': 3 })
+    expect(possible()).toEqual(expect.arrayContaining(['fete', 'tresor', 'eleve', 'guide-haut']))
+    expect(said()).toEqual(['v-fete', 'v-pelles', 'v-suzon', 'v-guide'])
+    s.totalDays += 9 // une semaine plus tard, ce n'est plus une nouvelle
+    expect(possible()).not.toContain('fete')
+    expect(possible()).not.toContain('guide-haut')
+  })
   it('chaque une parle juste : aucun trou dans les textes', () => {
     const s = played()
     const w = { days: 7, riders: 700, sat: 70, top: s.history[0], before: { days: 7, riders: 400, sat: 60 } }
