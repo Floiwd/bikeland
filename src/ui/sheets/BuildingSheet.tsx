@@ -17,6 +17,7 @@ import { KEEPERS, keeperLine } from '../../game/content/keepers'
 import { OrdersCall } from '../content/Orders'
 import { MudCall } from '../content/Mud'
 import { TimelineCall } from '../content/Timeline'
+import { PumpCall } from '../content/Pump'
 import { PhotosCall } from '../content/Photos'
 import { RepairsCall } from '../content/Repairs'
 import { StaffCard } from '../content/StaffCard'
@@ -51,6 +52,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       {id === 'snack' && <OrdersCall engine={e} />}
       {id === 'photo' && <PhotosCall engine={e} />}
       {id === 'musee' && <TimelineCall engine={e} />}
+      {id === 'pumptrack' && <PumpCall engine={e} />}
       {id === 'lavage' && <MudCall engine={e} />}
       {(id === 'atelier' || id === 'secours') && <RepairsCall engine={e} id={id} />}
       {def.managerCost && !bs.manager && (

@@ -4,6 +4,7 @@ import { rivalsBeaten } from './content/rivals'
 import { bikesFixed } from './content/bikesFixed'
 import { ordersServed } from './content/ordersServed'
 import { mudWashed } from './content/mudWashed'
+import { pumpLaps } from './content/pumpLaps'
 import { datesPlaced } from './content/datesPlaced'
 import { photosTaken } from './content/photosTaken'
 import { landmarksSeen } from './content/landmarks'
@@ -144,6 +145,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'photos15', title: 'Réussis 15 photos au studio', progress: (s) => [Math.min(15, photosTaken(s)), 15], money: 40000, gems: 15 },
   { id: 'boue15', title: 'Reconnais 15 objets sous la boue, au lavage', progress: (s) => [Math.min(15, mudWashed(s)), 15], money: 25000, gems: 15 },
   { id: 'dates15', title: 'Range 15 dates sur la frise du musée', progress: (s) => [Math.min(15, datesPlaced(s)), 15], money: 50000, gems: 15 },
+  { id: 'rythme15', title: 'Réussis 15 tours en rythme au pumptrack', progress: (s) => [Math.min(15, pumpLaps(s)), 15], money: 25000, gems: 15 },
   { id: 'enquetes3', title: 'Résous 3 enquêtes d’Hippolyte', progress: counter('enquete:resolues', 3), money: 30000, gems: 15 },
   { id: 'accueil5', title: 'Réussis l’accueil parfait de 5 stars', progress: counter('accueil:amis', 5), money: 50000, gems: 20 },
   { id: 'tournee3', title: 'Remplis 3 cartes de tournée', progress: counter('tournee:cartes', 3), money: 50000, gems: 20 },

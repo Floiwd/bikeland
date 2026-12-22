@@ -29,6 +29,7 @@ import { LOCAL_CASES } from './mystery2'
 import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, lineUp, openCase, tickMystery } from './mystery'
 import { CASE_TALK, MISSED_TALK, NICKNAMES, SOLVED_TALK, caseBack, caseTalk, lastCase, nickname } from './detective'
 import { HOSTING, HOST_GEMS, HOST_TURNS, friends, host, hosting, isFriend } from './hosting'
+import { BUMPS, FROM, HOLLOWS, LAPS, LAP_NEED, PUMPED, PUMPERS, REACH, TO, finishPump, goodLaps, heightAt, pumpDone, pumpLaps, push, speedAt } from './pump'
 import { TOUR, TOUR_AFTER, TOUR_GEMS, TOUR_LAST_GEMS, TOUR_MIN, stampTour, tourCard, tourRead, toursDone } from './tour'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
@@ -1693,6 +1694,38 @@ describe('l’accueil des stars', () => {
   it('la bonne idée passe par les trois places', () => {
     const at = STARS.flatMap((x) => [12, 13, 14, 15].map((d) => { const s = day(x.id); s.totalDays = d; return hosting(s)!.order.indexOf(0) }))
     for (const i of [0, 1, 2]) expect(at.filter((x) => x === i).length).toBeGreaterThan(9)
+  })
+})
+
+describe('en rythme, au pumptrack', () => {
+  const all = Array.from({ length: HOLLOWS }, (_, i) => i + 1)
+  it('on pousse dans les creux, ni avant ni après, et un tour compte avec cinq creux sur six', () => {
+    expect(heightAt(3)).toBeCloseTo(0)
+    expect(heightAt(3.5)).toBeCloseTo(1)
+    for (const n of all) {
+      expect(push(n + REACH - 0.01, false)).toEqual({ n, say: 'bien' })
+      expect(push(n - 0.4, false)).toEqual({ n, say: 'tot' })
+      expect(push(n + 0.4, false)).toEqual({ n, say: 'tard' })
+    }
+    expect([push(0.2, false), push(HOLLOWS + 0.6, false)]).toEqual([null, null])
+    expect(goodLaps(all)).toEqual([true, true, true])
+    expect(goodLaps(all.slice(0, LAP_NEED))).toEqual([true, false, false])
+    expect(goodLaps([1, 1, 1, 1, 1, 1])).toEqual([false, false, false])
+    expect(HOLLOWS).toBe(LAPS * BUMPS)
+  })
+  it('une partie dure moins d’une demi-minute, et la version corsée va plus vite', () => {
+    const time = (hard: boolean) => { let x = FROM, t = 0; while (x < TO) { x += speedAt(x, hard) / 60; t += 1 / 60 } return t }
+    expect(time(false)).toBeLessThan(30)
+    expect(time(true)).toBeLessThan(time(false) * 0.8)
+  })
+  it('une fois par jour, seulement avec un pumptrack', () => {
+    const s = newGame()
+    expect(finishPump(s, all)).toBeNull()
+    Object.values(s.lots)[0].building = 'pumptrack'; Object.values(s.lots)[0].buildLeft = 0
+    expect(gamesToday(s).find((g) => g.id === 'pumptrack')).toMatchObject({ done: false })
+    expect(finishPump(s, all)).toMatchObject({ good: 3, gems: 3 })
+    expect([pumpLaps(s), pumpDone(s), finishPump(s, all)]).toEqual([3, true, null])
+    expect(new Set([...PUMPED.flat(), ...PUMPERS.map((x) => x.hello)]).size).toBe(PUMPED.flat().length + PUMPERS.length)
   })
 })
 
@@ -4036,7 +4069,7 @@ describe('ce que les riders disent du parc', () => {
   })
   it('le soir reparle de ce que l’on a joué dans la journée, selon le résultat', () => {
     const all = Object.values(PLAYED).flatMap((m) => Object.values(m).flat())
-    expect(new Set(all).size).toBe(63)
+    expect(new Set(all).size).toBe(72)
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(110)
     const s = newGame(), heard = new Set<string>()
     s.totalDays = 2

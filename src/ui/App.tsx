@@ -27,6 +27,7 @@ import { Orders } from './content/Orders'
 import { Mud } from './content/Mud'
 import { Photos } from './content/Photos'
 import { Timeline } from './content/Timeline'
+import { Pump } from './content/Pump'
 import { Repairs } from './content/Repairs'
 import { Decision } from './content/Decision'
 
@@ -63,6 +64,7 @@ export default function App() {
       {s.dayOver <= 0 && <Orders engine={e} />}
       {s.dayOver <= 0 && <Photos engine={e} />}
       {s.dayOver <= 0 && <Timeline engine={e} />}
+      {s.dayOver <= 0 && <Pump engine={e} />}
       {s.dayOver <= 0 && <Mud engine={e} />}
       <Tutorial />
       {free && s.dayOver <= 0 && !e.welcome && e.levelUp && <LevelUp up={e.levelUp} />}
