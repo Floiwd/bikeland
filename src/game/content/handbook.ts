@@ -30,6 +30,7 @@ export const HANDBOOK: HelpPage[] = [
   { id: 'gemmes', title: 'Gagner des gemmes', img: 'ico-gemme', rows: [
     ['Les objectifs et le défi du jour', 'Ils se prennent dans Objectifs, d’un geste.'],
     ['Le tour du parc', 'Gestion, Vie : la liste des rencontres du jour. Termine-la pour une récompense de plus.'],
+    ['Le projet du mois', 'Gestion, Bilan : un but pour quatre jours, différent chaque mois.'],
     ['L’album et les trophées', 'Ils se remplissent tout seuls. Pense à y passer.'],
     ['Les plaques et les clients', 'Chaque piste compte ses descentes, chaque service ses clients. Les grands nombres se fêtent le soir.'],
     ['Le fond du coffre', 'Une fois par jour, une récolte à la main cache une trouvaille.'],

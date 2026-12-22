@@ -1,4 +1,5 @@
 // Moteur : possède l'état, fait tourner la simulation, sauvegarde, et prévient l'interface.
+import { claimMonthGoal, monthGoal } from './content/monthGoals'
 import { upgradeTale } from './content/upgradeTales'
 import { touchLandmark } from './content/landmarks'
 import { tillFind } from './content/tillFinds'
@@ -502,6 +503,10 @@ export class Engine {
   claimRounds() {
     const gems = claimRounds(this.state)
     if (gems) { haptic('success'); sfx('coin'); this.showToast(`Tour du parc terminé : +${gems} gemmes${lastPage(this.state) ? ' et une page de mémoires' : ''}`); this.notify(); this.save() }
+  }
+  claimMonth() {
+    const done = monthGoal(this.state)?.done, gems = claimMonthGoal(this.state)
+    if (gems) { haptic('success'); sfx('coin'); this.showToast(`${done} +${gems} gemmes`); this.notify(); this.save() }
   }
   claimDaily() {
     if (claimDaily(this.state)) { haptic('success'); this.showToast(gesture('defi')); this.save() }

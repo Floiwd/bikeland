@@ -19,7 +19,7 @@ import { PODIUM_NOTES, podiumImg } from './podiums'
 import { CONTRACTS } from '../contracts'
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MAP, MONTHS, PISTES, REVENUE_BUILDINGS, STYLE, WEATHER, WORLDS } from '../data'
-import { deserialize, newGame, serialize } from '../state'
+import { deserialize, newGame, serialize, type GameState } from '../state'
 import * as sim from '../sim'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
@@ -63,6 +63,7 @@ import { LANDMARKS, landmarksSeen, placesOf, touchLandmark } from './landmarks'
 import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
 import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
 import { CREWS, crewNote } from './crewNotes'
+import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3237,5 +3238,59 @@ describe('noms de pistes dans les phrases des stars', () => {
       expect(t).not.toMatch(/LesMyrtilles ((a|est|me|se|va|fait|passe|demande|mérite|manque|tourne|plaît|grince|y) |[nms]’)/)
       expect(t).not.toMatch(/ (de|à|que) LesMyrtilles/)
     }
+  })
+})
+
+describe('le projet du mois', () => {
+  const next = (s: GameState) => { s.day += 4; s.totalDays += 4; startMonthGoal(s) }
+  it('se choisit une fois par mois, avance, puis se prend une seule fois', () => {
+    const s = newGame()
+    s.day = 1; startMonthGoal(s)
+    const first = monthGoal(s)!
+    expect(first.value).toBe(0)
+    startMonthGoal(s)
+    expect(monthGoal(s)).toEqual(first)
+    s.content.counters['projet-genre'] = MONTH_KINDS.findIndex((k) => k.id === 'course')
+    s.content.counters['projet-depart'] = s.stats.races; s.content.counters['projet-but'] = 1
+    expect(claimMonthGoal(s)).toBe(0)
+    s.stats.races++
+    expect(monthGoalReady(s)).toBe(true)
+    const gems = s.gems
+    expect(claimMonthGoal(s)).toBe(MONTH_GEMS)
+    expect(claimMonthGoal(s)).toBe(0)
+    expect(s.gems).toBe(gems + MONTH_GEMS)
+  })
+  it('un projet fini mais oublié est payé, et deux mois de suite diffèrent', () => {
+    const s = newGame()
+    s.stats.races = 1; s.stats.groups = 2; s.content.counters.tours = 1; s.content.counters['questions-bonnes'] = 1
+    startMonthGoal(s)
+    const seen = new Set<string>()
+    for (let m = 0; m < 40; m++) {
+      const was = monthGoal(s)!.id
+      seen.add(was)
+      if (s.day + 4 > 28) { s.day -= 28; s.year++ }
+      next(s)
+      expect(monthGoal(s)!.id).not.toBe(was)
+    }
+    expect(seen.size).toBe(MONTH_KINDS.length)
+    s.content.counters['projet-genre'] = 5; s.content.counters['projet-depart'] = s.stats.races; s.content.counters['projet-but'] = 1
+    s.stats.races++
+    const gems = s.gems
+    if (s.day + 4 > 28) { s.day -= 28; s.year++ }
+    next(s)
+    expect(s.gems).toBe(gems + MONTH_GEMS)
+  })
+  it('un parc terminé garde un projet faisable', () => {
+    const s = newGame()
+    for (const b of Object.values(BUILDINGS)) for (const u of b.upgrades) s.buildings[b.id].levels[u.id] = u.costs.length
+    for (const p of Object.values(s.pistes)) { p.slots = p.slots.map(() => 'virage'); p.lv = p.lv.map(() => 8) }
+    s.reputation = 50
+    for (let m = 0; m < 5; m++) { next(s); expect(monthGoal(s)!.id).toBe('visiteurs') }
+  })
+  it('une sauvegarde abîmée ou ancienne n’affiche rien', () => {
+    const s = newGame()
+    expect(monthGoal(s)).toBeNull()
+    s.content.counters['projet-genre'] = 99
+    expect(monthGoal(s)).toBeNull()
   })
 })

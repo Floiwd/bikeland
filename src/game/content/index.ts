@@ -1,4 +1,5 @@
 // Point d'entrée du contenu : appelé par la simulation au fil des journées.
+import { startMonthGoal } from './monthGoals'
 import { announceMonth } from './months'
 import { checkFeat } from './feats'
 import { EVENTS, WORLD_ID, type EventDef } from '../data'
@@ -74,6 +75,7 @@ export function contentStartDay(s: GameState) {
   announceGuide(s)
   const issue = writeGazette(s)
   if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title} » À lire dans Gestion, onglet Vie.`, img: issue.img })
+  startMonthGoal(s)
   announceMonth(s)
   const theme = seasonTheme(s)
   if (s.day === 1 && theme) {
