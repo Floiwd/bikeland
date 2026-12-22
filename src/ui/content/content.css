@@ -100,3 +100,8 @@ div.event-box { margin: 10px 0; }
 .gazette .rub { clear: both; margin-top: 9px; border-top: 1px solid #b9a884; padding-top: 7px; }
 .gazette .rub b { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 14.5px; }
 .gazette .rub p:last-child { margin: 0; }
+
+/* le mot du gérant */
+.staff-word { background: #fffaf0; border: 2px solid #e2c48f; border-radius: 14px; padding: 10px 14px; margin: 8px 0; font-size: 14.5px; line-height: 1.4; }
+.staff-word p { margin: 0 0 4px; }
+.staff-word summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }

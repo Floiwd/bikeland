@@ -8,7 +8,8 @@ import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
-import { ELEMENT_MAX } from '../progress'
+import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
+import { ELEMENT_MAX, MANAGER_MAX } from '../progress'
 import { VOICES, starReview } from './starReviews'
 import { MILESTONES, checkMilestones } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
@@ -841,5 +842,16 @@ describe('légendes des pistes', () => {
     expect(s.gems).toBe(gems + 3 * LEGEND_GEMS)
     p.slots = p.slots.map(() => null)
     expect(legendKnown(deserialize(serialize(s))!, 'lac')).toBe(4)
+  })
+})
+
+describe('gérants', () => {
+  it('chaque gérant a un nom et une histoire en quatre temps, racontée au fil des formations', () => {
+    expect(Object.keys(STAFF).sort()).toEqual(Object.values(BUILDINGS).filter((b) => b.managerCost).map((b) => b.id).sort())
+    expect(new Set(Object.values(STAFF).map((x) => x.name)).size).toBe(Object.keys(STAFF).length)
+    expect(new Set(Object.values(STAFF).flatMap((x) => x.lines)).size).toBe(4 * Object.keys(STAFF).length)
+    expect(STAFF_STEPS.at(-1)).toBeLessThanOrEqual(MANAGER_MAX)
+    expect([0, 1, 2, 5, 10].map((l) => staffLines('cafe', l).length)).toEqual([1, 1, 2, 3, 4])
+    expect([staffNext(0), staffNext(4), staffNext(10)]).toEqual([2, 5, undefined])
   })
 })
