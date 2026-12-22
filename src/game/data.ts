@@ -568,23 +568,31 @@ export const OFFLINE_MAX_SECONDS = 8 * 3600
 export const OFFLINE_EFFICIENCY = 0.05 // part d'une journée gagnée par tranche de 4 min hors ligne
 
 // ---------- Outils géométriques ----------
-export function pathLength(path: Pt[]): number {
-  let l = 0
-  for (let i = 1; i < path.length; i++) l += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y)
-  return l
+// Longueurs cumulées de chaque tracé, calculées une seule fois : la simulation interroge
+// ces tracés plusieurs fois par rider et par image.
+const cumCache = new WeakMap<Pt[], Float64Array>()
+function cumOf(path: Pt[]): Float64Array {
+  let c = cumCache.get(path)
+  if (c && c.length === path.length) return c
+  c = new Float64Array(path.length)
+  for (let i = 1; i < path.length; i++) c[i] = c[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y)
+  cumCache.set(path, c)
+  return c
 }
-export function pointAt(path: Pt[], dist: number): Pt {
-  if (dist <= 0) return path[0]
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1], b = path[i]
-    const seg = Math.hypot(b.x - a.x, b.y - a.y)
-    if (dist <= seg) {
-      const k = seg === 0 ? 0 : dist / seg
-      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }
-    }
-    dist -= seg
+/** Premier point i ≥ 1 dont la distance cumulée atteint dist (recherche dichotomique). */
+function segAt(c: Float64Array, dist: number): number {
+  let lo = 1, hi = c.length - 1
+  while (lo < hi) {
+    const m = (lo + hi) >> 1
+    if (c[m] >= dist) hi = m
+    else lo = m + 1
   }
-  return path[path.length - 1]
+  return lo
+}
+export const pathLength = (path: Pt[]): number => (path.length ? cumOf(path)[path.length - 1] : 0)
+export function pointAt(path: Pt[], dist: number): Pt {
+  const p = pointDirAt(path, dist)
+  return { x: p.x, y: p.y }
 }
 // autres montagnes : on remplace tracés, route de navette et sommet
 if (WART) {
@@ -613,18 +621,14 @@ export const ROAD_LEN = pathLength(ROAD)
 
 /** Point et direction unitaire à une distance donnée le long du tracé. */
 export function pointDirAt(path: Pt[], dist: number): { x: number; y: number; dx: number; dy: number } {
-  let d = Math.max(0, dist)
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1], b = path[i]
-    const seg = Math.hypot(b.x - a.x, b.y - a.y)
-    if (d <= seg || i === path.length - 1) {
-      const k = seg === 0 ? 0 : Math.min(1, d / seg)
-      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, dx: seg ? (b.x - a.x) / seg : 0, dy: seg ? (b.y - a.y) / seg : 1 }
-    }
-    d -= seg
-  }
-  const a = path[0]
-  return { x: a.x, y: a.y, dx: 0, dy: 1 }
+  if (path.length < 2) return { x: path[0].x, y: path[0].y, dx: 0, dy: 1 }
+  const cum = cumOf(path)
+  const d = Math.max(0, dist)
+  const i = segAt(cum, d)
+  const a = path[i - 1], b = path[i]
+  const seg = cum[i] - cum[i - 1]
+  const k = seg === 0 ? 0 : Math.min(1, (d - cum[i - 1]) / seg)
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, dx: seg ? (b.x - a.x) / seg : 0, dy: seg ? (b.y - a.y) / seg : 1 }
 }
 
 // ---------- Carte (limites de la caméra) ----------
