@@ -87,6 +87,7 @@ import { careDog, type Care } from './content/dog'
 import { planParty, type Slot } from './content/festival'
 import { dig, riddle } from './content/treasure'
 import { HINT_GAP, condense, upNext } from './content/digest'
+import { noteTold } from './content/quietDays'
 import { announce, cancelFeat } from './content/feats'
 import { sendReply } from './content/smallads'
 import { count } from './content/state'
@@ -261,6 +262,7 @@ export class Engine {
     const at = this.newsTimer <= 0 ? upNext(s.news, this.hintTimer <= 0) : -1
     if (at >= 0) {
       const [n] = s.news.splice(at, 1)
+      noteTold(s)
       if (n.hint) this.hintTimer = HINT_GAP
       this.banner = { ...n, id: Date.now() }
       this.newsTimer = 4.5
