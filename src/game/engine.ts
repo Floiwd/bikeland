@@ -21,7 +21,7 @@ import { greetDate, openGift } from './content/holidays'
 import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
 import { planParty, type Slot } from './content/festival'
-import { dig, hunt, riddle } from './content/treasure'
+import { dig, riddle } from './content/treasure'
 import { condense } from './content/digest'
 import { announce, cancelFeat } from './content/feats'
 import { sendReply } from './content/smallads'
@@ -258,7 +258,7 @@ export class Engine {
       return true
     }
     haptic('success'); sfx(r.chest ? 'level' : 'coin')
-    this.state.news.unshift({ title: r.chest ? 'Le trésor !' : `Trouvé : ${r.riddle.place.charAt(0).toLowerCase()}${r.riddle.place.slice(1)}`, text: `${r.chest ? hunt.end : r.riddle.page} +${r.gems} gemmes.`, img: r.chest ? 'tresor/coffre-' + WORLD_ID : 'tresor/boite' })
+    this.state.news.unshift({ title: r.chest ? 'Le trésor !' : `Trouvé : ${r.riddle.place.charAt(0).toLowerCase()}${r.riddle.place.slice(1)}`, text: `${r.chest ? r.chest.end : r.riddle.page} +${r.gems} gemmes.`, img: r.chest ? 'tresor/coffre-' + WORLD_ID : 'tresor/boite' })
     this.setHunting(false); this.save()
     return true
   }

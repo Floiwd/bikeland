@@ -33,7 +33,8 @@ import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } 
 import { AUTOGRAPHS, SIGN_GEMS, autographs, signPodium, signed } from './autographs'
 import places from '../saisons.json'
 import { PARTY_DAY, PARTY_GEMS, PUBLICS, SLOTS, nextPublic, partyReport, planParty, posters, preparing, programReady, tickParty } from './festival'
-import { CHEST_GEMS, CLUE_GEMS, HUNTS, TREASURE_KEY, announceTreasure, dig, hunt, riddle, treasureDone } from './treasure'
+import { SEQUELS } from './treasure2'
+import { CHEST_GEMS, CLUE_GEMS, HUNTS, SEQUEL_AFTER, sequel, secondClues, TREASURE_KEY, announceTreasure, dig, hunt, riddle, treasureDone } from './treasure'
 import { DIGEST, MAX_WAITING, condense } from './digest'
 import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
 import { PUPIL_SEEN } from './thoughts'
@@ -1506,7 +1507,7 @@ describe('la fête du parc', () => {
 describe('la carte au trésor', () => {
   const ready = () => { const s = newGame(); s.xp = 1e6; s.totalDays = 9; return s }
   it('chaque montagne a six énigmes dans la carte, loin des terrains, et ses dessins', () => {
-    for (const [w, h] of Object.entries(HUNTS)) {
+    for (const [w, h] of [...Object.entries(HUNTS), ...Object.entries(SEQUELS)]) {
       expect(h.riddles).toHaveLength(6)
       for (const r of h.riddles) {
         expect(r.x > MAP.x + 20 && r.x < MAP.x + MAP.w - 20 && r.y > MAP.y + 20 && r.y < MAP.y + MAP.h - 20, r.place).toBe(true)
@@ -1515,7 +1516,7 @@ describe('la carte au trésor', () => {
       }
       for (const k of [w, 'coffre-' + w, 'carte', 'boite', 'pelle']) expect(files.has(`/public/art/tresor/${k}.png`), k).toBe(true)
     }
-    for (const r of hunt.riddles) for (const l of LOTS) expect(Math.hypot(l.x - r.x, l.y - r.y), `${r.place} / ${l.id}`).toBeGreaterThan(60)
+    for (const r of [...hunt.riddles, ...sequel.riddles]) for (const l of LOTS) expect(Math.hypot(l.x - r.x, l.y - r.y), `${r.place} / ${l.id}`).toBeGreaterThan(60)
   })
   it('une énigme par jour, le chaud et le froid, puis le coffre et son souvenir', () => {
     expect(riddle(newGame())).toBeNull()
@@ -1532,6 +1533,27 @@ describe('la carte au trésor', () => {
     expect(treasureDone(s)).toBe(true)
     expect(hasSouvenir(s, TREASURE_KEY)).toBe(true)
     expect(s.gems - gems).toBe((hunt.riddles.length - 1) * CLUE_GEMS + CHEST_GEMS)
+  })
+  it('trois jours après le coffre, une deuxième carte, sans rejouer la première', () => {
+    const s = ready()
+    for (const r of hunt.riddles) { s.totalDays++; dig(s, r.x, r.y, null) }
+    s.news = []
+    const gems = s.gems
+    announceTreasure(s)
+    expect(s.news).toHaveLength(0)
+    s.totalDays += SEQUEL_AFTER
+    announceTreasure(s); announceTreasure(s)
+    expect(s.news).toHaveLength(1)
+    for (const r of sequel.riddles) {
+      expect(riddle(s)).toBe(r)
+      expect(dig(s, r.x, r.y, null)).toMatchObject({ found: true })
+      expect(riddle(s)).toBeNull()
+      s.totalDays++
+    }
+    expect(riddle(s)).toBeNull()
+    expect(secondClues(s)).toBe(6)
+    expect(treasureDone(s)).toBe(true)
+    expect(s.gems - gems).toBe(5 * CLUE_GEMS + CHEST_GEMS)
   })
   it('la carte s’annonce une seule fois', () => {
     const s = ready(), n = s.news.length
