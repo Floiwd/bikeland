@@ -53,7 +53,7 @@ export class Crowd {
       else p.slots.forEach((frac, i) => {
         if (!JUMPS.includes(st.slots[i] ?? '')) return
         const seed = i * 7 + p.id.length * 31
-        for (let n = 0; n < 1 + Math.floor(hash(seed) * 2); n++) at(len * frac + 14 + n * 9, hash(seed + 5) < 0.5 ? 1 : -1, 19 + n * 3, seed + n)
+        for (let n = 0; n < 1 + Math.floor(hash(seed) * 2); n++) at(len * frac + 14 + n * 17, hash(seed + 5) < 0.5 ? 1 : -1, 19 + n * 3, seed + n)
       })
     }
   }

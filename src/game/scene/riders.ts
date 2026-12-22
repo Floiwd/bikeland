@@ -192,7 +192,7 @@ export class RidersLayer {
       v.body.y = -v.h
       // le soleil est en haut à gauche : l'ombre s'éloigne en bas à droite quand le rider décolle
       v.shadow.position.set(1.5 + v.h * 0.45, v.h * 0.3)
-      const sh = (ON_FOOT.has(r.phase) ? 0.2 : 0.42) * shadow * (1 - Math.min(0.45, v.h / 60))
+      const sh = (ON_FOOT.has(r.phase) ? 0.2 : 0.34) * shadow * (1 - Math.min(0.45, v.h / 60))
       v.shadow.scale.set(sh)
       v.c.position.set(v.x, v.y)
       v.c.alpha = v.alpha

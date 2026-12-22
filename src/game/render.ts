@@ -119,8 +119,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const chantierBars: { g: Graphics; lotId: string; total: number }[] = []
   function drawLots() {
     for (const c of lotViews.splice(0)) c.destroy({ children: true, context: true })
+<<<<<<< HEAD
     labels.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
     for (const g of windowGlows.splice(0)) g.destroy()
+=======
+>>>>>>> origin/main
     chantierBars.length = 0
     const s = engine.state
     for (const def of LOTS) {
@@ -326,7 +329,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
     for (const sp of overlaySprites.splice(0)) sp.destroy()
     for (const sp of lampSprites.splice(0)) sp.destroy()
+<<<<<<< HEAD
     for (const g of glowLayer.children.filter((c) => !headlamps.includes(c as Sprite) && !windowGlows.includes(c as Sprite))) g.destroy()
+=======
+    glowLayer.removeChildren().forEach((c) => c.destroy())
+>>>>>>> origin/main
     // décor de course le jour d'une compétition
     if (s.competition && !s.competition.done && s.competition.day === s.totalDays) {
       const def = PISTES.find((p) => p.id === s.competition!.pisteId)!
