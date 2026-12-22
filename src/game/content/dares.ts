@@ -1,5 +1,7 @@
 // Le défi du jour vient de quelqu'un : Papi Roger parie, Marcel tient les comptes.
 import type { GameState } from '../state'
+import { MORE_DARES } from './dares2'
+import { inTurn } from './returning'
 
 /** Par défi : deux façons de le lancer (une par passage), puis le mot de Roger quand c'est gagné. */
 export const DARES: Record<string, { dare: [string, string]; win: string }> = {
@@ -32,5 +34,6 @@ const num = (n: unknown) => (Number.isFinite(n) ? (n as number) : 0)
 export const rogerSays = (s: GameState) => {
   const d = s.daily && DARES[s.daily.id]
   if (!d) return null
-  return s.daily!.done ? d.win : d.dare[Math.floor(num(s.totalDays) / 7) % 2]
+  const more = MORE_DARES[s.daily!.id], week = Math.floor(num(s.totalDays) / 7) // le même mot toute la journée
+  return s.daily!.done ? inTurn([d.win, ...more.win], week) : inTurn([...d.dare, ...more.dare], week)
 }

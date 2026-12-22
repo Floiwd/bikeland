@@ -24,6 +24,7 @@ import { TROPHY_TITLES, trophyTitle } from './trophyTitles'
 import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
 import { DARES, rogerSays } from './dares'
+import { MORE_DARES } from './dares2'
 import { SHAPERS, shaperWord, trailMood } from './shapers'
 import { SEEN_HERE, seenHere } from './seenHere'
 import { RANKS, newRank, rankOf } from './ranks'
@@ -139,6 +140,7 @@ import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
 import { ELEMENT_MAX, GEM_PERKS, MANAGER_MAX, TALENTS, TROPHIES } from '../progress'
 import { VOICES, starReview } from './starReviews'
+import { MORE_VOICES } from './starReviews2'
 import { MILESTONES, checkMilestones, milestoneImg } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
 import { CHRONICLES_3 } from './chronicles3'
@@ -908,6 +910,17 @@ describe('avis des stars et visiteurs mémorables', () => {
       expect(starReview(s, id).good).toBe(false)
     }
   })
+  it('une star ne redit jamais sa phrase de la visite d’avant', () => {
+    expect(Object.keys(MORE_VOICES).sort()).toEqual(Object.keys(VOICES).sort())
+    const s = newGame()
+    s.pistes.lac.cond = 20
+    for (const { id } of STARS) for (let i = 0, last = ''; i < 12; i++) {
+      const { text } = starReview(s, id)
+      expect(text).not.toBe(last)
+      expect(text).not.toContain('{p}')
+      s.stars[id] = { visits: i + 1, review: last = text, day: i }
+    }
+  })
   it('un cap de visiteurs est fêté une seule fois, sans rattrapage en rafale', () => {
     const s = newGame()
     s.stats.riders = 12000
@@ -1446,6 +1459,12 @@ describe('portraits des gérants', () => {
     expect(DARES.riders.dare).toContain(rogerSays(s))
     s.daily.done = true
     expect(rogerSays(s)).toBe(DARES.riders.win)
+    const said = (done: boolean) => new Set([0, 7, 14, 21].map((d) => { s.totalDays = d; s.daily!.done = done; return rogerSays(s) })).size
+    expect([said(false), said(true)]).toEqual([4, 3])
+    expect(Object.keys(MORE_DARES).sort()).toEqual(Object.keys(DARES).sort())
+    const all = [...Object.values(DARES).flatMap((d) => [...d.dare, d.win]), ...Object.values(MORE_DARES).flatMap((d) => [...d.dare, ...d.win])]
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(115)
   })
   it('terrains : un lieu-dit et une histoire par terrain, sur chaque montagne', () => {
     const lots = LOTS.filter((l) => !l.initial)
@@ -3332,11 +3351,12 @@ describe('le mot de l’équipe d’entretien', () => {
 
 describe('noms de pistes dans les phrases des stars', () => {
   it('un nom pluriel ou choisi par le joueur ne casse aucun accord', () => {
-    for (const v of Object.values(VOICES)) for (const line of [...v.worn, ...v.great, ...v.good, ...v.meh, ...v.combo]) {
-      const t = line('LesMyrtilles', 'Ligne')
+    const check = (t: string) => {
       expect(t).not.toMatch(/LesMyrtilles ((a|est|me|se|va|fait|passe|demande|mérite|manque|tourne|plaît|grince|y) |[nms]’)/)
       expect(t).not.toMatch(/ (de|à|que) LesMyrtilles/)
     }
+    for (const v of Object.values(VOICES)) for (const line of [...v.worn, ...v.great, ...v.good, ...v.meh, ...v.combo]) check(line('LesMyrtilles', 'Ligne'))
+    for (const v of Object.values(MORE_VOICES)) for (const t of [...v.worn, ...v.great, ...v.good, v.meh]) { expect(t.split('{p}').length, t).toBe(2); check(t.replace('{p}', 'LesMyrtilles')) }
   })
 })
 
