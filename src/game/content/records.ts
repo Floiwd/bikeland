@@ -11,7 +11,7 @@ export const RECORD_GEMS = 3
 const judged = (format: FormatId) => format === 'slopestyle'
 
 const BASE: Record<Level, number> = { verte: 265, bleue: 228, rouge: 204, noire: 187 } // secondes, du départ à l'arrivée
-const PACE: Partial<Record<FormatId, number>> = { enduro: 1.9, xc: 2.6, relais: 3.4, fourcross: 0.38, nocturne: 0.55, classique: 1.35 }
+const PACE: Partial<Record<FormatId, number>> = { enduro: 1.9, xc: 2.6, relais: 3.4, fourcross: 0.38, nocturne: 0.55, classique: 1.35, eliminatoire: 0.45, epoque: 1.7, duo: 1.25, gadoue: 1.8 }
 
 /** Résultat du vainqueur : la piste, ses qualités, l'affiche de la course et un peu de forme du jour. */
 export function winningMark(s: GameState, pisteId: string, format: string | undefined, winner: Pro, tier: number, rnd: () => number = Math.random): number {
@@ -48,7 +48,7 @@ export function noteRecord(s: GameState, pisteId: string, format: string | undef
   count(s, 'records')
   const piste = PISTES.find((p) => p.id === pisteId)!.name
   const star = teamRider(winner.name)
-  addJournal(s, `Record battu : ${piste}`, `${winner.name} signe ${label} en ${formatOf(f).name.toLowerCase()}. L’ancienne marque, ${markLabel(f, old.value)}, appartenait à ${old.name === winner.name ? 'la même personne' : old.name}.`, star ? 'portraits/' + star.id : 'ico-trophee-or')
+  addJournal(s, `Record battu : ${piste}`, `${winner.name} signe ${label} (${formatOf(f).name}). L’ancienne marque, ${markLabel(f, old.value)}, appartenait à ${old.name === winner.name ? 'la même personne' : old.name}.`, star ? 'portraits/' + star.id : 'ico-trophee-or')
   return `Record battu : ${label}, contre ${markLabel(f, old.value)} ! +${RECORD_GEMS} gemmes.`
 }
 

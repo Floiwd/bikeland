@@ -72,7 +72,7 @@ import { STAR_DILEMMAS } from './starDilemmas'
 import { THEME_DILEMMAS } from './themeDilemmas'
 import { SEASON_THEMES, seasonTheme } from './seasons'
 import { TEAM, parkTeam } from './team'
-import { FORMATS, PROS, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
+import { FORMATS, PROS, SCENES, announceFormat, formatOpen, nextFormat, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
 import { OBJECTIVES } from '../objectives'
 import { DAILIES, checkDaily } from '../daily'
 
@@ -577,6 +577,27 @@ describe('formats et récits de course', () => {
       for (const p of order.slice(0, 3)) expect(text).toContain(p.name)
       expect(text).not.toContain('undefined')
     }
+  })
+  it('quatre formats se gagnent en organisant des courses, et chacun aime son tracé', () => {
+    const s = newGame()
+    const id = PISTES.find((p) => p.level === 'bleue')!.id
+    s.pistes[id].open = true
+    expect(FORMATS.filter((f) => formatOpen(s, f))).toHaveLength(8)
+    expect(raceAllowed(s, id, 'gadoue')).toMatch('15 courses')
+    let news = 0
+    for (let n = 1; n <= 16; n++) { s.content.counters.races = n; s.news = []; announceFormat(s); news += s.news.length; for (const x of s.news) expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true) }
+    expect(news).toBe(4)
+    expect(nextFormat(s)).toBeNull()
+    expect(raceAllowed(s, id, 'gadoue')).toBeNull()
+    const n = s.pistes[id].slots.length
+    const fit = (list: string[], f: string) => { s.pistes[id].slots = list.slice(0, n) as never; return courseFit(s, id, f) }
+    const jumps = Array(n).fill('table')
+    expect(fit(['table', 'table', 'virage', 'virage'], 'duo')).toBeGreaterThan(fit(jumps, 'duo') + 0.2)
+    expect(fit(['virage', 'racines', 'baleine', 'passerelle'], 'epoque')).toBeGreaterThan(fit(jumps, 'epoque') + 0.4)
+    expect(fit(['virage', 'racines', 'table', 'table'], 'eliminatoire')).toBeGreaterThan(fit(jumps, 'eliminatoire') + 0.2)
+    s.pistes[id].cond = 20
+    expect(courseFit(s, id, 'gadoue')).toBeCloseTo(0.8)
+    for (const f of FORMATS) expect(SCENES[f.id]).toHaveLength(3)
   })
   it('les nouveaux formats récompensent le bon tracé', () => {
     const s = newGame()

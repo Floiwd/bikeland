@@ -23,7 +23,7 @@ import { firstDays } from './content/firstdays'
 import { settleProno } from './content/pronos'
 import { LIVE_END, bellThanks, finalOrder, startFinal } from './content/raceLive'
 import { proFace, signPodium } from './content/autographs'
-import { closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
+import { announceFormat, closeSeason, courseFit, fitPrize, formatOf, raceAllowed, recordRace, runRace } from './content/races'
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
 import { themeDemand, themeSat, themeWear } from './content/seasons'
@@ -223,6 +223,7 @@ function finishCompetition(s: GameState) {
   s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: 'competition' })
   if (prono) s.news.push({ ...prono, img: 'histoires/roger' })
   const call = phoneCall(s, order)
+  announceFormat(s)
   if (call) s.news.push({ ...call, img: proFace(s.content.championship.sponsored!) ?? 'competition', minor: true })
   signPodium(s, [a, b, d])
 }
