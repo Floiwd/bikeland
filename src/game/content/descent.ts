@@ -1,6 +1,7 @@
 // « Ta descente » : une fois par jour, le patron descend sa propre piste. À chaque élément, un indice dit quelle allure choisir.
 import { PISTES, STYLE, WORLD_ID, type Style } from '../data'
 import type { GameState } from '../state'
+import { AUTOGRAPHS } from './autographs'
 import { ENCOUNTERS, type Encounter } from './encounters'
 import { RIDDLES } from './ideas'
 import { RIVAL_GEMS, beat, rivalToday, type RivalToday } from './rivals'
@@ -76,6 +77,17 @@ export const pilotRank = (s: GameState, id: string) => PILOT.filter(([at]) => cl
 export const descentDone = (s: GameState) => s.content.counters[DAY] === s.totalDays
 
 /** `meet` : une rencontre a ses propres réponses, sans allure. */
+/** La descente du jour, pour ceux qui en parlent. */
+export function lastDescent(s: GameState): { medal: 0 | 1 | 2; piste: string } | null {
+  const p = PISTES[num(s, 'descente-piste')], medal = num(s, 'descente-medaille')
+  return descentDone(s) && p && medal <= 2 ? { medal: medal as 0 | 1 | 2, piste: p.name } : null
+}
+/** Le dernier champion battu, s'il l'a été dans la semaine. */
+export function freshWin(s: GameState): string | null {
+  const day = s.content.counters['champion-battu']
+  return Number.isFinite(day) && s.totalDays >= day && s.totalDays - day <= 7 ? (AUTOGRAPHS[num(s, 'champion-qui')]?.name ?? null) : null
+}
+
 export interface Passage { meet?: Encounter; img: string; name: string; clue: string; lines: [string, string, string]; right: number }
 /** Hasard stable : la même piste, le même jour, pose les mêmes passages. */
 const pick = (n: number, size: number) => { const x = Math.sin(n * 12.9898) * 43758.5453; return Math.min(size - 1, Math.floor((x - Math.floor(x)) * size)) }
@@ -121,6 +133,7 @@ export function finishDescent(s: GameState, id: string, choices: number[], run =
   const c = s.content.counters, name = SHAPERS[WORLD_ID].name
   c[DAY] = s.totalDays
   c['descente-n'] = descents(s) + 1
+  c['descente-medaille'] = medal; c['descente-piste'] = t
   const first = medal === 0 && !cleanOn(s, id)
   if (medal === 0) c['descente-or:' + id] = cleanOn(s, id) + 1
   run.forEach((p, i) => { if (p.meet && all[i] === 'juste') c['rencontre:' + p.meet.img] = num(s, 'rencontre:' + p.meet.img) + 1 })
@@ -128,7 +141,7 @@ export function finishDescent(s: GameState, id: string, choices: number[], run =
   // une seule hésitation suffit à laisser la victoire au shaper ; un champion a sa propre marge
   const won = lost < (rival?.margin ?? 1.2)
   s.gems += DESCENT_GEMS[medal]
-  if (rival && won) beat(s, rival.id)
+  if (rival && won) { beat(s, rival.id); c['champion-battu'] = s.totalDays; c['champion-qui'] = AUTOGRAPHS.findIndex((a) => a.id === rival.id) }
   const gems = DESCENT_GEMS[medal] + (rival && won ? RIVAL_GEMS : 0)
   const words = FINISH[medal], text = rival ? `${rival.name.split(' ')[0]} : « ${won ? rival.beaten : rival.wins} »` : words[Math.abs(s.totalDays) % words.length].replaceAll('{shaper}', name)
   if (first) addJournal(s, `Première descente sans faute : ${PISTES[t].name}`, `Le patron a battu le temps de ${name}. ${name} demande à voir la vidéo.`, 'shapers/' + WORLD_ID)

@@ -4,6 +4,7 @@ import { starDef } from '../events'
 import { eventDef, expectedRiders, monthIndex } from '../sim'
 import type { GameState, Rider } from '../state'
 import { from } from './crowdLines'
+import { lastDescent } from './descent'
 
 /** `{x}` : le nom de l'événement, toujours entre guillemets. */
 export const EVENT_TALK = [
@@ -18,6 +19,12 @@ export const STAR_SEEN = [
   'J’ai pris la même ligne que {x}. Trois minutes plus tard, et en deux morceaux.',
   'Quelqu’un a vu {x} ? Je demande pour un ami. L’ami, c’est moi.',
   'J’ai roulé dans la trace de {x}. Je ne laverai plus jamais mes pneus.',
+]
+/** Après « Ta descente » : sans faute, presque, à revoir. `{x}` : le nom de la piste. */
+export const BOSS_TALK: [string[], string[], string[]] = [
+  ['C’est toi qui viens de passer sur « {x} » ? J’ai cru à un coup de vent.', 'Le patron roule mieux que moi. J’ai demandé un remboursement, pour la forme.', 'J’ai essayé ta ligne sur « {x} ». Elle est très bien. Moi, moins.', 'On t’a chronométré sur « {x} ». Le chronomètre a demandé une pause.', 'Tu montres la ligne, on montre les bleus. C’est équitable.', 'Je t’ai vu descendre. Depuis, je me tiens plus droit sur le vélo.'],
+  ['Pas mal, ta descente ! J’ai applaudi, mais j’avais mes gros gants.', 'Sur « {x} », tu as hésité au même endroit que moi. Je me sens moins seul.', 'Belle descente, patron. On a tous vu la petite frayeur. On ne dira rien.', 'Tu as presque battu le temps. Presque, c’est mon mot préféré.', 'Je t’ai suivi sur « {x} ». Enfin, du regard.', 'Jolie ligne ! La prochaine fois, respire. Nous aussi, on respirera.'],
+  ['C’était toi, le bruit sur « {x} » ? On a cru à une livraison.', 'Tu as laissé un gant sur « {x} ». Et un peu de fierté, juste à côté.', 'Un patron qui tombe, ça met tout le monde à l’aise. Merci.', 'J’ai vu ta descente. Je me suis inscrit pour la suivante, au premier rang.', 'Tu as de la terre, là. Et là. En fait, je te dirai où tu n’en as pas.', 'Sur « {x} », on t’a rebaptisé. C’est affectueux. C’est long, aussi.'],
 ]
 export const BUSY = [
   'Il y a tellement de monde que j’ai retrouvé un ancien voisin.',
@@ -75,6 +82,8 @@ export function dayTalk(s: GameState, r: Pick<Rider, 'id'>): string[] {
   const ev = eventDef(s), came = s.today.riders, usual = expectedRiders(s)
   if (ev) out.push(from(EVENT_TALK, r)[0].replace('{x}', ev.name))
   if (s.starToday) out.push(from(STAR_SEEN, r)[0].replace('{x}', starDef(s.starToday).name))
+  const boss = lastDescent(s)
+  if (boss) out.push(from(BOSS_TALK[boss.medal], r)[0].replace('{x}', boss.piste))
   if (s.time >= 12 * 60 && s.time < 14 * 60) out.push(from(NOON, r)[0])
   if (s.riders.length >= 40) out.push(from(BUSY, r)[0])
   else if (s.time >= 13 * 60 && usual >= 10 && came < usual * 0.4) out.push(from(QUIET, r)[0])

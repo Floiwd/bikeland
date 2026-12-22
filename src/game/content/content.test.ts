@@ -1,7 +1,7 @@
 import { AUTOGRAPHS as RACERS } from './autographs'
 import { RIVALS, RIVAL_EVERY, isBeaten, rivalToday, rivalsBeaten } from './rivals'
 import { ENCOUNTERS } from './encounters'
-import { CLUES, FINISH, OUTCOMES, PILOT, hasMet, pilotRank, canDescend, cleanDescents, descent, descents, finishDescent } from './descent'
+import { CLUES, FINISH, OUTCOMES, PILOT, hasMet, pilotRank, canDescend, cleanDescents, descent, descents, finishDescent, freshWin, lastDescent } from './descent'
 import { GESTURES, PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './gestures'
 import { BRAVOS } from './bravos'
 import { HOUSE_NAMES, houseName, houseStage, noteHouse } from './houseNames'
@@ -69,7 +69,7 @@ import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
 import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
 import { CREWS, crewNote } from './crewNotes'
 import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
-import { BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
+import { BOSS_TALK, BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
 import { LOYAL_WORDS } from './loyalWords'
 import { STAR_RETURNS, starAgain, starArrives } from './starReturns'
 import { CROWNS, crownAhead, crownWords } from './crowns'
@@ -3355,7 +3355,7 @@ describe('les riders parlent de leur journée', () => {
     expect(heard.some((t) => NOON.includes(t))).toBe(true)
     expect(heard.join()).not.toMatch(/\{x\}|undefined/)
     for (const m of Object.values(MONTH_TALK)) expect(m).toHaveLength(7)
-    for (const t of [...EVENT_TALK, ...STAR_SEEN, ...BUSY, ...QUIET, ...NOON, ...Object.values(MONTH_TALK).flat()]) expect(t.length, t).toBeLessThanOrEqual(100)
+    for (const t of [...EVENT_TALK, ...STAR_SEEN, ...BUSY, ...QUIET, ...NOON, ...BOSS_TALK.flat(), ...Object.values(MONTH_TALK).flat()]) expect(t.length, t).toBeLessThanOrEqual(100)
   })
 })
 
@@ -3537,6 +3537,9 @@ describe('ce que les riders disent du parc', () => {
       if (r) { expect(isBeaten(s, r.id)).toBe(true); expect(end.text).toContain(r.beaten) }
     }
     expect(rivalsBeaten(s)).toBe(RACERS.length)
+    expect(freshWin(s)).toBe(RACERS[s.content.counters['champion-qui']].name)
+    expect(lastDescent(s)).toEqual({ medal: 0, piste: PISTES[0].name })
+    expect(ANGLES.find((a) => a.id === 'patron-champion')!.when(s, null as never)).toBe(true)
     s.totalDays = 60
     const lost = finishDescent(s, id, descent(s, id).map((p) => (p.right ? 0 : 2)))!
     expect(lost.won).toBe(false); expect(lost.time).toBeGreaterThan(lost.shaper)
