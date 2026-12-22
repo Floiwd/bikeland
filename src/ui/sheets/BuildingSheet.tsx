@@ -28,6 +28,7 @@ import { PhotosCall } from '../content/Photos'
 import { FlavorCall } from '../content/Flavors'
 import { SeatingCall } from '../content/Seating'
 import { CampCall } from '../content/PitchCamp'
+import { SafesCall } from '../content/Safes'
 import { RepairsCall } from '../content/Repairs'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
@@ -70,6 +71,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       {id === 'tyrolienne' && <ParcelCall engine={e} />}
       {id === 'resto' && <SeatingCall engine={e} />}
       {id === 'camping' && <CampCall engine={e} />}
+      {id === 'hebergement' && <SafesCall engine={e} />}
       {id === 'glacier' && <FlavorCall engine={e} />}
       {id === 'lavage' && <MudCall engine={e} />}
       {(id === 'atelier' || id === 'secours') && <RepairsCall engine={e} id={id} />}
