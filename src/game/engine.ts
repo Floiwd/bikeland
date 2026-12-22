@@ -66,6 +66,7 @@ import { finishChapter, type Chapter } from './content/stories'
 import { findItem } from './content/lostfound'
 import { bury, digUp } from './content/capsule'
 import { serveFlavor } from './content/flavors'
+import { trySafe } from './content/safes'
 import { pitchCamp } from './content/pitchCamp'
 import { seatDinner } from './content/seating'
 import { finishQuiz } from './content/paperQuiz'
@@ -722,6 +723,7 @@ export class Engine {
   seatDinner(plan: number[]) { const r = seatDinner(this.state, plan); if (r) { haptic(r.ok ? 'success' : 'light'); sfx(r.ok ? 'level' : 'tap'); this.notify(); this.save() } return r }
   /** Rien tant que le camp n'est pas juste. */
   pitchCamp(tents: number[]) { const r = pitchCamp(this.state, tents); if (r) { haptic('success'); sfx('level'); this.notify(); this.save() } return r }
+  trySafe(guess: number[]) { const r = trySafe(this.state, guess); if (r) { haptic(r.open ? 'success' : 'light'); sfx(r.open ? 'level' : 'tap'); this.notify(); this.save() } return r }
   serveFlavor(picks: number[]) { const r = serveFlavor(this.state, picks); if (r) { haptic(r.yes ? 'success' : 'light'); sfx(r.yes ? 'level' : 'tap'); this.notify(); this.save() } return r }
   buryCapsule(i: number) { const r = bury(this.state, i); if (r) { haptic('success'); sfx('build'); this.notify(); this.save() } return r }
   digCapsule() { const r = digUp(this.state); if (r) { haptic('success'); sfx('level'); this.notify(); this.save() } return r }

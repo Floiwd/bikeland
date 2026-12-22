@@ -60,6 +60,7 @@ import { ALL_ITEMS, LOST_ITEMS, RETURN_GEMS, isFound, isReturned, isThanked } fr
 import { THANKS } from './thanks'
 import { DINNERS, dinnerTold } from './seating'
 import { VERSES, campsDone } from './pitchCamp'
+import { SAFES, safesOpened } from './safes'
 import { CRAVINGS, onMenu } from './flavors'
 import { KEEPSAKES, unearthed } from './capsule'
 import { EATERS, napkinUp } from './eaters'
@@ -167,6 +168,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'chansons', name: 'Le livre de chansons', found: (s, k) => campsDone(s) > Number(k),
     note: 'Au camping, tous les trois jours, un camp à monter. Chaque camp réussi ajoute un couplet au livre d’Aristide.',
     items: VERSES.map((x, i) => ({ key: String(i), name: x.by, img: x.img, hint: 'Un camp à monter au camping', back: `${x.lines.join(' ')} ${x.tale}` })),
+  },
+  {
+    id: 'coffres', name: 'Les coffres du Bellevue', found: (s, k) => safesOpened(s) > Number(k),
+    note: 'À l’hôtel, tous les quatre jours, un coffre du vieux palace à ouvrir. Dedans, ce que quelqu’un y a laissé.',
+    items: SAFES.map((x, i) => ({ key: String(i), name: x.item, img: x.img, hint: 'Un coffre à ouvrir à l’hôtel', back: `Chambre ${x.room}. ${x.text}` })),
   },
   {
     id: 'parfums', name: 'La carte de Luigi', found: (s, k) => onMenu(s, Number(k)),

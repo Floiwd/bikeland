@@ -30,6 +30,7 @@ import { CAPSULE_DAYS, CAPSULE_GEMS, KEEPSAKES, announceCapsule, bury, capsuleWa
 import { CRAVINGS, FLAVOR_GEMS, FLAVOR_REST, LAYERS, LUIGI_NO, craving, flavorWait, menuCount, serveFlavor, taste } from './flavors'
 import { DINNERS, DINNER_GEMS, DINNER_REST, SEATS, TABLE_WISHES, dinnerCount, dinnerNow, seatDinner, solutions, sulking, tableWait } from './seating'
 import { CAMP_GEMS, CAMP_REST, SMALL_CAMPS, VERSES, campNow, campSolutions, campWait, campsDone, pitchCamp, touching } from './pitchCamp'
+import { CODES, DIALS, SAFES, SAFE_FAST, SAFE_GEMS, SAFE_REST, SIGNS, codeNow, compare, guesses, safeWait, safesOpened, trySafe } from './safes'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -1687,6 +1688,36 @@ describe('portraits des gérants', () => {
       s.totalDays += CAMP_REST
     }
     expect(seen.size).toBeGreaterThan(35)
+  })
+  it('les coffres du Bellevue : les essais restent dans la partie, et un bon raisonnement suffit presque toujours', () => {
+    expect(CODES.length).toBe(360)
+    expect(compare([0, 1, 2, 3], [0, 2, 1, 5])).toEqual({ here: 1, else: 2 })
+    expect(new Set(SAFES.map((x) => x.room)).size).toBe(SAFES.length)
+    for (const x of SAFES) { expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true); expect(x.text.length, x.text).toBeLessThanOrEqual(125); for (const t of [x.item, x.text]) expect(t).not.toMatch(/['"]/) }
+    for (const x of SIGNS) expect(files.has(`/public/art/ui/${x.img}.png`), x.img).toBe(true)
+    const s = newGame(), lot = Object.values(s.lots)[0], codes = new Set<string>()
+    s.totalDays = 9
+    expect(trySafe(s, codeNow(s))).toBeNull() // pas d'hôtel
+    lot.building = 'hebergement'; lot.buildLeft = 0
+    expect([trySafe(s, [0, 0, 1, 2]), trySafe(s, [0, 1, 2])]).toEqual([null, null])
+    let fast = 0
+    for (let k = 0; k < 60; k++) {
+      const code = codeNow(s), gems = s.gems
+      codes.add(code.join())
+      let left = CODES, r: ReturnType<typeof trySafe> = null
+      for (let n = 0; n < 12 && !r?.open; n++) { // qui ne joue que des combinaisons encore possibles
+        const g = left[Math.floor(left.length / 2)]
+        r = trySafe(s, g)!
+        if (!r.open) { expect(guesses(s).at(-1)).toEqual(g); expect(trySafe(s, g)).toBeNull(); const seen = compare(code, g); left = left.filter((c) => c !== g && compare(c, g).here === seen.here && compare(c, g).else === seen.else) }
+      }
+      expect(r!.tries).toBeLessThanOrEqual(8); expect(r!.first).toBe(k < SAFES.length)
+      if (r!.tries <= SAFE_FAST) fast++
+      expect([s.gems - gems, guesses(s), safeWait(s), safesOpened(s)]).toEqual([r!.tries <= SAFE_FAST ? SAFE_GEMS.fast : SAFE_GEMS.slow, [], SAFE_REST, k + 1])
+      s.totalDays += SAFE_REST
+    }
+    expect(codes.size).toBe(60); expect(fast).toBeGreaterThan(30)
+    s.content.counters['coffre-e0'] = 9999 // une sauvegarde abîmée ne bloque rien
+    expect(guesses(s)).toEqual([]); expect(codeNow(s).length).toBe(DIALS)
   })
   it('le parfum du mois : chaque envie a une solution, jamais évidente, et le parfum réussi reste à la carte', () => {
     const all = LAYERS[0].list.flatMap((_, a) => LAYERS[1].list.flatMap((_, b) => LAYERS[2].list.map((_, c) => [a, b, c])))
