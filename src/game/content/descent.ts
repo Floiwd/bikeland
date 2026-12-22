@@ -9,7 +9,7 @@ import { RIDDLES } from './ideas'
 import { RIVAL_GEMS, beat, rivalToday, type RivalToday } from './rivals'
 import { SHAPERS } from './shapers'
 import { addJournal } from './state'
-import { tip } from './tips'
+import { tip, tipWords } from './tips'
 
 /** Trois allures par style, de la plus douce à la plus vive. */
 export const LINES: Record<Style, [string, string, string]> = {
@@ -59,7 +59,7 @@ FINISH.forEach((l, i) => l.push(...MORE_FINISH[i]))
 export function inviteDescent(s: GameState) {
   if (s.totalDays < 2 || descents(s)) return
   const p = PISTES.find((x) => canDescend(s, x.id))
-  if (p && tip(s, 'descente')) s.news.push({ title: 'Et si tu descendais ?', text: `Ton vélo t’attend au départ. Dans Pistes, ouvre la fiche « ${p.name} » et touche « Rouler ».`, img: 'shapers/' + WORLD_ID, hint: true })
+  if (p && tip(s, 'descente')) s.news.push({ ...tipWords(s, 'descente', p.name), img: 'shapers/' + WORLD_ID, hint: true })
 }
 export const DESCENT_GEMS = [3, 2, 1]
 export const DESCENT_MAX = 5 // passages, pour rester sous la minute

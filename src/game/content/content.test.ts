@@ -141,7 +141,7 @@ import { LOYAL_WORDS } from './loyalWords'
 import { MORE_LOYAL } from './loyalWords2'
 import { STAR_RETURNS, starAgain, starArrives } from './starReturns'
 import { CROWNS, crownAhead, crownWords } from './crowns'
-import { TIP_MAX, tip } from './tips'
+import { TIP_MAX, TIP_WORDS, tip, tipWords } from './tips'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3205,6 +3205,18 @@ describe('annonces du soir', () => {
   it('jusqu’à trois annonces, rien ne change', () => {
     const list = [n('a'), n('b', true), n('c')]
     expect(condense(list)).toBe(list)
+  })
+  it('un même conseil change de mots à chaque rappel', () => {
+    const all = Object.values(TIP_WORDS).flat(2)
+    expect(new Set(all).size).toBe(all.length)
+    for (const x of all) expect(x).not.toMatch(/['"]/)
+    for (const id of Object.keys(TIP_WORDS)) {
+      const s = newGame(), said: string[] = []
+      while (tip(s, id)) said.push(tipWords(s, id, 'Une piste').text)
+      expect(new Set(said).size, id).toBe(TIP_MAX)
+      expect(said.join(), id).not.toContain('{x}')
+    }
+    expect(TIP_WORDS.descente.every(([, x]) => x.includes('« {x} »'))).toBe(true)
   })
   it('une découverte n’est jamais réduite à un titre, et laisse passer le reste en attendant son tour', () => {
     const h = (title: string) => ({ ...n(title), hint: true })

@@ -108,7 +108,7 @@ export function welcomeRegular(s: GameState, r: Rider) {
   r.needs = []
   r.rents = false
   r.runsLeft = 12
-  if (!chaptersOf(s, who.id) && tip(s, 'habitue-' + who.id, 2)) s.news.push({ title: `Un visage à connaître : ${who.name}`, text: `${who.who}. Cherche le cœur au-dessus de sa tête et touche son vélo.`, img: who.img, minor: true })
+  if (!chaptersOf(s, who.id) && tip(s, 'habitue-' + who.id, 2)) s.news.push({ title: `Un visage à connaître : ${who.name}`, text: `${who.who}. Cherche le cœur au-dessus de sa tête et touche son vélo.`, img: who.img, hint: true })
 }
 export const isRegular = (s: GameState, r: Rider) => !!r.regular && regularToday(s)?.id === r.regular
 export const regularName = (id: string) => REGULARS.find((x) => x.id === id)!.name

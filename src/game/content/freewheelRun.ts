@@ -4,7 +4,7 @@ import { AUTOGRAPHS } from './autographs'
 import { DOZER_KINDS, keepJumps } from './wheelJumps'
 import { hills, withDozers, type Bike, type Line } from './freewheel'
 import { PISTES, STYLE, WORLD_ID, elementById, type Level, type Weather } from '../data'
-import { tip } from './tips'
+import { tip, tipWords } from './tips'
 
 export const PASS_GEMS = 2 // la première fois que l'on dépasse une photo
 /** Du plus facile au plus loin. `say` : ce que le champion a écrit au dos de sa photo. Tout coureur de dédicaces doit y être (testé). */
@@ -120,5 +120,5 @@ export function finishRide(s: GameState, id: string, distance: number): WheelEnd
 /** Les premiers matins, pour qui n'a jamais essayé. */
 export function inviteWheel(s: GameState) {
   if (s.totalDays < 1 || s.totalDays % 2 === 0 || wheelRuns(s)) return
-  if (tip(s, 'roue')) s.news.push({ title: 'La pente est à toi', text: 'Une minute de descente, sans pédaler, autant de fois que tu veux : Gestion, onglet Vie, « Roue libre ».', img: 'virage', hint: true })
+  if (tip(s, 'roue')) s.news.push({ ...tipWords(s, 'roue'), img: 'virage', hint: true })
 }
