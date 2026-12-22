@@ -23,6 +23,7 @@ import { dig, hunt, riddle } from './content/treasure'
 import { condense } from './content/digest'
 import { teach } from './content/pupils'
 import { setTraining } from './content/coach'
+import { applyTrailNames, nameTrail } from './content/trailnames'
 import { setProno } from './content/pronos'
 import { EXCUSES, EXCUSE_GEMS, excusesHeard, fallenAt, hearExcuse } from './content/excuses'
 import { counterPloy, ployOf } from './content/ploys'
@@ -45,7 +46,10 @@ export type Selection =
 type Listener = () => void
 
 export class Engine {
-  state: GameState
+  private current!: GameState
+  get state(): GameState { return this.current }
+  /** Toute partie chargée, restaurée ou neuve passe par ici : les pistes prennent les noms qu'elle contient. */
+  set state(s: GameState) { this.current = s; applyTrailNames(s) }
   speed = 1
   paused = false
   selection: Selection = null
@@ -216,6 +220,13 @@ export class Engine {
   showToast(text: string) {
     this.toast = { text, id: Date.now() }
     this.notify()
+  }
+  nameTrail(id: string, name: string): boolean {
+    if (!nameTrail(this.state, id, name)) { haptic('light'); sfx('error'); this.showToast('Une autre piste porte déjà ce nom'); return false }
+    haptic('success'); sfx('build')
+    this.structVersion++
+    this.notify(); this.save()
+    return true
   }
   nameParc(name: string) { setParkName(this.state, name); this.notify(); this.save() }
   private greeted = { id: 0, turn: 0 }

@@ -17,6 +17,7 @@ import { STYLES, TRAIN_AGAIN, TRAIN_FULL, VOICES as PRO_VOICES, lastWord, phoneC
 import { EXCUSES, EXCUSE_DAILY, excusesHeard, fallenAt, hasStory, hearExcuse } from './excuses'
 import { PLOYS, counterPloy, ployOf } from './ploys'
 import { BANTER, BANTER_EVERY, overhear, overheard } from './banter'
+import { TRAIL_IDEAS, applyTrailNames, nameTrail, originalName, trailIdea } from './trailnames'
 import { PRONO_FIELD, PRONO_WIN, favourites, myProno, pronoScore, rogerProno, setProno, settleProno } from './pronos'
 import { CARES, TRICKS, TRICK_GEMS, careDog, dogBond, dogMood, learned, scheduleDog } from './dog'
 import { CARD_EVERY, CARD_GEMS, HEIRS, LAST_CARD_GEMS, formerParks, tickCards } from './heirs'
@@ -1752,5 +1753,34 @@ describe('surpris à la pause', () => {
     expect(heard.length).toBeGreaterThan(5)
     expect(heard.at(-1)).toBe(first)
     for (const b of heard) for (const id of b.who) expect(s.buildings[id].manager).toBe(true)
+  })
+})
+
+describe('nom des pistes', () => {
+  it('une piste rebaptisée garde son nom après une sauvegarde, et retrouve le sien si on l’efface', () => {
+    const s = newGame(), p = PISTES[0], first = p.name
+    expect(nameTrail(s, p.id, '  La «Fondue»  ')).toBe(true)
+    expect(p.name).toBe('La Fondue')
+    applyTrailNames(newGame())
+    expect(p.name).toBe(first)
+    applyTrailNames(deserialize(serialize(s))!)
+    expect(p.name).toBe('La Fondue')
+    expect(nameTrail(s, PISTES[1].id, 'la fondue')).toBe(false)
+    expect(nameTrail(s, PISTES[1].id, first)).toBe(false)
+    expect(nameTrail(s, 'inconnue', 'Test')).toBe(false)
+    expect(nameTrail(s, p.id, ' ')).toBe(true)
+    expect(p.name).toBe(originalName(p.id))
+    expect(s.content.pisteNames).toEqual({})
+  })
+  it('une sauvegarde abîmée ne casse pas les noms', () => {
+    const s = newGame()
+    s.content.pisteNames = { [PISTES[0].id]: 12, [PISTES[1].id]: '   ', autre: 'Oui' } as never
+    applyTrailNames(deserialize(serialize(s))!)
+    for (const p of PISTES) expect(p.name).toBe(originalName(p.id))
+  })
+  it('les idées tiennent sur le panneau', () => {
+    expect(new Set(TRAIL_IDEAS).size).toBe(TRAIL_IDEAS.length)
+    for (const n of TRAIL_IDEAS) expect(cleanName(n)).toBe(n)
+    expect(TRAIL_IDEAS).toContain(trailIdea())
   })
 })
