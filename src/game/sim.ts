@@ -812,7 +812,7 @@ export function tick(s: GameState, dt: number) {
   // --- rider star du jour (11 h) ---
   if (s.starToday && s.time >= 11 * 60 && s.stars[s.starToday]?.day !== s.totalDays) {
     const id = s.starToday
-    s.stars[id] = { ...(s.stars[id] ?? { visits: 0 }), day: s.totalDays }
+    s.stars[id] = { ...(s.stars[id] ?? { visits: 0 }), day: s.totalDays, here: true } // « here » disparaît avec son avis
     const r = spawnRider(s, 'confirme')
     r.star = id
     r.skin = starDef(id).sprite ?? id

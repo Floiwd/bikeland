@@ -43,8 +43,25 @@ export function GameCanvas() {
           <b>BikeLand</b>
           <div className="loadbar"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>
           <Warmup />
+          <SlowNetwork key={progress} />
         </div>
       )}
+    </>
+  )
+}
+
+/** Rien de nouveau depuis 20 s : le jeu réessaie tout seul, et le joueur peut aussi relancer. */
+function SlowNetwork() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 20_000)
+    return () => clearTimeout(t)
+  }, [])
+  if (!slow) return null
+  return (
+    <>
+      <span>La connexion est lente, le chargement continue…</span>
+      <button className="btn gold" style={{ width: 'auto' }} onClick={() => location.reload()}>Réessayer</button>
     </>
   )
 }

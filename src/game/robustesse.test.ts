@@ -141,6 +141,20 @@ describe('rechargement', () => {
     checkSane(s)
   })
 
+  it('recharger pendant la visite d’une star ne fait pas perdre son avis', () => {
+    let s = newGame()
+    s.starToday = 'star1'
+    while (s.time < 11.5 * 60) sim.tick(s, 0.1)
+    expect(s.riders.some((r) => r.star)).toBe(true)
+    s = deserialize(serialize(s))!
+    runDay(s)
+    expect(s.stars.star1.visits).toBe(1)
+    expect(s.stars.star1.review).toBeTruthy()
+    s = deserialize(serialize(s))!
+    expect(s.stars.star1.visits).toBe(1)
+    expect(s.stars.star1.day).toBe(1) // visite terminée : elle ne revient pas
+  })
+
   it('n’importe quel champ abîmé ou absent : la partie se charge et la journée se termine', () => {
     const played = newGame()
     played.money = 1e6
