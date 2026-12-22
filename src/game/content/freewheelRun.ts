@@ -3,7 +3,7 @@ import type { GameState } from '../state'
 import { AUTOGRAPHS } from './autographs'
 import { DOZER_KINDS, keepJumps } from './wheelJumps'
 import { hills, withDozers, type Bike, type Line } from './freewheel'
-import { PISTES, STYLE, WORLD_ID, elementById, type Level } from '../data'
+import { PISTES, STYLE, WORLD_ID, elementById, type Level, type Weather } from '../data'
 import { tip } from './tips'
 
 export const PASS_GEMS = 2 // la première fois que l'on dépasse une photo
@@ -45,6 +45,14 @@ export const WHEEL_WORDS: { from: number; lines: string[] }[] = [
 /** Le relief du jour, sur cette montagne. */
 export const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 export const slopeToday = (day: number) => withDozers(hills(day, WORLD_ID), day, DOZER_KINDS)
+
+/** Ce que le temps change sur la pente, dit au joueur (inWeather dans freewheel.ts). */
+export const SKY_SAYS: Record<Weather, string> = {
+  soleil: 'Grand soleil : chaque rayon attrapé retarde la nuit de deux secondes et demie.',
+  nuageux: 'Le vent est dans le dos : la vitesse retombe moins vite.',
+  pluie: 'La terre est souple : on se pose mieux, on roule un peu moins vite.',
+  orage: 'Ça souffle par en dessous : doigt levé, les sauts durent plus longtemps.',
+}
 
 /** Le défi du jour : un seul par jour, de plus en plus relevé à mesure que l'on en réussit. */
 export type Feat = Pick<Bike, 'clean' | 'longest' | 'best' | 'sun' | 'over'> & { distance: number }

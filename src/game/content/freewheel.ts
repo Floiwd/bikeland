@@ -1,7 +1,7 @@
 // « Roue libre » : une minute de descente sans pédaler, autant de fois que l'on veut. On pèse de tout son poids dans les descentes,
 // on s'allège dans les montées, et le vélo s'envole. Ici, seulement la physique : rien n'y touche à la sauvegarde (freewheelRun.ts).
 
-import type { Style, WorldId } from '../data'
+import type { Style, Weather, WorldId } from '../data'
 
 export const RUN_TIME = 60 // secondes avant la nuit
 export const METER = 25 // pixels par mètre
@@ -66,9 +66,9 @@ export function slopeAt(h: Hills, x: number): number {
   return t < 0 || t > 1 ? 0 : ((h.ys[i + 1] - h.ys[i]) * Math.PI * Math.sin(Math.PI * t)) / (2 * w)
 }
 
-/** Ce qui change d'un élève à l'autre : le poids quand il appuie, la légèreté en l'air, la marge d'une réception parfaite, le temps en plus, et s'il garde sa série en se posant à peu près. */
-export interface Knack { heavy: number; float: number; clean: number; day: number; reach: number; steady: boolean }
-export const PLAIN: Knack = { heavy: HEAVY, float: 1, clean: CLEAN, day: 0, reach: SUN_REACH, steady: false }
+/** Ce qui change d'un élève à l'autre : le poids quand il appuie, la légèreté en l'air, la marge d'une réception parfaite, le temps en plus, et s'il garde sa série en se posant à peu près ; puis ce que le temps du jour y ajoute : le vent, les soleils, la terre. */
+export interface Knack { heavy: number; float: number; clean: number; day: number; reach: number; steady: boolean; drag: number; sun: number; soft: number }
+export const PLAIN: Knack = { heavy: HEAVY, float: 1, clean: CLEAN, day: 0, reach: SUN_REACH, steady: false, drag: 1, sun: SUN_TIME, soft: 1 }
 export const KNACKS = {
   suzon: { ...PLAIN, float: 0.72, heavy: 2.65 },
   bastien: { ...PLAIN, heavy: 2.85, clean: 0.2 },
@@ -77,12 +77,20 @@ export const KNACKS = {
   honorine: { ...PLAIN, day: 3, reach: 120, heavy: 2.2 },
 } satisfies Record<string, Knack>
 
+/** Le temps qu'il fait au parc, sur la pente du jour. */
+export const inWeather = (k: Knack, w: Weather): Knack => ({ ...k, ...{
+  soleil: { sun: SUN_TIME + 0.5 },
+  nuageux: { drag: 0.92 },
+  pluie: { soft: 1.6, drag: 1.04, clean: k.clean + 0.12 },
+  orage: { float: k.float * 0.85 },
+}[w] })
+
 export type Landing = 'parfait' | 'bien' | 'dur'
 /** `vx`, `vy` : la vitesse ; `air` : secondes depuis l'envol ; `row` : réceptions parfaites de suite. */
 export interface Bike { x: number; y: number; vx: number; vy: number; flying: boolean; air: number; row: number; time: number; clean: number; longest: number; best: number; sun: number; seen: number; mark: number; knack: Knack; met: number; over: number[] } // met : animaux croisés ; over : ceux que l'on a sautés ; sun : rayons attrapés ; seen : le prochain à croiser ; mark : éléments de piste passés ; best : la plus longue série de réceptions parfaites
 export const start = (h: Hills, knack: Knack = PLAIN): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0, sun: 0, seen: 0, mark: 0, knack, met: 0, over: [] })
 /** Secondes avant la nuit. */
-export const daylight = (b: Bike) => Math.max(0, RUN_TIME + b.knack.day + b.sun * SUN_TIME - b.time)
+export const daylight = (b: Bike) => Math.max(0, RUN_TIME + b.knack.day + b.sun * b.knack.sun - b.time)
 const shove = (b: Bike, push: number) => { const v = Math.max(1, Math.hypot(b.vx, b.vy)), k = Math.max(SLOW, Math.min(FAST, v + push)) / v; b.vx *= k; b.vy *= k }
 /** Un pas de temps. Rend la réception, s'il y en a eu une vraie. */
 export function step(h: Hills, b: Bike, heavy: boolean): Landing | null {
@@ -100,7 +108,7 @@ function roll(h: Hills, b: Bike, heavy: boolean): Landing | null {
   if (!b.flying) {
     const a = Math.atan(slopeAt(h, b.x))
     let v = b.vx * Math.cos(a) + b.vy * Math.sin(a)
-    v += (g * Math.sin(a) - v * (b.row >= FIRE ? DRAG_FIRE : DRAG)) * STEP
+    v += (g * Math.sin(a) - v * (b.row >= FIRE ? DRAG_FIRE : DRAG) * b.knack.drag) * STEP
     v = Math.max(SLOW, Math.min(FAST, v))
     b.vx = v * Math.cos(a); b.vy = v * Math.sin(a)
     const x = b.x + b.vx * STEP, free = b.y + b.vy * STEP + (g * STEP * STEP) / 2, floor = heightAt(h, x)
@@ -117,7 +125,7 @@ function roll(h: Hills, b: Bike, heavy: boolean): Landing | null {
   let v = b.vx * Math.cos(a) + b.vy * Math.sin(a), how: Landing | null = null
   if (real) {
     b.longest = Math.max(b.longest, b.air)
-    how = off <= b.knack.clean ? 'parfait' : off <= HARD ? 'bien' : 'dur'
+    how = off <= b.knack.clean ? 'parfait' : off <= HARD * b.knack.soft ? 'bien' : 'dur'
     if (how === 'parfait') { b.row++; b.clean++; b.best = Math.max(b.best, b.row); v += BOOST } else if (how === 'dur' || !b.knack.steady) b.row = 0
   }
   v = Math.max(SLOW, Math.min(FAST, v))

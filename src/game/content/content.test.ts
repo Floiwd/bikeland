@@ -38,8 +38,8 @@ import { CLEAN, LEAP_BOOK, bestOf, LEAPS, LEAP_REST, LEAP_TALK, SPIN, airTime, f
 import { ENCORE_REST, FIRST, GROUPS_ON, ROUNDS, encoreBest, encoreCount, encoreWait, finishEncore, onStage, song } from './encore'
 import { ASKED, TOY_CLUES, COLS, ROWS, TIDIED, TIDY_REST, finishTidy, mess, tidyBest, tidyCount, tidyWait } from './tidy'
 import { outings } from './outings'
-import { KNACKS, daylight, hills, meters, slopeAt, start, step, type Bike } from './freewheel'
-import { POSTS, PASS_GEMS, WHEEL_WORDS, finishWheel, inviteWheel, isPassed, nextPost, wheelBest, wheelDare, finishRide, rides, slopeOf, slopeToday, STARS_AT, RIDE_GEMS, DARE_GEMS, type Feat } from './freewheelRun'
+import { inWeather, KNACKS, daylight, hills, meters, slopeAt, start, step, type Bike } from './freewheel'
+import { POSTS, PASS_GEMS, WHEEL_WORDS, finishWheel, inviteWheel, isPassed, nextPost, wheelBest, wheelDare, finishRide, SKY_SAYS, rides, slopeOf, slopeToday, STARS_AT, RIDE_GEMS, DARE_GEMS, type Feat } from './freewheelRun'
 import { SHELVES, albumTotal, firstShelf, shelfReady } from './shelves'
 import { TOY_TALES, toldToy } from './toys'
 import { LODGE, LODGE_AT, lodgeOpen } from './lodge'
@@ -2003,6 +2003,12 @@ describe('la roue libre', () => {
     expect([raceNext(s)!.id, racesWon(s), s.gems - gems]).toEqual(['maya', 1, RACE_GEMS])
     for (const p of POSTS) s.content.counters['coude:' + p.id] = 300
     expect(raceNext(s)!.again).toBe(true)
+  })
+  it('le temps du parc change la pente du jour, sans la rendre injuste', () => {
+    const far = (['soleil', 'nuageux', 'pluie', 'orage'] as const).map((w) => { let all = 0; for (let d = 1; d <= 14; d++) { const h = slopeToday(d), b = start(h, inWeather(KNACKS.fanny, w)); while (daylight(b) > 0) step(h, b, slopeAt(h, b.x) > 0.05); all += meters(b) } return Math.round(all / 14) })
+    expect(new Set(far).size, far.join()).toBe(4)
+    expect(Math.max(...far) / Math.min(...far), far.join()).toBeLessThan(1.2)
+    expect(new Set(Object.values(SKY_SAYS)).size).toBe(4)
   })
   it('des animaux font la sieste sur la pente du jour : les sauter remplit une page', () => {
     for (const l of Object.values(DOZERS)) expect(l.length).toBe(DOZER_KINDS)
