@@ -1,3 +1,5 @@
+import { AUTOGRAPHS as RACERS } from './autographs'
+import { RIVALS, RIVAL_EVERY, isBeaten, rivalToday, rivalsBeaten } from './rivals'
 import { ENCOUNTERS } from './encounters'
 import { CLUES, FINISH, OUTCOMES, PILOT, hasMet, pilotRank, canDescend, cleanDescents, descent, descents, finishDescent } from './descent'
 import { GESTURES, PERK_LINES, TALENT_LINES, elementGesture, gesture, upgradeGesture } from './gestures'
@@ -3517,5 +3519,26 @@ describe('ce que les riders disent du parc', () => {
     s.content.counters['descente-or:' + id] = 20
     expect(pilotRank(s, id)).toBe(PILOT.length)
     for (const [, , l] of PILOT) expect(l.length, l).toBeLessThanOrEqual(100)
+  })
+  it('les champions défient le patron : un chacun, un jour sur trois, les jamais battus d’abord', () => {
+    expect(Object.keys(RIVALS).sort()).toEqual(RACERS.map((a) => a.id).sort())
+    for (const r of Object.values(RIVALS)) for (const t of [r.dare, r.beaten, r.wins]) expect(t.length, t).toBeLessThanOrEqual(110)
+    const s = newGame(), id = PISTES[0].id
+    s.pistes[id].slots = s.pistes[id].slots.map((_, i) => ['virage', 'bosses', 'table', 'racines'][i % 4])
+    s.totalDays = 3
+    expect(rivalToday(s)).toBeNull() // il faut d'abord un sans-faute
+    s.content.counters['descente-or:' + id] = 1
+    for (let d = 1; d <= RACERS.length * RIVAL_EVERY; d++) {
+      s.totalDays = d
+      const r = rivalToday(s), gems = s.gems
+      expect(!!r, String(d)).toBe(d % RIVAL_EVERY === 0)
+      const end = finishDescent(s, id, descent(s, id).map((p) => p.right))!
+      expect(end.won).toBe(true); expect(s.gems - gems).toBe(end.gems)
+      if (r) { expect(isBeaten(s, r.id)).toBe(true); expect(end.text).toContain(r.beaten) }
+    }
+    expect(rivalsBeaten(s)).toBe(RACERS.length)
+    s.totalDays = 60
+    const lost = finishDescent(s, id, descent(s, id).map((p) => (p.right ? 0 : 2)))!
+    expect(lost.won).toBe(false); expect(lost.time).toBeGreaterThan(lost.shaper)
   })
 })

@@ -292,5 +292,7 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 .descent-marks img { width: 100%; height: 100%; object-fit: contain; opacity: .55; }
 .descent-marks .now { border-color: #c8901c; background: #ffe9ad; } .descent-marks li[class] img { opacity: 1; }
 .descent-marks .juste { border-color: #5a9a3c; background: #e6f3d8; } .descent-marks .mou, .descent-marks .chaud, .descent-marks .rate { border-color: #d98a1f; background: #ffe9c9; } .descent-marks .arret, .descent-marks .chute { border-color: #c4472f; background: #fbdcd3; }
+.shaper-idea.dared { flex-wrap: wrap; } .shaper-idea.dared p { flex: 1 1 60%; } .shaper-idea.dared .btn { flex: 1 1 100%; }
+.shaper-idea .rival { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
 .descent-title { background: #ffe9ad; border-radius: 10px; padding: 8px 10px; font-weight: 700; }
 .descent-times { display: flex; justify-content: center; gap: 22px; } .descent-times b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }

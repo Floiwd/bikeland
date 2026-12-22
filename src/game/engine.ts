@@ -24,6 +24,7 @@ import { introduce } from './content/staff'
 import { signContract, type ContractKind } from './contracts'
 import { acceptBooking } from './bookings'
 import { AUTOGRAPHS } from './content/autographs'
+import { rivalToday, type RivalToday } from './content/rivals'
 import { descent, descentDone, finishDescent, type Passage } from './content/descent'
 import { answer, isAsking, question, type Question } from './content/askers'
 import { GROUP_PHOTO_GEMS, shootGroup } from './content/groupPhoto'
@@ -291,12 +292,12 @@ export class Engine {
     return r
   }
   closeQuestion() { this.question = null; this.notify() }
-  descending: { id: string; run: Passage[]; picks: number[] } | null = null // la descente du patron, figée au départ : minuit peut passer
-  openDescent(id: string) { this.descending = { id, run: descent(this.state, id), picks: [] }; this.notify() }
+  descending: { id: string; run: Passage[]; rival: RivalToday | null; picks: number[] } | null = null // la descente du patron, figée au départ : minuit peut passer
+  openDescent(id: string) { this.descending = { id, run: descent(this.state, id), rival: rivalToday(this.state), picks: [] }; this.notify() }
   /** Un choix d'allure de plus. */
   pickLine(choice: number) { this.descending?.picks.push(choice); this.notify() }
   arrive() {
-    const d = this.descending, r = d && !descentDone(this.state) ? finishDescent(this.state, d.id, d.picks, d.run) : null
+    const d = this.descending, r = d && !descentDone(this.state) ? finishDescent(this.state, d.id, d.picks, d.run, d.rival) : null
     if (!r) return null
     haptic('success'); sfx(r.medal ? 'coin' : 'level')
     this.notify(); this.save()
