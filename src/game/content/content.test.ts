@@ -152,6 +152,7 @@ import { LANDMARKS, again, landmarksSeen, placesOf, touchLandmark } from './land
 import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
 import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
 import { CREWS, crewNote } from './crewNotes'
+import { MORE_CREW } from './crewNotes2'
 import { MORE_MONTHS } from './monthGoals2'
 import { MONTH_GEMS, MONTH_KINDS, claimMonthGoal, monthGoal, monthGoalReady, startMonthGoal } from './monthGoals'
 import { BOSS_TALK, BUSY, EVENT_TALK, MONTH_TALK, NOON, QUIET, STAR_SEEN, dayTalk, monthTalk } from './riderDay'
@@ -5257,11 +5258,15 @@ describe('le mot de l’équipe d’entretien', () => {
     const open = PISTES.filter((p) => s.pistes[p.id].open)
     const heard = new Set<string>()
     for (let d = 0; d < 24; d++) { s.totalDays = d; heard.add(crewNote(s).text) }
-    expect(heard).toEqual(new Set([...c.says.impeccable, ...c.says.nuit]))
+    expect(heard).toEqual(new Set([...c.says.impeccable, ...c.says.nuit, ...MORE_CREW.alpes.impeccable, ...MORE_CREW.alpes.nuit]))
     s.weather = 'pluie'
-    expect(c.says.pluie).toContain(crewNote(s).text)
+    expect([...c.says.pluie, ...MORE_CREW.alpes.pluie]).toContain(crewNote(s).text)
     s.pistes[open[0].id].cond = 30
     expect(crewNote(s).text).toContain(open[0].name)
+    const more = Object.values(MORE_CREW).flatMap((w) => Object.values(w).flat())
+    expect(new Set(more).size).toBe(39)
+    for (const t of more) expect(t.length, t).toBeLessThanOrEqual(100)
+    for (const w of Object.values(MORE_CREW)) for (const t of w.usee) expect(t).toContain('{piste}')
     for (const w of Object.values(CREWS)) for (const t of [w.offer, ...Object.values(w.says).flat()]) expect(t.length, t).toBeLessThanOrEqual(100)
   })
 })
