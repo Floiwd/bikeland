@@ -5,6 +5,8 @@ import { ENCOUNTERS } from './encounters'
 import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
 import { LEAP_BOOK, bestOf } from './leap'
+import { DELIVERIES } from './parcel'
+import { receipt, receiptText } from './receipts'
 import { ALL_KINDS, KINDS, WALL, markName, type RecordKind } from './wall'
 import { SKY as CONSTELLATIONS, skyFound } from './sky'
 import { caseBack } from './detective'
@@ -132,6 +134,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'cris', name: 'Le cahier des cris', found: (s, key) => { const [id, at] = key.split(':'); return bestOf(s, id) >= Number(at) },
     note: 'Tous les trois jours, à l’airbag, Yolande note le cri d’un élève différent. Un vrai tour ouvre sa page, un dix la termine.',
     items: LEAP_BOOK.map((x) => ({ key: `${x.id}:${x.at}`, name: x.title, img: x.img, hint: x.at === 10 ? `Un cri à 10 avec ${x.name}` : `Un tour bien posé avec ${x.name}`, back: `Yolande : ${x.text}` })),
+  },
+  {
+    id: 'accuses', name: 'Accusés de réception', found: (s, to) => receipt(s, to) > 0,
+    note: 'Tous les trois jours, à la tyrolienne, cinq colis partent par les airs. Chaque destinataire t’écrit un mot, et l’allonge si tu vises dans le mille.',
+    items: DELIVERIES.map((d) => ({ key: d.to, name: BUILDINGS[d.to as BuildingId].name, img: 'objets/' + d.item, hint: 'Un colis à livrer par le câble', back: (s: GameState) => receiptText(s, d.to) })),
   },
   {
     id: 'mur', name: 'Le mur des records', found: (s, key) => { const [k, at] = key.split(':'); return KINDS[k as RecordKind].best(s) >= Number(at) },
