@@ -430,7 +430,7 @@ function walkTo(r: Rider, target: Pt, via?: Pt) {
 }
 
 /** Riders affichés par jour au maximum : au-delà, chaque rider à l'écran représente plusieurs personnes. */
-export const CROWD_SPRITES = 320
+export const CROWD_SPRITES = 240
 export const crowdSize = (s: GameState) => Math.max(1, expectedRiders(s) / CROWD_SPRITES)
 /** Personnes présentes dans le parc en ce moment. */
 export const visitors = (s: GameState) => s.riders.reduce((a, r) => a + (r.n ?? 1), 0)

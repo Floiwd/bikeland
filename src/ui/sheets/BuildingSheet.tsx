@@ -3,6 +3,7 @@ import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, sprite, eur } from '../format'
 import { Sheet } from '../common/Sheet'
+import { ManagerTraining } from './Progression'
 import { PBar } from '../common/PBar'
 
 export function BuildingSheet({ id }: { id: BuildingId }) {
@@ -62,6 +63,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           )}
         </div>
       )}
+      <ManagerTraining id={id} />
       {lot && (
         <button className="btn ghost wide" onClick={() => { e.focusOn(lot.x, lot.y); e.select(null) }}>
           Voir sur la carte

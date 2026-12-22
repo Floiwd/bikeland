@@ -400,3 +400,12 @@ h3.section { font-size: 15px; margin: 12px 0 6px; color: #6b4a2b; text-transform
 .snaps { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
 .snap { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 10px; padding: 6px 8px; }
 .snap .btn { flex: none; }
+
+/* ---------- Progression longue ---------- */
+.label-box { background: rgba(255, 191, 31, .14); border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+.label-head { display: flex; gap: 10px; align-items: center; }
+.label-head img { width: 44px; height: 44px; object-fit: contain; }
+.label-head p { margin: 0 0 8px; }
+.reinforce { margin: 8px 0; }
+.reinforce summary { font-weight: 600; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.link { background: none; border: 0; padding: 10px 0; font: inherit; font-size: 13px; text-align: left; text-decoration: underline; color: inherit; }

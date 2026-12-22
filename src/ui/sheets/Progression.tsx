@@ -1,0 +1,148 @@
+// Écrans de la progression longue : label et talents, trophées, formation des gérants, renforcement des éléments.
+import { useState } from 'react'
+import { BUILDINGS, elementById, levelOf, type BuildingId } from '../../game/data'
+import {
+  ELEMENT_MAX, MANAGER_BONUS, MANAGER_MAX, PRESTIGE_LEVEL, TALENTS, TROPHIES, TROPHY_BONUS, canPrestige, elementUpCost, managerCost,
+  prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
+} from '../../game/progress'
+import { useEngine } from '../context'
+import { ART, icon, eur } from '../format'
+import { PBar } from '../common/PBar'
+
+export function ManagerTraining({ id }: { id: BuildingId }) {
+  const e = useEngine()
+  const s = e.state
+  const base = BUILDINGS[id].managerCost
+  const st = s.buildings[id]
+  if (!base || !st.manager) return null
+  const max = st.mlv >= MANAGER_MAX
+  const cost = managerCost(base, st.mlv)
+  const pct = (l: number) => Math.round(l * MANAGER_BONUS * 100)
+  return (
+    <div className="manager">
+      <img src={icon('personnel')} alt="" />
+      <p className="grow"><b>Formation du gérant · {st.mlv}/{MANAGER_MAX}</b><br />
+        <span className="muted">+{pct(st.mlv)} % de recettes ici{!max && <> → <b className="up">+{pct(st.mlv + 1)} %</b></>}</span></p>
+      <button className="btn green" disabled={max || s.money < cost} onClick={() => e.trainManager(id)}>{max ? 'Max' : eur(cost)}</button>
+    </div>
+  )
+}
+
+/** Éléments posés sur une piste : renforcer ou remplacer. */
+export function PisteElements({ id }: { id: string }) {
+  const e = useEngine()
+  const s = e.state
+  const st = s.pistes[id]
+  if (!st.slots.some(Boolean)) return null
+  return (
+    <details className="reinforce">
+      <summary>Renforcer ou remplacer un élément</summary>
+      <ul className="upgrades">
+        {st.slots.map((el, i) => {
+          if (!el) return null
+          const lv = st.lv[i] ?? 0
+          const max = lv >= ELEMENT_MAX
+          const cost = elementUpCost(el, lv)
+          return (
+            <li key={i}>
+              <img src={`${ART}${el}.png`} alt="" />
+              <div className="grow">
+                <b>{elementById(el).name}</b>
+                <span className="muted">Renfort {lv}/{ELEMENT_MAX}</span>
+                <button className="link" onClick={() => e.select({ type: 'slot', pisteId: id, slot: i, sx: window.innerWidth / 2, sy: window.innerHeight / 2 })}>Remplacer</button>
+              </div>
+              <button className="btn green" disabled={max || s.money < cost} onClick={() => e.upgradeElement(id, i)}>{max ? 'Max' : eur(cost)}</button>
+            </li>
+          )
+        })}
+      </ul>
+    </details>
+  )
+}
+
+export function LabelSection() {
+  const e = useEngine()
+  const s = e.state
+  const [confirm, setConfirm] = useState(false)
+  const p = s.prestige
+  const can = canPrestige(s)
+  const gain = prestigeStars(s)
+  if (!p.count && levelOf(s.xp) < 8) return null
+  return (
+    <>
+      <h3 className="section">Nouveau parc</h3>
+      <div className="label-box">
+        <div className="label-head">
+          <img src={icon('star')} alt="" />
+          <p className="grow"><b>{p.stars.toLocaleString('fr-FR')} étoile{p.stars > 1 ? 's' : ''} à dépenser</b><br />
+            <span className="muted">Vends ton parc et repars d’une montagne vierge, plus fort grâce à ta renommée.</span></p>
+        </div>
+        {!confirm ? (
+          <button className="btn gold wide" disabled={!can.ok} onClick={() => setConfirm(true)}>
+            {can.ok ? `Lancer un nouveau parc · +${gain} étoiles` : levelOf(s.xp) < PRESTIGE_LEVEL ? `Niveau ${PRESTIGE_LEVEL} du parc requis` : can.reason}
+          </button>
+        ) : (
+          <>
+            <p className="small"><b>Tu perds</b> l’argent, le niveau, les pistes, les terrains et les bâtiments de cette montagne.<br /><b>Tu gardes</b> les étoiles, les talents, les gemmes, les trophées, les objectifs et les autres montagnes. Une copie de ta partie est faite avant.</p>
+            <div className="row">
+              <button className="btn gold" onClick={() => { void e.prestige(); setConfirm(false) }}>Vendre le parc</button>
+              <button className="btn ghost" onClick={() => setConfirm(false)}>Annuler</button>
+            </div>
+          </>
+        )}
+      </div>
+      {p.earned > 0 && (
+        <ul className="upgrades">
+          {TALENTS.map((t) => {
+            const l = talent(s, t.id)
+            const max = l >= t.max
+            return (
+              <li key={t.id}>
+                <div className="grow">
+                  <b>{t.name} · {l}/{t.max}</b>
+                  <span className="muted">{t.effect(l)}</span>
+                  {!max && <span className="up small">{t.effect(l + 1)}</span>}
+                </div>
+                <button className="btn gold" disabled={max || p.stars < t.cost(l)} onClick={() => e.buyTalent(t.id)}>
+                  {max ? 'Max' : <><img src={icon('star')} alt="étoiles" />{t.cost(l)}</>}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </>
+  )
+}
+
+export function TrophiesSection() {
+  const e = useEngine()
+  const s = e.state
+  const list = [...TROPHIES].sort((a, b) => Number(trophyReady(s, b)) - Number(trophyReady(s, a)))
+  return (
+    <>
+      <h3 className="section">Trophées</h3>
+      <p className="muted small">Chaque palier donne +{TROPHY_BONUS * 100} % de recettes pour toujours. Bonus actuel : <b>+{Math.round(trophyCount(s) * TROPHY_BONUS * 100)} %</b>.</p>
+      <ul className="objectives">
+        {list.map((t) => {
+          const tier = trophyTier(s, t.id)
+          const goal = t.tiers[tier]
+          const v = t.value(s)
+          const fmt = (n: number) => (t.money ? eur(n) : Math.floor(n).toLocaleString('fr-FR'))
+          const ready = trophyReady(s, t)
+          return (
+            <li key={t.id} className={ready ? 'done' : ''}>
+              <div className="grow">
+                <b>{t.name} · palier {tier}/{t.tiers.length}</b>
+                {goal !== undefined
+                  ? <><PBar v={v / goal} /><span className="muted">{fmt(Math.min(v, goal))} / {fmt(goal)} {t.what} · {trophyGems(tier)} gemmes</span></>
+                  : <span className="muted">Tous les paliers sont atteints</span>}
+              </div>
+              {goal !== undefined && <button className="btn gold" disabled={!ready} onClick={() => e.claimTrophy(t.id)}>Prendre</button>}
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+}

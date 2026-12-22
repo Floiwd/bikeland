@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { LEVEL_XP, MONTHS, WEATHER, levelOf } from '../game/data'
 import { claimable } from '../game/objectives'
+import { trophiesReady } from '../game/progress'
 import { STARS } from '../game/events'
 import * as sim from '../game/sim'
 import { useEngine } from './context'
@@ -34,7 +35,7 @@ export default function App() {
   const hi = LEVEL_XP[lvl] ?? lo + 1
   const pct = Math.min(1, (s.xp - lo) / (hi - lo))
   const ev = sim.eventDef(s)
-  const nObj = claimable(s) + (s.daily?.done && !s.daily.claimed ? 1 : 0)
+  const nObj = claimable(s) + (s.daily?.done && !s.daily.claimed ? 1 : 0) + trophiesReady(s)
 
   return (
     <div className="app">
@@ -53,7 +54,7 @@ export default function App() {
           <div className="chip"><img src={icon(WEATHER_ICON[s.weather])} alt={WEATHER[s.weather].name} />{MONTHS[sim.monthIndex(s)]} · J{s.day}</div>
           <div className="chip"><img src={icon('horloge')} alt="" />{clock(s.time)}</div>
           <div className="chip"><img src={satIcon(s.reputation)} alt="Satisfaction" />{Math.round(s.reputation)} %</div>
-          <div className="chip"><img src={icon('riders')} alt="Riders" />{s.riders.length}</div>
+          <div className="chip"><img src={icon('riders')} alt="Riders" />{sim.visitors(s)}</div>
           <button className="chip speed" onClick={() => e.setSpeed(e.speed === 1 ? 2 : e.speed === 2 ? 4 : 1)}>×{e.speed}</button>
         </div>
         {(ev || s.boost > 0 || sim.competToday(s) || s.starToday) && (
