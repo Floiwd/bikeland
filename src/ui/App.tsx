@@ -45,14 +45,18 @@ function GameCanvas() {
       if (cancelled) d()
       else destroy = d
     })
-    const save = () => engine.save()
-    document.addEventListener('visibilitychange', save)
-    window.addEventListener('pagehide', save)
+    const visibility = () => (document.hidden ? engine.pageHidden() : engine.pageVisible())
+    const hide = () => engine.pageHidden()
+    const show = () => { if (!document.hidden) engine.pageVisible() }
+    document.addEventListener('visibilitychange', visibility)
+    window.addEventListener('pagehide', hide)
+    window.addEventListener('pageshow', show)
     return () => {
       cancelled = true
       destroy?.()
-      document.removeEventListener('visibilitychange', save)
-      window.removeEventListener('pagehide', save)
+      document.removeEventListener('visibilitychange', visibility)
+      window.removeEventListener('pagehide', hide)
+      window.removeEventListener('pageshow', show)
     }
   }, [])
   return (

@@ -5,7 +5,7 @@ import { clearSave, snapshotNow, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
 import { claim } from './objectives'
 import { claimDaily } from './daily'
-import { BUILDINGS, EVENTS, levelOf } from './data'
+import { BUILDINGS, EVENTS, OFFLINE_MAX_SECONDS, levelOf } from './data'
 import { haptic } from '../ui/haptics'
 import { setNight, sfx } from '../ui/audio'
 
@@ -44,17 +44,36 @@ export class Engine {
     const { state: loaded, note } = takePreloaded()
     if (note) setTimeout(() => this.showToast(note), 1500)
     if (loaded) {
-      const elapsed = (Date.now() - loaded.savedAt) / 1000
-      const gain = sim.offlineGains(loaded, elapsed)
-      if (gain > 0) {
-        loaded.money += gain
-        this.welcome = { seconds: Math.min(elapsed, 8 * 3600), gain }
-      }
       this.state = loaded
+      this.creditAbsence((Date.now() - loaded.savedAt) / 1000)
       this.lastLevel = levelOf(loaded.xp)
     } else {
       this.state = newGame()
     }
+  }
+
+  /** Verse les gains des gérants après une absence (page rechargée ou appli revenue au premier plan). */
+  private creditAbsence(seconds: number) {
+    const gain = sim.offlineGains(this.state, seconds)
+    if (gain <= 0) return
+    this.state.money += gain
+    const seen = this.welcome // absence précédente pas encore lue : on cumule
+    this.welcome = { seconds: Math.min(seconds, OFFLINE_MAX_SECONDS) + (seen?.seconds ?? 0), gain: gain + (seen?.gain ?? 0) }
+  }
+
+  private hiddenAt = 0
+  /** L'appli passe en arrière-plan : iOS la fige sans la fermer, on sauvegarde et on note l'heure. */
+  pageHidden() {
+    if (!this.hiddenAt) this.hiddenAt = Date.now()
+    this.save()
+  }
+  pageVisible() {
+    if (!this.hiddenAt) return
+    const seconds = (Date.now() - this.hiddenAt) / 1000
+    this.hiddenAt = 0
+    this.creditAbsence(seconds)
+    this.save()
+    this.notify()
   }
 
   // --- abonnement pour React (useSyncExternalStore) ---
@@ -75,7 +94,7 @@ export class Engine {
       const steps = this.speed
       for (let i = 0; i < steps; i++) sim.tick(this.state, dt)
     }
-    this.watch()
+    this.watch(realDt)
     setNight(this.state.time >= 18 * 60 || this.state.dayOver > 0)
     this.saveTimer += realDt
     if (this.saveTimer > 5) { this.saveTimer = 0; this.save() }
@@ -86,7 +105,7 @@ export class Engine {
   save() { writeSave(this.state) }
 
   /** Détecte les moments à annoncer : niveau gagné, chantier fini, nouvelle journée. */
-  private watch() {
+  private watch(realDt: number) {
     const s = this.state
     const lvl = levelOf(s.xp)
     if (lvl > this.lastLevel && this.lastLevel > 0) {
@@ -106,7 +125,7 @@ export class Engine {
       }
     }
     // annonces de la simulation (compétitions, stars), une à la fois
-    this.newsTimer -= 1 / 60
+    this.newsTimer -= realDt
     if (s.news.length && this.newsTimer <= 0) {
       const n = s.news.shift()!
       this.banner = { ...n, id: Date.now() }

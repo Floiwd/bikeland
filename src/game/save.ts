@@ -104,7 +104,7 @@ async function snapshotsOf(world: string): Promise<SnapshotRec[]> {
 }
 
 // ---------- démarrage ----------
-let preloaded: { state: GameState | null; note: string | null } = { state: null, note: null }
+let preloaded: { state: GameState | null; note: string | null } | null = null
 let lastSnapAt = 0
 let lastSnapDay = -1
 let lastSaved = 0
@@ -140,6 +140,8 @@ export async function prepareSaves(): Promise<void> {
         if (st) { best = st; bestJson = snap.json; note = `Sauvegarde abîmée : ta partie a été restaurée depuis la copie du ${fmtDate(snap.savedAt)}.`; break }
       }
     }
+    // rien de lisible : on garde le texte abîmé de côté avant qu'une nouvelle partie ne le remplace
+    if (!best && rawLocal) ls.set(legacyKey(w.id) + '-abimee', rawLocal)
     if (best && bestJson) {
       if (bestJson !== rawLocal) ls.set(legacyKey(w.id), bestJson)
       if (!idb || idb.savedAt !== best.savedAt) await idbPut({ world: w.id, savedAt: best.savedAt, json: bestJson, sum: checksum(bestJson) })
@@ -156,8 +158,9 @@ export async function prepareSaves(): Promise<void> {
 
 /** Partie à charger (préparée par prepareSaves) et éventuel message de récupération. */
 export function takePreloaded(): { state: GameState | null; note: string | null } {
-  const p = preloaded
-  preloaded = { state: null, note: null }
+  // préparation interrompue (IndexedDB bloqué) : on lit au moins la copie locale, pour ne jamais écraser une partie
+  const p = preloaded ?? { state: validate(ls.get(legacyKey(WORLD_ID))), note: null }
+  preloaded = null
   return p
 }
 
@@ -305,7 +308,13 @@ export async function exportCode(current: GameState): Promise<string> {
   return c
 }
 
-export interface ImportPlan { states: Record<string, GameState>; settings: Record<string, string>; createdAt: number | null }
+export interface ImportPlan {
+  states: Record<string, GameState>
+  /** texte d'origine de chaque partie : lue ici, une autre montagne perdrait ses pistes (elles dépendent de la montagne ouverte) */
+  raw: Record<string, string>
+  settings: Record<string, string>
+  createdAt: number | null
+}
 
 /** Lit un fichier ou un code (BKL2, BKL1, ou JSON) ; renvoie les parties valides qu'il contient. */
 export async function parseImport(text: string): Promise<ImportPlan | null> {
@@ -314,25 +323,27 @@ export async function parseImport(text: string): Promise<ImportPlan | null> {
     let data: unknown
     if (t.startsWith('BKL2-')) data = JSON.parse(await gunzip(fromB64(t.slice(5).replace(/\s+/g, ''))))
     else if (t.startsWith('BKL1-')) {
-      const st = validate(await gunzip(fromB64(t.slice(5).replace(/\s+/g, ''))))
-      return st ? { states: { [WORLD_ID]: st }, settings: {}, createdAt: null } : null
+      const json = await gunzip(fromB64(t.slice(5).replace(/\s+/g, '')))
+      const st = validate(json)
+      return st ? { states: { [WORLD_ID]: st }, raw: { [WORLD_ID]: json }, settings: {}, createdAt: null } : null
     } else data = JSON.parse(t)
     const b = data as Partial<Backup> & { version?: number }
     if (b && b.format === 'bikeland-backup' && b.saves) {
       const states: Record<string, GameState> = {}
+      const raw: Record<string, string> = {}
       for (const w of WORLDS) {
         const e = b.saves[w.id]
         if (!e || checksum(e.json) !== e.sum) continue
         const st = validate(e.json)
-        if (st) states[w.id] = st
+        if (st) { states[w.id] = st; raw[w.id] = e.json }
       }
       const settings: Record<string, string> = {}
       for (const k of SETTING_KEYS) if (typeof b.settings?.[k] === 'string') settings[k] = b.settings[k]
-      return Object.keys(states).length ? { states, settings, createdAt: b.createdAt ?? null } : null
+      return Object.keys(states).length ? { states, raw, settings, createdAt: b.createdAt ?? null } : null
     }
     // une partie brute (ancien format JSON)
     const st = validate(t)
-    return st ? { states: { [WORLD_ID]: st }, settings: {}, createdAt: null } : null
+    return st ? { states: { [WORLD_ID]: st }, raw: { [WORLD_ID]: t }, settings: {}, createdAt: null } : null
   } catch {
     return null
   }
@@ -342,11 +353,11 @@ export async function parseImport(text: string): Promise<ImportPlan | null> {
 export async function applyImport(plan: ImportPlan, current: GameState) {
   await snapshotNow(current, 'Avant import')
   suspendSaves()
-  for (const [world, st] of Object.entries(plan.states)) {
-    st.savedAt = Date.now() // pas de gains hors ligne sur une restauration
-    const json = serialize(st)
+  for (const [world, text] of Object.entries(plan.raw)) {
+    const savedAt = Date.now() // pas de gains hors ligne sur une restauration
+    const json = JSON.stringify({ ...JSON.parse(text), savedAt })
     ls.set(legacyKey(world), json)
-    await idbPut({ world, savedAt: Date.now(), json, sum: checksum(json) })
+    await idbPut({ world, savedAt, json, sum: checksum(json) })
   }
   for (const [k, v] of Object.entries(plan.settings)) if (k !== 'bikeland-world') ls.set(k, v)
   if (!plan.states[WORLD_ID]) {

@@ -1,4 +1,4 @@
-import { BUILDINGS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
+import { BUILDINGS, ELEMENTS, LOTS, OPEN_MIN, PISTES, type BuildingId, type Need, type Pt, type Weather } from './data'
 
 export type Phase =
   | 'toCaisse' | 'queueCaisse' | 'atCaisse'
@@ -60,6 +60,7 @@ export interface LotState {
 export interface DayStats {
   day: number
   riders: number
+  visits: number // visites terminées (base de la satisfaction moyenne)
   forfaits: number
   services: number
   lost: number // recette perdue (coffre plein)
@@ -124,7 +125,7 @@ const building = (id: BuildingId): BuildingState => ({
   todayRevenue: 0,
 })
 
-export const emptyDay = (day: number): DayStats => ({ day, riders: 0, forfaits: 0, services: 0, lost: 0, satisfaction: 0, xp: 0 })
+export const emptyDay = (day: number): DayStats => ({ day, riders: 0, visits: 0, forfaits: 0, services: 0, lost: 0, satisfaction: 0, xp: 0 })
 
 export function newGame(): GameState {
   return {
@@ -176,6 +177,44 @@ export function newGame(): GameState {
   }
 }
 
+// ---------- Nettoyage d'une partie chargée ----------
+const num = (v: unknown, fallback: number, min = 0, max = Infinity) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback
+
+/** Remplace tout ce que le jeu ne connaît pas (élément, bâtiment ou niveau d'une autre version, nombre invalide). */
+function sanitize(s: GameState, base: GameState) {
+  for (const id of Object.keys(s.buildings) as BuildingId[]) {
+    const b = s.buildings[id]
+    b.levels = Object.fromEntries(BUILDINGS[id].upgrades.map((u) => [u.id, Math.floor(num(b.levels[u.id], 0, 0, u.costs.length))]))
+    b.pending = num(b.pending, 0)
+    b.lastDayRevenue = num(b.lastDayRevenue, 0)
+    b.todayRevenue = num(b.todayRevenue, 0)
+    b.manager = b.manager === true
+  }
+  for (const p of PISTES) {
+    const st = s.pistes[p.id]
+    const saved = Array.isArray(st.slots) ? st.slots : []
+    st.slots = p.slots.map((_, i) => (ELEMENTS.some((e) => e.id === saved[i]) ? saved[i] : null))
+    st.cond = num(st.cond, 100, 0, 100)
+    st.open = st.open === true || p.unlockCost === 0
+  }
+  const seen = new Set<string>()
+  for (const l of LOTS) {
+    const lot = s.lots[l.id]
+    lot.buildLeft = num(lot.buildLeft, 0)
+    const b = lot.building
+    // bâtiment inconnu ou en double : l'emplacement redevient libre
+    if (b && b !== 'parking' && (!BUILDINGS[b] || seen.has(b))) { lot.building = null; lot.buildLeft = 0 }
+    if (l.initial) { lot.owned = true; lot.building = l.initial; lot.buildLeft = 0 }
+    if (lot.building) seen.add(lot.building)
+  }
+  s.time = num(s.time, base.time, OPEN_MIN)
+  s.reputation = num(s.reputation, base.reputation, 0, 100)
+  if (!Array.isArray(s.history)) s.history = []
+  if (!Array.isArray(s.news)) s.news = []
+  if (s.competition && !PISTES.some((p) => p.id === s.competition!.pisteId)) s.competition = null
+}
+
 // ---------- Sérialisation (le stockage lui-même est dans save.ts) ----------
 const RUNTIME_KEYS = ['riders', 'nextId', 'caisseQueue', 'caisseServing', 'navetteQueue', 'navette', 'serviceSlots', 'liftQueues', 'liftTimers'] as const
 
@@ -188,7 +227,7 @@ export function serialize(s: GameState): string {
 export function deserialize(json: string): GameState | null {
   try {
     const data = JSON.parse(json)
-    if (!data || (data.version !== 1 && data.version !== 2)) return null
+    if (!data || !(Number.isInteger(data.version) && data.version >= 1)) return null
     const base = newGame()
     const s: GameState = { ...base, ...data, version: 2 }
     // un champ du mauvais type (copie abîmée, ancienne version) reprend sa valeur par défaut
@@ -217,6 +256,9 @@ export function deserialize(json: string): GameState | null {
     s.today = { ...emptyDay(s.day), ...(data.today ?? {}) }
     s.stats = { ...base.stats, ...(data.stats ?? {}) }
     s.lastDay = data.lastDay ? { ...emptyDay(0), ...data.lastDay } : null
+    // anciennes parties : pas de compteur de visites, on repart du nombre de riders du jour
+    if (data.today && data.today.visits === undefined) s.today.visits = s.today.riders
+    sanitize(s, base)
     s.riders = []
     s.caisseQueue = []
     s.caisseServing = []
