@@ -62,6 +62,8 @@ const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; 
 const put = (s: GameState, k: string, v: number) => { s.content.counters[K + k] = v }
 export const casesSolved = (s: GameState) => num(s, 'resolues')
 export const casesClosed = (s: GameState) => Math.min(CASES.length, num(s, 'closes'))
+/** Le nombre d'indices lus quand le joueur a trouvé le coupable, ou 0. */
+export const solvedWith = (s: GameState, c: Case) => num(s, 'flair:' + c.id)
 export interface OpenCase { file: Case; clues: number; gems: number; left: number }
 /** L'affaire en cours et les indices déjà arrivés, ou rien. */
 export function openCase(s: GameState): OpenCase | null {
@@ -71,7 +73,7 @@ export function openCase(s: GameState): OpenCase | null {
   return { file, clues, gems: MYSTERY_GEMS[clues - 1], left: Math.max(0, from + MYSTERY_DAYS - s.totalDays) }
 }
 function close(s: GameState) {
-  put(s, 'closes', num(s, 'closes') + 1); put(s, 'debut', 0); put(s, 'repos', s.totalDays + MYSTERY_REST)
+  put(s, 'closes', num(s, 'closes') + 1); put(s, 'debut', 0); put(s, 'repos', s.totalDays + MYSTERY_REST); put(s, 'jour', s.totalDays)
 }
 export interface Verdict { right: boolean; gems: number; culprit: string; text: string; title: string }
 export const culprit = (c: Case) => [0, 1, 2, 3].find((i) => !c.out.includes(i))!
@@ -85,7 +87,7 @@ export function accuse(s: GameState, who: number): Verdict | null {
   if (!now || !now.file.suspects[who]) return null
   const { file } = now, right = who === culprit(file), gems = right ? now.gems : 1
   s.gems += gems
-  if (right) count(s, K + 'resolues')
+  if (right) { count(s, K + 'resolues'); put(s, 'flair:' + file.id, now.clues) }
   addJournal(s, file.title, file.truth, file.img)
   close(s)
   return { right, gems, culprit: file.suspects[culprit(file)].name, text: file.truth, title: file.title }

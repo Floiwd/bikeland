@@ -1,6 +1,7 @@
 // La gazette locale : une édition par semaine, écrite d'après ce qui s'est vraiment passé au parc.
 import { CRAFT_NEWS, PLAYS, craftRank } from './crafts'
 import { descents, freshWin } from './descent'
+import { caseName, lastCase } from './detective'
 import { LOCALS, chaptersOf } from './regulars'
 import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
@@ -124,6 +125,8 @@ export const ANGLES: Angle[] = [
   ...PLAYS.map((id): Angle => ({ id: 'metier-' + id, img: id, weight: 4, when: (s) => craftRank(s, id) >= 3, title: () => CRAFT_NEWS[id].title, lead: () => CRAFT_NEWS[id].lead })),
   { id: 'patron-champion', img: 'histoires/victoire', weight: 6, when: (s) => !!freshWin(s), title: (s) => `Le patron du parc bat ${freshWin(s)} au chrono`, lead: () => 'Le chronomètre a été vérifié, puis pesé, puis vérifié. « Je connaissais un peu la piste », a déclaré le vainqueur, qui en est propriétaire.' },
   { id: 'patron-roule', img: 'histoires/virage', weight: 3, when: (s) => descents(s) >= 3 && lately(s, 'descente-jour'), title: () => 'Mais qui est ce rider qui a les clés du portail ?', lead: () => 'On le voit chaque jour ou presque, seul, à lire le terrain comme un journal. Notre journal, justement, l’a reconnu : c’est le patron. Il roule. Et il range derrière lui.' },
+  { id: 'enquete-ok', img: 'histoires/moustache', weight: 6, when: (s) => !!lastCase(s, 7)?.solved, title: (s) => `« ${caseName(s)} » : l’affaire est résolue`, lead: () => 'La direction du parc a trouvé avant la gendarmerie, qui n’était pas au courant. Hippolyte, détective du dimanche, parle d’une « belle collaboration ». Il tenait la loupe.' },
+  { id: 'enquete-non', img: 'histoires/moustache', weight: 4, when: (s) => lastCase(s, 7)?.solved === false, title: (s) => `« ${caseName(s)} » : la vérité éclate enfin`, lead: () => 'Le parc a cherché, puis Hippolyte a expliqué. « Je le savais depuis le début », dit-il. Son carnet, que nous avons vu, contient surtout une recette de soupe.' },
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },
   { id: 'dictionnaire', img: 'histoires/carnet', weight: 1, when: () => true, title: () => 'Parlez-vous le rider ?', lead: () => '« Ça passe » signifie « je n’ai pas regardé ». « Petite montée » signifie « prends à manger ». Notre lexique complet, à découper.' },
   { id: 'sondage', img: 'histoires/randonneurs', weight: 1, when: () => true, title: () => 'Sondage : 100 % des riders ont mal quelque part', lead: () => 'Parmi eux, 94 % reviennent le lendemain. Les 6 % restants sont revenus le soir même.' },
