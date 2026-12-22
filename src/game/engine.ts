@@ -138,7 +138,8 @@ export class Engine {
       s.gems += 5 * (lvl - this.lastLevel)
       haptic('heavy')
       sfx('level')
-      this.showBanner(`Niveau ${lvl} !`, `Ton parc grandit : +${5 * (lvl - this.lastLevel)} gemmes, de nouveaux emplacements et bâtiments se débloquent.`)
+      this.levelUp = { from: this.levelUp?.from ?? this.lastLevel, to: lvl, gems: (this.levelUp?.gems ?? 0) + 5 * (lvl - this.lastLevel) }
+      this.notify()
       this.structVersion++
     }
     this.lastLevel = lvl
@@ -197,6 +198,9 @@ export class Engine {
   }
   /** position à l'écran d'un point du monde (fournie par la scène), pour les bulles d'aide */
   toScreen: ((x: number, y: number) => { x: number; y: number }) | null = null
+  /** niveau gagné, à fêter dès que l'écran est libre */
+  levelUp: { from: number; to: number; gems: number } | null = null
+  dismissLevelUp() { this.levelUp = null; this.notify() }
   /** nombre de récoltes à la main depuis l'ouverture du jeu (tutoriel) */
   collects = 0
   setPaused(p: boolean) { this.paused = p; this.notify() }

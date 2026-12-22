@@ -18,7 +18,7 @@ export function Welcome() {
         <h2>Bon retour !</h2>
         <p>En {span(e.welcome.seconds)} d’absence, tes gérants ont encaissé</p>
         <p className="big">{eur(e.welcome.gain)}</p>
-        <button className="btn gold wide" autoFocus onClick={() => { haptic('success'); sfx('coin'); e.dismissWelcome() }}>Super !</button>
+        <button className="btn gold wide" onClick={() => { haptic('success'); sfx('coin'); e.dismissWelcome() }}>Super !</button>
       </div>
     </div>
   )

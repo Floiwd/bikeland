@@ -5,15 +5,19 @@ import { icon, eur } from '../format'
 import { campaignDays } from '../../game/progress'
 import { Bookings, GemPerks } from './Progression'
 
+import { useRepeat } from '../common/Buy'
+
 export function PriceControl({ label, value, fair, set }: { label: string; value: number; fair: number; set: (n: number) => void }) {
   const diff = value - fair
+  const less = useRepeat(() => set(value - 1))
+  const more = useRepeat(() => set(value + 1))
   return (
     <div className="price-box">
       <div className="price-label"><b>{label}</b><span className={'muted ' + (diff > 3 ? 'bad' : diff < -3 ? 'cheap' : 'ok')}>Prix juste : {eur(fair)}</span></div>
       <div className="price">
-        <button onClick={() => set(value - 1)} aria-label="Baisser">−</button>
+        <button {...less} aria-label="Baisser">−</button>
         <b>{eur(value)}</b>
-        <button onClick={() => set(value + 1)} aria-label="Augmenter">+</button>
+        <button {...more} aria-label="Augmenter">+</button>
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { newGame, type Rider } from '../game/state'
 import { missingNeeds, queues, whereabouts } from './flow'
 import { eur } from './money'
+import { unlocksBetween } from './unlocks'
 
 const plain = (s: string) => s.replace(/\s/g, ' ')
 const rider = (id: number, p: Partial<Rider>): Rider => ({
@@ -43,5 +44,15 @@ describe('flux des riders', () => {
     const s = newGame()
     s.riders = (['toCaisse', 'atCaisse', 'inNavette', 'riding', 'atService', 'toParking'] as const).map((phase, id) => rider(id, { phase }))
     expect(whereabouts(s)).toEqual({ arrivent: 1, attendent: 1, montent: 1, roulent: 1, services: 1, repartent: 1 })
+  })
+})
+
+describe('niveaux', () => {
+  it('annonce les nouveautés du niveau gagné, sans répéter les anciennes', () => {
+    const two = unlocksBetween(1, 2).map((u) => u.key), three = unlocksBetween(2, 3).map((u) => u.key)
+    expect(two.length).toBeGreaterThan(0)
+    expect(three.filter((k) => k !== 'lots' && two.includes(k))).toEqual([])
+    // plusieurs niveaux d'un coup : tout est annoncé en une fois
+    expect(unlocksBetween(1, 3).filter((u) => u.key !== 'lots').length).toBe([...two, ...three].filter((k) => k !== 'lots').length)
   })
 })
