@@ -9,6 +9,7 @@ import { Sheet } from '../common/Sheet'
 import { haptic } from '../haptics'
 import { closePanel } from '../panels'
 import { Buy } from '../common/Buy'
+import { crewNote } from '../../game/content/crewNotes'
 import { nightView } from '../../game/content/lights'
 import { PisteElements } from './Progression'
 import { shaperIdea } from '../../game/content/ideas'
@@ -111,6 +112,7 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const [open, setOpen] = useState<string | null>(() => PISTES.find((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes(null))?.id ?? null)
+  const crew = crewNote(s)
   const worn = PISTES.filter((p) => s.pistes[p.id].open && s.pistes[p.id].cond < 90)
   const total = worn.reduce((a, p) => a + sim.repairCost(s, p.id), 0)
   return (
@@ -125,7 +127,7 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
       {PISTES.map((p) => <PisteCard key={p.id} id={p.id} open={open === p.id} onToggle={() => { haptic('light'); setOpen(open === p.id ? null : p.id) }} />)}
       <div className="manager">
         <img src={icon('personnel')} alt="" />
-        <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">{s.crew ? 'Répare chaque nuit' : 'Répare toutes les pistes chaque nuit'} · {eur(sim.CREW_DAILY)} par jour</span></p>
+        <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">{s.crew ? 'Répare chaque nuit' : 'Répare toutes les pistes chaque nuit'} · {eur(sim.CREW_DAILY)} par jour</span><br /><span className="small"><b>{crew.names}</b><br />{fr(`« ${crew.text} »`)}</span></p>
         {!s.crew && <Buy cost={sim.CREW_COST} onBuy={() => e.hireCrew()} />}
       </div>
     </Sheet>

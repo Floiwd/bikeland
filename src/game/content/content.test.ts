@@ -62,6 +62,7 @@ import { MONTH_TALES, announceMonth, monthPull } from './months'
 import { LANDMARKS, landmarksSeen, placesOf, touchLandmark } from './landmarks'
 import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
 import { UPGRADE_TALES, upgradeTale } from './upgradeTales'
+import { CREWS, crewNote } from './crewNotes'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
 import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
@@ -3207,5 +3208,24 @@ describe('améliorations racontées', () => {
     }
     const [half, full] = UPGRADE_TALES.cafe.places
     expect([4, 5, 6, 10].map((n) => upgradeTale('cafe', 'places', n, 10))).toEqual([undefined, half, undefined, full])
+  })
+})
+
+describe('le mot de l’équipe d’entretien', () => {
+  it('se propose, puis raconte sa nuit selon l’état des pistes et le ciel', () => {
+    const s = newGame()
+    const c = CREWS.alpes
+    s.crew = false
+    expect(crewNote(s).text).toBe(c.offer)
+    s.crew = true; s.weather = 'soleil'
+    const open = PISTES.filter((p) => s.pistes[p.id].open)
+    const heard = new Set<string>()
+    for (let d = 0; d < 24; d++) { s.totalDays = d; heard.add(crewNote(s).text) }
+    expect(heard).toEqual(new Set([...c.says.impeccable, ...c.says.nuit]))
+    s.weather = 'pluie'
+    expect(c.says.pluie).toContain(crewNote(s).text)
+    s.pistes[open[0].id].cond = 30
+    expect(crewNote(s).text).toContain(open[0].name)
+    for (const w of Object.values(CREWS)) for (const t of [w.offer, ...Object.values(w.says).flat()]) expect(t.length, t).toBeLessThanOrEqual(100)
   })
 })
