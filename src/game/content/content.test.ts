@@ -69,6 +69,7 @@ import { BUILDINGS, COMBOS, ELEMENTS, EVENTS, LEVEL_XP, LOTS, MAP, MONTHS, PISTE
 import { deserialize, newGame, serialize, type GameState } from '../state'
 import * as sim from '../sim'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
+import { PENPAL_DILEMMAS } from './penpalDilemmas'
 import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma } from './dilemmas'
 import { contentStartDay, eventPossible, rollEvent } from './index'
 import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
@@ -2099,6 +2100,18 @@ describe('la roue libre', () => {
       expect(finishWheel(s, f)).toMatchObject({ gems: 0, dare: null })
     }
     expect(asked.size).toBeGreaterThanOrEqual(20)
+  })
+})
+
+describe('la rencontre de Greta, Silas et Tavita', () => {
+  it('attend toutes les cartes, puis se suit jusqu’au bout quel que soit le choix', () => {
+    const s = newGame(), first = PENPAL_DILEMMAS[0]
+    for (const w of PENPALS) s.content.counters['carte-postale:' + w] = 8
+    s.content.counters['carte-postale:' + PENPALS[0]] = 7
+    expect(eligible(s, first)).toBe(false)
+    s.content.counters['carte-postale:' + PENPALS[0]] = 8
+    expect(eligible(s, first)).toBe(true)
+    PENPAL_DILEMMAS.forEach((d, i) => { for (const c of d.choices) expect(c.out.then?.[0]).toBe(PENPAL_DILEMMAS[i + 1]?.id) })
   })
 })
 
