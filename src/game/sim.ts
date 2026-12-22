@@ -468,11 +468,12 @@ const def = (id: string) => PISTES.find((p) => p.id === id)!
 
 // ---------- Simulation ----------
 /** Encaisse une vente et renvoie la recette réelle (multiplicateurs compris). */
-function earn(s: GameState, b: BuildingId, base: number): number {
+function earn(s: GameState, b: BuildingId, base: number, clients = 1): number {
   if (base <= 0) return 0
   const amount = base * revenueMult(s, b)
   const bs = s.buildings[b]
   bs.todayRevenue += amount
+  count(s, 'clients:' + b, clients)
   if (bs.manager) {
     s.money += amount
     return amount
@@ -543,7 +544,7 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme', crowd = 1) {
   // jour de course : chaque visiteur achète aussi un billet spectateur
   if (competToday(s)) {
     const ticket = Math.round((4 + 4 * s.competition!.tier) * formatOf(s.competition!.format).crowd)
-    s.today.forfaits += earn(s, 'caisse', ticket * r.n!)
+    s.today.forfaits += earn(s, 'caisse', ticket * r.n!, r.n)
   }
   // ventes des bâtiments à effet (école, lavage, e-bike…)
   for (const b of PERK_BUILDINGS) {
@@ -551,7 +552,7 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme', crowd = 1) {
     if (!sale || !isBuilt(s, b.id)) continue
     if (Math.random() * 100 < upgradeValue(s, b.id, sale.chance) * (sale.weather?.[s.weather] ?? 1)) {
       const price = upgradeValue(s, b.id, sale.price)
-      s.today.services += earn(s, b.id, price * r.n!)
+      s.today.services += earn(s, b.id, price * r.n!, r.n)
     }
   }
   s.riders.push(r)
@@ -893,7 +894,7 @@ export function tick(s: GameState, dt: number) {
     const deal = book ? 0 : Math.max(-30, Math.min(10, ((fair - price) / fair) * 40))
     if (deal < 0) upset(s, r, 'prix', -deal)
     r.sat += Math.max(0, deal) + upgradeValue(s, 'caisse', 'accueil')
-    s.today.forfaits += earn(s, 'caisse', price * (r.n ?? 1))
+    s.today.forfaits += earn(s, 'caisse', price * (r.n ?? 1), r.n)
     if (r.rents && isBuilt(s, 'location') && s.rentalsToday < upgradeValue(s, 'location', 'flotte')) {
       r.phase = 'toLocation'
       walkTo(r, frontOf(s, 'location'), SPOTS.plaza)
@@ -1023,7 +1024,7 @@ function arrive(s: GameState, r: Rider) {
       r.timer = 2.5
       s.rentalsToday += r.n ?? 1
       const price = upgradeValue(s, 'location', 'tarif')
-      s.today.services += earn(s, 'location', price * (r.n ?? 1))
+      s.today.services += earn(s, 'location', price * (r.n ?? 1), r.n)
       r.sat += 3
       break
     }
@@ -1041,7 +1042,7 @@ function arrive(s: GameState, r: Rider) {
         r.phase = 'atService'
         slots.push({ id: r.id, load: loadOf(r), t: def.duration * (0.8 + Math.random() * 0.4) })
         const price = def.price ? upgradeValue(s, b, def.price) : 0
-        s.today.services += earn(s, b, price * (r.n ?? 1))
+        s.today.services += earn(s, b, price * (r.n ?? 1), r.n)
         const l = lotOf(s, b)!
         r.tx = l.x + 18 + (Math.random() - 0.5) * 56
         r.ty = l.y + 6 + Math.random() * 14
@@ -1095,7 +1096,7 @@ function endDay(s: GameState) {
   if (isBuilt(s, 'hebergement')) {
     const nights = Math.round(upgradeValue(s, 'hebergement', 'chambres') * Math.min(1, 0.3 + s.reputation / 120) * MONTH_DEMAND[monthIndex(s)] / 1.1)
     const amount = nights * upgradeValue(s, 'hebergement', 'nuit')
-    s.today.services += earn(s, 'hebergement', amount)
+    s.today.services += earn(s, 'hebergement', amount, nights)
   }
   for (const b of PERK_BUILDINGS) {
     if (!isBuilt(s, b.id)) continue
@@ -1103,7 +1104,7 @@ function endDay(s: GameState) {
     if (nightly) {
       const count = Math.round(upgradeValue(s, b.id, nightly.count) * Math.min(1, 0.3 + s.reputation / 120) * MONTH_DEMAND[monthIndex(s)] / 1.1)
       const amount = count * upgradeValue(s, b.id, nightly.price)
-      s.today.services += earn(s, b.id, amount)
+      s.today.services += earn(s, b.id, amount, count)
     }
     if (daily) {
       const amount = upgradeValue(s, b.id, daily) * revenueMult(s) * (b.id === 'solaire' ? (s.weather === 'soleil' ? 1.2 : s.weather === 'nuageux' ? 0.9 : 0.6) : 1)

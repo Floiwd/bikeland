@@ -5,6 +5,7 @@ export const HANDBOOK: HelpPage[] = [
     ['Se déplacer', 'Fais glisser la carte. Pince pour zoomer.'],
     ['Récolter', 'Touche les bulles jaunes au-dessus des bâtiments. Un gérant le fera pour toi, plus tard.'],
     ['Aménager', 'Touche une pastille + sur une piste, puis choisis un élément.'],
+    ['Regarder', 'Touche le parking, un élément de piste ou un rider : il s’y passe toujours quelque chose.'],
     ['Construire', 'Touche un panneau « À vendre », achète le terrain, puis choisis le bâtiment.'],
   ] },
   { id: 'signes', title: 'Les signes au-dessus des têtes', img: 'ico-sat-bon', rows: [
@@ -29,6 +30,7 @@ export const HANDBOOK: HelpPage[] = [
     ['Les objectifs et le défi du jour', 'Ils se prennent dans Objectifs, d’un geste.'],
     ['Le tour du parc', 'Gestion, Vie : la liste des rencontres du jour. Termine-la pour une récompense de plus.'],
     ['L’album et les trophées', 'Ils se remplissent tout seuls. Pense à y passer.'],
+    ['Les plaques et les clients', 'Chaque piste compte ses descentes, chaque service ses clients. Les grands nombres se fêtent le soir.'],
     ['Les niveaux', 'Chaque niveau du parc en offre aussi.'],
   ] },
   { id: 'absence', title: 'Quand tu n’es pas là', img: 'ico-gerant', rows: [
