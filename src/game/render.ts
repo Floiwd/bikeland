@@ -610,7 +610,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     riders.near = Math.max(0, Math.min(1, (z - 0.6) / 1.8))
     if ((soundT += dt) > 0.3) {
       soundT = 0
-      setScene({ weather: s.weather, near: riders.near, ...placeAt(s, view, s.dayOver <= 0 && !engine.paused, sky.night), race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
+      setScene({ weather: s.weather, hour: s.time / 60, near: riders.near, ...placeAt(s, view, s.dayOver <= 0 && !engine.paused, sky.night), race: competToday(s) && s.dayOver <= 0, ...(engine.paused ? { riding: 0, people: 0 } : riders.countInView()) })
     }
 
     // sièges du télésiège : boucle montante
