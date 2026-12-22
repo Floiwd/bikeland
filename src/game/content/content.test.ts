@@ -17,7 +17,7 @@ import { CHRONICLES_4 } from './chronicles4'
 import { CHRONICLES, chronicleOf, chronicleReady, chronicleStep, finishChronicleChapter, finishedTomes } from './chronicles'
 import { REVIEW_TEMPLATES, writeReviews } from './guestbook'
 import { ADS, ANGLES, SAGA, TIPS, writeGazette } from './gazette'
-import { LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
+import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
 import { GROUPS } from '../bookings'
 import { SOUVENIRS } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
@@ -661,6 +661,31 @@ describe('objectifs et défis du jour', () => {
     expect(s.daily.done).toBe(true)
     expect(deserialize(serialize(s))!.daily).toEqual(s.daily)
   })
+  it('les défis de circonstance ne sont tirés que les bons jours', () => {
+    const s = newGame()
+    s.totalDays = 10
+    s.weather = 'soleil'
+    const possible = () => DAILIES.filter((d) => !d.when || d.when(s)).map((d) => d.id)
+    for (const id of ['accueil', 'reserver', 'histoire', 'averse']) expect(possible()).not.toContain(id)
+    s.weather = 'pluie'
+    s.history = [1, 2, 3].map((day) => ({ day, revenue: 1000, riders: 100, sat: 70 }))
+    s.content.dilemmaNext = 'chien2'
+    s.bookings.accepted = [{ id: 1, type: 'club', size: 10, price: 10, minSat: 60, day: 10, left: 0, seen: 0, satSum: 0 }]
+    s.bookings.offers = [{ id: 2, type: 'club', size: 10, price: 10, minSat: 60, day: 11, left: 0, seen: 0, satSum: 0 }]
+    for (const id of ['accueil', 'reserver', 'histoire', 'averse']) expect(possible()).toContain(id)
+    for (const d of DAILIES) expect(d.title(d.target(s)) + d.value(s), d.id).not.toMatch(/undefined|NaN/)
+  })
+  it('le défi « lève-tôt » se gagne le matin, et reste gagné l’après-midi', () => {
+    const s = newGame()
+    s.today.riders = 50
+    s.daily = { id: 'matin', target: 40, claimed: false, done: false, day: 1 }
+    s.time = 13 * 60
+    checkDaily(s)
+    expect(s.daily.done).toBe(false)
+    s.time = 11 * 60
+    checkDaily(s)
+    expect(s.daily.done).toBe(true)
+  })
   it('le défi « coffres » se perd dès qu’un coffre déborde, et se gagne le soir', () => {
     const s = newGame()
     s.daily = { id: 'coffres', target: 1, claimed: false, done: false, day: 1 }
@@ -740,6 +765,7 @@ describe('courrier des groupes', () => {
     expect(groupLetter(s, 'club', true)).toBe('')
     expect(s.gems).toBe(gems + LOYAL_GEMS)
     expect(s.content.journal.filter((j) => j.title.startsWith('Groupe fidèle'))).toHaveLength(1)
+    expect(loyalGroups(s)).toBe(1)
     expect(happyVisits(deserialize(serialize(s))!, 'club')).toBe(LOYAL_VISITS + 1)
     expect(mailbox(s).find((x) => x.group.id === 'club')!.read).toHaveLength(LOYAL_VISITS)
   })
