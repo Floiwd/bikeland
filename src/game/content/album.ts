@@ -37,7 +37,7 @@ export const ALBUM: AlbumPage[] = [
   },
   {
     id: 'evenements', name: 'Événements', found: (s, k) => s.content.seen[k] !== undefined,
-    items: EVENTS.filter((e) => !e.world || e.world.includes(WORLD_ID)).map((e) => ({ key: 'ev-' + e.id, name: e.name, img: 'ico-' + (e.icon ?? 'calendrier'), hint: 'Pas encore vécu' })),
+    items: EVENTS.filter((e) => !e.world || e.world.includes(WORLD_ID)).map((e) => ({ key: 'ev-' + e.id, name: e.name, img: e.scene ? 'histoires/' + e.scene : 'ico-' + (e.icon ?? 'calendrier'), hint: 'Pas encore vécu' })),
   },
   {
     // sans les suites ni les histoires qu'un choix ou une construction peut faire manquer pour toujours

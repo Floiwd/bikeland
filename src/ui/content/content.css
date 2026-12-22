@@ -75,3 +75,9 @@
 .album li b { font-size: 13px; font-weight: 600; line-height: 1.15; }
 .album li span { font-size: 12px; color: var(--ink-2); line-height: 1.15; }
 .album li.todo img:not([src*='cadenas']) { filter: brightness(0); opacity: .28; }
+
+/* événement du jour illustré */
+.event-box > p { margin: 0; }
+div.event-box { margin: 10px 0; }
+.event-box.with-scene { display: flex; align-items: center; gap: 12px; }
+.event-box.with-scene img { width: 104px; flex: none; }

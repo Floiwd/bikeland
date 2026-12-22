@@ -41,7 +41,7 @@ export function Album() {
                   const ok = p.found(s, i.key)
                   return (
                     <li key={i.key} className={ok ? '' : 'todo'}>
-                      <img className={isPortrait(i.img) ? 'portrait' : ''} src={ok || !i.img.startsWith('ico-') ? src(i.img) : icon('cadenas')} alt="" loading="lazy" />
+                      <img className={isPortrait(i.img) ? 'portrait' : ''} src={ok || !/^(ico-|histoires\/)/.test(i.img) ? src(i.img) : icon('cadenas')} alt="" loading="lazy" />
                       <b>{ok ? i.name : '???'}</b>
                       {!ok && <span>{i.hint}</span>}
                     </li>

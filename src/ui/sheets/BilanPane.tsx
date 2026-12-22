@@ -5,6 +5,7 @@ import { useEngine } from '../context'
 import { icon, eur, WEATHER_ICON } from '../format'
 import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
+import { contentImg } from '../content/img'
 import { Guestbook } from '../content/Guestbook'
 import { Journal } from '../content/Journal'
 
@@ -24,7 +25,12 @@ export function BilanPane() {
         <div><img src={icon(WEATHER_ICON[s.forecast])} alt="" /><span>Demain<br /><b>{WEATHER[s.forecast].name}</b></span></div>
       </div>
       {theme && <p className="event-box"><b>{theme.name}</b> · {theme.effect} toute la saison</p>}
-      {ev && <p className="event-box"><b>{ev.name}</b> · {ev.desc}</p>}
+      {ev && (
+        <div className={'event-box' + (ev.scene ? ' with-scene' : '')}>
+          {ev.scene && <img src={contentImg('histoires/' + ev.scene)} alt="" />}
+          <p><b>{ev.name}</b> · {ev.desc.replace(/ ([?!:;»])/g, '\u00a0$1')}</p>
+        </div>
+      )}
       <Woes />
       <table className="stats">
         <tbody>
