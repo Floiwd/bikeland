@@ -109,5 +109,5 @@ export function tickMystery(s: GameState) {
   const next = CASES[num(s, 'closes')]
   if (!next || levelOf(s.xp) < MYSTERY_LEVEL || s.totalDays < Math.max(3, num(s, 'repos'))) return
   put(s, 'debut', s.totalDays)
-  s.news.push({ title: next.title, text: `${inTurn(CASE_OPENS, num(s, 'closes'))} : Gestion, onglet Vie.`, img: MYSTERY_IMG })
+  s.news.push({ title: next.title, text: `${inTurn(CASE_OPENS, num(s, 'closes'))} : Gestion, onglet Vie.`, img: MYSTERY_IMG, hint: !num(s, 'closes') })
 }

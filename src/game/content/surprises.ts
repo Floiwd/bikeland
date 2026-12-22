@@ -68,8 +68,8 @@ const SIDE = 13 // du milieu de la piste au bas-côté
 export const SPOTTED = [
   'Une dame a freiné net sur « {x} ». Elle dit que ce n’était pas pour elle, mais que c’est joli.',
   'Trois riders, trois descriptions différentes. Un seul point commun : « {x} ».',
-  'Quelque chose attend au bord de « {x} ». Cela ne bouge pas. Pour l’instant.',
-  'Maurice a reçu un appel au sujet de « {x} ». Il a noté « gros », puis il a barré.',
+  'Quelque chose attend au bord de la piste, sur « {x} ». Cela ne bouge pas. Pour l’instant.',
+  'Maurice a reçu un appel : il y a quelque chose sur « {x} ». Il a noté « gros », puis il a barré.',
   'On a contourné la chose toute la matinée, sur « {x} ». Personne n’ose y toucher.',
   'Un enfant a tout vu sur « {x} ». Il négocie ses informations contre une glace.',
   'Il y a un attroupement discret sur « {x} ». Très discret. Tout le monde chuchote.',
@@ -79,7 +79,7 @@ export const SPOTTED = [
   'Un rider a ralenti sur « {x} » pour dire bonjour. À un objet. Il assume.',
   'Le chien d’un visiteur refuse de quitter « {x} ». Il a trouvé avant toi.',
   'Ce n’était pas là hier, sur « {x} ». Et personne n’a rien vu passer.',
-  'Une file s’est formée au bord de « {x} ». Les derniers ne savent pas pourquoi ils attendent.',
+  'Une file s’est formée sur « {x} ». Les derniers ne savent pas pourquoi ils attendent.',
   'On t’attend sur « {x} ». Enfin, pas quelqu’un. Quelque chose.',
   'Un débutant demande si cela fait partie du parcours, sur « {x} ». Bonne question.',
   'Trois appels, un dessin et un haussement d’épaules : c’est tout ce que l’on sait, sur « {x} ».',
@@ -91,7 +91,7 @@ export function announceSurprise(s: GameState) {
   if (!now || num(s, 'annonce') === s.totalDays) return
   s.content.counters[K + 'annonce'] = s.totalDays
   const nth = Math.floor(Math.abs(s.totalDays) / 2) // un objet un jour sur deux
-  s.news.push({ title: SPOTTED_TITLES[nth % SPOTTED_TITLES.length], text: tip(s, 'objet') ? `Un rider signale un objet au bord de « ${now.piste} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.` : SPOTTED[nth % SPOTTED.length].replace('{x}', now.piste), img: 'histoires/carnet', minor: true })
+  s.news.push({ title: SPOTTED_TITLES[nth % SPOTTED_TITLES.length], text: tip(s, 'objet') ? `Un rider signale un objet au bord de la piste, sur « ${now.piste} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.` : SPOTTED[nth % SPOTTED.length].replace('{x}', now.piste), img: 'histoires/carnet', minor: true })
 }
 export function pickSurprise(s: GameState, x: number, y: number, reach: number): { item: Surprise; first: boolean; gems: number; title: string; text: string } | null {
   const now = surprise(s)

@@ -107,5 +107,5 @@ export function judge(s: GameState, says: boolean): Verdict | null {
 export function announceMonitors(s: GameState) {
   if (!claimWaiting(s) || num(s, 'annonce')) return
   s.content.counters['moniteur:annonce'] = 1
-  s.news.push({ title: 'Tes élèves donnent des cours', text: 'Suzon a déjà un élève : son grand frère. Avant chaque leçon, tes anciens élèves te demandent si ce qu’ils vont dire est juste. Gestion, onglet Vie.', img: 'eleves/suzon-diplome' })
+  s.news.push({ title: 'Tes élèves donnent des cours', text: 'Suzon a déjà un élève : son grand frère. Avant chaque leçon, tes anciens élèves te demandent si ce qu’ils vont dire est juste. Gestion, onglet Vie.', img: 'eleves/suzon-diplome', hint: true })
 }

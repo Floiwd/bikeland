@@ -118,5 +118,5 @@ export function announceTreasure(s: GameState) {
   const { hunt: h, key } = currentHunt(s)
   if (!riddle(s) || num(s, 'annonce' + key)) return
   s.content.counters['tresor:annonce' + key] = 1
-  s.news.push({ title: key === '3' ? 'Une troisième carte, de ta main' : key ? 'Une deuxième carte au trésor !' : 'Une carte au trésor !', text: `${h.intro} La première énigme t’attend dans Gestion, onglet Vie.`, img: 'tresor/carte' })
+  s.news.push({ title: key === '3' ? 'Une troisième carte, de ta main' : key ? 'Une deuxième carte au trésor !' : 'Une carte au trésor !', text: `${h.intro} La première énigme t’attend dans Gestion, onglet Vie.`, img: 'tresor/carte', hint: true })
 }

@@ -86,7 +86,7 @@ import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
 import { planParty, type Slot } from './content/festival'
 import { dig, riddle } from './content/treasure'
-import { condense } from './content/digest'
+import { HINT_GAP, condense, upNext } from './content/digest'
 import { announce, cancelFeat } from './content/feats'
 import { sendReply } from './content/smallads'
 import { count } from './content/state'
@@ -138,6 +138,7 @@ export class Engine {
   /** grande annonce (niveau, événement du jour) */
   banner: { title: string; text: string; id: number; img?: string } | null = null
   private newsTimer = 0
+  private hintTimer = 0
   /** demande à la caméra de se centrer sur un point du monde */
   focus: { x: number; y: number; id: number } | null = null
   /** la caméra suit le premier de la finale, jusqu'à ce que le joueur touche la carte */
@@ -256,8 +257,11 @@ export class Engine {
     // annonces de la simulation (compétitions, stars), une à la fois
     s.news = condense(s.news)
     this.newsTimer -= realDt
-    if (s.news.length && this.newsTimer <= 0) {
-      const n = s.news.shift()!
+    this.hintTimer -= realDt
+    const at = this.newsTimer <= 0 ? upNext(s.news, this.hintTimer <= 0) : -1
+    if (at >= 0) {
+      const [n] = s.news.splice(at, 1)
+      if (n.hint) this.hintTimer = HINT_GAP
       this.banner = { ...n, id: Date.now() }
       this.newsTimer = 4.5
       haptic('heavy')

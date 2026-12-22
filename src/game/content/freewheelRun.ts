@@ -120,5 +120,5 @@ export function finishRide(s: GameState, id: string, distance: number): WheelEnd
 /** Les premiers matins, pour qui n'a jamais essayé. */
 export function inviteWheel(s: GameState) {
   if (s.totalDays < 1 || s.totalDays % 2 === 0 || wheelRuns(s)) return
-  if (tip(s, 'roue')) s.news.push({ title: 'La pente est à toi', text: 'Une minute de descente, sans pédaler, autant de fois que tu veux : Gestion, onglet Vie, « Roue libre ».', img: 'virage', minor: true })
+  if (tip(s, 'roue')) s.news.push({ title: 'La pente est à toi', text: 'Une minute de descente, sans pédaler, autant de fois que tu veux : Gestion, onglet Vie, « Roue libre ».', img: 'virage', hint: true })
 }

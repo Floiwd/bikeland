@@ -126,7 +126,7 @@ export function announceAnimal(s: GameState) {
   const now = sighting(s)
   if (!now || num(s, 'animal-annonce')) return
   s.content.counters['animal-annonce'] = 1
-  s.news.push({ title: 'Un animal sauvage au parc', text: `On l’a aperçu ${now.spot.hint}. Cherche sur la carte et touche l’animal pour le photographier. Il en vient un chaque jour.`, img: 'animaux/' + now.animal.id })
+  s.news.push({ title: 'Un animal sauvage au parc', text: `On l’a aperçu ${now.spot.hint}. Cherche sur la carte et touche l’animal pour le photographier. Il en vient un chaque jour.`, img: 'animaux/' + now.animal.id, hint: true })
 }
 /** L'animal photographié aujourd'hui, pour le carnet. */
 export const photoToday = (s: GameState) => (num(s, 'animal-jour') === s.totalDays ? ANIMALS[num(s, 'animal-dernier')] ?? null : null)

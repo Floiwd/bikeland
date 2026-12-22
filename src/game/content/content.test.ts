@@ -181,7 +181,7 @@ import { PARTY_DAY, PARTY_GEMS, PUBLICS, SLOTS, nextPublic, partyReport, planPar
 import { SEQUELS } from './treasure2'
 import { thirdHunt } from './treasure3'
 import { CHEST_GEMS, CLUE_GEMS, HUNTS, SEQUEL_AFTER, sequel, secondClues, third, thirdClues, TREASURE_KEY, announceTreasure, currentHunt, dig, hunt, riddle, treasureDone } from './treasure'
-import { DIGEST, MAX_WAITING, condense } from './digest'
+import { DIGEST, MAX_HINTS, MAX_WAITING, condense, upNext } from './digest'
 import { CLAIMS, CLAIM_GEMS, MONITORS, MONITOR_GEMS, announceMonitors, claimWaiting, claimsDone, claimsRight, currentClaim, judge } from './monitors'
 import { DIPLOMA_GEMS, LESSONS, MENTION_GEMS, PUPILS, RIGHT_GEMS, announcePupil, currentPupil, graduates, hasMention, lessonWaiting, lessonsDone, teach, tips } from './pupils'
 import { PUPIL_SEEN } from './thoughts'
@@ -3144,6 +3144,17 @@ describe('annonces du soir', () => {
   it('jusqu’à trois annonces, rien ne change', () => {
     const list = [n('a'), n('b', true), n('c')]
     expect(condense(list)).toBe(list)
+  })
+  it('une découverte n’est jamais réduite à un titre, et laisse passer le reste en attendant son tour', () => {
+    const h = (title: string) => ({ ...n(title), hint: true })
+    const out = condense([n('a', true), h('chien'), n('b'), n('c', true), h('carte'), n('d'), n('e')])
+    expect(out.map((x) => x.title)).toEqual(['b', 'd', DIGEST, 'chien', 'carte'])
+    expect(out[2].text).toBe('a · c · e')
+    expect(condense(out)).toBe(out)
+    expect([upNext(out, false), upNext(out.slice(3), false), upNext(out.slice(3), true), upNext([], true)]).toEqual([0, -1, 0, -1])
+    const many = condense(Array.from({ length: 12 }, (_, i) => h('h' + i)))
+    expect(many).toHaveLength(MAX_HINTS + MAX_WAITING) // au-delà, même les découvertes se regroupent
+    expect(condense(many)).toBe(many)
   })
   it('au-delà, les importantes passent en entier et toutes les autres sont citées', () => {
     const out = condense([n('a', true), n('b'), n('c', true), n('d'), n('e')])
