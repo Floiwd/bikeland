@@ -18,7 +18,7 @@ export const SUN_TIME = 2 // secondes de jour gagnées par rayon attrapé
 export const SUN_REACH = 85 // à quelle distance on l'attrape
 
 const dice = (n: number) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x) }
-export interface Hills { xs: number[]; ys: number[]; suns: { x: number; y: number }[]; marks: { x: number; at: number; push: number }[] } // marks : les éléments d'une piste, sur leur crête ; suns : les rayons de soleil, suspendus au-dessus de la pente
+export interface Hills { xs: number[]; ys: number[]; suns: { x: number; y: number }[]; marks: { x: number; at: number; push: number }[]; gust?: number } // gust : l'élan que donne un soleil, dans une course où le temps ne manque pas ; marks : les éléments d'une piste, sur leur crête ; suns : les rayons de soleil, suspendus au-dessus de la pente
 /** Le caractère de chaque montagne : la largeur d'une demi-bosse, ce qui la fait varier, et sa hauteur. */
 const RELIEF: Record<WorldId, { half: number; vary: number; tall: number }> = {
   alpes: { half: 190, vary: 150, tall: 55 }, // des alpages réguliers
@@ -75,12 +75,13 @@ export interface Bike { x: number; y: number; vx: number; vy: number; flying: bo
 export const start = (h: Hills, knack: Knack = PLAIN): Bike => ({ x: 0, y: heightAt(h, 0), vx: 260, vy: 0, flying: false, air: 0, row: 0, time: 0, clean: 0, longest: 0, best: 0, sun: 0, seen: 0, mark: 0, knack })
 /** Secondes avant la nuit. */
 export const daylight = (b: Bike) => Math.max(0, RUN_TIME + b.knack.day + b.sun * SUN_TIME - b.time)
+const shove = (b: Bike, push: number) => { const v = Math.max(1, Math.hypot(b.vx, b.vy)), k = Math.min(FAST, v + push) / v; b.vx *= k; b.vy *= k }
 /** Un pas de temps. Rend la réception, s'il y en a eu une vraie. */
 export function step(h: Hills, b: Bike, heavy: boolean): Landing | null {
   const how = roll(h, b, heavy), s = h.suns[b.seen]
-  if (Math.hypot(b.x - s.x, b.y - 50 - s.y) < b.knack.reach) { b.sun++; b.seen++ } else if (b.x > s.x + b.knack.reach) b.seen++
+  if (Math.hypot(b.x - s.x, b.y - 50 - s.y) < b.knack.reach) { b.sun++; b.seen++; if (h.gust) shove(b, h.gust) } else if (b.x > s.x + b.knack.reach) b.seen++
   const m = h.marks[b.mark]
-  if (m && b.x > m.x) { const v = Math.hypot(b.vx, b.vy), k = Math.min(FAST, v + m.push) / v; b.vx *= k; b.vy *= k; b.mark++ } // un élément bien bâti relance
+  if (m && b.x > m.x) { shove(b, m.push); b.mark++ } // un élément bien bâti relance
   return how
 }
 function roll(h: Hills, b: Bike, heavy: boolean): Landing | null {

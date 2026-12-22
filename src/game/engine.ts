@@ -32,6 +32,7 @@ import { takeTicket } from './content/show'
 import { ASKED, finishTidy } from './content/tidy'
 import { finishParcels, type Drop } from './content/parcel'
 import { keepRide, wheelRider } from './content/wheelRiders'
+import { finishRace, type Race } from './content/wheelRaces'
 import { finishRide, finishWheel, type Feat } from './content/freewheelRun'
 import { ROUNDS, finishEncore } from './content/encore'
 import { finishLeaps, type Leap } from './content/leap'
@@ -471,6 +472,14 @@ export class Engine {
     const r = line ? finishRide(this.state, line, feat.distance) : finishWheel(this.state, feat)
     r.page = keepRide(this.state, wheelRider(this.state), feat.distance)
     haptic('success'); sfx(r.gems || r.page ? 'level' : r.record ? 'combo' : 'coin')
+    this.notify(); this.save()
+    return r
+  }
+  /** Une course contre un champion : `time` à la ligne, rien si le champion y est arrivé avant. */
+  endRace(race: Race, time: number | null, gap: number) {
+    if (!this.gliding) return null
+    const r = finishRace(this.state, race, time, gap)
+    haptic('success'); sfx(r.gems ? 'level' : r.won ? 'combo' : 'coin')
     this.notify(); this.save()
     return r
   }
