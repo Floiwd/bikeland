@@ -13,7 +13,7 @@ export const RIDER_WAY: Record<WheelRider, string> = {
   bastien: 'Lourd : il fonce plus fort quand tu appuies, mais ses sauts se posent au millimètre.',
   fanny: 'Danseuse : ses réceptions sont plus facilement parfaites.',
   aldebert: 'Imperturbable : se poser à peu près ne casse pas sa série de sauts parfaits.',
-  honorine: 'Patiente : la nuit l’attend trois secondes de plus, et les soleils viennent à elle. Idéale pour débuter.',
+  honorine: 'Patiente : trois secondes de jour en plus, des soleils faciles à prendre. Idéale pour débuter.',
 }
 /** Le dernier élève choisi ; Honorine, la plus facile, pour qui n'a jamais choisi. */
 export const wheelRider = (s: GameState): WheelRider => (PUMPERS[num(s, 'roue-qui') - 1]?.id ?? 'honorine') as WheelRider
