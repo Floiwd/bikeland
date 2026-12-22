@@ -5,7 +5,7 @@ import { PISTES } from '../../game/data'
 import type { Engine } from '../../game/engine'
 import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
 import { proFace } from '../../game/content/autographs'
-import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, raceAllowed, standings } from '../../game/content/races'
+import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, formatOpen, nextFormat, raceAllowed, standings } from '../../game/content/races'
 import { markLabel, recordBoard } from '../../game/content/records'
 import { parkTeam, teamRider } from '../../game/content/team'
 import { Coach } from './Coach'
@@ -32,6 +32,7 @@ export function Races({ engine: e }: { engine: Engine }) {
     </>
   )
   const f = formatOf(format)
+  const soon = nextFormat(s)
   const ok = PISTES.filter((p) => !raceAllowed(s, p.id, format)).sort((a, b) => courseFit(s, b.id, format) - courseFit(s, a.id, format))
   const pick = ok.some((p) => p.id === picked) ? picked : ok[0]?.id ?? ''
   const c = s.competition && !s.competition.done ? s.competition : null
@@ -54,9 +55,10 @@ export function Races({ engine: e }: { engine: Engine }) {
       ) : (
         <>
           <div className="chips">
-            {FORMATS.map((x) => <button key={x.id} className={'pick' + (x.id === format ? ' on' : '')} onClick={() => setFormat(x.id)}>{x.name}</button>)}
+            {FORMATS.filter((x) => formatOpen(s, x)).map((x) => <button key={x.id} className={'pick' + (x.id === format ? ' on' : '')} onClick={() => setFormat(x.id)}>{x.name}</button>)}
           </div>
           <p className="muted">{f.desc} Les sponsors paient mieux avec {f.tip}.</p>
+          {soon && <p className="muted small">{fr(`Nouveau format dans ${soon.left} course${soon.left > 1 ? 's' : ''}.`)}</p>}
           {ok.length === 0 ? <p className="event-box">{f.lit ? 'Il te faut une piste éclairée, bleue, rouge ou noire.' : `Il te faut une piste ${f.levels.join(', ')} ouverte.`}</p> : (
             <>
               <div className="chips">
