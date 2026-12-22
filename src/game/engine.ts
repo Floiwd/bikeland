@@ -17,6 +17,7 @@ import { setParkName } from './content/parkname'
 import { writePage } from './content/yearbook'
 import { UNMASKED, isInspector, unmask } from './content/guide'
 import { pickSurprise } from './content/surprises'
+import { greetDate, openGift } from './content/holidays'
 import { snapAnimal } from './content/animals'
 import { careDog, type Care } from './content/dog'
 import { planParty, type Slot } from './content/festival'
@@ -142,7 +143,7 @@ export class Engine {
     this.saveTimer += realDt
     if (this.saveTimer > 5) { this.saveTimer = 0; this.save() }
     this.uiTimer += realDt
-    if (this.uiTimer > 0.2) { this.uiTimer = 0; this.notify() }
+    if (this.uiTimer > 0.2) { this.uiTimer = 0; greetDate(this.state, new Date()); this.notify() }
   }
 
   private crashes = 0
@@ -266,6 +267,13 @@ export class Engine {
     this.state.news.unshift({ title: `${p.first ? 'Première photo' : 'Encore une photo'} : ${p.animal.name.toLowerCase()}`, text: `${p.animal.photo} +${p.gems} gemme${p.gems > 1 ? 's' : ''}.`, img: 'animaux/' + p.animal.id })
     this.notify(); this.save()
     return true
+  }
+  openGift() {
+    const g = openGift(this.state, new Date())
+    if (!g) { this.showToast('Le cadeau du jour est ouvert. Le prochain arrive demain.'); return }
+    haptic('success'); sfx('level')
+    this.state.news.unshift({ title: 'Le cadeau du jour', text: `${g.text} +${g.gems} gemmes.`, img: 'noel/ouvert' })
+    this.notify(); this.save()
   }
   pickSurprise(x: number, y: number, reach: number): boolean {
     const p = pickSurprise(this.state, x, y, reach)
