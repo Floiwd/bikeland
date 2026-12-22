@@ -120,6 +120,7 @@ while (s.totalDays <= days) {
     if (!o.length && !maxed) { maxed = true; console.log(`>>> plus rien à acheter au jour ${last}, ${real()} en ×1 (${(clock / 3600 / 4).toFixed(1)} h en ×4)`) }
   }
 }
+console.log('objectifs ratés :', OBJECTIVES.filter((o) => s.objectives[o.id] !== 'claimed').slice(0, 12).map((o) => o.id).join(' '))
 console.log('objectifs en cours :', activeObjectives(s).map((o) => o.title).join(' ; '))
 console.log(`contrats réussis : ${s.stats.contracts}, étoiles gagnées : ${s.prestige.earned}`)
 console.log(`pic de riders simultanés : ${peak} ; journée = ${DAY_REAL_SECONDS} s`)

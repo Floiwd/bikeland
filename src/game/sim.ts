@@ -850,12 +850,12 @@ export function tick(s: GameState, dt: number) {
       case 'queueLift':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 15) upset(s, r, 'file:' + def(r.pisteId!).lift, 0.4 * dt)
+        if (r.timer > 15 && r.timer < 60) upset(s, r, 'file:' + def(r.pisteId!).lift, 0.4 * dt)
         break
       case 'queueNavette':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 15) upset(s, r, 'file:navette', 0.4 * dt)
+        if (r.timer > 15 && r.timer < 60) upset(s, r, 'file:navette', 0.4 * dt)
         break
     }
   }

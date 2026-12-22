@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BUILDINGS, LEVEL_XP, levelOf } from './data'
 import { buyGemPerk, offlineMaxSeconds, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, revenueMult, trophyTier } from './progress'
 import { contractProgress, rollContracts, settleContract, signContract } from './contracts'
+import { OBJECTIVES, SIDE_OBJECTIVES, activeObjectives } from './objectives'
 import { acceptBooking } from './bookings'
 import { topWoes } from './woes'
 import * as sim from './sim'
@@ -232,5 +233,24 @@ describe('progression longue', () => {
     expect(deserialize(JSON.stringify(d))!.flow).toEqual({ online: 0, offPeak: false })
     delete d.flow
     expect(deserialize(JSON.stringify(d))!.flow).toEqual({ online: 0, offPeak: false })
+  })
+
+  it('ignorer les histoires ne bloque pas les autres objectifs', () => {
+    const s = newGame()
+    for (const o of OBJECTIVES) if (!SIDE_OBJECTIVES.has(o.id)) {
+      expect(activeObjectives(s).some((x) => !SIDE_OBJECTIVES.has(x.id))).toBe(true)
+      s.objectives[o.id] = 'claimed'
+    }
+    expect(activeObjectives(s).every((o) => SIDE_OBJECTIVES.has(o.id))).toBe(true)
+    for (const id of SIDE_OBJECTIVES) expect(OBJECTIVES.some((o) => o.id === id)).toBe(true)
+  })
+
+  it('plus aucun terrain libre : les constructions ne cachent pas les autres objectifs', () => {
+    const s = newGame()
+    for (const l of Object.values(s.lots)) { l.owned = true; l.building ??= 'cafe' }
+    for (const o of OBJECTIVES.slice(0, OBJECTIVES.findIndex((x) => x.id === 'solaire'))) s.objectives[o.id] = 'claimed'
+    const ids = activeObjectives(s).map((o) => o.id)
+    expect(ids).toHaveLength(3)
+    for (const id of ['solaire', 'ebike', 'enfants', 'spa']) expect(ids).not.toContain(id)
   })
 })
