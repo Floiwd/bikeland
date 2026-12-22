@@ -3,6 +3,10 @@ import * as sim from '../../game/sim'
 import { useEngine } from '../context'
 import { icon, eur } from '../format'
 import { campaignDays } from '../../game/progress'
+import { tillTalk } from '../../game/content/bulletin'
+import { heardToday, nextCampaign, runningCampaign } from '../../game/content/campaigns'
+import { fr } from '../content/text'
+import { contentImg } from '../content/img'
 import { GemPerks } from './Progression'
 
 import { useRepeat } from '../common/Buy'
@@ -26,6 +30,8 @@ export function PriceControl({ label, value, fair, set }: { label: string; value
 export function ForfaitsPane() {
   const e = useEngine()
   const s = e.state
+  const running = runningCampaign(s)
+  const next = nextCampaign(s)
   return (
     <>
       <label className="toggle-row">
@@ -34,10 +40,12 @@ export function ForfaitsPane() {
       </label>
       <PriceControl label="Journée" value={s.price} fair={sim.fairPrice(s)} set={(n) => e.setPrice(n)} />
       <PriceControl label="Demi-journée (après 13 h)" value={s.priceHalf} fair={sim.fairHalf(s)} set={(n) => e.setPriceHalf(n)} />
+      <p className="dare"><img src={contentImg('gerants/caisse')} alt="" /><span><b>Maurice</b>, à la caisse<br />« {tillTalk(s)} »</span></p>
       <p className="muted">Affluence prévue aujourd’hui : environ <b>{sim.expectedRiders(s)}</b> riders. Plus cher que le prix juste : moins de monde et moins de satisfaction.</p>
+      {running && <p className="dare"><img src={contentImg(running.img)} alt="" /><span><b>{fr(`En ce moment : ${running.name}`)}</b><br />{fr(heardToday(s, running))}</span></p>}
       <div className="manager">
         <img src={icon('marketing')} alt="" />
-        <p className="grow"><b>Campagne de pub</b><br /><span className="muted">+50 % d’affluence pendant {campaignDays(s)} jours</span></p>
+        <p className="grow"><b>Campagne de pub</b><br /><span className="muted">+50 % d’affluence pendant {campaignDays(s)} jours</span><br /><span className="muted">{fr(`Prochaine idée : ${next.name}, « ${next.slogan} »`)}</span></p>
         <button className="btn gem" disabled={s.gems < sim.BOOST_GEMS} onClick={() => e.buyBoost()}><img src={icon('gemme')} alt="" />{sim.BOOST_GEMS}</button>
       </div>
       <div className="manager">

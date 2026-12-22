@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS, LEVEL_XP, levelOf } from './data'
 import { buyGemPerk, offlineMaxSeconds, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, revenueMult, trophyTier } from './progress'
-import { contractProgress, rollContracts, settleContract, signContract } from './contracts'
-import { OBJECTIVES, SIDE_OBJECTIVES, activeObjectives } from './objectives'
+import { MAIN_OBJECTIVES, OBJECTIVES, activeObjectives, isSide } from './objectives'
+import { dealsWith, offerLine, PARTNERS } from './content/partners'
+import { CONTRACTS, type ContractKind, contractProgress, rollContracts, settleContract, signContract } from './contracts'
 import { acceptBooking } from './bookings'
 import { topWoes } from './woes'
 import * as sim from './sim'
@@ -208,6 +209,35 @@ describe('progression longue', () => {
     settleContract(s)
     expect(s).toMatchObject({ money: money + 5000, contract: { active: null }, stats: { contracts: 1 } })
   })
+  it('contrat des sentiers : ne compte que les soirs où toutes les pistes ouvertes sont en état', () => {
+    const s = rich()
+    s.contract.offers = [{ kind: 'sentiers', target: 2, money: 1000, gems: 1 }]
+    signContract(s, 'sentiers')
+    s.lastDay = { ...s.today, riders: 50, satisfaction: 10 }
+    const open = Object.values(s.pistes).filter((p) => p.open)
+    expect(open.length).toBeGreaterThan(0)
+    open.forEach((p) => (p.cond = 90))
+    settleContract(s)
+    open[0].cond = 40
+    settleContract(s)
+    expect(contractProgress(s)).toBe(1)
+    open[0].cond = 90
+    settleContract(s)
+    expect(s.contract.active).toBeNull()
+    expect(dealsWith(s, 'sentiers')).toBe(1)
+    expect(s.news.at(-1)!.text).toContain(PARTNERS.sentiers.wins[0])
+  })
+  it('chaque contrat a son partenaire, et sa relation avance avec les réussites', () => {
+    const s = newGame()
+    for (const k of Object.keys(CONTRACTS) as ContractKind[]) {
+      const p = PARTNERS[k]
+      expect(new Set([...p.offers, ...p.wins, p.ahead, p.behind, p.miss, p.note]).size, k).toBe(11)
+      const said = [0, 1, 3, 6].map((n) => { s.content.counters['contrat:' + k] = n; return offerLine(s, k) })
+      expect(said).toEqual(p.offers)
+    }
+    s.content.counters['contrat:riders'] = NaN
+    expect(dealsWith(s, 'riders')).toBe(0)
+  })
   it('contrat abîmé dans une sauvegarde : ignoré', () => {
     const d = JSON.parse(serialize(newGame()))
     d.contract = { offers: 'x', active: { kind: 'inconnu' } }
@@ -235,16 +265,20 @@ describe('progression longue', () => {
     expect(deserialize(JSON.stringify(d))!.flow).toEqual({ online: 0, offPeak: false })
   })
 
-  it('ignorer les histoires ne bloque pas les autres objectifs', () => {
+  it('ignorer les histoires et les collections ne bloque jamais les objectifs de gestion', () => {
     const s = newGame()
-    for (const o of OBJECTIVES) if (!SIDE_OBJECTIVES.has(o.id)) {
-      expect(activeObjectives(s).some((x) => !SIDE_OBJECTIVES.has(x.id))).toBe(true)
+    for (const o of OBJECTIVES) if (!isSide(o)) {
+      expect(activeObjectives(s).some((x) => !isSide(x))).toBe(true)
       s.objectives[o.id] = 'claimed'
     }
-    expect(activeObjectives(s).every((o) => SIDE_OBJECTIVES.has(o.id))).toBe(true)
-    for (const id of SIDE_OBJECTIVES) expect(OBJECTIVES.some((o) => o.id === id)).toBe(true)
+    expect(activeObjectives(s).every(isSide)).toBe(true)
+    for (const id of MAIN_OBJECTIVES) if (!id.startsWith('w-')) expect(OBJECTIVES.some((o) => o.id === id), id).toBe(true)
   })
-
+  it('un objectif à côté réussi passe devant, même loin dans la liste', () => {
+    const s = newGame()
+    s.content.counters.chronique = 999
+    expect(activeObjectives(s).map((o) => o.id)).toContain('chronique1')
+  })
   it('plus aucun terrain libre : les constructions ne cachent pas les autres objectifs', () => {
     const s = newGame()
     for (const l of Object.values(s.lots)) { l.owned = true; l.building ??= 'cafe' }

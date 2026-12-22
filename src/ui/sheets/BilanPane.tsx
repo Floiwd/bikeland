@@ -5,8 +5,12 @@ import { useEngine } from '../context'
 import { icon, eur, WEATHER_ICON } from '../format'
 import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
-import { Guestbook } from '../content/Guestbook'
-import { Journal } from '../content/Journal'
+import { contentImg } from '../content/img'
+import { bulletin } from '../../game/content/bulletin'
+import { eventEffects } from '../../game/content/eventEffects'
+import { monthTale } from '../../game/content/months'
+import { Reasons } from '../content/Reasons'
+import { fr } from '../content/text'
 
 export function BilanPane() {
   const e = useEngine()
@@ -16,6 +20,8 @@ export function BilanPane() {
   const max = Math.max(1, ...hist.map((h) => h.revenue))
   const ev = sim.eventDef(s)
   const theme = seasonTheme(s)
+  const sky = bulletin(s)
+  const month = monthTale(s)
   return (
     <>
       <div className="season"><span className="muted">Jour {s.day}/{SEASON_DAYS}</span><PBar v={s.day / SEASON_DAYS} /></div>
@@ -23,8 +29,22 @@ export function BilanPane() {
         <div><img src={icon(WEATHER_ICON[s.weather])} alt="" /><span>Aujourd’hui<br /><b>{WEATHER[s.weather].name}</b></span></div>
         <div><img src={icon(WEATHER_ICON[s.forecast])} alt="" /><span>Demain<br /><b>{WEATHER[s.forecast].name}</b></span></div>
       </div>
+      <div className="event-box calm with-scene">
+        <img src={contentImg(sky.img)} alt="" />
+        <p><b>{sky.name}</b>, {sky.about}<br />« {sky.line} »</p>
+      </div>
+      <div className="event-box calm with-scene">
+        <img src={contentImg(month.img)} alt="" />
+        <p><b>{month.name}</b> · {fr(month.text)}<br /><b>{fr(month.pull)}</b></p>
+      </div>
       {theme && <p className="event-box"><b>{theme.name}</b> · {theme.effect} toute la saison</p>}
-      {ev && <p className="event-box"><b>{ev.name}</b> · {ev.desc}</p>}
+      {ev && (
+        <div className={'event-box' + (ev.scene ? ' with-scene' : '')}>
+          {ev.scene && <img src={contentImg('histoires/' + ev.scene)} alt="" />}
+          <p><b>{ev.name}</b> · {fr(ev.desc)}{eventEffects(ev) && <><br /><b>{fr(eventEffects(ev))}</b></>}</p>
+        </div>
+      )}
+      <Reasons s={s} />
       <Woes />
       <table className="stats">
         <tbody>
@@ -43,8 +63,6 @@ export function BilanPane() {
         </div>
       )}
       <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
-      <Guestbook s={s} />
-      <Journal s={s} />
     </>
   )
 }

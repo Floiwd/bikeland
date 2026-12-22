@@ -7,7 +7,7 @@ const both = (a: string, b: string) => (s: GameState) => (s.content.stories[a] ?
 
 const LIFE: Dilemma[] = [
   {
-    id: 'gant', title: 'La caisse des objets trouvés', img: 'caisse',
+    id: 'gant', title: 'La caisse des objets trouvés', img: 'histoires/gants',
     text: 'Quarante et un gants, tous de la main gauche. Une chaussure. Un dentier. La caisse déborde et l’équipe attend tes consignes.',
     choices: [
       { label: 'Exposer le tout à l’entrée', text: 'Les gens s’arrêtent, rient, et repartent avec leur gant. Le dentier attend toujours.', out: { sat: [3, 3] } },
@@ -18,8 +18,8 @@ const LIFE: Dilemma[] = [
     id: 'demande', title: 'Une demande très spéciale', img: 'histoires/maries', months: [1, 2, 3, 4], level: 2, once: true,
     text: 'Hugo veut demander Inaya en mariage à l’arrivée de la bleue. Il a une bague, un discours et un peu mal au ventre.',
     choices: [
-      { label: 'Mettre toute l’équipe dans le coup', cost: 0.06, text: 'Fanions, musique, silence, et un « oui » que l’on entend du parking. Même la mécano a pleuré.', out: { sat: [6, 3], demand: [10, 3] } },
-      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un sapin.', out: { sat: [3, 2], rep: 2 } },
+      { label: 'Mettre toute l’équipe dans le coup', cost: 0.06, text: 'Fanions, musique, silence, et un « oui » que l’on entend du parking. Même la mécano a pleuré.', out: { sat: [6, 3], demand: [10, 3], then: ['demande2', 28] } },
+      { label: 'Rester discret', text: 'Juste eux deux, et onze riders cachés derrière un rocher.', out: { sat: [3, 2], rep: 2, then: ['demande2', 28] } },
     ],
   },
   {
@@ -32,15 +32,15 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'stagiaire', title: 'Le stagiaire de troisième', img: 'ico-calendrier', months: [0, 1, 6],
+    id: 'stagiaire', title: 'Le stagiaire de troisième', img: 'histoires/stagiaire', once: true, months: [0, 1, 6],
     text: 'Sacha, 14 ans, commence son stage d’observation. Il a déjà observé pendant une heure et s’ennuie beaucoup.',
     choices: [
-      { label: 'Lui confier les réseaux du parc', text: 'Sa vidéo de la navette, montée sur de l’opéra, a été vue deux cent mille fois.', out: { demand: [18, 3] }, risk: { chance: 0.3, text: 'Il a filmé ta sieste. Trois cent mille vues.', out: { demand: [12, 2], rep: -2 } } },
-      { label: 'Lui apprendre à shaper', text: 'Il rend un virage parfait et des ampoules magnifiques. Il reviendra l’été prochain.', out: { cond: 6, rep: 2 } },
+      { label: 'Lui confier les réseaux du parc', text: 'Sa vidéo de la navette, montée sur de l’opéra, a été vue deux cent mille fois.', out: { demand: [18, 3], then: ['stagiaire2', 25] }, risk: { chance: 0.3, text: 'Il a filmé ta sieste. Trois cent mille vues.', out: { demand: [12, 2], rep: -2, then: ['stagiaire2', 25] } } },
+      { label: 'Lui apprendre à shaper', text: 'Il rend un virage parfait et des ampoules magnifiques. Il reviendra l’été prochain.', out: { cond: 6, rep: 2, then: ['stagiaire2', 25] } },
     ],
   },
   {
-    id: 'vieux-rival', title: 'Deux chaises longues', img: 'histoires/roger', level: 3, once: true,
+    id: 'vieux-rival', title: 'Deux chaises longues', img: 'histoires/chaises', level: 3, once: true,
     text: 'Papi Roger et son rival de toujours, Marcel, ont installé deux chaises longues au bord de la piste. Ils commentent chaque passage, très fort.',
     choices: [
       { label: 'Leur donner un micro', cost: 0.04, text: 'Leurs commentaires deviennent une attraction. Les riders repassent exprès pour être critiqués.', out: { sat: [7, 5], demand: [8, 4], then: ['vieux-rival2', 7] } },
@@ -56,7 +56,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'essaim', title: 'Un essaim sur la caisse', img: 'caisse', months: [1, 2], weather: ['soleil', 'nuageux'],
+    id: 'essaim', title: 'Un essaim sur la caisse', img: 'histoires/essaim', months: [1, 2], weather: ['soleil', 'nuageux'],
     text: 'Vingt mille abeilles ont choisi l’enseigne de la caisse pour se reposer. La file d’attente a, elle, choisi de s’éloigner.',
     choices: [
       { label: 'Appeler une apicultrice', cost: 0.05, text: 'Elle les installe en lisière de forêt. Le premier pot de miel porte le nom du parc.', out: { rep: 3, sat: [3, 4] } },
@@ -64,7 +64,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'record-monde', title: 'Le plus long train de vélos', img: 'ico-riders', level: 6, once: true, months: [2, 3, 4, 5],
+    id: 'record-monde', title: 'Le plus long train de vélos', img: 'histoires/train', level: 6, once: true, months: [2, 3, 4, 5],
     text: 'Un club propose de battre un record : le plus long train de vélos en descente. Il faut trois cents personnes et aucun freinage brusque.',
     choices: [
       { label: 'Tenter le record', cost: 0.25, text: 'Trois cent douze ! L’officielle a levé le pouce avant de signer le certificat.', out: { demand: [30, 4], gems: 10, rep: 4 }, risk: { chance: 0.4, text: 'Le numéro 84 a voulu saluer sa mère. Pas de record, mais la photo du tas est splendide.', out: { demand: [15, 3], sat: [3, 2] } } },
@@ -72,7 +72,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'panneau', title: 'La faute d’orthographe', img: 'panneau',
+    id: 'panneau', title: 'La faute d’orthographe', img: 'histoires/panneau',
     text: 'Le nouveau panneau annonce « Piste réservée aux conffirmés ». Une institutrice t’a déjà écrit deux fois.',
     choices: [
       { label: 'Le refaire', cost: 0.04, text: 'L’institutrice t’envoie un bon point, un vrai, en carton.', out: { rep: 2 } },
@@ -87,7 +87,7 @@ const DUOS: Dilemma[] = [
     text: 'Théo jure qu’il peut suivre Léa en descente. Léa jure qu’elle peut poser un saut de Théo. Ils te demandent d’arbitrer.',
     choices: [
       { label: 'Organiser la double épreuve', cost: 0.2, text: 'Léa pose le saut du premier coup. Théo finit la descente dans un buisson, hilare. La foule en redemande.', out: { demand: [28, 5], gems: 10 } },
-      { label: 'Leur faire donner un cours à deux', text: 'Vitesse le matin, figures l’après-midi. La liste d’attente est plus longue que la noire.', out: { sat: [8, 6], rep: 4 } },
+      { label: 'Leur faire donner un cours à deux', text: 'Vitesse le matin, figures l’après-midi. La liste d’attente est plus longue que la verte.', out: { sat: [8, 6], rep: 4 } },
     ],
   },
   {
@@ -104,6 +104,38 @@ const DUOS: Dilemma[] = [
     choices: [
       { label: 'Financer la première année', cost: 0.5, text: 'Vingt inscrites le premier jour, soixante le troisième. L’une d’elles a déjà ton record sur la bleue.', out: { rep: 10, demand: [18, 10], gems: 10 } },
       { label: 'Prêter les pistes le mercredi', text: 'Elles arrivent à huit heures et repartent quand on éteint les lumières.', out: { rep: 6, demand: [8, 8] } },
+    ],
+  },
+  {
+    id: 'duo-marguerite-capucine', title: 'Cinquante-six ans d’écart', img: 'portraits/star7', once: true, when: both('star7', 'star8'),
+    text: 'Marguerite apprend à Capucine les accords du participe passé. Capucine lui apprend à sauter. Elles veulent une course en duo, une ancienne et une petite par équipe.',
+    choices: [
+      { label: 'Créer la course des duos', cost: 0.2, text: 'Quarante équipes, dont un grand-père porté par sa petite-fille sur les dix derniers mètres. Règlement muet sur ce point.', out: { demand: [25, 6], rep: 6, gems: 10 } },
+      { label: 'Leur prêter la verte chaque mercredi', text: 'On entend rire d’en bas. On entend aussi des dictées.', out: { sat: [7, 7], rep: 4 } },
+    ],
+  },
+  {
+    id: 'duo-samuel-claire', title: 'Une étape pour tous', img: 'portraits/star9', once: true, when: both('star4', 'star9'),
+    text: 'Claire a son étape d’enduro, Samuel a son club. Ils posent deux feuilles sur ton bureau : le même parcours, le même jour, le même podium.',
+    choices: [
+      { label: 'Adapter tout le parcours', cost: 0.45, text: 'Des passages plus larges, des repères au sol, des bénévoles formés. La presse parle du parc, et les concurrents parlent entre eux.', out: { rep: 10, demand: [20, 9], gems: 10 } },
+      { label: 'Commencer par une spéciale commune', text: 'Une seule descente, chronométrée pour tous. Le meilleur temps du jour n’est pas celui que l’on croyait.', out: { rep: 6, sat: [5, 5] } },
+    ],
+  },
+  {
+    id: 'duo-solveig-malik', title: 'Le livre et la caméra', img: 'portraits/star10', once: true, when: both('star5', 'star10'),
+    text: 'Malik veut filmer le livre de Solveig. Solveig dit que ses meilleures pages sont celles où il ne se passe rien. Malik n’a jamais filmé rien.',
+    choices: [
+      { label: 'Produire le film', cost: 0.3, text: 'Quatre-vingt-dix minutes de silence, de pluie et de chemins. La salle est restée assise jusqu’à la dernière ligne du générique.', out: { demand: [28, 6], rep: 5, gems: 10 } },
+      { label: 'Une lecture au coin du feu', text: 'Elle lit, il ne filme pas. Tout le monde s’en souvient mieux.', out: { sat: [8, 6] } },
+    ],
+  },
+  {
+    id: 'duo-nour-inaki', title: 'Le tic-tac et la clochette', img: 'portraits/star12', once: true, when: both('star11', 'star12'),
+    text: 'Nour a fabriqué pour Iñaki un petit boîtier à fixer sur chaque virage : il fait tic à gauche et tac à droite. Il reste à savoir combien en poser.',
+    choices: [
+      { label: 'Équiper toute une piste', cost: 0.3, text: 'De loin, la piste ressemble à un magasin de pendules. Iñaki l’a descendue sans clochette, sans guide et sans un mot. En bas, il a serré Nour très fort.', out: { rep: 9, sat: [6, 6], gems: 10 } },
+      { label: 'Commencer par un seul virage', text: 'Il l’a pris quarante fois dans la journée. La quarante et unième, Nour l’a pris derrière lui, les yeux fermés.', out: { rep: 4, sat: [6, 5] } },
     ],
   },
 ]

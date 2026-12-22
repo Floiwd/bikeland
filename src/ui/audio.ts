@@ -2,7 +2,7 @@
 // Sur iPhone, l'audio ne démarre qu'après un premier toucher.
 import { WORLD_ID } from '../game/data'
 
-export type Sfx = 'tap' | 'coin' | 'buy' | 'combo' | 'level' | 'error' | 'cheer' | 'thunder' | 'jump' | 'land' | 'crash' | 'build' | 'bell'
+export type Sfx = 'tap' | 'coin' | 'buy' | 'combo' | 'level' | 'error' | 'cheer' | 'thunder' | 'jump' | 'land' | 'crash' | 'build' | 'bell' | 'start'
 
 /** Ce que l'on voit à l'écran : l'ambiance s'y adapte. */
 export interface SoundScene {
@@ -14,6 +14,11 @@ export interface SoundScene {
   /** personnes à pied à l'écran */
   people: number
   race: boolean
+  /** heure du parc, de 9 à 21 */
+  hour: number
+  /** endroit regardé de près : concert, repas, feu de camp ou eau */
+  place: 'concert' | 'repas' | 'feu' | 'eau' | 'eolienne' | 'route' | null
+  close: number
 }
 
 let ctx: AudioContext | null = null
@@ -21,7 +26,7 @@ let master: GainNode, sfxBus: GainNode, musicBus: GainNode, ambBus: GainNode, re
 let soundOn = localStorage.getItem('bikeland-sound') !== 'off'
 let musicOn = localStorage.getItem('bikeland-music') !== 'off'
 let night = false
-let scene: SoundScene = { weather: 'soleil', near: 0, riding: 0, people: 0, race: false }
+let scene: SoundScene = { weather: 'soleil', near: 0, riding: 0, people: 0, race: false, hour: 12, place: null, close: 0 }
 const SFX_VOL = 0.9, AMB_VOL = 0.6, MUSIC_VOL = 0.5
 
 export const isSoundOn = () => soundOn
@@ -197,6 +202,9 @@ export function sfx(kind: Sfx, vol = 1) {
       for (let i = 0; i < 26; i++) burst(t + 0.2 + Math.random() * 1.5, 0.03, 1100 + Math.random() * 900, v(0.2), { q: 1.5 })
       break
     case 'bell': for (let i = 0; i < 4; i++) { tone(660, t + i * 0.16, 0.22, 'square', v(0.02), sfxBus); tone(1712, t + i * 0.16, 0.16, 'sine', v(0.035), sfxBus) } break
+    case 'start': // trois bips, puis le long : la grille tombe
+      for (let i = 0; i < 4; i++) { tone(i < 3 ? 784 : 1175, t + i * 0.45, i < 3 ? 0.16 : 0.7, 'triangle', v(0.16), sfxBus); if (i === 3) burst(t + i * 0.45, 0.2, 500, v(0.3), { type: 'lowpass', kind: 'brown' }) }
+      break
     case 'jump': burst(t, 0.32, 500, v(0.28), { attack: 0.12, to: 1500, q: 1 }); break
     case 'land': burst(t, 0.13, 240, v(0.5), { type: 'lowpass', kind: 'brown' }); burst(t + 0.01, 0.16, 2200, v(0.07)); break
     case 'crash':
@@ -222,7 +230,7 @@ function bed(kind: 'brown' | 'white', type: BiquadFilterType, freq: number, q = 
   src.start(0, Math.random() * 2)
   return g.gain
 }
-let beds: Record<'wind' | 'rain' | 'drops' | 'crowd' | 'tires', AudioParam> | null = null
+let beds: Record<'wind' | 'rain' | 'drops' | 'crowd' | 'tires' | 'water' | 'motor', AudioParam> | null = null
 function startAmbience() {
   const c = ctx!
   beds = {
@@ -231,6 +239,8 @@ function startAmbience() {
     drops: bed('brown', 'bandpass', 900),
     crowd: bed('brown', 'bandpass', 620, 1.1),
     tires: bed('brown', 'bandpass', 1500, 0.6),
+    water: bed('white', 'bandpass', 900, 0.5),
+    motor: bed('brown', 'lowpass', 210),
   }
   const lfo = c.createOscillator(); lfo.frequency.value = 0.07
   const lg = c.createGain(); lg.gain.value = 0.012
@@ -258,6 +268,19 @@ function startAmbience() {
     setTimeout(ticks, 700 + Math.random() * 1500)
   }
   ticks()
+  // tout près : vaisselle en terrasse, crépitement du feu
+  const around = () => {
+    const { place, close, near } = scene
+    const v = close * near
+    if (ctx && soundOn && ctx.state === 'running' && v > 0.05) {
+      const t = ctx.currentTime
+      if (place === 'repas') for (let i = 0; i < 1 + Math.random() * 3; i++) tone(2300 + Math.random() * 1900, t + i * (0.07 + Math.random() * 0.12), 0.14, 'triangle', 0.1 * v, ambBus)
+      if (place === 'eolienne') burst(t, 0.75, 260, 0.5 * v, { attack: 0.35, to: 520, kind: 'brown', bus: ambBus }) // une pale qui passe
+      if (place === 'feu') for (let i = 0; i < 5; i++) burst(t + Math.random() * 0.5, 0.02 + Math.random() * 0.03, 900 + Math.random() * 2600, 0.65 * v, { q: 2, bus: ambBus })
+    }
+    setTimeout(around, scene.place === 'feu' ? 420 : scene.place === 'eolienne' ? 850 : 500 + Math.random() * 1300)
+  }
+  around()
 }
 /** Trois chants différents : pinson, mésange, coucou lointain. */
 function birdsong(t: number) {
@@ -279,6 +302,9 @@ function mix() {
   set(beds.rain, rain * 0.075)
   set(beds.drops, rain * 0.16)
   set(beds.crowd, Math.min(0.32, people * 0.006) * (0.25 + near * 0.75) * (scene.race ? 1.6 : 1))
+  const { place, close } = scene
+  set(beds.water, place === 'eau' ? 0.2 * close * near : 0)
+  set(beds.motor, place === 'route' ? 0.18 * close * near : 0)
   set(beds.tires, Math.min(0.3, riding * 0.05) * near)
 }
 /** Appelé quelques fois par seconde par le rendu. */
@@ -350,6 +376,24 @@ function whistle(midi: number, t: number, dur: number, vol: number) {
   o.start(t); vib.start(t); o.stop(t + dur + 0.05); vib.stop(t + dur + 0.05)
 }
 
+/** Nappe douce : l'accord tenu toute une mesure, pour le soir et les jours de pluie. */
+function pad(notes: number[], t: number, dur: number, vol: number) {
+  const c = ctx!
+  const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.linearRampToValueAtTime(vol, t + dur * 0.4)
+  g.gain.linearRampToValueAtTime(0.0001, t + dur * 1.15)
+  f.connect(g); g.connect(musicBus); g.connect(reverb)
+  notes.forEach((m, i) => {
+    const o = c.createOscillator(); o.type = 'sawtooth'
+    o.frequency.value = 440 * Math.pow(2, (m - 69) / 12)
+    o.detune.value = i % 2 ? 6 : -6
+    o.connect(f)
+    o.start(t); o.stop(t + dur * 1.2)
+  })
+}
+
 function marimba(midi: number, t: number, vol: number) {
   const f = 440 * Math.pow(2, (midi - 69) / 12)
   tone(f, t, 0.45, 'sine', vol, musicBus)
@@ -377,22 +421,28 @@ function startMusic() {
     if (next < ctx.currentTime) next = ctx.currentTime + 0.1
     while (musicOn && next < ctx.currentTime + 1) {
       const race = scene.race && !night
-      const eighth = 30 / (race ? STYLE.race : night ? STYLE.night : STYLE.tempo)
+      // la journée s'entend : matin dépouillé, après-midi entraînant, soirée chaude, pluie tranquille
+      const wet = scene.weather === 'pluie' || scene.weather === 'orage'
+      const morning = !race && !night && scene.hour < 10.5
+      const evening = !race && !night && scene.hour >= 16.5
+      const soft = night || (!race && (morning || wet))
+      const eighth = 30 / (race ? STYLE.race : night ? STYLE.night : STYLE.tempo - (wet ? 8 : morning ? 5 : 0))
       const inPart = step % 64, bar = Math.floor(inPart / 8), pos = inPart % 8
       if (inPart === 0) {
         part = step === 0 ? 0 : Math.floor(Math.random() * STYLE.parts.length)
         pick = PICKS[Math.floor(Math.random() * PICKS.length)]
-        sing = step > 0 && Math.random() < 0.7
+        sing = step > 0 && Math.random() < (evening ? 0.9 : morning ? 0.5 : 0.7)
         newMotif()
       }
       const chord = STYLE.parts[part][bar]
       const t = next + Math.random() * 0.012
+      if (pos === 0 && !race && (evening || wet || night)) pad(chord.notes, t, eighth * 8, 0.022)
       // guitare en arpèges
       if (STYLE.feel === 'tropical') {
         // ukulélé à contretemps
-        if (pos % 4 === 2 || (pos === 7 && !night)) chord.notes.forEach((m, i) => pluck(m + 12, t + i * 0.012, pos === 7 ? 0.08 : 0.15, [musicBus, reverb]))
-      } else if (!(night && pos % 2)) pluck(chord.notes[pick[pos]], t, (pos === 0 ? 0.34 : 0.22) * (0.85 + Math.random() * 0.3), [musicBus, reverb])
-      if (pos === 0 || (pos === 4 && !night)) pluck(pos ? chord.bass + 7 : chord.bass, t, 0.42, [musicBus])
+        if (pos % 4 === 2 || (pos === 7 && !soft)) chord.notes.forEach((m, i) => pluck(m + 12, t + i * 0.012, pos === 7 ? 0.08 : 0.15, [musicBus, reverb]))
+      } else if (!(soft && pos % 2)) pluck(chord.notes[pick[pos]], t, (pos === 0 ? 0.34 : 0.22) * (0.85 + Math.random() * 0.3), [musicBus, reverb])
+      if (pos === 0 || (pos === 4 && !soft)) pluck(pos ? chord.bass + 7 : chord.bass, t, 0.42, [musicBus])
       // mélodie : un motif de deux mesures, répété puis conclu, pour que l'oreille le reconnaisse
       if (sing && bar % 4 !== 3) {
         const m = motif.find((x) => x.at === inPart % 16)
@@ -403,9 +453,16 @@ function startMusic() {
         }
       }
       // percussions douces : œuf, et grosse caisse les jours de course
-      if (!night) burst(t, 0.045, 7000, pos % 2 ? 0.035 : 0.018, { type: 'highpass', bus: musicBus })
-      if (!night && STYLE.feel === 'western' && (pos % 4 === 0 || pos % 4 === 3)) burst(t, 0.05, pos % 4 ? 900 : 700, 0.12, { q: 6, bus: musicBus }) // sabots au pas
-      if (!night && STYLE.feel === 'tropical' && (pos === 3 || pos >= 6)) tone(pos === 7 ? 240 : 190, t, 0.16, 'sine', 0.16, musicBus, 130) // congas
+      if (!soft) burst(t, 0.045, 7000, pos % 2 ? 0.035 : 0.018, { type: 'highpass', bus: musicBus })
+      if (!soft && STYLE.feel === 'western' && (pos % 4 === 0 || pos % 4 === 3)) burst(t, 0.05, pos % 4 ? 900 : 700, 0.12, { q: 6, bus: musicBus }) // sabots au pas
+      if (!soft && STYLE.feel === 'tropical' && (pos === 3 || pos >= 6)) tone(pos === 7 ? 240 : 190, t, 0.16, 'sine', 0.16, musicBus, 130) // congas
+      // près de la scène, la batterie du groupe se joint à la musique
+      const drums = !race && scene.place === 'concert' ? scene.close * scene.near : 0
+      if (drums > 0.05) {
+        if (pos % 4 === 0) tone(105, t, 0.2, 'sine', 0.45 * drums, musicBus, 45)
+        if (pos % 4 === 2) burst(t, 0.13, 1700, 0.2 * drums, { bus: musicBus })
+        burst(t, 0.04, 8000, 0.07 * drums, { type: 'highpass', bus: musicBus })
+      }
       if (race) {
         if (pos % 4 === 0) tone(105, t, 0.2, 'sine', 0.4, musicBus, 45)
         if (pos % 4 === 2) burst(t, 0.12, 1700, 0.14, { bus: musicBus })

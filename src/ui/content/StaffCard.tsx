@@ -1,0 +1,24 @@
+// Le mot du gérant : sa dernière confidence, les précédentes à relire, et quand viendra la suite.
+import type { BuildingId } from '../../game/data'
+import { STAFF, staffLines, staffNext } from '../../game/content/staff'
+import { fr } from './text'
+import './content.css'
+
+export function StaffCard({ id, mlv }: { id: BuildingId; mlv: number }) {
+  const who = STAFF[id]
+  if (!who) return null
+  const said = staffLines(id, mlv)
+  const next = staffNext(mlv)
+  return (
+    <div className="staff-word">
+      <p>{fr(`« ${said[said.length - 1]} »`)}</p>
+      {next !== undefined && <p className="muted small">{who.name} en dira plus au niveau {next} de formation.</p>}
+      {said.length > 1 && (
+        <details>
+          <summary>Déjà raconté</summary>
+          {said.slice(0, -1).map((t, i) => <p key={i}>{fr(`« ${t} »`)}</p>)}
+        </details>
+      )}
+    </div>
+  )
+}

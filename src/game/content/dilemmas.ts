@@ -2,12 +2,28 @@
 import { PISTES, WORLD_ID, type BuildingId, type Weather, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
-import { addJournal, count } from './state'
+import { STORY_LENGTH, addJournal, count } from './state'
+import { souvenirOf, type Souvenir } from './souvenirs'
 import { BUILDING_DILEMMAS } from './buildingDilemmas'
+import { TRAIL_DILEMMAS } from './trailDilemmas'
+import { MOUNTAIN_SAGAS } from './mountainSagas'
 import { LONG_DILEMMAS } from './longDilemmas'
 import { LIFE_DILEMMAS } from './lifeDilemmas'
 import { RACE_DILEMMAS } from './raceDilemmas'
 import { WORLD_DILEMMAS } from './worldDilemmas'
+import { TEAM_DILEMMAS } from './teamDilemmas'
+import { SEQUEL_DILEMMAS } from './sequelDilemmas'
+import { SEASON_DILEMMAS } from './seasonDilemmas'
+import { FAR_DILEMMAS } from './farDilemmas'
+import { LEGACY_DILEMMAS } from './legacyDilemmas'
+import { THEME_DILEMMAS } from './themeDilemmas'
+import { STAR_DILEMMAS } from './starDilemmas'
+import { GROUP_DILEMMAS } from './groupDilemmas'
+import { TRIP_DILEMMAS } from './tripDilemmas'
+import { NAME_DILEMMA, setParkName } from './parkname'
+import { DEED_DILEMMAS } from './deedDilemmas'
+import { STAFF_DILEMMAS } from './staffDilemmas'
+import { seasonTheme } from './seasons'
 
 /** Conséquences. L'argent est une fraction d'une journée de recette, pour rester juste à tous les niveaux. */
 export interface Outcome {
@@ -18,6 +34,7 @@ export interface Outcome {
   sat?: [pts: number, days: number]
   cond?: number // état de toutes les pistes ouvertes
   flag?: string
+  name?: string // nouveau nom du parc
   then?: [id: string, days: number] // suite de l'histoire
 }
 export interface Choice {
@@ -35,13 +52,21 @@ export interface Dilemma {
   choices: Choice[]
   followUp?: boolean // seulement comme suite d'une autre
   once?: boolean
-  priority?: boolean // passe avant les autres quand elle est possible (jour de course)
+  priority?: boolean // passe avant les autres quand elle est possible (jour de course, saga, saison à thème)
   level?: number
+  theme?: string // seulement pendant cette saison à thème
+  star?: string // seulement quand les quatre chapitres de cette star sont finis
+  group?: string // proposée par ce groupe quand il devient fidèle (letters.ts)
+  staff?: BuildingId // la demande de ce gérant (staffDilemmas.ts)
+  trip?: string // la visite de retour après ce voyage du club réussi (trips.ts)
+  deed?: boolean // déclenchée par un exploit (deeds.ts)
+  parks?: number // nouveaux parcs déjà lancés : la saga des parcs
   months?: number[]
   weather?: Weather[]
   world?: WorldId[]
   needs?: BuildingId
   missing?: BuildingId
+  element?: string // seulement si cet élément est posé sur une piste ouverte (trailDilemmas.ts)
   when?: (s: GameState) => boolean
 }
 
@@ -52,7 +77,7 @@ export const DILEMMAS: Dilemma[] = [
     id: 'chien', title: 'Un chien sans collier', img: 'histoires/chien',
     text: 'Un border collie suit les riders depuis ce matin et attend la navette comme tout le monde. Personne ne le réclame.',
     choices: [
-      { label: 'L’adopter comme mascotte', cost: 0.05, text: 'Il s’appelle désormais Dérailleur. Les enfants l’adorent.', out: { sat: [4, 5], flag: 'mascotte', then: ['chien2', 6] } },
+      { label: 'L’adopter comme mascotte', cost: 0.05, text: 'Il s’appelle désormais Dérailleur. Occupe-toi de lui chaque jour dans Gestion, onglet Vie : il apprend vite.', out: { sat: [4, 5], flag: 'mascotte', then: ['chien2', 6] } },
       { label: 'Prévenir le refuge', text: 'Le refuge retrouve ses maîtres dans l’après-midi. Ils te remercient.', out: { rep: 3 } },
     ],
     once: true,
@@ -61,8 +86,8 @@ export const DILEMMAS: Dilemma[] = [
     id: 'chien2', title: 'Dérailleur fait des siennes', img: 'histoires/chien', followUp: true, once: true,
     text: 'La mascotte a volé trois burgers et un gant. Une photo d’elle avec le gant dans la gueule fait le tour des réseaux.',
     choices: [
-      { label: 'En faire l’affiche du parc', cost: 0.1, text: 'L’affiche est partout dans la vallée. Le propriétaire du gant l’a fait dédicacer.', out: { demand: [15, 4] } },
-      { label: 'Rembourser et passer à autre chose', cost: 0.03, text: 'Tout le monde a bien ri. Le gant est irrécupérable.', out: { sat: [3, 2] } },
+      { label: 'En faire l’affiche du parc', cost: 0.1, text: 'L’affiche est partout dans la vallée. Le propriétaire du gant l’a fait dédicacer.', out: { demand: [15, 4], then: ['chien3', 20] } },
+      { label: 'Rembourser et passer à autre chose', cost: 0.03, text: 'Tout le monde a bien ri. Le gant est irrécupérable.', out: { sat: [3, 2], then: ['chien3', 20] } },
     ],
   },
   {
@@ -112,7 +137,7 @@ export const DILEMMAS: Dilemma[] = [
     when: worn,
   },
   {
-    id: 'sponsor', title: 'Une boisson très verte', img: 'ico-marketing', level: 3,
+    id: 'sponsor', title: 'Une boisson très verte', img: 'histoires/sponsorvert', level: 3,
     text: 'La marque « Volt-Gazon » veut repeindre l’arrivée à ses couleurs contre un chèque confortable.',
     choices: [
       { label: 'Signer le contrat', text: 'L’argent est sur le compte. L’arrivée est vraiment très, très verte.', out: { money: 0.6, sat: [-4, 4] } },
@@ -175,7 +200,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'meteo-app', title: 'La météo s’est trompée', img: 'ico-meteo', weather: ['soleil', 'nuageux'],
+    id: 'meteo-app', title: 'La météo s’est trompée', img: 'histoires/parkingvide', weather: ['soleil', 'nuageux'],
     text: 'Une application annonçait des orages toute la journée. Résultat : grand calme et parking à moitié vide.',
     choices: [
       { label: 'Publier une photo du ciel', text: 'La photo est partagée partout. Les voitures arrivent avant midi.', out: { demand: [20, 1] } },
@@ -201,7 +226,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'cafe-gratuit', title: 'Machine à café en panne', img: 'cafe', needs: 'cafe',
+    id: 'cafe-gratuit', title: 'Machine à café en panne', img: 'histoires/cafetiere', needs: 'cafe',
     text: 'La machine a rendu l’âme en plein coup de feu. La file s’allonge et les regards se font lourds.',
     choices: [
       { label: 'En acheter une belle', cost: 0.2, text: 'Une machine italienne rutilante. Certains viennent juste pour le café.', out: { sat: [5, 6] } },
@@ -209,7 +234,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'toilettes-manque', title: 'La pétition des toilettes', img: 'toilettes', missing: 'toilettes',
+    id: 'toilettes-manque', title: 'La pétition des toilettes', img: 'histoires/file', missing: 'toilettes',
     text: 'Trente-deux signatures sur une feuille gondolée : « Des toilettes, par pitié. »',
     choices: [
       { label: 'Louer des cabines pour la semaine', cost: 0.15, text: 'Pas glamour, mais très applaudi.', out: { sat: [5, 5] } },
@@ -225,7 +250,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'concurrent', title: 'Un parc s’ouvre à côté', img: 'ico-competition', level: 5, once: true,
+    id: 'concurrent', title: 'Un parc s’ouvre à côté', img: 'histoires/concurrent', level: 5, once: true,
     text: 'À trente minutes de route, « Mega Ride » ouvre avec des forfaits cassés et une communication tapageuse.',
     choices: [
       { label: 'Miser sur l’accueil', cost: 0.25, text: 'Les riders qui sont allés voir ailleurs reviennent, et le disent.', out: { sat: [6, 6], then: ['concurrent2', 7] } },
@@ -243,7 +268,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'drone', title: 'Un drone dans les arbres', img: 'drone', level: 2,
+    id: 'drone', title: 'Un drone dans les arbres', img: 'histoires/drone', level: 2,
     text: 'Un adolescent a perdu son drone dans un grand pin, juste au-dessus de la piste bleue.',
     choices: [
       { label: 'Envoyer un élagueur', cost: 0.06, text: 'Drone récupéré. Ses images aériennes du parc sont magnifiques, et il te les donne.', out: { demand: [8, 3] } },
@@ -251,7 +276,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'secheresse', title: 'Restriction d’eau', img: 'ico-soleil', months: [3, 4], weather: ['soleil'],
+    id: 'secheresse', title: 'Restriction d’eau', img: 'histoires/ruisseau', months: [3, 4], weather: ['soleil'],
     text: 'La préfecture limite l’arrosage. Sans eau, les pistes partent en poussière.',
     choices: [
       { label: 'Louer une citerne d’eau recyclée', cost: 0.25, text: 'Les pistes tiennent et la mairie cite le parc en exemple.', out: { cond: 20, rep: 4 } },
@@ -293,16 +318,17 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'secousse', title: 'Petite secousse', img: 'ico-nuage', world: ['ile'],
+    id: 'secousse', title: 'Petite secousse', img: 'histoires/secousse', world: ['ile'],
     text: 'Le sol a tremblé trois secondes. Quelques pierres sur la piste et beaucoup de messages inquiets.',
     choices: [
       { label: 'Inspecter toutes les pistes', cost: 0.2, text: 'Tout est solide, et c’est affiché à l’entrée. Les riders sont rassurés.', out: { cond: 15, rep: 4 } },
       { label: 'Vendre des tee-shirts « J’ai survécu »', text: 'Rupture de stock en deux heures.', out: { money: 0.25 }, risk: { chance: 0.3, text: 'Mauvais goût, disent certains. Il reste quatre cartons.', out: { money: -0.1, rep: -2 } } },
     ],
   },
-  ...BUILDING_DILEMMAS,
+  ...BUILDING_DILEMMAS, ...TRAIL_DILEMMAS, ...MOUNTAIN_SAGAS,
   ...LONG_DILEMMAS,
-  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS,
+  ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS,
+  ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, ...DEED_DILEMMAS, ...TRIP_DILEMMAS, NAME_DILEMMA,
 ]
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
@@ -314,35 +340,56 @@ export function dayScale(s: GameState): number {
 export const amount = (s: GameState, frac: number) => Math.sign(frac) * Math.max(10, Math.round((Math.abs(frac) * dayScale(s)) / 10) * 10)
 export const choiceCost = (s: GameState, c: Choice) => (c.cost ? amount(s, c.cost) : 0)
 
-const eligible = (s: GameState, d: Dilemma) =>
+export const eligible = (s: GameState, d: Dilemma) =>
   !d.followUp
   && !(d.once && s.content.seen[d.id])
   && s.totalDays - (s.content.seen[d.id] ?? -99) >= 20
   && parkLevel(s) >= (d.level ?? 1)
+  && (!d.star || (s.content.stories[d.star] ?? 0) >= STORY_LENGTH)
+  && (!d.theme || seasonTheme(s)?.id === d.theme)
+  && s.prestige.count >= (d.parks ?? 0)
   && (!d.months || d.months.includes(monthIndex(s)))
   && (!d.weather || d.weather.includes(s.weather))
   && (!d.world || d.world.includes(WORLD_ID))
   && (!d.needs || isBuilt(s, d.needs))
   && (!d.missing || !isBuilt(s, d.missing))
+  && (!d.element || PISTES.some((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes(d.element!)))
   && (!d.when || d.when(s))
 
-const DILEMMA_GAP = 2 // jours de calme entre deux décisions
+const DILEMMA_GAP = 1 // jours de calme entre deux décisions
+/** Une partie croise une trentaine de décisions en 45 jours, sur plus de 200 : celles qui parlent de ce parc-ci sortent plus souvent. */
+const SAGAS = new Set(MOUNTAIN_SAGAS.map((d) => d.id))
+const closeness = (d: Dilemma) => (SAGAS.has(d.id) ? 20 : d.element || d.needs || d.world ? 4 : 1)
+const pick = (from: Dilemma[]): Dilemma | undefined => {
+  let k = Math.random() * from.reduce((a, d) => a + closeness(d), 0)
+  return from.find((d) => (k -= closeness(d)) < 0) ?? from[from.length - 1]
+}
+/** Groupes fidèles, gérants, exploits, voyages, parcs et saisons à thème : rien ne presse, un jour de plus ne change rien. */
+const canWait = (d: Dilemma) => !!(d.group || d.staff || d.deed || d.trip || d.parks || d.theme)
 /** Chaque matin : une décision est-elle prévue aujourd'hui ? */
 export function planDilemma(s: GameState) {
   const c = s.content
   c.dilemmaNext = null
   c.dilemmaAt = 0
   if (c.dilemma) return // une décision attend déjà
-  const due = c.followUps.find((f) => f.day <= s.totalDays)
+  const list = DILEMMAS.filter((d) => eligible(s, d))
+  // après une demande qui pouvait attendre, une histoire du parc passe d'abord : sinon elles n'arrivent presque jamais
+  const story = c.counters['decision-attente'] === 1 ? pick(list.filter((d) => !d.priority && c.seen[d.id] === undefined)) : undefined
+  // après un nouveau parc, la demande d'un gérant attend que son bâtiment soit reconstruit
+  const due = c.followUps.find((f) => {
+    const d = dilemmaById(f.id)
+    return f.day <= s.totalDays && (!d?.staff || isBuilt(s, d.staff)) && !(d && story && canWait(d))
+  })
   let id = due?.id
   if (due) c.followUps = c.followUps.filter((f) => f !== due)
-  else if (s.totalDays >= 3 && s.totalDays - c.lastDilemma > DILEMMA_GAP && Math.random() < 0.6) {
-    const list = DILEMMAS.filter((d) => eligible(s, d))
-    const first = list.filter((d) => d.priority)
-    const from = first.length ? first : list
-    id = from[Math.floor(Math.random() * from.length)]?.id
+  else if (s.totalDays >= 3 && s.totalDays - c.lastDilemma > DILEMMA_GAP && Math.random() < 0.75) {
+    const first = list.filter((d) => d.priority && !(story && canWait(d)))
+    // les histoires jamais vues passent avant celles qui se répètent
+    const fresh = list.filter((d) => c.seen[d.id] === undefined)
+    id = first.length ? pick(first)?.id : (story ?? pick(fresh.length ? fresh : list))?.id
   }
   if (!id || !dilemmaById(id)) return
+  c.counters['decision-attente'] = canWait(dilemmaById(id)!) ? 1 : 0
   c.dilemmaNext = id
   c.dilemmaAt = (10 + Math.random() * 5) * 60
 }
@@ -368,11 +415,12 @@ export function applyOutcome(s: GameState, o: Outcome, label: string) {
   // un effet d'un jour compte aussi pour le reste de la journée en cours
   if (o.demand) s.content.effects.push({ label, demand: o.demand[0], until: s.totalDays + o.demand[1] })
   if (o.sat) s.content.effects.push({ label, sat: o.sat[0], until: s.totalDays + o.sat[1] })
+  if (o.name) setParkName(s, o.name)
   if (o.flag) s.content.flags[o.flag] = true
   if (o.then) s.content.followUps.push({ id: o.then[0], day: s.totalDays + o.then[1] })
 }
 
-export interface Resolution { title: string; img: string; text: string; out: Outcome; cost: number }
+export interface Resolution { title: string; img: string; text: string; out: Outcome; cost: number; souvenir?: Souvenir }
 /** Répond à la décision en attente. Renvoie ce qui s'est passé, ou null si c'est impossible. */
 export function resolveDilemma(s: GameState, choice: number, rnd = Math.random()): Resolution | null {
   const d = dilemmaById(s.content.dilemma)
@@ -381,12 +429,15 @@ export function resolveDilemma(s: GameState, choice: number, rnd = Math.random()
   const cost = choiceCost(s, c)
   if (cost > 0 && s.money < cost) return null
   s.money -= cost
+  // une histoire qui se répète ne redonne pas son souvenir
+  const souvenir = s.content.flags['souvenir-' + d.id] ? undefined : souvenirOf(d.id)
+  if (souvenir) s.content.flags['souvenir-' + d.id] = true
   const r = c.risk && rnd < c.risk.chance ? c.risk : c
   applyOutcome(s, r.out, d.title)
   s.content.dilemma = null
   count(s, 'decisions')
   addJournal(s, d.title, r.text, d.img)
-  return { title: d.title, img: d.img, text: r.text, out: r.out, cost }
+  return { title: d.title, img: d.img, text: r.text, out: r.out, cost, souvenir }
 }
 
 /** Résumé court des conséquences, pour l'affichage. */
@@ -394,6 +445,7 @@ export function outcomeChips(s: GameState, o: Outcome): { text: string; good: bo
   const sign = (n: number) => (n > 0 ? '+' : '−') + Math.abs(n).toLocaleString('fr-FR')
   const days = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
   const out: { text: string; good: boolean }[] = []
+  if (o.name) out.push({ text: `Nouveau nom : ${o.name}`, good: true })
   if (o.money) out.push({ text: `${sign(amount(s, o.money))} €`, good: o.money > 0 })
   if (o.gems) out.push({ text: `${sign(o.gems)} gemmes`, good: true })
   if (o.demand) out.push({ text: `${sign(o.demand[0])} % d’affluence, ${days(o.demand[1])}`, good: o.demand[0] > 0 })

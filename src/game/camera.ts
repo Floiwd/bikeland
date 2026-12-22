@@ -39,6 +39,9 @@ export class Camera {
 
   setBounds(b: Bounds) { this.bounds = b; this.resize(this.W, this.H, false) }
 
+  /** Hauteur cachée en bas de l'écran : la carte peut remonter d'autant. */
+  setInset(px: number) { if (px !== this.insetBottom) { this.insetBottom = px; this.clamp() } }
+
   /** Appelé au redimensionnement de l'écran. */
   resize(W: number, H: number, reset: boolean, focus?: { x: number; y: number; zoom: number }) {
     this.W = W; this.H = H
@@ -138,6 +141,15 @@ export class Camera {
   private target: { x: number; y: number } | null = null
   /** Centre doucement la vue sur un point du monde. */
   flyTo(x: number, y: number) { this.target = { x, y } }
+
+  /** Suit un point qui bouge, assez près pour bien le voir ; faux si le joueur a repris la main. */
+  chase(x: number, y: number, dtMs: number): boolean {
+    if (this.pointers.size) return false
+    const near = Math.min(this.maxZoom, this.minZoom * 3.4)
+    if (this.zoom < near) this.setZoom(Math.min(near, this.zoom * (1 + dtMs * 0.0011)), this.W / 2, this.H * 0.42)
+    this.target = { x, y }
+    return true
+  }
 
   /** Inertie après un lâcher. */
   update(dtMs: number) {

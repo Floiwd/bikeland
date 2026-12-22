@@ -1,6 +1,6 @@
 // Progression longue : label (prestige) et talents permanents, trophées à paliers, niveaux de gérants,
 // renforcement des éléments de piste. Ce fichier ne dépend que des données et de l'état.
-import { OFFLINE_MAX_SECONDS, elementById, levelOf, type BuildingId } from './data'
+import { WORLD_ID, OFFLINE_MAX_SECONDS, elementById, levelOf, type BuildingId } from './data'
 import type { GameState } from './state'
 
 type Result = { ok: true } | { ok: false; reason: string }
@@ -118,6 +118,8 @@ export const elementUpCost = (id: string, lv: number) => Math.round((elementById
 
 // ---------- Trophées à paliers ----------
 export interface TrophyDef { id: string; name: string; what: string; value: (s: GameState) => number; tiers: number[]; money?: boolean }
+// le canyon et l'île n'ont que 15 places d'élément, soit 135 niveaux au plus (22 places aux Alpes)
+const SHAPER_TIERS = WORLD_ID === 'alpes' ? [4, 12, 22, 50, 90, 140, 190] : [4, 10, 15, 35, 65, 100, 130]
 export const TROPHIES: TrophyDef[] = [
   { id: 'riders', name: 'Accueil', what: 'riders accueillis', value: (s) => s.stats.riders, tiers: [500, 2500, 10000, 40000, 150000, 500000, 2e6, 1e7] },
   { id: 'recette', name: 'Trésorerie', what: 'de recette totale', value: (s) => s.stats.revenue, tiers: [5e4, 5e5, 3e6, 1.5e7, 7.5e7, 4e8, 2e9, 1e10], money: true },
@@ -125,7 +127,7 @@ export const TROPHIES: TrophyDef[] = [
   { id: 'jours', name: 'Fidélité', what: 'jours d’ouverture', value: (s) => s.totalDays, tiers: [7, 28, 84, 168, 336, 700, 1400, 2800] },
   { id: 'niveau', name: 'Réputation du parc', what: 'niveau du parc', value: (s) => Math.max(s.prestige.bestLevel, levelOf(s.xp)), tiers: [5, 10, 15, 20, 25, 30, 40, 50] },
   { id: 'ameliorations', name: 'Bâtisseur', what: 'améliorations de bâtiments', value: (s) => Object.values(s.buildings).reduce((a, b) => a + Object.values(b.levels).reduce((x, y) => x + y, 0), 0), tiers: [10, 30, 60, 120, 200, 300, 400] },
-  { id: 'elements', name: 'Shaper', what: 'niveaux d’éléments de piste', value: (s) => Object.values(s.pistes).reduce((a, p) => a + p.slots.reduce((x, e, i) => x + (e ? 1 + (p.lv[i] ?? 0) : 0), 0), 0), tiers: [4, 12, 22, 50, 90, 140, 190] },
+  { id: 'elements', name: 'Shaper', what: 'niveaux d’éléments de piste', value: (s) => Object.values(s.pistes).reduce((a, p) => a + p.slots.reduce((x, e, i) => x + (e ? 1 + (p.lv[i] ?? 0) : 0), 0), 0), tiers: SHAPER_TIERS },
   { id: 'gerants', name: 'Équipe soudée', what: 'niveaux de gérants', value: (s) => Object.values(s.buildings).reduce((a, b) => a + (b.manager ? 1 + b.mlv : 0), 0), tiers: [1, 5, 10, 25, 50, 80, 120] },
   { id: 'courses', name: 'Organisateur', what: 'courses organisées', value: (s) => s.stats.races, tiers: [1, 5, 15, 40, 100, 200] },
   { id: 'groupes', name: 'Bon accueil', what: 'groupes ravis', value: (s) => s.stats.groups, tiers: [1, 5, 20, 60, 150, 400] },

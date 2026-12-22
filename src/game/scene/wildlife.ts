@@ -13,7 +13,7 @@ const CHIMNEYS: Record<string, [number, number]> = {
   boutique: [0.66, 0.04], atelier: [0.36, 0.01], secours: [0.6, 0.01], ecole: [0.37, 0.02],
 }
 export const LAKE = WORLD_ID === 'alpes' ? { x: 375, y: 402, rx: 62, ry: 28 } : null
-const FALLS = WORLD_ID === 'ile' ? [{ x: -160, y: 335 }, { x: 336, y: 452 }, { x: 1010, y: 445 }, { x: -52, y: 1005 }] : []
+export const FALLS = WORLD_ID === 'ile' ? [{ x: -160, y: 335 }, { x: 336, y: 452 }, { x: 1010, y: 445 }, { x: -52, y: 1005 }] : []
 const VOLCANO = WORLD_ID === 'ile' ? { x: 713, y: -352 } : null
 const MARMOTS = WORLD_ID === 'alpes' ? [{ x: 130, y: 700 }, { x: 40, y: 860 }, { x: 250, y: 560 }, { x: 330, y: 905 }] : []
 

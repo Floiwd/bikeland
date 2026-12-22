@@ -18,6 +18,10 @@ import { PisteSheet, PistesSheet } from './sheets/PistesSheet'
 import { GestionSheet } from './sheets/GestionSheet'
 import { ObjectifsSheet } from './sheets/ObjectifsSheet'
 import { MenuSheet } from './sheets/MenuSheet'
+import { HuntBar } from './content/Treasure'
+import { RaceBar } from './content/RaceBar'
+import { isLive } from '../game/content/raceLive'
+import { Asking } from './content/Asking'
 import { Decision } from './content/Decision'
 
 export default function App() {
@@ -32,7 +36,7 @@ export default function App() {
     <div className="app">
       <GameCanvas />
       <Hud />
-      {free && !teaching && s.dayOver <= 0 && <Tracker />}
+      {free && !teaching && s.dayOver <= 0 && (e.hunting ? <HuntBar engine={e} /> : isLive(s) ? <RaceBar engine={e} /> : <Tracker />)}
       <NavBar />
 
       {sel?.type === 'slot' && <ElementWheel sel={sel} />}
@@ -47,6 +51,7 @@ export default function App() {
 
       {free && s.dayOver > 0 && s.lastDay && <DayEnd />}
       <Decision engine={e} hidden={!free || teaching || s.dayOver > 0} />
+      {s.dayOver <= 0 && <Asking engine={e} />}
       <Tutorial />
       {free && s.dayOver <= 0 && !e.welcome && e.levelUp && <LevelUp up={e.levelUp} />}
       <Welcome />

@@ -66,6 +66,12 @@ CHARS = {n: (n, []) for n in base} | {
     'star4': ('rider4', [(*YEL, 232, 0.8, 0.65)]),
     'star5': ('rider1', [(*TEAL, 40, 1.1, 1.25)]),
     'star6': ('rider3', [(*RED, 192, 0.9, 0.95), (*EDGE, 192, 0.9, 0.95), (*BLUE, 22, 1.0, 1.0)]),
+    'star7': ('rider2', [(12, 38, 285, 0.65, 0.8)]),
+    'star8': ('rider5', [(200, 245, 356, 0.95, 1.05), (60, 100, 45, 1.0, 1.05)]),
+    'star9': ('rider4', [(*YEL, 105, 0.75, 0.75)]),
+    'star10': ('rider1', [(*TEAL, 356, 1.05, 1.15)]),
+    'star11': ('rider3', [(*RED, 176, 0.9, 0.72), (*EDGE, 176, 0.9, 0.72), (*BLUE, 178, 0.75, 1.05)]),
+    'star12': ('rider4', [(*YEL, 344, 0.95, 0.6)]),
 }
 for name, (src, rng) in CHARS.items():
     for pose, im in list(zip(POSES, base[src])) + [('debout', idle[src])] + list(zip(['monte1', 'monte2'], back[src])):
@@ -79,6 +85,49 @@ for n, im in zip(['assis1', 'assis2', 'assis3', 'assis4', 'podium1', 'podium2', 
     frames[n] = (trim(im, 0.36), 0.5, 0.95)
 for n, im in zip(['confetti1', 'confetti2', 'confetti3', 'confetti4'], fete[8:]):
     frames[n] = (trim(im, 0.36), 0.5, 0.5)
+soir = cells('soir')
+for n, im in zip(['flamme1', 'flamme2', 'flamme3', 'flamme4'], soir):
+    frames[n] = (trim(im, 0.42), 0.5, 0.96)
+for n, im in zip(['campeur1', 'campeur2'], soir[4:]):
+    frames[n] = (trim(im, 0.42), 0.5, 0.93)
+for n, im in zip(['note1', 'note2'], soir[6:]):
+    frames[n] = (trim(im, 0.36), 0.5, 0.5)
+for n, im in zip(['chanteuse', 'guitariste', 'bassiste', 'batteur'], soir[8:]):
+    frames[n] = (trim(im, 0.42), 0.5, 0.95)
+# figures en l'air : les riders sans image dédiée font un whip
+figures = cells('figures')
+for name, row, rng in [('rider1', 0, []), ('rider6', 0, [(165, 200, 110, 0.9, 0.9)]), ('rider4', 4, []), ('rider2', 8, [])]:
+    for n, im in zip(['sansmains', 'superman', 'salto'], figures[row:]):
+        frames[f'{name}-{n}'] = (trim(recolor(im, rng) if rng else im, 0.44), 0.5, 0.9)
+trafic = cells('trafic', ys=(0, 320, 620, 960))
+for i, n in enumerate(['suv', 'break', 'fourgon', 'combi']):
+    frames[f'{n}-dos'] = (trim(trafic[i], 0.4), 0.5, 0.86)
+    frames[f'{n}-face'] = (trim(trafic[4 + i], 0.4), 0.5, 0.86)
+frames['rotor'] = (trim(trafic[8], 0.6), 0.5, 0.634)
+frames['eclair'] = (trim(trafic[9], 0.9), 0.5, 0)
+frames['arcenciel'] = (trim(trafic[10], 0.8), 0.5, 1)
+frames['tourbillon'] = (trim(trafic[11], 0.6), 0.5, 0.95)
+saison = cells('saisons', ys=(0, 300, 630, 960))
+
+
+def summer(im):
+    """Feuillage d'automne repeint en vert d'été (l'écorce, plus sombre et moins vive, change à peine)."""
+    hsv = np.asarray(im.convert('RGB').convert('HSV')).astype(np.int32).copy()
+    m = hsv[..., 1] > 120
+    hsv[..., 0][m] = (74 + (hsv[..., 0][m] * 360 // 255) * 0.25) * 255 / 360
+    hsv[..., 1][m] = hsv[..., 1][m] * 0.72
+    hsv[..., 2][m] = hsv[..., 2][m] * 0.5
+    out = Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGB')
+    out.putalpha(im.getchannel('A'))
+    return out
+
+
+for n, im in zip(['fleurs1', 'fleurs2', 'neige1', 'neige2', 'meleze', 'erable', 'myrtille', 'feuilles', 'cactus', 'genet', 'hibiscus', 'croton'], saison):
+    tall = n in ('meleze', 'erable')
+    ay = 0.96 if tall else 0.5 if n in ('neige1', 'neige2', 'feuilles') else 0.85
+    frames[n] = (trim(im, 0.5 if tall else 0.36), 0.5, ay)
+    if tall:
+        frames[n + '-ete'] = (trim(summer(im), 0.5), 0.5, ay)
 for n, im in zip(['poussiere1', 'poussiere2', 'poussiere3', 'terre', 'fumee1', 'fumee2', 'eau', 'boue', 'feuille1', 'feuille2', 'eclat', 'coeur'], cells('fx')):
     frames[n] = (trim(im, 0.34), 0.5, 0.95 if n in ('eau', 'boue', 'terre') else 0.5)
 for n, im in zip(['aigle1', 'aigle2', 'aigle3', 'aigle4', 'hirondelle1', 'hirondelle2', 'hirondelle3', 'hirondelle4', 'marmotte1', 'marmotte2', 'papillon1', 'papillon2'], cells('animals')):
@@ -93,7 +142,8 @@ for n, im in zip(['navette-dos', 'navette-face', 'navette-haut'], transport[3:])
 # aménagements de piste : bords de la dalle fondus dans le terrain
 art = json.loads((ROOT / 'src/game/art.json').read_text())['sprites']
 for n in ['virage', 'bosses', 'passerelle', 'table', 'stepdown', 'rockgarden', 'drop', 'wallride', 'gap', 'northshore',
-          'gue', 'baleine', 'racines', 'tunnel', 'bascule', 'hip', 'escalier', 'spirale', 'rampe']:
+          'gue', 'baleine', 'racines', 'tunnel', 'bascule', 'hip', 'escalier', 'spirale', 'rampe',
+          'rondin', 'bol', 'quarter', 'dalle', 'pont', 'arete', 'tremplin', 'toboggan', 'cascade']:
     im = Image.open(HD / f'{n}.png').convert('RGBA')
     im = im.resize((330, round(im.height * 330 / im.width)), Image.LANCZOS)
     big = Image.new('RGBA', (im.width + 20, im.height + 20))

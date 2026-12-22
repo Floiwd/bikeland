@@ -9,7 +9,7 @@ const afterRace = (s: GameState) => (s.content.counters.races ?? 0) > 0 && s.tot
 export const RACE_DILEMMAS: Dilemma[] = [
   // --- le jour de la course ---
   {
-    id: 'course-dossard', title: 'Deux dossards numéro 7', img: 'ico-competition', priority: true, when: raceDay,
+    id: 'course-dossard', title: 'Deux dossards numéro 7', img: 'histoires/sprint', priority: true, when: raceDay,
     text: 'Deux pros portent le même numéro, et chacun jure que c’est son chiffre porte-bonheur. Le départ est dans vingt minutes.',
     choices: [
       { label: 'Tirer au sort', text: 'Pile. Le perdant repart avec le 77 et déclare que c’est deux fois mieux.', out: { sat: [2, 2] } },
@@ -17,7 +17,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'course-sono', title: 'La sono a rendu l’âme', img: 'ico-son', priority: true, when: raceDay,
+    id: 'course-sono', title: 'La sono a rendu l’âme', img: 'histoires/sono', priority: true, when: raceDay,
     text: 'Plus un son au pied des pistes, et cinq cents personnes attendent le départ. Le speaker propose de crier.',
     choices: [
       { label: 'Louer une sono', cost: 0.15, text: 'Elle arrive juste à temps, et elle s’entend jusqu’au village.', out: { sat: [4, 3], demand: [6, 3] } },
@@ -26,7 +26,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'course-ornieres', title: 'La piste a souffert cette nuit', img: 'ico-upgrade-outils', priority: true, when: raceDay,
+    id: 'course-ornieres', title: 'La piste a souffert cette nuit', img: 'histoires/ornieres', priority: true, when: raceDay,
     text: 'À l’échauffement, deux coureurs signalent des ornières dans le virage du bas. Les juges te laissent décider.',
     choices: [
       { label: 'Retarder et réparer', cost: 0.1, text: 'Une heure de retard, dix pelles et une piste comme neuve. Les pros applaudissent les shapers.', out: { cond: 12, rep: 3 } },
@@ -34,7 +34,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'course-gamin', title: 'Un ouvreur de neuf ans', img: 'ico-riders', priority: true, once: true, when: raceDay,
+    id: 'course-gamin', title: 'Un ouvreur de neuf ans', img: 'histoires/fillette', priority: true, once: true, when: raceDay,
     text: 'Une fillette demande si elle peut descendre la piste juste avant les pros. Elle a son casque, l’accord de sa mère et un regard très sérieux.',
     choices: [
       { label: 'Lui donner un dossard', text: 'Elle passe la ligne sous un tonnerre d’applaudissements. Les pros viennent lui demander un autographe.', out: { sat: [5, 4], rep: 3 } },
@@ -51,7 +51,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
   },
   // --- le lendemain ---
   {
-    id: 'course-trophee', title: 'Le trophée a disparu', img: 'ico-trophee-or', once: true, when: afterRace,
+    id: 'course-trophee', title: 'Le trophée a disparu', img: 'histoires/trophee', once: true, when: afterRace,
     text: 'La coupe a été oubliée sur le toit de la navette. La navette, elle, a fait onze allers-retours depuis.',
     choices: [
       { label: 'Lancer une chasse au trésor', text: 'Un enfant la retrouve dans un buisson de myrtilles. Il l’a gardée le temps d’un selfie.', out: { sat: [4, 3], demand: [8, 3] } },
@@ -68,7 +68,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
   },
   // --- le documentaire ---
   {
-    id: 'docu', title: 'Une équipe de tournage', img: 'ico-star', level: 5, once: true, months: [0, 1, 2, 3, 4],
+    id: 'docu', title: 'Une équipe de tournage', img: 'histoires/tournage', level: 5, when: (s) => s.content.seen.docu2 === undefined, months: [0, 1, 2, 3, 4],
     text: 'Une réalisatrice veut filmer la vie du parc pendant deux semaines. Pas les champions : les gens, la boue et le café du matin.',
     choices: [
       { label: 'Ouvrir toutes les portes', text: 'Elle filme déjà la machine à café. Elle dit que c’est la vraie vedette.', out: { sat: [2, 4], then: ['docu2', 5] } },
@@ -77,7 +77,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'docu2', title: 'La scène de trop', img: 'ico-star', followUp: true, once: true,
+    id: 'docu2', title: 'La scène de trop', img: 'histoires/tournage', followUp: true, once: true,
     text: 'La caméra tournait quand tu as glissé dans la boue, devant trente visiteurs, un plateau de burgers à la main. La réalisatrice adore cette scène.',
     choices: [
       { label: 'La garder', text: 'Tu signes l’autorisation avec dignité, et un peu de moutarde sur la manche.', out: { sat: [4, 3], then: ['docu3', 8] } },
@@ -85,7 +85,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'docu3', title: 'Soir de première', img: 'ico-star', followUp: true, once: true,
+    id: 'docu3', title: 'Soir de première', img: 'histoires/cinema', followUp: true, once: true,
     text: 'Le film est prêt. Il s’appelle « Une colline et des gens ». Où veux-tu le projeter pour la première fois ?',
     choices: [
       { label: 'Sur la façade du parc', cost: 0.2, text: 'Des couvertures, des étoiles, et toute la vallée assise dans l’herbe. À la fin, personne ne se lève.', out: { rep: 6, demand: [20, 6], sat: [5, 5] } },
