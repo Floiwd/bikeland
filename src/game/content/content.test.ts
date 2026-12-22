@@ -25,6 +25,7 @@ import { BULLETIN, bulletin, priceMood, tillTalk, TILL_TALK } from './bulletin'
 import { TROPHY_TITLES, trophyTitle } from './trophyTitles'
 import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
+import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
@@ -1576,6 +1577,19 @@ describe('portraits des gérants', () => {
     }
     expect(placeOf('l-caisse')).toBeNull()
     expect(WORKSITE).toContain(worksiteLine('l-centre', 3))
+  })
+  it('ceux d’avant reviennent voir leur terrain, un par un, une fois le bâtiment ouvert', () => {
+    for (const w of ['alpes', 'canyon', 'ile'] as const) { expect(PLACES_AGAIN[w]).toHaveLength(PLACES[w].length); for (const t of PLACES_AGAIN[w]) { expect(t.length, t).toBeLessThanOrEqual(175); expect(t).not.toMatch(/['"]/) } }
+    expect(new Set(Object.values(PLACES_AGAIN).flat()).size).toBe(54)
+    const s = newGame(), free = LOTS.filter((l) => !l.initial), days: number[] = []
+    s.totalDays = 10; visitPlace(s)
+    expect([placesVisited(s), groundOf(s, 'snack')]).toEqual([0, null])
+    ;(['snack', 'atelier', 'photo', 'airbag'] as const).forEach((id, i) => { Object.assign(s.lots[free[i].id], { owned: true, building: id, buildLeft: 0 }) })
+    expect(groundOf(s, 'snack')).toMatchObject({ name: PLACES.alpes[0][0], visit: null })
+    for (; s.totalDays < 60; s.totalDays++) { const n = placesVisited(s); visitPlace(s); if (placesVisited(s) > n) days.push(s.totalDays) }
+    expect(days).toHaveLength(3) // rien pour l'airbag, sans porte
+    expect(days.every((d, i) => i ? d - days[i - 1] >= VISIT_REST : d >= 16)).toBe(true)
+    expect(groundOf(s, 'snack')!.visit).toBe(PLACES_AGAIN.alpes[0])
   })
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)

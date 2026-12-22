@@ -11,6 +11,7 @@ import { landmarksSeen } from './content/landmarks'
 import { EATERS, napkinsUp } from './content/eaters'
 import { TAGS } from './content/tags'
 import { notebook } from './content/notebooks'
+import { placesVisited } from './content/placesAgain'
 import { marcelPages, toursDone } from './content/memoirs'
 import { excusesHeard } from './content/excuses'
 import { species, talesDone } from './content/animals'
@@ -185,6 +186,7 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'nuits2', title: 'Vis la suite de 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsAgain(s)), 10], money: 90000, gems: 25 },
   { id: 'carnet45', title: 'Remplis le carnet de l’atelier', progress: (s) => notebook(s, 'atelier'), money: 90000, gems: 25 },
   { id: 'secours30', title: 'Remplis le carnet de secours', progress: (s) => notebook(s, 'secours'), money: 90000, gems: 25 },
+  { id: 'avant8', title: 'Reçois 8 visites de ceux d’avant sur leurs terrains', progress: (s) => [Math.min(8, placesVisited(s)), 8], money: 60000, gems: 20 },
   { id: 'serviettes24', title: 'Accroche les 24 serviettes au mur du snack', progress: (s) => [napkinsUp(s), EATERS.length], money: 60000, gems: 20 },
   { id: 'surmesure6', title: 'Souffle une excuse parfaite à 6 personnes', progress: (s) => [Math.min(6, convincedCount(s)), 6], money: 90000, gems: 25 },
   { id: 'nuits10', title: 'Vis 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsSeen(s)), 10], money: 70000, gems: 25 },
