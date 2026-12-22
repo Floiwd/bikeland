@@ -28,6 +28,7 @@ import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
 import { MAKERS, QUIZ_GEMS, QUIZ_SIZE, QUIZ_WORDS, finishQuiz, quiz, quizDone, quizGood } from './paperQuiz'
 import { CAPSULE_DAYS, CAPSULE_GEMS, KEEPSAKES, announceCapsule, bury, capsuleWait, digUp, keepsakes, unearthedCount } from './capsule'
 import { CRAVINGS, FLAVOR_GEMS, FLAVOR_REST, LAYERS, LUIGI_NO, craving, flavorWait, menuCount, serveFlavor, taste } from './flavors'
+import { DINNERS, DINNER_GEMS, DINNER_REST, SEATS, TABLE_WISHES, dinnerCount, dinnerNow, seatDinner, solutions, sulking, tableWait } from './seating'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -1635,6 +1636,32 @@ describe('portraits des gérants', () => {
     for (let k = 2; k < KEEPSAKES.length; k++) { bury(s, keepsakes(s)[0].i); s.totalDays += CAPSULE_DAYS; digUp(s) }
     expect(unearthedCount(s)).toBe(KEEPSAKES.length)
     expect(keepsakes(s)).toHaveLength(3) // et l'on peut continuer
+  })
+  it('le plan de table : chaque soirée a un à six plans qui marchent, et une table ratée se rejoue', () => {
+    expect(Object.keys(DINNERS).sort()).toEqual(STARS.map((x) => x.id).sort()) // toute nouvelle star doit avoir sa soirée
+    for (const t of [...Object.values(TABLE_WISHES).flat(), ...Object.values(DINNERS).flatMap((x) => [x.title, x.text])]) { expect(t).not.toMatch(/['"]/); expect(t.length, t).toBeLessThanOrEqual(150) }
+    const s = newGame(), lot = Object.values(s.lots)[0]
+    s.totalDays = 9
+    expect(seatDinner(s, [0, 1, 2, 3, 4])).toBeNull() // pas de restaurant
+    lot.building = 'resto'; lot.buildLeft = 0
+    expect(seatDinner(s, [0, 0, 2, 3, 4])).toBeNull()
+    const seen = new Set<string>()
+    for (let k = 0; k < 60; k++) {
+      const d = dinnerNow(s), good = solutions(d), gems = s.gems
+      expect(good.length, `soirée ${k}`).toBeGreaterThanOrEqual(1); expect(good.length, `soirée ${k}`).toBeLessThanOrEqual(6)
+      expect(sulking(d, [0, 1, 2, 3, 4]).length, `soirée ${k}`).toBeGreaterThan(0)
+      expect(new Set(d.guests).size).toBe(SEATS); expect(new Set(d.wishes.map((w) => w.text)).size).toBe(SEATS)
+      for (const w of d.wishes) expect(w.text).not.toContain('{')
+      seen.add(d.guests.join())
+      if (k % 2) {
+        const bad = [[0, 1, 2, 3, 4], [4, 0, 3, 1, 2], [2, 4, 1, 0, 3], [1, 3, 0, 4, 2]].find((p) => sulking(d, p).length)!
+        expect(seatDinner(s, bad)).toMatchObject({ ok: false, upset: sulking(d, bad) }); expect(dinnerNow(s)).toBe(d)
+      }
+      expect(seatDinner(s, good[0])).toMatchObject({ ok: true, first: k < STARS.length })
+      expect([s.gems - gems, tableWait(s), seatDinner(s, good[0])]).toEqual([k % 2 ? DINNER_GEMS.later : DINNER_GEMS.first, DINNER_REST, null])
+      s.totalDays += DINNER_REST
+    }
+    expect(dinnerCount(s)).toBe(STARS.length); expect(seen.size).toBeGreaterThan(55)
   })
   it('le parfum du mois : chaque envie a une solution, jamais évidente, et le parfum réussi reste à la carte', () => {
     const all = LAYERS[0].list.flatMap((_, a) => LAYERS[1].list.flatMap((_, b) => LAYERS[2].list.map((_, c) => [a, b, c])))
