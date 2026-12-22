@@ -27,6 +27,7 @@ import { FAREWELL, KEYS, goodbyes, handKeys, nextHeir } from './farewell'
 import { PLACES, WORKSITE, placeOf, worksiteLine } from './places'
 import { MAKERS, QUIZ_GEMS, QUIZ_SIZE, QUIZ_WORDS, finishQuiz, quiz, quizDone, quizGood } from './paperQuiz'
 import { CAPSULE_DAYS, CAPSULE_GEMS, KEEPSAKES, announceCapsule, bury, capsuleWait, digUp, keepsakes, unearthedCount } from './capsule'
+import { CRAVINGS, FLAVOR_GEMS, FLAVOR_REST, LAYERS, LUIGI_NO, craving, flavorWait, menuCount, serveFlavor, taste } from './flavors'
 import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
@@ -1634,6 +1635,30 @@ describe('portraits des gérants', () => {
     for (let k = 2; k < KEEPSAKES.length; k++) { bury(s, keepsakes(s)[0].i); s.totalDays += CAPSULE_DAYS; digUp(s) }
     expect(unearthedCount(s)).toBe(KEEPSAKES.length)
     expect(keepsakes(s)).toHaveLength(3) // et l'on peut continuer
+  })
+  it('le parfum du mois : chaque envie a une solution, jamais évidente, et le parfum réussi reste à la carte', () => {
+    const all = LAYERS[0].list.flatMap((_, a) => LAYERS[1].list.flatMap((_, b) => LAYERS[2].list.map((_, c) => [a, b, c])))
+    const best = (x: (typeof CRAVINGS)[number]) => all.filter((p) => { const r = taste(x, p); return !r.missing.length && !r.upset })
+    for (const x of CRAVINGS) {
+      const n = best(x).length
+      expect(n, x.who).toBeGreaterThanOrEqual(1); expect(n, x.who).toBeLessThanOrEqual(30) // sur 125
+      expect(x.want).not.toContain(x.never); expect(new Set(x.want).size).toBe(3)
+      expect(files.has(`/public/art/${x.img}.png`), x.img).toBe(true)
+      expect(x.say.length, x.say).toBeLessThanOrEqual(115); expect(x.happy.length, x.happy).toBeLessThanOrEqual(125)
+      for (const t of [x.say, x.happy, x.cone, ...LUIGI_NO]) expect(t).not.toMatch(/['"]/)
+    }
+    const s = newGame(), lot = Object.values(s.lots)[0]
+    s.totalDays = 9
+    expect(serveFlavor(s, [0, 0, 0])).toBeNull() // pas de glacier
+    lot.building = 'glacier'; lot.buildLeft = 0
+    const first = craving(s), bad = all.find((p) => taste(first, p).upset)!, gems = s.gems
+    const r = serveFlavor(s, bad)!
+    expect(r).toMatchObject({ yes: false, gems: FLAVOR_GEMS.no }); expect(r.note).toContain(`trop ${first.never}`)
+    expect([flavorWait(s), serveFlavor(s, [0, 0, 0]), menuCount(s), s.gems - gems]).toEqual([FLAVOR_REST, null, 0, FLAVOR_GEMS.no])
+    for (let k = 0; k < CRAVINGS.length; k++) { s.totalDays += FLAVOR_REST; expect(serveFlavor(s, best(craving(s))[0])).toMatchObject({ yes: true, first: true }) }
+    expect(menuCount(s)).toBe(CRAVINGS.length)
+    s.totalDays += FLAVOR_REST
+    expect(serveFlavor(s, best(craving(s))[0])).toMatchObject({ yes: true, first: false })
   })
   it('ceux d’avant reviennent voir leur terrain, un par un, une fois le bâtiment ouvert', () => {
     for (const w of ['alpes', 'canyon', 'ile'] as const) { expect(PLACES_AGAIN[w]).toHaveLength(PLACES[w].length); for (const t of PLACES_AGAIN[w]) { expect(t.length, t).toBeLessThanOrEqual(175); expect(t).not.toMatch(/['"]/) } }
