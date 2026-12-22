@@ -1,3 +1,4 @@
+import './textsize'
 import { APP_ICON } from './format'
 import { useEngine } from './context'
 import { GameCanvas } from './GameCanvas'
