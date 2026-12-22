@@ -141,6 +141,7 @@ export const BRAVOS: Record<string, string> = {
   plaques8: 'Huit plaques. Le tournevis du parc a demandé une augmentation.',
   clients12: 'Douze clients qu’on n’oubliera pas. Maurice leur a donné des surnoms.',
   croisements6: 'Ils se connaissent tous, maintenant. Ils parlent beaucoup de toi.',
+  mercis12: 'Douze colis au comptoir. Le cactus Comptoir te remercie aussi.',
   etiquettes12: 'Bienvenue au Bureau. Il n’existe pas. N’oublie pas la ficelle.',
   faune12: 'Douze histoires complètes. Les animaux ont demandé à lire avant publication.',
   marcel20: 'Non. Enfin, si. Bravo. Ne le dis pas à Roger.',

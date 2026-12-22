@@ -23,7 +23,7 @@ import { announcePupil } from './pupils'
 import { announceMonitors } from './monitors'
 import { announceGuide, publishGuide } from './guide'
 import { scheduleDeeds } from './deeds'
-import { returnItem } from './lostfound'
+import { returnItem, thankYou } from './lostfound'
 import { schedulePainter } from './parkname'
 import { tickCards } from './heirs'
 import { scheduleDog } from './dog'
@@ -71,6 +71,7 @@ export function contentStartDay(s: GameState) {
   scheduleDog(s)
   schedulePainter(s, parkLevel(s))
   returnItem(s)
+  thankYou(s)
   overhear(s)
   announceAnimal(s)
   announcePupil(s)

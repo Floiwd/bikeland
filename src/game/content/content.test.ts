@@ -126,7 +126,8 @@ import { ROUND_GEMS, claimRounds, rounds, roundsReady } from './rounds'
 import { STAR_GEMS, STAR_TALK, meetStar } from './starTalk'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, boast, duel, duelLosses, duelWins, friendWins, friendly, tickDuel } from './duel'
 import { ADVICE, FRIEND_BOASTS, FRIEND_GEMS } from './friendly'
-import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
+import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, isThanked, returnItem, thankYou, thanked } from './lostfound'
+import { THANKS, THANKS_AFTER, THANKS_GEMS, THANKS_REST } from './thanks'
 import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
 import { BELL_GEMS, BELL_GOAL, LIVE_END, LIVE_START, LIVE_STEPS, PASSAGE, bellThanks, canRing, finalOrder, followed, isLive, livePassage, ring, startFinal } from './raceLive'
@@ -1298,6 +1299,20 @@ describe('objets trouvés', () => {
     expect(LOST_ITEMS.every((x) => isFound(s, x.id) && isReturned(s, x.id))).toBe(true)
     expect(s.gems - gems).toBe(LOST_ITEMS.length * RETURN_GEMS)
     expect(FIND_CHANCE).toBeLessThan(1)
+  })
+  it('chaque propriétaire donne de ses nouvelles, une fois, un colis tous les trois jours au plus', () => {
+    expect(Object.keys(THANKS).sort()).toEqual(ALL_ITEMS.map((x) => x.id).sort())
+    for (const t of Object.values(THANKS)) { expect(t.length, t).toBeLessThanOrEqual(170); expect(t).not.toMatch(/['"]/) }
+    const s = newGame(), days: number[] = []
+    s.totalDays = 20
+    thankYou(s)
+    expect(s.news).toHaveLength(0)
+    LOST_ITEMS.forEach((x, i) => { s.content.counters['objet:' + x.id] = 5; s.content.counters['rendu:' + x.id] = 10 + i })
+    const gems = s.gems
+    for (s.totalDays = 40; s.totalDays < 140; s.totalDays++) { const n = thanked(s); thankYou(s); if (thanked(s) > n) days.push(s.totalDays) }
+    expect([thanked(s), s.gems - gems]).toEqual([LOST_ITEMS.length, LOST_ITEMS.length * THANKS_GEMS])
+    expect(LOST_ITEMS.every((x) => isThanked(s, x.id) && s.content.counters['merci:' + x.id] - s.content.counters['rendu:' + x.id] >= THANKS_AFTER)).toBe(true)
+    expect(days.every((d, i) => !i || d - days[i - 1] >= THANKS_REST)).toBe(true)
   })
   it('chaque objet a son dessin', () => {
     expect(new Set(ALL_ITEMS.map((x) => x.id)).size).toBe(ALL_ITEMS.length)
