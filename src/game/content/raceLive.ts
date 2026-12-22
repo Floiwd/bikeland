@@ -84,6 +84,13 @@ const orderAt = (order: Pro[], seed: number, step: number): string[] => {
     .sort((a, b) => a.v - b.v)
     .map((x) => x.name)
 }
+/** Tous les classements de la finale : un par passage, puis l'arrivée. */
+export function liveOrders(s: GameState): string[][] | null {
+  const final = isLive(s) ? finalOrder(s) : null
+  if (!final) return null
+  const seed = num(s, 'tirage')
+  return [...Array.from({ length: LIVE_STEPS }, (_, step) => orderAt(final, seed, step)), final.map((p) => p.name)]
+}
 /** Ce qui se passe en ce moment : le classement au dernier passage et la phrase de Roger. */
 export function livePassage(s: GameState): Passage | null {
   const final = isLive(s) ? finalOrder(s) : null

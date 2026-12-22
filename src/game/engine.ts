@@ -89,6 +89,8 @@ export class Engine {
   private newsTimer = 0
   /** demande à la caméra de se centrer sur un point du monde */
   focus: { x: number; y: number; id: number } | null = null
+  /** la caméra suit le premier de la finale, jusqu'à ce que le joueur touche la carte */
+  chasing = false
   private uiTimer = 0
 
   constructor() {
@@ -442,6 +444,7 @@ export class Engine {
     const path = PISTES.find((p) => p.id === c.pisteId)?.path ?? []
     const at = pros[0] ?? path[Math.floor(path.length / 2)]
     if (at) this.focusOn(at.x, at.y)
+    this.chasing = true
   }
   setTraining(st: Style) { if (setTraining(this.state, st)) { this.notify(); this.save() } }
   counterPloy(i: number) {

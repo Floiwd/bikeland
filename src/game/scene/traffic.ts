@@ -59,6 +59,13 @@ export class Traffic {
     }
   }
 
+  /** La voiture la plus proche d'un point, pour l'entendre passer. */
+  nearest(x: number, y: number): { x: number; y: number } | null {
+    let best: Container | null = null, d = Infinity
+    for (const { c } of this.cars) { const k = Math.hypot(c.x - x, c.y - y); if (k < d) { d = k; best = c } }
+    return best
+  }
+
   private start(arrives: boolean) {
     let car = this.free.pop()
     if (!car) {

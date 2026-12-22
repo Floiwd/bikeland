@@ -96,6 +96,8 @@ export class RidersLayer {
     this.pals = new Pals(depth, frames, shadowTex, CHARS)
   }
   private pals: Pals
+  /** peloton de la finale : tant qu'il est en piste, les coureurs du matin lui laissent la place */
+  racers: Rider[] = []
 
   /** À appeler quand les pistes changent : repère les aménagements le long de chaque tracé. */
   rebuild() {
@@ -200,7 +202,8 @@ export class RidersLayer {
     seen.clear()
     this.pals.begin()
     for (const b in SEATS) this.terraces[b] = lotOf(s, b as BuildingId)
-    for (const r of s.riders) {
+    for (const list of [s.riders, this.racers]) for (const r of list) {
+      if (r.pro && this.racers.length) continue
       if (r.phase === 'inNavette' || r.phase === 'gone' || (r.phase === 'inLift' && r.pisteId === 'rouge')) continue
       seen.add(r.id)
       const v = this.viewOf(r)
@@ -287,7 +290,14 @@ export class RidersLayer {
     this.updateEmotes(dt)
   }
 
-  private inView(v: View) {
+  /** Bulle au-dessus d'un coureur de la finale. */
+  show(key: string, at: { x: number; y: number }) { this.emote(key, at.x, at.y) }
+  /** Son entendu seulement si l'endroit est à l'écran, plus fort de près. */
+  hear(kind: 'cheer' | 'bell', at: { x: number; y: number }, vol: number) {
+    if (this.inView(at)) sfx(kind, vol * (0.25 + this.near * 0.75))
+  }
+
+  private inView(v: { x: number; y: number }) {
     const q = this.view
     return v.x > q.x && v.x < q.x + q.w && v.y > q.y && v.y < q.y + q.h
   }
