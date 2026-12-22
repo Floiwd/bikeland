@@ -177,6 +177,7 @@ const T: Template[] = [
   { id: 'v-parrain', stars: 5, text: 'J’ai regardé l’entraînement du coureur du parc. J’ai mal aux jambes, et je n’ai pas quitté mon banc.', when: (s) => !!s.content.championship.sponsored, weight: 2 },
   // courses, visites de retour, deuxième trésor, records
   { id: 'w-epoque', stars: 5, text: 'Couru sur un vélo de 1988 en combinaison fluo. Je n’ai rien gagné. On m’a vu de la lune.', when: (s) => (s.content.counters.races ?? 0) >= 6, weight: 2 },
+  { id: 'w-chaudfroid', stars: 5, text: 'Au Chaud et Froid, j’ai mis un pull, enlevé le pull, remis le pull. Je parle de la course, pas de la météo.', when: (s) => (s.content.counters.races ?? 0) >= 21, weight: 2 },
   { id: 'w-gadoue', stars: 4, text: 'La Grande Gadoue porte bien son nom. J’ai retrouvé mon frère au jet d’eau.', when: (s) => (s.content.counters.races ?? 0) >= 15, weight: 2 },
   { id: 'w-dehors', stars: 4, text: 'Éliminé à la première manche. La buvette est excellente, et j’y avais la meilleure place.', when: (s) => (s.content.counters.races ?? 0) >= 3, weight: 2 },
   { id: 'w-bonnet', stars: 5, text: 'Une grand-mère m’a posé un bonnet sur le casque sans me demander mon avis. Je ne l’enlève plus.', when: met('visite-himalaya'), weight: 2 },

@@ -51,6 +51,14 @@ export const RACE_CROWD: Record<string, { talk: [string, string, string]; review
     talk: ['Je ne sais pas qui est premier. Personne ne sait. Même lui cherche son numéro.', 'J’étais au premier rang. Je fais maintenant partie de la course.', 'Un coureur a perdu sa chaussure. La boue ne rend rien, c’est dans le règlement.'],
     review: 'Venus en spectateurs, repartis en statues. La voiture est à vendre, ou à donner, selon l’odeur.',
   },
+  chaudfroid: {
+    talk: ['Un saut, un caillou, un virage… J’ai le vertige, et je suis assis.', 'Le speaker a annoncé « du flow » au moment du rocher. Il a trois obstacles de retard.', 'Ils changent de style à chaque obstacle. Moi, je garde le même partout : la prudence.'],
+    review: 'Jamais deux obstacles pareils à la suite. Ma femme a dit que ça ressemblait à notre première année de mariage.',
+  },
+  refrain: {
+    talk: ['Encore le même ! Et encore le même ! Je connais l’air, il me manque les paroles.', 'Au cinquième passage, toute la tribune a fait « hop ». Je fais « hop » depuis.', 'Mon voisin s’est endormi au troisième et réveillé au sixième. Il n’a rien raté.'],
+    review: 'Le même obstacle toute la journée, et je veux y retourner. Je crois que c’est comme ça qu’on tombe amoureux.',
+  },
 }
 /** Le format couru aujourd'hui, avant, pendant et après la finale. */
 export const raceToday = (s: GameState) => (s.competition?.day === s.totalDays ? RACE_CROWD[s.competition.format ?? 'descente'] ?? null : null)

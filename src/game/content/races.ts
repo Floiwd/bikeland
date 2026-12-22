@@ -9,7 +9,7 @@ import { resetCoach } from './coach'
 import { notePodium } from './podiums'
 import { TEAM, teamRider } from './team'
 
-export type FormatId = 'descente' | 'slopestyle' | 'enduro' | 'xc' | 'nocturne' | 'fourcross' | 'relais' | 'classique' | 'eliminatoire' | 'epoque' | 'duo' | 'gadoue'
+export type FormatId = 'descente' | 'slopestyle' | 'enduro' | 'xc' | 'nocturne' | 'fourcross' | 'relais' | 'classique' | 'eliminatoire' | 'epoque' | 'duo' | 'gadoue' | 'chaudfroid' | 'refrain'
 export interface RaceFormat {
   id: FormatId
   name: string
@@ -42,6 +42,8 @@ export const FORMATS: RaceFormat[] = [
   { id: 'epoque', name: 'Vélos d’époque', desc: 'Des vélos sans suspension, des freins sans conviction, des combinaisons fluo réglementaires.', tip: 'beaucoup d’éléments, mais aucun saut', levels: ['verte', 'bleue'], weights: { flow: 0.35, saut: 0, technique: 0.65 }, crowd: 1.2, after: 6, img: 'an-retro' },
   { id: 'duo', name: 'La Course en duo', desc: 'Un champion, un enfant du club, et interdiction d’arriver l’un sans l’autre. Seul le champion est classé. L’enfant conteste.', tip: 'des éléments posés exactement par deux', levels: ['verte', 'bleue', 'rouge'], weights: { flow: 0.6, saut: 0.1, technique: 0.3 }, crowd: 1.25, after: 10, img: 'duo' },
   { id: 'gadoue', name: 'La Grande Gadoue', desc: 'La seule course où l’on supplie les shapers de ne rien réparer.', tip: 'une piste en très mauvais état', levels: ['bleue', 'rouge', 'noire'], weights: { flow: 0.15, saut: 0.15, technique: 0.7 }, crowd: 1.35, after: 15, img: 'boue' },
+  { id: 'chaudfroid', name: 'Le Chaud et Froid', desc: 'Un saut, des cailloux, un virage, un saut… Interdiction de s’habituer à quoi que ce soit.', tip: 'un style différent à chaque élément', levels: ['bleue', 'rouge', 'noire'], weights: { flow: 0.3, saut: 0.35, technique: 0.35 }, crowd: 1.3, after: 21, img: 'arcenciel' },
+  { id: 'refrain', name: 'Le Refrain', desc: 'Le même obstacle, encore et encore. Au dernier passage, le public le connaît par cœur et chante avec.', tip: 'le même élément répété le plus possible', levels: ['verte', 'bleue', 'rouge'], weights: { flow: 0.5, saut: 0.25, technique: 0.25 }, crowd: 1.3, after: 28, img: 'pumpages' },
 ]
 const racesRun = (s: GameState) => { const n = s.content.counters.races; return Number.isFinite(n) ? n : 0 }
 export const formatOpen = (s: GameState, f: RaceFormat) => racesRun(s) >= (f.after ?? 0)
@@ -109,6 +111,8 @@ export function courseFit(s: GameState, pisteId: string, format?: string): numbe
   if (f.id === 'epoque') return Math.min(1, Math.max(0, share('flow') + share('technique') - share('saut')) * 0.75 + fun * 0.25)
   if (f.id === 'duo') return Math.min(1, (slots.filter((e) => e && slots.filter((x) => x === e).length === 2).length / slots.length) * 0.75 + fun * 0.25)
   if (f.id === 'gadoue') return Math.max(0, Math.min(1, 1 - s.pistes[pisteId].cond / 100))
+  if (f.id === 'chaudfroid') return Math.min(1, (slots.filter((e, i) => i > 0 && e && slots[i - 1] && STYLE[e] !== STYLE[slots[i - 1]!]).length / Math.max(1, slots.length - 1)) * 0.75 + fun * 0.25)
+  if (f.id === 'refrain') return Math.min(1, (Math.max(...slots.map((e) => (e ? slots.filter((x) => x === e).length : 0))) / slots.length) * 0.75 + fun * 0.25)
   if (f.id === 'xc') return Math.min(1, share('flow') * 1.3 * 0.75 + fun * 0.25)
   return fun
 }
@@ -223,6 +227,16 @@ export const SCENES: Record<FormatId, ((a: string) => string)[]> = {
     (a) => `On a reconnu ${a} à son numéro, une fois passé au jet.`,
     (a) => `${a} a perdu une chaussure au départ. Un spectateur l’a retrouvée au podium, avec une grenouille dedans.`,
     (a) => `Personne ne sait vraiment qui a gagné. Tout le monde s’est mis d’accord sur ${a}.`,
+  ],
+  chaudfroid: [
+    (a) => `${a} a changé d’avis à chaque obstacle, et c’était exactement la bonne méthode.`,
+    (a) => `Au milieu de la piste, ${a} a demandé si c’était toujours la même course. Oui, et en tête.`,
+    (a) => `${a} a sauté, freiné, tourné et respiré, dans cet ordre. Les autres ont mélangé.`,
+  ],
+  refrain: [
+    (a) => `${a} a passé le même obstacle encore et encore. À la fin, l’obstacle a dit merci.`,
+    (a) => `Le public chantait chaque passage. ${a} a fini avant la dernière note.`,
+    (a) => `${a} assure que le septième passage était le plus beau. Les juges avaient arrêté de compter.`,
   ],
 }
 const CHASERS: ((b: string, d: string) => string)[] = [
