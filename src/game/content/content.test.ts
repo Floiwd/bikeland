@@ -9,7 +9,7 @@ import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors,
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { DUEL_DAYS, DUEL_FINAL_GEMS, DUEL_GEMS, DUEL_KINDS, DUEL_LOST, DUEL_WINS, DUEL_WON, duel, duelLosses, duelWins, tickDuel } from './duel'
-import { FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
+import { ALL_ITEMS, FIND_CHANCE, LOST_ITEMS, RETURN_GEMS, findItem, isFound, isReturned, returnItem } from './lostfound'
 import { NAME_DILEMMA, schedulePainter, setParkName } from './parkname'
 import { NAME_MAX, cleanName } from './state'
 import { BELL_GEMS, BELL_GOAL, LIVE_END, LIVE_START, LIVE_STEPS, PASSAGE, bellThanks, canRing, finalOrder, followed, isLive, livePassage, ring, startFinal } from './raceLive'
@@ -1118,7 +1118,9 @@ describe('objets trouvés', () => {
     expect(FIND_CHANCE).toBeLessThan(1)
   })
   it('chaque objet a son dessin', () => {
-    for (const x of LOST_ITEMS) expect(files.has(`/public/art/objets/${x.id}.png`), x.id).toBe(true)
+    expect(new Set(ALL_ITEMS.map((x) => x.id)).size).toBe(ALL_ITEMS.length)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(ALL_ITEMS.filter((x) => x.world === w)).toHaveLength(4)
+    for (const x of ALL_ITEMS) expect(files.has(`/public/art/objets/${x.id}.png`), x.id).toBe(true)
   })
 })
 
