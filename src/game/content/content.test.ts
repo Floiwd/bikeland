@@ -273,6 +273,7 @@ import { TEAM, parkTeam } from './team'
 import { FORMATS, PROS, SCENES, announceFormat, formatOpen, nextFormat, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
 import { ALL_OBJECTIVES, OBJECTIVES } from '../objectives'
 import { DAILIES, checkDaily } from '../daily'
+import { SCENES as PHOTO_SCENES } from './photos'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -5994,6 +5995,9 @@ describe('les scènes au décor de chaque montagne', () => {
       const m = /histoires\/([a-z0-9]+)-(canyon|ile)\.png$/.exec(f)
       if (m) expect(LOCAL_SCENES, f).toContain(m[1])
     }
+  })
+  it('les photos à cadrer du canyon et de l’île gardent leur image : leurs sujets y sont placés au millimètre', () => {
+    for (const w of ['canyon', 'ile'] as const) for (const x of PHOTO_SCENES[w]) expect(sceneHere(x.img, w)).toBe(x.img)
   })
   it('les Alpes et les autres images ne changent pas', () => {
     expect(sceneHere('histoires/duo', 'alpes')).toBe('histoires/duo')

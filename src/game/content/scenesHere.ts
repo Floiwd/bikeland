@@ -2,8 +2,12 @@ import { WORLD_ID, type WorldId } from '../data'
 
 /** Scènes communes repeintes au décor du canyon et de l'île (`<nom>-canyon`, `<nom>-ile`) : le fichier sans suffixe montre les Alpes. */
 export const LOCAL_SCENES = [
-  'benevoles', 'boue', 'car', 'chaises', 'concert', 'debutantes', 'duo', 'file', 'habitues', 'maries', 'parkingvide',
-  'pelle', 'peur', 'pumpages', 'randonneurs', 'scolaire', 'secours', 'sprint', 'tournage', 'travaux', 'tutu', 'vacanciers',
+  'airbag', 'artifice', 'aube', 'banquet', 'benevoles', 'boue', 'bougies', 'brocante', 'burgers', 'car',
+  'chaises', 'charpentier', 'concert', 'debutantes', 'detecteur', 'directeur', 'duo', 'electriques', 'equipe', 'essaim',
+  'file', 'fillette', 'fresque', 'glacier', 'guitare', 'habitues', 'handisport', 'mamie', 'maries', 'moustache',
+  'nuit', 'ornieres', 'panne', 'panneau', 'parkingvide', 'pelle', 'peur', 'photochute', 'plaque', 'premiernuit',
+  'prototype', 'pumpages', 'randonneurs', 'retro', 'roger', 'scolaire', 'secours', 'seminaire', 'sprint', 'stagiaire',
+  'tournage', 'travaux', 'trophee', 'tutu', 'vacanciers', 'victoire', 'vieuxbanc', 'virage',
 ]
 const PAINTED = new Set(LOCAL_SCENES.map((x) => 'histoires/' + x))
 
