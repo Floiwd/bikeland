@@ -192,7 +192,7 @@ import { STAR_COMBOS } from './starCombos'
 import { SPOTTED_IMGS, spottedImg, SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
 import { PARCELS, SANTA_DAYS, SANTA_FIRST, SANTA_GEMS, guessSanta, santaDone, santaNext, santaOut, suspects } from './secretSanta'
-import { GIFTS, HOLIDAYS, MOVABLE, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
+import { GIFTS, HOLIDAYS, MOVABLE, giftGems, giftImg, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { BACK } from './tripsAgain'
 import { lastTrip, BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
 import { MORE_AHEAD } from './ahead2'
@@ -4276,7 +4276,8 @@ describe('fêtes du vrai calendrier', () => {
     expect(giftIndex(new Date(2027, 0, 3, 23))).toBe(GIFTS.length - 1)
     expect(giftIndex(new Date(2027, 0, 4))).toBe(-1)
     const s = newGame(), gems = s.gems, noel = new Date(2026, 11, 25, 9)
-    expect(openGift(s, noel)!.gems).toBe(giftGems(10))
+    expect(openGift(s, noel)).toMatchObject({ gems: giftGems(10), img: giftImg(10) })
+    GIFTS.forEach((_, i) => expect(exists(giftImg(i)), giftImg(i)).toBe(true))
     expect(openGift(s, new Date(2026, 11, 25, 22))).toBeNull()
     expect(openGift(s, new Date(2026, 11, 26))).toBeTruthy()
     expect(s.gems).toBe(gems + giftGems(10) + giftGems(11))
