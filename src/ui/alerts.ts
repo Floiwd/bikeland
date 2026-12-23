@@ -1,5 +1,5 @@
 // Ce qui mérite l'attention du joueur, du plus urgent au moins urgent, avec l'action pour régler le problème.
-import { BUILDINGS, PISTES, REVENUE_BUILDINGS } from '../game/data'
+import { BUILDINGS, PISTES } from '../game/data'
 import { storiesReady } from '../game/content/stories'
 import type { GameState } from '../game/state'
 import * as sim from '../game/sim'
@@ -14,12 +14,9 @@ export interface Alert { id: string; level: 'urgent' | 'conseil'; icon: string; 
 
 export function alerts(s: GameState): Alert[] {
   const out: Alert[] = []
-  for (const id of REVENUE_BUILDINGS) {
-    if (!sim.isBuilt(s, id) || s.buildings[id].manager || !BUILDINGS[id].managerCost) continue
-    if (s.buildings[id].pending >= sim.capOf(s, id) * 0.9) {
-      out.push({ id: 'coffre-' + id, level: 'urgent', icon: 'argent', text: `Coffre plein : ${BUILDINGS[id].name}`, action: 'Récolter', run: () => { engine.collect(id) } })
-    }
-  }
+  const full = sim.fullTills(s)
+  if (full.length === 1) out.push({ id: 'coffre-' + full[0], level: 'urgent', icon: 'argent', text: `Coffre plein : ${BUILDINGS[full[0]].name}`, action: 'Récolter', run: () => { engine.collect(full[0]) } })
+  else if (full.length) out.push({ id: 'coffres', level: 'urgent', icon: 'argent', text: `${full.length} coffres pleins`, action: 'Tout récolter', run: () => { engine.collectAll() } })
   for (const q of queues(s)) {
     if (q.load >= 1.5) out.push({ id: 'file-' + q.id, level: 'urgent', icon: 'chrono', text: `${q.waiting} riders en attente : ${q.name}`, action: 'Voir', run: () => goTo(engine, { to: 'building', id: q.id }) })
   }

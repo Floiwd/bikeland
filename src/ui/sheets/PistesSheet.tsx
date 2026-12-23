@@ -39,6 +39,13 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
   const idea = st.open && unfolded ? shaperIdea(s, id) : null
   const word = st.open && unfolded ? shaperWord(s, id) : null
   const locked = !st.open && lvl < def.parkLevel
+  // usée, l'entretien passe en tête : c'est ce que le joueur vient régler
+  const wear = (
+    <div className="cond">
+      <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
+      {st.cond < 99 && <Buy cost={rc} label="Réparer" onBuy={() => e.repairPiste(id)} />}
+    </div>
+  )
   const Head = onToggle && st.open ? 'button' : 'div'
   return (
     <div className={'piste-card' + (locked ? ' locked' : '')}>
@@ -53,6 +60,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
       </Head>
       {st.open ? unfolded && (
         <>
+          {st.cond < 70 && wear}
           <div className="line">
             {st.slots.map((el, i) => el ? (
               <button key={i} className={'line-slot ' + STYLE[el] + (combos.some((c) => c.at === i) ? ' linked' : '')} onClick={() => { haptic('light'); openSlot(e, id, i) }}><img src={`${ART}${el}.png`} alt={elementById(el).name} /></button>
@@ -75,10 +83,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
           )}
           <DescentCall engine={e} id={id} />
           <PisteElements id={id} />
-          <div className="cond">
-            <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
-            {st.cond < 99 && <Buy cost={rc} label="Réparer" onBuy={() => e.repairPiste(id)} />}
-          </div>
+          {st.cond >= 70 && wear}
           {st.lit
             ? <><p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p><p className="muted small">{fr(nightView(id))}</p></>
             : lvl < LIGHT_LEVEL ? <p className="muted small"><img className="inline" src={icon('nuit')} alt="" /> Éclairage nocturne au niveau {LIGHT_LEVEL}</p>

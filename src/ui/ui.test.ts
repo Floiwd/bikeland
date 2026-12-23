@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { newGame, type Rider } from '../game/state'
-import { missingNeeds, queues, whereabouts } from './flow'
+import { earners, missingNeeds, queues, whereabouts } from './flow'
+import { capOf, collect, fullTills } from '../game/sim'
 import { eur } from './money'
 import { BUILDINGS, LOTS } from '../game/data'
 import { upgradeIcon } from './upgradeIcon'
@@ -155,5 +156,32 @@ describe('textes', () => {
     const files = import.meta.glob(['../ui/**/*.{ts,tsx}', '../game/**/*.ts', '!./**/*.test.ts', '!../**/*.test.ts'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
     expect(Object.keys(files).length).toBeGreaterThan(40)
     expect(Object.keys(files).filter((f) => /(^|[^u])00A0/i.test(files[f]))).toEqual([])
+  })
+})
+
+describe('argent', () => {
+  it('ne compte comme pleins que les coffres sans gérant, presque remplis', () => {
+    const s = newGame()
+    expect(fullTills(s)).toEqual([])
+    s.buildings.caisse.pending = 3
+    expect(fullTills(s)).toEqual([])
+    expect(fullTills(s, 0)).toEqual(['caisse'])
+    s.buildings.caisse.pending = capOf(s, 'caisse')
+    expect(fullTills(s)).toEqual(['caisse'])
+    const before = s.money
+    collect(s, 'caisse')
+    expect(s.money).toBeGreaterThan(before)
+    expect(fullTills(s, 0)).toEqual([])
+    s.buildings.caisse.pending = capOf(s, 'caisse')
+    s.buildings.caisse.manager = true
+    expect(fullTills(s, 0)).toEqual([])
+  })
+  it('classe les bâtiments du plus au moins rentable, sur la même journée', () => {
+    const s = newGame()
+    LOTS.filter((l) => !s.lots[l.id].building).slice(0, 2).forEach((l, i) => Object.assign(s.lots[l.id], { owned: true, building: (['cafe', 'snack'] as const)[i], buildLeft: 0 }))
+    s.buildings.caisse.todayRevenue = 50
+    s.buildings.cafe.todayRevenue = 80
+    s.buildings.snack.lastDayRevenue = 500
+    expect(earners(s).map((x) => x.id)).toEqual(['cafe', 'caisse'])
   })
 })

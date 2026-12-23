@@ -67,3 +67,10 @@ export function whereabouts(s: GameState) {
   for (const r of s.riders) at[whereOf(r)] += r.n ?? 1
   return at
 }
+
+/** Ce que chaque bâtiment a encaissé hier (ou aujourd'hui, le premier jour), du plus au moins rentable. */
+export const earners = (s: GameState) =>
+  (Object.keys(BUILDINGS) as BuildingId[])
+    .map((id) => ({ id, sum: s.lastDay ? s.buildings[id].lastDayRevenue : s.buildings[id].todayRevenue }))
+    .filter((x) => x.sum >= 1 && sim.isBuilt(s, x.id))
+    .sort((a, b) => b.sum - a.sum)

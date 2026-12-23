@@ -916,6 +916,18 @@ export class Engine {
     }
     return n
   }
+  /** Vide tous les coffres d'un coup : une seule pièce qui sonne, un seul message. */
+  collectAll() {
+    let total = 0, n = 0
+    for (const b of sim.fullTills(this.state, 0)) {
+      const got = sim.collect(this.state, b)
+      if (got > 0) { total += got; n++; this.collects++ }
+    }
+    if (!n) return 0
+    this.showToast(`+${total.toLocaleString('fr-FR')} € récoltés dans ${n} coffre${n > 1 ? 's' : ''}`)
+    haptic('light'); sfx('coin'); this.notify()
+    return total
+  }
   setPrice(p: number) { this.state.autoPrice = false; sim.setPrice(this.state, p); this.notify() }
   setOnline(i: number) { this.apply(sim.setOnline(this.state, i), i ? `Vente en ligne : ${sim.ONLINE_SHARE[i]} % des riders` : 'Vente en ligne arrêtée') }
   setOffPeak(on: boolean) { this.apply(sim.setOffPeak(this.state, on), on ? 'Tarif heures creuses lancé' : 'Tarif heures creuses arrêté') }
