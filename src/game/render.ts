@@ -4,6 +4,7 @@ import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, typ
 import art from './art.json'
 import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
 import { loadTextures } from './assets'
+import { nearest, type TouchTarget } from './touch'
 import { spriteArt } from './houseArt'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
@@ -113,27 +114,77 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const cam = new Camera(world, app.canvas, MAP)
   // accès de test (développement seulement) : état du jeu et caméra
   if (import.meta.env.DEV) Object.assign(window, { __bk: { sky: () => sky, engine, cam, world, app, tick, spots: () => riders.spots, riders: () => riders } })
-  const BAR = 96, HUNT_BAR = 250 // barre de boutons, et bandeau de la chasse au trésor
+  // barre de boutons et objectif en cours, ou bandeau de la chasse au trésor : la carte remonte assez pour toucher le dernier terrain
+  const BAR = 150, HUNT_BAR = 250
+  // sous le bord de la carte, son reflet prolonge la forêt derrière la barre
+  const below = new Sprite(tex.background)
+  below.width = MAP.w
+  below.height = MAP.h
+  below.scale.y *= -1
+  below.position.set(MAP.x, MAP.y + MAP.h * 2)
+  below.eventMode = 'none'
   cam.insetBottom = BAR
   /** tap qui ignore la fin d'un glissement de caméra */
   const onTap = (obj: Container, fn: () => void) => {
     obj.eventMode = 'static'
     obj.cursor = 'pointer'
-    obj.on('pointertap', (e) => { e.stopPropagation(); if (!cam.dragged) fn() })
+    obj.on('pointertap', (e) => {
+      e.stopPropagation()
+      if (cam.dragged) return
+      // une pastille de piste à moitié cachée par un bâtiment passe devant lui
+      const at = world.toLocal(e.global)
+      const small = nearest(dots(), at.x, at.y, world.scale.x, 6)
+      if (small) small.act()
+      else fn()
+    })
+  }
+  /** Petites cibles : bulles de recette et places libres des pistes. */
+  function dots(): TouchTarget[] {
+    const out: TouchTarget[] = []
+    if (!bubbles.visible) return out // pendant la chasse au trésor, tout est caché
+    for (const b of bubbleList) if (b.c.visible) out.push({ x: b.c.x, y: b.c.y, w: 24, h: 14, act: () => collectAt(b) })
+    for (const c of [...slotsLayer.children, ...slotsTop.children]) {
+      const { pisteId, slot } = slotOf.get(c)!
+      out.push({ x: c.x, y: c.y, w: 12, h: 12, act: () => {
+        const gp = c.toGlobal({ x: 0, y: 0 })
+        engine.select({ type: 'slot', pisteId, slot, sx: gp.x, sy: gp.y })
+      } })
+    }
+    return out
+  }
+  /** Terrains et panneaux de piste : le doigt peut tomber un peu à côté. */
+  function plates(): TouchTarget[] {
+    const out: TouchTarget[] = []
+    for (const def of LOTS) {
+      const b = engine.state.lots[def.id].building
+      if (b === 'parking') continue
+      const done = b && engine.state.lots[def.id].buildLeft <= 0
+      if (!b && !bubbles.visible) continue
+      out.push({ x: def.x, y: def.y, w: 60, h: 30, act: () => engine.select(done ? { type: 'building', id: b } : { type: 'lot', lotId: def.id }) })
+    }
+    signs.children.forEach((c, i) => out.push({ x: c.x, y: c.y, w: c.width / 2, h: 12, act: () => engine.select({ type: 'piste', pisteId: PISTES[i].id }) }))
+    return out
   }
   bg.on('pointertap', (e) => {
     if (cam.dragged) return
     const at = world.toLocal(e.global)
     if (!engine.selection && engine.digAt(at.x, at.y)) return
+    const z = world.scale.x
+    const under = nearest(dots(), at.x, at.y, z, 6)
+    if (under) { under.act(); return }
     // 22 px d'écran autour du doigt : assez pour attraper un rider qui roule, sans gêner la carte
-    if (!engine.selection && engine.snapAnimal(at.x, at.y, 26 / world.scale.x)) return
-    if (!engine.selection && engine.pickSurprise(at.x, at.y, 26 / world.scale.x)) return
+    if (!engine.selection && engine.snapAnimal(at.x, at.y, 26 / z)) return
+    if (!engine.selection && engine.pickSurprise(at.x, at.y, 26 / z)) return
     if (!engine.selection && tree.hit(at.x, at.y)) { engine.openGift(); return }
-    if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
+    const dot = nearest(dots(), at.x, at.y, z, 14)
+    if (dot) { dot.act(); return }
+    if (!engine.selection && engine.greetRider(at.x, at.y, 22 / z)) return
+    const close = nearest([...dots(), ...plates()], at.x, at.y, z, 20)
+    if (close) { close.act(); return }
     if (!engine.selection && engine.touchLandmark(at.x, at.y)) return
     engine.select(null)
   })
-  world.addChild(bg)
+  world.addChild(below, bg)
 
   const overlay = new Graphics()
   world.addChild(overlay)
@@ -146,6 +197,10 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const depth = new Container()
   depth.sortableChildren = true
   world.addChild(depth)
+  // places qu'un bâtiment cacherait : dessinées par-dessus
+  const slotsTop = new Container()
+  world.addChild(slotsTop)
+  const slotOf = new WeakMap<Container, { pisteId: string; slot: number }>()
   const liftsSlot = new Container()
   world.addChild(liftsSlot)
 
@@ -304,6 +359,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   world.addChild(bubbles)
   const floaters = new Container()
   world.addChild(floaters)
+  function collectAt({ c, id }: { c: Container; id: BuildingId }) {
+    const n = engine.collect(id)
+    if (n > 0) fx.coins(c.x, c.y, Math.min(14, 5 + Math.floor(Math.log10(n) * 2)))
+    if (n > 0) floatText(`+${n.toLocaleString('fr-FR')} €`, c.x, c.y - 16)
+  }
   function makeBubble(id: BuildingId, x: number, y: number) {
     const c = new Container()
     const g = new Graphics()
@@ -311,11 +371,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     t.anchor.set(0.5)
     c.addChild(g, t)
     c.position.set(x, y)
-    onTap(c, () => {
-      const n = engine.collect(id)
-      if (n > 0) fx.coins(c.x, c.y, Math.min(14, 5 + Math.floor(Math.log10(n) * 2)))
-      if (n > 0) floatText(`+${n.toLocaleString('fr-FR')} €`, c.x, c.y - 16)
-    })
+    onTap(c, () => collectAt({ c, id }))
     bubbles.addChild(c)
     return { c, g, t, id, y }
   }
@@ -370,7 +426,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     const s = engine.state
     overlay.clear()
     signs.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
-    slotsLayer.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
+    for (const layer of [slotsLayer, slotsTop]) layer.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
     for (const sp of elementSprites.splice(0)) sp.destroy()
 
     for (const sp of overlaySprites.splice(0)) sp.destroy()
@@ -496,12 +552,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         g.rect(-1.5, -6, 3, 12).fill(LEVEL_COLOR[def.level])
         g.rect(-6, -1.5, 12, 3).fill(LEVEL_COLOR[def.level])
         c.addChild(g)
-        c.hitArea = { contains: (x: number, y: number) => x * x + y * y < 24 * 24 }
-        onTap(c, () => {
-          const gp = c.toGlobal({ x: 0, y: 0 })
-          engine.select({ type: 'slot', pisteId: def.id, slot: i, sx: gp.x, sy: gp.y })
-        })
-        slotsLayer.addChild(c)
+        // le toucher passe par dots() : même tolérance au doigt à tous les zooms
+        slotOf.set(c, { pisteId: def.id, slot: i })
+        const hides = (o: { x: number; y: number }) => Math.abs(o.x - p.x) < 62 && o.y > p.y - 14 && o.y - p.y < 100
+        const covered = LOTS.some((l) => s.lots[l.id].building && hides(l)) || Object.values(LIFTS).some((l) => hides(l.bottom) || hides(l.top))
+        ;(covered ? slotsTop : slotsLayer).addChild(c)
       })
     }
     juice.rememberSlots(placedSlots)
@@ -587,7 +642,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   app.renderer.on('resize', layout)
 
   engine.photo = () => {
-    const hidden = [bubbles, floaters, slotsLayer, labels, ...lotViews.filter((c) => c.label === FREE_LOT)].filter((c) => c.visible)
+    const hidden = [bubbles, floaters, slotsLayer, slotsTop, labels, ...lotViews.filter((c) => c.label === FREE_LOT)].filter((c) => c.visible)
     for (const c of hidden) c.visible = false
     try {
       const z = world.scale.x, w = app.screen.width / z, h = app.screen.height / z
