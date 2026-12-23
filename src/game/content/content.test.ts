@@ -300,6 +300,8 @@ import { TRAIL_WORDS } from './trailWordsHere'
 import { YEAR_WORDS } from './yearWordsHere'
 import { CREW_WORDS } from './crewWordsHere'
 import { DAY_WORDS } from './dayWordsHere'
+import { SEASON_WORDS } from './seasonWordsHere'
+import { SEASON_DILEMMAS } from './seasonDilemmas'
 import { TEAM_DILEMMAS } from './teamDilemmas'
 import { LIFE_DILEMMAS } from './lifeDilemmas'
 import { RACE_DILEMMAS } from './raceDilemmas'
@@ -6277,9 +6279,10 @@ describe('les scènes au décor de chaque montagne', () => {
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(YEAR_WORDS[w]).sort()).toEqual([...THEME_DILEMMAS, ...RACE_DILEMMAS].map((d) => d.id).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(CREW_WORDS[w]).sort()).toEqual([...LIFE_DILEMMAS.filter((d) => !d.id.startsWith('duo-')), ...TEAM_DILEMMAS].map((d) => d.id).sort())
     expect(Object.keys(DAY_WORDS.canyon).sort()).toEqual(Object.keys(DAY_WORDS.ile).sort())
+    for (const w of ['canyon', 'ile'] as const) expect(Object.keys(SEASON_WORDS[w]).sort()).toEqual(SEASON_DILEMMAS.filter((d) => (d.world?.includes(w) ?? true) && (d.id !== 'ane2' || w === 'canyon')).map((d) => d.id).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(STAFF_WORDS[w]).sort()).toEqual(STAFF_DILEMMAS.map((d) => d.id).sort())
     const told = new Set<string>()
-    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w], ...GROUP_WORDS[w], ...BUILDING_WORDS[w], ...TRAIL_WORDS[w], ...YEAR_WORDS[w], ...CREW_WORDS[w], ...DAY_WORDS[w] })) {
+    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w], ...GROUP_WORDS[w], ...BUILDING_WORDS[w], ...TRAIL_WORDS[w], ...YEAR_WORDS[w], ...CREW_WORDS[w], ...DAY_WORDS[w], ...SEASON_WORDS[w] })) {
       const d = dilemmaById(id)!, here = toldHere(d, w)
       expect(toldHere(d, 'alpes')).toBe(d)
       expect(x.ends?.length ?? d.choices.length, id).toBe(d.choices.length)
