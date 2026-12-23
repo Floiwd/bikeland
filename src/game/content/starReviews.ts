@@ -60,7 +60,7 @@ export const VOICES: Record<string, Voice> = {
   },
   // Marguerite, 67 ans, ancienne institutrice : précise et malicieuse
   star7: {
-    worn: [(p) => `${p} : copie à revoir. Des trous dans la marge, et partout ailleurs.`, () => 'Je veux bien tomber par ma faute, jeune homme, mais pas par la vôtre.'],
+    worn: [(p) => `${p} : copie à revoir. Des trous dans la marge, et partout ailleurs.`, () => 'Je veux bien tomber par ma faute, mais pas par celle d’un trou.'],
     great: [(p) => `${p} : vingt sur vingt. Je n’ai mis cette note que deux fois en quarante ans.`, (p) => `J’ai descendu ${p} avec des filles de vingt ans. Elles m’ont attendue une fois. Je les ai attendues deux fois.`],
     good: [(p) => `${p} : très bon travail, élève sérieux. Peut encore surprendre.`, (p) => `Sur ${p}, j’ai lâché les freins pendant trois secondes. J’ai compté.`],
     meh: [(p) => `${p}, c’est bien sage. À mon âge, on n’a plus le temps d’être sage.`, () => 'Gentil, propre, un peu court. Je mets un 11 et mes encouragements.'],

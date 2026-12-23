@@ -155,6 +155,7 @@ import { KEEPERS, keeperLine } from './keepers'
 import { KEEPER_DAYS } from './keepers2'
 import { STAFF_DAYS, staffDay } from './staffDays'
 import { MONTH_TALES, announceMonth, monthPull, monthTale } from './months'
+import { MORE_MONTH_TALES } from './months2'
 import { MOMENTS } from './landmarks2'
 import { LANDMARKS, again, landmarksSeen, placesOf, touchLandmark } from './landmarks'
 import { PERK_TALES, TALENT_TALES, tale } from './perkTales'
@@ -5547,7 +5548,9 @@ describe('ceux qui veillent sur les lieux', () => {
 
 describe('le mois qui commence', () => {
   it('sept mois par montagne, annoncés une seule fois chacun', () => {
-    const texts = Object.values(MONTH_TALES).flat().flatMap((t) => t.slice(1))
+    const texts = [...Object.values(MONTH_TALES).flat().flatMap((t) => t.slice(1)), ...Object.values(MORE_MONTH_TALES).flat(2)]
+    for (const w of Object.values(MORE_MONTH_TALES)) { expect(w.length).toBe(MONTHS.length); for (const t of w) expect(t.length).toBe(4) }
+    for (const t of [...MORE_MONTH_TALES.canyon, ...MORE_MONTH_TALES.ile].flat()) expect(t).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte/i)
     expect(new Set(texts).size).toBe(texts.length)
     for (const t of texts) expect(t.length, t).toBeLessThanOrEqual(130)
     for (const w of Object.values(MONTH_TALES)) { expect(w.length).toBe(MONTHS.length); for (const t of w) expect(exists(t[0]), t[0]).toBe(true) }
@@ -5556,8 +5559,8 @@ describe('le mois qui commence', () => {
     const told = (year: number) => { s.news.length = 0; s.year = year; for (s.day = 1; s.day <= 28; s.day++) announceMonth(s); return s.news.length }
     expect([told(1), told(2)]).toEqual([6, 7])
     s.day = 1
-    const seasons = [0, 1, 2, 3].map((count) => { s.year = 1; s.prestige.count = count; return monthTale(s).text })
-    expect(new Set(seasons).size).toBe(4) // un nouveau parc n’entend pas les mêmes mois
+    const seasons = [0, 1, 2, 3, 4, 5, 6, 7].map((count) => { s.year = 1; s.prestige.count = count; return monthTale(s).text })
+    expect(new Set(seasons).size).toBe(8) // un nouveau parc n’entend pas les mêmes mois
   })
 })
 
