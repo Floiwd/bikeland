@@ -16,7 +16,7 @@ export function Duel({ engine: e }: { engine: Engine }) {
   const d = duel(s)
   if (!d) return null
   const k = DUEL_KINDS[d.kind], pals = friendly(s)
-  const show = (n: number) => (k.id === 'revenue' ? eur(Math.round(n)) : k.id === 'sat' ? `${Math.round(n)} %` : `${Math.round(n).toLocaleString('fr-FR')} riders`)
+  const show = (n: number) => (k.id === 'revenue' ? eur(Math.round(n)) : k.id === 'sat' ? `${Math.round(n)} %` : k.id === 'panier' ? `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € par visiteur` : `${Math.round(n).toLocaleString('fr-FR')} riders`)
   const top = k.id === 'sat' ? 100 : Math.max(1, d.rival, d.score)
   const left = DUEL_DAYS - d.day
   return (

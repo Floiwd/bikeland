@@ -1,4 +1,4 @@
-// Le duel contre Mega Ride : une semaine pour faire mieux que le parc voisin, sur trois terrains à tour de rôle.
+// Le duel contre Mega Ride : une semaine pour faire mieux que le parc voisin, sur cinq terrains à tour de rôle.
 // Mega Ride copie chaque jour ce que le parc a fait la veille, plus ou moins bien : on le bat en progressant.
 import { DUEL_DOWN, DUEL_UP } from './headlines'
 import type { GameState } from '../state'
@@ -18,6 +18,8 @@ export const DUEL_KINDS = [
   { id: 'riders', name: 'la foule', rule: 'Accueille plus de riders que lui en sept jours.', boast: 'Une semaine, nos deux parkings, et on compte les voitures. J’ai acheté un compteur.' },
   { id: 'sat', name: 'le sourire', rule: 'Garde une meilleure satisfaction moyenne que lui pendant sept jours.', boast: 'Cette semaine, on compare les sourires. Les miens sont fournis avec le forfait Premium.' },
   { id: 'revenue', name: 'la caisse', rule: 'Encaisse plus que lui en sept jours.', boast: 'À la fin de la semaine, celui qui a la plus petite recette appelle l’autre « patron ».' },
+  { id: 'panier', name: 'les petits plaisirs', rule: 'Fais mieux que lui en recette par visiteur, en moyenne sur sept jours.', boast: 'Peu importe combien ils sont. Ce qui compte, c’est ce qu’ils s’offrent. Chez moi, même les toilettes ont une boutique.' },
+  { id: 'pic', name: 'le grand jour', rule: 'Réussis une plus grosse journée que la sienne, en nombre de riders, d’ici sept jours.', boast: 'Une seule journée compte : la meilleure. J’ai déjà choisi la mienne. Je l’ai entourée en doré.' },
 ] as const
 
 /** Une carte postale par victoire : le ton change à mesure qu'il perd. */
@@ -63,11 +65,14 @@ export function boast(s: GameState, kind: number) {
 }
 
 type Day = GameState['history'][number]
-const value = (kind: number, h: Day) => (kind === 0 ? h.riders : kind === 1 ? h.sat : h.revenue)
+const PURSE = 3, PEAK = 4
+const value = (kind: number, h: Day) => (kind === 1 ? h.sat : kind === 2 ? h.revenue : kind === PURSE ? h.revenue / Math.max(1, h.riders) : h.riders)
+/** Ce que Mega Ride refait de la veille, au pire et au mieux. La recette par visiteur bouge peu, et un seul grand jour compte sur sept : il y est moins gourmand. */
+const REACH = (kind: number) => (kind === PURSE ? [0.93, 0.14] : kind === PEAK ? [0.78, 0.25] : [0.9, 0.45])
 /** Forme de Mega Ride un jour donné, entre 0 et 1 : toujours la même pour un même jour, donc rien à sauvegarder. */
 const form = (day: number) => { const x = Math.sin(day * 12.9898) * 43758.5453; return x - Math.floor(x) }
 const copy = (kind: number, eve: Day, day: number, push: number) =>
-  kind === 1 ? Math.min(96, eve.sat - 4 + 10 * form(day) + push) : value(kind, eve) * (0.9 + 0.45 * form(day) + push / 100)
+  kind === 1 ? Math.min(96, eve.sat - 4 + 10 * form(day) + push) : value(kind, eve) * (REACH(kind)[0] + REACH(kind)[1] * form(day) + push / 100)
 
 /** Le duel en cours et les deux scores, après `day` jours joués. */
 export function duel(s: GameState): Duel | null {
@@ -78,10 +83,11 @@ export function duel(s: GameState): Duel | null {
   let score = 0, rival = 0
   for (const h of days) {
     const eve = s.history[s.history.indexOf(h) - 1] ?? h
-    score += value(kind, h)
-    rival += copy(kind, eve, h.day, duelWins(s))
+    const add = (sum: number, x: number) => (kind === PEAK ? Math.max(sum, x) : sum + x)
+    score = add(score, value(kind, h))
+    rival = add(rival, copy(kind, eve, h.day, duelWins(s)))
   }
-  const by = kind === 1 ? Math.max(1, days.length) : 1 // la satisfaction est une moyenne
+  const by = kind === 1 || kind === PURSE ? Math.max(1, days.length) : 1 // la satisfaction et la recette par visiteur sont des moyennes
   rival /= by
   if (foiled(s, from)) rival = kind === 1 ? rival - PLOY_CUT / 2 : rival * (1 - PLOY_CUT / 100)
   return { kind, from, day: days.length, score: score / by, rival: Math.max(0, rival) }

@@ -5,7 +5,19 @@ import type { ContractKind } from '../contracts'
 export const inTurn = <T>(list: readonly T[], n: number): T => list[Number.isFinite(n) && n > 0 ? Math.floor(n) % list.length : 0]
 
 /** Les provocations suivantes de Mega Ride, par terrain de duel (la première est dans duel.ts). */
-export const MORE_BOASTS: Record<'riders' | 'sat' | 'revenue', string[]> = {
+export const MORE_BOASTS: Record<'riders' | 'sat' | 'revenue' | 'panier' | 'pic', string[]> = {
+  panier: [
+    'J’ai mis un distributeur à côté du distributeur. Au cas où l’on aurait soif d’avoir faim.',
+    'Un visiteur est reparti avec trois casquettes. Il n’a qu’une tête. C’est ça, le commerce.',
+    'J’ai inventé le supplément « sans supplément ». Il se vend très bien. Fais mieux.',
+    'Mes prix finissent tous par quatre-vingt-dix-neuf. Même l’heure de la fermeture.',
+  ],
+  pic: [
+    'J’ai loué un projecteur qui écrit mon nom dans le ciel. Il manque un nuage. J’attends mon jour.',
+    'Mon grand jour est prêt : fanfare, confettis, discours. Surtout discours.',
+    'Il suffit d’un jour. J’ai réservé tous les cars de la région. Enfin, j’ai laissé des messages.',
+    'J’ai commandé un gâteau pour mille personnes. Il en faut mille, maintenant. Une semaine, ça ira ?',
+  ],
   riders: [
     'J’ai agrandi mon parking. Il est vide, mais il est très grand. Une semaine pour le remplir.',
     'Mon compteur de visiteurs a un nouvel écran. Il affiche aussi le tien, pour t’encourager à pleurer.',
