@@ -65,8 +65,11 @@ export const campaignDays = (s: GameState) => 2 + gemPerk(s, 'campagne')
 
 // ---------- Label (prestige) ----------
 export const PRESTIGE_LEVEL = 15
+/** Recettes d'un parc qui valent 10 étoiles. Avant que les services rapportent vraiment, c'était 6 M€. */
+const STAR_BASE = 14_000_000
+export const STAR_RESCALE = STAR_BASE / 6_000_000
 /** Étoiles gagnées si on lance un nouveau parc maintenant. */
-export const prestigeStars = (s: GameState) => Math.floor(10 * Math.pow(s.prestige.runRevenue / 6_000_000, 0.6))
+export const prestigeStars = (s: GameState) => Math.floor(10 * Math.pow(s.prestige.runRevenue / STAR_BASE, 0.6))
 export function canPrestige(s: GameState): Result {
   if (levelOf(s.xp) < PRESTIGE_LEVEL) return fail(`Niveau ${PRESTIGE_LEVEL} du parc requis`)
   if (prestigeStars(s) < 1) return fail('Pas encore assez de recettes')

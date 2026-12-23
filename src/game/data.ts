@@ -278,10 +278,10 @@ export interface PerkDef {
   demand?: string | number // % d'affluence en plus
   sat?: string | number // points de satisfaction à l'arrivée
   sale?: { chance: string; price: string; weather?: Partial<Record<Weather, number>> } // % des riders qui achètent, prix, effet de la météo
-  nightly?: { count: string; price: string } // nuitées vendues chaque soir
+  nightly?: { count: string; price: string } // % des riders qui restent le soir, prix
   daily?: string // € gagnés chaque soir
 }
-const TIROIR = (v: number[]): UpgradeDef => ({ id: 'caisse', name: 'Tiroir-caisse', values: v, costs: v.slice(1).map((x) => Math.round((x * 0.3) / 50) * 50), unit: ' €' })
+const TIROIR = (v: number[]): UpgradeDef => ({ id: 'caisse', name: 'Tiroir-caisse', values: v.map((x) => x * 2), costs: v.slice(1).map((x) => Math.round((x * 0.3) / 50) * 50), unit: ' €' })
 export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId, BuildingDef>({
   caisse: {
     id: 'caisse',
@@ -328,7 +328,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Une pause entre deux descentes. Les riders reviennent contents.',
     upgrades: [
       { id: 'places', name: 'Places assises', values: [4, 8, 12, 20], costs: [400, 1200, 3500], unit: ' places' },
-      { id: 'qualite', name: 'Qualité', values: [5, 7, 9, 12], costs: [500, 1500, 4000], unit: ' € par client' },
+      { id: 'qualite', name: 'Qualité', values: [12, 15, 18, 22], costs: [500, 1500, 4000], unit: ' € par client' },
       TIROIR([500, 1200, 3000, 8000]),
     ],
     managerCost: 1500,
@@ -341,8 +341,8 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     name: 'Location de vélos',
     desc: 'Loue des VTT aux riders qui n’ont pas le leur. Attire plus de débutants.',
     upgrades: [
-      { id: 'flotte', name: 'Flotte de VTT', values: [15, 30, 50, 80], costs: [600, 1800, 4500], unit: ' vélos par jour' },
-      { id: 'tarif', name: 'Tarif location', values: [10, 13, 16, 20], costs: [500, 1500, 4000], unit: ' € par location' },
+      { id: 'flotte', name: 'Flotte de VTT', values: [20, 40, 70, 110], costs: [600, 1800, 4500], unit: ' vélos par jour' },
+      { id: 'tarif', name: 'Tarif location', values: [20, 26, 32, 39], costs: [500, 1500, 4000], unit: ' € par location' },
       TIROIR([500, 1200, 3000, 8000]),
     ],
     managerCost: 1800,
@@ -355,7 +355,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Burgers et frites : les riders affamés y déjeunent.',
     upgrades: [
       { id: 'places', name: 'Tables', values: [6, 10, 16, 24], costs: [500, 1500, 4000], unit: ' places' },
-      { id: 'menu', name: 'Menu', values: [9, 12, 15, 19], costs: [600, 1800, 4500], unit: ' € par repas' },
+      { id: 'menu', name: 'Menu', values: [22, 27, 32, 38], costs: [600, 1800, 4500], unit: ' € par repas' },
       TIROIR([800, 2000, 5000, 12000]),
     ],
     managerCost: 2200,
@@ -380,7 +380,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Répare les crevaisons et les dérailleurs tordus. Sans atelier, un rider en panne rentre chez lui.',
     upgrades: [
       { id: 'places', name: 'Mécaniciens', values: [1, 2, 3, 5], costs: [700, 2000, 5000], unit: '' },
-      { id: 'tarif', name: 'Tarif', values: [15, 20, 25, 30], costs: [500, 1500, 4000], unit: ' € par réparation' },
+      { id: 'tarif', name: 'Tarif', values: [28, 36, 44, 52], costs: [500, 1500, 4000], unit: ' € par réparation' },
       TIROIR([600, 1500, 4000, 10000]),
     ],
     managerCost: 2500,
@@ -394,7 +394,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Maillots, gants, pièces : un souvenir avant de partir.',
     upgrades: [
       { id: 'places', name: 'Cabines d’essayage', values: [3, 6, 10, 15], costs: [600, 1800, 4500], unit: ' clients' },
-      { id: 'gamme', name: 'Gamme', values: [20, 28, 36, 45], costs: [800, 2400, 6000], unit: ' € par achat' },
+      { id: 'gamme', name: 'Gamme', values: [35, 45, 56, 68], costs: [800, 2400, 6000], unit: ' € par achat' },
       TIROIR([1000, 2500, 6000, 15000]),
     ],
     managerCost: 3000,
@@ -417,8 +417,8 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     name: 'Chalet-hôtel',
     desc: 'Des riders restent dormir : la recette des nuits tombe chaque soir, et le parc attire de plus loin.',
     upgrades: [
-      { id: 'chambres', name: 'Chambres', values: [8, 16, 28, 45], costs: [2000, 6000, 15000], unit: ' chambres' },
-      { id: 'nuit', name: 'Prix de la nuit', values: [45, 60, 75, 95], costs: [1500, 4500, 11000], unit: ' €' },
+      { id: 'chambres', name: 'Chambres', values: [8, 12, 16, 22], costs: [2000, 6000, 15000], unit: ' % des riders' },
+      { id: 'nuit', name: 'Prix de la nuit', values: [75, 92, 110, 130], costs: [1500, 4500, 11000], unit: ' €' },
       TIROIR([2000, 5000, 12000, 30000]),
     ],
     managerCost: 4000,
@@ -432,7 +432,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Des moniteurs donnent des cours aux débutants. Plus de monde, et des cours payants.',
     upgrades: [
       { id: 'eleves', name: 'Moniteurs', values: [8, 12, 16, 22], costs: [2500, 7000, 16000], unit: ' % des riders' },
-      { id: 'cours', name: 'Prix du cours', values: [25, 32, 40, 50], costs: [2000, 6000, 14000], unit: ' €' },
+      { id: 'cours', name: 'Prix du cours', values: [45, 56, 68, 82], costs: [2000, 6000, 14000], unit: ' €' },
       TIROIR([1500, 4000, 10000, 25000]),
     ],
     managerCost: 5000,
@@ -457,7 +457,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Les riders nettoient leur vélo avant de repartir. Petit prix, beaucoup de clients.',
     upgrades: [
       { id: 'postes', name: 'Postes de lavage', values: [20, 30, 40, 55], costs: [800, 2500, 6000], unit: ' % des riders' },
-      { id: 'tarif', name: 'Tarif', values: [3, 4, 5, 7], costs: [700, 2000, 5000], unit: ' €' },
+      { id: 'tarif', name: 'Tarif', values: [6, 8, 10, 12], costs: [700, 2000, 5000], unit: ' €' },
       TIROIR([300, 800, 2000, 5000]),
     ],
     managerCost: 1800,
@@ -470,8 +470,8 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     name: 'Camping',
     desc: 'Des tentes et des vans au pied des pistes. Des nuitées chaque soir, et des riders qui viennent de loin.',
     upgrades: [
-      { id: 'emplacements', name: 'Emplacements', values: [12, 24, 40, 60], costs: [3000, 8000, 18000], unit: ' tentes' },
-      { id: 'nuitee', name: 'Prix de la nuitée', values: [14, 18, 22, 28], costs: [2500, 7000, 15000], unit: ' €' },
+      { id: 'emplacements', name: 'Emplacements', values: [8, 12, 16, 21], costs: [3000, 8000, 18000], unit: ' % des riders' },
+      { id: 'nuitee', name: 'Prix de la nuitée', values: [28, 34, 41, 49], costs: [2500, 7000, 15000], unit: ' €' },
       TIROIR([1500, 4000, 9000, 20000]),
     ],
     managerCost: 5000,
@@ -485,7 +485,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Pub, réseaux sociaux et partenaires : le parc se fait connaître et les sponsors paient chaque soir.',
     upgrades: [
       { id: 'campagnes', name: 'Campagnes', values: [8, 14, 20, 28], costs: [4000, 10000, 24000], unit: ' % d’affluence' },
-      { id: 'sponsors', name: 'Sponsors', values: [100, 250, 450, 800], costs: [5000, 12000, 28000], unit: ' € par jour' },
+      { id: 'sponsors', name: 'Sponsors', values: [400, 1000, 2200, 4500], costs: [5000, 12000, 28000], unit: ' € par jour' },
     ],
     build: { cost: 4000, time: 40, level: 4 },
     perk: { demand: 'campagnes', daily: 'sponsors' },
@@ -495,7 +495,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     name: 'Centrale solaire',
     desc: 'Des panneaux sur la colline : l’électricité revendue rapporte chaque soir, surtout quand il fait beau.',
     upgrades: [
-      { id: 'panneaux', name: 'Panneaux', values: [150, 300, 500, 800], costs: [6000, 15000, 32000], unit: ' € par jour' },
+      { id: 'panneaux', name: 'Panneaux', values: [800, 1600, 3000, 5000], costs: [6000, 15000, 32000], unit: ' € par jour' },
     ],
     build: { cost: 7000, time: 45, level: 6 },
     perk: { daily: 'panneaux' },
@@ -526,7 +526,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Des VTT électriques haut de gamme. Cher, mais les riders adorent.',
     upgrades: [
       { id: 'flotte', name: 'Flotte', values: [10, 15, 20, 28], costs: [6000, 15000, 32000], unit: ' % des riders' },
-      { id: 'tarif', name: 'Tarif', values: [30, 38, 46, 58], costs: [5000, 12000, 26000], unit: ' €' },
+      { id: 'tarif', name: 'Tarif', values: [60, 72, 85, 100], costs: [5000, 12000, 26000], unit: ' €' },
       TIROIR([3000, 8000, 18000, 40000]),
     ],
     managerCost: 8000,
@@ -552,7 +552,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Myrtille, génépi ou piment. Les ventes s’envolent au soleil et fondent sous la pluie.',
     upgrades: [
       { id: 'parfums', name: 'Parfums', values: [22, 30, 38, 48], costs: [600, 1800, 4500], unit: ' % des riders' },
-      { id: 'cornet', name: 'Prix du cornet', values: [3, 4, 5, 7], costs: [500, 1500, 4000], unit: ' €' },
+      { id: 'cornet', name: 'Prix du cornet', values: [6, 8, 10, 12], costs: [500, 1500, 4000], unit: ' €' },
       TIROIR([300, 800, 2000, 5000]),
     ],
     managerCost: 1500,
@@ -566,7 +566,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Un photographe attend les riders au meilleur saut. Peu résistent à leur propre exploit.',
     upgrades: [
       { id: 'appareils', name: 'Appareils', values: [16, 24, 32, 42], costs: [1500, 4500, 11000], unit: ' % des riders' },
-      { id: 'tirage', name: 'Prix du tirage', values: [8, 11, 14, 18], costs: [1200, 3600, 9000], unit: ' €' },
+      { id: 'tirage', name: 'Prix du tirage', values: [15, 19, 23, 28], costs: [1200, 3600, 9000], unit: ' €' },
       TIROIR([600, 1500, 4000, 10000]),
     ],
     managerCost: 3500,
@@ -602,7 +602,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Grands-bis, prototypes et la fourche de 1996 de Gus. Idéal les jours de pluie.',
     upgrades: [
       { id: 'collection', name: 'Collection', values: [18, 26, 34, 44], costs: [4500, 12000, 26000], unit: ' % des riders' },
-      { id: 'billet', name: 'Prix du billet', values: [7, 9, 12, 15], costs: [3500, 9000, 20000], unit: ' €' },
+      { id: 'billet', name: 'Prix du billet', values: [14, 17, 21, 25], costs: [3500, 9000, 20000], unit: ' €' },
       TIROIR([1000, 2500, 6000, 15000]),
     ],
     managerCost: 6000,
@@ -616,7 +616,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Une grande terrasse face aux sommets. La réservation est vivement conseillée.',
     upgrades: [
       { id: 'tables', name: 'Tables', values: [12, 17, 22, 30], costs: [7000, 18000, 38000], unit: ' % des riders' },
-      { id: 'carte', name: 'Prix du menu', values: [24, 30, 37, 46], costs: [6000, 15000, 32000], unit: ' €' },
+      { id: 'carte', name: 'Prix du menu', values: [48, 58, 69, 82], costs: [6000, 15000, 32000], unit: ' €' },
       TIROIR([2500, 6500, 15000, 36000]),
     ],
     managerCost: 9000,
@@ -630,7 +630,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Vingt-cinq mètres de haut, quatre cents mètres de câble et beaucoup de cris.',
     upgrades: [
       { id: 'cables', name: 'Câbles', values: [14, 20, 27, 36], costs: [8000, 20000, 42000], unit: ' % des riders' },
-      { id: 'ticket', name: 'Prix du passage', values: [16, 20, 25, 32], costs: [7000, 18000, 38000], unit: ' €' },
+      { id: 'ticket', name: 'Prix du passage', values: [32, 39, 47, 56], costs: [7000, 18000, 38000], unit: ' €' },
       TIROIR([2500, 6500, 15000, 36000]),
     ],
     managerCost: 10000,
@@ -643,8 +643,8 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     name: 'Observatoire',
     desc: 'Le soir, on range les vélos et on lève la tête. Des séances payantes chaque soir, et bien plus d’histoires pendant les nocturnes.',
     upgrades: [
-      { id: 'places', name: 'Places', values: [30, 45, 62, 85], costs: [9000, 22000, 46000], unit: ' places' },
-      { id: 'seance', name: 'Prix de la séance', values: [15, 19, 24, 30], costs: [8000, 20000, 42000], unit: ' €' },
+      { id: 'places', name: 'Places', values: [12, 17, 22, 28], costs: [9000, 22000, 46000], unit: ' % des riders' },
+      { id: 'seance', name: 'Prix de la séance', values: [25, 31, 38, 46], costs: [8000, 20000, 42000], unit: ' €' },
       TIROIR([3000, 8000, 19000, 44000]),
     ],
     managerCost: 12000,
@@ -658,7 +658,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Bains chauds et sauna pour les muscles fatigués. Personne n’a jamais voulu en sortir.',
     upgrades: [
       { id: 'bains', name: 'Bains', values: [10, 14, 19, 26], costs: [11000, 27000, 56000], unit: ' % des riders' },
-      { id: 'soin', name: 'Prix du soin', values: [38, 48, 60, 75], costs: [10000, 24000, 50000], unit: ' €' },
+      { id: 'soin', name: 'Prix du soin', values: [75, 92, 110, 130], costs: [10000, 24000, 50000], unit: ' €' },
       TIROIR([4000, 10000, 24000, 55000]),
     ],
     managerCost: 14000,
@@ -672,7 +672,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
     desc: 'Les promeneurs montent admirer la vue, même sans vélo. Un nouveau public pour le parc.',
     upgrades: [
       { id: 'cabines', name: 'Cabines', values: [14, 20, 27, 36], costs: [18000, 42000, 85000], unit: ' % d’affluence' },
-      { id: 'panorama', name: 'Billet promeneur', values: [600, 1100, 1800, 3000], costs: [16000, 38000, 78000], unit: ' € par jour' },
+      { id: 'panorama', name: 'Billet promeneur', values: [2500, 5000, 9000, 15000], costs: [16000, 38000, 78000], unit: ' € par jour' },
     ],
     build: { cost: 34000, time: 80, level: 12 },
     perk: { demand: 'cabines', daily: 'panorama' },
@@ -681,7 +681,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId,
 // ---------- Améliorations longues ----------
 // Chaque amélioration est décrite avec ses premiers niveaux ; la suite est calculée ici, jusqu'à UPGRADE_STEPS.
 export const UPGRADE_STEPS = 10
-const COST_GROWTH = 2.7
+const COST_GROWTH = 3
 const nice = (n: number) => { const p = 10 ** Math.max(1, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p }
 function extendUpgrade(u: UpgradeDef) {
   const v = u.values
@@ -693,6 +693,7 @@ function extendUpgrade(u: UpgradeDef) {
     let n: number
     if (step < 0) n = Math.round(last * 0.88 * 100) / 100 // délais : toujours plus courts
     else if (u.id === 'caisse' || u.id === 'coffre') n = nice(last * 2)
+    else if (u.unit.includes('par jour') && u.unit.includes('€')) n = nice(last * 1.5) // les contrats suivent la taille du parc
     else if (percent) n = Math.min(95, last + Math.max(1, Math.round(step * 0.5)))
     else if (points) n = last + Math.max(1, Math.round(step * 0.4))
     else if (u.id === 'flotte') n = nice(last * 1.5) // les vélos suivent l'affluence

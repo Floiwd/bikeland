@@ -11,6 +11,7 @@ import { offlineMaxSeconds } from '../../game/progress'
 import { Buy } from '../common/Buy'
 import { upgradeIcon } from '../upgradeIcon'
 import { ManagerTraining, StoreBuilding } from './Progression'
+import { MoveBuilding, SpotLine } from './Spot'
 import { STAFF } from '../../game/content/staff'
 import { contentImg } from '../content/img'
 import { clientBook } from '../../game/content/clients'
@@ -71,6 +72,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
         <div><b>{eur(bs.lastDayRevenue)}</b><span>hier{bs.lastDayRevenue > 0 && <> · {eur((bs.lastDayRevenue * 60) / 245)}/min</>}</span></div>
         <div><b>{queue}</b><span>{id === 'caisse' || id === 'navette' || id === 'telesiege' || id === 'teleski' ? 'en file' : 'clients'}</span></div>
       </div>
+      <SpotLine id={id} />
       {def.managerCost && !bs.manager && (
         <div className="pending">
           <div><b>Coffre : {eur(bs.pending)}</b> <span className="muted">/ {eur(cap)}</span><PBar v={bs.pending / cap} color={bs.pending >= cap ? '#e5533d' : undefined} /></div>
@@ -151,6 +153,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       )}
       {bs.manager && <StaffCard id={id} mlv={bs.mlv} day={s.totalDays} />}
       <ManagerTraining id={id} />
+      <MoveBuilding id={id} />
       <StoreBuilding id={id} />
       {lot && (
         <button className="btn ghost wide" onClick={() => { e.focusOn(lot.x, lot.y); e.select(null) }}>

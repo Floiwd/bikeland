@@ -2,6 +2,8 @@
 // Lancer : npm run balance -- [jours] [graine] [sans] (« sans » = ne jamais lancer de nouveau parc)
 // ATTENTIF=1 : améliore d'abord le bâtiment dont la file déplaît. DEBUT=1 : détaille les 10 premiers jours de chaque nouveau parc.
 // GEMMES=12 : ajoute des gemmes chaque jour (activités jouées à la main). ECHANGE=1 : échange toutes les gemmes contre de l’argent.
+// PARTS=1 : part de chaque bâtiment dans la recette de la veille.
+// HASARD=1 : ne déménage jamais un bâtiment vers un terrain qui lui convient mieux.
 // CHOIX=0, 1, 2 ou alea : répond aux décisions (toujours le même rang, ou au hasard) ; sans CHOIX, elles restent sans réponse.
 import { BUILDINGS, CONSTRUCTIBLES, DAY_REAL_SECONDS, ELEMENTS, LIGHT_COST, LIGHT_LEVEL, LOTS, PISTES, type BuildingId } from '../src/game/data'
 import { newGame, type GameState } from '../src/game/state'
@@ -11,6 +13,7 @@ import { GEM_PERKS, buyGemPerk, gemPerk, ELEMENT_MAX, MANAGER_MAX, TALENTS, TROP
 import { acceptBooking } from '../src/game/bookings'
 import { topWoes } from '../src/game/woes'
 import { signContract } from '../src/game/contracts'
+import { suits } from '../src/game/spots'
 import { claimDaily } from '../src/game/daily'
 import { COMPET_TIERS } from '../src/game/events'
 import { dilemmaById, resolveDilemma } from '../src/game/content/dilemmas'
@@ -48,9 +51,10 @@ function options(s: GameState): Buy[] {
       out.push({ cost: best.cost, name: `élément ${best.id}`, go: () => sim.buyElement(s, p.id, slot, best.id) })
     }
   }
-  const free = LOTS.find((l) => s.lots[l.id].owned && !s.lots[l.id].building)
-  if (free) {
-    for (const b of CONSTRUCTIBLES) if (!sim.lotOf(s, b.id) && lvl >= b.build.level) out.push({ cost: b.build.cost, name: 'bâtiment ' + b.id, go: () => sim.construct(s, free.id, b.id) })
+  const vacant = LOTS.filter((l) => s.lots[l.id].owned && !s.lots[l.id].building)
+  if (vacant.length) {
+    const pick = (b: BuildingId) => vacant.find((l) => suits(b, l.id)) ?? vacant[0]
+    for (const b of CONSTRUCTIBLES) if (!sim.lotOf(s, b.id) && lvl >= b.build.level) out.push({ cost: b.build.cost, name: 'bâtiment ' + b.id, go: () => sim.construct(s, pick(b.id).id, b.id) })
   } else for (const l of LOTS) if (!s.lots[l.id].owned && lvl >= l.level) out.push({ cost: l.price, name: 'terrain ' + l.id, go: () => sim.buyLot(s, l.id) })
   for (const b of Object.values(BUILDINGS)) {
     const lift = PISTES.find((p) => p.lift === (b.id as string))
@@ -75,6 +79,16 @@ function tuneFlow(s: GameState) {
   if (pts('file:caisse') > 4) sim.setOnline(s, Math.min(3, s.flow.online + 1))
   else if (pts('file:caisse') < 0.5 && lifts > 4) sim.setOnline(s, Math.max(0, s.flow.online - 1))
   sim.setOffPeak(s, lifts + pts('file:caisse') > (s.flow.offPeak ? 3 : 8))
+}
+/** Une fois par jour : échange deux bâtiments si plus d'entre eux se retrouvent bien placés (HASARD=1 : ne déménage jamais). */
+function tidy(s: GameState) {
+  if (process.env.HASARD) return
+  const mine = LOTS.filter((l) => !l.initial && s.lots[l.id].owned && s.lots[l.id].buildLeft <= 0)
+  const well = (b: string | null, id: string) => (b && suits(b as BuildingId, id) ? 1 : 0)
+  for (const a of mine) for (const z of mine) {
+    const x = s.lots[a.id].building, y = s.lots[z.id].building
+    if (x && well(x, z.id) + well(y, a.id) > well(x, a.id) + well(y, z.id)) sim.moveBuilding(s, x as BuildingId, z.id)
+  }
 }
 const CHOIX = process.env.CHOIX
 let asked = 0, spent = 0
@@ -147,10 +161,16 @@ while (s.totalDays <= days) {
     last = s.totalDays
     s.gems += Number(process.env.GEMMES ?? 0) // activités jouées à la main, que le banc ne joue pas
     tuneFlow(s)
+    tidy(s)
     const o = options(s), d = s.lastDay
     if (d?.riders) sats.push(d.satisfaction)
     if (process.env.DEBUT && s.prestige.count && s.totalDays - since <= 10 && d?.riders) console.log(`début parc ${s.prestige.count}, jour ${s.day - 1}`, d.riders, 'riders', Math.round(d.satisfaction), '%', topWoes(d, 2).map((w) => `${w.label} −${w.pts}`).join(', '))
     if (last <= 5 || last % (days > 60 ? 10 : 5) === 0) console.log([last, real(), sim.parkLevel(s), d ? Math.round(d.forfaits + d.services) : 0, d?.riders ?? 0, Math.round(s.reputation), Math.round(s.money), o.length, `${OBJECTIVES.filter((x) => s.objectives[x.id]).length}/${OBJECTIVES.length}`, d ? topWoes(d, 2).map((w) => `${w.label} −${w.pts}`).join(', ') : ''].join(' | '))
+    if (process.env.PARTS && d && (last <= 10 || last % 5 === 0)) {
+      const rev = Object.entries(s.buildings).map(([b, x]) => [b, x.lastDayRevenue] as const).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1])
+      const sum = rev.reduce((a, x) => a + x[1], 0)
+      console.log(`   prix ${s.price} €, parts : ${rev.map(([b, x]) => `${b} ${Math.round((x / sum) * 100)}`).join(', ')}`)
+    }
     if (!o.length && !maxed) { maxed = true; console.log(`>>> plus rien à acheter au jour ${last}, ${real()} en ×1 (${(clock / 3600 / 4).toFixed(1)} h en ×4)`) }
   }
 }
