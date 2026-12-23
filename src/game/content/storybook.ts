@@ -49,9 +49,13 @@ export function taleDone(s: GameState, t: Tale): boolean {
   const last = talePages(s, t).at(-1)
   return !!last && !next(outs(dilemmaById(last.id)!)).length
 }
-/** Les épisodes que tes choix ont laissés de côté. */
-export function talePathsLeft(s: GameState, t: Tale): number {
+/** Tous les épisodes d'une histoire, quels que soient les choix. */
+export function taleSteps(t: Tale): string[] {
   const all = new Set([t.first])
   for (const id of all) for (const n of next(outs(dilemmaById(id)!))) all.add(n)
-  return all.size - talePages(s, t).filter((p) => p.id !== newsId(t.first)).length
+  return [...all]
+}
+/** Les épisodes que tes choix ont laissés de côté. */
+export function talePathsLeft(s: GameState, t: Tale): number {
+  return taleSteps(t).length - talePages(s, t).filter((p) => p.id !== newsId(t.first)).length
 }

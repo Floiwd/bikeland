@@ -104,7 +104,7 @@ import { STAR_REST, pickStar } from './starInvite'
 import { polish } from './polish'
 import { RESTARTS, RESTART_DILEMMAS } from './restartDilemmas'
 import { FIRSTS, FIRST_DAY, FIRST_DILEMMA, FIRST_DILEMMAS } from './firstDilemmas'
-import { TALES, taleDone, talePages, talePathsLeft } from './storybook'
+import { TALES, taleDone, talePages, talePathsLeft, taleSteps } from './storybook'
 import { MORE_SEQUELS } from './sequelDilemmas2'
 import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { PENPAL_DILEMMAS } from './penpalDilemmas'
@@ -265,7 +265,8 @@ import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
 import { SOUVENIRS, hasSouvenir } from './souvenirs'
 import { ALBUM, albumReady, claimAlbum, noteAlbum, pageCount } from './album'
 import { AWARDS, PRIZES, giveAwards } from './awards'
-import { ceremony, writePage } from './yearbook'
+import { REMEMBERED, ceremony, writePage } from './yearbook'
+import { MARGINS } from './margins'
 import { CEREMONIES, SEASON_TITLES } from './yearbook2'
 import { MORE_WORDS_SAID } from './awards2'
 import { markLabel, noteRecord, recordBoard, winningMark } from './records'
@@ -1690,11 +1691,30 @@ describe('Casques d’or', () => {
       const page = writePage(s)!
       named.push(page.title); evenings.push(ceremony(s)); said.push(...page.awards!.map((a): [string, string] => [a.prize, a.word]))
     }
+    expect(new Set(s.content.yearbook.map((p) => p.margin))).toEqual(new Set(MARGINS.alpes.courses))
     expect(new Set(named.slice(0, 5))).toEqual(new Set(SEASON_TITLES.courses))
     expect(evenings.slice(0, 6)).toEqual(CEREMONIES)
     // un prix qui revient n'a jamais deux fois de suite le même commentaire
     const last: Record<string, string> = {}
     for (const [prize, w] of said) { expect(last[prize]).not.toBe(w); last[prize] = w }
+  })
+  it('dans la marge : chaque genre de saison a ses phrases, propres à chaque montagne', () => {
+    const all = Object.values(MARGINS).flatMap((m) => Object.values(m).flat())
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of [...all, ...REMEMBERED]) { expect(t.length, t).toBeLessThanOrEqual(110); expect(t).not.toMatch(/['"%]/) }
+    for (const t of [...Object.values(MARGINS.canyon), ...Object.values(MARGINS.ile)].flat()) expect(t).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte/i)
+  })
+  it('on retient une grande histoire avant une autre réponse, et un chiffre rond en dernier', () => {
+    const s = newGame(), long = DILEMMAS.find((d) => d.id === 'marthe1')!
+    const other = DILEMMAS.find((d) => d.img.startsWith('histoires/') && !TALES.some((t) => taleSteps(t).includes(d.id)))!
+    const line = (title: string, text: string, img: string) => ({ day: 10, year: 1, title, text, img })
+    const plate = line('5 000 descentes : L’Arche', 'x', 'histoires/plaque')
+    const kept = (journal: GameState['content']['journal']) => { const p = structuredClone(s); p.totalDays = 29; p.content.journal = journal; return writePage(p)!.text }
+    const tale = line(long.title, long.choices[0].text, long.img), told = line(other.title, other.choices[0].text, other.img)
+    expect(kept([plate, told, tale])).toContain(long.title)
+    expect(kept([plate, told])).toContain(other.title)
+    expect(kept([plate, line('Une rencontre', 'x', 'portraits/star1')])).toContain('Une rencontre')
+    expect(kept([plate])).toContain('5 000 descentes')
   })
   it('chaque prix a un lauréat dans une partie avancée, et un palmarès abîmé est retiré', () => {
     const s = newGame()
@@ -1713,7 +1733,9 @@ describe('Casques d’or', () => {
     const page = writePage(s, true)!
     expect(deserialize(serialize(s))!.content.yearbook[0].awards).toEqual(page.awards)
     page.awards = [null] as never
+    page.margin = 3 as never
     expect(deserialize(serialize(s))!.content.yearbook[0].awards).toBeUndefined()
+    expect(deserialize(serialize(s))!.content.yearbook[0].margin).toBeUndefined()
   })
 })
 
@@ -5580,7 +5602,7 @@ describe('une décision passée se comprend seule', () => {
     const s = newGame(), d = DILEMMAS.find((x) => x.img.startsWith('histoires/') && x.text.length + x.choices[0].text.length < 300)!
     s.totalDays = 20
     s.content.journal = [{ day: 18, year: 1, title: d.title, text: d.choices[0].text, img: d.img }]
-    expect(decisionTold(s.content.journal[0])).toEqual({ asked: d.text, label: d.choices[0].label })
+    expect(decisionTold(s.content.journal[0])).toEqual({ id: d.id, asked: d.text, label: d.choices[0].label })
     expect(decisionTold({ title: d.title, text: 'Autre chose.' })).toBeNull()
     expect(decisionTold({ title: 'Autre chose', text: null as unknown as string })).toBeNull()
     expect(retro(s, new Date(2026, 11, 28)).map((x) => x.text)).toContain(`${d.text} ${d.choices[0].text}`)

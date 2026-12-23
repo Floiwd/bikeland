@@ -137,6 +137,7 @@ div.event-box { margin: 10px 0; }
 .staff-word summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 
 /* Casques d'or, dans le livre du parc */
+.margin-note { display: block; margin: 4px 0; padding-left: 10px; border-left: 2px solid currentColor; line-height: 1.4; opacity: .8; }
 .awards summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 .awards p { margin: 0 0 8px; line-height: 1.4; } .awards p b { display: block; }
 .card.welcome-back { max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 24px); overflow-y: auto; }
