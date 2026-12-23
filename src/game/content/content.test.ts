@@ -1,3 +1,4 @@
+import { LOCAL_SCENES, sceneHere } from './scenesHere'
 import { PLAYED, playedWord } from './playedWords'
 import { AID_WORDS, WOUNDS } from './firstAid'
 import { gamesRest, gamesToday, nextTrail } from './games'
@@ -5978,5 +5979,25 @@ describe('le film de l’année', () => {
       const v = p.share(played())
       expect(Number.isFinite(v) && v >= 0, p.id).toBe(true)
     }
+  })
+})
+
+describe('les scènes au décor de chaque montagne', () => {
+  it('chaque scène repeinte existe pour le canyon et pour l’île', () => {
+    for (const x of LOCAL_SCENES) for (const w of ['canyon', 'ile'] as const) {
+      expect(sceneHere('histoires/' + x, w)).toBe(`histoires/${x}-${w}`)
+      expect(exists(sceneHere('histoires/' + x, w)), x + ' ' + w).toBe(true)
+    }
+  })
+  it('tout fichier repeint est bien déclaré', () => {
+    for (const f of files) {
+      const m = /histoires\/([a-z0-9]+)-(canyon|ile)\.png$/.exec(f)
+      if (m) expect(LOCAL_SCENES, f).toContain(m[1])
+    }
+  })
+  it('les Alpes et les autres images ne changent pas', () => {
+    expect(sceneHere('histoires/duo', 'alpes')).toBe('histoires/duo')
+    expect(sceneHere('histoires/lettre', 'canyon')).toBe('histoires/lettre')
+    expect(sceneHere('ico-nuit', 'ile')).toBe('ico-nuit')
   })
 })
