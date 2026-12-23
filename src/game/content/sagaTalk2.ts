@@ -133,4 +133,11 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'Mon fils creuse au fond du jardin. Je lui ai demandé où il allait. « Voir quelqu’un. »',
     'J’ai dit bonjour au talus, au cas où quelqu’un serait au bout.',
   ],
+  case: [
+    'Je suis monté en cravate. On m’a dit que c’était la tradition. Depuis mardi.',
+    'Ma fille mesure tout avec une règle. Le chien fait quatre règles et une queue.',
+    'Il paraît que le Bureau des loisirs envoie ses contrôleurs avec un casque. Il était temps.',
+    'J’ai rempli un formulaire de trente-six cases. C’était pour un sandwich. Il était très bon.',
+    'Chez nous, on dit « case dix-sept » quand on est heureux. Les voisins ne comprennent pas.',
+  ],
 }

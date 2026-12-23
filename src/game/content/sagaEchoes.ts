@@ -173,6 +173,14 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'Mon fils est rentré avec de la terre dans les oreilles et une amie à l’autre bout du monde. Belle journée.' },
     { stars: 5, text: 'J’ai laissé une cuillère. On m’a remercié très officiellement, avec un casque.' },
   ], une: { title: 'Le trou du deuxième virage mène plus loin que prévu', img: 'histoires/pelle', lead: 'Notre envoyé spécial y est descendu avec une lampe, un carnet et une mousse au chocolat. Il a perdu la cuillère. Un enfant la lui a rendue.' } },
+  { id: 'case', when: (s) => s.content.seen.case5a !== undefined || s.content.seen.case5b !== undefined, talk: [
+    'On m’a mesuré le sourire. Onze centimètres. Je compte revenir pour douze.',
+    'J’ai coché la case dix-sept. Je ne savais pas qu’il y en avait seize autres.',
+    'Ambroise m’a dit bonjour sans sortir son chronomètre. On progresse.',
+  ], reviews: [
+    { stars: 5, text: 'Plaisir du visiteur : j’ai coché, j’ai entouré, j’ai débordé sur la table.' },
+    { stars: 5, text: 'Un monsieur très droit m’a demandé si j’étais content. J’ai dit oui. Il a dit : « Moi aussi. » Il avait l’air surpris.' },
+  ], une: { title: 'Après trente et un ans, il coche enfin la case', img: 'histoires/trottinette', lead: 'Quatre cent onze parcs, une seule croix, et elle est pour celui-ci. Interrogé, Ambroise a parlé d’une trottinette rouge pendant quarante minutes.' } },
 ]
 /** L'histoire dont on parle aujourd'hui, ou rien : une seule par jour, chacune son tour. */
 export function sagaTalk(s: GameState): string[] {

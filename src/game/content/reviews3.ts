@@ -149,6 +149,8 @@ export const REVIEWS_AGAIN: Record<string, [string, string]> = {
   'saga-opal-1': ['On m’a dit bravo depuis l’autre côté du canyon. J’ai salué une petite tache. La tache a salué.', 'Opal m’a crié de baisser les talons. Elle est à quatre cents mètres. Elle avait raison.'],
   'saga-ilot-0': ['Le jeudi, on traverse avec les vélos sur les genoux. Le mien a eu le mal de mer.', 'L’îlot fait cent pas de tour. J’y ai fait mes cent premiers tours de roue.'],
   'saga-ilot-1': ['Heiata m’a tenu la selle. Quand je me suis retourné, elle était restée au bord de l’eau.', 'Rosalie m’a prêté un vélo plus vieux que moi. Il connaissait le chemin.'],
+  'saga-case-0': ['On m’a tendu un crayon en bas de la piste. J’ai coché si fort que la mine a cassé.', 'Trente-six questions, une seule qui compte. Réponse : oui.'],
+  'saga-case-1': ['Sourire mesuré à l’arrivée : quatorze centimètres. J’ai demandé un certificat.', 'Ambroise a sonné en me doublant. Il s’est excusé, puis il a sonné encore.'],
   'saga-trou-0': ['Mon neveu creuse. Il a dit qu’il s’arrêterait au goûter, ou à l’autre bout du monde.', 'On est venus pour les pistes. Les enfants ont vu le trou. On n’a pas vu les pistes.'],
   'saga-trou-1': ['J’ai signé le registre des creuseurs. Profondeur atteinte : une cuillère et demie.', 'Félix m’a montré le trou comme on montre une maison. J’ai essuyé mes pieds.'],
 }

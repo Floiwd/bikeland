@@ -279,6 +279,7 @@ import { SCENES as PHOTO_SCENES } from './photos'
 import { MEN, WORRIED, benchFaces } from './benchFaces'
 import { LOCAL_REVIEWS_AGAIN, REVIEWS_AGAIN } from './reviews3'
 import { goodTrails } from './goodTrails'
+import { BOX_DILEMMAS } from './boxDilemmas'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -367,7 +368,7 @@ describe('décisions', () => {
     }
   })
   it('les histoires à embranchements vont toujours jusqu’au bout, quels que soient les choix', () => {
-    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']], [ECHO_DILEMMAS, 'reponse1', 5, ['reponse5a', 'reponse5b']], [ISLET_DILEMMAS, 'ilot1', 5, ['ilot5a', 'ilot5b']], [COW_DILEMMAS, 'file1', 5, ['file5a', 'file5b']]] as const) {
+    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']], [BOX_DILEMMAS, 'case1', 5, ['case5a', 'case5b']], [ECHO_DILEMMAS, 'reponse1', 5, ['reponse5a', 'reponse5b']], [ISLET_DILEMMAS, 'ilot1', 5, ['ilot5a', 'ilot5b']], [COW_DILEMMAS, 'file1', 5, ['file5a', 'file5b']]] as const) {
       const ends = new Set<string>(), met = new Set<string>()
       const walk = (id: string, steps: number) => {
         met.add(id)
@@ -475,7 +476,7 @@ describe('décisions', () => {
     expect(met(s).map((m) => m.of)).toEqual([['marthe1', 'trace1']])
     s.totalDays += MEET_GAP; meetPeople(s)
     expect(s.news.length).toBe(1)
-    expect(meetingsHere().length).toBe(15)
+    expect(meetingsHere().length).toBe(20)
   })
   it('un jour sans annonce a son petit instant, un seul, jamais un jour animé', () => {
     const all = [...INSTANTS, ...Object.values(QUIET_HERE).flat()]
