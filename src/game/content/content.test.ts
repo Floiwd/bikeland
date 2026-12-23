@@ -4894,7 +4894,7 @@ describe('au revoir des habitués', () => {
     s.content.counters['habitue-jour'] = 7
     expect(goodnight(s)).toBeNull()
     rememberTalk(s, 'odette')
-    expect(eveningWord(s)).toEqual({ who: 'Odette', img: 'objets/gateau', text: GOODNIGHTS.odette[1] })
+    expect(eveningWord(s)).toEqual({ who: 'Odette', img: 'habitues/odette', text: GOODNIGHTS.odette[1] })
     s.weather = 'orage'
     expect(eveningWord(s)!.who).toBe('')
     s.totalDays = 8
@@ -5169,6 +5169,8 @@ describe('ceux qui veillent sur les lieux', () => {
     expect(new Set(all).size).toBe(all.length)
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(150)
     const names = [...Object.values(KEEPERS), ...Object.values(STAFF)].map((k) => k.name)
+    for (const id of Object.keys(KEEPERS)) expect(files, id).toContain(img('gerants/' + id))
+    for (const r of [...REGULARS, ...CANYON_REGULARS, ...ISLE_REGULARS]) { expect(r.img).toBe('habitues/' + r.id); expect(files, r.id).toContain(img(r.img)) }
     names.push(...[...REGULARS, ...CANYON_REGULARS, ...ISLE_REGULARS.filter((x) => !REGULARS.includes(x))].map((k) => k.name))
     expect(new Set(names).size).toBe(names.length)
     expect(keeperLine(newGame(), 'navette')).toBe(KEEPERS.navette!.lines[0])

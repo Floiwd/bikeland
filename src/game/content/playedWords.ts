@@ -54,11 +54,11 @@ export const PLAYED: Record<PlayId | 'descente', Record<Mood, [string, string, s
 const SPEAKER = {
   atelier: { who: STAFF.atelier!.name, img: 'gerants/atelier' },
   snack: { who: STAFF.snack!.name, img: 'gerants/snack' },
-  secours: { who: KEEPERS.secours!.name, img: 'histoires/secours' },
+  secours: { who: KEEPERS.secours!.name, img: 'gerants/secours' },
   photo: { who: STAFF.photo!.name, img: 'gerants/photo' },
   lavage: { who: STAFF.lavage!.name, img: 'gerants/lavage' },
   musee: { who: STAFF.musee!.name, img: 'gerants/musee' },
-  pumptrack: { who: KEEPERS.pumptrack!.name, img: 'pumptrack' },
+  pumptrack: { who: KEEPERS.pumptrack!.name, img: 'gerants/pumptrack' },
   descente: { who: SHAPERS[WORLD_ID].name, img: 'shapers/' + WORLD_ID },
 }
 /** Un soir sur deux au plus, et chacun son tour parmi ce qui a été joué. */
