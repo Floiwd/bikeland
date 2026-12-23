@@ -2,6 +2,7 @@
 import { BUILDINGS, ELEMENTS, LOTS, PISTES, type BuildingId } from '../game/data'
 import { ELEMENT_MAX } from '../game/progress'
 import * as sim from '../game/sim'
+import { suits } from '../game/spots'
 import type { GameState } from '../game/state'
 import type { GestionTab } from './panels'
 
@@ -63,11 +64,12 @@ const cheapest = (list: { id: BuildingId; cost: number }[]): Goal | null => {
 
 const canBuild = (s: GameState, b: BuildingId) => sim.parkLevel(s) >= (BUILDINGS[b].build?.level ?? 1)
 
-/** Où trouver un bâtiment : lui-même, son chantier, un terrain libre, ou le terrain à vendre le moins cher. */
+/** Où trouver un bâtiment : lui-même, son chantier, un terrain libre, ou un terrain à vendre. À chaque fois, d'abord un terrain dont l'atout lui convient. */
 export function placeFor(s: GameState, b: BuildingId): Goal {
   if (sim.isBuilt(s, b)) return { to: 'building', id: b }
-  const owned = LOTS.filter((l) => s.lots[l.id].owned)
-  const sale = canBuild(s, b) ? LOTS.filter((l) => !s.lots[l.id].owned && sim.parkLevel(s) >= l.level).sort((x, y) => x.price - y.price) : []
+  const fit = (x: { id: string }, y: { id: string }) => Number(suits(b, y.id)) - Number(suits(b, x.id))
+  const owned = LOTS.filter((l) => s.lots[l.id].owned).sort(fit)
+  const sale = canBuild(s, b) ? LOTS.filter((l) => !s.lots[l.id].owned && sim.parkLevel(s) >= l.level).sort((x, y) => fit(x, y) || x.price - y.price) : []
   const lot = owned.find((l) => s.lots[l.id].building === b) ?? owned.find((l) => !s.lots[l.id].building) ?? sale[0]
   return lot ? { to: 'lot', id: lot.id, want: b } : { to: 'panel', panel: 'construire' }
 }

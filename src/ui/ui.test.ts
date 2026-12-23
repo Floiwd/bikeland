@@ -5,7 +5,8 @@ import { eur } from './money'
 import { BUILDINGS, LOTS } from '../game/data'
 import { upgradeIcon } from './upgradeIcon'
 import { ALL_OBJECTIVES } from '../game/objectives'
-import { AT_BUILDING, AT_TAB, goalOf, nextSlot, nextUpgrade, woeGoal } from './goal'
+import { AT_BUILDING, AT_TAB, goalOf, nextSlot, nextUpgrade, placeFor, woeGoal } from './goal'
+import { suits } from '../game/spots'
 import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
 
@@ -103,6 +104,18 @@ describe('aller à un objectif', () => {
     s.lots[free].building = 'cafe'
     expect(goalOf(s, 'cafe')).toEqual({ to: 'building', id: 'cafe' })
     expect(goalOf(s, 'niveau2')).toBeNull()
+  })
+  it('préfère un terrain dont l’atout convient au bâtiment, à vendre comme déjà acheté', () => {
+    const g = newGame()
+    g.xp = 1e6 // tous les terrains sont débloqués
+    const lot = () => (placeFor(g, 'spa') as { id: string }).id
+    const best = LOTS.filter((l) => !l.initial && suits('spa', l.id)).sort((a, b) => a.price - b.price)[0].id
+    expect(lot()).toBe(best)
+    const bad = LOTS.find((l) => !l.initial && !suits('spa', l.id))!.id
+    g.lots[bad].owned = true
+    expect(lot()).toBe(bad) // un terrain libre suffit, pas besoin d'en racheter un
+    g.lots[best].owned = true
+    expect(lot()).toBe(best)
   })
   it('propose la place libre suivante, tant qu’il en reste et que le joueur peut payer', () => {
     const g = newGame()

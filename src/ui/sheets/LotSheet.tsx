@@ -44,7 +44,7 @@ export function LotSheet({ id, want }: { id: string; want?: BuildingId }) {
       <Sheet title={place ? `${place.name}, à vendre` : 'Terrain à vendre'} sub={locked ? `Se débloque au niveau ${def.level}` : want ? `Achète-le pour y construire : ${BUILDINGS[want].name}.` : 'Achète-le, puis choisis quoi y construire.'} img={`${ART}panneau.png`} onClose={() => e.select(null)}>
         {place && <p className="seen-here">{fr(place.story)}</p>}
         <TraitLine lotId={id} names />
-        <Buy wide tone="gold" cost={def.price} label="Acheter" locked={locked ? `Niveau ${def.level}` : undefined} onBuy={() => e.buyLot(id)} />
+        <div className="buy-bar"><Buy wide tone="gold" cost={def.price} label="Acheter" locked={locked ? `Niveau ${def.level}` : undefined} onBuy={() => e.buyLot(id)} /></div>
       </Sheet>
     )
   }
@@ -53,7 +53,7 @@ export function LotSheet({ id, want }: { id: string; want?: BuildingId }) {
   const rank = (b: BuildingId, level: number) => (sim.lotOf(s, b) ? 100 : lvl >= level ? (suits(b, id) ? 0 : 0.5) : level)
   return (
     <Sheet title="Que construire ici ?" sub="Chaque bâtiment ne se construit qu’une fois." img={`${ART}panneau.png`} onClose={() => e.select(null)}>
-      <TraitLine lotId={id} />
+      {!want && <TraitLine lotId={id} />}{/* bâtiment déjà choisi en arrivant : sa fiche dit s'il est bien placé */}
       <div className="build-grid">
         {[...CONSTRUCTIBLES].sort((a, b) => rank(a.id, a.build.level) - rank(b.id, b.build.level)).map((b) => {
           const done = !!sim.lotOf(s, b.id)
@@ -84,7 +84,7 @@ function Pitch({ id, lotId, level, onBuild }: { id: BuildingId; lotId: string; l
     <section className="pitch" aria-live="polite">
       <div className="pitch-head">
         <img className={pitch?.face ? 'who' : ''} src={pitch?.face ? contentImg(pitch.face) : sprite(id)} alt="" />
-        <div><h3>{b.name}</h3><p>{fr(b.desc)}</p></div>
+        <div><h3>{b.name}</h3><p className="pitch-desc">{fr(b.desc)}</p></div>
       </div>
       <Gain id={id} lotId={lotId} />
       {pitch && <p className="pitch-says">{fr(`« ${pitch.text} »`)} <span className="muted">{fr(pitch.by)}</span></p>}
