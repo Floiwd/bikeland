@@ -232,6 +232,7 @@ export function Woes() {
   return (
     <>
       <h3 className="section">Ce qui a déplu hier</h3>
+      {sim.pickiness(s) > 1 && <p className="muted small">{fr(`Parc de niveau ${sim.parkLevel(s)} : les riders attendent mieux d’un parc connu. Attente, service absent ou chute leur déplaisent ${Math.round((sim.pickiness(s) - 1) * 100)} % de plus.`)}</p>}
       {list.length === 0 && <p className="muted">{fr(nothingWrong(s))}</p>}
       <ul className="rows">
         {list.map((w) => (

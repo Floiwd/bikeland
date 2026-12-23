@@ -1,5 +1,6 @@
 // Banc d'équilibrage : un joueur automatique (achète toujours le moins cher disponible) joue N jours.
 // Lancer : npm run balance -- [jours] [graine] [sans] (« sans » = ne jamais lancer de nouveau parc)
+// ATTENTIF=1 : améliore d'abord le bâtiment dont la file déplaît. DEBUT=1 : détaille les 10 premiers jours de chaque nouveau parc.
 // GEMMES=12 : ajoute des gemmes chaque jour (activités jouées à la main). ECHANGE=1 : échange toutes les gemmes contre de l’argent.
 // CHOIX=0, 1, 2 ou alea : répond aux décisions (toujours le même rang, ou au hasard) ; sans CHOIX, elles restent sans réponse.
 import { BUILDINGS, CONSTRUCTIBLES, DAY_REAL_SECONDS, ELEMENTS, LIGHT_COST, LIGHT_LEVEL, LOTS, PISTES, type BuildingId } from '../src/game/data'
@@ -90,6 +91,12 @@ function decide(s: GameState) {
   }
 }
 
+/** Le bâtiment dont la file a le plus déplu, hier ou aujourd'hui (ATTENTIF=1 : amélioré en premier). */
+function worst(s: GameState): string {
+  const pts = (k: string) => [s.lastDay, s.today].reduce((a, d) => Math.max(a, d ? (d.woes[k] ?? 0) / Math.max(1, d.riders) : 0), 0)
+  const k = [...new Set([...Object.keys(s.lastDay?.woes ?? {}), ...Object.keys(s.today.woes)])].filter((x) => x.startsWith('file:') && pts(x) > 3).sort((x, y) => pts(y) - pts(x))[0]
+  return k ? k.slice(5) : ''
+}
 function play(s: GameState) {
   decide(s)
   for (const id of Object.keys(s.buildings) as BuildingId[]) sim.collect(s, id)
@@ -106,7 +113,8 @@ function play(s: GameState) {
     if (!t || !buyTalent(s, t.id).ok) break
   }
   for (let i = 0; i < 20; i++) {
-    const o = options(s)[0]
+    const list = options(s)
+    const o = (process.env.ATTENTIF && list.find((x) => x.name.startsWith(`amélioration ${worst(s)}.`) && !/\.(accueil|coffre|caisse)$/.test(x.name))) || list[0]
     if (!o || s.money < o.cost || !o.go().ok) break
   }
   if (!s.crew) for (const p of PISTES) if (s.pistes[p.id].open && s.pistes[p.id].cond < 60) sim.repairPiste(s, p.id)
@@ -119,6 +127,8 @@ function play(s: GameState) {
 const prestige = !process.argv.includes('sans')
 const s = newGame()
 const bought: Record<string, number> = {}
+let since = 0
+const sats: number[] = [] // satisfaction de chaque journée
 let clock = 0, next = 0, last = 0, maxed = false, peak = 0
 const real = () => `${(clock / 3600).toFixed(1)} h`
 console.log('jour | temps ×1 | niv | recette | riders | sat | argent | reste à acheter | objectifs')
@@ -131,18 +141,23 @@ while (s.totalDays <= days) {
   if (prestige && canPrestige(s).ok && prestigeStars(s) >= Math.max(12, s.prestige.earned * 0.7)) {
     console.log(`>>> nouveau parc n° ${s.prestige.count + 1} au jour ${s.totalDays}, ${real()} : +${prestigeStars(s)} étoiles`)
     applyPrestige(s, newGame())
+    since = s.totalDays
   }
   if (s.totalDays !== last) {
     last = s.totalDays
     s.gems += Number(process.env.GEMMES ?? 0) // activités jouées à la main, que le banc ne joue pas
     tuneFlow(s)
     const o = options(s), d = s.lastDay
+    if (d?.riders) sats.push(d.satisfaction)
+    if (process.env.DEBUT && s.prestige.count && s.totalDays - since <= 10 && d?.riders) console.log(`début parc ${s.prestige.count}, jour ${s.day - 1}`, d.riders, 'riders', Math.round(d.satisfaction), '%', topWoes(d, 2).map((w) => `${w.label} −${w.pts}`).join(', '))
     if (last <= 5 || last % (days > 60 ? 10 : 5) === 0) console.log([last, real(), sim.parkLevel(s), d ? Math.round(d.forfaits + d.services) : 0, d?.riders ?? 0, Math.round(s.reputation), Math.round(s.money), o.length, `${OBJECTIVES.filter((x) => s.objectives[x.id]).length}/${OBJECTIVES.length}`, d ? topWoes(d, 2).map((w) => `${w.label} −${w.pts}`).join(', ') : ''].join(' | '))
     if (!o.length && !maxed) { maxed = true; console.log(`>>> plus rien à acheter au jour ${last}, ${real()} en ×1 (${(clock / 3600 / 4).toFixed(1)} h en ×4)`) }
   }
 }
 console.log('objectifs ratés :', OBJECTIVES.filter((o) => s.objectives[o.id] !== 'claimed').slice(0, 12).map((o) => o.id).join(' '))
 console.log('objectifs en cours :', activeObjectives(s).map((o) => o.title).join(' ; '))
+const part = (f: (x: number) => boolean) => `${Math.round((sats.filter(f).length / Math.max(1, sats.length)) * 100)} %`
+console.log(`jours à 95 % de satisfaction ou plus : ${part((x) => x >= 95)}, sous 70 % : ${part((x) => x < 70)}`)
 console.log(`contrats réussis : ${s.stats.contracts}, étoiles gagnées : ${s.prestige.earned}`)
 if (CHOIX !== undefined) console.log(`décisions : ${asked} (${seen.size} différentes), ${Math.round(spent)} € dépensés`)
 console.log(`pic de riders simultanés : ${peak} ; journée = ${DAY_REAL_SECONDS} s`)
