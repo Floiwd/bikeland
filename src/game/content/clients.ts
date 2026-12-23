@@ -1,10 +1,11 @@
 // Le centième client, le millième… Chaque service garde le souvenir de quatre clients pas comme les autres.
-import { BUILDINGS, REVENUE_BUILDINGS, type BuildingId } from '../data'
+import { BUILDINGS, REVENUE_BUILDINGS, WORLD_ID, type BuildingId } from '../data'
 import type { GameState } from '../state'
+import { CLIENTS_FAR } from './clientsFar'
 
 export const CLIENT_AT = [100, 1000, 10000, 50000]
 export const CLIENT_GEMS = [1, 2, 3, 6]
-export const CLIENTS: Partial<Record<BuildingId, [string, string, string, string]>> = {
+export const CLIENTS_ALPES: Partial<Record<BuildingId, [string, string, string, string]>> = {
   caisse: [
     'Le centième a demandé un reçu, puis l’a plié en avion. Il vole bien.',
     'La millième a payé en pièces de dix centimes. Personne n’a soupiré, sauf la caisse.',
@@ -114,6 +115,8 @@ export const CLIENTS: Partial<Record<BuildingId, [string, string, string, string
     'Le cinquante millième a demandé si, là-haut, quelqu’un nous regardait. On a tous fait coucou.',
   ],
 }
+/** Ceux de la montagne où l'on joue. */
+export const CLIENTS = WORLD_ID === 'alpes' ? CLIENTS_ALPES : CLIENTS_FAR[WORLD_ID]
 const num = (s: GameState, key: string) => {
   const v = s.content.counters[key]
   return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0
@@ -121,12 +124,13 @@ const num = (s: GameState, key: string) => {
 export const clientsKey = (id: BuildingId) => 'clients:' + id // compté dans sim.ts, à chaque vente
 export const clientsOf = (s: GameState, id: BuildingId) => num(s, clientsKey(id))
 export const clientTier = (s: GameState, id: BuildingId) => Math.min(CLIENT_AT.length, num(s, 'client-n:' + id))
-/** Le dernier client mémorable, et le prochain attendu. */
+/** Un client mémorable par jour, à tour de rôle parmi ceux déjà passés, et le prochain attendu. */
 export function clientBook(s: GameState, id: BuildingId) {
   const list = CLIENTS[id]
   if (!list) return null
   const tier = clientTier(s, id)
-  return { total: clientsOf(s, id), text: tier ? list[tier - 1] : '', next: CLIENT_AT[tier] ?? 0, gems: CLIENT_GEMS[tier] ?? 0 }
+  const day = Math.max(0, Math.floor(s.totalDays) || 0)
+  return { total: clientsOf(s, id), text: tier ? list[day % tier] : '', next: CLIENT_AT[tier] ?? 0, gems: CLIENT_GEMS[tier] ?? 0 }
 }
 export const clientsRemembered = (s: GameState) => REVENUE_BUILDINGS.reduce((n, b) => n + clientTier(s, b), 0)
 /** Le soir : deux annonces au plus, pour ne pas noyer le reste ; les autres attendent le lendemain. */

@@ -24,3 +24,9 @@ function describe(key: string): { label: string; fix: string; building?: Buildin
   if (kind === 'ennui') return { label: 'Des pistes trop simples', fix: 'Aménage les pistes et cherche les combos' }
   return { label: 'Divers', fix: '' }
 }
+/** Le plus gros reproche d'un groupe et ce qui l'évitera la prochaine fois ; rien si le groupe n'a rien dit de précis. */
+export function groupWoe(woes: Record<string, number> | undefined): string {
+  const [key] = Object.entries(woes ?? {}).filter(([, v]) => Number.isFinite(v) && v > 0).sort((a, b) => b[1] - a[1])[0] ?? []
+  const w = key && describe(key)
+  return w && w.fix ? ` Premier reproche : ${w.label.charAt(0).toLowerCase()}${w.label.slice(1).replace(' : ', ', ')}. ${w.fix}.` : ''
+}

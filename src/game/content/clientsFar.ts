@@ -1,0 +1,226 @@
+// Les clients mémorables du canyon et de l'île : on n'y croise pas les mêmes gens que dans les Alpes. Tout nouveau service doit y être (testé).
+import type { BuildingId } from '../data'
+
+type Four = [string, string, string, string]
+export const CLIENTS_FAR: Record<'canyon' | 'ile', Partial<Record<BuildingId, Four>>> = {
+  canyon: {
+    caisse: [
+      'Le centième a payé avec une pépite. Elle était en chocolat. On a accepté.',
+      'La millième a demandé si le coyote qui la suivait payait plein tarif.',
+      'Le dix millième est arrivé à pied, le vélo sur l’épaule, et a pris un aller simple.',
+      'La cinquante millième a rendu la pépite du centième. À force de voyager dans sa poche, elle avait la forme d’une clé.',
+    ],
+    cafe: [
+      'Le centième a commandé un café froid. Dehors, il a refroidi le reste en soufflant.',
+      'La millième a posé son chapeau sur le comptoir et commandé pour deux. Le chapeau a pris un thé.',
+      'Le dix millième a poussé la porte d’un coup d’épaule, comme dans les films. Elle s’ouvrait dans l’autre sens.',
+      'La cinquante millième a bu debout, sans un mot, et laissé un pourboire à l’ombre du parasol.',
+    ],
+    location: [
+      'Le centième a demandé un vélo docile. On lui en a présenté trois. Il a choisi au regard.',
+      'La millième a rapporté le vélo avec un nid de sable et une carte postale dans la sacoche.',
+      'Le dix millième l’a attaché devant le motel, avec un nœud de cow-boy. On a mis l’après-midi à le défaire.',
+      'La cinquante millième a gardé le même vélo trois étés. Il connaît le chemin, elle le laisse faire.',
+    ],
+    snack: [
+      'Le centième a voulu la sauce qui pique. Il a parlé une autre langue pendant dix minutes.',
+      'La millième a mangé un burger sous un chapeau assez large pour deux burgers.',
+      'Le dix millième a demandé sans piment. Toute la file s’est retournée.',
+      'La cinquante millième a redemandé la sauce du centième. Elle a dit : « C’est doux. » Il a applaudi.',
+    ],
+    atelier: [
+      'Le centième vélo avait avalé tant de sable qu’on a pu en faire un château.',
+      'La millième s’est arrêtée pour une crevaison. L’épine de cactus est encadrée au-dessus de l’établi.',
+      'Le dix millième voulait des étriers. On a longtemps parlé. Il est reparti avec des pédales.',
+      'Le cinquante millième vélo n’avait qu’un grincement. C’était la selle. Elle était en cuir, elle racontait.',
+    ],
+    boutique: [
+      'Le centième est entré pour un chapeau et sorti avec un casque. Il l’incline quand même pour saluer.',
+      'La millième a acheté des gants, puis un lasso, puis un livre pour comprendre le lasso.',
+      'Le dix millième a essayé un foulard devant la glace, et a dégainé un peigne. La glace n’a pas bougé.',
+      'La cinquante millième a offert la vitrine à sa mère. La mère a gardé le mannequin.',
+    ],
+    hebergement: [
+      'Le centième a dormi les bottes aux pieds. Les bottes ont eu leur oreiller.',
+      'La millième a demandé une chambre avec vue. On a ouvert le rideau : elle a oublié de dormir.',
+      'Le dix millième a prévenu qu’il partait à l’aube. On l’a revu à midi, en pyjama, ravi.',
+      'La cinquante millième a rempli le registre jusqu’en bas de la page. Elle avait beaucoup à dire du silence.',
+    ],
+    ecole: [
+      'Le centième élève a voulu apprendre à freiner du talon, comme son grand-père.',
+      'La millième a compris le virage d’un coup. Elle a crié « yiha », et toute la classe est tombée.',
+      'Le dix millième montait à cheval depuis quarante ans. Il a parlé au vélo avant de partir. Cela a aidé.',
+      'La cinquante millième a dompté la bleue en une matinée. Elle a demandé s’il restait plus sauvage.',
+    ],
+    lavage: [
+      'Le centième vélo était rouge. En dessous, il était bleu. Son propriétaire aussi l’avait oublié.',
+      'La millième a récupéré le sable du rinçage dans un bocal. C’est son troisième canyon.',
+      'Le dix millième a voulu garder la poussière d’un seul côté, pour les photos.',
+      'Au cinquante millième, un nuage est passé pour regarder. Il a proposé son aide, puis il a renoncé.',
+    ],
+    camping: [
+      'Le centième campeur a dormi à la belle étoile. Il dit qu’elle ronfle un peu.',
+      'La millième a partagé son feu, ses haricots et onze couplets. On connaît maintenant les haricots.',
+      'Le dix millième a secoué ses bottes avant de les mettre. Il en est tombé une clé, qui n’est à personne.',
+      'La cinquante millième a compté les coyotes pour s’endormir. À quatre, ils ont compté avec elle.',
+    ],
+    ebike: [
+      'Le centième a remercié la batterie à voix haute, en haut de la mesa. L’écho a répondu « de rien ».',
+      'La millième a gravi la côte en chantant. Derrière, quelqu’un la montait sans batterie et sans chanter.',
+      'Le dix millième a cherché où l’on met le foin. On lui a montré la prise.',
+      'La cinquante millième a doublé une diligence. Le conducteur a soulevé son chapeau, et proposé un échange.',
+    ],
+    glacier: [
+      'Le centième cornet a fondu en onze secondes. Le deuxième a été mangé en neuf. Record du canyon.',
+      'La millième a commandé une boule au piment. Elle a pleuré, puis elle en a repris une.',
+      'Le dix millième voulait seulement mettre la tête dans le congélateur. On a compté jusqu’à trente.',
+      'La cinquante millième a fait le tour du parc avec un cornet intact. Elle a donné son secret : l’ombre.',
+    ],
+    photo: [
+      'Le centième a gardé un air sévère pour ressembler aux vieux portraits. Un papillon s’est posé sur son nez.',
+      'La millième photo montre un cactus magnifique. Le rider est derrière. Il a mis du temps à en sortir.',
+      'Le dix millième a sauté devant le soleil couchant. On le croirait dessiné. Il l’a fait vérifier.',
+      'La cinquante millième a demandé la même pose que sa grand-mère, en 1950, au même rocher. Le rocher a souri aussi.',
+    ],
+    musee: [
+      'Le centième a cherché la poussière sur les vélos. On lui a dit qu’ici, elle fait partie de la collection.',
+      'La millième a reconnu le tricycle du shérif. On ne savait pas qu’il était du shérif.',
+      'Le dix millième a passé une heure devant une roue. Il dit qu’elle tourne, mais lentement.',
+      'La cinquante millième a apporté un fer à cheval et une pédale, soudés ensemble. Personne n’a osé demander.',
+    ],
+    resto: [
+      'Le centième a commandé un steak grand comme une roue. On lui a demandé quelle taille de roue.',
+      'La millième a goûté au chili, bu une carafe, et félicité la carafe.',
+      'Le dix millième a sorti son couvert de voyage. La fourchette avait fait trois déserts.',
+      'La cinquante millième a réservé la table face au canyon pour ses cent ans. Elle en a soixante. Elle prévoit.',
+    ],
+    tyrolienne: [
+      'Le centième a salué un vautour à mi-parcours. Le vautour a tenu la distance un moment, par curiosité.',
+      'La millième a lâché son chapeau au-dessus du vide. Il a atterri sur la bonne tête, en bas.',
+      'Le dix millième a gardé les yeux fermés. L’écho lui a raconté le paysage.',
+      'La cinquante millième a crié son prénom au milieu. Le canyon l’appelle encore les soirs sans vent.',
+    ],
+    spa: [
+      'Le centième a laissé dans le bassin assez de sable pour une petite plage.',
+      'La millième a demandé un bain de pieds. Ses bottes attendaient à côté, dans une bassine à elles.',
+      'Le dix millième a gardé son chapeau dans le hammam. Il en est sorti plus petit d’une taille.',
+      'La cinquante millième s’est endormie dans la fraîcheur. Dehors, il faisait quarante. On a attendu le soir.',
+    ],
+    observatoire: [
+      'Le centième a découvert que la nuit du désert n’est pas noire. Il a rendu sa lampe.',
+      'La millième a vu les anneaux de Saturne, puis elle a regardé sa bague. Elle a dit : « Bon. »',
+      'Le dix millième a cherché la constellation du Vélo. On la lui a dessinée. Elle existe, maintenant.',
+      'La cinquante millième est restée jusqu’à l’aube. Les coyotes et elle ont fini la nuit au même endroit.',
+    ],
+  },
+  ile: {
+    caisse: [
+      'Le centième a sorti sa monnaie d’un coquillage. Il avait gardé le coquillage pour les pourboires.',
+      'La millième a tendu son billet mouillé. On l’a mis à sécher sur le fil, entre deux chaussettes.',
+      'Le dix millième a voulu payer en mangues. Le cours de la mangue est excellent.',
+      'La cinquante millième est arrivée à la nage, l’argent sous le bonnet. Elle avait l’appoint.',
+    ],
+    cafe: [
+      'Le centième a bu son café face à la mer. La tasse était finie depuis une heure. Lui, non.',
+      'La millième a demandé du lait. On lui a tendu une noix de coco et une paille. Elle n’a plus jamais demandé autre chose.',
+      'Le dix millième a commandé un café serré. Le crabe d’à côté a cru que l’on parlait de lui.',
+      'La cinquante millième a offert un verre à tout le quai. Le ferry est parti avec vingt minutes de retard.',
+    ],
+    location: [
+      'Le centième a loué un vélo et rendu un vélo avec un collier de fleurs.',
+      'La millième a demandé s’il flottait. On a répondu non. Elle a dit : « Dommage. »',
+      'Le dix millième l’a garé au pied d’un cocotier. Depuis, on vérifie toujours au-dessus.',
+      'La cinquante millième a fait le tour de l’île sans freiner. Elle s’est arrêtée quand elle a reconnu le départ.',
+    ],
+    snack: [
+      'Le centième a demandé un burger au poisson. Le pêcheur est allé voir.',
+      'La millième a partagé ses frites avec une mouette. Ce n’était pas son idée.',
+      'Le dix millième a mis de l’ananas partout, même dans le café. Il va bien.',
+      'La cinquante millième a laissé une étoile de mer dessinée au ketchup. Personne n’a voulu laver l’assiette.',
+    ],
+    atelier: [
+      'Dans le centième vélo, on a trouvé un petit crabe. Il tenait très bien la chaîne.',
+      'La millième a réparé son câble avec une ligne de pêche. L’atelier a demandé une leçon.',
+      'Le dix millième était rouillé jusqu’à la sonnette. Elle sonne maintenant comme une corne de brume.',
+      'Le cinquante millième est venu faire resserrer son guidon et vider sa sacoche. Il y restait un peu de marée.',
+    ],
+    boutique: [
+      'Le centième a acheté une chemise à fleurs. Une abeille l’a suivi jusqu’au port.',
+      'La millième cherchait un imperméable. La pluie s’est arrêtée. Elle l’a pris quand même, pour la remercier.',
+      'Le dix millième a essayé des tongs de descente. Cela n’existe pas. Il insiste.',
+      'La cinquante millième a choisi un chapeau, un paréo et un casque. Elle dort avec les trois.',
+    ],
+    hebergement: [
+      'Le centième s’est levé trois fois pour fermer le robinet. C’était la mer.',
+      'La millième a laissé la fenêtre ouverte. Un gecko a pris le deuxième lit, et payé en silence.',
+      'Le dix millième a raté le bateau quatre jours de suite. On ne lui a plus demandé pourquoi.',
+      'La cinquante millième a suspendu son hamac dans la chambre. Le lit a gardé ses valises.',
+    ],
+    ecole: [
+      'Le centième élève surfait depuis toujours. Il a attendu la vague dans le premier virage.',
+      'La millième a appris à tomber sur les fougères. Elle est tombée douze fois, pour bien retenir.',
+      'Le dix millième a levé la main pour demander où est le gilet de sauvetage.',
+      'La cinquante millième a emmené son grand-père. Il a pagayé un peu, dans le vide, par habitude. Cela marche.',
+    ],
+    lavage: [
+      'Le centième est arrivé avec un vélo plein de vase, et reparti avec un vélo et un bigorneau.',
+      'La millième a demandé de l’eau douce, d’une voix très douce. On a rincé deux fois.',
+      'Le dix millième lavait son vélo chaque soir dans la mer. On lui a parlé du sel, avec tact.',
+      'Au cinquante millième, une averse a tout fait à notre place. On a facturé la serviette.',
+    ],
+    camping: [
+      'Le centième campeur a planté sa tente trop près de l’eau. À minuit, il a fait connaissance avec la marée.',
+      'La millième a gardé un coin de feu pour chacun. À la fin, il ne restait qu’un coin sans feu.',
+      'Le dix millième a cherché ses sandales toute la nuit. Un bernard-l’ermite en avait choisi une.',
+      'La cinquante millième s’endort au bruit des vagues. À la maison, elle a dû acheter un aquarium.',
+    ],
+    ebike: [
+      'Le centième est monté au volcan sans transpirer. La pluie s’en est chargée.',
+      'La millième a mis la batterie au soleil, et elle à l’ombre. Les deux se sont rechargées.',
+      'Le dix millième a cru sentir le vent dans le dos. Il a remercié le vent. Le moteur n’a rien dit.',
+      'La cinquante millième a tiré une pirogue jusqu’à la plage, à vélo. Six rameurs l’ont applaudie, assis dedans.',
+    ],
+    glacier: [
+      'Le centième a demandé coco. On lui a demandé laquelle. Il a goûté les six.',
+      'La millième boule est tombée à l’eau. Un poisson attend au même endroit depuis ce jour-là.',
+      'Le dix millième a fait durer son cornet jusqu’au départ du bateau. Il en a repris un pour la traversée.',
+      'La cinquante millième a partagé une glace à la mangue avec un perroquet. Il a répété la commande.',
+    ],
+    photo: [
+      'Le centième a posé devant le lagon. On ne voit que le lagon. Il l’a encadré quand même.',
+      'La millième a éternué au bon moment. C’est la photo la plus vivante de l’année.',
+      'Le dix millième a sauté si haut qu’il manque le vélo. On lui a vendu les deux moitiés.',
+      'La cinquante millième a rangé sa photo dans une bouteille, et la bouteille dans la mer. Elle attend la réponse.',
+    ],
+    musee: [
+      'Le centième a caressé un vieux guidon. Il a dit que son père pêchait avec le même.',
+      'La millième a demandé quel vélo savait nager. On a cherché trois jours. Il y en a un.',
+      'Le dix millième a reconnu l’hélice accrochée au mur. Elle venait de son bateau. On s’est arrangé.',
+      'La cinquante millième a donné un vélo repêché dans la baie. Il brille encore, du côté des coraux.',
+    ],
+    resto: [
+      'Le centième a demandé la pêche du jour. Elle est arrivée avec le pêcheur, qui a raconté la fin.',
+      'La millième a mangé avec les doigts, très élégamment. À la fin du repas, tout le monde faisait pareil.',
+      'Le dix millième a gardé la carte. Il dit que le dessin de la daurade lui ressemble.',
+      'La cinquante millième a dîné les pieds dans le sable. Le lendemain, on a ratissé le sable, comme on plie une nappe.',
+    ],
+    tyrolienne: [
+      'Le centième a survolé une école de poissons. Il assure qu’ils ont levé la tête.',
+      'La millième a perdu une tong en vol. La tong a rencontré une pirogue. On s’est salués.',
+      'Le dix millième a étendu les bras et fait la frégate. Une frégate l’a corrigé.',
+      'La cinquante millième a traversé sous la pluie, un parapluie ouvert. Elle est arrivée un peu plus tard, et plus loin.',
+    ],
+    spa: [
+      'Le centième a gardé son tuba. On n’a pas posé de questions, et lui non plus.',
+      'La millième a demandé un massage aux algues. L’algue avait l’air détendue aussi.',
+      'Le dix millième a dormi dans le hamac du hammam. En se réveillant, il a cru que l’île avait bougé.',
+      'La cinquante millième a trouvé l’eau plus calme que la mer. Elle a regardé la mer, pour lui montrer.',
+    ],
+    observatoire: [
+      'Le centième a voulu voir la Croix du Sud. Il l’a montrée à tout le monde. C’était un mât. Puis il l’a trouvée.',
+      'La millième a compté les étoiles deux fois : en haut, puis dans le lagon. Il en manquait une.',
+      'Le dix millième naviguait sans instruments. Il a expliqué le ciel à toute la file, et la file a pris des notes.',
+      'La cinquante millième a fait un vœu pour chacun de ses cousins. L’étoile filante a eu une longue nuit.',
+    ],
+  },
+}

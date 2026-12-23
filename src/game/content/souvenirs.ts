@@ -55,6 +55,19 @@ export const SOUVENIRS: Souvenir[] = [
   { from: 'cacao2', name: 'La première tablette', img: 'chocolat', hint: 'Elle a poussé sur le volcan', world: ['ile'] },
   { from: 'pirogue', name: 'La pagaie du village', img: 'pagaie', hint: 'L’équipe sait-elle ramer ?', world: ['ile'] },
   { from: 'bateau', name: 'Le flotteur du naufrage', img: 'flotteur', hint: 'Quatorze vélos, une vague', world: ['ile'] },
+  // les grandes histoires : leurs personnages laissent un objet en repassant donner des nouvelles (aftermath.ts)
+  { from: 'nouvelles-marthe1', name: 'Le deuxième carnet de Marthe', img: 'recettes', hint: 'Elle a laissé plus d’un carnet derrière un mur' },
+  { from: 'nouvelles-trace1', name: 'La montre d’Édith', img: 'montre', hint: 'Une trace toute fraîche, avant l’aube' },
+  { from: 'nouvelles-pret1', name: 'La clé au ruban', img: 'rubancle', hint: 'Un vélo jaune passe de main en main' },
+  { from: 'nouvelles-dernier1', name: 'Le sablier d’Honoré', img: 'sablier', hint: 'Il arrive toujours après tout le monde' },
+  { from: 'nouvelles-trou1', name: 'Le premier trou de Félix', img: 'bocal', hint: 'Quelqu’un creuse, très sérieusement' },
+  { from: 'nouvelles-case1', name: 'Le tampon d’Ambroise', img: 'tampon', hint: 'Un formulaire a une case de trop' },
+  { from: 'nouvelles-file1', name: 'Le ticket de Praline', img: 'ticket', hint: 'Elle fait la queue comme tout le monde', world: ['alpes'] },
+  { from: 'nouvelles-pot1', name: 'Le pot de Milo', img: 'petitpot', hint: 'Un arbre a demandé à monter', world: ['alpes'] },
+  { from: 'nouvelles-reponse1', name: 'L’entonnoir d’Opal', img: 'entonnoir', hint: 'Le canyon ne répète pas toujours la même chose', world: ['canyon'] },
+  { from: 'nouvelles-relais1', name: 'Le cygne de Loretta', img: 'cygne', hint: 'Une enseigne dit « chambre libre »', world: ['canyon'] },
+  { from: 'nouvelles-ilot1', name: 'La guirlande des deux villages', img: 'guirlande', hint: 'Deux villages, un îlot, et un jeudi', world: ['ile'] },
+  { from: 'nouvelles-tambour1', name: 'Le seau du septième tambour', img: 'seau', hint: 'Le soir, quelqu’un frappe sur l’île', world: ['ile'] },
 ]
 type WithSeen = { content: { seen: Record<string, number>; dilemma: string | null; flags: Record<string, true> } }
 /** Acquis dès que la décision a été prise (les anciennes parties retrouvent donc leurs souvenirs). */

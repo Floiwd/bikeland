@@ -2,6 +2,7 @@
 import { WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { addJournal } from './state'
+import { THANKS, THANKS_AFTER, THANKS_GEMS, THANKS_REST } from './thanks'
 
 export interface LostItem { id: string; name: string; found: string; back: string; world?: WorldId } // found : la trouvaille ; back : la restitution
 export const ALL_ITEMS: LostItem[] = [
@@ -71,4 +72,19 @@ export function returnItem(s: GameState) {
   const title = `Objet rendu : ${x.name.charAt(0).toLowerCase()}${x.name.slice(1)}`
   s.news.push({ title, text: `${x.back} +${RETURN_GEMS} gemmes.`, img: 'objets/' + x.id })
   addJournal(s, title, x.back, 'objets/' + x.id)
+}
+export const isThanked = (s: GameState, id: string) => at(s, 'merci:' + id) > 0
+export const thanked = (s: GameState) => LOST_ITEMS.filter((x) => isThanked(s, x.id)).length
+/** Le matin : le plus ancien propriétaire servi donne de ses nouvelles. Jamais le jour d'une restitution. */
+export function thankYou(s: GameState) {
+  const c = s.content.counters, last = c['merci-jour']
+  if (Number.isFinite(last) && s.totalDays - last < THANKS_REST) return
+  const x = LOST_ITEMS.filter((x) => isReturned(s, x.id) && !isThanked(s, x.id)).sort((a, b) => at(s, 'rendu:' + a.id) - at(s, 'rendu:' + b.id))[0]
+  if (!x || s.totalDays - at(s, 'rendu:' + x.id) < THANKS_AFTER || LOST_ITEMS.some((y) => at(s, 'rendu:' + y.id) === s.totalDays)) return
+  c['merci-jour'] = s.totalDays
+  c['merci:' + x.id] = s.totalDays
+  s.gems += THANKS_GEMS
+  const title = `Un colis au comptoir : ${x.name.charAt(0).toLowerCase()}${x.name.slice(1)}`
+  s.news.push({ title, text: `${THANKS[x.id]} +${THANKS_GEMS} gemme.`, img: 'objets/' + x.id, minor: true })
+  addJournal(s, title, THANKS[x.id], 'objets/' + x.id)
 }

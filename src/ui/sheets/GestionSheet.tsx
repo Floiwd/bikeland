@@ -15,7 +15,9 @@ import { BilanPane } from './BilanPane'
 import { ViePane } from './ViePane'
 import { hasDog, caredToday } from '../../game/content/dog'
 import { preparing, programReady } from '../../game/content/festival'
+import { hosting } from '../../game/content/hosting'
 import { lessonWaiting } from '../../game/content/pupils'
+import { claimWaiting } from '../../game/content/monitors'
 import { EventsPane } from './EventsPane'
 
 const TABS: { id: GestionTab; label: string; ic: string; Pane: () => React.ReactNode }[] = [
@@ -29,7 +31,7 @@ const TABS: { id: GestionTab; label: string; ic: string; Pane: () => React.React
 export function GestionSheet() {
   const s = useEngine().state
   const { tab } = usePanel()
-  const waiting = Number(roundsReady(s)) + Number(hasDog(s) && !caredToday(s)) + Number(lessonWaiting(s)) + Number(preparing(s) && !programReady(s)) + Number(ployOf(s)?.picked === null) // ce qui attend un geste dans Vie
+  const waiting = Number(roundsReady(s)) + Number(hasDog(s) && !caredToday(s)) + Number(lessonWaiting(s) || claimWaiting(s)) + Number(!!hosting(s)?.scene) + Number(preparing(s) && !programReady(s)) + Number(ployOf(s)?.picked === null) // ce qui attend un geste dans Vie
   const { Pane } = TABS.find((t) => t.id === tab)!
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.parentElement?.scrollTo(0, 0) }, [tab])

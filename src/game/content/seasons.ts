@@ -1,5 +1,6 @@
 // Saisons à thème : à partir de la deuxième, chaque saison a son caractère et ses petits effets.
 import type { GameState } from '../state'
+import { HEAD_START } from './returning'
 import { addJournal } from './state'
 
 export interface SeasonTheme {
@@ -26,12 +27,17 @@ export const SEASON_THEMES: SeasonTheme[] = [
 ]
 /** Un nouveau parc ne fait pas recommencer la série des thèmes au début. */
 const seasonIndex = (s: GameState) => s.year - 1 + s.prestige.count
+/** Posé quand la première année à thème commence : la série part d'ailleurs sur chaque montagne, sans changer l'année d'une partie en cours. */
+const OWN = 'theme:pays'
 export const seasonTheme = (s: GameState): SeasonTheme | null => {
   const n = seasonIndex(s)
-  return n < 1 ? null : SEASON_THEMES[(n - 1) % SEASON_THEMES.length]
+  return n < 1 ? null : SEASON_THEMES[(n - 1 + (s.content.counters[OWN] ? HEAD_START : 0)) % SEASON_THEMES.length]
 }
 /** L'année que l'on trouvera en lançant un nouveau parc : elle avance d'un cran, quelle que soit la saison en cours. */
-export const nextParkTheme = (s: GameState): SeasonTheme => seasonTheme({ ...s, year: 1, prestige: { ...s.prestige, count: s.prestige.count + 1 } })!
+export const nextParkTheme = (s: GameState): SeasonTheme => {
+  const next = { ...s, year: 1, prestige: { ...s.prestige, count: s.prestige.count + 1 } }
+  return seasonTheme(seasonIndex(next) === 1 ? { ...next, content: { ...s.content, counters: { ...s.content.counters, [OWN]: 1 } } } : next)!
+}
 /** Comment l'année se présente le premier jour d'un nouveau parc. Tout nouveau thème doit y être (testé). */
 export const THEME_ARRIVAL: Record<string, string> = {
   familles: 'À peine le portail repeint, trois poussettes attendaient déjà devant. Le magazine avait donné l’adresse.',
@@ -47,6 +53,7 @@ export const THEME_ARRIVAL: Record<string, string> = {
 }
 /** Le premier jour d'une saison ou d'un nouveau parc (`arrival`) : ce que l'année change. */
 export function announceTheme(s: GameState, arrival = false) {
+  if (seasonIndex(s) === 1) s.content.counters[OWN] = 1
   const theme = seasonTheme(s)
   if (!theme) return
   const desc = arrival ? THEME_ARRIVAL[theme.id] : theme.desc

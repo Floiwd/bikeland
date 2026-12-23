@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { BUILDINGS, LEVEL_XP, levelOf } from './data'
 import { buyGemPerk, offlineMaxSeconds, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, revenueMult, trophyTier } from './progress'
 import { MAIN_OBJECTIVES, OBJECTIVES, activeObjectives, isSide } from './objectives'
-import { dealsWith, offerLine, PARTNERS } from './content/partners'
-import { CONTRACTS, type ContractKind, contractProgress, rollContracts, settleContract, signContract } from './contracts'
+import { GRACE, dealsWith, offerLine, PARTNERS } from './content/partners'
+import { CONTRACTS, CONTRACT_DAYS, type ContractKind, contractProgress, rollContracts, settleContract, signContract } from './contracts'
 import { acceptBooking } from './bookings'
 import { topWoes } from './woes'
 import * as sim from './sim'
@@ -208,6 +208,27 @@ describe('progression longue', () => {
     s.totalDays += 9
     settleContract(s)
     expect(s).toMatchObject({ money: money + 5000, contract: { active: null }, stats: { contracts: 1 } })
+  })
+  it('contrat tout près du but : deux jours de plus, une seule fois', () => {
+    for (const x of Object.values(GRACE)) { expect(x.length, x).toBeLessThanOrEqual(170); expect(x).not.toMatch(/['"%]/) }
+    const s = rich()
+    s.contract.offers = [{ kind: 'groupes', target: 4, money: 5000, gems: 40 }]
+    signContract(s, 'groupes')
+    s.stats.groups += 3
+    s.totalDays += CONTRACT_DAYS - 1
+    settleContract(s)
+    expect(s.contract.active).toMatchObject({ longer: true })
+    expect(s.news.at(-1)!.text).toContain('3 sur 4')
+    s.totalDays++
+    settleContract(s)
+    expect(s.contract.active).not.toBeNull()
+    const again = structuredClone(s)
+    s.totalDays++
+    settleContract(s)
+    expect([s.contract.active, s.stats.contracts]).toEqual([null, 0])
+    again.stats.groups++ // le dernier groupe arrive pendant la prolongation
+    settleContract(again)
+    expect([again.contract.active, again.stats.contracts]).toEqual([null, 1])
   })
   it('contrat des sentiers : ne compte que les soirs où toutes les pistes ouvertes sont en état', () => {
     const s = rich()

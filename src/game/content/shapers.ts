@@ -2,6 +2,7 @@
 import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { pisteCombos } from '../sim'
+import { MORE_SHAPER } from './shapers2'
 
 export type TrailMood = 'vide' | 'usee' | 'pluie' | 'complete' | 'combo' | 'soignee' | 'nuit' | 'reste'
 export const SHAPERS: Record<WorldId, { name: string; says: Record<TrailMood, [string, string]> }> = {
@@ -62,6 +63,9 @@ export function trailMood(s: GameState, id: string): TrailMood {
 }
 export function shaperWord(s: GameState, id: string) {
   const who = SHAPERS[WORLD_ID]
-  const lines = who.says[trailMood(s, id)]
-  return { name: who.name, img: 'shapers/' + WORLD_ID, text: lines[Math.floor(Math.max(0, s.totalDays) / 2) % lines.length] }
+  const mood = trailMood(s, id)
+  const lines = [...who.says[mood], ...MORE_SHAPER[WORLD_ID][mood]]
+  // le rang de la piste décale la phrase : deux pistes dans le même état ne disent pas la même chose
+  const n = Math.floor(Math.max(0, s.totalDays) / 2) + PISTES.findIndex((x) => x.id === id)
+  return { name: who.name, img: 'shapers/' + WORLD_ID, text: lines[n % lines.length] }
 }

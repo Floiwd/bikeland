@@ -15,7 +15,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'demande', title: 'Une demande très spéciale', img: 'histoires/maries', months: [1, 2, 3, 4], level: 2, once: true,
+    id: 'demande', title: 'Une demande très spéciale', img: 'histoires/demande', months: [1, 2, 3, 4], level: 2, once: true,
     text: 'Hugo veut demander Inaya en mariage à l’arrivée de la bleue. Il a une bague, un discours et un peu mal au ventre.',
     choices: [
       { label: 'Mettre toute l’équipe dans le coup', cost: 0.06, text: 'Fanions, musique, silence, et un « oui » que l’on entend du parking. Même la mécano a pleuré.', out: { sat: [6, 3], demand: [10, 3], then: ['demande2', 28] } },
@@ -23,7 +23,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'greve', title: 'L’équipe a une demande', img: 'histoires/benevoles', level: 5,
+    id: 'greve', title: 'L’équipe a une demande', img: 'histoires/pausecafe', level: 5,
     text: 'La saison est belle, mais longue. L’équipe te demande une journée de repos de plus, ou au moins une machine à café qui marche.',
     choices: [
       { label: 'Le jour de repos', cost: 0.35, text: 'Tout le monde revient reposé, et les pistes n’ont jamais été aussi bien peignées.', out: { cond: 20, sat: [4, 6] } },
@@ -67,7 +67,7 @@ const LIFE: Dilemma[] = [
     id: 'record-monde', title: 'Le plus long train de vélos', img: 'histoires/train', level: 6, once: true, months: [2, 3, 4, 5],
     text: 'Un club propose de battre un record : le plus long train de vélos en descente. Il faut trois cents personnes et aucun freinage brusque.',
     choices: [
-      { label: 'Tenter le record', cost: 0.25, text: 'Trois cent douze ! L’officielle a levé le pouce avant de signer le certificat.', out: { demand: [30, 4], gems: 10, rep: 4 }, risk: { chance: 0.4, text: 'Le numéro 84 a voulu saluer sa mère. Pas de record, mais la photo du tas est splendide.', out: { demand: [15, 3], sat: [3, 2] } } },
+      { label: 'Tenter le record', cost: 0.25, text: 'Trois cent douze ! L’officielle a levé le pouce avant de signer le certificat.', out: { demand: [30, 4], gems: 10, rep: 4, then: ['train2', 40] }, risk: { chance: 0.4, text: 'Le numéro 84 a voulu saluer sa mère. Pas de record, mais la photo du tas est splendide.', out: { demand: [15, 3], sat: [3, 2] } } },
       { label: 'Préférer un train d’enfants', text: 'Quarante petits en file indienne, une sonnette chacun. On les entendait depuis le sommet.', out: { sat: [5, 3], rep: 3 } },
     ],
   },
@@ -100,7 +100,7 @@ const DUOS: Dilemma[] = [
   },
   {
     id: 'duo-claire-lea', title: 'L’école des championnes', img: 'portraits/star4', once: true, when: both('star1', 'star4'),
-    text: 'Claire et Léa veulent créer un stage pour les filles de la vallée. Il leur faut un lieu, des vélos et quelqu’un qui y croie.',
+    text: 'Claire et Léa veulent créer un stage pour les filles du coin. Il leur faut un lieu, des vélos et quelqu’un qui y croie.',
     choices: [
       { label: 'Financer la première année', cost: 0.5, text: 'Vingt inscrites le premier jour, soixante le troisième. L’une d’elles a déjà ton record sur la bleue.', out: { rep: 10, demand: [18, 10], gems: 10 } },
       { label: 'Prêter les pistes le mercredi', text: 'Elles arrivent à huit heures et repartent quand on éteint les lumières.', out: { rep: 6, demand: [8, 8] } },
@@ -136,6 +136,30 @@ const DUOS: Dilemma[] = [
     choices: [
       { label: 'Équiper toute une piste', cost: 0.3, text: 'De loin, la piste ressemble à un magasin de pendules. Iñaki l’a descendue sans clochette, sans guide et sans un mot. En bas, il a serré Nour très fort.', out: { rep: 9, sat: [6, 6], gems: 10 } },
       { label: 'Commencer par un seul virage', text: 'Il l’a pris quarante fois dans la journée. La quarante et unième, Nour l’a pris derrière lui, les yeux fermés.', out: { rep: 4, sat: [6, 5] } },
+    ],
+  },
+  {
+    id: 'duo-yuna-marguerite', title: 'La sortie qui ne finit pas', img: 'portraits/star6', once: true, when: both('star6', 'star7'),
+    text: 'Le club de Yuna roule vite. Le club des grands débutants de Marguerite roule longtemps. Hier, ils sont partis ensemble par erreur. Ils sont rentrés à la nuit, tous enrhumés de rire. Ils veulent recommencer.',
+    choices: [
+      { label: 'Créer la sortie des deux clubs', cost: 0.18, text: 'Les rapides ouvrent les barrières, les lents choisissent où l’on s’arrête. On s’arrête souvent. On n’a jamais eu autant d’inscrits.', out: { demand: [22, 7], rep: 5, gems: 10 } },
+      { label: 'Leur prêter la grande table', text: 'Quarante-huit couverts et une dictée au dessert. Bruno a fait deux fautes. Il demande une autre dictée.', out: { sat: [7, 6], rep: 4 } },
+    ],
+  },
+  {
+    id: 'duo-solveig-fatou', title: 'Un colis pour le bout du monde', img: 'histoires/stars-colis', once: true, when: both('star10', 'star13'),
+    text: 'Solveig a oublié son carnet au parc. Elle est déjà à trois cents kilomètres. Fatou a resserré son casque avant la fin de ta phrase. Elle n’a jamais quitté la ville à vélo.',
+    choices: [
+      { label: 'Équiper Fatou pour le voyage', cost: 0.15, text: 'Quatre jours, deux crevaisons, un carnet livré en main propre. Elles sont rentrées ensemble, très lentement. Le carnet a un chapitre de plus.', out: { rep: 8, demand: [18, 7], gems: 10 } },
+      { label: 'Organiser un relais de riders', text: 'Trente-deux riders, dix kilomètres chacun. Le carnet est arrivé avec trente-deux signatures. Fatou a fait le dernier relais, au sprint, comme il se doit.', out: { rep: 5, sat: [6, 6], gems: 5 } },
+    ],
+  },
+  {
+    id: 'duo-theo-wassim', title: 'L’école de la chute', img: 'histoires/stars-roue', once: true, when: both('star3', 'star14'),
+    text: 'Wassim a passé une planche entière sur une seule roue. Théo a compté les secondes, puis il a dit : « Apprends-moi. » Wassim accepte, à une condition : d’abord, un mois de chutes.',
+    choices: [
+      { label: 'Ouvrir le cours à tout le monde', cost: 0.2, text: 'Soixante élèves, trois tapis, zéro bobo. Théo est tombé quatre cents fois. La quatre cent unième, il est resté debout, et il a eu l’air déçu.', out: { rep: 7, sat: [6, 7], gems: 10 } },
+      { label: 'Les laisser répéter le soir', text: 'On entend « boum », puis « bravo », puis « boum ». Un soir, on n’a plus entendu que « bravo ».', out: { sat: [7, 6], rep: 3 } },
     ],
   },
 ]

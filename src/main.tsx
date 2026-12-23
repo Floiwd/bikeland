@@ -17,6 +17,7 @@ async function start() {
   await Promise.race([prepareSaves().catch(() => {}), new Promise((r) => setTimeout(r, 6000))])
   try {
     const { default: App } = await import('./ui/App')
+    await (window as { bikelandStyle?: Promise<unknown> }).bikelandStyle // style en retard, voir index.html
     session.clear()
     root.render(<ErrorBoundary><App /></ErrorBoundary>)
   } catch (err) {

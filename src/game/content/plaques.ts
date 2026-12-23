@@ -1,12 +1,11 @@
 // Les plaques d'une piste : à la 100e, 500e, 2 000e… descente, l'équipe visse une plaque au départ. Les descentes sont celles que l'on voit rouler sur la carte.
-import { PISTES } from '../data'
+import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { addJournal } from './state'
 
 export const PLAQUE_AT = [100, 500, 2000, 5000, 10000, 25000]
 export const PLAQUE_GEMS = [2, 3, 4, 5, 6, 10]
-/** Un texte par palier et par piste, dans l'ordre des pistes de la montagne. */
-export const PLAQUES: string[][] = [
+const ALPES: string[][] = [
   [
     'Au centième passage, le rider a demandé s’il avait gagné quelque chose. Oui : cette plaque.',
     'Le centième est arrivé à l’envers. On a compté quand même.',
@@ -50,6 +49,75 @@ export const PLAQUES: string[][] = [
     'Vingt-cinq mille. La plaque est toute petite, et tout le monde s’arrête pour la lire.',
   ],
 ]
+/** Un texte par palier et par piste, dans l'ordre des pistes de la montagne. */
+export const PLAQUES_OF: Record<WorldId, string[][]> = {
+  alpes: ALPES,
+  canyon: [
+    [
+      'Cent descentes. La poussière de la première n’est pas encore retombée.',
+      'Le centième a salué un coyote en bas. Le coyote comptait aussi. Il en avait cent un.',
+      'Le centième n’a pas regardé le vide. Le vide, lui, l’a regardé passer.',
+    ],
+    [
+      'Cinq cents fois en bas, et du sable dans mille chaussettes.',
+      'La cinq centième a perdu son chapeau en route. Le chapeau est arrivé premier.',
+      'Cinq cents descentes. L’écho connaît maintenant tous les prénoms.',
+    ],
+    [
+      'Deux mille. Le vent efface la trace chaque nuit. Chaque matin, elle revient.',
+      'Un buisson roulant a voulu faire la deux millième. Refusé : pas de casque.',
+      'La deux millième a été faite par une géologue. Elle s’est arrêtée à chaque couche.',
+    ],
+    [
+      'Cinq mille. Le lézard du départ ne se lève plus. Il hoche la tête.',
+      'Pour la cinq millième, on a sonné la cloche du vieux ranch. Un cheval est venu voir.',
+      'Cinq mille. En plein midi, la plaque chauffe tant qu’on y a fait cuire un œuf.',
+    ],
+    [
+      'Dix mille. Il a fallu une éternité pour creuser le canyon, et quelques saisons pour le peigner.',
+      'Dix mille cris de joie. Le canyon les a tous rendus, un par un.',
+      'Dix mille. Le départ est poli comme une vieille selle.',
+    ],
+    [
+      'Vingt-cinq mille. Un jour, quelqu’un trouvera cette trace et cherchera quel animal l’a faite.',
+      'Vingt-cinq mille. Les anciens disent qu’elle a toujours été là. On n’a pas corrigé.',
+      'Vingt-cinq mille. Le soleil se couche juste au bout. Tout le monde freine, même les pressés.',
+    ],
+  ],
+  ile: [
+    [
+      'Cent descentes. En bas, un crabe tient les comptes dans le sable. Il recommence à chaque vague.',
+      'Le centième avait gardé son masque de plongée. Il dit que l’on voit mieux les racines.',
+      'Le centième est arrivé avec une fleur dans le casque. Il n’a jamais su laquelle il avait saluée.',
+    ],
+    [
+      'Cinq cents fois en bas, et cinq cents fois les pieds dans l’eau juste après.',
+      'La cinq centième a été suivie jusqu’en bas par une poule. La poule attend sa plaque.',
+      'Cinq cents descentes. La fougère du virage s’écarte toute seule, maintenant.',
+    ],
+    [
+      'Deux mille. La pluie lave la piste chaque nuit. Le matin, elle sent le neuf.',
+      'Quelqu’un a sifflé pendant toute la deux millième. Un oiseau la siffle encore, un ton plus haut.',
+      'Deux mille passages. Les pêcheurs règlent leur montre sur le premier cri du matin.',
+    ],
+    [
+      'Cinq mille. La mousse a déjà recouvert la plaque. Tout le monde la trouve plus jolie.',
+      'À la cinq millième, une pirogue a soufflé dans sa conque. Trois autres ont répondu.',
+      'Cinq mille. Un cocotier a lâché une noix pour applaudir. On a reculé la plaque.',
+    ],
+    [
+      'Dix mille descentes. Mises bout à bout, elles font le tour de l’île, et personne n’a ramé.',
+      'La dix millième, ce sont deux cousins qui ne s’étaient jamais vus. L’île est petite, la piste aussi.',
+      'Dix mille. La terre est devenue si douce que certains la remontent pieds nus.',
+    ],
+    [
+      'Vingt-cinq mille. Vue du large, la piste sert de repère aux bateaux.',
+      'Vingt-cinq mille. Les vieux la racontent comme une légende. Ils y étaient mardi.',
+      'Vingt-cinq mille. Le soir, quand tout se tait, on entend la mer qui compte avec nous.',
+    ],
+  ],
+}
+export const PLAQUES = PLAQUES_OF[WORLD_ID]
 const num = (s: GameState, key: string) => {
   const v = s.content.counters[key]
   return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0
@@ -59,6 +127,8 @@ export const runsOn = (s: GameState, id: string) => num(s, runsKey(id))
 export const plaquesOn = (s: GameState, id: string) => Math.min(PLAQUE_AT.length, num(s, 'plaque:' + id))
 export const plaqueText = (id: string, tier: number) => PLAQUES[tier][Math.max(0, PISTES.findIndex((p) => p.id === id)) % PLAQUES[tier].length]
 export const PLAQUE_IMG = 'histoires/plaque'
+/** Une scène par palier. */
+export const PLAQUE_IMGS = ['histoires/plaque-vis', 'histoires/plaque-encoches', 'histoires/plaque-confettis', PLAQUE_IMG, 'histoires/plaque-rangee', 'histoires/plaque-confettis']
 
 export const plaquesTotal = (s: GameState) => PISTES.reduce((n, p) => n + plaquesOn(s, p.id), 0)
 
@@ -70,7 +140,7 @@ export function screwPlaques(s: GameState) {
     s.content.counters['plaque:' + p.id] = tier + 1
     s.gems += PLAQUE_GEMS[tier]
     const title = `${PLAQUE_AT[tier].toLocaleString('fr-FR')} descentes : ${p.name}`, text = plaqueText(p.id, tier)
-    s.news.push({ title, text: `${text} +${PLAQUE_GEMS[tier]} gemmes.`, img: PLAQUE_IMG, minor: true })
-    addJournal(s, title, text, PLAQUE_IMG)
+    s.news.push({ title, text: `${text} +${PLAQUE_GEMS[tier]} gemmes.`, img: PLAQUE_IMGS[tier], minor: true })
+    addJournal(s, title, text, PLAQUE_IMGS[tier])
   }
 }

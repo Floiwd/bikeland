@@ -1,5 +1,6 @@
 // Le mot du soir : une phrase sur l'écran de fin de journée, dite par un gérant ou inspirée de ce qui vient de se passer.
 // L'écran reste cinq secondes : tout tient en une ou deux lignes.
+import { playedWord } from './playedWords'
 import type { BuildingId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt } from '../sim'
@@ -35,9 +36,9 @@ const before = (s: GameState) => s.history[s.history.length - 2]
 /** Du plus rare au plus courant : la première scène qui convient est la bonne. */
 const SCENES: Scene[] = [
   { id: 'course', img: 'histoires/podium-relais', when: (s) => !!s.competition?.done && s.lastCompetition === s.totalDays, lines: ['On démonte le podium. Quelqu’un dort sur la deuxième marche.', 'Il y a encore des confettis dans le café. Personne ne s’en plaint.', 'La banderole d’arrivée est rangée. Trois enfants la franchissent encore, sans elle.'] },
-  { id: 'record', img: 'histoires/tutu', when: (s) => s.history.length > 1 && s.lastDay!.riders > 0 && s.history.slice(0, -1).every((d) => d.riders < s.lastDay!.riders), lines: ['Jamais vu autant de monde. Le portail a chaud.', 'Plus une place au parking. On a garé un vélo dans un arbre, il a l’air bien.', 'Record de visiteurs. L’équipe est assise par terre, avec le sourire.'] },
-  { id: 'orage', img: 'histoires/bougies', when: (s) => s.weather === 'orage', lines: ['L’orage s’éloigne. Il a gardé un parasol en souvenir.', 'Tout le monde s’est serré sous le même toit. Il en est sorti deux amitiés et un rhume.', 'Le tonnerre a applaudi une chute. C’était mérité.'] },
-  { id: 'pluie', often: true, img: 'histoires/boue', when: (s) => s.weather === 'pluie', lines: ['Les bottes sèchent en rang devant la porte. Il en manque une.', 'La pluie a rebaptisé trois flaques en étangs.', 'Ceux qui sont venus aujourd’hui sont les vrais. Ils sont aussi très mouillés.'] },
+  { id: 'record', img: 'histoires/mareecasques', when: (s) => s.history.length > 1 && s.lastDay!.riders > 0 && s.history.slice(0, -1).every((d) => d.riders < s.lastDay!.riders), lines: ['Jamais vu autant de monde. Le portail a chaud.', 'Plus une place au parking. On a garé un vélo dans un arbre, il a l’air bien.', 'Record de visiteurs. L’équipe est assise par terre, avec le sourire.'] },
+  { id: 'orage', img: 'histoires/auvent', when: (s) => s.weather === 'orage', lines: ['L’orage s’éloigne. Il a gardé un parasol en souvenir.', 'Tout le monde s’est serré sous le même toit. Il en est sorti deux amitiés et un rhume.', 'Le tonnerre a applaudi une chute. C’était mérité.'] },
+  { id: 'pluie', often: true, img: 'histoires/bottes', when: (s) => s.weather === 'pluie', lines: ['Les bottes sèchent en rang devant la porte. Il en manque une.', 'La pluie a rebaptisé trois flaques en étangs.', 'Ceux qui sont venus aujourd’hui sont les vrais. Ils sont aussi très mouillés.'] },
   { id: 'ravis', often: true, img: 'histoires/habitues', when: (s) => s.lastDay!.satisfaction >= 88 && s.lastDay!.riders > 0, lines: ['Les gens traînent au portail. Personne ne veut partir le premier.', 'Quelqu’un a laissé un mot sur le comptoir : « Merci. » Sans signature.', 'Ils se sont retournés au bout du chemin, pour regarder encore une fois.'] },
   { id: 'grognons', img: 'histoires/file', when: (s) => s.lastDay!.satisfaction < 50 && s.lastDay!.riders > 0, lines: ['Journée difficile. La montagne, elle, n’a rien dit.', 'On a entendu quelques soupirs. Demain, on leur trouvera une réponse.', 'Les files étaient longues. Les visages aussi.'] },
   { id: 'calme', img: 'histoires/parkingvide', when: (s) => !!before(s) && s.lastDay!.riders < before(s).riders * 0.7, lines: ['Journée tranquille. On a entendu pousser l’herbe.', 'Peu de monde aujourd’hui. Un écureuil en a profité pour visiter.', 'Le chemin est resté propre. On a presque hâte qu’il soit sale.'] },
@@ -57,6 +58,9 @@ export function eveningWord(s: GameState): Evening | null {
   // un habitué rencontré aujourd'hui passe avant tout, sauf un soir rare (course, record, orage…)
   const bye = !scene || scene.often ? goodnight(s) : null
   if (bye) return bye
+  // puis ce que le joueur a fait de ses mains aujourd'hui
+  const played = !scene || scene.often ? playedWord(s) : null
+  if (played) return played
   // un soir sur trois au moins reste aux gérants, même par temps de pluie
   if (scene && (!staff.length || n % 3)) {
     // le rang de la soirée parmi celles où une scène peut sortir : sinon des phrases ne viendraient jamais

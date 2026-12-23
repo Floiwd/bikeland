@@ -8,7 +8,7 @@ import { STAFF } from './staff'
 const FIRST: Partial<Record<BuildingId, [string, string, string]>> = {
   caisse: [
     'Rien à signaler. Si : quelqu’un a payé en pièces de deux centimes. Il en restait quand je suis parti me coucher.',
-    'Un monsieur a demandé le patron. J’ai dit « il réfléchit ». C’est ce que je dis toujours.',
+    'Un monsieur a demandé la direction. J’ai dit « elle réfléchit ». C’est ce que je dis toujours.',
     'J’ai retrouvé ton stylo. Il était dans ma poche. Depuis mars.',
   ],
   cafe: [

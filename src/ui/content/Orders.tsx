@@ -5,6 +5,7 @@ import { ORDERS_A_DAY, finishOrders, orderRight, ordersDone, ordersServed, type 
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
+import { Craft, Hard } from './Craft'
 import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
@@ -21,7 +22,7 @@ function Service({ engine: e, run, picks, at, step }: NonNullable<Engine['servin
   const close = () => e.closeOrders()
   const marks = (
     <ol className="descent-marks" aria-label={`Client ${at + 1} sur ${run.length}`}>
-      {run.map((o, i) => { const served = i < at || (i === at && step === 'suite') || !!end; return <li key={i} className={served ? (orderRight(o, picks[i]) ? 'juste' : 'rate') : i === at ? 'now' : ''}><img src={contentImg('snack')} alt="" /></li> })}
+      {run.map((o, i) => { const served = i < at || (i === at && step === 'suite') || !!end; return <li key={i} className={served ? (orderRight(o, picks[i]) ? 'juste' : 'rate') : i === at ? 'now' : ''}><img src={contentImg(o.eater.img)} alt="" /></li> })}
     </ol>
   )
   if (end) return (
@@ -30,7 +31,8 @@ function Service({ engine: e, run, picks, at, step }: NonNullable<Engine['servin
       <h2>{end.good} client{end.good > 1 ? 's' : ''} sur {run.length}</h2>
       {marks}
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
-      <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Commandes justes : ${ordersServed(e.state)}.`)}</p>
+      <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Commandes justes : ${ordersServed(e.state)}.${end.napkins ? ` ${end.napkins > 1 ? `${end.napkins} nouvelles serviettes` : 'Une nouvelle serviette'} au mur du snack : à lire dans l’album.` : ''}`)}</p>
+      <Craft s={e.state} id="snack" good={end.good} hard={e.hard} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )
@@ -38,6 +40,7 @@ function Service({ engine: e, run, picks, at, step }: NonNullable<Engine['servin
   if (step === 'ecoute') return (
     <Modal key={'ecoute' + at} label="La commande" className="story" onClose={close}>
       {marks}
+      <img className="story-img" src={contentImg(o.eater.img)} alt="" />
       <h2>{o.eater.who}</h2>
       <p>{fr(`« ${o.eater.hello} »`)}</p>
       <p className="order-text">{fr(`« ${o.text} »`)}</p>
@@ -55,6 +58,7 @@ function Service({ engine: e, run, picks, at, step }: NonNullable<Engine['servin
     return (
       <Modal key={'suite' + at} label="Sa réaction" className="story" onClose={close}>
         {marks}
+        <img className="story-img" src={contentImg(o.eater.img)} alt="" />
         <h2>{good ? 'C’est exactement ça !' : 'Ce n’est pas tout à fait ça'}</h2>
         <p>{fr(good ? o.eater.happy : o.eater.sorry)}</p>
         {!good && <p className="muted">{fr(`Il fallait : ${o.lines.filter((l, k) => tray[k] !== l.right).map((l) => l.items[l.right]).join(', ')}.`)}</p>}
@@ -83,6 +87,7 @@ export function OrdersCall({ engine: e }: { engine: Engine }) {
       <p><b>Le coup de feu</b>{n > 0 && <span className="muted"> · {n} commande{n > 1 ? 's' : ''} juste{n > 1 ? 's' : ''}</span>}<br />
         {fr(done ? 'Le service est fini. Le comptoir brille, on se voit dedans.' : `${ORDERS_A_DAY} clients, des commandes à retenir de tête. Jusqu’à 3 gemmes.`)}</p>
       {!done && <button className="btn gold" onClick={() => { haptic('light'); e.openOrders() }}>Servir</button>}
+      {!done && <Hard s={s} id="snack" onOpen={() => e.openOrders(true)} />}
     </div>
   )
 }

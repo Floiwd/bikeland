@@ -72,6 +72,9 @@ CHARS = {n: (n, []) for n in base} | {
     'star10': ('rider1', [(*TEAL, 356, 1.05, 1.15)]),
     'star11': ('rider3', [(*RED, 176, 0.9, 0.72), (*EDGE, 176, 0.9, 0.72), (*BLUE, 178, 0.75, 1.05)]),
     'star12': ('rider4', [(*YEL, 344, 0.95, 0.6)]),
+    # la peau et les cheveux foncent d'abord ; le bord du maillot, pris au passage, retrouve ensuite sa clarté
+    'star13': ('rider3', [(13, 55, 21, 0.95, 0.5), (*RED, 26, 1.05, 1.05), (*EDGE, 26, 1.1, 2.05), (*BLUE, 48, 1.0, 1.0)]),
+    'star14': ('rider1', [(*TEAL, 340, 0.85, 0.8)]),
 }
 for name, (src, rng) in CHARS.items():
     for pose, im in list(zip(POSES, base[src])) + [('debout', idle[src])] + list(zip(['monte1', 'monte2'], back[src])):
@@ -99,6 +102,17 @@ figures = cells('figures')
 for name, row, rng in [('rider1', 0, []), ('rider6', 0, [(165, 200, 110, 0.9, 0.9)]), ('rider4', 4, []), ('rider2', 8, [])]:
     for n, im in zip(['sansmains', 'superman', 'salto'], figures[row:]):
         frames[f'{name}-{n}'] = (trim(recolor(im, rng) if rng else im, 0.44), 0.5, 0.9)
+# visiteurs qui patientent, debout au téléphone ou assis par terre
+attente = cells('attente', ys=(0, 338, 596, 960))
+for name, up, down, rng in [('rider1', 0, 4, []), ('rider2', 1, 5, []), ('rider3', 2, 6, []), ('rider4', 3, 7, []), ('rider5', 8, 9, []), ('rider6', 0, 4, CHARS['rider6'][1])]:
+    for pose, i in (('attend', up), ('parterre', down)):
+        im = attente[i]
+        frames[f'{name}-{pose}'] = (trim(recolor(im, rng) if rng else im, 0.38), 0.5, 0.97 if pose == 'attend' else 0.88)
+frames['cameraman'] = (trim(attente[11], 0.38), 0.55, 0.97)
+# Papi Roger au micro : quatre colonnes
+roger = Image.open(SRC / 'roger.png').convert('RGBA')
+for i in range(4):
+    frames[f'roger{i + 1}'] = (trim(roger.crop((i * roger.width // 4, 0, (i + 1) * roger.width // 4, roger.height)), 0.195), 0.5, 0.97)
 trafic = cells('trafic', ys=(0, 320, 620, 960))
 for i, n in enumerate(['suv', 'break', 'fourgon', 'combi']):
     frames[f'{n}-dos'] = (trim(trafic[i], 0.4), 0.5, 0.86)

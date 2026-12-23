@@ -1,5 +1,5 @@
 // Fiche d'une piste : le nombre de descentes et la dernière plaque vissée au départ.
-import { PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaqueText, plaquesOn, runsOn } from '../../game/content/plaques'
+import { PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMGS, plaqueText, plaquesOn, runsOn } from '../../game/content/plaques'
 import type { GameState } from '../../game/state'
 import { PBar } from '../common/PBar'
 import { contentImg } from './img'
@@ -11,7 +11,7 @@ export function Plaque({ s, id }: { s: GameState; id: string }) {
   const n = (x: number) => x.toLocaleString('fr-FR')
   return (
     <div className="plaque">
-      <img src={contentImg(PLAQUE_IMG)} alt="" loading="lazy" />
+      <img src={contentImg(PLAQUE_IMGS[Math.max(0, tier - 1)])} alt="" loading="lazy" />
       <div className="grow">
         <b>{n(runs)} descente{runs > 1 ? 's' : ''}</b>
         {tier > 0 && <span>{fr(plaqueText(id, tier - 1))}</span>}

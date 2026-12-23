@@ -2,6 +2,7 @@
 import type { GameState } from '../state'
 import { AUTOGRAPHS } from './autographs'
 import { cleanDescents } from './descent'
+import { REMATCH } from './rematch'
 
 /** `margin` : secondes laissées au-dessus du temps parfait. Sous 1,9, la moindre hésitation coûte la victoire. */
 export interface Rival { margin: number; dare: string; beaten: string; wins: string }
@@ -17,7 +18,7 @@ export const RIVALS: Record<string, Rival> = {
   rafa: { margin: 2.4, dare: 'J’étais fatigué avant de partir. Après aussi. Entre les deux, ça allait.', beaten: 'Je ne lâche pas. Je serai encore là demain. Et sûrement ce soir.', wins: 'J’ai gagné dans les trois derniers mètres. C’est là que j’habite.' },
   elsa: { margin: 0.9, dare: 'J’ai récité la piste en roulant. Il y a une faute d’orthographe au troisième virage.', beaten: 'Tu la connais mieux que moi. Mieux que Bernard, même.', wins: 'Bernard m’a aidée. C’est le virage de gauche. Vous devriez parler.' },
   tom: { margin: 3.2, dare: 'Mon départ était parfait. Le reste était une piste.', beaten: 'J’étais devant ! Pendant trois secondes, mais devant !', wins: 'J’ai tout gagné au départ, puis j’ai fait durer.' },
-  maya: { margin: 3.8, dare: 'C’est mon premier défi ! Si je gagne, je peux garder le dossard ?', beaten: 'Perdre contre le patron, c’est déjà une histoire à raconter. Merci !', wins: 'J’ai gagné ? J’ai gagné ! Je peux emprunter ton téléphone ?' },
+  maya: { margin: 3.8, dare: 'C’est mon premier défi ! Si je gagne, je peux garder le dossard ?', beaten: 'Perdre contre toi, c’est déjà une histoire à raconter. Merci !', wins: 'J’ai gagné ? J’ai gagné ! Je peux emprunter ton téléphone ?' },
   bjorn: { margin: 1.5, dare: 'Fait. Trop sec. Bon temps.', beaten: 'Bien.', wins: 'Avec de la boue, l’écart aurait été plus beau.' },
   zelie: { margin: 2.5, dare: 'J’ai tenu la note du premier virage jusqu’en bas. Un la. À toi !', beaten: 'Tu as roulé sans chanter, et c’était juste quand même. Chapeau.', wins: 'Tu respires au mauvais moment. Sur le vélo aussi, il y a des silences.' },
   dario: { margin: 3, dare: 'J’ai salué quatre fois, et regarde ce temps. Sans saluer, je serais déjà demain.', beaten: 'Tu gagnes, je salue. Chacun son métier.', wins: 'Magnifique, non ? Je parle de moi. Toi aussi, tu étais bien.' },
@@ -30,13 +31,18 @@ export const RIVAL_EVERY = 3 // un jour sur trois, à partir du premier sans-fau
 const key = (id: string) => 'battu:' + id
 export const isBeaten = (s: GameState, id: string) => Number.isFinite(s.content.counters[key(id)])
 export const rivalsBeaten = (s: GameState) => AUTOGRAPHS.filter((a) => isBeaten(s, a.id)).length
-/** Le champion du jour : d'abord ceux que l'on n'a jamais battus. */
-export type RivalToday = Rival & { id: string; name: string }
+/** Une revanche se joue sans la moindre hésitation : c'est le même écart que contre le shaper, au plus. */
+export const REMATCH_MARGIN = 1.2
+export const REMATCH_FROM = 3 // champions battus avant la première revanche
+/** Le champion du jour : ceux que l'on n'a jamais battus, et, un défi sur trois, la revanche de l'un des battus. */
+export type RivalToday = Rival & { id: string; name: string; again: boolean }
 export function rivalToday(s: GameState): RivalToday | null {
   const day = Math.abs(s.totalDays)
   if (day % RIVAL_EVERY || !cleanDescents(s)) return null
-  const left = AUTOGRAPHS.filter((a) => !isBeaten(s, a.id)), list = left.length ? left : AUTOGRAPHS
-  const a = list[(day / RIVAL_EVERY) % list.length]
-  return { id: a.id, name: a.name, ...RIVALS[a.id] }
+  const left = AUTOGRAPHS.filter((a) => !isBeaten(s, a.id)), won = AUTOGRAPHS.filter((a) => isBeaten(s, a.id)), n = day / RIVAL_EVERY
+  const again = !left.length || (won.length >= REMATCH_FROM && n % 3 === 2)
+  // une revanche sur trois défis : on compte en revanches, sinon les mêmes champions reviendraient toujours
+  const a = again ? won[(left.length ? Math.floor(n / 3) : n) % won.length] : left[n % left.length], r = RIVALS[a.id]
+  return { id: a.id, name: a.name, again, ...r, ...(again && { ...REMATCH[a.id], margin: Math.min(r.margin, REMATCH_MARGIN) }) }
 }
 export function beat(s: GameState, id: string) { s.content.counters[key(id)] = (isBeaten(s, id) ? s.content.counters[key(id)] : 0) + 1; s.gems += RIVAL_GEMS }

@@ -9,13 +9,13 @@ export const BULLETIN: Record<WorldId, Presenter> = {
   alpes: { name: 'Bertille', about: 'bergère, se fie à ses brebis', says: {
     soleil: { img: 'histoires/aube', lines: ['Mes brebis dorment déjà dehors. Demain, grand beau, et du monde au portail.', 'Pas un nuage dans la laine. Sors les transats, et de la monnaie.', 'Le coq a chanté en avance pour réserver sa place au soleil.'] },
     nuageux: { img: 'histoires/brouillard', lines: ['Les brebis regardent en l’air, puis haussent les épaules. Ce sera gris, sans plus.', 'Du coton sur les crêtes. On roule très bien sous du coton.', 'Ni chaud ni froid. Mon bélier appelle ça un temps de bélier.'] },
-    pluie: { img: 'histoires/boue', lines: ['Elles se sont serrées contre la grange. Prends un ciré, et attends moins de monde.', 'Mon genou gauche dit pluie. Le droit aussi, et ils sont rarement d’accord.', 'Il va tomber de quoi remplir les bottes. Les vrais viendront, les autres téléphoneront.'] },
+    pluie: { img: 'histoires/bottes', lines: ['Elles se sont serrées contre la grange. Prends un ciré, et attends moins de monde.', 'Mon genou gauche dit pluie. Le droit aussi, et ils sont rarement d’accord.', 'Il va tomber de quoi remplir les bottes. Les vrais viendront, les autres téléphoneront.'] },
     orage: { img: 'histoires/foudre', lines: ['Le chien s’est mis sous la table avant moi. Demain, ça va gronder.', 'Rentre les parasols. Et les parapluies, tant que tu y es.', 'Les brebis comptent les moutons pour se calmer. Gros orage.'] },
   } },
   canyon: { name: 'Eusebio', about: 'jardinier du désert, parle à ses cactus', says: {
     soleil: { img: 'histoires/canicule', lines: ['Mes cactus ont mis leur chapeau. Demain, soleil, et de l’ombre à partager à deux.', 'Le ciel sera vide. Ton parking, non.', 'Il fera beau. Je dis ça trois cents jours par an, on me trouve très fort.'] },
     nuageux: { img: 'histoires/virevoltants', lines: ['Un nuage. J’ai prévenu la famille, on sort les chaises pour le regarder.', 'Des virevoltants au petit trot : temps couvert, sans méchanceté.', 'Demain, le désert fait la sieste sous un drap gris.'] },
-    pluie: { img: 'histoires/desert', lines: ['Mes cactus ouvrent la bouche. Il va pleuvoir, et tout fleurira.', 'De la pluie ! Moins de riders, mais des fleurs partout. Je ne choisis pas, je regarde.', 'Odeur de poussière mouillée ce soir. Mets les chaises à l’abri, laisse les pots dehors.'] },
+    pluie: { img: 'histoires/cactuspluie', lines: ['Mes cactus ouvrent la bouche. Il va pleuvoir, et tout fleurira.', 'De la pluie ! Moins de riders, mais des fleurs partout. Je ne choisis pas, je regarde.', 'Odeur de poussière mouillée ce soir. Mets les chaises à l’abri, laisse les pots dehors.'] },
     orage: { img: 'histoires/torrent', lines: ['Les lézards montent sur les toits. Demain, ne gare rien au fond du canyon.', 'Le ciel a la couleur de ma vieille casserole. Mauvais signe, bonne soupe.', 'Ça va rouler là-haut, et sans vélo. Peu de monde demain, repose ton équipe.'] },
   } },
   ile: { name: 'Poema', about: 'pêcheuse, écoute dans les coquillages', says: {

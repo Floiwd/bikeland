@@ -15,6 +15,9 @@ export class Finale {
   readonly riders: Rider[] = []
   /** le premier, que la caméra peut suivre */
   leader: Pt | null = null
+  /** vrai juste après un passage sur la ligne */
+  get crossing() { return this.sinceLine < 2 }
+  private sinceLine = 9
   get live() { return !!this.orders }
   private pack: Racer[] = []
   private orders: string[][] | null = null
@@ -42,6 +45,7 @@ export class Finale {
     const lead = leadAt(u, len)
     if (run !== this.run) { this.run = run; this.start(s, path, len, ranks, u) }
     this.cheer -= dt
+    this.sinceLine += dt
 
     const names = this.pack.map((p) => p.name).sort((a, b) => ranks.indexOf(a) - ranks.indexOf(b))
     this.leader = null
@@ -87,6 +91,7 @@ export class Finale {
 
   /** Passage de la ligne : confettis et clameur pour le premier, flashs pour les autres. */
   private finish(r: Rider, rank: number) {
+    this.sinceLine = 0
     if (rank > 0) { this.fx.sparkle(r.x, r.y - 14, 14, 3); return }
     for (let i = 0; i < 26; i++) {
       const side = i % 2 ? 1 : -1

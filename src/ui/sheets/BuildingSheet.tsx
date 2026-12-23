@@ -11,10 +11,28 @@ import { STAFF } from '../../game/content/staff'
 import { contentImg } from '../content/img'
 import { clientBook } from '../../game/content/clients'
 import { upgradeTale } from '../../game/content/upgradeTales'
+import { groundOf, groundWord } from '../../game/content/placesAgain'
 import { seenHere } from '../../game/content/seenHere'
 import { fr } from '../content/text'
 import { KEEPERS, keeperLine } from '../../game/content/keepers'
 import { OrdersCall } from '../content/Orders'
+import { MudCall } from '../content/Mud'
+import { TimelineCall } from '../content/Timeline'
+import { PumpCall } from '../content/Pump'
+import { SkyCall } from '../content/Sky'
+import { LeapCall } from '../content/Leap'
+import { EncoreCall } from '../content/Encore'
+import { TidyCall } from '../content/Tidy'
+import { ParcelCall } from '../content/Parcel'
+import { PhotosCall } from '../content/Photos'
+import { FlavorCall } from '../content/Flavors'
+import { SeatingCall } from '../content/Seating'
+import { CampCall } from '../content/PitchCamp'
+import { SafesCall } from '../content/Safes'
+import { LockersCall } from '../content/Lockers'
+import { PanelsCall } from '../content/Panels'
+import { TiltCall } from '../content/Tilt'
+import { LexiconCall } from '../content/Lexicon'
 import { RepairsCall } from '../content/Repairs'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
@@ -32,6 +50,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
   const keeper = KEEPERS[id]
   const queue = id === 'caisse' ? s.caisseQueue.length : id === 'navette' ? s.navetteQueue.length
     : s.liftQueues[id]?.length ?? (s.serviceSlots[id]?.length ?? 0)
+  const ground = groundOf(s, id)
   return (
     <Sheet title={def.name} sub={def.desc} img={sprite(id)} onClose={() => e.select(null)}>
       <p className="house-name">« {houseName(s, id)} »</p>
@@ -46,6 +65,23 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       </div>
       <p className="seen-here">{fr(seenHere(s, id))}</p>
       {id === 'snack' && <OrdersCall engine={e} />}
+      {id === 'photo' && <PhotosCall engine={e} />}
+      {id === 'musee' && <TimelineCall engine={e} />}
+      {id === 'pumptrack' && <PumpCall engine={e} />}
+      {id === 'observatoire' && <SkyCall engine={e} />}
+      {id === 'airbag' && <LeapCall engine={e} />}
+      {id === 'scene' && <EncoreCall engine={e} />}
+      {id === 'parcenfants' && <TidyCall engine={e} />}
+      {id === 'tyrolienne' && <ParcelCall engine={e} />}
+      {id === 'resto' && <SeatingCall engine={e} />}
+      {id === 'camping' && <CampCall engine={e} />}
+      {id === 'hebergement' && <SafesCall engine={e} />}
+      {id === 'spa' && <LockersCall engine={e} />}
+      {id === 'solaire' && <PanelsCall engine={e} />}
+      {id === 'piquenique' && <TiltCall engine={e} />}
+      {id === 'bureau' && <LexiconCall engine={e} />}
+      {id === 'glacier' && <FlavorCall engine={e} />}
+      {id === 'lavage' && <MudCall engine={e} />}
       {(id === 'atelier' || id === 'secours') && <RepairsCall engine={e} id={id} />}
       {def.managerCost && !bs.manager && (
         <div className="pending">
@@ -74,9 +110,9 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
         })}
       </ul>
       {keeper && (
-        <div className="client-book">
-          <b>{keeper.name}, {keeper.role}</b>
-          <span>{fr(`« ${keeperLine(s, id)} »`)}</span>
+        <div className="manager">
+          <img className="staff-face" src={contentImg('gerants/' + id)} alt="" />
+          <p className="grow"><b>{keeper.name}, {keeper.role}</b><br /><span className="small">{fr(`« ${keeperLine(s, id)} »`)}</span></p>
         </div>
       )}
       {book && book.total > 0 && (
@@ -84,6 +120,12 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           <b>{num(book.total)} client{book.total > 1 ? 's' : ''} servi{book.total > 1 ? 's' : ''}</b>
           {book.text && <span>{fr(book.text)}</span>}
           {book.next > 0 && <span className="muted small">{book.total >= book.next ? 'Le prochain souvenir se raconte ce soir' : `Prochain souvenir au ${num(book.next)}e`} · {book.gems} gemme{book.gems > 1 ? 's' : ''}</span>}
+        </div>
+      )}
+      {ground && (
+        <div className="client-book">
+          <b>{fr(`Avant, ici : ${ground.name}`)}</b>
+          <span>{fr(groundWord(ground, s.totalDays))}</span>
         </div>
       )}
       {def.managerCost && (
@@ -99,7 +141,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           )}
         </div>
       )}
-      {bs.manager && <StaffCard id={id} mlv={bs.mlv} />}
+      {bs.manager && <StaffCard id={id} mlv={bs.mlv} day={s.totalDays} />}
       <ManagerTraining id={id} />
       <StoreBuilding id={id} />
       {lot && (

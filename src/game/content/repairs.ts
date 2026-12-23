@@ -2,7 +2,12 @@
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { FIXED, bikesFixed } from './bikesFixed'
+import { CLOSE_CALLS } from './closeCalls'
+import { worth } from './crafts'
 import { AID_WORDS, WOUNDS } from './firstAid'
+import { learn } from './notebooks'
+import { keepNote } from './played'
+import { drawDay } from './returning'
 import { count } from './state'
 export { bikesFixed }
 
@@ -39,13 +44,28 @@ export const FAULTS: Fault[] = [
   { id: 'jointfourche', say: 'Il y a un anneau d’huile sur ma fourche. C’est joli, mais ça coule sur le frein.', fix: ['Joints de fourche à changer', 'Trop d’huile sur la chaîne', 'Rayon cassé'], why: 'Les joints fatiguent avec la poussière. Attention au disque : l’huile et lui ne se parlent pas.' },
   { id: 'potence', say: 'Je tourne le guidon à gauche, la roue réfléchit, puis continue tout droit.', fix: ['Serrer la potence, bien alignée', 'Purger le frein avant', 'Regonfler l’amortisseur'], why: 'La potence tournait sur le pivot. On aligne avec la roue, puis on serre les deux vis à tour de rôle.' },
   { id: 'bielle', say: 'Quand je soulève la selle, l’arrière bouge d’abord un peu tout seul, et ça claque.', fix: ['Roulements du bras arrière à changer', 'Pneu trop gonflé', 'Chaîne sèche'], why: 'Un tout-suspendu a une dizaine de roulements. Un clac à la main, c’est l’un d’eux qui lâche.' },
+  { id: 'glacage', say: 'Après la longue descente, mes freins hurlent et ne freinent plus. Les gens applaudissent quand même.', fix: ['Plaquettes glacées : poncer ou changer', 'Pneus trop gonflés', 'Chaîne à raccourcir'], why: 'Surchauffée, la surface des plaquettes devient lisse comme du verre. Mieux vaut freiner fort et court.' },
+  { id: 'rodage', say: 'Plaquettes et disques neufs de ce matin. Ça freine comme une savonnette.', fix: ['Les roder : vingt bons freinages', 'Tout remplacer encore', 'Huiler les plaquettes'], why: 'Des plaquettes neuves doivent déposer un peu de matière sur le disque. Une vingtaine de freinages, et ça mord.' },
+  { id: 'liquide', say: 'J’ai complété mon liquide de frein avec un autre, trouvé au garage. Le levier est devenu bizarre.', fix: ['Mauvais liquide : vidanger, voir les joints', 'Resserrer la potence', 'Changer le pneu avant'], why: 'Huile minérale ou DOT : chaque frein a le sien. Le mauvais attaque les joints. C’est écrit sur le levier.' },
+  { id: 'talonne', say: 'À chaque réception, l’arrière fait « bong ». Mes dents aussi.', fix: ['Remettre de l’air dans l’amortisseur', 'Changer les plaquettes', 'Resserrer les pédales'], why: 'Il arrive au bout de sa course et tape. Un peu plus d’air, et il en garde pour la réception.' },
+  { id: 'claquepneu', say: 'Mon pneu sans chambre refuse de gonfler. Je pompe depuis hier. L’air passe me voir et repart.', fix: ['Un grand coup d’air d’un seul coup', 'Une pompe plus petite', 'Plus de pression dans la fourche'], why: 'Il faut beaucoup d’air très vite pour plaquer le pneu à la jante. Clac, clac : c’est en place.' },
+  { id: 'valve', say: 'Ça siffle au milieu de la jante, tout doucement. J’ai d’abord cru à un oiseau.', fix: ['Serrer l’obturateur et l’écrou de valve', 'Dévoiler la roue', 'Changer la cassette'], why: 'La valve sans chambre fuit par sa vis ou par sa base. On resserre à la main, jamais à la pince.' },
+  { id: 'maillon', say: 'La chaîne saute un peu, tous les trois tours de pédale. Très régulière. On danserait dessus.', fix: ['Un maillon raide à assouplir', 'Freins à purger', 'Selle trop avancée'], why: 'Un seul maillon coincé passe dans le dérailleur et accroche. On le trouve en tournant à l’envers.' },
+  { id: 'plateau', say: 'Chaîne neuve, cassette neuve, et ça accroche devant. Les dents ont une forme d’aileron.', fix: ['Plateau usé à remplacer', 'Pneu monté à l’envers', 'Câble de frein trop long'], why: 'Des dents en aileron de requin retiennent la chaîne et l’aspirent vers le haut. Le plateau a fait son temps.' },
+  { id: 'batterie', say: 'Mon vélo électrique s’éteint dans les racines et se rallume tout seul. Je le soupçonne d’avoir peur.', fix: ['Verrou et contacts de batterie à vérifier', 'Pneus à dégonfler', 'Dérailleur à changer'], why: 'Une batterie mal verrouillée perd le contact à chaque choc. On nettoie, on verrouille, on écoute le clic.' },
+  { id: 'aimant', say: 'Mon vélo électrique roule, le compteur dit zéro, et le moteur fait la sieste.', fix: ['Capteur de vitesse : replacer l’aimant', 'Batterie à mettre à l’eau', 'Chaîne à raccourcir'], why: 'Sans son petit aimant bien en face, le capteur croit le vélo à l’arrêt. Un millimètre change tout.' },
+  { id: 'axe', say: 'La roue arrière claque quand je relance. Je l’ai remise moi-même, hier, dans le noir.', fix: ['Serrer l’axe de roue comme il faut', 'Remplacer la fourche', 'Purger le frein avant'], why: 'Un axe mal serré laisse bouger la roue. Toujours le vérifier avant de partir, et plutôt de jour.' },
+  { id: 'cintre', say: 'Quand je tape une réception, mon guidon pique du nez. Les leviers regardent par terre.', fix: ['Serrer le capot de potence, en croix', 'Durcir la fourche', 'Changer les poignées'], why: 'Le cintre tourne dans la potence. Quatre vis, serrées en croix, au couple. Dangereux : on ne roule pas avec.' },
+  { id: 'nezselle', say: 'Ma selle regarde le ciel. Au départ, elle regardait la piste. Elle doit être rêveuse.', fix: ['Resserrer le chariot de selle', 'Tige télescopique à purger', 'Changer de selle'], why: 'Une ou deux vis sous la selle tiennent son inclinaison. À plat, on serre, et elle redescend sur terre.' },
+  { id: 'gaine', say: 'Depuis la grosse averse, il me faut deux pouces pour passer une vitesse.', fix: ['Câble et gaine encrassés à changer', 'Pédales à graisser', 'Pneus trop larges'], why: 'L’eau et la boue entrent dans la gaine, et le câble frotte. Un câble neuf, et un doigt suffit.' },
+  { id: 'poignee', say: 'Ma poignée droite tourne toute seule. J’accélère, mais ce n’est pas une moto.', fix: ['Resserrer la bague de la poignée', 'Changer la fourche', 'Régler le dérailleur'], why: 'Une poignée qui tourne, c’est une main qui lâche. Petite vis, grand serrage raisonnable.' },
 ]
 export const BIKES_A_DAY = 3
 export const REPAIR_GEMS = [0, 0, 1, 3] // selon le nombre de pannes trouvées
 /** Le mot d'Édouard à la fin, selon le nombre de pannes trouvées. */
 export const VERDICTS: string[][] = [
   ['Zéro. Tiens, prends un café. Et ne touche à rien.', 'On va dire que tu as tenu compagnie aux vélos. Ils en avaient besoin.'],
-  ['Une sur trois. Pour un patron, c’est une bonne moyenne.', 'Une bonne réponse. Les deux autres vélos ont préféré ne rien dire.'],
+  ['Une sur trois. Pour la direction, c’est une bonne moyenne.', 'Une bonne réponse. Les deux autres vélos ont préféré ne rien dire.'],
   ['Deux sur trois ! Je te laisse la clé de dix. Cinq minutes.', 'Deux sur trois. Le troisième, je le reprends en cachette.'],
   ['Trois sur trois. J’ai sorti un tablier à ton nom. Il attendait depuis l’ouverture.', 'Sans faute. La clé de dix te regarde autrement.', 'Trois sur trois ! Tu entends ce silence ? C’est un vélo qui va bien.'],
 ]
@@ -55,25 +75,32 @@ const BENCHES: Record<BenchId, { list: Fault[]; words: string[][]; day: string; 
   atelier: { list: FAULTS, words: VERDICTS, day: 'diagnostic-jour', perfect: 'diagnostic-parfait' },
   secours: { list: WOUNDS, words: AID_WORDS, day: 'secours-jour', perfect: 'secours-parfait' },
 }
-const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
+export const casesOf = (id: BenchId) => BENCHES[id].list
 export const repairsOpen = (s: GameState, id: BenchId = 'atelier') => isBuilt(s, id)
 export const repairsDone = (s: GameState, id: BenchId = 'atelier') => s.content.counters[BENCHES[id].day] === s.totalDays
 export interface Bike { fault: Fault; options: string[]; right: number }
 /** Les trois cas du jour : toute la liste passe avant qu'un cas revienne, et la bonne réponse change de place. */
-export function bikes(s: GameState, id: BenchId = 'atelier'): Bike[] {
-  const { list } = BENCHES[id], day = today(s), from = day * BIKES_A_DAY
+export function bikes(s: GameState, id: BenchId = 'atelier', hard = false): Bike[] {
+  const { list } = BENCHES[id], day = drawDay(s), from = day * BIKES_A_DAY
   return Array.from({ length: BIKES_A_DAY }, (_, i) => {
     const n = (from + i) % list.length, fault = list[n], turn = (n * 2 + Math.floor((from + i) / list.length) + day) % 3
+    if (hard && CLOSE_CALLS[fault.id]) { // version corsée : deux pannes voisines, et une réponse de plus
+      const options = [fault.fix[1], ...CLOSE_CALLS[fault.id].map((x) => list.find((f) => f.id === x)!.fix[0])], right = (n * 3 + Math.floor(n / 4)) % 4
+      options.splice(right, 0, fault.fix[0])
+      return { fault, options, right }
+    }
     const options = [0, 1, 2].map((k) => fault.fix[(k + turn) % 3])
     return { fault, options, right: options.indexOf(fault.fix[0]) }
   })
 }
-export function finishRepairs(s: GameState, run: Bike[], picks: number[], id: BenchId = 'atelier'): { good: number; gems: number; text: string } | null {
+export function finishRepairs(s: GameState, run: Bike[], picks: number[], id: BenchId = 'atelier', hard = false): { good: number; gems: number; text: string; learnt: number } | null {
   if (!repairsOpen(s, id) || repairsDone(s, id) || picks.length !== run.length || run.length !== BIKES_A_DAY) return null
   const good = run.filter((b, i) => picks[i] === b.right).length, gems = REPAIR_GEMS[good], { words, day, perfect } = BENCHES[id]
+  const learnt = run.filter((b, i) => picks[i] === b.right && learn(s, b.fault.id)).length
   s.content.counters[day] = s.totalDays
-  s.content.counters[FIXED[id]] = bikesFixed(s, id) + good
+  s.content.counters[FIXED[id]] = bikesFixed(s, id) + worth(good, hard)
+  keepNote(s, id, good)
   if (good === BIKES_A_DAY) count(s, perfect)
   s.gems += gems
-  return { good, gems, text: words[good][today(s) % words[good].length] }
+  return { good, gems, learnt, text: words[good][drawDay(s) % words[good].length] }
 }

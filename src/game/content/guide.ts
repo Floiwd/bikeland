@@ -3,7 +3,9 @@ import { SEASON_DAYS, levelOf } from '../data'
 import type { GameState, Rider } from '../state'
 import { isBuilt } from '../sim'
 import { bestFun, kinds, minCond, upgraded } from './stories'
-import { addJournal } from './state'
+import { HEAD_START, INSPECTOR_HERE, MORE_VERDICTS, MORE_WORDS, inTurn } from './returning'
+import { GUIDE_NONE, GUIDE_SAYS, GUIDE_TITLES } from './headlines'
+import { addJournal, knowsWay } from './state'
 
 export const GUIDE_LEVEL = 4
 export const GUIDE_DAYS = [10, 24] // jours de la saison où il passe
@@ -29,12 +31,14 @@ export const CRITERIA: Criterion[] = [
 export const sapins = (points: number) => (points >= 11 ? 3 : points >= 7 ? 2 : points >= 3 ? 1 : 0)
 const VERDICTS = ['Le Guide reviendra. Il l’a écrit au crayon.', 'Une halte agréable. Prévoir de rester un peu plus que prévu.', 'Vaut le détour, même si le détour monte.', 'Vaut le voyage. Annulez vos autres vacances.']
 
+const verdict = (n: number, edition: number) => inTurn([VERDICTS[n], ...MORE_VERDICTS[n]], edition)
+
 const num = (s: GameState, key: string) => {
   const v = s.content.counters['guide:' + key]
   return Number.isFinite(v) ? v : 0
 }
 const set = (s: GameState, key: string, v: number) => { s.content.counters['guide:' + key] = v }
-const dice = (n: number) => { const x = Math.sin(n * 47.31 + 2.9) * 31415.9265; return x - Math.floor(x) }
+const dice = (n: number) => { const x = Math.sin((n + HEAD_START * 500) * 47.31 + 2.9) * 31415.9265; return x - Math.floor(x) }
 
 export const inspection = (s: GameState) => levelOf(s.xp) >= GUIDE_LEVEL && GUIDE_DAYS.includes(s.day)
 export const disguise = (s: GameState) => DISGUISES[Math.floor(dice(s.totalDays) * DISGUISES.length)]
@@ -49,7 +53,7 @@ export const UNMASKED = '« Moi, inspecteur ? Cette moustache est… Bon. D’ac
 
 export function announceGuide(s: GameState) {
   if (!inspection(s)) return
-  s.news.push({ title: 'Un inspecteur est au parc', text: `Le Guide des Sentiers note le parc ce soir. On dit que l’inspecteur porte ${disguise(s).clue}. Touche les riders pour le démasquer : un point de plus.`, img: 'guide/inspecteur' })
+  s.news.push({ title: inTurn(GUIDE_TITLES, num(s, 'editions')), text: `${inTurn(INSPECTOR_HERE, num(s, 'editions')).replace('{x}', disguise(s).clue)} Touche les riders pour le démasquer : un point de plus.`, img: 'guide/inspecteur' })
 }
 /** Le soir de sa visite, avant la remise à zéro de la journée. */
 export function publishGuide(s: GameState) {
@@ -57,22 +61,25 @@ export function publishGuide(s: GameState) {
   const grades = CRITERIA.map((c) => c.grade(s))
   const n = sapins(grades.reduce((a, g) => a + g, unmasked(s) ? 1 : 0))
   CRITERIA.forEach((c, i) => set(s, 'c-' + c.id, grades[i]))
+  set(s, 'editions', num(s, 'editions') + 1)
+  const said = verdict(n, num(s, 'editions') - 1)
   set(s, 'jour', s.totalDays)
   set(s, 'parc', s.prestige.count)
   set(s, 'note', n)
   set(s, 'record', Math.max(num(s, 'record'), n))
   s.gems += GUIDE_GEMS[n]
   if (n) s.content.effects.push({ label: `Guide des Sentiers : ${n} sapin${n > 1 ? 's' : ''}`, demand: GUIDE_DEMAND[n], until: s.totalDays + SEASON_DAYS / 2 })
-  const title = n ? `${n} sapin${n > 1 ? 's' : ''} au Guide des Sentiers` : 'Pas encore de sapin au Guide'
+  const title = inTurn(n ? GUIDE_SAYS : GUIDE_NONE, num(s, 'editions') - 1).replace('{x}', `${n} sapin${n > 1 ? 's' : ''}`)
   const img = n ? 'guide/sapin' + n : 'guide/livre'
-  s.news.push({ title, text: `« ${VERDICTS[n]} »${n ? ` +${GUIDE_GEMS[n]} gemmes, +${GUIDE_DEMAND[n]} % d’affluence pendant deux semaines.` : ''} Le détail est dans Gestion, onglet Vie.`, img })
-  addJournal(s, title, `« ${VERDICTS[n]} »`, img)
+  s.news.push({ title, text: `« ${said} »${n ? ` +${GUIDE_GEMS[n]} gemmes, +${GUIDE_DEMAND[n]} % d’affluence pendant deux semaines.` : ''}${knowsWay(s) ? '' : ' Le détail est dans Gestion, onglet Vie.'}`, img })
+  addJournal(s, title, `« ${said} »`, img)
 }
 /** Dernière édition, si elle concerne bien le parc actuel. */
 export function guideReport(s: GameState) {
   if (!num(s, 'jour') || num(s, 'parc') !== s.prestige.count) return null
   const n = Math.max(0, Math.min(3, Math.floor(num(s, 'note'))))
-  return { sapins: n, verdict: VERDICTS[n], lines: CRITERIA.map((c) => { const g = Math.max(0, Math.min(2, Math.floor(num(s, 'c-' + c.id)))); return { id: c.id, name: c.name, grade: g, word: c.words[g], tip: g < 2 ? c.tip[g] : null } }) }
+  const edition = num(s, 'editions') - 1
+  return { sapins: n, verdict: verdict(n, edition), lines: CRITERIA.map((c) => { const g = Math.max(0, Math.min(2, Math.floor(num(s, 'c-' + c.id)))); return { id: c.id, name: c.name, grade: g, word: inTurn([c.words[g], MORE_WORDS[c.id][g]], edition), tip: g < 2 ? c.tip[g] : null } }) }
 }
 /** Jours avant la prochaine visite, 0 le jour même. */
 export const nextVisit = (s: GameState) => Math.min(...GUIDE_DAYS.map((d) => (d - s.day + SEASON_DAYS) % SEASON_DAYS))

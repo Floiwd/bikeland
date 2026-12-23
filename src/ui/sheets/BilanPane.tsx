@@ -34,7 +34,7 @@ export function BilanPane() {
       </div>
       <div className="event-box calm with-scene">
         <img src={contentImg(sky.img)} alt="" />
-        <p><b>{sky.name}</b>, {sky.about}<br />« {sky.line} »</p>
+        <p><b>{sky.name}</b>, {sky.about}<br />{fr(`« ${sky.line} »`)}</p>
       </div>
       <div className="event-box calm with-scene">
         <img src={contentImg(month.img)} alt="" />
@@ -76,7 +76,7 @@ export function BilanPane() {
           ))}
         </div>
       )}
-      <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
+      <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)}00A0%</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
     </>
   )
 }
