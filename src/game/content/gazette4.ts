@@ -82,6 +82,14 @@ export const STORY_UNES: Unes = {
     ['Le Bureau des loisirs commande quatre cents casques', 'Les contrôleurs devront essayer ce qu’ils mesurent. Premier rapport reçu : illisible, plein de boue, et signé d’un cœur.'],
     ['Pénurie de cravates dans la région', 'Le marchand n’y comprend rien. On les achète laides, on les noue mal, et on ne les rapporte jamais. Ambroise lui a conseillé de monter voir.'],
   ],
+  'saga-loretta': [
+    ['On demande un professeur de cygne en serviette', 'Les hôtels de la région veulent apprendre. Loretta donne le cours le jeudi. Trois élèves sur dix obtiennent un canard, elle les accepte aussi.'],
+    ['L’ancienne route figure de nouveau sur les cartes', 'Un trait fin, onze kilomètres, réservé aux vélos. Le cartographe a dormi sur place pour vérifier. Il a dû vérifier trois nuits.'],
+  ],
+  'saga-tehani': [
+    ['Pénurie de seaux sur l’île', 'Depuis les tambours du parc, plus un seul au magasin. Les pêcheurs écopent avec des casseroles. Ils disent que cela sonne moins bien.'],
+    ['Le conseil municipal essaie le silence', 'Au sixième orateur, tout le monde s’est tu, comme chez Tehani. La séance a duré vingt minutes. Le maire souhaite recommencer.'],
+  ],
   'saga-milo': [
     ['La navette a un tarif « petit pot »', 'Ceinture obligatoire, place côté fenêtre, gratuit jusqu’à un mètre de haut. Le chauffeur conduit plus doucement. Les passagers aussi se taisent.'],
     ['Milo, sept ans, a nommé onze sommets', 'La mairie hésite à refaire ses cartes. « Le grand Marcel » et « La soupe » ont déjà été adoptés par les guides. Le préfet demande à en avoir un.'],

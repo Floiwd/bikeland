@@ -12,6 +12,8 @@ export const TALES: Tale[] = [
   { first: 'saga-bouteille', name: 'La bouteille de Teva', hint: 'Regarde ce que la marée apporte.', world: 'ile' },
   { first: 'file1', name: 'La file d’attente de Praline', hint: 'Regarde bien qui attend la navette.', world: 'alpes' },
   { first: 'pot1', name: 'Le sapin qui voulait monter', hint: 'Quelqu’un avance de deux mètres par nuit.', world: 'alpes' },
+  { first: 'relais1', name: 'Chambre libre', hint: 'Regarde le désert quand la nuit est bien noire.', world: 'canyon' },
+  { first: 'tambour1', name: 'Le sixième tambour', hint: 'Écoute le village, le soir, et compte.', world: 'ile' },
   { first: 'reponse1', name: 'L’écho d’en face', hint: 'Crie quelque chose au bord du vide, pour voir.', world: 'canyon' },
   { first: 'ilot1', name: 'L’îlot du jeudi', hint: 'Regarde le large quand la mer est très basse.', world: 'ile' },
   { first: 'marthe1', name: 'Le sentier de Marthe', hint: 'Quelqu’un roulait déjà ici, il y a très longtemps.' },

@@ -94,7 +94,7 @@ import { TRACE_DILEMMAS } from './traceDilemmas'
 import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
 import { COW_DILEMMAS, ECHO_DILEMMAS, FAR_FIRSTS, ISLET_DILEMMAS } from './farStories'
-import { FIR_DILEMMAS } from './farStories2'
+import { DRUM_DILEMMAS, FIR_DILEMMAS, INN_DILEMMAS } from './farStories2'
 import { HOLE_DILEMMAS } from './holeDilemmas'
 import { decisionTold, recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
@@ -372,7 +372,7 @@ describe('décisions', () => {
     }
   })
   it('les histoires à embranchements vont toujours jusqu’au bout, quels que soient les choix', () => {
-    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']], [BOX_DILEMMAS, 'case1', 5, ['case5a', 'case5b']], [ECHO_DILEMMAS, 'reponse1', 5, ['reponse5a', 'reponse5b']], [ISLET_DILEMMAS, 'ilot1', 5, ['ilot5a', 'ilot5b']], [COW_DILEMMAS, 'file1', 5, ['file5a', 'file5b']], [FIR_DILEMMAS, 'pot1', 5, ['pot5a', 'pot5b']]] as const) {
+    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']], [BOX_DILEMMAS, 'case1', 5, ['case5a', 'case5b']], [ECHO_DILEMMAS, 'reponse1', 5, ['reponse5a', 'reponse5b']], [ISLET_DILEMMAS, 'ilot1', 5, ['ilot5a', 'ilot5b']], [COW_DILEMMAS, 'file1', 5, ['file5a', 'file5b']], [FIR_DILEMMAS, 'pot1', 5, ['pot5a', 'pot5b']], [INN_DILEMMAS, 'relais1', 5, ['relais5a', 'relais5b']], [DRUM_DILEMMAS, 'tambour1', 5, ['tambour5a', 'tambour5b']]] as const) {
       const ends = new Set<string>(), met = new Set<string>()
       const walk = (id: string, steps: number) => {
         met.add(id)
