@@ -52,7 +52,7 @@ export const BOX_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'case5a', title: 'La cravate est restée là-haut', img: 'histoires/cravate', followUp: true, once: true,
+    id: 'case5a', title: 'La cravate est restée en haut', img: 'histoires/cravate', followUp: true, once: true,
     text: 'Il a crié dans le premier virage, et ri dans tous les autres. En bas, plus de cravate, un lacet défait, les lunettes de travers. Il a rempli la case dix-sept. Il a dépassé dans la marge.',
     choices: [
       { label: 'Laisser la cravate où elle est', text: 'Elle flotte à un piquet, dans le premier virage. Le lendemain, il y en avait une deuxième. Les gens montent en cravate, maintenant. Ils redescendent sans.', out: { gems: 7, demand: [14, 5], sat: [6, 5] } },

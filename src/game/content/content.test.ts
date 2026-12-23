@@ -396,6 +396,7 @@ describe('décisions', () => {
       const d = dilemmaById(newsId(first))!, start = dilemmaById(first) ?? dilemmaById(first + '1')!
       expect(d.world, first).toEqual(start.world)
       for (const id of ends) expect(dilemmaById(id)!.choices.every((x) => !x.out.then), id).toBe(true)
+      expect(exists(d.img), d.img).toBe(true)
       const words = [d.title, d.text, ...d.choices.flatMap((x) => [x.label, x.text])].join(' ')
       expect(words, first).not.toMatch(/['"]/)
       if (!start.world?.includes('alpes')) expect(words, first).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte/)
@@ -407,6 +408,8 @@ describe('décisions', () => {
     const left = talePathsLeft(s, t)
     s.totalDays++; scheduleDeeds(s); scheduleDeeds(s)
     expect(s.content.followUps).toEqual([{ id: 'nouvelles-case1', day: s.totalDays + 1 }])
+    expect(recall(s, 'nouvelles-case1')).toMatchObject({ title: dilemmaById('case5a')!.title, tale: 'case1', days: NEWS_AFTER })
+    expect(recall(s, 'case5a')).toMatchObject({ tale: undefined, episode: 5 })
     seen['nouvelles-case1'] = s.totalDays + 1
     expect(talePages(s, t).at(-1)!.id).toBe('nouvelles-case1')
     expect([taleDone(s, t), talePathsLeft(s, t)]).toEqual([true, left])
