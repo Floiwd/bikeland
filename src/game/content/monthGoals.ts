@@ -5,11 +5,13 @@ import { ELEMENT_MAX } from '../progress'
 import { expectedRiders, isBuilt, monthIndex } from '../sim'
 import type { GameState } from '../state'
 import { wellTold } from './askers'
+import { CRAFT_TOTAL } from './crafts'
 import { EXCUSES, excusesHeard } from './excuses'
 import { GOAL_DONE } from './headlines'
 import { GROUP_PHOTOS, groupPhotos } from './groupPhoto'
 import { toursDone } from './memoirs'
 import { MORE_MONTHS } from './monthGoals2'
+import { currentPupil, lessonsDone } from './pupils'
 import { REGULARS, chaptersOf } from './regulars'
 import { inTurn } from './returning'
 
@@ -38,6 +40,9 @@ const elementsLeft = (s: GameState) => sum(Object.values(s.pistes).filter((p) =>
 const chapters = (s: GameState) => sum(REGULARS.map((x) => Math.min(chaptersOf(s, x.id), x.chapters.length)))
 const allChapters = sum(REGULARS.map((x) => x.chapters.length))
 const photos = (s: GameState) => sum(Object.keys(GROUP_PHOTOS).map((id) => groupPhotos(s, id)))
+const count = (s: GameState, k: string) => { const v = s.content.counters[k]; return Number.isFinite(v) ? v : 0 }
+const crafts = (s: GameState) => sum(Object.values(CRAFT_TOTAL).map((total) => total(s)))
+const usualDay = (s: GameState) => { const h = s.history.slice(-7); return h.length ? sum(h.map((d) => d.revenue)) / h.length : 0 }
 /** L'ordre compte, la sauvegarde garde un rang : tout nouveau projet va à la fin. */
 export const MONTH_KINDS: Kind[] = [
   { id: 'visiteurs', name: 'Remplir le parc', ask: (n) => `Accueille ${n.toLocaleString('fr-FR')} riders avant la fin du mois`,
@@ -84,6 +89,26 @@ export const MONTH_KINDS: Kind[] = [
     why: ['Il reste un clou vide au mur de l’accueil. Il commence à se vexer.', 'Irma a nettoyé son objectif deux fois. Elle attend un prétexte.'],
     done: ['Le clou tient un cadre. Il se tient plus droit, lui aussi.', 'Tout le monde a les yeux ouverts, sauf un. Il y en a toujours un.'],
     when: (s) => photos(s) > 0 && Object.keys(GROUP_PHOTOS).length * 3 - photos(s) >= 18, goal: () => 2, value: photos },
+  { id: 'bonjour', name: 'Un mot pour chacun', ask: (n) => `Dis bonjour à ${n} riders : touche-les sur la carte`,
+    why: ['Un rider a dit bonjour à une poubelle, faute de mieux. Il faut réagir.', 'Quelqu’un a compté : trois casques sur quatre repartent sans un mot.'],
+    done: ['La poubelle ne reçoit plus de bonjour. Elle le prend assez bien.', 'Tout le monde a eu son mot. Certains en ont redemandé.'],
+    goal: () => 25, value: (s) => count(s, 'saluts') },
+  { id: 'metiers', name: 'Mettre la main à la pâte', ask: (n) => `Réussis ${n} gestes dans les activités du jour (Gestion, onglet Vie)`,
+    why: ['L’équipe a posé un tablier sur ta chaise. Le message est assez clair.', 'Quelqu’un a demandé ce que tu sais faire de tes mains. Bonne question.'],
+    done: ['Le tablier a des taches. L’équipe les regarde avec respect.', 'Tes mains ont répondu. Il a fallu les savonner deux fois.'],
+    when: (s) => (Object.keys(CRAFT_TOTAL) as BuildingId[]).some((b) => isBuilt(s, b)), goal: () => 6, value: crafts },
+  { id: 'recette', name: 'Faire chanter la caisse', ask: (n) => `Encaisse ${n.toLocaleString('fr-FR')} € avant la fin du mois`,
+    why: ['La caisse fait un petit bruit triste quand on l’ouvre. Il y a de l’écho.', 'Le tiroir des pièces de deux euros contient un bouton et une vis.'],
+    done: ['La caisse ferme mal. Il y a trop de monde dedans.', 'Le bouton et la vis ont dû déménager. Ils manquaient de place.'],
+    when: (s) => s.history.length >= 3 && usualDay(s) >= 50, goal: (s, days) => Math.round((usualDay(s) * days) / 50) * 50, value: (s) => s.stats.revenue },
+  { id: 'cours', name: 'Passer le savoir', ask: (n) => `Donne ${n > 1 ? `${n} cours` : 'un cours'} à ton élève (Gestion, onglet Vie)`,
+    why: ['Ton élève a une question. Puis une autre. Puis une sur la première.', 'Un casque attend devant l’école. Il y a quelqu’un dessous, très droit.'],
+    done: ['Ton élève a une réponse. Il en reste assez pour ses parents.', 'Le casque est reparti un peu plus haut qu’à l’arrivée.'],
+    when: (s) => !!currentPupil(s), goal: () => 1, value: lessonsDone },
+  { id: 'decisions', name: 'Trancher', ask: (n) => `Prends ${n > 1 ? `${n} décisions` : 'une décision'} dans une histoire du parc`,
+    why: ['Deux personnes attendent ton avis. Elles attendent chacune le contraire.', 'La phrase « on verra » a été dite onze fois cette semaine.'],
+    done: ['Une personne est ravie. L’autre a trouvé que c’était bien expliqué.', '« On verra » est au repos. On a vu.'],
+    when: (s) => count(s, 'decisions') >= 3, goal: () => 1, value: (s) => count(s, 'decisions') },
 ]
 
 const read = (s: GameState, k: string) => { const v = s.content.counters[k]; return Number.isFinite(v) ? v : -1 }
