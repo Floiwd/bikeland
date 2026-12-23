@@ -380,10 +380,18 @@ const DILEMMA_GAP = 1 // jours de calme entre deux décisions
 const SAGAS = new Set(MOUNTAIN_SAGAS.map((d) => d.id))
 /** Les longues histoires communes : sans ce coup de pouce, on finirait une partie sans en croiser une seule. */
 export const LONG_STORIES = ['marthe1', 'trace1', 'pret1', 'dernier1', 'trou1', 'case1']
-const closeness = (d: Dilemma) => (SAGAS.has(d.id) || FAR_FIRSTS.includes(d.id) ? 20 : LONG_STORIES.includes(d.id) ? 12 : d.world ? 8 : d.element || d.needs ? 4 : 1)
-const pick = (from: Dilemma[]): Dilemma | undefined => {
-  let k = Math.random() * from.reduce((a, d) => a + closeness(d), 0)
-  return from.find((d) => (k -= closeness(d)) < 0) ?? from[from.length - 1]
+/** Celles par lesquelles chaque montagne commence : qui ouvre un deuxième parc n'y retrouve pas d'abord les mêmes personnages. */
+export const FIRST_LONG: Record<WorldId, [string, string]> = { alpes: ['marthe1', 'trace1'], canyon: ['trou1', 'case1'], ile: ['pret1', 'dernier1'] }
+export function closeness(s: GameState, d: Dilemma, world: WorldId = WORLD_ID): number {
+  if (SAGAS.has(d.id) || FAR_FIRSTS.includes(d.id)) return 20
+  if (FIRST_LONG[world].includes(d.id)) return 24
+  // les autres attendent que celles d'ici soient ouvertes
+  if (LONG_STORIES.includes(d.id)) return [1, 5, 12][FIRST_LONG[world].filter((id) => s.content.seen[id] !== undefined).length]
+  return d.world ? 8 : d.element || d.needs ? 4 : 1
+}
+const pick = (s: GameState, from: Dilemma[]): Dilemma | undefined => {
+  let k = Math.random() * from.reduce((a, d) => a + closeness(s, d), 0)
+  return from.find((d) => (k -= closeness(s, d)) < 0) ?? from[from.length - 1]
 }
 /** Groupes fidèles, gérants, exploits, voyages, parcs et saisons à thème : rien ne presse, un jour de plus ne change rien. */
 const canWait = (d: Dilemma) => !!(d.group || d.staff || d.deed || d.trip || d.parks || d.theme)
@@ -408,7 +416,7 @@ export function planDilemma(s: GameState) {
   }
   const list = DILEMMAS.filter((d) => eligible(s, d))
   // après une demande qui pouvait attendre, une histoire du parc passe d'abord : sinon elles n'arrivent presque jamais
-  const story = c.counters['decision-attente'] === 1 ? pick(list.filter((d) => !d.priority && c.seen[d.id] === undefined)) : undefined
+  const story = c.counters['decision-attente'] === 1 ? pick(s, list.filter((d) => !d.priority && c.seen[d.id] === undefined)) : undefined
   // après un nouveau parc, la demande d'un gérant attend que son bâtiment soit reconstruit
   const due = c.followUps.find((f) => {
     const d = dilemmaById(f.id)
@@ -420,7 +428,7 @@ export function planDilemma(s: GameState) {
     const first = list.filter((d) => d.priority && !(story && canWait(d)))
     // les histoires jamais vues passent avant celles qui se répètent
     const fresh = list.filter((d) => c.seen[d.id] === undefined)
-    id = first.length ? pick(first)?.id : (story ?? pick(fresh.length ? fresh : list))?.id
+    id = first.length ? pick(s, first)?.id : (story ?? pick(s, fresh.length ? fresh : list))?.id
   }
   if (!id || !dilemmaById(id)) return
   c.counters['decision-attente'] = canWait(dilemmaById(id)!) ? 1 : 0
