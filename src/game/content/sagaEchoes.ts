@@ -132,7 +132,7 @@ export const SAGAS: Saga[] = [
   ], reviews: [
     { stars: 5, text: 'Arrivé bon dernier. Trois cents personnes m’attendaient. À mon mariage, ils étaient quarante.' },
     { stars: 5, text: 'Un monsieur fluo m’a rendu mon gant, mon bouchon et ma bonne humeur. Il notait tout dans un carnet.' },
-  ], une: { title: 'Honoré, le dernier que l’on attend', img: 'histoires/retro', lead: 'Notre journaliste sportif a rangé son chronomètre et sorti un calendrier. Il écrit que c’était sa plus belle course, et qu’il en a raté le dîner.' } },
+  ], une: { title: 'Honoré, le dernier que l’on attend', img: 'histoires/honore', lead: 'Notre journaliste sportif a rangé son chronomètre et sorti un calendrier. Il écrit que c’était sa plus belle course, et qu’il en a raté le dîner.' } },
   { id: 'margaux', when: (s) => (s.content.counters['margaux:numero'] ?? 0) >= 2, talk: [
     'Une petite avec un carnet m’a demandé si j’étais content. J’ai dit oui. Elle a écrit « à vérifier ».',
     'J’ai eu quatre sur dix en atterrissage. Elle m’a dit que c’était un bon début.',
@@ -140,7 +140,7 @@ export const SAGAS: Saga[] = [
   ], reviews: [
     { stars: 5, text: 'Contrôlé par une inspectrice de la taille de ma roue avant. Contrôle réussi. J’ai le tampon sur la main.' },
     { stars: 4, text: 'Une enfant m’a noté sept sur dix en politesse. J’ai demandé une deuxième chance. Elle est très juste.' },
-  ], une: { title: 'Notre journal noté par Margaux : peut mieux faire', img: 'histoires/fillette', lead: 'L’inspectrice des bosses a relu notre dernier numéro au crayon rouge. Elle juge les mots croisés solides, et le rédacteur en chef un peu bavard.' } },
+  ], une: { title: 'Notre journal noté par Margaux : peut mieux faire', img: 'histoires/margaux', lead: 'L’inspectrice des bosses a relu notre dernier numéro au crayon rouge. Elle juge les mots croisés solides, et le rédacteur en chef un peu bavard.' } },
   { id: 'praline', when: (s) => s.content.seen.file5a !== undefined || s.content.seen.file5b !== undefined, talk: [
     'J’étais assis à côté de Praline dans la navette. Elle m’a laissé la fenêtre.',
     'Théophile m’a montré le toit d’en face. Il en parle comme d’un vieil ami.',
@@ -148,7 +148,7 @@ export const SAGAS: Saga[] = [
   ], reviews: [
     { stars: 5, text: 'La dame devant nous dans la file avait quatre pattes. Très correcte. Elle avait son forfait.' },
     { stars: 5, text: 'Théophile nous a raconté son alpage. On a raté trois descentes, et on n’en regrette aucune.' },
-  ], une: { title: 'Elle prend la navette chaque matin, et elle a ses raisons', img: 'histoires/vache', lead: 'Notre reporter a voyagé à côté de Praline. Elle n’a fait aucune déclaration. Elle a tout de même mangé le carnet.' } },
+  ], une: { title: 'Elle prend la navette chaque matin, et elle a ses raisons', img: 'histoires/navette47', lead: 'Notre reporter a voyagé à côté de Praline. Elle n’a fait aucune déclaration. Elle a tout de même mangé le carnet.' } },
   { id: 'opal', when: (s) => s.content.seen.reponse5a !== undefined || s.content.seen.reponse5b !== undefined, talk: [
     'J’ai crié « ohé ». Opal m’a demandé si j’avais mangé.',
     'Chez moi aussi, il y a un écho. Il n’a aucune conversation.',
@@ -156,7 +156,7 @@ export const SAGAS: Saga[] = [
   ], reviews: [
     { stars: 5, text: 'J’ai crié au bord du vide, et le vide m’a donné la recette de sa tarte. Je reviendrai avec un carnet.' },
     { stars: 5, text: 'Une dame de quatre-vingt-quatre ans m’a félicité depuis l’autre bord. J’ai refait la piste exprès.' },
-  ], une: { title: 'Le canyon a répondu, et il s’appelle Opal', img: 'histoires/falaise', lead: 'Notre reporter a crié ses questions pendant une heure. Les réponses étaient claires, polies, et souvent plus courtes que les questions.' } },
+  ], une: { title: 'Le canyon a répondu, et il s’appelle Opal', img: 'histoires/opal', lead: 'Notre reporter a crié ses questions pendant une heure. Les réponses étaient claires, polies, et souvent plus courtes que les questions.' } },
   { id: 'ilot', when: (s) => s.content.seen.ilot5a !== undefined || s.content.seen.ilot5b !== undefined, talk: [
     'Heiata et Rosalie m’ont doublé. Elles se tenaient la main.',
     'Ma mère a soixante-huit ans. Elle vient de me demander comment on freine.',

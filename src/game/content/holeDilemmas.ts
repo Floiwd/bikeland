@@ -36,7 +36,7 @@ export const HOLE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'trou3', title: 'Félix, huit ans, pressé', img: 'histoires/peur', followUp: true, once: true,
+    id: 'trou3', title: 'Félix, huit ans, pressé', img: 'histoires/felix', followUp: true, once: true,
     text: 'Il est assis au bord, les pieds dans le vide. Sa meilleure amie a déménagé de l’autre côté de la Terre. Il a regardé sur le globe : « C’est tout droit. »',
     choices: [
       { label: 'Descendre dans le trou et creuser avec lui', text: 'Une heure, quarante centimètres, trois vers de terre très surpris. Il a fait le calcul : à ce rythme, il aura fini avant la retraite.', out: { sat: [5, 4], then: ['trou4', 5] } },
@@ -52,7 +52,7 @@ export const HOLE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'trou5a', title: 'L’autre côté', img: 'histoires/virage', followUp: true, once: true,
+    id: 'trou5a', title: 'L’autre côté', img: 'histoires/tunnel', followUp: true, once: true,
     text: 'Le passage ouvre ce matin. Au-dessus de l’entrée, Félix a peint : « L’autre côté de la Terre, 6 mètres. » Un appareil est posé à la sortie, avec un visage dedans. Elle est debout en pleine nuit pour voir ça.',
     choices: [
       { label: 'Le laisser passer le premier', text: 'Il a roulé six mètres dans le noir. À la sortie, elle a crié « tu y es ! ». Personne n’a rien ajouté pendant un bon moment.', out: { gems: 7, sat: [7, 6], rep: 3 } },

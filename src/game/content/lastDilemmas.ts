@@ -3,7 +3,7 @@ import type { Dilemma } from './dilemmas'
 
 export const LAST_DILEMMAS: Dilemma[] = [
   {
-    id: 'dernier1', title: 'Le meilleur des derniers', img: 'histoires/retro', once: true, level: 5, when: (s) => (s.content.counters.races ?? 0) >= 2,
+    id: 'dernier1', title: 'Le meilleur des derniers', img: 'histoires/honore', once: true, level: 5, when: (s) => (s.content.counters.races ?? 0) >= 2,
     text: 'Honoré, soixante ans, combinaison fluo, finit dernier de toutes tes courses. Pas de peu : de vingt minutes. À la dernière, la moitié du public est restée jusqu’au soir pour l’applaudir.',
     choices: [
       { label: 'Lui proposer un entraînement', cost: 0.03, text: 'Il a accepté, puis il a demandé si c’était obligatoire d’aller plus vite. On a dit « un peu ».', out: { rep: 2, then: ['dernier2a', 3] } },
@@ -60,7 +60,7 @@ export const LAST_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'dernier5b', title: 'Deux heures et quart', img: 'histoires/bougies', followUp: true, once: true,
+    id: 'dernier5b', title: 'Deux heures et quart', img: 'histoires/lampes', followUp: true, once: true,
     text: 'La nuit tombe, et Honoré n’est toujours pas là. Personne n’est parti. Les riders ont posé leurs lampes le long de la piste, une tous les dix mètres, jusqu’en bas.',
     choices: [
       { label: 'Arrêter le chrono', text: 'Il est arrivé tout doucement, en saluant chaque lampe. Il avait un concurrent blessé au genou sur le porte-bagages. Le temps officiel dit : « Le temps qu’il fallait. »', out: { gems: 7, sat: [6, 6], rep: 4 } },

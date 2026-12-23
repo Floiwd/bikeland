@@ -65,7 +65,7 @@ export function writeReport(s: GameState) {
   c[KEY + 'jour'] = s.totalDays
   const first = reportsDone(s) === 1 && s.content.seen[FIRST_DILEMMA] === undefined
   s.news.push({
-    title: first ? 'Une inspectrice de neuf ans' : `Bulletin n° ${reportsDone(s)} de Margaux`, img: 'histoires/fillette', minor: !first,
+    title: first ? 'Une inspectrice de neuf ans' : `Bulletin n° ${reportsDone(s)} de Margaux`, img: 'histoires/margaux', minor: !first,
     text: first ? 'Margaux a descendu ta piste la toute première. Depuis, elle s’est nommée inspectrice des bosses. Son bulletin t’attend dans Gestion, onglet Vie.' : `« ${report(s)!.verdict} » Les notes sont dans Gestion, onglet Vie.`,
   })
 }
