@@ -106,7 +106,8 @@ import { ring } from './content/raceLive'
 import { sponsorPro } from './content/races'
 import { STARS, starDef } from './events'
 import { resolveDilemma, type Resolution } from './content/dilemmas'
-import { BUILDINGS, EVENTS, PISTES, WORLD_ID, levelOf } from './data'
+import { BUILDINGS, EVENTS, LOTS, PISTES, WORLD_ID, levelOf } from './data'
+import { suits } from './spots'
 import { fr } from '../ui/content/text'
 import { haptic } from '../ui/haptics'
 import { setNight, sfx } from '../ui/audio'
@@ -865,6 +866,11 @@ export class Engine {
   hireManager(b: BuildingId) { if (this.apply(sim.hireManager(this.state, b), 'Gérant engagé : il récolte pour toi')) introduce(this.state, b) }
   signContract(kind: ContractKind) { this.apply(signContract(this.state, kind), gesture('contrat')) }
   acceptBooking(id: number) { this.apply(acceptBooking(this.state, id), gesture('groupe')) }
+  moveBuilding(b: BuildingId, lotId: string) {
+    const to = LOTS.find((l) => l.id === lotId)
+    if (!this.apply(sim.moveBuilding(this.state, b, lotId), suits(b, lotId) ? 'Bien placé ! +40 % sur ce terrain' : 'Bâtiment déménagé')) return
+    if (to) this.focusOn(to.x, to.y)
+  }
   storeBuilding(b: BuildingId) { if (this.apply(sim.storeBuilding(this.state, b), 'Bâtiment rangé : reconstruis-le où tu veux, ses améliorations sont gardées')) this.select(null) }
   trainManager(b: BuildingId) { if (this.applyTraining(b)) introduce(this.state, b) }
   /** Le compte rendu dépend du niveau atteint : il s'écrit après l'achat. */

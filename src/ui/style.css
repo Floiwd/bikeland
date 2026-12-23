@@ -389,3 +389,8 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 .page-btn .chev.left { transform: translateX(2px) rotate(135deg); } .page-btn .chev.right { transform: translateX(-2px) rotate(-45deg); }
 .page-count { margin: 0; text-align: center; font-weight: 600; }
 .pager .combos { margin: 0; justify-content: center; }
+/* atout d'un terrain */
+.trait { margin: 8px 0 12px; padding: 9px 12px; border-radius: 12px; background: #fff6dc; border: 2px solid #e2c48f; font-size: 14px; line-height: 1.4; }
+.trait b { display: block; font-size: 15px; } .trait-name { display: block; font-size: 13px; font-weight: 600; color: var(--green-text); }
+.spot-gain { margin: 8px 0; font-size: 14px; line-height: 1.4; }
+.ideal { position: absolute; top: -8px; left: -4px; background: var(--green-text); color: #fff; font-style: normal; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
