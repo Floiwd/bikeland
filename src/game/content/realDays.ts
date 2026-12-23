@@ -1,6 +1,7 @@
 // Les riders savent aussi l'heure et le jour qu'il est de ton côté de l'écran.
 import { from, shuffled } from './crowdLines'
 import { holidayOf } from './holidays'
+import { MONTH_LINES } from './realMonths'
 
 export const REAL_LINES = {
   matin: [
@@ -96,7 +97,7 @@ export function realTalk(now: Date): string[] {
   if (w === 5) return REAL_LINES.vendredi
   if (w === 0 || w === 6) return REAL_LINES.weekend
   if (h >= 12 && h < 14) return REAL_LINES.midi
-  return h >= 18 ? REAL_LINES.soir : []
+  return h >= 18 ? REAL_LINES.soir : MONTH_LINES[m - 1]
 }
 /** Un rider sur six commence par là. */
 export function realLine(r: { id: number }, now: Date): string | null {

@@ -195,6 +195,7 @@ import { lastTrip, BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, aw
 import { MORE_AHEAD } from './ahead2'
 import { LAST_AHEAD } from './ahead3'
 import { REAL_LINES, realLine, realTalk } from './realDays'
+import { MONTH_LINES } from './realMonths'
 import { MORE_SEEN, MORE_THEME, PARK_TALK, say } from './parkTalk'
 import { AHEAD, PLACE, SEEN, THEME } from './riderLines'
 import { FEATS, FEAT_GEMS, NOTARY, notaryNote, announce, attempt, checkFeat, featRank, featsOpen } from './feats'
@@ -4104,14 +4105,15 @@ describe('les riders connaissent la vraie date', () => {
     expect(at(2027, 3, 13, 10)).toBe(REAL_LINES.weekend)
     expect(at(2027, 3, 9, 12)).toBe(REAL_LINES.midi)
     expect(at(2027, 3, 9, 19)).toBe(REAL_LINES.soir)
-    expect(at(2027, 3, 9, 15)).toEqual([])
+    expect(at(2027, 3, 9, 15)).toBe(MONTH_LINES[2])
+    expect(MONTH_LINES.map((l) => l.length)).toEqual(Array(12).fill(4))
   })
   it('un rider sur six, et toutes les phrases s’entendent', () => {
     const now = new Date(2026, 11, 24, 10)
     const said = Array.from({ length: 3000 }, (_, id) => realLine({ id }, now)).filter(Boolean)
     expect(said.length / 3000).toBeGreaterThan(0.12); expect(said.length / 3000).toBeLessThan(0.22)
     expect(new Set(said).size).toBe(REAL_LINES.noel.length)
-    const all = Object.values(REAL_LINES).flat()
+    const all = [...Object.values(REAL_LINES), ...MONTH_LINES].flat()
     expect(new Set(all).size).toBe(all.length)
     for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(115); expect(t).not.toMatch(/['"]|sapin|vache|neige/) }
     for (const h of HOLIDAYS) expect(h.name.length, h.name).toBeLessThanOrEqual(50)
