@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Engine } from '../../game/engine'
 import { BUILDINGS } from '../../game/data'
-import { PARCELS, santaDone, santaNext, santaOut, suspects, type Unwrapped } from '../../game/content/secretSanta'
+import { PARCELS, parcelImg, santaDone, santaNext, santaOut, suspects, type Unwrapped } from '../../game/content/secretSanta'
 import { STAFF } from '../../game/content/staff'
 import { Modal } from '../common/Modal'
 import { haptic } from '../haptics'
@@ -26,7 +26,7 @@ export function SecretSanta({ engine: e }: { engine: Engine }) {
       <h3>Le Père Noël secret</h3>
       <ul>
         <li className={next < 0 ? 'done' : ''}>
-          <img src={contentImg('noel/ouvert')} alt="" />
+          <img src={contentImg('noel/hotte')} alt="" />
           <span><b>L’équipe a tiré au sort</b><small>{fr(text)}</small></span>
           {next >= 0 && <button className="btn gold" aria-label="Deviner : le Père Noël secret" onClick={() => { haptic('light'); setAt(next) }}>Deviner</button>}
         </li>
@@ -41,7 +41,7 @@ export function SecretSanta({ engine: e }: { engine: Engine }) {
         </Modal>
       ) : (
         <Modal key={'paquet' + at} label="Un paquet à deviner" className="story" onClose={close}>
-          <img className="story-img" src={contentImg('noel/ouvert')} alt="" />
+          <img className="story-img" src={contentImg(parcelImg(at))} alt="" />
           <h2>{fr(`Un paquet pour ${p.to}`)}</h2>
           <p>{fr(p.label)}</p>
           <p className="muted">Qui l’a offert ?</p>
