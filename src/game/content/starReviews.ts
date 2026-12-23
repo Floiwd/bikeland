@@ -124,6 +124,19 @@ export const VOICES: Record<string, Voice> = {
   },
 }
 
+const ARRIVED = 'star:arrivee', TIRED = 'star:usee:'
+const WORN = 50
+/** Une star juge les pistes comme elle les trouve en arrivant : le soir, même la mieux soignée a porté des centaines de riders. */
+export function starLooks(s: GameState) {
+  s.content.counters[ARRIVED] = s.totalDays
+  PISTES.forEach((p, i) => { if (s.pistes[p.id].cond < WORN) s.content.counters[TIRED + i] = s.totalDays })
+}
+/** Usée pour elle : usée à son arrivée, et toujours pas réparée quand elle repart. */
+const wornFor = (s: GameState, id: string) => {
+  const c = s.content.counters
+  return s.pistes[id].cond < WORN && (c[ARRIVED] !== s.totalDays || c[TIRED + PISTES.findIndex((p) => p.id === id)] === s.totalDays)
+}
+
 export function starReview(s: GameState, star: string, rnd: () => number = Math.random): { text: string; good: boolean; worn?: string } {
   const id = VOICES[star] ? star : 'star1', v = VOICES[id], more = MORE_VOICES[id], last = s.stars[id]?.review
   const visits = (id: string) => Math.max(0, Math.floor(s.stars[id]?.visits ?? 0) || 0), turn = visits(id)
@@ -138,9 +151,9 @@ export function starReview(s: GameState, star: string, rnd: () => number = Math.
   const round = Object.keys(s.stars).reduce((n, x) => n + visits(x), 0)
   const turns = near.map((_, i) => near[(round + i) % near.length])
   const best = turns.find((p) => !last?.includes(p.name)) ?? turns[0] ?? open[0]
-  const worst = open.reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a), open[0])
+  const worst = open.filter((p) => wornFor(s, p.id)).sort((a, b) => s.pistes[a.id].cond - s.pistes[b.id].cond)[0]
   const fun = pisteFun(s, best.id)
-  if (s.pistes[worst.id].cond < 50) return { text: pick(v.worn, more.worn, worst.name), good: false, worn: worst.id }
+  if (worst) return { text: pick(v.worn, more.worn, worst.name), good: false, worn: worst.id }
   if (fun < PLEASANT) return { text: pick(v.meh, [more.meh], best.name), good: false }
   const combos = pisteCombos(s, best.id).filter((c) => c.at !== undefined && !c.name.startsWith('Rythme')).sort((a, b) => b.bonus - a.bonus)
   if (combos.length && rnd() < 0.35) return { text: pick(v.combo, STAR_COMBOS[id], best.name, combos[turn % combos.length].name), good: true }

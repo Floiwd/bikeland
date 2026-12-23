@@ -44,7 +44,7 @@ import { LAST_DARES } from './dares3'
 import { MORE_CALLS } from './coach2'
 import { MADE_UP } from './madeUp'
 import { groupWoe } from '../woes'
-import { SECOND_LOOKS, openLook, tickLooks } from './secondLook'
+import { SECOND_LOOKS, noteRepair, openLook, tickLooks } from './secondLook'
 import { PARDONS, tickPardons } from './pardons'
 import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
@@ -244,7 +244,7 @@ import { NOTES, absenceNote } from './absence'
 import { STAFF_DILEMMAS, STAFF_LEVEL, staffVisits } from './staffDilemmas'
 import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
 import { ELEMENT_MAX, GEM_PERKS, MANAGER_MAX, TALENTS, TROPHIES } from '../progress'
-import { VOICES, starReview } from './starReviews'
+import { VOICES, starLooks, starReview } from './starReviews'
 import { MORE_VOICES } from './starReviews2'
 import { MILESTONES, MILESTONES_OF, checkMilestones, milestoneImg } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
@@ -1386,6 +1386,22 @@ describe('avis des stars et visiteurs mémorables', () => {
     s.totalDays = 16; tickLooks(s)
     s.pistes.lac.cond = 100; tickLooks(s)
     expect(s.news.length).toBe(1)
+  })
+  it('une star juge les pistes comme elle les a trouvées, et une réparation faite après son avis suffit', () => {
+    const s = newGame()
+    s.totalDays = 10; starLooks(s) // tout est en état à son arrivée
+    s.pistes.lac.cond = 20 // une journée de foule plus tard
+    expect(starReview(s, 'star1').worn).toBeUndefined()
+    s.totalDays = 11; starLooks(s)
+    expect(starReview(s, 'star1').worn).toBe('lac')
+    s.pistes.lac.cond = 100 // réparée pendant sa visite
+    expect(starReview(s, 'star1').worn).toBeUndefined()
+    // une réparation d'avant l'avis ne compte pas, une réparation d'après compte même si la piste s'use de nouveau
+    s.pistes.lac.cond = 20; s.reputation = 50
+    noteRepair(s, 'lac'); openLook(s, 'star1', 'lac'); s.totalDays = 12; tickLooks(s)
+    expect(s.reputation).toBe(50)
+    noteRepair(s, 'lac'); s.totalDays = 13; tickLooks(s); tickLooks(s)
+    expect([s.reputation, s.news.length]).toEqual([53, 1])
   })
   it('un pari perdu se fait pardonner par une belle journée, sans jamais rapporter plus que la perte', () => {
     const costly = DILEMMAS.filter((d) => d.choices.some((c) => (c.risk?.out.rep ?? 0) < 0)).map((d) => d.id)
