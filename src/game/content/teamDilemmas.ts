@@ -59,7 +59,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
   },
   // --- après un nouveau parc ---
   {
-    id: 'ancien-parc', title: 'Une lettre de l’ancien parc', img: 'histoires/carnet', once: true, priority: true, parks: 1,
+    id: 'ancien-parc', title: 'Une lettre de l’ancien parc', img: 'histoires/lettre', once: true, priority: true, parks: 1,
     text: 'L’équipe qui a repris ton premier parc t’écrit. Tout va bien, mais personne n’ose toucher à ton virage préféré sans ton accord.',
     choices: [
       { label: 'Aller leur montrer', cost: 0.1, text: 'Tu passes la journée là-bas, une pelle à la main. Au retour, une dizaine de riders t’ont suivi.', out: { demand: [14, 5], sat: [2, 3] } },

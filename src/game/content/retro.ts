@@ -40,7 +40,7 @@ function year(s: GameState, now: Date) {
 
 /** Le portrait de la direction : ce qui a pris le plus de place dans ses journées. Le premier sert quand rien ne se détache. */
 export const PORTRAITS: { id: string; big: string; text: string; img: string; share: (s: GameState) => number }[] = [
-  { id: 'tete', big: 'La main sur le carnet', img: 'histoires/carnet', share: (s) => num(s, 'decisions') / 90,
+  { id: 'tete', big: 'La main sur le carnet', img: 'histoires/pageblanche', share: (s) => num(s, 'decisions') / 90,
     text: 'On t’a demandé ton avis sur tout : une cloche, un troll, une moustache. Tu as répondu, à chaque fois. Le parc te ressemble un peu plus que prévu.' },
   { id: 'betes', big: 'L’œil dans les buissons', img: 'histoires/camoufle', share: (s) => species(s).length / ANIMALS.length,
     text: 'Tu as photographié tout ce qui a des poils, des plumes ou des doutes. Au printemps, on t’a vu saluer un caillou. Il ressemblait beaucoup à quelqu’un.' },
@@ -48,7 +48,7 @@ export const PORTRAITS: { id: string; big: string; text: string; img: string; sh
     text: 'Il aime tout le monde. Mais quand il entend tes pas, il se lève avant de savoir pourquoi. On n’a pas trouvé de plus beau diplôme.' },
   { id: 'enquete', big: 'Un coup d’avance sur la moustache', img: 'histoires/moustache', share: (s) => casesSolved(s) / CASES.length,
     text: 'Hippolyte prend des notes quand tu parles. Il appelle cela « comparer les méthodes ». Il souligne beaucoup.' },
-  { id: 'oreille', big: 'L’oreille du parc', img: 'histoires/habitues', share: (s) => REGULARS.reduce((n, r) => n + chaptersOf(s, r.id), 0) / (REGULARS.length * 5),
+  { id: 'oreille', big: 'L’oreille du parc', img: 'histoires/terrasse', share: (s) => REGULARS.reduce((n, r) => n + chaptersOf(s, r.id), 0) / (REGULARS.length * 5),
     text: 'Les gens s’arrêtent pour te raconter la suite. Tu te souviens des prénoms, des gâteaux et des genoux qui craquent.' },
   { id: 'roue', big: 'La direction qui sent la terre', img: 'histoires/terre', share: (s) => (wheelRuns(s) + descents(s)) / 60,
     text: 'Le bureau te cherche, la piste t’a trouvé une place. Tu connais chaque virage par son bruit. Les dossiers ont un peu de boue, eux aussi.' },

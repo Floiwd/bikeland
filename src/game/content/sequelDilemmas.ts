@@ -35,7 +35,7 @@ export const SEQUEL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'puits2', title: 'Une lettre au fond du puits', img: 'histoires/carnet', followUp: true, once: true, world: ['canyon'],
+    id: 'puits2', title: 'Une lettre au fond du puits', img: 'histoires/lettre', followUp: true, once: true, world: ['canyon'],
     text: 'En nettoyant le puits, l’équipe remonte une boîte en fer. Dedans, une lettre de 1889 : « À celui qui trouvera ceci : l’eau est bonne, mais méfie-toi du coyote. »',
     choices: [
       { label: 'Répondre par une autre lettre', text: 'Tout le parc signe. On remet la boîte au fond, pour quelqu’un, dans cent ans. On prévient aussi pour le coyote.', out: { rep: 6, sat: [4, 5] } },

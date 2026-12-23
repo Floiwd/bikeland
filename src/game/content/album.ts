@@ -260,7 +260,7 @@ export const ALBUM: AlbumPage[] = [
   {
     id: 'ciel', name: 'Carnet du ciel', found: (s, k) => skyFound(s, k),
     note: 'Tous les trois jours, à l’observatoire, Aïssatou te confie une constellation à retrouver. Ces étoiles existent vraiment, à la même place.',
-    items: CONSTELLATIONS.map((c) => ({ key: c.id, name: c.name, img: 'histoires/telescope', hint: 'Une séance à l’observatoire', back: c.tale, sky: c.id })),
+    items: CONSTELLATIONS.map((c) => ({ key: c.id, name: c.name, img: 'histoires/nuitclaire', hint: 'Une séance à l’observatoire', back: c.tale, sky: c.id })),
   },
   {
     id: 'cris', name: 'Le cahier des cris', found: (s, key) => { const [id, at] = key.split(':'); return bestOf(s, id) >= Number(at) },

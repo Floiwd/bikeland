@@ -103,7 +103,7 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'observatoire-comete', title: 'Une comète sans nom', img: 'histoires/telescope', needs: 'observatoire', once: true,
+    id: 'observatoire-comete', title: 'Une comète sans nom', img: 'histoires/nuitclaire', needs: 'observatoire', once: true,
     text: 'Une petite tache floue bouge un peu chaque nuit dans le télescope. Aïssatou a vérifié onze fois : personne ne l’a encore signalée. Il faut lui trouver un nom.',
     choices: [
       { label: 'Lui donner le nom du parc', text: 'L’union des astronomes a accepté. Elle repassera dans quatre cent douze ans. Il faudra garder les pistes en état.', out: { rep: 8, demand: [18, 6], then: ['comete2', 30] } },

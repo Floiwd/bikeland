@@ -69,7 +69,7 @@ export const STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Leur ouvrir la piste pour eux seuls', text: 'Une piste, deux vélos, et toute l’équipe cachée dans les buissons pour applaudir. L’un des buissons a éternué.', out: { rep: 5, sat: [4, 5] } },
     ],
   }),
-  ask('observatoire', 'telescope', {
+  ask('observatoire', 'nuitclaire', {
     title: 'Le ciel d’Aïssatou',
     text: 'Dans son ancien quartier, les enfants ne voient toujours que la Lune. Aïssatou voudrait en inviter une classe entière, une nuit, et elle a déjà compté les couvertures.',
     choices: [
