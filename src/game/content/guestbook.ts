@@ -13,9 +13,11 @@ import { freshParty } from './festival'
 import { guideReport } from './guide'
 import { graduated } from './pupils'
 import { cluesFound, secondClues, treasureDone } from './treasure'
+import { goodTrails } from './goodTrails'
 import { inTurn } from './returning'
 import { EVENT_REVIEWS, RACE_CROWD, raceToday } from './raceTalk'
 import { MORE_REVIEWS } from './reviews2'
+import { LOCAL_REVIEWS_AGAIN, REVIEWS_AGAIN } from './reviews3'
 import { count } from './state'
 import { hasSouvenir, souvenirCount } from './souvenirs'
 import { eventDef, fairPrice, isBuilt, pisteCombos, pisteFun } from '../sim'
@@ -26,7 +28,8 @@ interface Template { id: string; stars: number; text: string | ((s: GameState) =
 const NAMES = ['Camille, 34 ans', 'Hugo, 12 ans', 'Bernard, 66 ans', 'Sarah et Tom', 'Nadia, 41 ans', 'La famille Roche', 'Enzo, 19 ans', 'Mireille, 58 ans', 'Karim, 29 ans', 'Les cousins Vasseur', 'Agathe, 23 ans', 'Paul, 47 ans', 'Ingrid, 37 ans', 'Louis, 8 ans et demi', 'Fatou, 31 ans', 'Le club de Vif', 'Marco, 52 ans', 'Chloé, 16 ans', 'Yves, 70 ans', 'Priya, 27 ans', 'Odile, 80 ans', 'Les trois Julien', 'Samira, 38 ans', 'Kenji, 25 ans', 'Mamie Jo', 'Basile, 10 ans', 'Ana et Luís', 'Un groupe de facteurs', 'Rosa, 45 ans', 'Tim, 14 ans', 'Yvonne et Maurice', 'Anouk, 15 ans', 'Le club de belote', 'Farid, 38 ans', 'Domitille, 27 ans', 'Papa de Malo', 'Gaston, 72 ans', 'Les sœurs Pham', 'Ulysse, 9 ans', 'Brigitte, 63 ans', 'Oumar, 25 ans', 'Une maîtresse épuisée']
 
 const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
-const best = (s: GameState) => open(s).reduce((a, p) => (pisteFun(s, p.id) > pisteFun(s, a.id) ? p : a), open(s)[0])
+/** La piste dont on parle : les bonnes pistes à tour de rôle, une par jour (voir `goodTrails`). */
+const best = (s: GameState) => inTurn(goodTrails(s), s.totalDays)
 const worst = (s: GameState) => open(s).reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a), open(s)[0])
 const element = (s: GameState, id: string) => open(s).some((p) => s.pistes[p.id].slots.includes(id))
 /** La décision a été prise. */
@@ -211,13 +214,13 @@ const T: Template[] = [
 export const REVIEW_TEMPLATES = T
 /** Un avis qui revient change de mots : trois versions, à tour de rôle. */
 export function reviewText(s: GameState, t: Template, times: number): string {
-  const x = inTurn([null, ...(MORE_REVIEWS[t.id] ?? [])], times)
+  const x = inTurn([null, ...(MORE_REVIEWS[t.id] ?? REVIEWS_AGAIN[t.id] ?? LOCAL_REVIEWS_AGAIN[t.id] ?? [])], times)
   if (x === null) return typeof t.text === 'string' ? t.text : t.text(s)
   return x.replace('{x}', t.id === 'worn' ? worst(s).name : t.id === 'pricey' || t.id === 'cheap' ? `${s.price} €` : best(s).name)
 }
 const seenTimes = (s: GameState, id: string) => { const n = s.content.counters['avis-vu:' + id]; return Number.isFinite(n) && n > 0 ? n : 0 }
-/** Un bon avis déjà lu pèse moins ; un reproche garde son poids, il aide à savoir quoi améliorer. */
-const pull = (s: GameState, t: Template) => (t.weight ?? 1) / (t.stars >= 4 ? 1 + seenTimes(s, t.id) : 1)
+/** Un bon avis déjà lu pèse moins ; un reproche garde son poids, il aide à savoir quoi améliorer (la foule n'en est pas un). */
+const pull = (s: GameState, t: Template) => (t.weight ?? 1) / (t.stars >= 4 || t.id === 'crowd' ? 1 + seenTimes(s, t.id) : 1)
 const KEEP = 12
 
 /** Ajoute les avis du soir (appelé à la fermeture). */

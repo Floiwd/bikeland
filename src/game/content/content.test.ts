@@ -276,6 +276,8 @@ import { ALL_OBJECTIVES, OBJECTIVES } from '../objectives'
 import { DAILIES, checkDaily } from '../daily'
 import { SCENES as PHOTO_SCENES } from './photos'
 import { MEN, WORRIED, benchFaces } from './benchFaces'
+import { LOCAL_REVIEWS_AGAIN, REVIEWS_AGAIN } from './reviews3'
+import { goodTrails } from './goodTrails'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -739,17 +741,28 @@ describe('livre d’or et chroniques', () => {
     expect(s.content.guestbook.length).toBeLessThanOrEqual(12)
   })
   it('un avis qui revient a trois versions, et ce qui a été lu laisse la place au reste', () => {
-    const flat = Object.values(MORE_REVIEWS).flat(), s = newGame()
+    const again = { ...MORE_REVIEWS, ...REVIEWS_AGAIN }, flat = Object.values({ ...again, ...LOCAL_REVIEWS_AGAIN }).flat(), s = newGame()
+    s.pistes.lac.slots = ['bosses', 'table', 'virage', 'bosses']
     expect(new Set(flat).size).toBe(flat.length)
     for (const t of flat) { expect(t.length, t).toBeLessThanOrEqual(130); expect(t).not.toMatch(/['"]/) }
-    for (const id of Object.keys(MORE_REVIEWS)) {
+    for (const id of Object.keys(again)) {
       const t = REVIEW_TEMPLATES.find((x) => x.id === id)!
       expect(t, id).toBeTruthy()
       const told = [0, 1, 2, 3].map((n) => reviewText(s, t, n))
       expect(new Set(told).size, id).toBe(3)
       expect(told.join(' '), id).not.toMatch(/undefined|[{}]/)
     }
-    for (const t of REVIEW_TEMPLATES.filter((x) => x.id.startsWith('plain'))) expect(MORE_REVIEWS[t.id], t.id).toBeTruthy()
+    for (const t of REVIEW_TEMPLATES) expect(t.id === 'event' || t.id.startsWith('jour-') || !!again[t.id], t.id).toBe(true) // tout avis a ses trois versions
+    expect(Object.keys(MORE_REVIEWS).filter((id) => REVIEWS_AGAIN[id])).toEqual([])
+  })
+  it('le livre d’or et la gazette parlent des bonnes pistes à tour de rôle', () => {
+    const s = newGame(), open = ['myrtilles', 'lac'], dream = REVIEW_TEMPLATES.find((x) => x.id === 'dream')!
+    for (const id of open) { s.pistes[id].open = true; s.pistes[id].cond = 100; s.pistes[id].slots = ['bosses', 'table', 'virage', 'bosses'] }
+    expect(goodTrails(s).map((p) => p.id).sort()).toEqual([...open].sort())
+    const told = new Set([0, 1, 2, 3].map((d) => { s.totalDays = d; return reviewText(s, dream, 0) }))
+    expect(told.size).toBe(2)
+    s.pistes.lac.slots = [null, null, null, null]
+    expect(goodTrails(s).map((p) => p.id)).toEqual(['myrtilles'])
   })
   it('le public d’un jour de course parle du format couru, et l’écrit le soir', () => {
     expect(Object.keys(RACE_CROWD).sort()).toEqual(FORMATS.map((f) => f.id).sort())
