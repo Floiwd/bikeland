@@ -303,6 +303,7 @@ import { DAY_WORDS } from './dayWordsHere'
 import { SEASON_WORDS } from './seasonWordsHere'
 import { LEGACY_WORDS } from './legacyWordsHere'
 import { SEQUEL_WORDS } from './sequelWordsHere'
+import { DEED_WORDS } from './deedWordsHere'
 import { SEQUEL_DILEMMAS } from './sequelDilemmas'
 import { SEASON_DILEMMAS } from './seasonDilemmas'
 import { TEAM_DILEMMAS } from './teamDilemmas'
@@ -6285,9 +6286,10 @@ describe('les scènes au décor de chaque montagne', () => {
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(SEASON_WORDS[w]).sort()).toEqual(SEASON_DILEMMAS.filter((d) => (d.world?.includes(w) ?? true) && (d.id !== 'ane2' || w === 'canyon')).map((d) => d.id).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(LEGACY_WORDS[w]).sort()).toEqual([...LEGACY_DILEMMAS, ...SEQUEL_DILEMMAS.filter((d) => !d.world && !WORDS_HERE[w][d.id])].map((d) => d.id).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(SEQUEL_WORDS[w]).sort()).toEqual(MORE_SEQUELS.map((d) => d.id).sort())
+    for (const w of ['canyon', 'ile'] as const) expect(Object.keys(DEED_WORDS[w]).sort()).toEqual([...RESTART_DILEMMAS, ...DEED_DILEMMAS, ...DILEMMAS.filter((d) => d.id.startsWith('rival-'))].map((d) => d.id).filter((id) => !WORDS_HERE[w][id] && !GROUP_WORDS[w][id]).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(STAFF_WORDS[w]).sort()).toEqual(STAFF_DILEMMAS.map((d) => d.id).sort())
     const told = new Set<string>()
-    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w], ...GROUP_WORDS[w], ...BUILDING_WORDS[w], ...TRAIL_WORDS[w], ...YEAR_WORDS[w], ...CREW_WORDS[w], ...DAY_WORDS[w], ...SEASON_WORDS[w], ...LEGACY_WORDS[w], ...SEQUEL_WORDS[w] })) {
+    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w], ...GROUP_WORDS[w], ...BUILDING_WORDS[w], ...TRAIL_WORDS[w], ...YEAR_WORDS[w], ...CREW_WORDS[w], ...DAY_WORDS[w], ...SEASON_WORDS[w], ...LEGACY_WORDS[w], ...SEQUEL_WORDS[w], ...DEED_WORDS[w] })) {
       const d = dilemmaById(id)!, here = toldHere(d, w)
       expect(toldHere(d, 'alpes')).toBe(d)
       expect(x.ends?.length ?? d.choices.length, id).toBe(d.choices.length)
