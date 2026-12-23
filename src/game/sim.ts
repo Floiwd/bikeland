@@ -67,7 +67,7 @@ export function setOffPeak(s: GameState, on: boolean): Result {
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
 const NAVETTE_SPEED = 160
 const NAVETTE_MAX_WAIT = 7
-const CRASH_TIME = 2.4 // s au sol après une chute
+export const CRASH_TIME = 2.4 // s au sol après une chute
 const HALF_DAY_MIN = 13 * 60
 
 // ---------- Lectures ----------
