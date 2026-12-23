@@ -284,6 +284,7 @@ import { MEN, WORRIED, benchFaces } from './benchFaces'
 import { LOCAL_REVIEWS_AGAIN, REVIEWS_AGAIN } from './reviews3'
 import { goodTrails } from './goodTrails'
 import { BOX_DILEMMAS } from './boxDilemmas'
+import { AFTERMATH, ENDS_OF, NEWS_AFTER, newsId } from './aftermath'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -388,6 +389,27 @@ describe('décisions', () => {
       expect(words).not.toMatch(/['"]/)
       if (!story[0].world?.includes('alpes')) expect(words).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte/)
     }
+  })
+  it('un mois après la fin, chaque grande histoire donne de ses nouvelles, et le récit les garde', () => {
+    expect(Object.keys(ENDS_OF).map((x) => TALES.find((t) => t.first === x || t.first.startsWith(x))?.first).sort()).toEqual(TALES.map((t) => t.first).sort())
+    for (const [first, ends] of Object.entries(ENDS_OF)) {
+      const d = dilemmaById(newsId(first))!, start = dilemmaById(first) ?? dilemmaById(first + '1')!
+      expect(d.world, first).toEqual(start.world)
+      for (const id of ends) expect(dilemmaById(id)!.choices.every((x) => !x.out.then), id).toBe(true)
+      const words = [d.title, d.text, ...d.choices.flatMap((x) => [x.label, x.text])].join(' ')
+      expect(words, first).not.toMatch(/['"]/)
+      if (!start.world?.includes('alpes')) expect(words, first).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte/)
+    }
+    const s = newGame(), t = TALES.find((x) => x.first === 'case1')!, seen = s.content.seen
+    seen.case1 = 1; seen.case2a = 4; seen.case3 = 8; seen.case4 = 13; seen.case5a = 19
+    s.totalDays = 19 + NEWS_AFTER - 1; s.content.followUps = []; scheduleDeeds(s)
+    expect(s.content.followUps).toEqual([])
+    const left = talePathsLeft(s, t)
+    s.totalDays++; scheduleDeeds(s); scheduleDeeds(s)
+    expect(s.content.followUps).toEqual([{ id: 'nouvelles-case1', day: s.totalDays + 1 }])
+    seen['nouvelles-case1'] = s.totalDays + 1
+    expect(talePages(s, t).at(-1)!.id).toBe('nouvelles-case1')
+    expect([taleDone(s, t), talePathsLeft(s, t)]).toEqual([true, left])
   })
   it('les longues histoires existent toutes, et se croisent une fois les trois finies', () => {
     for (const id of LONG_STORIES) expect(dilemmaById(id)?.followUp, id).toBeUndefined()
@@ -3364,7 +3386,7 @@ describe('le Guide des Sentiers', () => {
 
 describe('les exploits', () => {
   it('chaque exploit a sa décision, et l’inverse', () => {
-    expect(DEEDS.map((d) => d.id).sort()).toEqual([...DEED_DILEMMAS, ...MARGAUX_DILEMMAS].map((d) => d.id).sort())
+    expect(DEEDS.map((d) => d.id).sort()).toEqual([...DEED_DILEMMAS, ...AFTERMATH, ...MARGAUX_DILEMMAS].map((d) => d.id).sort())
   })
   it('une seule fois, un exploit à la fois', () => {
     const s = newGame()
