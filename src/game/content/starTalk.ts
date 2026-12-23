@@ -1,5 +1,6 @@
 import type { GameState } from '../state'
 import { starAgain } from './starReturns'
+import { aboutFriends } from './starFriends'
 
 /** Ce que chaque star dit quand on la touche sur la carte : un bonjour par visite, puis ses mots à elle. */
 export const STAR_GEMS = 2
@@ -88,3 +89,10 @@ export function meetStar(s: GameState, id: string): { text: string; again: boole
   return { again, text: again ? starAgain(s, id) : talk.hello }
 }
 export const starsMet = (s: GameState) => Object.keys(STAR_TALK).filter((id) => Number.isFinite(s.content.counters[key(id)])).length
+/** Ses mots du jour : une phrase à elle, une sur une autre star déjà reçue, et ainsi de suite. Chaque visite commence plus loin. */
+export function starWords(s: GameState, id: string): string[] {
+  const own = STAR_TALK[id].lines, friends = aboutFriends(s, id), visits = s.stars[id]?.visits
+  const all = own.flatMap((l, i) => (friends[i] ? [l, friends[i]] : [l]))
+  const at = Number.isFinite(visits) ? (Math.max(0, Math.floor(visits!) - 1) * 2) % all.length : 0
+  return [...all.slice(at), ...all.slice(0, at)]
+}
