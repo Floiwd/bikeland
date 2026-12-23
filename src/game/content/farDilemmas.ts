@@ -96,7 +96,7 @@ export const FAR_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'bateau', title: 'Des vélos à la mer', img: 'histoires/bateau', world: ['ile'], level: 3,
+    id: 'bateau', title: 'Des vélos à la mer', img: 'histoires/velosmer', world: ['ile'], level: 3,
     text: 'Le bateau de livraison a pris une vague de travers. Quatorze vélos neufs flottent dans la baie, enfin, ils flottaient.',
     choices: [
       { label: 'Appeler les plongeurs', cost: 0.08, text: 'Treize vélos remontés et rincés. Le quatorzième sert de maison à un poulpe, qui a l’air satisfait.', out: { rep: 4, sat: [3, 3] } },

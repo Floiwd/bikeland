@@ -68,7 +68,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
   },
   // --- le documentaire ---
   {
-    id: 'docu', title: 'Une équipe de tournage', img: 'histoires/tournage', level: 5, when: (s) => s.content.seen.docu2 === undefined, months: [0, 1, 2, 3, 4],
+    id: 'docu', title: 'Une équipe de tournage', img: 'histoires/documentaire', level: 5, when: (s) => s.content.seen.docu2 === undefined, months: [0, 1, 2, 3, 4],
     text: 'Une réalisatrice veut filmer la vie du parc pendant deux semaines. Pas les champions : les gens, la boue et le café du matin.',
     choices: [
       { label: 'Ouvrir toutes les portes', text: 'Elle filme déjà la machine à café. Elle dit que c’est la vraie vedette.', out: { sat: [2, 4], then: ['docu2', 5] } },

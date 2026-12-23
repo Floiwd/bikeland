@@ -64,7 +64,7 @@ export const LOAN_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'pret5b', title: 'Des nouvelles du vélo jaune', img: 'histoires/passeport', followUp: true, once: true,
+    id: 'pret5b', title: 'Des nouvelles du vélo jaune', img: 'histoires/photocopies', followUp: true, once: true,
     text: 'Un paquet contient des photocopies du carnet : soixante pages, quatre parcs, deux langues. Une mariée, un maire, un garçon qui n’osait pas. Le vélo a changé trois fois de selle et jamais de couleur.',
     choices: [
       { label: 'Lire les pages à voix haute, un soir', cost: 0.03, text: 'Armande a commencé. Puis le plongeur a pris la suite, puis la salle entière. On a fini à minuit, avec le nez qui coulait.', out: { gems: 7, sat: [7, 5], rep: 3 } },

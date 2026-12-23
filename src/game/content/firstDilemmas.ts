@@ -25,7 +25,7 @@ export const FIRST_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'margaux2b', title: 'Fin de la période d’essai', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'margaux2b', title: 'Fin de la période d’essai', img: 'histoires/bulletin', followUp: true, once: true,
     text: 'Elle revient avec un carnet rempli de croquis, et un bulletin de notes. Ce n’est pas le sien, c’est le tien : « Le parc fait des efforts. Peut encore sauter plus haut. »',
     choices: [
       { label: 'Afficher le bulletin à la caisse', text: 'Les parents le lisent dans la file. Certains rentrent chez eux avec des idées pour le leur.', out: { rep: 4, gems: 2 } },

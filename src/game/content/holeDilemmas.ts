@@ -3,7 +3,7 @@ import type { Dilemma } from './dilemmas'
 
 export const HOLE_DILEMMAS: Dilemma[] = [
   {
-    id: 'trou1', title: 'Un trou dans le talus', img: 'histoires/pelle', once: true, level: 6,
+    id: 'trou1', title: 'Un trou dans le talus', img: 'histoires/petittrou', once: true, level: 6,
     text: 'Il est apparu lundi, au bord du deuxième virage. Rond, net, profond comme une botte. Mardi, comme deux bottes. L’équipe le rebouche chaque soir. Chaque matin, il est revenu.',
     choices: [
       { label: 'Tendre un fil et une clochette', text: 'Elle a sonné à seize heures vingt, en plein jour. Le temps d’arriver, il ne restait qu’une petite cuillère, plantée bien droite.', out: { rep: 2, then: ['trou2a', 3] } },
@@ -20,7 +20,7 @@ export const HOLE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'trou2b', title: 'Des miettes de goûter', img: 'histoires/detecteur', followUp: true, once: true,
+    id: 'trou2b', title: 'Des miettes de goûter', img: 'histoires/miettes', followUp: true, once: true,
     text: 'Le spécialiste est resté, par curiosité. Il a suivi les miettes jusqu’au parking, puis jusqu’à un siège enfant, puis jusqu’à un regard très innocent.',
     choices: [
       { label: 'Ne rien dire et sourire', text: 'Le regard innocent a tenu quatre secondes. Puis il a demandé si l’on avait une échelle. « Pour une affaire. »', out: { sat: [4, 3], then: ['trou3', 4] } },
@@ -44,7 +44,7 @@ export const HOLE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'trou4', title: 'Que faire du trou ?', img: 'histoires/maquette', followUp: true, once: true,
+    id: 'trou4', title: 'Que faire du trou ?', img: 'histoires/grandtrou', followUp: true, once: true,
     text: 'Il fait la taille d’un vélo, à présent, et l’équipe ne peut plus passer devant sans soupirer. Félix a posé sa cuillère. Il attend ta décision, très droit, comme au tribunal.',
     choices: [
       { label: 'Le finir : un passage sous la piste', cost: 0.12, text: 'Il ne va pas au bout du monde. Il va de l’autre côté du virage. Félix a dessiné l’entrée, et l’équipe a creusé pour de vrai.', out: { sat: [4, 4], rep: 2, then: ['trou5a', 6] } },

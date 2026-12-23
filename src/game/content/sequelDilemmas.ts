@@ -11,7 +11,7 @@ export const SEQUEL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'stagiaire2', title: 'Sacha revient, avec un plan', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'stagiaire2', title: 'Sacha revient, avec un plan', img: 'histoires/sachaplan', followUp: true, once: true,
     text: 'Le stagiaire a grandi de douze centimètres et rempli un carnet entier. Page 1 : « Ce que je changerais au parc ». Il y a 63 pages.',
     choices: [
       { label: 'Lui confier un virage', cost: 0.08, text: 'Il y passe trois week-ends. Le virage n’a pas de nom officiel, mais tout le monde dit « chez Sacha ».', out: { cond: 12, demand: [10, 5] } },
@@ -19,7 +19,7 @@ export const SEQUEL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'chien3', title: 'Dérailleur est amoureux', img: 'histoires/chien', followUp: true, once: true,
+    id: 'chien3', title: 'Dérailleur est amoureux', img: 'histoires/chiots', followUp: true, once: true,
     text: 'La mascotte passe ses nuits devant la ferme d’en face, et la ferme d’en face vient d’avoir quatre chiots. Ils ont tous une oreille de travers, comme lui.',
     choices: [
       { label: 'Les baptiser avec les visiteurs', text: 'Pignon, Pédale, Rustine et Jean-Pierre. On ne sait pas qui a voté pour Jean-Pierre.', out: { demand: [16, 5], sat: [3, 4] } },

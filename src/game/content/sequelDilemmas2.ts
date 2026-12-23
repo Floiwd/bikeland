@@ -19,7 +19,7 @@ export const MORE_SEQUELS: Dilemma[] = [
     ],
   },
   {
-    id: 'maillot2', title: 'Le maillot est parti loin', img: 'histoires/maillots', followUp: true, once: true,
+    id: 'maillot2', title: 'Le maillot est parti loin', img: 'histoires/maillotpecheur', followUp: true, once: true,
     text: 'Une carte arrive de l’autre bout du monde, avec une photo. Un pêcheur porte ton maillot officiel. Il demande ce que c’est, le bike park.',
     choices: [
       { label: 'L’inviter', cost: 0.12, text: 'Il vient avec sa sœur et un poisson séché. Il descend une fois, très lentement, et décrit chaque virage à voix haute.', out: { rep: 6, sat: [4, 4] } },
@@ -35,7 +35,7 @@ export const MORE_SEQUELS: Dilemma[] = [
     ],
   },
   {
-    id: 'velo-geant2', title: 'Un avion a fait demi-tour', img: 'histoires/parkingvide', followUp: true, once: true,
+    id: 'velo-geant2', title: 'Un avion a fait demi-tour', img: 'histoires/velogeant', followUp: true, once: true,
     text: 'Un pilote de petit avion a vu ton parking peint depuis le ciel. Il a fait trois tours, puis il a téléphoné. Il voudrait savoir s’il manque un porte-bagages.',
     choices: [
       { label: 'Ajouter le porte-bagages', cost: 0.06, text: 'Quatre places de plus, réservées aux familles chargées. Le pilote est repassé. Il a battu des ailes.', out: { sat: [4, 5], demand: [8, 5] } },
@@ -67,7 +67,7 @@ export const MORE_SEQUELS: Dilemma[] = [
     ],
   },
   {
-    id: 'tremplin2', title: 'Le premier de la file', img: 'histoires/peur', followUp: true, once: true,
+    id: 'tremplin2', title: 'Le premier de la file', img: 'histoires/encoreun', followUp: true, once: true,
     text: 'Le petit garçon du tremplin est revenu. Il ne saute plus : il s’est assis à côté des enfants qui hésitent, et il leur dit « encore un », d’un air très calme.',
     choices: [
       { label: 'Lui donner un badge de l’équipe', cost: 0.01, text: 'Il le porte sur son casque, son pyjama et la photo de classe. Neuf enfants ont sauté dans la journée.', out: { sat: [5, 5], rep: 2 } },

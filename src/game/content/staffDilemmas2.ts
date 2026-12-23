@@ -5,7 +5,7 @@ import type { Dilemma } from './dilemmas'
 export const ask = (staff: BuildingId, img: string, d: Omit<Dilemma, 'id' | 'img' | 'once' | 'followUp' | 'staff'>): Dilemma => ({ id: 'gerant-' + staff, img: 'histoires/' + img, once: true, followUp: true, staff, ...d })
 
 export const MORE_STAFF_DILEMMAS: Dilemma[] = [
-  ask('hebergement', 'premiernuit', {
+  ask('hebergement', 'chambre12', {
     title: 'La vérité sur la chambre 12',
     text: 'Archibald avoue enfin : la légende de la chambre 12, c’est lui. Il l’a inventée un jour de pluie. Elle est réservée jusqu’à l’an prochain, et cela l’empêche de dormir.',
     choices: [
@@ -13,7 +13,7 @@ export const MORE_STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Dire la vérité aux clients', text: 'Archibald a tout raconté, debout, au petit déjeuner. On l’a applaudi. Puis dix-sept personnes ont demandé la 12.', out: { rep: 6, sat: [3, 5] } },
     ],
   }),
-  ask('lavage', 'boue', {
+  ask('lavage', 'bocaux', {
     title: 'Colette garde la boue',
     text: 'Colette a rempli quarante bocaux de boue, étiquetés par virage et par saison. Elle voudrait une étagère. Elle précise que celui de mars a « beaucoup de caractère ».',
     choices: [
@@ -37,7 +37,7 @@ export const MORE_STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Inviter les clients à chercher avec lui', text: 'Cent vingt personnes ont goûté, discuté, crié « plus de citron ! ». On n’a pas retrouvé le parfum. On en a trouvé six autres.', out: { sat: [7, 6], rep: 3 } },
     ],
   }),
-  ask('photo', 'photochute', {
+  ask('photo', 'tiroir', {
     title: 'Le tiroir d’Irma',
     text: 'Irma ouvre un tiroir : trois cents photos que personne n’est venu chercher. Des sourires, des chutes, des dos. Elle ne supporte plus de les entendre attendre.',
     choices: [
@@ -45,7 +45,7 @@ export const MORE_STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Les envoyer par la poste', cost: 0.1, text: 'Trois cents enveloppes. Deux cents réponses, dont quarante promesses de retour et une photo d’Irma, prise de dos, par un inconnu.', out: { demand: [15, 7], rep: 3 } },
     ],
   }),
-  ask('musee', 'prototype', {
+  ask('musee', 'loupe', {
     title: 'Théodule a trouvé une erreur',
     text: 'Le vélo le plus célèbre du musée n’a jamais appartenu au champion. Théodule vient de le découvrir. C’était celui de sa sœur, et c’est elle qui avait gagné la course.',
     choices: [
@@ -61,7 +61,7 @@ export const MORE_STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Lui demander pourquoi', text: '« Il y a toujours quelqu’un qui n’a pas osé réserver. » Le cuisinier a écouté depuis la porte. Il a dressé une deuxième table, et ne s’est plus jamais plaint.', out: { rep: 5, demand: [9, 6] } },
     ],
   }),
-  ask('tyrolienne', 'mamie', {
+  ask('tyrolienne', 'harnais', {
     title: 'Le grand secret de Zacharie',
     text: 'L’équipe a appris que Zacharie avait le vertige. Il propose sa démission, très droit, le harnais plié sous le bras. Derrière la porte, tout le monde écoute.',
     choices: [

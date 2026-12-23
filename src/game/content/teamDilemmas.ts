@@ -83,7 +83,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'apprentie', title: 'Quelqu’un veut se lancer', img: 'histoires/carnet', once: true, priority: true, parks: 2,
+    id: 'apprentie', title: 'Quelqu’un veut se lancer', img: 'histoires/colline', once: true, priority: true, parks: 2,
     text: 'Ambre, 24 ans, a acheté une colline vide à deux vallées d’ici. Elle a un carnet, un café froid et mille questions pour toi.',
     choices: [
       { label: 'Lui ouvrir tes carnets', text: 'Elle recopie tout, même les ratures. Six mois plus tard, elle t’invite à couper son ruban.', out: { rep: 7 } },

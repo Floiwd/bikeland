@@ -97,7 +97,7 @@ export const DILEMMAS: Dilemma[] = [
     once: true,
   },
   {
-    id: 'chien2', title: 'Dérailleur fait des siennes', img: 'histoires/chien', followUp: true, once: true,
+    id: 'chien2', title: 'Dérailleur fait des siennes', img: 'histoires/gantvole', followUp: true, once: true,
     text: 'La mascotte a volé trois burgers et un gant. Une photo d’elle avec le gant dans la gueule fait le tour des réseaux.',
     choices: [
       { label: 'En faire l’affiche du parc', cost: 0.1, text: 'L’affiche est partout dans la région. Le propriétaire du gant l’a fait dédicacer.', out: { demand: [15, 4], then: ['chien3', 20] } },

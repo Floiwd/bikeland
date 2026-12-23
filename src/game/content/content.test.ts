@@ -342,6 +342,9 @@ describe('événements du jour', () => {
 describe('décisions', () => {
   it('données valides : images, suites existantes, un choix gratuit ou bon marché', () => {
     expect(new Set(DILEMMAS.map((d) => d.id)).size).toBe(DILEMMAS.length)
+    const uses = new Map<string, number>()
+    for (const d of DILEMMAS) uses.set(d.img, (uses.get(d.img) ?? 0) + 1)
+    for (const [scene, n] of uses) if (scene.startsWith('histoires/')) expect(n, scene).toBeLessThanOrEqual(5) // une scène prêtée à trop de décisions ne raconte plus rien
     for (const d of DILEMMAS) {
       expect(exists(d.img), d.img).toBe(true)
       expect(d.choices.length).toBeGreaterThanOrEqual(2)

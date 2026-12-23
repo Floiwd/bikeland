@@ -31,7 +31,7 @@ export const ECHO_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'reponse2c', title: 'La chanson de minuit et quart', img: 'histoires/motel', world: ['canyon'], followUp: true, once: true,
+    id: 'reponse2c', title: 'La chanson de minuit et quart', img: 'histoires/chansonsoir', world: ['canyon'], followUp: true, once: true,
     text: 'Le plus vieil habitant de la ville l’a reconnue tout de suite. « C’est ce que chantait la petite de l’autre bord, avant que le pont tombe. » Il s’est assis. « Ça ne nous rajeunit pas. »',
     choices: [
       { label: 'Chanter le deuxième couplet', text: 'Il s’en souvenait, à un mot près. En face, un grand rire, puis le bon mot. Soixante ans de retard, et pile en rythme.', out: { sat: [4, 4], then: ['reponse3', 4] } },
@@ -131,7 +131,7 @@ export const ISLET_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'ilot5b', title: 'Le dernier jeudi', img: 'histoires/pirogue', world: ['ile'], followUp: true, once: true,
+    id: 'ilot5b', title: 'Le dernier jeudi', img: 'histoires/vingtpirogues', world: ['ile'], followUp: true, once: true,
     text: 'L’îlot n’est pas plus grand qu’une table. Tout autour, vingt pirogues, du nord et du sud mélangés. Le secret n’avait trompé personne. Heiata est en selle. Rosalie compte jusqu’à trois.',
     choices: [
       { label: 'Compter avec elle', text: 'Un tour complet, sur une table, au milieu de la mer. Puis l’eau est montée jusqu’aux moyeux. On a ramené le vélo comme un roi, dans la plus belle pirogue.', out: { gems: 7, sat: [6, 6], rep: 4 } },
@@ -182,7 +182,7 @@ export const COW_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'file4', title: 'Le toit d’en face', img: 'histoires/randonneurs', world: ['alpes'], followUp: true, once: true,
+    id: 'file4', title: 'Le toit d’en face', img: 'histoires/chalet', world: ['alpes'], followUp: true, once: true,
     text: 'Le chalet tient debout, le toit fuit un peu, le pré est superbe. Il manque un chemin que des genoux de quatre-vingts ans puissent monter. L’équipe a déjà mesuré, « juste comme ça ».',
     choices: [
       { label: 'Refaire le chemin et le toit', cost: 0.12, text: 'Des lacets tout doux, un par génération, dit Théophile. Il a surveillé le chantier depuis une chaise. Praline a surveillé Théophile.', out: { sat: [4, 4], rep: 2, then: ['file5a', 6] } },

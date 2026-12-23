@@ -19,7 +19,7 @@ export const MARGAUX_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'margaux-releve', title: 'La relève', img: 'histoires/passeport', followUp: true, deed: true,
+    id: 'margaux-releve', title: 'La relève', img: 'histoires/relevemargaux', followUp: true, deed: true,
     text: 'Margaux n’est plus venue seule. Un petit de six ans se cache derrière elle, avec un casque trop grand. « C’est lui qui le portera après moi. Le badge. Enfin, pas tout de suite. »',
     choices: [
       { label: 'Fabriquer un deuxième badge', cost: 0.01, text: 'Celui-ci dit « stagiaire ». Il l’a mis à l’envers, pour pouvoir le lire. Margaux n’a rien corrigé. Elle a juste souri.', out: { sat: [6, 6], rep: 4, gems: 5 } },
