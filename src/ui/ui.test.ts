@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { newGame, type Rider } from '../game/state'
 import { missingNeeds, queues, whereabouts } from './flow'
 import { eur } from './money'
+import { BUILDINGS } from '../game/data'
+import { upgradeIcon } from './upgradeIcon'
 import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
 
@@ -66,6 +68,17 @@ describe('glisser entre les onglets', () => {
     expect(swipeDir(200, -30, 0, 200, 390)).toBe(0) // trop court
     expect(swipeDir(200, -90, 0, 900, 390)).toBe(0) // trop lent
     expect(swipeDir(8, 120, 0, 200, 390)).toBe(0) // parti du bord : retour iOS
+  })
+})
+
+describe('images des améliorations', () => {
+  it("montre ce que rapporte chaque amélioration, avec une image qui existe", () => {
+    const files = Object.keys(import.meta.glob('../../public/art/ui/ico-*.png'))
+    const all = Object.values(BUILDINGS).flatMap((b) => b.upgrades)
+    for (const u of all) expect(files).toContain(`../../public/art/ui/ico-${upgradeIcon(u)}.png`)
+    const of = (id: 'caisse' | 'cafe' | 'navette', i: number) => upgradeIcon(BUILDINGS[id].upgrades[i])
+    expect([of('caisse', 0), of('caisse', 1), of('caisse', 2)]).toEqual(['personnel', 'cadenas', 'sat-bon'])
+    expect([of('cafe', 0), of('cafe', 1), of('navette', 1)]).toEqual(['riders', 'argent', 'chrono'])
   })
 })
 

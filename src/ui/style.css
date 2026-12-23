@@ -201,8 +201,9 @@ img.dim { filter: grayscale(1); opacity: .6; }
 .where { display: grid; grid-template-columns: repeat(6, 1fr); border-radius: 12px; overflow: hidden; background: var(--sand); }
 .where button { padding: 8px 0; min-height: 48px; background: none; border: 0; border-radius: 0; font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; border-left: 1px solid var(--line); } .where button:first-child { border: 0; }
 .where b { font-size: 18px; font-variant-numeric: tabular-nums; } .where span { font-size: 12px; color: var(--ink-2); } .where .hot { background: #ffe1d6; } .where .on { background: #fff6dc; box-shadow: inset 0 -3px 0 var(--gold-deep); }
-.level-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.lvl-pill { background: var(--green); color: #fff; font-weight: 600; font-size: 13px; padding: 3px 10px; border-radius: 999px; }
+.level-line { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.level-line .house-name { margin: 0; font-size: 15px; line-height: 1.2; }
+.lvl-pill { flex: none; background: var(--green); color: #fff; font-weight: 600; font-size: 13px; padding: 3px 10px; border-radius: 999px; }
 .pending { display: flex; align-items: center; gap: 10px; background: #fff0c2; border: 2px solid #f0cf6e; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; }
 .pending > div { flex: 1; }
 .build-grid { padding-top: 9px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -372,3 +373,5 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 .link { background: none; border: 0; padding: 10px 0; font: inherit; font-size: 13px; text-align: left; text-decoration: underline; color: inherit; }
 .reinforce .rows li { background: var(--cream, #fff8e8); }
 .rows .grow > b, .rows .grow > .muted, .rows .grow > .up { display: block; }
+/* petit écran et texte agrandi : le bouton passe sous le texte au lieu de sortir de la feuille */
+@media (max-width: 350px) { .grand :is(.trophy, .row-btn) { flex-wrap: wrap; } .grand :is(.trophy, .row-btn) > .grow { flex-basis: 60%; } .grand .trophy > img { width: 44px; height: 44px; } .grand :is(.trophy > .btn, .row-btn > .go) { margin-left: auto; } }

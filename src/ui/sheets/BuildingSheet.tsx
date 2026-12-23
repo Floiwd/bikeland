@@ -6,6 +6,7 @@ import { icon, sprite, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { offlineMaxSeconds } from '../../game/progress'
 import { Buy } from '../common/Buy'
+import { upgradeIcon } from '../upgradeIcon'
 import { ManagerTraining, StoreBuilding } from './Progression'
 import { STAFF } from '../../game/content/staff'
 import { contentImg } from '../content/img'
@@ -53,17 +54,21 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
   const ground = groundOf(s, id)
   return (
     <Sheet title={def.name} sub={def.desc} img={sprite(id)} onClose={() => e.select(null)}>
-      <p className="house-name">« {houseName(s, id)} »</p>
       <div className="level-line">
         <span className="lvl-pill">Niveau {1 + Object.values(bs.levels).reduce((a, v) => a + v, 0)} / {1 + def.upgrades.reduce((a, u) => a + u.costs.length, 0)}</span>
-        {bs.lastDayRevenue > 0 && <span className="muted">≈ {eur((bs.lastDayRevenue * 60) / 245)}/min</span>}
+        <p className="house-name">« {houseName(s, id)} »</p>
       </div>
       <div className="stats-row">
         <div><b>{eur(bs.todayRevenue)}</b><span>aujourd’hui</span></div>
-        <div><b>{eur(bs.lastDayRevenue)}</b><span>hier</span></div>
+        <div><b>{eur(bs.lastDayRevenue)}</b><span>hier{bs.lastDayRevenue > 0 && <> · {eur((bs.lastDayRevenue * 60) / 245)}/min</>}</span></div>
         <div><b>{queue}</b><span>{id === 'caisse' || id === 'navette' || id === 'telesiege' || id === 'teleski' ? 'en file' : 'clients'}</span></div>
       </div>
-      <p className="seen-here">{fr(seenHere(s, id))}</p>
+      {def.managerCost && !bs.manager && (
+        <div className="pending">
+          <div><b>Coffre : {eur(bs.pending)}</b> <span className="muted">/ {eur(cap)}</span><PBar v={bs.pending / cap} color={bs.pending >= cap ? '#e5533d' : undefined} /></div>
+          <button className="btn gold" disabled={bs.pending < 1} onClick={() => e.collect(id)}>Récolter</button>
+        </div>
+      )}
       {id === 'snack' && <OrdersCall engine={e} />}
       {id === 'photo' && <PhotosCall engine={e} />}
       {id === 'musee' && <TimelineCall engine={e} />}
@@ -83,12 +88,6 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       {id === 'glacier' && <FlavorCall engine={e} />}
       {id === 'lavage' && <MudCall engine={e} />}
       {(id === 'atelier' || id === 'secours') && <RepairsCall engine={e} id={id} />}
-      {def.managerCost && !bs.manager && (
-        <div className="pending">
-          <div><b>Coffre : {eur(bs.pending)}</b> <span className="muted">/ {eur(cap)}</span><PBar v={bs.pending / cap} color={bs.pending >= cap ? '#e5533d' : undefined} /></div>
-          <button className="btn gold" disabled={bs.pending < 1} onClick={() => e.collect(id)}>Récolter</button>
-        </div>
-      )}
       <ul className="rows">
         {def.upgrades.map((u) => {
           const lvl = bs.levels[u.id]
@@ -96,7 +95,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           const cost = u.costs[lvl]
           return (
             <li key={u.id}>
-              <img src={icon('upgrade')} alt="" />
+              <img src={icon(upgradeIcon(u))} alt="" />
               <div className="grow">
                 <b>{u.name}</b>
                 <span className="muted">{num(u.values[lvl])}{u.unit}{!max && <> → <b className="up">{num(u.values[lvl + 1])}{u.unit}</b></>}</span>
@@ -109,6 +108,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           )
         })}
       </ul>
+      <p className="seen-here">{fr(seenHere(s, id))}</p>
       {keeper && (
         <div className="manager">
           <img className="staff-face" src={contentImg('gerants/' + id)} alt="" />
