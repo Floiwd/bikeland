@@ -2,6 +2,7 @@
 // mêmes choix et mêmes effets, mais une autre histoire à qui change de montagne. Les textes d'origine servent aux Alpes.
 import { WORLD_ID, type WorldId } from '../data'
 import type { Dilemma } from './dilemmas'
+import { GROUP_WORDS } from './groupWordsHere'
 import { STAFF_WORDS } from './staffWordsHere'
 import { STAR_WORDS } from './starWordsHere'
 
@@ -165,7 +166,7 @@ export const WORDS_HERE: Record<Exclude<WorldId, 'alpes'>, Record<string, LocalW
 
 /** La même décision, racontée comme ici. Les effets, les coûts et le rang des choix ne changent jamais : les parties en cours s'y retrouvent. */
 export function toldHere(d: Dilemma, world: WorldId = WORLD_ID): Dilemma {
-  const w = world === 'alpes' ? undefined : WORDS_HERE[world][d.id] ?? STAR_WORDS[world][d.id] ?? STAFF_WORDS[world][d.id]
+  const w = world === 'alpes' ? undefined : WORDS_HERE[world][d.id] ?? STAR_WORDS[world][d.id] ?? STAFF_WORDS[world][d.id] ?? GROUP_WORDS[world][d.id]
   if (!w) return d
   return {
     ...d, title: w.title, text: w.text,
