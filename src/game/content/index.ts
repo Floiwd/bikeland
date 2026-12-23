@@ -43,6 +43,7 @@ import { tickMystery } from './mystery'
 import { gazette, writeGazette } from './gazette'
 import { roomForHint } from './tips'
 import { tickPardons } from './pardons'
+import { countRake } from './rakeStreak'
 import { tickLooks } from './secondLook'
 import { announceTheme } from './seasons'
 import { writeReport } from './margaux'
@@ -120,6 +121,7 @@ export function contentEndDay(s: GameState) {
   staffVisits(s)
   publishGuide(s)
   writeReport(s)
+  countRake(s)
   checkVow(s)
 }
 export function contentTick(s: GameState) {

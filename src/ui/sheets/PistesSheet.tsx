@@ -9,6 +9,7 @@ import { Sheet } from '../common/Sheet'
 import { haptic } from '../haptics'
 import { closePanel } from '../panels'
 import { Buy } from '../common/Buy'
+import { RAKE_MIN, rakeView } from '../../game/content/rakeStreak'
 import { crewNote } from '../../game/content/crewNotes'
 import { nightView } from '../../game/content/lights'
 import { PisteElements } from './Progression'
@@ -114,7 +115,7 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const [open, setOpen] = useState<string | null>(() => PISTES.find((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes(null))?.id ?? null)
-  const crew = crewNote(s)
+  const crew = crewNote(s), rake = rakeView(s)
   const worn = PISTES.filter((p) => s.pistes[p.id].open && s.pistes[p.id].cond < 90)
   const total = worn.reduce((a, p) => a + sim.repairCost(s, p.id), 0)
   return (
@@ -127,6 +128,12 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
         </div>
       )}
       {PISTES.map((p) => <PisteCard key={p.id} id={p.id} open={open === p.id} onToggle={() => { haptic('light'); setOpen(open === p.id ? null : p.id) }} />)}
+      <div className="manager">
+        <img src={contentImg('histoires/voeu-rateau')} alt="" />
+        <p className="grow"><b>Série du râteau : {rake.days} jour{rake.days > 1 ? 's' : ''}</b><br />
+          <span className="muted">Chaque soir, toutes les pistes à {RAKE_MIN} % d’état ou réparées dans la journée. Prochain palier : {rake.goal} jours{rake.gems ? `, +${rake.gems} gemmes` : ''}.</span><br />
+          <span className="small">{fr(rake.left.length ? `Encore à soigner aujourd’hui : ${rake.left.join(', ')}.` : 'Tout est soigné pour aujourd’hui.')}</span></p>
+      </div>
       <div className="manager">
         <img src={icon('personnel')} alt="" />
         <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">{s.crew ? 'Répare chaque nuit' : 'Répare toutes les pistes chaque nuit'} · {eur(sim.CREW_DAILY)} par jour</span><br /><span className="small"><b>{crew.names}</b><br />{fr(`« ${crew.text} »`)}</span></p>

@@ -57,7 +57,7 @@ const T: Template[] = [
   // ce qui va bien
   { id: 'dream', stars: 5, text: (s) => `Sept descentes sur ${best(s).name}. La huitième, c’était en rêve, cette nuit.`, when: (s) => pisteFun(s, best(s).id) >= 60, weight: 3 },
   { id: 'combo', stars: 5, text: (s) => `L’enchaînement « ${pisteCombos(s, best(s).id)[0].name} » sur ${best(s).name}, c’est de l’orfèvrerie.`, when: (s) => pisteCombos(s, best(s).id).length > 0, weight: 3 },
-  { id: 'smooth', stars: 5, text: 'Pistes impeccables. On dirait que quelqu’un les coiffe chaque matin.', when: (s) => s.crew && s.pistes[worst(s).id].cond > 80, weight: 2 },
+  { id: 'smooth', stars: 5, text: 'Pistes impeccables. On dirait que quelqu’un les coiffe chaque matin.', when: (s) => open(s).every((p) => tended(s, p.id, 80)), weight: 2 },
   { id: 'cafe', stars: 5, text: 'Le café en terrasse face aux pistes. Je suis venu pour le vélo, je reste pour la chaise.', when: (s) => isBuilt(s, 'cafe') },
   { id: 'burger', stars: 4, text: 'Le burger du snack mérite son propre forfait.', when: (s) => isBuilt(s, 'snack') },
   { id: 'atelier', stars: 5, text: 'Dérailleur plié, réparé en dix minutes, avec le sourire et sans soupir. Du jamais vu.', when: (s) => isBuilt(s, 'atelier') },
