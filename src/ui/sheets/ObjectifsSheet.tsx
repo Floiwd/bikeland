@@ -10,6 +10,9 @@ import { trophiesReady } from '../../game/progress'
 import { CHRONICLE_LEVEL, chronicleReady } from '../../game/content/chronicles'
 import { useEngine } from '../context'
 import { icon, eur } from '../format'
+import { goalOf } from '../goal'
+import { goTo } from '../goto'
+import { haptic } from '../haptics'
 import { Sheet } from '../common/Sheet'
 import { albumsReady } from '../../game/content/album'
 import { Album } from '../content/Album'
@@ -59,6 +62,7 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
         {objs.map((o) => {
           const [a, b] = o.progress(s)
           const done = isDone(s, o)
+          const goal = done ? null : goalOf(s, o.id)
           return (
             <li key={o.id} className={done ? 'done' : ''}>
               <div className="grow">
@@ -66,7 +70,8 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
                 <PBar v={a / b} />
                 <span className="muted">{num(a)} / {num(b)} · {eur(o.money)} + {o.gems} gemmes</span>
               </div>
-              <button className="btn gold" disabled={!done} onClick={() => e.claim(o.id)}>Prendre</button>
+              {goal ? <button className="btn ghost" onClick={() => { haptic('light'); goTo(e, goal) }}>Y aller</button>
+                : done && <button className="btn gold" onClick={() => e.claim(o.id)}>Prendre</button>}
             </li>
           )
         })}

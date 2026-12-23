@@ -13,9 +13,9 @@ import { Buy } from '../common/Buy'
 import { missingNeeds } from '../flow'
 import { PBar } from '../common/PBar'
 
-export function LotSheet({ id }: { id: string }) {
+export function LotSheet({ id, want }: { id: string; want?: BuildingId }) {
   const e = useEngine()
-  const [picked, setPicked] = useState<BuildingId | null>(null)
+  const [picked, setPicked] = useState<BuildingId | null>(want ?? null)
   const s = e.state
   const def = LOTS.find((l) => l.id === id)!
   const st = s.lots[id]

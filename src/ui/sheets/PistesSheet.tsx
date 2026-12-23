@@ -1,6 +1,5 @@
 import { NO_MONEY, refusal } from '../../game/content/refusals'
-import { BUILDINGS, LIGHT_COST, LIGHT_LEVEL, PISTES, STYLE, STYLE_NAME, elementById, pathLength, pointAt } from '../../game/data'
-import type { Engine } from '../../game/engine'
+import { BUILDINGS, LIGHT_COST, LIGHT_LEVEL, PISTES, STYLE, STYLE_NAME, elementById } from '../../game/data'
 import * as sim from '../../game/sim'
 import { useState } from 'react'
 import { useEngine } from '../context'
@@ -9,6 +8,7 @@ import { Sheet } from '../common/Sheet'
 import { haptic } from '../haptics'
 import { closePanel } from '../panels'
 import { Buy } from '../common/Buy'
+import { openSlot } from '../goto'
 import { RAKE_MIN, rakeView } from '../../game/content/rakeStreak'
 import { crewNote } from '../../game/content/crewNotes'
 import { nightView } from '../../game/content/lights'
@@ -22,15 +22,6 @@ import { DescentCall } from '../content/Descent'
 import { Plaque } from '../content/Plaque'
 import { Legend } from '../content/Legend'
 import { PBar } from '../common/PBar'
-
-/** Ouvre la roue pour une pastille, depuis la liste : la carte vient se placer dessous. */
-function openSlot(e: Engine, id: string, i: number) {
-  const def = PISTES.find((p) => p.id === id)!
-  const p = pointAt(def.path, pathLength(def.path) * def.slots[i])
-  e.focusOn(p.x, p.y)
-  // la caméra centre le point à 42 % de la hauteur (camera.ts)
-  e.select({ type: 'slot', pisteId: id, slot: i, sx: window.innerWidth / 2, sy: window.innerHeight * 0.42 })
-}
 
 const condColor = (c: number) => (c < 40 ? 'var(--red)' : c < 70 ? '#f0b429' : undefined)
 

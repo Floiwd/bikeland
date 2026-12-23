@@ -5,6 +5,8 @@ import { eur, icon } from '../format'
 import { PBar } from '../common/PBar'
 import { alerts } from '../alerts'
 import { openPanel } from '../panels'
+import { goalOf } from '../goal'
+import { goTo } from '../goto'
 import { haptic } from '../haptics'
 import { sfx } from '../audio'
 
@@ -25,7 +27,7 @@ export function Tracker() {
       )}
       {obj && (
         <button key={obj.id + !!done} className={'pill-goal' + (done ? ' done' : '')}
-          onClick={() => { if (done) { e.claim(done.id); haptic('success'); sfx('coin') } else { haptic('light'); openPanel('objectifs') } }}>
+          onClick={() => { if (done) { e.claim(done.id); haptic('success'); sfx('coin') } else { haptic('light'); const g = goalOf(s, obj.id); if (g) goTo(e, g); else openPanel('objectifs') } }}>
           <img src={icon(done ? 'trophee-or' : 'objectifs-liste')} alt="" />
           <span className="grow">
             <span className="goal-title">{obj.title}</span>
