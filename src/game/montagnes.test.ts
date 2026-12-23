@@ -49,6 +49,19 @@ async function load(world: string) {
 
 describe('autres montagnes : tout est faisable', () => {
   for (const world of ['canyon', 'ile'] as const) {
+    it(`${world} : chaque bâtiment a son image, celle du pays quand elle est peinte`, async () => {
+      const { data } = await load(world), { LOCAL_HOUSES, houseFile, spriteArt } = await import('./houseArt')
+      const images = Object.keys(import.meta.glob('/public/art/**/*.png'))
+      for (const b of data.CONSTRUCTIBLES) expect(images, b.id).toContain('/public/art/' + houseFile(b.id))
+      for (const id of Object.keys(LOCAL_HOUSES)) {
+        expect(data.BUILDINGS, id).toHaveProperty(id)
+        const { file, footCenter } = spriteArt(id)
+        expect(file).toBe(`batiments/${id}-${world}.png`)
+        expect(footCenter![1], id).toBeGreaterThan(0.5)
+        expect(footCenter![1], id).toBeLessThan(0.75)
+      }
+      if (world === 'ile') expect(Object.keys(LOCAL_HOUSES).length).toBeGreaterThanOrEqual(12)
+    })
     it(`${world} : l’hôtel et le spa portent un nom du pays, jusque dans les objectifs`, async () => {
       const { data } = await load(world), { OBJECTIVES } = await import('./objectives')
       const { hebergement, spa } = data.BUILDINGS
