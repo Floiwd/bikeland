@@ -298,6 +298,9 @@ import { FIRST_LONG, closeness } from './dilemmas'
 import { STAFF_WORDS } from './staffWordsHere'
 import { TRAIL_WORDS } from './trailWordsHere'
 import { YEAR_WORDS } from './yearWordsHere'
+import { CREW_WORDS } from './crewWordsHere'
+import { TEAM_DILEMMAS } from './teamDilemmas'
+import { LIFE_DILEMMAS } from './lifeDilemmas'
 import { RACE_DILEMMAS } from './raceDilemmas'
 import { MORE_BUILDING_DILEMMAS } from './buildingDilemmas2'
 import { BUILDING_WORDS } from './buildingWordsHere'
@@ -6271,9 +6274,10 @@ describe('les scènes au décor de chaque montagne', () => {
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(BUILDING_WORDS[w]).sort()).toEqual([...BUILDING_DILEMMAS, ...MORE_BUILDING_DILEMMAS].map((d) => d.id).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(TRAIL_WORDS[w]).sort()).toEqual(TRAIL_DILEMMAS.filter((d) => !d.world).map((d) => d.id).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(YEAR_WORDS[w]).sort()).toEqual([...THEME_DILEMMAS, ...RACE_DILEMMAS].map((d) => d.id).sort())
+    for (const w of ['canyon', 'ile'] as const) expect(Object.keys(CREW_WORDS[w]).sort()).toEqual([...LIFE_DILEMMAS.filter((d) => !d.id.startsWith('duo-')), ...TEAM_DILEMMAS].map((d) => d.id).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(STAFF_WORDS[w]).sort()).toEqual(STAFF_DILEMMAS.map((d) => d.id).sort())
     const told = new Set<string>()
-    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w], ...GROUP_WORDS[w], ...BUILDING_WORDS[w], ...TRAIL_WORDS[w], ...YEAR_WORDS[w] })) {
+    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w], ...GROUP_WORDS[w], ...BUILDING_WORDS[w], ...TRAIL_WORDS[w], ...YEAR_WORDS[w], ...CREW_WORDS[w] })) {
       const d = dilemmaById(id)!, here = toldHere(d, w)
       expect(toldHere(d, 'alpes')).toBe(d)
       expect(x.ends?.length ?? d.choices.length, id).toBe(d.choices.length)
@@ -6294,7 +6298,7 @@ describe('les scènes au décor de chaque montagne', () => {
   })
   it('tout fichier repeint est bien déclaré', () => {
     for (const f of files) {
-      const m = /histoires\/((?:(?:an|nouvelles|podium)-(?!classique))?[a-z0-9]+)-(canyon|ile)\.png$/.exec(f)
+      const m = /histoires\/((?:(?:an|nouvelles|podium|rep)-(?!classique))?[a-z0-9]+)-(canyon|ile)\.png$/.exec(f)
       if (m) expect(LOCAL_SCENES, f).toContain(m[1])
     }
   })
