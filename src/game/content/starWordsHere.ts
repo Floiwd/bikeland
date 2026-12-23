@@ -1,5 +1,5 @@
-// Le retour de chaque star, une fois ses quatre chapitres finis, raconté autrement au canyon et sur l'île.
-// Mêmes effets que dans starDilemmas.ts. Chaque texte se suffit à lui-même : l'histoire a pu commencer sous sa forme des Alpes.
+// Le retour de chaque star une fois ses quatre chapitres finis, et les rencontres entre deux stars, racontés autrement au canyon et sur l'île.
+// Mêmes effets que dans starDilemmas.ts et lifeDilemmas.ts. Chaque texte se suffit à lui-même : l'histoire a pu commencer sous sa forme des Alpes.
 import type { WorldId } from '../data'
 import type { LocalWords } from './wordsHere'
 
@@ -95,5 +95,74 @@ const TOLD: Record<Exclude<WorldId, 'alpes'>, Record<string, Told>> = {
       ['Leur demander des cours', 'La fanfare donne le rythme, les riders apprennent à tomber dans l’eau. On n’a jamais vu autant de monde rater ses virages exprès.']],
   },
 }
+/** Les rencontres entre deux stars (lifeDilemmas.ts), racontées de la même façon. */
+const DUOS: Record<Exclude<WorldId, 'alpes'>, Record<string, Told>> = {
+  canyon: {
+    'lea-theo': ['Le premier en bas', 'Léa passe par la piste. Théo prétend qu’en sautant de bosse en bosse, il touchera moins le sol, donc qu’il ira plus vite. Léa a répondu : « Prouve-le. » Il a déjà son casque.',
+      ['Donner le départ devant tout le monde', 'Léa a gagné de six secondes. Théo a gagné de onze mètres de haut. Le public a demandé deux coupes. Il les a eues.'],
+      ['Leur faire tenir un cours ensemble', 'Elle dit « bas », il dit « haut ». Les élèves font les deux. Au bout d’une semaine, c’est beau et ça va vite.']],
+    'gus-malik': ['La bobine rouillée', 'Malik a trouvé une bobine dans une boîte à biscuits : Gus et ses copains, dans ce canyon, en 1988. Il n’y a pas de son. Gus se souvient de tout. Il ne veut pas le dire devant une caméra.',
+      ['Restaurer le film en entier', 'Pendant la projection, Gus a parlé, tout bas, pour son voisin. Malik avait laissé un micro sous le siège. Il a demandé pardon. Gus a dit : « Garde. »'],
+      ['Projeter la bobine sans un mot', 'Personne n’a rien dit pendant onze minutes. Puis cinq vieux messieurs ont ri au même moment. On n’a jamais su pourquoi.']],
+    'claire-lea': ['Celles qui partent à l’aube', 'Claire et Léa ont remarqué six filles du relais routier qui roulent avant l’aube, sur des vélos trop grands. Elles voudraient leur donner une vraie école. Et des vélos à leur taille.',
+      ['Payer les vélos et la première année', 'Six le lundi, trente et une le vendredi. Elles partent toujours à l’aube. Elles disent que la lumière du matin leur appartient. C’est exact.'],
+      ['Leur ouvrir la piste avant l’heure', 'Le parc ouvre à neuf heures. Pour elles, à six. L’équipe de nuit reste exprès pour les regarder passer.']],
+    'marguerite-capucine': ['La plus vieille et la plus jeune', 'Marguerite explique la roche à Capucine : le plus vieux est en bas. Capucine en conclut que Marguerite doit partir la dernière. Il faut, dit-elle, une course dans l’ordre des couches.',
+      ['Organiser la course des âges', 'De sept à quatre-vingt-un ans, dans l’ordre. Au dernier virage, tout le monde s’est mélangé. Marguerite a appelé cela « un plissement ».'],
+      ['Leur prêter la verte le mercredi', 'Elles cherchent des fossiles entre deux descentes. Elles ont trouvé une bille de 1974. Capucine l’a datée toute seule.']],
+    'samuel-claire': ['Une ligne de départ large', 'Claire dessine la ligne de départ de son étape. Samuel passe derrière, sans un mot, et l’allonge de trois mètres à la craie. Elle le regarde. Elle lui tend la craie.',
+      ['Refaire tout le tracé avec eux', 'Tout le monde part ensemble, sur roues, sur lames ou sur trois ballons. À l’arrivée, on ne savait plus qui était dans quelle catégorie. On a supprimé les catégories.'],
+      ['Essayer sur une seule descente', 'La craie a suffi. Le lendemain, il y avait douze fauteuils et quarante vélos, et la même poussière sur tous les visages.']],
+    'solveig-malik': ['Filmer le vent', 'Solveig a écrit une page sur le vent du désert. Malik veut la filmer. Le vent ne se voit pas. Ils en parlent depuis trois jours. Le vent, lui, est passé deux fois.',
+      ['Leur donner le temps qu’il faut', 'Vingt jours, une seule prise : une porte qui bat, un chapeau qui part, Solveig qui sourit. On entend tout ce qu’elle avait écrit.'],
+      ['Lire la page dehors, un soir venteux', 'Le vent a tourné la page au bon moment. Malik n’avait pas sa caméra. Il dit que c’est son meilleur film.']],
+    'nour-inaki': ['Quarante cailloux qui sonnent', 'Nour a taillé des cailloux creux. Quand une roue passe à côté, ils sonnent, chacun sur sa note. Iñaki a ri pendant une minute. Il voudrait savoir combien tu en veux.',
+      ['En poser tout le long d’une piste', 'Iñaki l’a descendue seul, d’une traite. En bas, il a remercié chaque caillou par sa note. Nour a noté l’heure, puis elle a oublié de la regarder.'],
+      ['En poser un seul, au plus beau virage', 'Il sonne en la. Les musiciens de passage viennent s’y accorder. Nour dit qu’il avance d’un cheveu. Elle le laisse.']],
+    'yuna-marguerite': ['Les deux clubs et la même gourde', 'Le club de Yuna est parti trop vite, celui de Marguerite trop tard. Ils se sont retrouvés au même point d’ombre, avec une seule gourde pleine. Ils ont inventé un tour de parole pour boire.',
+      ['Créer la sortie de l’ombre', 'On roule d’une ombre à l’autre, au rythme du plus bavard. C’est la sortie la plus lente du désert, et la seule où il faut réserver.'],
+      ['Leur offrir une très grande gourde', 'Elle fait dix litres et porte quarante-huit prénoms. Marguerite a corrigé les accents. Bruno la porte, il dit que c’est un honneur.']],
+    'solveig-fatou': ['Le carnet et la ligne d’horizon', 'Solveig a repris la route et oublié son carnet. Tu montres l’horizon. Fatou dit « d’accord » et charge le colis. Elle n’a jamais livré quelque chose à un horizon.',
+      ['Lui préparer eau, carte et couverture', 'Trois jours de piste, une nuit sous les étoiles. Elle a trouvé Solveig à une pompe à eau. Elles ont mis une semaine pour rentrer. Exprès.'],
+      ['Monter un relais, de puits en puits', 'Dix-neuf riders, dix-neuf puits. Le carnet est arrivé avec du sable à chaque page. Solveig a refusé de le secouer.']],
+    'theo-wassim': ['La planche au-dessus du sable', 'Wassim a traversé une planche sur une seule roue, devant tout le monde. Théo veut faire pareil, tout de suite, plus haut. Wassim lui a mis une plume sur le nez : « Quand elle ne tombera plus. »',
+      ['Ouvrir le cours de la plume', 'Cinquante élèves, cinquante plumes. Le parc est devenu très silencieux. Théo a tenu quatre minutes. Il a éternué, puis il a recommencé.'],
+      ['Les laisser répéter au coucher du soleil', 'Deux silhouettes et une plume. Un soir, la plume est restée. Théo n’a rien crié du tout. On s’est inquiété.']],
+  },
+  ile: {
+    'lea-theo': ['Qui a peur de la flaque ?', 'Au milieu de la piste, il y a une flaque immense. Léa veut la contourner au millimètre. Théo veut passer par-dessus. Ils t’ont donné un sifflet et un ciré.',
+      ['Siffler le départ', 'Léa a frôlé l’eau sans une goutte. Théo l’a presque passée. « Presque », et l’eau est montée jusqu’au sifflet. Le public a adoré le ciré.'],
+      ['En faire un cours, bottes comprises', 'Le matin, on évite. L’après-midi, on saute. Vers seize heures, il pleut, et il y a une flaque pour chacun.']],
+    'gus-malik': ['Gus sur l’eau', 'Dans une vieille cassette, on voit Gus, plus jeune, tenter de rouler sur un ponton mouillé. On voit ensuite le ponton, sans Gus. Malik veut en faire l’ouverture de son film.',
+      ['Garder la chute, au ralenti', 'La plage entière a ri. Gus s’est levé, a salué, puis il est reparti par le ponton. Il est arrivé au bout. Trente ans pour finir un plan.'],
+      ['Laisser Gus choisir la fin', 'Il a gardé l’image du ponton vide, longtemps. Puis il a demandé d’ajouter le bruit de l’eau. Malik n’a rien trouvé à redire.']],
+    'claire-lea': ['Les filles du ponton', 'Chaque soir, huit filles du village sautent du ponton à vélo. Claire a vu leur courage. Léa a vu leurs trajectoires. Elles ont toutes les deux sorti un carnet.',
+      ['Fonder l’école du ponton', 'La première année, il y a eu huit élèves, puis leurs cousines, puis l’autre village. Léa enseigne la vitesse, Claire les chaussettes sèches.'],
+      ['Leur prêter les pistes après l’école', 'Elles arrivent pieds nus et repartent avec de la boue jusqu’aux oreilles. L’une d’elles a demandé à Claire où l’on signait pour « plus tard ».']],
+    'marguerite-capucine': ['Dictée contre château de sable', 'Capucine doit une dictée à Marguerite. Marguerite doit un château de sable à Capucine. Aucune ne veut commencer. Elles proposent de régler cela à vélo, en équipe, contre tout le monde.',
+      ['Créer la course des dettes', 'Chaque équipe réunit un ancien et un petit qui se doivent quelque chose. Trente-sept équipes. À la fin, plus personne ne devait rien, sauf une glace.'],
+      ['Leur prêter la verte et un seau', 'Le château a quatre tours et un panneau sans faute. La marée l’a noté 18 sur 20, puis elle l’a gardé.']],
+    'samuel-claire': ['La plage pour tous', 'L’étape de Claire finit sur la plage, et les fauteuils s’enfoncent. Samuel arrive avec un croquis de planches. Claire arrive avec le même croquis. Ils se regardent, un peu vexés.',
+      ['Construire toute l’arrivée en bois', 'Deux cents mètres de planches jusqu’à l’eau. Les premiers à les emprunter ont été une poussette, un grand-père et trois champions. Dans cet ordre.'],
+      ['Poser une première rangée', 'Elle s’arrête à dix mètres de l’eau. Le soir même, le village a apporté des planches. Le lendemain, elle ne s’arrêtait plus.']],
+    'solveig-malik': ['Le film de la route ronde', 'Malik veut filmer Solveig sur la route qui fait le tour de l’île. Il a prévu une fin. Solveig lui explique, gentiment, qu’un tour n’en a pas. Malik regarde ses bobines.',
+      ['Tourner un film sans fin', 'La dernière image est aussi la première. Au cinéma du village, des gens l’ont vu trois fois sans s’en rendre compte. Ils ont trouvé cela court.'],
+      ['Une veillée au bord de la route', 'Solveig raconte, les vélos passent, Malik écoute. À minuit, il dit : « Je crois que j’ai compris. » Et il n’a rien filmé de la soirée.']],
+    'nour-inaki': ['Des gouttes bien réglées', 'Nour a fabriqué des coupelles qui laissent tomber l’eau de pluie goutte à goutte. Une goutte lente à gauche, une rapide à droite. Iñaki écoute, le doigt levé. Il en voudrait partout.',
+      ['En suspendre à chaque virage', 'Toute la piste fait « plic » et « ploc ». Iñaki la descend seul en battant la mesure. Une grenouille s’est installée au quatrième virage. Il la salue.'],
+      ['Commencer par le virage de la cascade', 'Il fallait un son qui passe à travers la cascade. Nour a cherché onze jours. C’est une goutte sur une casserole. Elle en est très fière.']],
+    'yuna-marguerite': ['La chorale des deux clubs', 'Le club de Yuna monte en chantant. Celui de Marguerite descend en chantant. Ils se sont croisés au troisième virage, au même refrain. Ils jurent que c’est un hasard. Personne ne les croit.',
+      ['Créer la sortie chantée', 'Un couplet par montée, un refrain par descente. Les perroquets connaissent maintenant tout le répertoire. Ils chantent faux, comme Bruno.'],
+      ['Leur prêter la grande table du soir', 'On a mangé, on a chanté, on a accordé les participes. Marguerite a dit que c’était sa plus belle classe. Yuna a dit que c’était son plus grand club.']],
+    'solveig-fatou': ['Le carnet a raté le bateau', 'Solveig a embarqué ce matin pour l’île voisine. Son carnet, non. Le prochain bateau part dans une heure, de l’autre côté. Fatou a déjà mis le colis dans son sac et regardé la piste.',
+      ['Lui offrir la traversée et le voyage', 'Fatou a attrapé le bateau à la dernière planche. Elle devait revenir le soir. Elle est revenue la semaine suivante, bronzée, avec Solveig et un cahier à elle.'],
+      ['Faire passer le carnet de vélo en vélo', 'Vingt-six riders jusqu’au quai, puis un pêcheur, puis sa nièce. Solveig l’a reçu avant d’avoir remarqué qu’il manquait.']],
+    'theo-wassim': ['Tomber dans les fougères', 'Wassim a passé la planche sur une seule roue. Théo a essayé derrière lui. On a entendu « ouah », puis des fougères. Sa tête en est sortie : « Tu m’apprends ? »',
+      ['Ouvrir l’école des fougères', 'Quarante élèves, un tapis de feuilles, zéro bobo. On y apprend à tomber en silence, puis en riant. Les fougères ont demandé une pause.'],
+      ['Les laisser répéter à la fraîche', 'Le matin, on trouve dans les feuilles des formes de Théo, bras écartés. Il y en a de moins en moins. La dernière est debout.']],
+  },
+}
 const words = ([title, text, first, second]: Told): LocalWords => ({ title, text, labels: [first[0], second[0]], ends: [first[1], second[1]] })
-export const STAR_WORDS = Object.fromEntries(Object.entries(TOLD).map(([w, l]) => [w, Object.fromEntries(Object.entries(l).map(([id, t]) => ['retour-' + id, words(t)]))])) as Record<Exclude<WorldId, 'alpes'>, Record<string, LocalWords>>
+export const STAR_WORDS = Object.fromEntries((['canyon', 'ile'] as const).map((w) => [w, Object.fromEntries([
+  ...Object.entries(TOLD[w]).map(([id, t]) => ['retour-' + id, words(t)]), ...Object.entries(DUOS[w]).map(([id, t]) => ['duo-' + id, words(t)]),
+])])) as Record<Exclude<WorldId, 'alpes'>, Record<string, LocalWords>>
