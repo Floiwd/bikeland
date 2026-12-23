@@ -1,6 +1,7 @@
 // Les jours où rien n'est annoncé, le parc vit quand même : un petit instant dans l'après-midi, sans rien à faire ni à gagner.
 import { WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
+import { HEAD_START } from './returning'
 import { count } from './state'
 
 export interface Instant { title: string; text: string; img: string }
@@ -54,7 +55,7 @@ export function quietMoment(s: GameState) {
   if (s.time < QUIET_HOUR * 60 || s.time >= (QUIET_HOUR + 1) * 60 || s.totalDays < QUIET_FROM) return
   if (c.counters[TOLD] === s.totalDays || c.lastDilemma === s.totalDays || c.dilemma || c.dilemmaNext || s.starToday || s.event || s.news.length) return
   const list = instants(), n = Math.max(0, Math.floor(c.counters[NTH] ?? 0) || 0)
-  s.news.push({ ...list[n % list.length], minor: true })
+  s.news.push({ ...list[(n + HEAD_START * 8) % list.length], minor: true })
   count(s, NTH)
   noteTold(s)
 }
