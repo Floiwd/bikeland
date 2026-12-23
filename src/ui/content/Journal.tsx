@@ -43,7 +43,7 @@ export function Journal({ s }: { s: GameState }) {
             {book.map((p, i) => (
               <li key={i}>
                 <img className={isPortrait(p.img) ? 'portrait' : ''} src={contentImg(p.img)} alt="" loading="lazy" />
-                <div className="grow"><b>{fr(p.title)}</b><span>{fr(p.text)}</span><span className="muted small">{p.name ? fr(`« ${p.name} » · `) : ''}{p.park > 1 ? `Parc n° ${p.park} · ` : ''}Saison {p.year} · {eur(p.revenue)} de recette</span>
+                <div className="grow"><b>{fr(p.title)}</b><span>{fr(p.text)}</span>{p.margin && <em className="margin-note">{fr(p.margin)}</em>}<span className="muted small">{p.name ? fr(`« ${p.name} » · `) : ''}{p.park > 1 ? `Parc n° ${p.park} · ` : ''}Saison {p.year} · {eur(p.revenue)} de recette</span>
                   {!!p.awards?.length && (
                     <details className="awards">
                       <summary>Les Casques d’or</summary>

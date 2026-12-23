@@ -19,10 +19,10 @@ export function choiceMade(s: GameState, id: string): { label: string; text: str
 }
 
 /** La décision que raconte une ligne du journal : le journal ne garde que la fin, illisible sans la question. Rien si la ligne parle d'autre chose. */
-export function decisionTold(j: Pick<JournalEntry, 'title' | 'text'>): { asked: string; label: string } | null {
+export function decisionTold(j: Pick<JournalEntry, 'title' | 'text'>): { id: string; asked: string; label: string } | null {
   const same = (d: Dilemma) => d.choices.find((c) => c.text === j.text || c.risk?.text === j.text)
   const d = DILEMMAS.find((x) => x.title === j.title && same(x))
-  return d ? { asked: d.text, label: same(d)!.label } : null
+  return d ? { id: d.id, asked: d.text, label: same(d)!.label } : null
 }
 
 export interface Recall { title: string; days: number; episode: number; tale?: string; label?: string; text?: string }
