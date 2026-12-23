@@ -1,5 +1,6 @@
 // « Le bulletin de Margaux » : l'inspectrice des bosses note le parc tous les quatorze jours, d'après ce qui s'y passe vraiment.
 import type { GameState } from '../state'
+import { knowsWay } from './state'
 import { PISTES, SEASON_DAYS } from '../data'
 import { isBuilt } from '../sim'
 import { FIRST_DILEMMA } from './firstDilemmas'
@@ -66,7 +67,7 @@ export function writeReport(s: GameState) {
   const first = reportsDone(s) === 1 && s.content.seen[FIRST_DILEMMA] === undefined
   s.news.push({
     title: first ? 'Une inspectrice de neuf ans' : `Bulletin n° ${reportsDone(s)} de Margaux`, img: 'histoires/margaux', minor: !first,
-    text: first ? 'Margaux a descendu ta piste la toute première. Depuis, elle s’est nommée inspectrice des bosses. Son bulletin t’attend dans Gestion, onglet Vie.' : `« ${report(s)!.verdict} » Les notes sont dans Gestion, onglet Vie.`,
+    text: first ? 'Margaux a descendu ta piste la toute première. Depuis, elle s’est nommée inspectrice des bosses. Son bulletin t’attend dans Gestion, onglet Vie.' : `« ${report(s)!.verdict} »${knowsWay(s) ? '' : ' Les notes sont dans Gestion, onglet Vie.'}`,
   })
 }
 

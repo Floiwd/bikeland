@@ -6,6 +6,7 @@ import { announceMonth } from './months'
 import { checkFeat } from './feats'
 import { EVENTS, WORLD_ID, type EventDef } from '../data'
 import type { GameState } from '../state'
+import { knowsWay } from './state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
 import { writeReviews } from './guestbook'
 import { planDilemma, tickDilemma } from './dilemmas'
@@ -98,7 +99,7 @@ export function contentStartDay(s: GameState) {
   // les invitations passent en dernier, s'il reste de la place : deux découvertes par matin, le reste attend le lendemain
   for (const invite of [invitePlay, inviteDescent, inviteWheel, inviteRace]) if (roomForHint(s)) invite(s)
   const issue = writeGazette(s)
-  if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title.replace(/« /g, '“').replace(/ »/g, '”')} » À lire dans Gestion, onglet Vie, avec un grand jeu au dos.`, img: issue.img })
+  if (issue) s.news.push({ title: `${gazette.name}, n° ${issue.no}`, text: `À la une : « ${issue.title.replace(/« /g, '“').replace(/ »/g, '”')} » ${knowsWay(s) ? 'Au dos, un grand jeu.' : 'À lire dans Gestion, onglet Vie, avec un grand jeu au dos.'}`, img: issue.img })
   startMonthGoal(s)
   announceMonth(s)
   if (s.day === 1) announceTheme(s)

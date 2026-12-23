@@ -9,6 +9,7 @@ const P = (x: number, y: number): Pt => ({ x, y })
 
 import { DAY_EVENTS } from './content/dayEvents'
 import { eventsHere } from './content/eventWordsHere'
+import { housesHere } from './content/housesHere'
 import art from './art.json'
 import carte from './carte.json'
 
@@ -281,7 +282,7 @@ export interface PerkDef {
   daily?: string // € gagnés chaque soir
 }
 const TIROIR = (v: number[]): UpgradeDef => ({ id: 'caisse', name: 'Tiroir-caisse', values: v, costs: v.slice(1).map((x) => Math.round((x * 0.3) / 50) * 50), unit: ' €' })
-export const BUILDINGS: Record<BuildingId, BuildingDef> = {
+export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId, BuildingDef>({
   caisse: {
     id: 'caisse',
     name: 'Caisse',
@@ -676,7 +677,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     build: { cost: 34000, time: 80, level: 12 },
     perk: { demand: 'cabines', daily: 'panorama' },
   },
-}
+}, WORLD_ID)
 // ---------- Améliorations longues ----------
 // Chaque amélioration est décrite avec ses premiers niveaux ; la suite est calculée ici, jusqu'à UPGRADE_STEPS.
 export const UPGRADE_STEPS = 10

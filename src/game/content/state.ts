@@ -100,3 +100,6 @@ export function addJournal(s: WithContent & { year: number }, title: string, tex
   s.content.journal = [{ day: s.totalDays, year: s.year, title, text, img }, ...s.content.journal].slice(0, JOURNAL_MAX)
 }
 export const count = (s: WithContent, key: string, n = 1) => { s.content.counters[key] = (s.content.counters[key] ?? 0) + n }
+
+/** Après une saison, on sait où est l'onglet Vie : les annonces qui reviennent toutes les semaines ne le redisent plus. */
+export const knowsWay = (s: { totalDays: number }) => s.totalDays > 28

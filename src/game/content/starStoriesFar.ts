@@ -81,7 +81,7 @@ export const STORIES_FAR: Partial<Record<WorldId, Record<string, FarChapter[]>>>
     ],
     star10: [ // Solveig et la page blanche
       ['La page du désert', 'Mon livre a un trou : trois semaines de désert où je n’ai rien écrit. J’avais trop chaud pour les mots. Je suis venue les chercher. Avec un repas.', better(3, 'au snack', 'snack'), 'J’ai retrouvé un mot entre deux bouchées : « lenteur ». Le cuisinier m’a donné du pain pour l’accompagner.'],
-      ['Une chambre au nord', 'J’écris mieux quand j’ai un mur frais dans le dos. Le désert, je le connais de dehors. Je voudrais le regarder par une fenêtre.', better(3, 'au chalet-hôtel', 'hebergement'), 'Onze pages. J’ai compris : il ne s’était rien passé, et c’était justement cela qu’il fallait raconter.'],
+      ['Une chambre au nord', 'J’écris mieux quand j’ai un mur frais dans le dos. Le désert, je le connais de dehors. Je voudrais le regarder par une fenêtre.', better(3, 'à l’hôtel', 'hebergement'), 'Onze pages. J’ai compris : il ne s’était rien passé, et c’était justement cela qu’il fallait raconter.'],
       ['Lire à voix haute', 'Un texte, cela s’essaie comme une piste. Il faut des oreilles. Une petite foule, pas trop, qui sente un peu la poussière.', crowd(180), 'À la fin de la page sur la soif, tout le monde a bu. En même temps. Je n’ai jamais eu de plus belle critique.'],
       ['Le point final', 'Il me manque la dernière phrase. Je crois que je la trouverai en roulant, sur une piste où tout s’enchaîne.', combos(4), 'Trouvée au dernier virage : « Puis j’ai posé mon vélo contre la caisse, et j’ai gardé la clé du cadenas. » Le vélo est là. Tu veux la clé ?'],
     ],
@@ -167,7 +167,7 @@ export const STORIES_FAR: Partial<Record<WorldId, Record<string, FarChapter[]>>>
     ],
     star10: [ // Solveig et la route qui tourne en rond
       ['Le quarantième tour', 'J’ai fait quarante fois le tour de l’île. Toujours tout droit, et toujours au même endroit. J’ai une question à résoudre et très faim.', better(3, 'au snack', 'snack'), 'Le cuisinier me salue à chaque tour. Il a compté : quarante et un. Il a mis mon assiette de côté.'],
-      ['Une fenêtre sur la route', 'J’aimerais voir la route sans être dessus. Une chambre haute, si possible. Je veux regarder si je passe.', better(3, 'au chalet-hôtel', 'hebergement'), 'Je ne suis pas passée. Une chèvre, oui. J’ai dormi onze heures. Cela ne m’était pas arrivé depuis Oslo.'],
+      ['Une fenêtre sur la route', 'J’aimerais voir la route sans être dessus. Une chambre haute, si possible. Je veux regarder si je passe.', better(3, 'à l’hôtel', 'hebergement'), 'Je ne suis pas passée. Une chèvre, oui. J’ai dormi onze heures. Cela ne m’était pas arrivé depuis Oslo.'],
       ['Ceux qui restent', 'Je connais mille personnes qui partent. Je voudrais rencontrer ceux qui restent. Fais-les venir, un jour, tous ensemble.', crowd(180), 'On m’a demandé d’où je venais. Puis on m’a demandé quand je rentrais. J’ai répondu : « Tout à l’heure. » Et j’ai montré le parc.'],
       ['Le bout du rond', 'J’ai compris la route. Un rond n’a pas de fin, alors on choisit. Je veux choisir après la plus belle descente de l’île.', combos(4), 'J’ai posé mon vélo contre la caisse. Dernière phrase du livre : « Le tour du monde faisait donc quarante mètres de plus que je ne croyais. »'],
     ],

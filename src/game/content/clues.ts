@@ -6,7 +6,7 @@ export type Clue = [title: string, text: string]
 export const CLUES_OF: Record<string, [Clue, Clue]> = {
   tronc: [
     ['Le chef d’équipe a retiré sa casquette', 'Il se recueille au bord de la piste, sur « {x} ». Il dit qu’il le connaissait debout.'],
-    ['Un pivert proteste', 'Son adresse a changé pendant la nuit. Elle est maintenant à l’horizontale, sur « {x} ».'],
+    ['Un oiseau proteste', 'Son adresse a changé pendant la nuit. Elle est maintenant à l’horizontale, sur « {x} ».'],
   ],
   brebis: [
     ['Quelqu’un refuse de se pousser', 'Sur « {x} », on a dit pardon, puis s’il vous plaît. On a reçu un regard, et un bêlement.'],

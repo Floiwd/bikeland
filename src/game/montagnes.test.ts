@@ -49,6 +49,15 @@ async function load(world: string) {
 
 describe('autres montagnes : tout est faisable', () => {
   for (const world of ['canyon', 'ile'] as const) {
+    it(`${world} : l’hôtel et le spa portent un nom du pays, jusque dans les objectifs`, async () => {
+      const { data } = await load(world), { OBJECTIVES } = await import('./objectives')
+      const { hebergement, spa } = data.BUILDINGS
+      expect(hebergement.name).toMatch(/^Hôtel du /)
+      const titles = OBJECTIVES.map((o) => o.title).join('|')
+      expect(titles).toContain(`Construis l’${hebergement.name}`)
+      expect(titles).toContain(`Construis le ${spa.name}`)
+      expect(titles).not.toMatch(/chalet|Cimes/i)
+    })
     it(`${world} : les stars se présentent à la mode du pays`, async () => {
       const { parks: [s] } = await load(world)
       const { meetStar, starWords } = await import('./content/starTalk')
