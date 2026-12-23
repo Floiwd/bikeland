@@ -4341,6 +4341,24 @@ describe('fêtes du vrai calendrier', () => {
     expect(new Set(all.flatMap((h) => [h.name, h.text])).size).toBe(all.length * 2)
     for (const h of all) { expect(h.text.length, h.text).toBeLessThanOrEqual(130); expect(h.text + h.name).not.toMatch(/['"]/) }
   })
+  it('l’album garde les fêtes dans l’ordre de l’année, avec la première année où on les a vécues', () => {
+    const s = newGame(), page = ALBUM.find((p) => p.id === 'calendrier')!
+    s.totalDays = 5
+    expect(page.items).toHaveLength(HOLIDAYS.length + MOVABLE.length)
+    expect(page.items[0].hint).toBe('6 janvier')
+    for (const i of page.items) expect(i.hint, i.name).toBeTruthy()
+    for (const y of [2027, 2028]) for (let d = 0; d < 366; d++) { greetDate(s, new Date(y, 0, 1 + d, 12)); s.news = [] }
+    expect(pageCount(s, page)).toBe(page.items.length)
+    const again = deserialize(serialize(s))!, back = page.items[0].back as (g: typeof s) => string
+    expect(pageCount(again, page)).toBe(page.items.length)
+    expect(back(again)).toContain('en 2027')
+    const t = newGame()
+    t.totalDays = 5
+    greetDate(t, new Date(2027, 6, 14, 12))
+    greetDate(t, new Date(2027, 6, 20, 12))
+    expect(t.news.map((n) => n!.text.includes('album'))).toEqual([true, false])
+    expect(pageCount(t, page)).toBe(2)
+  })
   it('chaque date se fête une seule fois, jamais pendant les premiers jours, et a son image', () => {
     const s = newGame(), day = new Date(2027, 5, 21, 12)
     expect(greetDate(s, day)).toBe(false)
