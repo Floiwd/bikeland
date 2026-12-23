@@ -3,6 +3,7 @@
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { ALL_ITEMS } from './lostfound'
+import { HEAD_START } from './returning'
 import { tellToys } from './toys'
 
 export const COLS = 5, ROWS = 6 // les objets étalés sur l'herbe
@@ -27,7 +28,7 @@ export const TOY_CLUES: Record<string, string> = {
   coco: 'On la boit avec un parasol.', chemise: 'Elle est en vacances, même pliée.',
 }
 
-const dice = (n: number) => { const x = Math.sin(n * 57.31 + 2.9) * 31415.9265; return x - Math.floor(x) }
+const dice = (n: number) => { const x = Math.sin((n + HEAD_START * 500) * 57.31 + 2.9) * 31415.9265; return x - Math.floor(x) }
 /** Mélange qui ne dépend que de `seed`. */
 const shuffle = <T,>(list: readonly T[], seed: number) => list.map((x, i) => ({ x, k: dice(seed + i * 1.37) })).sort((a, b) => a.k - b.k).map((o) => o.x)
 export interface Toy { id: string; name: string; x: number; y: number; turn: number; z: number } // x, y : le milieu, de 0 à 1 ; turn : degrés

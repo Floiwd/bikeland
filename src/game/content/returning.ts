@@ -1,8 +1,13 @@
 // Les rendez-vous qui reviennent à date fixe : la fête, le duel, l'inspecteur et les partenaires ne se répètent plus d'une fois sur l'autre.
 import type { ContractKind } from '../contracts'
+import { WORLD_ID, type WorldId } from '../data'
 
-/** La phrase d'un rang donné, en boucle ; un rang abîmé rend la première. */
-export const inTurn = <T>(list: readonly T[], n: number): T => list[Number.isFinite(n) && n > 0 ? Math.floor(n) % list.length : 0]
+/** Chaque montagne commence les listes ailleurs : la même partie sur une autre carte ne relit pas les mêmes phrases aux mêmes jours. */
+export const HEAD_START = ({ alpes: 0, canyon: 2, ile: 3 } satisfies Record<WorldId, number>)[WORLD_ID]
+/** Le jour qui choisit les questions d'une activité : au même jour de parc, chaque montagne a les siennes. Pour compter les jours, garder `s.totalDays`. */
+export const drawDay = (s: { totalDays: number }) => Math.abs(Math.floor(s.totalDays)) + HEAD_START * 37
+/** La phrase d'un rang donné, en boucle ; un rang abîmé compte pour le premier. */
+export const inTurn = <T>(list: readonly T[], n: number): T => list[((Number.isFinite(n) && n > 0 ? Math.floor(n) : 0) + HEAD_START) % list.length]
 
 /** Les provocations suivantes de Mega Ride, par terrain de duel (la première est dans duel.ts). */
 export const MORE_BOASTS: Record<'riders' | 'sat' | 'revenue' | 'panier' | 'pic', string[]> = {

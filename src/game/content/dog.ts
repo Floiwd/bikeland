@@ -1,6 +1,7 @@
 // Le carnet de Dérailleur : une fois par jour, on s'occupe de la mascotte. Bien la comprendre l'attache plus vite, et elle apprend des tours.
 import type { GameState } from '../state'
 import { SECRET, SECRET_GEMS, secretPages, type SecretPage } from './dogSecret'
+import { drawDay } from './returning'
 import { addJournal } from './state'
 
 export type Care = 'jouer' | 'nourrir' | 'caresser' | 'promener'
@@ -35,7 +36,7 @@ export const secretsRead = (s: GameState) => Math.min(num(s, 'secret'), SECRET.l
 export const caredToday = (s: GameState) => num(s, 'jour') === s.totalDays
 /** Son envie du jour : elle change chaque matin, sans suivre un ordre qu'on pourrait apprendre par cœur. */
 export const dogMood = (s: GameState) => {
-  const x = Math.sin(s.totalDays * 78.233) * 43758.5453
+  const x = Math.sin(drawDay(s) * 78.233) * 43758.5453
   return CARES[Math.floor((x - Math.floor(x)) * CARES.length)]
 }
 export function careDog(s: GameState, id: Care): { text: string; right: boolean; trick?: Trick; page?: SecretPage; gems?: number } | null {

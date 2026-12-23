@@ -6,6 +6,7 @@ import { worth } from './crafts'
 import { keepNote } from './played'
 import { pumpLaps } from './pumpLaps'
 import { addStreak, type StreakNews } from './pumpStreak'
+import { drawDay } from './returning'
 import { count } from './state'
 export { pumpLaps }
 
@@ -39,7 +40,6 @@ export function push(x: number, hard: boolean): { n: number; say: Push } | null 
 /** Tours réussis, d'après les creux réussis (numéros 1 à 18). */
 export const goodLaps = (hits: number[]) => Array.from({ length: LAPS }, (_, lap) => new Set(hits.filter((n) => Math.ceil(n / BUMPS) === lap + 1)).size >= LAP_NEED)
 
-const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 const DAY = 'pump-jour'
 export const pumpOpen = (s: GameState) => isBuilt(s, 'pumptrack')
 export const pumpDone = (s: GameState) => s.content.counters[DAY] === s.totalDays
@@ -51,7 +51,7 @@ export const PUMPERS = [
   { id: 'aldebert', name: 'Aldebert', hello: 'Sans pédaler, dites-vous ? Mon arrière-grand-père aurait appelé cela de la sorcellerie.' },
   { id: 'honorine', name: 'Honorine', hello: 'Vas-y fort, je n’entends que d’une oreille. L’autre est très bonne.' },
 ]
-export const pumper = (s: GameState) => PUMPERS[today(s) % PUMPERS.length]
+export const pumper = (s: GameState) => PUMPERS[drawDay(s) % PUMPERS.length]
 /** Ce que Lino dit à la fin, selon le nombre de tours réussis. */
 export const PUMPED: string[][] = [
   ['Aucun tour en rythme. Les bosses ont gagné, elles ont l’habitude.', 'Écoute les pneus : quand le bruit descend, tu pousses. Demain, ça viendra.', 'Zéro. J’ai balayé derrière vous, il y avait des soupirs partout.'],
@@ -67,5 +67,5 @@ export function finishPump(s: GameState, hits: number[], hard = false): { good: 
   keepNote(s, 'pumptrack', good)
   if (good === LAPS) count(s, 'pump-parfait')
   s.gems += gems
-  return { good, gems, text: PUMPED[good][today(s) % PUMPED[good].length], streak: addStreak(s, hits, HOLLOWS) }
+  return { good, gems, text: PUMPED[good][drawDay(s) % PUMPED[good].length], streak: addStreak(s, hits, HOLLOWS) }
 }

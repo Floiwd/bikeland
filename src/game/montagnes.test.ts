@@ -124,4 +124,24 @@ describe('autres montagnes : tout est faisable', () => {
       expect([week(0), week(5), week(SAGA.length)]).toEqual([mine[0], SAGA[5], mine[0]])
     })
   }
+  it('au même jour de parc, chaque montagne pose ses propres questions', async () => {
+    const asked: Record<string, string[]>[] = []
+    for (const world of ['alpes', 'canyon', 'ile'] as const) {
+      await load(world)
+      const { newGame } = await import('./state'), R = await import('./content/repairs'), { orders } = await import('./content/orders')
+      const { lumps } = await import('./content/mud'), { facts } = await import('./content/timeline'), { surprise } = await import('./content/surprises')
+      const { inTurn } = await import('./content/returning'), { DUEL_LOST } = await import('./content/duel')
+      const days = Array.from({ length: 20 }, (_, i) => { const s = newGame(); s.xp = 1e6; s.totalDays = 3 + i; s.time = 700; return s })
+      asked.push({
+        atelier: days.map((s) => R.bikes(s).map((b) => b.fault.id).join()), secours: days.map((s) => R.bikes(s, 'secours').map((b) => b.fault.id).join()),
+        snack: days.map((s) => orders(s).map((o) => o.text).join()), lavage: days.map((s) => JSON.stringify(lumps(s))),
+        musee: days.map((s) => facts(s).map((f) => f.year).join()), objet: days.filter((s) => s.totalDays % 2).map((s) => surprise(s)?.item.id ?? ''),
+        duel: [inTurn(DUEL_LOST, 0)],
+      })
+    }
+    for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) for (const k of Object.keys(asked[a])) {
+      const same = asked[a][k].filter((x, i) => x === asked[b][k][i]).length
+      expect(same / asked[a][k].length, `${k}, ${a} et ${b}`).toBeLessThan(0.3)
+    }
+  })
 })
