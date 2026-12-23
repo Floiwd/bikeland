@@ -5264,7 +5264,7 @@ describe('clients mémorables', () => {
 describe('effet de l’événement du jour', () => {
   it('l’annonce laisse les chiffres aux effets, et se raconte autrement au canyon et sur l’île', () => {
     for (const e of DAY_EVENTS) expect(e.desc, e.id).not.toContain('%')
-    expect(Object.keys(EVENT_WORDS.canyon).sort()).toEqual(Object.keys(EVENT_WORDS.ile).sort())
+    for (const w of ['canyon', 'ile'] as const) expect(Object.keys(EVENT_WORDS[w]).sort()).toEqual(DAY_EVENTS.filter((e) => !e.world).map((e) => e.id).sort())
     const all: string[] = DAY_EVENTS.flatMap((e) => [e.name, e.desc])
     for (const w of ['canyon', 'ile'] as const) {
       const told = eventsHere(DAY_EVENTS, w)
@@ -5277,7 +5277,7 @@ describe('effet de l’événement du jour', () => {
         expect(e.name + e.desc, id).not.toMatch(/[%'"]|sapin|vache|neige|forêt|vallée|marmotte/)
         // l'heure d'arrivée du groupe est celle de la simulation
         const at = e.desc.match(/à (\d+) h(?: (\d+))?/)
-        if (at) expect(Number(at[1]) * 60 + Number(at[2] ?? 0), id).toBe(e.group!.at)
+        if (at && e.group) expect(Number(at[1]) * 60 + Number(at[2] ?? 0), id).toBe(e.group.at)
         all.push(e.name, e.desc)
       }
     }
