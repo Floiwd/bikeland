@@ -1,4 +1,5 @@
 // Le minibus du club : trois riders du parc partent rouler ailleurs quelques jours, avec le bagage qu'on leur a choisi, et reviennent avec une histoire.
+import { onceWords } from './tipsHere'
 import { levelOf } from '../data'
 import type { GameState } from '../state'
 import { addJournal } from './state'
@@ -71,7 +72,7 @@ export function tickTrips(s: GameState) {
   const c = s.content.counters
   if (tripsOpen(s) && !num(s, 'annonce')) {
     c[K + 'annonce'] = 1
-    s.news.push({ title: 'Le minibus du club', text: 'Trois riders du parc veulent rouler ailleurs, et revenir raconter. Choisis leur destination et leur bagage dans Gestion, onglet Vie.', img: 'voyages/vosges', hint: true })
+    s.news.push({ ...onceWords('voyage'), img: 'voyages/vosges', hint: true })
   }
   const known = TRIPS[num(s, 'no') - 1], back = num(s, 'version') === 1, trip = known && told(known, back) // l'histoire choisie au départ : un voyage en cours ne change pas de bagage
   if (!trip || (num(s, 'retour') > s.totalDays && num(s, 'retour') - s.totalDays <= trip.days)) return

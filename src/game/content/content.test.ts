@@ -286,6 +286,7 @@ import { goodTrails } from './goodTrails'
 import { BOX_DILEMMAS } from './boxDilemmas'
 import { AFTERMATH, ENDS_OF, NEWS_AFTER, newsId } from './aftermath'
 import { WORDS_HERE, toldHere } from './wordsHere'
+import { ONCE, TIPS_FAR, onceWords } from './tipsHere'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -3604,6 +3605,29 @@ describe('annonces du soir', () => {
       expect(said.join(), id).not.toContain('{x}')
     }
     expect(TIP_WORDS.descente.every(([, x]) => x.includes('« {x} »'))).toBe(true)
+  })
+  it('le canyon et l’île expliquent chaque geste avec leurs propres mots', () => {
+    const every = [...Object.values(TIP_WORDS).flat(2), ...Object.values(ONCE).flatMap((o) => Object.values(o).flat())]
+    for (const far of ['canyon', 'ile'] as const) {
+      expect(Object.keys(TIPS_FAR[far]).sort()).toEqual(Object.keys(TIP_WORDS).sort())
+      for (const [id, list] of Object.entries(TIPS_FAR[far])) {
+        expect(list.length, id).toBe(TIP_MAX)
+        list.forEach(([title, text]) => {
+          expect(title.length, title).toBeLessThanOrEqual(45)
+          expect(text.length, text).toBeLessThanOrEqual(170)
+          expect(text.includes('{x}'), text).toBe(id === 'objet' || id === 'descente')
+          expect(text, id).toMatch(id === 'descente' ? /« {x} ».*« Rouler »/ : id === 'roue' ? /« Roue libre »/ : /carte/) // le mode d'emploi reste entier
+          every.push(title, text)
+        })
+      }
+    }
+    expect(new Set(every).size).toBe(every.length)
+    for (const x of every) expect(x).not.toMatch(/['"]/)
+    for (const w of ['alpes', 'canyon', 'ile'] as const) for (const id of Object.keys(ONCE) as (keyof typeof ONCE)[]) {
+      const said = onceWords(id, 'Tino', w)
+      expect(said.title + said.text).not.toContain('{x}')
+      expect(said.text, id).toMatch(id === 'voyage' || id === 'capsule' ? /Gestion, onglet Vie/ : /carte/)
+    }
   })
   it('une découverte n’est jamais réduite à un titre, et laisse passer le reste en attendant son tour', () => {
     const h = (title: string) => ({ ...n(title), hint: true })

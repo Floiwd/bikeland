@@ -1,5 +1,6 @@
 // La capsule : on enterre un objet et un mot sur le parc d'aujourd'hui, et on déterre le tout une saison plus tard.
 // Lu par l'album : ne rien importer de la simulation. Tout nouvel objet va à la fin (compteurs par rang).
+import { onceWords } from './tipsHere'
 import { PISTES } from '../data'
 import type { GameState } from '../state'
 import { addJournal } from './state'
@@ -72,5 +73,5 @@ export function announceCapsule(s: GameState) {
   if (capsuleWait(s) === 0 && num(s, 'jour')! + CAPSULE_DAYS === s.totalDays) { s.news.push({ title: 'C’est le jour de la capsule !', text: 'Une saison sous terre. L’équipe attend avec des pelles et un gâteau. À déterrer dans Gestion, onglet Vie.', img: 'tresor/boite', hint: true }); return }
   if (num(s, 'annonce') !== null || !keepsakes(s).length) return
   set(s, 'annonce', s.totalDays)
-  s.news.push({ title: 'Une boîte vide, et une idée', text: 'L’équipe veut enterrer quelque chose, et le ressortir dans une saison. Choisis quoi dans Gestion, onglet Vie.', img: 'tresor/boite', hint: true })
+  s.news.push({ ...onceWords('capsule'), img: 'tresor/boite', hint: true })
 }

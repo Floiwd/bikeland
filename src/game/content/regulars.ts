@@ -1,4 +1,5 @@
 // Les habitués : six riders qui reviennent, un par jour. On les reconnaît au cœur au-dessus de leur tête ; les toucher fait avancer leur histoire.
+import { onceWords } from './tipsHere'
 import { tip } from './tips'
 import type { GameState, Rider } from '../state'
 import { WORLD_ID } from '../data'
@@ -116,7 +117,7 @@ export function welcomeRegular(s: GameState, r: Rider) {
   if (!tip(s, 'habitue-' + who.id, 2)) return
   c[introducedOn] = s.totalDays
   s.news.push(again
-    ? { title: `Revoilà ${who.name}`, text: 'Vous ne vous êtes pas encore parlé. Le cœur au-dessus d’un casque, sur la carte, c’est là : touche son vélo, et l’histoire commence.', img: who.img, hint: true }
+    ? { ...onceWords('revoila', who.name), img: who.img, hint: true }
     : { title: `Un visage à connaître : ${who.name}`, text: `${who.who}. Cherche le cœur au-dessus de sa tête et touche son vélo.`, img: who.img, hint: true })
 }
 export const isRegular = (s: GameState, r: Rider) => !!r.regular && regularToday(s)?.id === r.regular

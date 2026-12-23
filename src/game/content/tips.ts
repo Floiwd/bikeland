@@ -1,5 +1,7 @@
 // Les modes d'emploi : utiles les premières fois, agaçants ensuite.
+import { WORLD_ID } from '../data'
 import type { GameState } from '../state'
+import { TIPS_FAR } from './tipsHere'
 
 export const TIP_MAX = 3
 /** Deux découvertes par matin : au-delà, on n'en lit plus aucune. */
@@ -13,7 +15,7 @@ export function tip(s: GameState, id: string, max = TIP_MAX): boolean {
   c[key(id)] = n + 1
   return true
 }
-/** Chaque rappel d'un même geste a ses mots : relire la même annonce trois matins de suite donne envie de ne plus rien lire. `{x}` : une piste, un nom. */
+/** Chaque rappel d'un même geste a ses mots : relire la même annonce trois matins de suite donne envie de ne plus rien lire. `{x}` : une piste, un nom. Ceux du canyon et de l'île sont dans tipsHere.ts. */
 export const TIP_WORDS: Record<string, [title: string, text: string][]> = {
   objet: [
     ['Un objet au bord du chemin', 'Un rider signale quelque chose au bord de la piste, sur « {x} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.'],
@@ -48,7 +50,7 @@ export const TIP_WORDS: Record<string, [title: string, text: string][]> = {
 }
 /** Les mots du rappel qui vient d'être compté par `tip`. */
 export function tipWords(s: GameState, id: string, x = ''): { title: string; text: string } {
-  const list = TIP_WORDS[id], n = s.content.counters[key(id)]
+  const list = (WORLD_ID === 'alpes' ? undefined : TIPS_FAR[WORLD_ID][id]) ?? TIP_WORDS[id], n = s.content.counters[key(id)]
   const [title, text] = list[(Math.max(1, Number.isFinite(n) ? n : 1) - 1) % list.length]
   return { title, text: text.replace('{x}', x) }
 }
