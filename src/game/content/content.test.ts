@@ -274,6 +274,7 @@ import { FORMATS, PROS, SCENES, announceFormat, formatOpen, nextFormat, closeSea
 import { ALL_OBJECTIVES, OBJECTIVES } from '../objectives'
 import { DAILIES, checkDaily } from '../daily'
 import { SCENES as PHOTO_SCENES } from './photos'
+import { MEN, WORRIED, benchFaces } from './benchFaces'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -6018,9 +6019,27 @@ describe('les dessins des activités', () => {
 const SOURCES = import.meta.glob<string>('/src/game/content/{games,outings}.ts', { query: '?raw', import: 'default', eager: true })
 
 describe('les visages du comptoir', () => {
-  it('chaque client du snack et du glacier a le sien, et aucun ne sert deux fois', () => {
-    const faces = [...EATERS.map((x) => x.img), ...CRAVINGS.map((x) => x.img)]
+  it('chaque client du snack, du glacier et du public des excuses a le sien, et aucun ne sert deux fois', () => {
+    const faces = [...EATERS, ...CRAVINGS, ...LISTENERS].map((x) => x.img)
     expect(new Set(faces).size).toBe(faces.length)
     for (const k of faces) { expect(k).toMatch(/^clients\//); expect(exists(k), k).toBe(true) }
+  })
+  it('à l’atelier et au secours : trois visages différents par jour, inquiets quand c’est grave', () => {
+    const s = newGame()
+    for (const id of ['atelier', 'secours'] as const) for (s.totalDays = 1; s.totalDays <= 60; s.totalDays++) {
+      const run = bikes(s, id), faces = benchFaces(id, run, s.totalDays)
+      expect(new Set(faces).size).toBe(3)
+      for (const f of faces) expect(exists(f), f).toBe(true)
+      run.forEach((b, i) => {
+        const n = Number(faces[i].replace(/\D/g, ''))
+        if (['arret', 'inconscient', 'etouffe'].includes(b.fault.id)) expect(WORRIED).toContain(n)
+        if (/m’a (piqué|mordu)|suis (tombé|tout mou)|suis assis/.test(b.fault.say)) expect(MEN[id], b.fault.id).toContain(n)
+      })
+    }
+  })
+  it('aucun visage peint ne reste sans usage', () => {
+    const used = new Set([...EATERS, ...CRAVINGS, ...LISTENERS].map((x) => x.img))
+    for (const id of ['atelier', 'secours']) for (let i = 0; i < 12; i++) used.add(`clients/${id}${i}`)
+    for (const f of files) if (f.includes('/art/clients/')) expect(used.has(f.slice(12, -4)), f).toBe(true)
   })
 })
