@@ -1,3 +1,4 @@
+import { isPortrait } from '../content/img'
 import { comboLine } from '../../game/content/comboLines'
 import { useEffect, useState } from 'react'
 import { engine, useEngine } from '../context'
@@ -71,7 +72,7 @@ export function Banner() {
   }, [out])
   // la zone d'annonce doit exister avant le message pour que VoiceOver le lise
   if (!cur) return <div role="status" />
-  const portrait = cur.img?.startsWith('portraits')
+  const portrait = isPortrait(cur.img ?? '')
   return (
     <div role="status"><button className={'banner' + (out ? ' out' : '')} key={cur.id + cur.title} onPointerDown={next} onClick={next}>
       <img className={portrait ? 'portrait' : /^(histoires|partenaires|gerants)/.test(cur.img ?? '') ? 'scene' : ''} src={cur.img ? cur.img.startsWith('b:') ? sprite(cur.img.slice(2) as BuildingId) : (cur.img.includes('/') ? `${ART}${cur.img}.png` : icon(cur.img)) : icon('trophee-or')} alt="" />

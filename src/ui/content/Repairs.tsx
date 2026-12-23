@@ -19,7 +19,7 @@ const LOOK: Record<BenchId, { who: string; face: string; mark: string; img: stri
     call: `${BIKES_A_DAY} vélos attendent. Écoute la plainte, trouve la panne. Jusqu’à 3 gemmes.`, rest: 'L’établi est vide. D’autres vélos arriveront demain, avec d’autres bruits.', go: 'Écouter',
   },
   secours: {
-    who: KEEPERS.secours!.name, face: 'histoires/secours', mark: 'secours', img: 'secours', label: 'Le bon geste', ask: 'Que fais-tu ?', no: 'Ce n’est pas le bon geste', next: 'Blessé suivant', total: 'Bons gestes', unit: ['bon geste', 'bons gestes'],
+    who: KEEPERS.secours!.name, face: 'gerants/secours', mark: 'secours', img: 'secours', label: 'Le bon geste', ask: 'Que fais-tu ?', no: 'Ce n’est pas le bon geste', next: 'Blessé suivant', total: 'Bons gestes', unit: ['bon geste', 'bons gestes'],
     call: `${BIKES_A_DAY} blessés à la porte. Choisis le bon geste, le vrai. Jusqu’à 3 gemmes.`, rest: 'La salle d’attente est vide. C’est la plus belle chose qui puisse lui arriver.', go: 'Soigner',
   },
 }
@@ -41,7 +41,7 @@ function Bench({ engine: e, id, run, picks }: { engine: Engine; id: BenchId; run
   )
   if (end) return (
     <Modal key="fin" label="Le bilan" className="story" onClose={close}>
-      <img className={`story-img ${id === 'atelier' ? 'portrait' : ''}`} src={contentImg(look.face)} alt="" />
+      <img className="story-img portrait" src={contentImg(look.face)} alt="" />
       <h2>{end.good} sur {run.length}</h2>
       {marks}
       <p>{fr(`${look.who} : « ${end.text} »`)}</p>

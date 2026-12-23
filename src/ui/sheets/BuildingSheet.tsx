@@ -110,9 +110,9 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
         })}
       </ul>
       {keeper && (
-        <div className="client-book">
-          <b>{keeper.name}, {keeper.role}</b>
-          <span>{fr(`« ${keeperLine(s, id)} »`)}</span>
+        <div className="manager">
+          <img className="staff-face" src={contentImg('gerants/' + id)} alt="" />
+          <p className="grow"><b>{keeper.name}, {keeper.role}</b><br /><span className="small">{fr(`« ${keeperLine(s, id)} »`)}</span></p>
         </div>
       )}
       {book && book.total > 0 && (

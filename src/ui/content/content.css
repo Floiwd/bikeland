@@ -189,6 +189,8 @@ div.event-box { margin: 10px 0; }
 .former .picks { display: grid; gap: 8px; margin-bottom: 10px; } .former .picks p { margin: 6px 0 0; }
 .visit-done { margin-top: 8px; padding: 8px 12px; background: #ffe9ad; border-radius: 12px; } .visit-done b, .visit-done span { display: block; }
 
+/* les habitués aussi, partout où leur visage apparaît */
+img[src*='/habitues/'] { border-radius: 50%; object-fit: cover; }
 /* portraits des gérants : carrés, arrondis ici */
 img.staff-face, .manager img.staff-face { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid #c9a46a; box-shadow: 0 1px 4px rgba(80, 50, 10, .3); flex: none; }
 img.staff-face.big { width: 112px; height: 112px; }
