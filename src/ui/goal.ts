@@ -1,4 +1,4 @@
-// « Y aller » : pour chaque objectif, l'endroit du jeu où il se fait.
+// « Y aller » : pour chaque objectif, conseil ou reproche, l'endroit du jeu où il se règle.
 import { BUILDINGS, LOTS, PISTES, type BuildingId } from '../game/data'
 import { ELEMENT_MAX } from '../game/progress'
 import * as sim from '../game/sim'
@@ -48,15 +48,37 @@ const cheapest = (list: { id: BuildingId; cost: number }[]): Goal | null => {
   return best ? { to: 'building', id: best.id } : null
 }
 
+const canBuild = (s: GameState, b: BuildingId) => sim.parkLevel(s) >= (BUILDINGS[b].build?.level ?? 1)
+
+/** Où trouver un bâtiment : lui-même, son chantier, un terrain libre, ou le terrain à vendre le moins cher. */
+export function placeFor(s: GameState, b: BuildingId): Goal {
+  if (sim.isBuilt(s, b)) return { to: 'building', id: b }
+  const owned = LOTS.filter((l) => s.lots[l.id].owned)
+  const sale = canBuild(s, b) ? LOTS.filter((l) => !s.lots[l.id].owned && sim.parkLevel(s) >= l.level).sort((x, y) => x.price - y.price) : []
+  const lot = owned.find((l) => s.lots[l.id].building === b) ?? owned.find((l) => !s.lots[l.id].building) ?? sale[0]
+  return lot ? { to: 'lot', id: lot.id, want: b } : { to: 'panel', panel: 'construire' }
+}
+
+/** Où régler un reproche du bilan (clés de woes.ts) ; rien quand le joueur n'y peut rien tout de suite. */
+export function woeGoal(s: GameState, key: string): Goal | null {
+  const [kind, id] = key.split(':') as [string, BuildingId | undefined]
+  if (id && BUILDINGS[id]) return sim.isBuilt(s, id) || canBuild(s, id) ? placeFor(s, id) : null
+  if (kind === 'prix') return { to: 'gestion', tab: 'forfaits' }
+  if (kind === 'ennui') return freeSlot(s)
+  if (kind === 'chute') {
+    const worn = PISTES.filter((p) => s.pistes[p.id].open).sort((a, b) => s.pistes[a.id].cond - s.pistes[b.id].cond)[0]
+    return worn ? { to: 'piste', id: worn.id } : null
+  }
+  return null
+}
+
+/** Le mot du bouton qui y mène. */
+export const goalVerb = (g: Goal) => (g.to === 'lot' ? 'Construire' : g.to === 'slot' ? 'Aménager' : g.to === 'gestion' ? 'Régler' : 'Voir')
+
 /** Où se fait un objectif en ce moment ; rien pour ceux qui viennent tout seuls (niveaux, saisons…). */
 export function goalOf(s: GameState, id: string): Goal | null {
   const b = AT_BUILDING[id]
-  if (b) {
-    if (sim.isBuilt(s, b)) return { to: 'building', id: b }
-    const lots = LOTS.filter((l) => s.lots[l.id].owned)
-    const lot = lots.find((l) => s.lots[l.id].building === b) ?? lots.find((l) => !s.lots[l.id].building)
-    return lot ? { to: 'lot', id: lot.id, want: b } : { to: 'panel', panel: 'construire' }
-  }
+  if (b) return placeFor(s, b)
   if (AT_TAB[id]) return { to: 'gestion', tab: AT_TAB[id] }
   if (SLOTS.includes(id)) return freeSlot(s)
   if (OPENS[id]) return { to: 'piste', id: OPENS[id] }

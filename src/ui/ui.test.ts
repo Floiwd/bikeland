@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { newGame, type Rider } from '../game/state'
 import { missingNeeds, queues, whereabouts } from './flow'
 import { eur } from './money'
-import { BUILDINGS } from '../game/data'
+import { BUILDINGS, LOTS } from '../game/data'
 import { upgradeIcon } from './upgradeIcon'
 import { ALL_OBJECTIVES } from '../game/objectives'
-import { AT_BUILDING, AT_TAB, goalOf } from './goal'
+import { AT_BUILDING, AT_TAB, goalOf, woeGoal } from './goal'
 import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
 
@@ -93,13 +93,26 @@ describe('aller à un objectif', () => {
   })
   it('suit la partie : place libre, terrain à bâtir, puis bâtiment', () => {
     expect(goalOf(s, 'amenager1')).toMatchObject({ to: 'slot', slot: 0 })
-    expect(goalOf(s, 'cafe')).toEqual({ to: 'panel', panel: 'construire' })
-    const free = Object.keys(s.lots).find((l) => !s.lots[l].building)!
+    const sale = goalOf(s, 'cafe')! // aucun terrain libre : le moins cher à vendre, café déjà choisi
+    expect(sale).toMatchObject({ to: 'lot', want: 'cafe' })
+    const free = (sale as { id: string }).id
+    expect(s.lots[free].owned).toBe(false)
+    expect(LOTS.find((l) => l.id === free)!.price).toBe(Math.min(...LOTS.filter((l) => !s.lots[l.id].owned && l.level <= 1).map((l) => l.price)))
     s.lots[free].owned = true
     expect(goalOf(s, 'cafe')).toEqual({ to: 'lot', id: free, want: 'cafe' })
     s.lots[free].building = 'cafe'
     expect(goalOf(s, 'cafe')).toEqual({ to: 'building', id: 'cafe' })
     expect(goalOf(s, 'niveau2')).toBeNull()
+  })
+  it('règle chaque reproche du bilan, sauf la météo et un bâtiment encore verrouillé', () => {
+    const g = newGame()
+    expect(woeGoal(g, 'file:caisse')).toEqual({ to: 'building', id: 'caisse' })
+    expect(woeGoal(g, 'manque:cafe')).toMatchObject({ to: 'lot', want: 'cafe' })
+    expect(woeGoal(g, 'manque:hebergement')).toBeNull()
+    expect(woeGoal(g, 'prix')).toEqual({ to: 'gestion', tab: 'forfaits' })
+    expect(woeGoal(g, 'ennui')).toMatchObject({ to: 'slot' })
+    expect(woeGoal(g, 'chute')).toMatchObject({ to: 'piste' })
+    expect(woeGoal(g, 'meteo')).toBeNull()
   })
 })
 

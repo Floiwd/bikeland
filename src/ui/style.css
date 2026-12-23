@@ -377,3 +377,6 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 .rows .grow > b, .rows .grow > .muted, .rows .grow > .up { display: block; }
 /* petit écran et texte agrandi : le bouton passe sous le texte au lieu de sortir de la feuille */
 @media (max-width: 350px) { .grand :is(.trophy, .row-btn) { flex-wrap: wrap; } .grand :is(.trophy, .row-btn) > .grow { flex-basis: 60%; } .grand .trophy > img { width: 44px; height: 44px; } .grand :is(.trophy > .btn, .row-btn > .go) { margin-left: auto; } }
+
+/* reproches du bilan : sur un écran étroit, le bouton passe sous le texte */
+@media (max-width: 350px) { .rows li.woe { flex-wrap: wrap; } .rows li.woe > .grow { flex-basis: 100%; } .rows li.woe > .btn { width: 100%; } }
