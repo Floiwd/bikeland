@@ -68,7 +68,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-bol', title: 'Soixante-deux tours', img: 'histoires/habitues', element: 'bol', once: true,
+    id: 'piste-bol', title: 'Soixante-deux tours', img: 'histoires/odilebol', element: 'bol', once: true,
     text: 'Odile, soixante-huit ans, tourne dans le bol depuis ce matin. Elle vise le record du monde, elle en est à soixante-deux tours, et la file s’allonge.',
     choices: [
       { label: 'Fermer le bol pour elle', text: 'Cent quatre tours. Odile sort du bol, fait trois pas de côté et salue un piquet.', out: { rep: 4, demand: [8, 3], sat: [-1, 1] } },
@@ -100,7 +100,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-bascule', title: 'La bascule chante', img: 'histoires/mecanos', element: 'bascule', once: true,
+    id: 'piste-bascule', title: 'La bascule chante', img: 'histoires/diapason', element: 'bascule', once: true,
     text: 'La bascule grince, toujours la même note. Un musicien de passage assure que c’est un do dièse parfait et supplie de ne pas la graisser.',
     choices: [
       { label: 'La graisser', cost: 0.01, text: 'Silence. Le musicien enlève son chapeau. L’équipe, elle, dort enfin.', out: { cond: 6 } },
@@ -132,7 +132,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-dalle', title: 'La dalle a d’autres amis', img: 'histoires/randonneurs', element: 'dalle', once: true,
+    id: 'piste-dalle', title: 'La dalle a d’autres amis', img: 'histoires/grimpeurs', element: 'dalle', once: true,
     text: 'Un club d’escalade a trouvé la grande dalle « magnifique, vraiment ». Ils sont huit, avec des chaussons, au milieu de la descente.',
     choices: [
       { label: 'Leur réserver une heure', text: 'De huit à neuf, la dalle est à eux. À neuf heures cinq, plusieurs demandent le prix d’une location de vélo.', out: { rep: 2, demand: [7, 4] } },
@@ -188,7 +188,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-passerelle', title: 'Un troll sous la passerelle', img: 'histoires/scolaire', element: 'passerelle', once: true,
+    id: 'piste-passerelle', title: 'Un troll sous la passerelle', img: 'histoires/troll', element: 'passerelle', once: true,
     text: 'Une classe refuse de traverser : il y aurait un troll dessous. La maîtresse a vérifié. Elle dit qu’elle n’a « presque rien » vu.',
     choices: [
       { label: 'Négocier avec le troll', text: 'Il accepte un caillou par passage. Les enfants paient volontiers, et le tas dépasse déjà un mètre.', out: { sat: [4, 4], rep: 1, then: ['troll2', 21] } },
@@ -196,7 +196,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-table', title: 'Réservation pour quatre', img: 'histoires/banquet', element: 'table', once: true,
+    id: 'piste-table', title: 'Réservation pour quatre', img: 'histoires/gratin', element: 'table', once: true,
     text: 'Quelqu’un a pris le nom au sérieux. Une nappe, quatre couverts et un gratin attendent sur la table de saut.',
     choices: [
       { label: 'Servir le dessert', cost: 0.02, text: 'Vingt minutes de pause, un gratin partagé en trente. Les sauts de l’après-midi sont plus bas, mais plus heureux.', out: { sat: [5, 3], rep: 1, then: ['gratin2', 28] } },
@@ -212,7 +212,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-drop', title: 'La file des hésitants', img: 'histoires/debutantes', element: 'drop', once: true,
+    id: 'piste-drop', title: 'La file des hésitants', img: 'histoires/hesitants', element: 'drop', once: true,
     text: 'En haut du drop, on ne saute plus : on discute. Douze personnes comparent leurs raisons d’attendre. Certaines sont excellentes.',
     choices: [
       { label: 'Installer un banc', cost: 0.02, text: 'Le banc des hésitants est toujours plein. On y a fêté deux anniversaires et un premier saut.', out: { sat: [4, 4], rep: 1 } },
@@ -220,7 +220,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-hip', title: 'La figure sans nom', img: 'histoires/tournage', element: 'hip', once: true,
+    id: 'piste-hip', title: 'La figure sans nom', img: 'histoires/figure', element: 'hip', once: true,
     text: 'Sur le hip, une rideuse vient de poser une figure que personne n’a jamais vue. Même la caméra a l’air surprise. Il lui faut un nom.',
     choices: [
       { label: 'La laisser choisir', text: 'Elle l’appelle « le Mercredi », parce que c’est mercredi. Samedi, tout le monde essaie un Mercredi.', out: { demand: [12, 4], then: ['mercredi2', 26] } },
@@ -228,7 +228,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-escalier', title: 'Le facteur préfère l’escalier', img: 'histoires/vieuxbanc', element: 'escalier', once: true,
+    id: 'piste-escalier', title: 'Le facteur préfère l’escalier', img: 'histoires/facteur', element: 'escalier', once: true,
     text: 'L’escalier de granit était un raccourci bien avant les vélos. Un ancien facteur le remonte à pied tous les jeudis et ne compte pas s’arrêter.',
     choices: [
       { label: 'Lui réserver le jeudi matin', text: 'Il monte, un sac vide sur l’épaule, « pour l’équilibre ». Les riders le saluent en attendant leur tour.', out: { rep: 3, sat: [2, 3], then: ['facteur2', 27] } },
@@ -244,7 +244,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-quarter', title: 'La bande du skatepark', img: 'histoires/sprint', element: 'quarter', once: true,
+    id: 'piste-quarter', title: 'La bande du skatepark', img: 'histoires/skateurs', element: 'quarter', once: true,
     text: 'Huit skateurs ont fait deux heures de bus pour voir le quarter. Ils n’ont pas de vélo. Ils ont apporté leurs planches, au cas où.',
     choices: [
       { label: 'Leur ouvrir à la fermeture', cost: 0.03, text: 'Une heure de roulettes et d’applaudissements. Le lendemain, trois d’entre eux louent un vélo.', out: { rep: 3, demand: [9, 4], then: ['skate2', 24] } },

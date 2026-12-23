@@ -5,7 +5,7 @@ import type { Dilemma } from './dilemmas'
 import { MORE_STAFF_DILEMMAS, ask } from './staffDilemmas2'
 
 export const STAFF_DILEMMAS: Dilemma[] = [
-  ask('caisse', 'carnet', {
+  ask('caisse', 'dessins', {
     title: 'Maurice a une idée',
     text: 'En vingt ans de caisse, Maurice n’avait jamais eu d’idée. Il en a une : un carnet où chaque enfant dessine en attendant. Il rougit en le posant sur ton bureau.',
     choices: [

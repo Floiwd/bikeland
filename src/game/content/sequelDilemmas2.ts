@@ -75,7 +75,7 @@ export const MORE_SEQUELS: Dilemma[] = [
     ],
   },
   {
-    id: 'bascule2', title: 'La bascule passe à la radio', img: 'histoires/mecanos', followUp: true, once: true,
+    id: 'bascule2', title: 'La bascule passe à la radio', img: 'histoires/diapason', followUp: true, once: true,
     text: 'Le morceau du musicien passe à la radio. Des gens viennent écouter « la vraie ». Aujourd’hui, justement, elle est enrouée.',
     choices: [
       { label: 'Appeler un accordeur', cost: 0.05, text: 'Il a mis une heure, un diapason et une goutte d’huile. Le do dièse est revenu. On a applaudi une planche.', out: { demand: [14, 4], rep: 2 } },
@@ -83,7 +83,7 @@ export const MORE_SEQUELS: Dilemma[] = [
     ],
   },
   {
-    id: 'gratin2', title: 'Même table, même heure', img: 'histoires/banquet', followUp: true, once: true,
+    id: 'gratin2', title: 'Même table, même heure', img: 'histoires/gratin', followUp: true, once: true,
     text: 'Les quatre convives du gratin ont réservé de nouveau. Cette fois, ils ont écrit une vraie lettre, joint un menu et invité « tous ceux qui sautent ».',
     choices: [
       { label: 'Fermer la piste une heure', cost: 0.04, text: 'Soixante chaises entre deux virages. Le plat n’est jamais arrivé froid : tout le monde se le passait en descendant.', out: { sat: [7, 4], rep: 2 } },
@@ -91,7 +91,7 @@ export const MORE_SEQUELS: Dilemma[] = [
     ],
   },
   {
-    id: 'mercredi2', title: 'Un Mercredi à l’envers', img: 'histoires/tournage', followUp: true, once: true,
+    id: 'mercredi2', title: 'Un Mercredi à l’envers', img: 'histoires/figure', followUp: true, once: true,
     text: 'La rideuse du Mercredi revient avec une nouvelle version, à l’envers. Le jury d’une grande compétition demande s’il faut l’appeler « Jeudi » ou « Mardi ».',
     choices: [
       { label: 'Organiser un vote', cost: 0.02, text: '« Mardi » l’emporte de deux voix. Une minorité continue de dire « Jeudi » et se réunit le vendredi.', out: { demand: [12, 4], sat: [2, 3] } },
@@ -99,7 +99,7 @@ export const MORE_SEQUELS: Dilemma[] = [
     ],
   },
   {
-    id: 'facteur2', title: 'Le sac n’était pas vide', img: 'histoires/vieuxbanc', followUp: true, once: true,
+    id: 'facteur2', title: 'Le sac n’était pas vide', img: 'histoires/facteur', followUp: true, once: true,
     text: 'L’ancien facteur s’assoit en haut de l’escalier et ouvre son sac. Il y reste une seule lettre, jamais distribuée. L’adresse, c’est ici, avant le parc.',
     choices: [
       { label: 'Chercher à qui elle était', cost: 0.04, text: 'Une dame du village l’a lue debout, puis assise. Elle a dit : « Il aurait pu sonner. » Elle vient le jeudi, elle aussi.', out: { rep: 6, sat: [3, 4] } },
@@ -107,7 +107,7 @@ export const MORE_SEQUELS: Dilemma[] = [
     ],
   },
   {
-    id: 'skate2', title: 'Le bus est plein', img: 'histoires/sprint', followUp: true, once: true,
+    id: 'skate2', title: 'Le bus est plein', img: 'histoires/skateurs', followUp: true, once: true,
     text: 'Les huit skateurs sont revenus. Ils sont vingt-trois, avec un gâteau en forme de quarter. Ils proposent une journée d’échange : une roue contre quatre.',
     choices: [
       { label: 'Organiser l’échange', cost: 0.06, text: 'Un champion de descente est tombé d’une planche à l’arrêt. Il a demandé une photo. Le gâteau n’a pas passé midi.', out: { demand: [15, 4], sat: [4, 3] } },
@@ -115,7 +115,7 @@ export const MORE_SEQUELS: Dilemma[] = [
     ],
   },
   {
-    id: 'troll2', title: 'Le troll a écrit', img: 'histoires/scolaire', followUp: true, once: true,
+    id: 'troll2', title: 'Le troll a écrit', img: 'histoires/troll', followUp: true, once: true,
     text: 'La classe a reçu une lettre du troll. L’écriture ressemble à celle de la maîtresse. Il se sent seul sous sa passerelle et demande un voisin.',
     choices: [
       { label: 'Construire une boîte aux lettres', cost: 0.02, text: 'Il reçoit quarante lettres par semaine. Quelqu’un répond à toutes. L’équipe fait semblant de ne pas savoir qui.', out: { sat: [5, 5], rep: 3 } },

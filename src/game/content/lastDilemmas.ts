@@ -28,7 +28,7 @@ export const LAST_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'dernier2c', title: 'La collection d’Honoré', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'dernier2c', title: 'La collection d’Honoré', img: 'histoires/gantsperdus', followUp: true, once: true,
     text: 'Vingt-deux gants, neuf bouchons, un dentier. En passant le dernier, il ramasse tout ce que les autres perdent, puis il note le virage dans un carnet. « Le quatrième vous secoue trop. »',
     choices: [
       { label: 'Corriger le quatrième virage', cost: 0.04, text: 'Une heure de râteau. À la course suivante, plus personne n’y perd ses dents.', out: { cond: 6, rep: 2, then: ['dernier3', 4] } },

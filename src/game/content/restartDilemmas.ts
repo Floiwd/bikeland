@@ -6,7 +6,7 @@ export const RESTARTS = ['carton1', 'blanche1', 'lampe1']
 export const RESTART_DILEMMAS: Dilemma[] = [
   // --- deuxième parc : le carton en trop ---
   {
-    id: 'carton1', title: 'Le carton numéro treize', img: 'histoires/inventaire', followUp: true, once: true,
+    id: 'carton1', title: 'Le carton numéro treize', img: 'histoires/carton', followUp: true, once: true,
     text: 'Douze cartons sont partis de l’ancien parc. Treize sont arrivés. Le dernier est fermé avec beaucoup trop de scotch, et l’étiquette dit seulement : « Pas tout de suite. »',
     choices: [
       { label: 'L’ouvrir tout de suite', text: 'Dedans, un carton plus petit : « On te connaît. » Et dedans encore, une clochette, avec un mot de l’équipe d’avant : « À sonner le jour où ça ira. »', out: { sat: [3, 3], then: ['carton2a', 2] } },
@@ -22,7 +22,7 @@ export const RESTART_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'carton2b', title: 'Tout de suite, alors', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'carton2b', title: 'Tout de suite, alors', img: 'histoires/carton', followUp: true, once: true,
     text: 'Deux jours, un record. Le scotch a cédé tout seul, d’après l’équipe. À l’intérieur : le carnet de l’ancien parc, avec une page blanche marquée d’un ruban et un crayon taillé.',
     choices: [
       { label: 'Écrire la première phrase', text: '« On a commencé par un virage. » Tu n’as rien trouvé de mieux. L’équipe a relu par-dessus ton épaule, et quelqu’un s’est mouché.', out: { sat: [4, 4], gems: 2 } },
@@ -64,7 +64,7 @@ export const RESTART_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'lampe2a', title: 'Une cinquième tasse', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'lampe2a', title: 'Une cinquième tasse', img: 'histoires/tasses', followUp: true, once: true,
     text: 'Un paquet t’attendait ce matin : une tasse ébréchée, la cinquième du lot. « Elle était à celui qui parlait trop. Il aurait adoré les vélos. »',
     choices: [
       { label: 'Boire dedans tous les matins', text: 'Elle fuit un peu, sur la gauche. On apprend à la tenir. L’équipe sait qu’on ne te parle pas avant qu’elle soit vide.', out: { sat: [5, 4], gems: 2 } },

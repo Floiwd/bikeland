@@ -3,7 +3,7 @@ import type { Dilemma } from './dilemmas'
 
 export const SEQUEL_DILEMMAS: Dilemma[] = [
   {
-    id: 'demande2', title: 'Hugo, Inaya et un tout petit casque', img: 'histoires/maries', followUp: true, once: true,
+    id: 'demande2', title: 'Hugo, Inaya et un tout petit casque', img: 'histoires/remorque', followUp: true, once: true,
     text: 'Ils reviennent à l’endroit de la demande, avec une remorque derrière le vélo. Dedans, Lison, cinq mois, dort à poings fermés.',
     choices: [
       { label: 'Lui offrir un forfait à vie', text: 'Numéro 0001, au nom de Lison. Elle bave dessus, ce qui vaut signature.', out: { rep: 5, sat: [4, 4] } },

@@ -55,7 +55,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'bague2', title: 'Ça brille dans le tamis', img: 'histoires/detecteur', followUp: true, once: true,
+    id: 'bague2', title: 'Ça brille dans le tamis', img: 'histoires/tamis', followUp: true, once: true,
     text: 'En refaisant un appel, un shaper a trouvé un anneau en or. Gravé à l’intérieur : « K + S ». Douze jours après.',
     choices: [
       { label: 'Appeler Karim tout de suite', text: 'Silence au téléphone. Puis : « Je lui ai dit la vérité, elle a ri pendant dix minutes. » Ils viennent samedi, à deux.', out: { rep: 4, sat: [3, 3] } },
@@ -107,7 +107,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'calendrier-mecanos', title: 'Le calendrier de l’atelier', img: 'histoires/mecanos', needs: 'atelier', once: true, months: [4, 5, 6],
+    id: 'calendrier-mecanos', title: 'Le calendrier de l’atelier', img: 'histoires/calendriermecanos', needs: 'atelier', once: true, months: [4, 5, 6],
     text: 'Les mécanos veulent faire un calendrier. Douze mois, douze poses très sérieuses avec une clé de douze. Ils ont déjà choisi la musique.',
     choices: [
       { label: 'Payer un vrai photographe', cost: 0.08, text: 'Le mois de mars est un chef-d’œuvre. On le trouve encadré jusque dans la salle d’attente du dentiste.', out: { money: 0.12, demand: [8, 5] } },
