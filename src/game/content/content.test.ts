@@ -296,6 +296,8 @@ import { STAR_WORDS } from './starWordsHere'
 import { scenesHere } from './hostingHere'
 import { FIRST_LONG, closeness } from './dilemmas'
 import { STAFF_WORDS } from './staffWordsHere'
+import { BUILDING_WORDS } from './buildingWordsHere'
+import { BUILDING_DILEMMAS } from './buildingDilemmas'
 import { GROUP_WORDS } from './groupWordsHere'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
@@ -6262,20 +6264,22 @@ describe('les scènes au décor de chaque montagne', () => {
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(STAR_WORDS[w]).sort()).toEqual([...STARS.map((x) => 'retour-' + x.id), ...DILEMMAS.filter((d) => d.id.startsWith('duo-')).map((d) => d.id)].sort())
     const visits = [...GROUP_DILEMMAS.filter((d) => !d.world), ...MARGAUX_DILEMMAS].map((d) => d.id).filter((id) => !WORDS_HERE.ile[id])
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(GROUP_WORDS[w]).sort()).toEqual([...visits, 'exploit-treve'].sort())
+    for (const w of ['canyon', 'ile'] as const) expect(Object.keys(BUILDING_WORDS[w]).sort()).toEqual(BUILDING_DILEMMAS.map((d) => d.id).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(STAFF_WORDS[w]).sort()).toEqual(STAFF_DILEMMAS.map((d) => d.id).sort())
     const told = new Set<string>()
-    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w], ...GROUP_WORDS[w] })) {
+    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w], ...GROUP_WORDS[w], ...BUILDING_WORDS[w] })) {
       const d = dilemmaById(id)!, here = toldHere(d, w)
       expect(toldHere(d, 'alpes')).toBe(d)
       expect(x.ends?.length ?? d.choices.length, id).toBe(d.choices.length)
       expect(x.labels?.length ?? d.choices.length, id).toBe(d.choices.length)
       if (x.risk) expect(d.choices[0].risk, id).toBeTruthy()
+      if (x.risks) for (const [i, c] of d.choices.entries()) { expect(!!x.risks[i], id + i).toBe(!!c.risk); expect(x.risks[i]?.length ?? 0, x.risks[i]).toBeLessThanOrEqual(170) }
       const deeds = (y: typeof d) => [y.id, y.img, y.level, y.once, y.choices.map((c) => [c.cost, c.out, c.risk?.chance, c.risk?.out])]
       expect(deeds(here)).toEqual(deeds(d))
       expect(here.title.length, here.title).toBeLessThanOrEqual(45)
       expect(here.text.length, here.text).toBeLessThanOrEqual(240)
       for (const c of here.choices) { expect(c.label.length, c.label).toBeLessThanOrEqual(45); expect(c.text.length, c.text).toBeLessThanOrEqual(170) }
-      for (const t of [x.title, x.text, ...(x.ends ?? []), ...(x.risk ? [x.risk] : [])]) {
+      for (const t of [x.title, x.text, ...(x.ends ?? []), ...(x.risk ? [x.risk] : []), ...(x.risks ?? []).filter((r) => r !== undefined)]) {
         expect(t).not.toMatch(/['"]|vache|neige|forêt|vallée|marmotte/)
         expect(told.has(t) || t === d.title || t === d.text, t).toBe(false)
         told.add(t)
