@@ -67,11 +67,19 @@ export const MORNING = [
   'Première trace du matin. La piste n’a encore servi à personne, elle sent le neuf.',
   'Réveillé avant le réveil. Ça ne m’arrive jamais pour le bureau.',
   'J’ai mis mon maillot à l’envers. On dira que c’est une tactique.',
+  'La rosée brille sur la piste. C’est très beau, et très glissant.',
+  'Mon café est encore dans la voiture. Mon esprit aussi.',
+  'Les oiseaux chantent. Ils ont l’air de se moquer, mais gentiment.',
+  'Je suis là le premier. J’ai gagné, non ?',
 ]
 export const EVENING = [
   'La lumière est dorée, mes jambes sont en bois. Une petite dernière ?',
   'On avait dit une dernière il y a trois dernières.',
   'De grandes ombres traversent la piste. Je saute par-dessus, c’est gratuit.',
+  'Mon téléphone dit huit heures d’activité. Mon téléphone est sous le choc.',
+  'Le soleil se couche. Il a de la chance.',
+  'J’ai promis d’être à la maison pour le dîner. Je n’ai pas dit quel jour.',
+  'Tout le monde a la même tête : cheveux en l’air, sourire de travers.',
 ]
 /** Une phrase par saison à thème (testé). */
 export const THEME: Record<string, string> = {

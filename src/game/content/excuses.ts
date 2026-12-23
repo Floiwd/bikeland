@@ -2,6 +2,7 @@
 import { WORLD_ID, type WorldId } from '../data'
 import type { GameState, Rider } from '../state'
 import { count } from './state'
+import { tailorToday } from './tailored'
 
 /** `img` : une scène de art/histoires. Les excuses gardent leur identifiant : l'ordre peut changer. */
 export interface Excuse { id: string; name: string; img: string; text: string }
@@ -19,17 +20,17 @@ const TOLD: Excuse[] = [
   { id: 'burger', name: 'L’appel du midi', img: 'burgers', text: 'J’ai senti les burgers. Mon ventre a tourné, le vélo non.' },
   { id: 'chanson', name: 'La chanson', img: 'concert', text: 'J’avais une chanson dans la tête. Au refrain, on lève les bras. Tout le monde le sait.' },
   { id: 'cafe', name: 'Le café', img: 'cafetiere', text: 'Je n’avais pas bu mon café. Je le savais. Le vélo le savait. Seule la piste l’ignorait.' },
-  { id: 'tutu', name: 'La banane', img: 'tutu', text: 'Une banane m’a doublé. À vélo. Elle m’a dit bonjour. J’avais besoin de m’asseoir.' },
+  { id: 'tutu', name: 'La banane', img: 'banane', text: 'Une banane m’a doublé. À vélo. Elle m’a dit bonjour. J’avais besoin de m’asseoir.' },
   { id: 'moustache', name: 'La moustache', img: 'moustache', text: 'J’ai perdu ma moustache en route. Je la cherchais. Ne posez pas de questions.' },
-  { id: 'pelle', name: 'L’inspection', img: 'pelle', text: 'Je ne suis pas tombé. J’inspectais la terre. Elle est très bien, bravo. Un peu dure.' },
+  { id: 'pelle', name: 'L’inspection', img: 'inspection', text: 'Je ne suis pas tombé. J’inspectais la terre. Elle est très bien, bravo. Un peu dure.' },
   { id: 'abeilles', name: 'L’abeille', img: 'essaim', text: 'Une abeille est montée dans mon casque. Je l’ai laissée conduire. Elle débute.' },
   { id: 'panneau', name: 'Le panneau', img: 'panneau', text: 'Le panneau disait « attention, regardez devant vous ». Je le lisais.' },
   { id: 'enfant', name: 'Le conseil', img: 'peur', text: 'Un enfant m’a dit que je roulais bien. Je me suis retourné pour dire merci. Voilà.' },
   { id: 'etoiles', name: 'Les étoiles', img: 'telescope', text: 'J’ai voulu voir les étoiles en plein jour. Ça a marché. J’en vois encore trois.' },
   { id: 'chien', name: 'Le bâton', img: 'chien', text: 'Un chien m’a apporté un bâton. En pleine descente. On ne refuse pas un bâton.' },
-  { id: 'banc', name: 'Le banc', img: 'vieuxbanc', text: 'Deux messieurs passaient avec un banc. Je me suis assis. C’était un malentendu.' },
+  { id: 'banc', name: 'Le banc', img: 'bancporte', text: 'Deux messieurs passaient avec un banc. Je me suis assis. C’était un malentendu.' },
   { id: 'miroir', name: 'Les affaires', img: 'maillots', text: 'J’ai vu mon maillot sur quelqu’un d’autre. Il lui allait mieux. J’ai perdu mes moyens.' },
-  { id: 'duo', name: 'Le bonjour', img: 'duo', text: 'On m’a tendu la main pour un « tope là ». J’ai topé. Le vélo est parti sans moi.' },
+  { id: 'duo', name: 'Le bonjour', img: 'topela', text: 'On m’a tendu la main pour un « tope là ». J’ai topé. Le vélo est parti sans moi.' },
   { id: 'motos', name: 'Le grand frère', img: 'motos', text: 'J’ai entendu un moteur derrière moi. C’était mon cœur.' },
   { id: 'sieste', name: 'La sieste', img: 'chaises', text: 'J’ai fermé les yeux une seconde. Elle était très confortable, cette seconde.' },
   { id: 'tresor', name: 'Le détecteur', img: 'detecteur', text: 'Quelqu’un cherchait du métal dans l’herbe. Il en a trouvé : moi, avec mon vélo.' },
@@ -46,7 +47,7 @@ const TOLD: Excuse[] = [
 /** Au canyon et sur l'île, la vache et la marmotte laissent la place aux voisins du coin. Mêmes identifiants. */
 export const LOCAL_EXCUSES: Record<Exclude<WorldId, 'alpes'>, Record<string, Omit<Excuse, 'id'>>> = {
   canyon: {
-    vache: { name: 'Le mustang', img: 'mustang', text: 'Un mustang galopait à côté de moi. J’ai voulu faire la course. Lui, il regardait devant.' },
+    vache: { name: 'Le mustang', img: 'mustangcourse', text: 'Un mustang galopait à côté de moi. J’ai voulu faire la course. Lui, il regardait devant.' },
     marmottes: { name: 'La sonnette', img: 'crotale', text: 'J’ai entendu une sonnette, je me suis poussé. C’était un crotale. Très bien élevé, d’ailleurs.' },
     champignons: { name: 'Le virevoltant', img: 'virevoltants', text: 'Un virevoltant m’a coupé la route sans clignotant. J’ai relevé son numéro. Il n’en avait pas.' },
     neige: { name: 'La fleur', img: 'desert', text: 'Une fleur poussait au milieu de la piste. Je l’ai évitée. Elle va très bien, merci pour elle.' },
@@ -72,7 +73,9 @@ export const excusesHeard = (s: GameState) => EXCUSES.filter((x) => hasExcuse(s,
 const heardToday = (s: GameState) => (num(s, 'excuse-jour') === s.totalDays ? num(s, 'excuse-nb') : 0)
 /** Ce rider est tombé pendant cette descente et brûle de se justifier. */
 export const hasStory = (s: GameState, r: Rider) =>
-  r.phase === 'riding' && !!r.fell && !r.told && heardToday(s) < EXCUSE_DAILY && excusesHeard(s) < EXCUSES.length
+  r.phase === 'riding' && !!r.fell && !r.told && (bookFull(s) ? tailorToday(s) : heardToday(s) < EXCUSE_DAILY)
+/** Tout le livre est entendu : les riders demandent qu'on leur souffle une excuse (tailored.ts). */
+export const bookFull = (s: GameState) => excusesHeard(s) >= EXCUSES.length
 
 /** Le rider à relever sous le doigt : on le vise un peu plus large, car il roule. */
 export function fallenAt(s: GameState, x: number, y: number, reach: number): Rider | null {
@@ -86,7 +89,7 @@ export function fallenAt(s: GameState, x: number, y: number, reach: number): Rid
 }
 /** On l'aide à se relever, et il raconte. */
 export function hearExcuse(s: GameState, r: Rider, rnd: () => number = Math.random): Excuse | null {
-  if (!hasStory(s, r)) return null
+  if (!hasStory(s, r) || bookFull(s)) return null
   const left = EXCUSES.filter((x) => !hasExcuse(s, x.id))
   const x = left[Math.min(left.length - 1, Math.floor(rnd() * left.length))]
   const today = heardToday(s)

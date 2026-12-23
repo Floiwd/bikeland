@@ -7,6 +7,7 @@ import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
 import { proFace } from '../../game/content/autographs'
 import { FORMATS, PROS, SPONSOR_COST, courseFit, formatOf, formatOpen, nextFormat, raceAllowed, standings } from '../../game/content/races'
 import { POSTERS, tierWord } from '../../game/content/racePosters'
+import { crownWords } from '../../game/content/crowns'
 import { favourites } from '../../game/content/pronos'
 import { markLabel, recordBoard } from '../../game/content/records'
 import { parkTeam, teamRider } from '../../game/content/team'
@@ -19,7 +20,7 @@ import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
 
-const pct = (n: number) => `${Math.round(n * 100)} %`
+const pct = (n: number) => `${Math.round(n * 100)}00A0%`
 
 export function Races({ engine: e }: { engine: Engine }) {
   const s = e.state
@@ -35,6 +36,7 @@ export function Races({ engine: e }: { engine: Engine }) {
   )
   const f = formatOf(format)
   const soon = nextFormat(s)
+  const formats = FORMATS.filter((x) => formatOpen(s, x))
   const ok = PISTES.filter((p) => !raceAllowed(s, p.id, format)).sort((a, b) => courseFit(s, b.id, format) - courseFit(s, a.id, format))
   const pick = ok.some((p) => p.id === picked) ? picked : ok[0]?.id ?? ''
   const c = s.competition && !s.competition.done ? s.competition : null
@@ -56,8 +58,8 @@ export function Races({ engine: e }: { engine: Engine }) {
         <p className="muted">Les équipes récupèrent : prochaine course possible dans {cd} jour{cd > 1 ? 's' : ''}.</p>
       ) : (
         <>
-          <div className="chips">
-            {FORMATS.filter((x) => formatOpen(s, x)).map((x) => <button key={x.id} className={'pick' + (x.id === format ? ' on' : '')} onClick={() => setFormat(x.id)}>{x.name}</button>)}
+          <div className={'chips' + (formats.length > 8 ? ' race-lines' : '')}>
+            {formats.map((x) => <button key={x.id} className={'pick' + (x.id === format ? ' on' : '')} onClick={() => setFormat(x.id)}>{x.name}</button>)}
           </div>
           <section className="poster">
             <img src={contentImg('histoires/' + POSTERS[f.id][0])} alt="" />
@@ -147,7 +149,7 @@ export function Races({ engine: e }: { engine: Engine }) {
       {champ.palmares.length > 0 && (
         <details className="help">
           <summary>Palmarès</summary>
-          {champ.palmares.map((r) => <p key={r.year}>Saison {r.year} : <b>{r.name}</b>, {r.points} points{r.sponsored ? ', sous tes couleurs' : ''}</p>)}
+          {champ.palmares.map((r, i) => <p key={i}>{r.park && r.park > 1 ? `Parc n° ${r.park}, saison` : 'Saison'} {r.year} : <b>{r.name}</b>, {r.points} points{r.sponsored ? ', sous tes couleurs' : ''}{crownWords(r.name) && <><br /><span className="muted">{fr(`« ${crownWords(r.name)} »`)}</span></>}</p>)}
         </details>
       )}
     </>

@@ -28,7 +28,7 @@ export function Where({ s }: { s: GameState }) {
     const there = s.riders.filter((r) => whereOf(r) === stage && !isInspector(s, r))
     const next = there[(there.findIndex((r) => r.id === who?.id) + 1) % there.length] // toucher encore : quelqu'un d'autre
     const turn = next && next.id === who?.id ? who.turn + 1 : 0
-    setWho({ stage, id: next?.id ?? -1, turn, text: next ? riderThought(s, next, turn) : EMPTY[stage] })
+    setWho({ stage, id: next?.id ?? -1, turn, text: next ? riderThought(s, next, turn, new Date()) : EMPTY[stage] })
   }
   const r = who && s.riders.find((x) => x.id === who.id)
   return (

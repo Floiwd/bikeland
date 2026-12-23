@@ -1,4 +1,5 @@
 // « Une question ? » : chaque après-midi, un visiteur hésite sur la carte. Bien le renseigner demande de connaître son parc.
+import { tip, tipWords } from './tips'
 import { BUILDINGS, PISTES, WEATHER, type BuildingId, type Weather } from '../data'
 import { isBuilt, pisteFun } from '../sim'
 import type { GameState, Rider } from '../state'
@@ -8,7 +9,11 @@ import { count } from './state'
 export const ASK_FROM = 1 // premier jour (compteur de jours)
 export const ASK_HOUR = 13 * 60
 export const ASK_GEMS = 2
-export const ASK_IMG = 'histoires/randonneurs'
+/** L'annonce sur la carte, puis la question en grand : là, le visiteur a un prénom, la scène ne doit donc trancher ni son âge ni son genre. */
+const ASK_HINTS = ['histoires/perdu-fleches', 'histoires/perdu-carte', 'histoires/perdu-petite', 'histoires/perdu-couple']
+const ASK_SCENES = ['histoires/randonneurs', 'histoires/perdu-couple']
+export const ASK_IMGS = [...ASK_HINTS, ...ASK_SCENES]
+export const askImg = (s: GameState) => ASK_SCENES[Math.abs(s.totalDays) % ASK_SCENES.length]
 
 /** `ok` : la bonne réponse. `no` : deux réponses à côté, toujours fausses quand la question est posée. */
 interface Asked { ok: string; no: [string, string] }
@@ -56,6 +61,7 @@ export const ASKS: Ask[] = [
 ]
 const key = (id: string) => 'question:' + id
 const DAY = 'question-jour'
+const TOLD = 'question-annonce'
 const last = (s: GameState, id: string) => { const v = s.content.counters[key(id)]; return Number.isFinite(v) ? v : -1 }
 export const wellTold = (s: GameState) => { const v = s.content.counters['questions-bonnes']; return Number.isFinite(v) ? v : 0 }
 export const askToday = (s: GameState) => s.totalDays >= ASK_FROM && s.content.counters[DAY] !== s.totalDays
@@ -66,7 +72,11 @@ export function welcomeAsker(s: GameState, r: Rider) {
   if (s.riders.some((x) => x.asks && x.phase !== 'gone')) return
   r.asks = true
   r.runsLeft = 8
-  if (!Number.isFinite(s.content.counters[DAY])) s.news.push({ title: 'Quelqu’un cherche son chemin', text: 'Un visiteur hésite, un visage perplexe au-dessus de la tête. Touche-le sur la carte pour le renseigner.', img: ASK_IMG, minor: true })
+  const c = s.content.counters
+  // Un rappel par jour au plus : il peut passer plusieurs visages perplexes dans le même après-midi.
+  if (Number.isFinite(c[DAY]) || c[TOLD] === s.totalDays || !tip(s, 'question')) return
+  c[TOLD] = s.totalDays
+  s.news.push({ ...tipWords(s, 'question'), img: ASK_HINTS[Math.abs(s.totalDays) % ASK_HINTS.length], hint: true })
 }
 export const isAsking = (s: GameState, r: Rider) => !!r.asks && askToday(s)
 

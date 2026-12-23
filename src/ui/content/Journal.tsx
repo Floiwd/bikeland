@@ -1,5 +1,6 @@
 // Journal du parc : effets en cours et histoires passées.
 import { activeEffects } from '../../game/content/state'
+import { decisionTold } from '../../game/content/recall'
 import type { GameState } from '../../game/state'
 import { eur } from '../format'
 import { contentImg, isPortrait } from './img'
@@ -19,18 +20,21 @@ export function Journal({ s }: { s: GameState }) {
         <span className="chips-out left">
           {fx.map((e, i) => (
             <i key={i} className={(e.demand ?? e.sat ?? 0) > 0 ? 'good' : 'bad'}>
-              {e.label} : {e.demand ? `${sign(e.demand)} % d’affluence` : `${sign(e.sat ?? 0)} satisfaction`}, {e.until > s.totalDays ? `encore ${e.until - s.totalDays} j` : 'dernier jour'}
+              {e.label} : {e.demand ? `${sign(e.demand)}00A0% d’affluence` : `${sign(e.sat ?? 0)} satisfaction`}, {e.until > s.totalDays ? `encore ${e.until - s.totalDays} j` : 'dernier jour'}
             </i>
           ))}
         </span>
       )}
       <ul className="journal">
-        {log.slice(0, 12).map((j, i) => (
+        {log.slice(0, 12).map((j, i) => {
+          const choice = decisionTold(j)
+          return (
           <li key={i}>
             {j.img && <img className={isPortrait(j.img) ? 'portrait' : ''} src={contentImg(j.img)} alt="" />}
-            <div className="grow"><b>{j.title}</b><span>{j.text}</span><span className="muted small">Saison {j.year} · jour {j.day} du parc</span></div>
+            <div className="grow"><b>{fr(j.title)}</b>{choice && <span className="muted small">{fr(`Ton choix : « ${choice.label} »`)}</span>}<span>{fr(j.text)}</span><span className="muted small">Saison {j.year} · jour {j.day} du parc</span></div>
           </li>
-        ))}
+          )
+        })}
       </ul>
       {book.length > 0 && (
         <details className="help">
@@ -39,7 +43,7 @@ export function Journal({ s }: { s: GameState }) {
             {book.map((p, i) => (
               <li key={i}>
                 <img className={isPortrait(p.img) ? 'portrait' : ''} src={contentImg(p.img)} alt="" loading="lazy" />
-                <div className="grow"><b>{p.title}</b><span>{p.text}</span><span className="muted small">{p.name ? fr(`« ${p.name} » · `) : ''}{p.park > 1 ? `Parc n° ${p.park} · ` : ''}Saison {p.year} · {eur(p.revenue)} de recette</span>
+                <div className="grow"><b>{fr(p.title)}</b><span>{fr(p.text)}</span>{p.margin && <em className="margin-note">{fr(p.margin)}</em>}<span className="muted small">{p.name ? fr(`« ${p.name} » · `) : ''}{p.park > 1 ? `Parc n° ${p.park} · ` : ''}Saison {p.year} · {eur(p.revenue)} de recette</span>
                   {!!p.awards?.length && (
                     <details className="awards">
                       <summary>Les Casques d’or</summary>

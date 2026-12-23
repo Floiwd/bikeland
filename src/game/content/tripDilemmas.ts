@@ -24,7 +24,7 @@ export const TRIP_DILEMMAS: Dilemma[] = [
     title: 'Le glacier a suivi le minibus',
     text: 'Le marchand de glaces du bord de mer a fermé sa boutique une semaine. « Vos riders en ont pris neuf chacun. Je viens voir d’où sortent ces gens. »',
     choices: [
-      { label: 'L’installer près de la caisse', cost: 0.12, text: 'Il a créé un parfum pour le parc : sapin citron. C’est très bon, à condition de ne pas y penser.', out: { demand: [18, 5], sat: [3, 5] } },
+      { label: 'L’installer près de la caisse', cost: 0.12, text: 'Il a créé un parfum pour le parc : chambre à air citron. C’est très bon, à condition de ne pas y penser.', out: { demand: [18, 5], sat: [3, 5] } },
       { label: 'L’emmener rouler', text: 'Il freine peu et parle beaucoup. Il est rentré raconter la montagne à toute sa plage.', out: { demand: [9, 6] } },
     ],
   }),

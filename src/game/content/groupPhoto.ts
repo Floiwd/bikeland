@@ -1,4 +1,5 @@
 // La photo de groupe : un peu après son arrivée, chaque groupe réservé demande au patron de tenir l'appareil.
+import { tip, tipWords } from './tips'
 import { groupDef } from '../bookings'
 import type { GameState, Rider } from '../state'
 import { letterImg } from './letters'
@@ -16,7 +17,7 @@ export const GROUP_PHOTOS: Record<string, [string, string, string]> = {
   aines: ['Raymond a fermé les yeux. Il dit que c’est l’appareil qui a été trop lent.', 'Ils ont mis leurs lunettes pour la photo, puis les ont ôtées pour la regarder.', 'Deux cent quarante bougies à eux trois, au premier rang. Ils ont demandé une grande affiche.'],
   celibataire: ['Onze témoins très sérieux autour d’un tutu très mouillé. On cherche encore une alliance dans le décor.', 'Le tutu a fait un saut. On voit deux jambes, du tulle, et beaucoup de confiance.', 'La photo a été projetée au mariage. La belle-famille a demandé la même, en plus grand.'],
   secouristes: ['La victime a gâché l’exercice : elle rigolait. On la voit très bien, sous le bandage.', 'Tous au garde-à-vous, sauf le brancard, qui repart déjà dans la pente.', 'Ils tiennent une pancarte : « 0 accident ». Quelqu’un a ajouté au crayon : « sauf Bruno ».'],
-  handisport: ['Six machines, une seule ligne, et de la poussière. Le photographe n’a eu le temps que pour une photo.', 'Au centre, la capitaine lève la coupe. C’est une tasse du café, mais elle la lève très bien.', 'Ils ont insisté pour que le patron soit dessus. On le voit en bas à droite, dépassé, content.'],
+  handisport: ['Six machines, une seule ligne, et de la poussière. Le photographe n’a eu le temps que pour une photo.', 'Au centre, la capitaine lève la coupe. C’est une tasse du café, mais elle la lève très bien.', 'Ils ont insisté pour que tu sois dessus. On te voit en bas à droite, un peu de travers, avec le sourire.'],
   guides: ['Trente paires de chaussures de marche, et pas une au sol. Ils avaient promis de ne jamais sauter.', 'Ils posent devant le sommet. Ils l’ont tous grimpé. Aujourd’hui, ils sont fiers de la descente.', 'L’ancien a sorti sa pipe, la jeune a sorti son casque. Ils ont échangé pour la photo.'],
   fouilles: ['Le fémur est au premier rang. C’était un caillou. Ils ont tenu à le garder sur la photo.', 'Tous couverts de poussière rouge. On ne les distingue du canyon que par les dents.', 'Dans une boîte, sous le virage, ils ont enterré un tirage. « Pour les collègues, dans mille ans. »'],
   croisiere: ['Cent personnes penchent toutes du même côté. Le photographe jure que l’appareil était droit.', 'Le bateau est derrière, tout petit. Il siffle. Personne ne se retourne.', 'Le capitaine a posé en maillot de vélo et casquette blanche. Il a demandé que cela reste entre nous.'],
@@ -48,8 +49,8 @@ export function shootGroup(s: GameState, r: Rider): { name: string; text: string
   if (n === 3) addJournal(s, `Photo encadrée : ${name}`, text, img)
   return { name, text, img, n }
 }
-/** À l'arrivée d'un groupe, tant qu'aucune photo n'a été prise : la règle du jeu, une fois par groupe reçu. */
+/** À l'arrivée d'un groupe, tant qu'aucune photo n'a été prise : la règle du jeu, trois fois au plus. */
 export function promisePhoto(s: GameState, type: string) {
-  if (Object.keys(GROUP_PHOTOS).some((id) => groupPhotos(s, id))) return
-  s.news.push({ title: 'Une photo de groupe ?', text: 'Dans une heure environ, le groupe fera signe sur la carte, un visage souriant au-dessus de la tête. Touche-le pour prendre la photo.', img: letterImg(type), minor: true })
+  if (Object.keys(GROUP_PHOTOS).some((id) => groupPhotos(s, id)) || !tip(s, 'photo')) return
+  s.news.push({ ...tipWords(s, 'photo'), img: letterImg(type), hint: true })
 }

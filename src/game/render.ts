@@ -4,6 +4,7 @@ import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, typ
 import art from './art.json'
 import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
 import { loadTextures } from './assets'
+import { spriteArt } from './houseArt'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
 import { SOIL } from './scene/soil'
@@ -14,6 +15,7 @@ import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
 import { Crowd } from './scene/crowd'
+import { Speaker } from './scene/speaker'
 import { Finale } from './scene/finale'
 import { Seasons } from './scene/seasons'
 import { Quality } from './scene/quality'
@@ -76,7 +78,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const SKIP = /^((rider|pro|star)\d|minibus|siege|virage|bosses|passerelle|table|stepdown|rockgarden|drop|wallride|gap|northshore)$/
   const base = import.meta.env.BASE_URL + 'art/'
   const files: Record<string, string> = { background: base + BG_FILE }
-  for (const [k, v] of Object.entries(art.sprites)) if (!SKIP.test(k)) files[k] = base + v.file
+  for (const k of Object.keys(art.sprites)) if (!SKIP.test(k)) files[k] = base + spriteArt(k).file
   files.solaire = base + 'solaire-mat.png' // les pales tournent à part
   for (const [id, f] of Object.entries(FRICHES)) files['friche-' + id] = base + f.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
@@ -95,7 +97,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
   /** Sprite posé au sol : ancre au pied (ou au centre de la dalle si footCenter). */
   function placed(key: SpriteKey, x: number, y: number, scale = ART_SCALE, useFoot = true) {
-    const def = art.sprites[key] as { anchor: number[]; footCenter?: number[] }
+    const def = spriteArt(key)
     const sp = new Sprite(tex[key])
     const a = useFoot && def.footCenter ? def.footCenter : def.anchor
     sp.anchor.set(a[0], a[1])
@@ -259,6 +261,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   let juiceState = engine.state
   const crowd = new Crowd(depth, frames, shadowTex, fx)
   const ceremony = new Ceremony(depth, frames, fx)
+  const speaker = new Speaker(depth, frames, shadowTex)
   const finale = new Finale(riders, fx)
   riders.racers = finale.riders
   const life = new BuildingLife(depth, frames, shadowTex, fx)
@@ -506,6 +509,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     riders.rebuild()
     crowd.rebuild(s)
     ceremony.rebuild(s)
+    speaker.rebuild(s)
     life.rebuild(s)
     drawnVersion = engine.structVersion
   }
@@ -641,6 +645,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     tree.update(dt, s)
     crowd.update(dt, now, s.dayOver <= 0, finale.riders)
     ceremony.update(dt, now, s.dayOver <= 0)
+    speaker.update(dt, now, s.dayOver <= 0, finale.live, finale.crossing || ceremony.partying)
     life.wind = sky.wind
     traffic.update(engine.paused ? 0 : dt, s, s.dayOver <= 0)
     life.update(engine.paused ? 0 : dt, s.dayOver <= 0, view, sky.night)

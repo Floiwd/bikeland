@@ -50,7 +50,7 @@ const ALPES: Dilemma[] = [
     ],
   },
   {
-    id: 'transhumance', title: 'Huit cents brebis', img: 'histoires/vache', world: ['alpes'], months: [2, 5, 6],
+    id: 'transhumance', title: 'Huit cents brebis', img: 'histoires/brebis', world: ['alpes'], months: [2, 5, 6],
     text: 'Le troupeau du col doit traverser le parc ce matin. Le berger s’excuse, les brebis non.',
     choices: [
       { label: 'Ouvrir la voie et en faire une fête', cost: 0.06, text: 'Les riders applaudissent le défilé. Un agneau a fait la verte en entier.', out: { demand: [15, 2], sat: [4, 2] } },

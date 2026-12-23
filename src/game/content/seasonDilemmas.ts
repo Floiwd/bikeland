@@ -22,7 +22,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
   },
   {
     id: 'panne-courant', title: 'Plus de courant', img: 'histoires/panne', level: 3,
-    text: 'Un transformateur a lâché dans la vallée. La remontée s’est arrêtée net, la caisse aussi, et l’électricien parle de « deux heures, ou demain ».',
+    text: 'Un transformateur a lâché au village. La remontée s’est arrêtée net, la caisse aussi, et l’électricien parle de « deux heures, ou demain ».',
     choices: [
       { label: 'Louer un groupe électrogène', cost: 0.15, text: 'Il fait un bruit de tracteur, mais tout repart en vingt minutes. Personne n’a eu le temps de râler.', out: { sat: [3, 2], rep: 2 } },
       { label: 'Faire monter les gens en navette', cost: 0.05, text: 'Le chauffeur bat son record de rotations. On chante dans le bus.', out: { sat: [2, 2] } },
@@ -55,7 +55,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'bague2', title: 'Ça brille dans le tamis', img: 'histoires/detecteur', followUp: true, once: true,
+    id: 'bague2', title: 'Ça brille dans le tamis', img: 'histoires/tamis', followUp: true, once: true,
     text: 'En refaisant un appel, un shaper a trouvé un anneau en or. Gravé à l’intérieur : « K + S ». Douze jours après.',
     choices: [
       { label: 'Appeler Karim tout de suite', text: 'Silence au téléphone. Puis : « Je lui ai dit la vérité, elle a ri pendant dix minutes. » Ils viennent samedi, à deux.', out: { rep: 4, sat: [3, 3] } },
@@ -89,7 +89,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'motos', title: 'Des moteurs dans la forêt', img: 'histoires/motos', level: 4, world: ['alpes', 'canyon'],
+    id: 'motos', title: 'Des moteurs dans la nuit', img: 'histoires/motos', level: 4, world: ['alpes', 'canyon'],
     text: 'Deux motos ont pris la rouge cette nuit. Les appels sont éventrés et le voisin a appelé trois fois.',
     choices: [
       { label: 'Poser des barrières', cost: 0.12, text: 'Des chicanes en bois où un vélo passe et une moto non. La nuit redevient silencieuse.', out: { cond: -4, rep: 3 } },
@@ -98,7 +98,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'aube', title: 'Ouvrir avant le soleil', img: 'histoires/aube', level: 3, months: [1, 2, 3, 4, 5],
+    id: 'aube', title: 'Ouvrir avant le soleil', img: 'histoires/aurore', level: 3, months: [1, 2, 3, 4, 5],
     text: 'Demain, la météo promet une mer de nuages au sommet. Des habitués demandent une ouverture à cinq heures et demie.',
     choices: [
       { label: 'Ouvrir et offrir le café', cost: 0.07, text: 'Personne n’a parlé pendant dix minutes. Puis tout le monde a dévalé en même temps.', out: { sat: [7, 3], rep: 3 } },
@@ -107,7 +107,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'calendrier-mecanos', title: 'Le calendrier de l’atelier', img: 'histoires/mecanos', needs: 'atelier', once: true, months: [4, 5, 6],
+    id: 'calendrier-mecanos', title: 'Le calendrier de l’atelier', img: 'histoires/calendriermecanos', needs: 'atelier', once: true, months: [4, 5, 6],
     text: 'Les mécanos veulent faire un calendrier. Douze mois, douze poses très sérieuses avec une clé de douze. Ils ont déjà choisi la musique.',
     choices: [
       { label: 'Payer un vrai photographe', cost: 0.08, text: 'Le mois de mars est un chef-d’œuvre. On le trouve encadré jusque dans la salle d’attente du dentiste.', out: { money: 0.12, demand: [8, 5] } },
@@ -170,7 +170,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
     text: 'Le groupe du village joue ce soir au pied des pistes. Le batteur s’est foulé le poignet, sur ta rouge, d’ailleurs.',
     choices: [
       { label: 'Proposer la mécano au tambour', text: 'Deux bidons, une clé à molette, un sens du rythme insoupçonné. Le rappel a duré une demi-heure.', out: { sat: [6, 2], rep: 2 } },
-      { label: 'Engager un professionnel', cost: 0.09, text: 'Il est très bon. Le groupe aussi, soudain. On entend la soirée depuis l’autre vallée.', out: { demand: [16, 3], sat: [3, 2] } },
+      { label: 'Engager un professionnel', cost: 0.09, text: 'Il est très bon. Le groupe aussi, soudain. On entend la soirée jusqu’au village voisin.', out: { demand: [16, 3], sat: [3, 2] } },
     ],
   },
   {

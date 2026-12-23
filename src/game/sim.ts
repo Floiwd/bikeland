@@ -1,6 +1,13 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
+import { pickStar } from './content/starInvite'
+import { starArrives } from './content/starReturns'
+import { DARE_WON, RACE_ENDS, STAR_BACK, STAR_SAYS } from './content/headlines'
+import { inTurn } from './content/returning'
+import { tip, tipWords } from './content/tips'
 import { rogerSays } from './content/dares'
+import { noteCare } from './content/care'
+import { noteRepair, openLook } from './content/secondLook'
 import { podiumImg } from './content/podiums'
 import {
   WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
@@ -10,12 +17,13 @@ import {
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
 import { campaignDays, offlineMaxSeconds, ELEMENT_BONUS, ELEMENT_MAX, MANAGER_MAX, buildTimeTalent, demandTalent, elementUpCost, managerCost, offlineTalent, revenueMult, talent, wearTalent, xpTalent } from './progress'
-import { groupLetter, letterImg } from './content/letters'
+import { groupWoe } from './woes'
+import { groupLetter, happyTitle, letterImg } from './content/letters'
 import { acceptedFor, bookingBonus, groupDef, rollBookings, type Booking } from './bookings'
 import { rollContracts, settleContract } from './contracts'
 import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './daily'
 import { parkTeam } from './content/team'
-import { writePage } from './content/yearbook'
+import { ceremony, writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
 import { phoneCall, startList } from './content/coach'
 import { announceSurprise } from './content/surprises'
@@ -23,6 +31,7 @@ import { checkFeat } from './content/feats'
 import { nightMoment } from './content/nights'
 import { firstDays } from './content/firstdays'
 import { settleProno } from './content/pronos'
+import { seatQueue } from './queue'
 import { LIVE_END, bellThanks, finalOrder, startFinal } from './content/raceLive'
 import { AUTOGRAPHS, proFace, signPodium } from './content/autographs'
 import { welcomeAsker } from './content/askers'
@@ -33,8 +42,8 @@ import { announceFormat, closeSeason, courseFit, fitPrize, formatOf, raceAllowed
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
 import { themeDemand, themeSat, themeWear } from './content/seasons'
-import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef } from './events'
-import { starReview } from './content/starReviews'
+import { COMPET_COOLDOWN, COMPET_TIERS, STAR_LEVEL, STAR_PERK, starDef } from './events'
+import { starLooks, starReview } from './content/starReviews'
 
 const WALK = 55
 // Régler le flux : deux leviers gratuits, chacun payé par une part de la recette des forfaits.
@@ -244,7 +253,7 @@ function finishCompetition(s: GameState) {
   const mark = noteRecord(s, c.pisteId, c.format, order[0], winningMark(s, c.pisteId, c.format, order[0], c.tier))
   const { podium: [a, b, d], bonus, place, story, team } = recordRace(s, order, prize)
   const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
-  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: podiumImg(formatOf(c.format).id) })
+  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : ${inTurn(RACE_ENDS, (s.content.counters.races ?? 1) - 1)}`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: podiumImg(formatOf(c.format).id) })
   if (prono) s.news.push({ ...prono, img: 'histoires/roger' })
   const call = phoneCall(s, order)
   announceFormat(s)
@@ -339,6 +348,8 @@ export function repairPiste(s: GameState, pisteId: string): Result {
   if (s.money < cost) return fail('Pas assez d’argent')
   s.money -= cost
   s.pistes[pisteId].cond = 100
+  noteRepair(s, pisteId)
+  noteCare(s, pisteId)
   return { ok: true }
 }
 export const CREW_COST = 2500
@@ -520,6 +531,8 @@ export const visitors = (s: GameState) => s.riders.reduce((a, r) => a + (r.n ?? 
 function upset(s: GameState, r: Rider, why: string, pts: number) {
   r.sat -= pts
   s.today.woes[why] = (s.today.woes[why] ?? 0) + pts * (r.n ?? 1)
+  const b = r.book ? s.bookings.accepted.find((x) => x.id === r.book) : undefined
+  if (b) b.woes = { ...b.woes, [why]: (b.woes?.[why] ?? 0) + pts * (r.n ?? 1) }
 }
 /** Humeur à l'arrivée : les équipements aident de moins en moins, et un parc connu est attendu au tournant. */
 export function arrivalSat(s: GameState): number {
@@ -605,10 +618,10 @@ function settleGroup(s: GameState, b: Booking) {
     s.gems += 2
     s.stats.groups++
     s.reputation = Math.min(100, s.reputation + 1)
-    s.news.push({ title: `${name} : ravis !`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus. Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.${groupLetter(s, b.type, true)}`, img: letterImg(b.type), minor: true })
+    s.news.push({ title: `${name} : ${happyTitle(s, b.type)}`, text: `${sat} % de satisfaction (${b.minSat} attendus). Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.${groupLetter(s, b.type, true)}`, img: letterImg(b.type), minor: true })
   } else {
     s.reputation = Math.max(0, s.reputation - 3)
-    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction pour ${b.minSat} % attendus : pas de prime, réputation −3.${groupLetter(s, b.type, false)}`, img: letterImg(b.type), minor: true })
+    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction (${b.minSat} attendus) : pas de prime, réputation −3.${groupWoe(b.woes)}${groupLetter(s, b.type, false)}`, img: letterImg(b.type), minor: true })
   }
 }
 function spawnGroup(s: GameState, b: Booking) {
@@ -640,8 +653,9 @@ function finishVisit(s: GameState, r: Rider) {
       s.boost += perk.boost ?? 0
       s.gems += perk.gems ?? 0
     } else s.reputation = Math.max(0, s.reputation - 2)
-    const extra = rev.good ? [perk.boost ? `+${perk.boost} j d’affluence` : '', perk.gems ? `+${perk.gems} gemmes` : '', `+${perk.rep} réputation`].filter(Boolean).join(', ') : 'Réputation −2'
-    s.news.push({ title: `Avis de ${starDef(r.star).name}`, text: `« ${rev.text} » ${extra}.`, img: 'portraits/' + r.star })
+    const extra = rev.good ? [perk.boost ? `Affluence en hausse ${perk.boost} jour${perk.boost > 1 ? 's' : ''}` : '', perk.gems ? `+${perk.gems} gemmes` : '', `+${perk.rep} réputation`].filter(Boolean).join(', ') : 'Réputation −2'
+    const hint = rev.worn ? ` ${openLook(s, r.star, rev.worn)}` : ''
+    s.news.push({ title: inTurn(STAR_SAYS, Object.values(s.stars).reduce((n, x) => n + x.visits, 0)).replace('{x}', starDef(r.star).name), text: `« ${rev.text} » ${extra}.${hint}`, img: 'portraits/' + r.star })
   }
   const sat = Math.max(0, Math.min(100, r.sat))
   s.reputation = s.reputation * 0.95 + sat * 0.05
@@ -812,7 +826,7 @@ export function tick(s: GameState, dt: number) {
       r.x += (Math.random() - 0.5) * 60
       goRide(s, r)
     }
-    if (racersMet(s) < AUTOGRAPHS.length) s.news.push({ title: 'Les coureurs repèrent la piste', text: 'Touche-les sur la carte pour faire connaissance avant le départ.', img: 'competition', minor: true })
+    if (racersMet(s) < AUTOGRAPHS.length && tip(s, 'coureurs')) s.news.push({ ...tipWords(s, 'coureurs'), img: 'competition', hint: true })
   }
   startFinal(s)
   firstDays(s)
@@ -826,13 +840,16 @@ export function tick(s: GameState, dt: number) {
   // --- rider star du jour (11 h) ---
   if (s.starToday && s.time >= 11 * 60 && s.stars[s.starToday]?.day !== s.totalDays) {
     const id = s.starToday
-    s.stars[id] = { ...(s.stars[id] ?? { visits: 0 }), day: s.totalDays }
+    s.stars[id] = { ...(s.stars[id] ?? { visits: 0 }), day: s.totalDays, here: true } // « here » disparaît avec son avis
     const r = spawnRider(s, 'confirme')
     r.star = id
     r.skin = starDef(id).sprite ?? id
     r.runsLeft = 4
     r.needs = ['pause']
-    s.news.push({ title: `${starDef(id).name} est au parc !`, text: `${starDef(id).bio}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`, img: 'portraits/' + id })
+    starLooks(s)
+    const known = starArrives(s, id)
+    const care = tip(s, 'accueil') ? ' Soigne son accueil : Gestion, onglet Vie.' : ''
+    s.news.push({ title: known ? inTurn(STAR_BACK, s.totalDays).replace('{x}', starDef(id).name) : `${starDef(id).name} est au parc !`, text: (known ? `${known} Spécialité : ${STAR_PERK[id].text}.` : `${starDef(id).bio[0].toUpperCase()}${starDef(id).bio.slice(1)}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`) + care, img: 'portraits/' + id })
   }
 
   // --- arrivées des nocturnes ---
@@ -918,7 +935,7 @@ export function tick(s: GameState, dt: number) {
     r.phase = 'atCaisse'
     s.caisseServing.push({ id, t: CAISSE_SERVICE * loadOf(r) })
   }
-  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 12, y: 6 }, 8, { x: 12, y: -6 })
+  seatQueue(s.caisseQueue.flatMap((id) => byId.get(id) ?? []))
 
   // --- services ---
   for (const [b, slots] of Object.entries(s.serviceSlots) as [BuildingId, { id: number; t: number; load?: number }[]][]) {
@@ -1169,7 +1186,7 @@ function endDay(s: GameState) {
 function startDay(s: GameState) {
   // défi réussi mais pas encore réclamé (certains se valident à la fermeture) : on verse la récompense
   const roger = rogerSays(s)
-  if (claimDaily(s)) s.news.push({ title: 'Défi du jour réussi !', text: `${roger ? `« ${roger} » ` : ''}Récompense versée : +${dailyGems(s)} gemmes${dailyMoney(s) > 0 ? `, +${dailyMoney(s).toLocaleString('fr-FR')} €` : ''}.`, img: 'partenaires/roger' })
+  if (claimDaily(s)) s.news.push({ title: inTurn(DARE_WON, s.totalDays), text: `${roger ? `« ${roger} » ` : ''}Récompense versée : +${dailyGems(s)} gemmes${dailyMoney(s) > 0 ? `, +${dailyMoney(s).toLocaleString('fr-FR')} €` : ''}.`, img: 'partenaires/roger' })
   s.dayOver = 0
   s.day++
   s.totalDays++
@@ -1179,7 +1196,7 @@ function startDay(s: GameState) {
     closeSeason(s, s.year)
     const page = writePage(s)
     if (page) s.news.push({ title: page.title, text: `Saison ${page.year} : ${page.text} Une page de plus dans le livre du parc.`, img: page.img.startsWith('ico-') ? 'histoires/carnet' : page.img })
-    if (page?.awards?.length) s.news.push({ title: 'Les Casques d’or', text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
+    if (page?.awards?.length) s.news.push({ title: ceremony(s), text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
     s.year++
     s.gems += 20
     for (const p of Object.values(s.pistes)) p.cond = 100
@@ -1199,9 +1216,6 @@ function startDay(s: GameState) {
   rollDaily(s)
   s.starToday = null
   if (parkLevel(s) >= STAR_LEVEL && Math.random() < 0.1 + s.reputation / 800 + Math.min(0.15, attractiveness(s) / 1500)) {
-    // une fois sur deux, la place est gardée pour quelqu'un qui n'est jamais venu
-    const fresh = STARS.filter((x) => !s.stars[x.id]?.visits)
-    const from = fresh.length && Math.random() < 0.5 ? fresh : STARS
-    s.starToday = from[Math.floor(Math.random() * from.length)].id
+    s.starToday = pickStar(s)
   }
 }

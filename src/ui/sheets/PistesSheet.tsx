@@ -9,6 +9,8 @@ import { Sheet } from '../common/Sheet'
 import { haptic } from '../haptics'
 import { closePanel } from '../panels'
 import { Buy } from '../common/Buy'
+import { RAKE_MIN, rakeView } from '../../game/content/rakeStreak'
+import { crewNote } from '../../game/content/crewNotes'
 import { nightView } from '../../game/content/lights'
 import { PisteElements } from './Progression'
 import { shaperIdea } from '../../game/content/ideas'
@@ -16,6 +18,7 @@ import { shaperWord } from '../../game/content/shapers'
 import { contentImg } from '../content/img'
 import { fr } from '../content/text'
 import { TrailName } from '../content/TrailName'
+import { DescentCall } from '../content/Descent'
 import { Plaque } from '../content/Plaque'
 import { Legend } from '../content/Legend'
 import { PBar } from '../common/PBar'
@@ -78,9 +81,10 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
               <button className="btn gold" onClick={() => { haptic('light'); openSlot(e, id, idea.slot) }}>Essayer</button>
             </div>
           )}
+          <DescentCall engine={e} id={id} />
           <PisteElements id={id} />
           <div className="cond">
-            <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
+            <div className="grow"><span className="muted">État {Math.round(st.cond)}00A0% · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
             {st.cond < 99 && <Buy cost={rc} label="Réparer" onBuy={() => e.repairPiste(id)} />}
           </div>
           {st.lit
@@ -111,6 +115,7 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const [open, setOpen] = useState<string | null>(() => PISTES.find((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes(null))?.id ?? null)
+  const crew = crewNote(s), rake = rakeView(s)
   const worn = PISTES.filter((p) => s.pistes[p.id].open && s.pistes[p.id].cond < 90)
   const total = worn.reduce((a, p) => a + sim.repairCost(s, p.id), 0)
   return (
@@ -124,8 +129,14 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
       )}
       {PISTES.map((p) => <PisteCard key={p.id} id={p.id} open={open === p.id} onToggle={() => { haptic('light'); setOpen(open === p.id ? null : p.id) }} />)}
       <div className="manager">
+        <img src={contentImg('histoires/voeu-rateau')} alt="" />
+        <p className="grow"><b>Série du râteau : {rake.days} jour{rake.days > 1 ? 's' : ''}</b><br />
+          <span className="muted">Chaque soir, toutes les pistes à {RAKE_MIN}00A0% d’état ou réparées dans la journée. Prochain palier : {rake.goal} jours{rake.gems ? `, +${rake.gems} gemmes` : ''}.</span><br />
+          <span className="small">{fr(rake.left.length ? `Encore à soigner aujourd’hui : ${rake.left.join(', ')}.` : 'Tout est soigné pour aujourd’hui.')}</span></p>
+      </div>
+      <div className="manager">
         <img src={icon('personnel')} alt="" />
-        <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">{s.crew ? 'Répare chaque nuit' : 'Répare toutes les pistes chaque nuit'} · {eur(sim.CREW_DAILY)} par jour</span></p>
+        <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">{s.crew ? 'Répare chaque nuit' : 'Répare toutes les pistes chaque nuit'} · {eur(sim.CREW_DAILY)} par jour</span><br /><span className="small"><b>{crew.names}</b><br />{fr(`« ${crew.text} »`)}</span></p>
         {!s.crew && <Buy cost={sim.CREW_COST} onBuy={() => e.hireCrew()} />}
       </div>
     </Sheet>

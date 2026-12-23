@@ -1,4 +1,6 @@
 // Les habitués : six riders qui reviennent, un par jour. On les reconnaît au cœur au-dessus de leur tête ; les toucher fait avancer leur histoire.
+import { onceWords } from './tipsHere'
+import { tip } from './tips'
 import type { GameState, Rider } from '../state'
 import { WORLD_ID } from '../data'
 import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
@@ -7,7 +9,7 @@ import { addJournal } from './state'
 export interface Regular { id: string; name: string; who: string; img: string; skin: string; chapters: string[]; after: string[] } // after : ce qu'il dit une fois son histoire finie
 /** Ceux des Alpes. La sauvegarde garde le nombre de chapitres vus : ne pas en retirer. */
 export const ALPINE_REGULARS: Regular[] = [
-  { id: 'firmin', name: 'Firmin', who: 'Il attend quelqu’un, toujours à la même heure', img: 'objets/montre', skin: 'rider1', chapters: [
+  { id: 'firmin', name: 'Firmin', who: 'Il attend quelqu’un, toujours à la même heure', img: 'habitues/firmin', skin: 'rider1', chapters: [
     'J’ai rendez-vous ici à dix heures dix-sept. Avec Lucien. On s’est donné rendez-vous il y a trente et un ans.',
     'Lucien n’est pas venu. Ce n’est pas grave, il a toujours été en retard. En attendant, je roule un peu.',
     'On s’était fâchés pour une chambre à air. Une seule, pour deux crevaisons. Aujourd’hui, j’en ai apporté douze.',
@@ -18,7 +20,7 @@ export const ALPINE_REGULARS: Regular[] = [
     'Nous avons vingt-quatre chambres à air et pas une crevaison. C’est presque vexant.',
     'Lucien prétend que c’est moi qui avais lu à l’envers. On vérifiera dans trente et un ans.',
   ] },
-  { id: 'odette', name: 'Odette', who: 'Un gâteau dans le sac, et pas la bonne recette', img: 'objets/gateau', skin: 'rider2', chapters: [
+  { id: 'odette', name: 'Odette', who: 'Un gâteau dans le sac, et pas la bonne recette', img: 'habitues/odette', skin: 'rider2', chapters: [
     'Tiens, goûte. Je cherche la recette de ma sœur. Elle l’a emportée avec elle, la chipie. Alors, trop sucré ?',
     'Version neuf. J’ai mis de la cannelle. Un moniteur a pleuré, mais il avait aussi un moucheron dans l’œil.',
     'Version quatorze. Elle a voyagé dans mon sac pendant trois descentes. On ne sait plus où finit le gâteau et où commence le sac.',
@@ -29,7 +31,7 @@ export const ALPINE_REGULARS: Regular[] = [
     'J’ai essayé dans le minibus. Il est resté cru. Il faut des virages, je te dis.',
     'J’en ai laissé une part sur le banc du haut. Pour ma sœur. Un écureuil m’a remerciée.',
   ] },
-  { id: 'wanda', name: 'Wanda', who: 'Un canard sur le guidon, une roue en l’air', img: 'objets/canard', skin: 'rider4', chapters: [
+  { id: 'wanda', name: 'Wanda', who: 'Un canard sur le guidon, une roue en l’air', img: 'habitues/wanda', skin: 'rider4', chapters: [
     'J’apprends la roue arrière. Une seconde ! Le canard est mon juge. Il est sévère, mais il ne crie jamais.',
     'Deux secondes et demie. Le canard est tombé avant moi. Il dit que c’était une démonstration.',
     'Toujours deux secondes et demie. J’ai voulu tout arrêter. Un enfant m’a demandé si le canard donnait des cours.',
@@ -40,7 +42,7 @@ export const ALPINE_REGULARS: Regular[] = [
     'J’essaie sur la roue avant. Le canard a demandé un casque.',
     'Nous avons ouvert une école. Six élèves, un canard, aucun programme.',
   ] },
-  { id: 'ulysse', name: 'Ulysse', who: 'Trois accords, et une chanson pour quelqu’un', img: 'objets/ukulele', skin: 'rider3', chapters: [
+  { id: 'ulysse', name: 'Ulysse', who: 'Trois accords, et une chanson pour quelqu’un', img: 'habitues/ulysse', skin: 'rider3', chapters: [
     'Je compose une chanson pour quelqu’un qui travaille ici. Je ne dirai pas qui. Je connais trois accords. Il en faudrait quatre.',
     'J’ai le refrain ! Il parle de tes virages. Rien ne rime avec « dérailleur », à part « meilleur ». Alors j’ai mis « meilleur ».',
     'J’ai joué dans la file. On m’a donné une pièce, un bonbon et un conseil. J’ai mangé le bonbon.',
@@ -51,7 +53,7 @@ export const ALPINE_REGULARS: Regular[] = [
     'Mardi, quelqu’un a dansé dans la file. La file a dansé avec.',
     'Cinq accords ! Je ne sais plus lequel choisir. C’était plus simple avant.',
   ] },
-  { id: 'perle', name: 'Perle', who: 'Elle dessine la carte de tout ce que personne ne regarde', img: 'objets/carte', skin: 'rider6', chapters: [
+  { id: 'perle', name: 'Perle', who: 'Elle dessine la carte de tout ce que personne ne regarde', img: 'habitues/perle', skin: 'rider6', chapters: [
     'Je dessine la carte du parc. Pas les pistes, tout le monde les a. Les endroits où l’on s’arrête. Tu t’arrêtes où, toi ?',
     'J’ai déjà noté le caillou où l’on attend les copains, la barrière où l’on souffle et le banc où l’on ment sur son chrono.',
     'Un monsieur m’a montré l’endroit de sa première chute. Une dame, l’endroit d’une demande en mariage. C’est le même endroit.',
@@ -62,7 +64,7 @@ export const ALPINE_REGULARS: Regular[] = [
     'Quelqu’un a rempli le blanc de ma carte, au crayon. C’est écrit « là aussi ».',
     'Je commence la carte des bruits. Ta roue libre y est déjà.',
   ] },
-  { id: 'kevin', name: 'Kévin', who: 'Une chaussette porte-bonheur, et une seule', img: 'objets/chaussette', skin: 'rider5', chapters: [
+  { id: 'kevin', name: 'Loris', who: 'Une chaussette porte-bonheur, et une seule', img: 'habitues/kevin', skin: 'rider5', chapters: [
     'Tu n’as pas vu une chaussette rayée ? La gauche. Avec les deux, je ne tombe jamais. Avec une seule, je tombe à gauche.',
     'J’ai collé des affiches. On m’a rapporté neuf chaussettes. Aucune n’est la bonne. J’ai neuf nouveaux amis avec un pied nu.',
     'J’ai essayé avec une chaussette empruntée. Je suis tombé à gauche, mais poliment.',
@@ -97,6 +99,7 @@ export function regularToday(s: GameState): Regular | null {
   if (!left.length) return REGULARS[s.totalDays % REGULARS.length] // tout est raconté : ils continuent de passer dire bonjour
   return left.reduce((a, x) => (chaptersOf(s, x.id) < chaptersOf(s, a.id) ? x : a))
 }
+const introducedOn = 'habitue-presente' // jour de la dernière présentation
 /** Un visiteur qui arrive devient l'habitué du jour, s'il n'est pas déjà là. Il reste rouler toute la journée. */
 export function welcomeRegular(s: GameState, r: Rider) {
   if (s.time < REGULAR_HOUR || r.star || r.pro || r.book || r.night) return
@@ -107,7 +110,15 @@ export function welcomeRegular(s: GameState, r: Rider) {
   r.needs = []
   r.rents = false
   r.runsLeft = 12
-  if (!chaptersOf(s, who.id)) s.news.push({ title: `Un visage à connaître : ${who.name}`, text: `${who.who}. Cherche le cœur au-dessus de sa tête et touche son vélo.`, img: who.img, minor: true })
+  // Présenté deux fois au plus, jamais deux fois le même jour : parti déjeuner, il peut revenir l'après-midi.
+  const c = s.content.counters
+  if (chaptersOf(s, who.id) || c[introducedOn] === s.totalDays) return
+  const again = !!c['conseil:habitue-' + who.id]
+  if (!tip(s, 'habitue-' + who.id, 2)) return
+  c[introducedOn] = s.totalDays
+  s.news.push(again
+    ? { ...onceWords('revoila', who.name), img: who.img, hint: true }
+    : { title: `Un visage à connaître : ${who.name}`, text: `${who.who}. Cherche le cœur au-dessus de sa tête et touche son vélo.`, img: who.img, hint: true })
 }
 export const isRegular = (s: GameState, r: Rider) => !!r.regular && regularToday(s)?.id === r.regular
 export const regularName = (id: string) => REGULARS.find((x) => x.id === id)!.name

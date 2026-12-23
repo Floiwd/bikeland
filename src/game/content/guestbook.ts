@@ -1,17 +1,25 @@
 // Livre d'or : chaque soir, quelques riders racontent leur journée. Leurs avis reflètent l'état réel du parc.
 import { LOCALS, chaptersOf } from './regulars'
-import { PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
+import { EVENTS, PISTES, STYLE, type WorldId, WORLD_ID } from '../data'
 import { featRank, featsDone } from './feats'
+import { SAGAS } from './sagaEchoes'
 import { found } from './surprises'
 import { tripsSeen } from './trips'
 import { hasSeenNight, nightsSeen } from './nights'
 import { excusesHeard } from './excuses'
+import { tended } from './care'
 import type { GameState } from '../state'
 import { species } from './animals'
 import { freshParty } from './festival'
 import { guideReport } from './guide'
 import { graduated } from './pupils'
 import { cluesFound, secondClues, treasureDone } from './treasure'
+import { goodTrails } from './goodTrails'
+import { inTurn } from './returning'
+import { EVENT_REVIEWS, RACE_CROWD, raceToday } from './raceTalk'
+import { MORE_REVIEWS } from './reviews2'
+import { LOCAL_REVIEWS_AGAIN, REVIEWS_AGAIN } from './reviews3'
+import { count } from './state'
 import { hasSouvenir, souvenirCount } from './souvenirs'
 import { eventDef, fairPrice, isBuilt, pisteCombos, pisteFun } from '../sim'
 
@@ -21,7 +29,8 @@ interface Template { id: string; stars: number; text: string | ((s: GameState) =
 const NAMES = ['Camille, 34 ans', 'Hugo, 12 ans', 'Bernard, 66 ans', 'Sarah et Tom', 'Nadia, 41 ans', 'La famille Roche', 'Enzo, 19 ans', 'Mireille, 58 ans', 'Karim, 29 ans', 'Les cousins Vasseur', 'Agathe, 23 ans', 'Paul, 47 ans', 'Ingrid, 37 ans', 'Louis, 8 ans et demi', 'Fatou, 31 ans', 'Le club de Vif', 'Marco, 52 ans', 'Chloé, 16 ans', 'Yves, 70 ans', 'Priya, 27 ans', 'Odile, 80 ans', 'Les trois Julien', 'Samira, 38 ans', 'Kenji, 25 ans', 'Mamie Jo', 'Basile, 10 ans', 'Ana et Luís', 'Un groupe de facteurs', 'Rosa, 45 ans', 'Tim, 14 ans', 'Yvonne et Maurice', 'Anouk, 15 ans', 'Le club de belote', 'Farid, 38 ans', 'Domitille, 27 ans', 'Papa de Malo', 'Gaston, 72 ans', 'Les sœurs Pham', 'Ulysse, 9 ans', 'Brigitte, 63 ans', 'Oumar, 25 ans', 'Une maîtresse épuisée']
 
 const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
-const best = (s: GameState) => open(s).reduce((a, p) => (pisteFun(s, p.id) > pisteFun(s, a.id) ? p : a), open(s)[0])
+/** La piste dont on parle : les bonnes pistes à tour de rôle, une par jour (voir `goodTrails`). */
+const best = (s: GameState) => inTurn(goodTrails(s), s.totalDays)
 const worst = (s: GameState) => open(s).reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a), open(s)[0])
 const element = (s: GameState, id: string) => open(s).some((p) => s.pistes[p.id].slots.includes(id))
 /** La décision a été prise. */
@@ -39,16 +48,16 @@ const T: Template[] = [
   { id: 'no-cafe', stars: 3, text: 'Personne pour me servir un café avant dix heures. J’ai roulé les yeux fermés.', when: (s) => !isBuilt(s, 'cafe'), weight: 2 },
   { id: 'no-fix', stars: 2, text: 'Crevaison à la première descente, et pas d’atelier. J’ai regardé les autres rouler. Longtemps.', when: (s) => !isBuilt(s, 'atelier'), weight: 2 },
   { id: 'no-rent', stars: 3, text: 'Venus sans vélo, on pensait en louer. Nous avons donc fait une très jolie promenade.', when: (s) => !isBuilt(s, 'location') },
-  { id: 'worn', stars: 2, text: (s) => `${worst(s).name} est complètement défoncée. Mes poignets demandent une pause, et moi un râteau.`, when: (s) => s.pistes[worst(s).id].cond < 50, weight: 4 },
+  { id: 'worn', stars: 2, text: (s) => `${worst(s).name}, quel chantier ! Mes poignets demandent une pause, et moi un râteau.`, when: (s) => !tended(s, worst(s).id, 50), weight: 4 },
   { id: 'pricey', stars: 2, text: (s) => `${s.price} € la journée, tout de même. J’ai compté mes descentes pour rentabiliser.`, when: (s) => s.price > fairPrice(s) * 1.2, weight: 4 },
   { id: 'cheap', stars: 5, text: (s) => `${s.price} € pour tout ça ? N’en parlez à personne, ils vont augmenter.`, when: (s) => s.price < fairPrice(s) * 0.85, weight: 3 },
-  { id: 'empty-slots', stars: 3, text: (s) => `${best(s).name} a du potentiel, mais il manque encore des modules. On sent que ça va venir.`, when: (s) => !s.pistes[best(s).id].slots.every(Boolean), weight: 2 },
+  { id: 'empty-slots', stars: 3, text: (s) => `${best(s).name}, ça a du potentiel, mais il manque encore des modules. On sent que ça va venir.`, when: (s) => !s.pistes[best(s).id].slots.every(Boolean), weight: 2 },
   { id: 'wait-bus', stars: 2, text: 'La navette est sympa, mais je connais maintenant le prénom de toute la file d’attente.', when: (s) => (s.lastDay?.riders ?? 0) > 120 && s.buildings.navette.levels.places < 2, weight: 2 },
   { id: 'wait-desk', stars: 2, text: 'Un seul guichet pour autant de monde ! Ma glace a fondu, et je ne l’avais même pas encore achetée.', when: (s) => (s.lastDay?.riders ?? 0) > 90 && s.buildings.caisse.levels.guichets < 1, weight: 2 },
   // ce qui va bien
-  { id: 'dream', stars: 5, text: (s) => `${best(s).name}… Je l’ai descendue sept fois. La huitième, c’était en rêve, cette nuit.`, when: (s) => pisteFun(s, best(s).id) >= 60, weight: 3 },
+  { id: 'dream', stars: 5, text: (s) => `Sept descentes sur ${best(s).name}. La huitième, c’était en rêve, cette nuit.`, when: (s) => pisteFun(s, best(s).id) >= 60, weight: 3 },
   { id: 'combo', stars: 5, text: (s) => `L’enchaînement « ${pisteCombos(s, best(s).id)[0].name} » sur ${best(s).name}, c’est de l’orfèvrerie.`, when: (s) => pisteCombos(s, best(s).id).length > 0, weight: 3 },
-  { id: 'smooth', stars: 5, text: 'Pistes impeccables. On dirait que quelqu’un les coiffe chaque matin.', when: (s) => s.crew && s.pistes[worst(s).id].cond > 80, weight: 2 },
+  { id: 'smooth', stars: 5, text: 'Pistes impeccables. On dirait que quelqu’un les coiffe chaque matin.', when: (s) => open(s).every((p) => tended(s, p.id, 80)), weight: 2 },
   { id: 'cafe', stars: 5, text: 'Le café en terrasse face aux pistes. Je suis venu pour le vélo, je reste pour la chaise.', when: (s) => isBuilt(s, 'cafe') },
   { id: 'burger', stars: 4, text: 'Le burger du snack mérite son propre forfait.', when: (s) => isBuilt(s, 'snack') },
   { id: 'atelier', stars: 5, text: 'Dérailleur plié, réparé en dix minutes, avec le sourire et sans soupir. Du jamais vu.', when: (s) => isBuilt(s, 'atelier') },
@@ -146,6 +155,8 @@ const T: Template[] = [
   // ce qui se joue dans l'onglet Vie
   { id: 't-nour', stars: 5, text: 'Une dame tenait en équilibre sur un caillou. Je suis allé manger. À mon retour, elle y était encore.', when: (s) => !!s.stars.star11, weight: 2 },
   { id: 't-inaki', stars: 5, text: 'Un monsieur aveugle m’a doublé en me disant que ma chaîne était sèche. Elle l’était.', when: (s) => !!s.stars.star12, weight: 2 },
+  { id: 't-fatou', stars: 5, text: 'Une dame m’a doublé avec un colis, puis m’a redoublé avec le reçu. J’ai signé en roulant.', when: (s) => !!s.stars.star13, weight: 2 },
+  { id: 't-wassim', stars: 5, text: 'Un monsieur m’a appris à tomber. Depuis, je tombe mieux que toute ma famille.', when: (s) => !!s.stars.star14, weight: 2 },
   { id: 'v-fete', stars: 5, text: 'Resté pour la fête. Je suis rentré avec un lampion, trois numéros de téléphone et une seule chaussure.', when: (s) => freshParty(s)?.score === 3, weight: 5 },
   { id: 'v-fete-plate', stars: 3, text: 'La fête était calme. J’ai entendu un pissenlit pousser. Bonne nuit de sommeil, en revanche.', when: (s) => freshParty(s)?.score === 0, weight: 5 },
   { id: 'v-pelles', stars: 4, text: 'Tout le monde regarde la montagne avec une pelle à la main. J’en ai pris une, pour ne pas avoir l’air bête.', when: (s) => cluesFound(s) > 0 && !treasureDone(s), weight: 3 },
@@ -172,6 +183,7 @@ const T: Template[] = [
   { id: 'v-parrain', stars: 5, text: 'J’ai regardé l’entraînement du coureur du parc. J’ai mal aux jambes, et je n’ai pas quitté mon banc.', when: (s) => !!s.content.championship.sponsored, weight: 2 },
   // courses, visites de retour, deuxième trésor, records
   { id: 'w-epoque', stars: 5, text: 'Couru sur un vélo de 1988 en combinaison fluo. Je n’ai rien gagné. On m’a vu de la lune.', when: (s) => (s.content.counters.races ?? 0) >= 6, weight: 2 },
+  { id: 'w-chaudfroid', stars: 5, text: 'Au Chaud et Froid, j’ai mis un pull, enlevé le pull, remis le pull. Je parle de la course, pas de la météo.', when: (s) => (s.content.counters.races ?? 0) >= 21, weight: 2 },
   { id: 'w-gadoue', stars: 4, text: 'La Grande Gadoue porte bien son nom. J’ai retrouvé mon frère au jet d’eau.', when: (s) => (s.content.counters.races ?? 0) >= 15, weight: 2 },
   { id: 'w-dehors', stars: 4, text: 'Éliminé à la première manche. La buvette est excellente, et j’y avais la meilleure place.', when: (s) => (s.content.counters.races ?? 0) >= 3, weight: 2 },
   { id: 'w-bonnet', stars: 5, text: 'Une grand-mère m’a posé un bonnet sur le casque sans me demander mon avis. Je ne l’enlève plus.', when: met('visite-himalaya'), weight: 2 },
@@ -189,7 +201,8 @@ const T: Template[] = [
   { id: 'rain', stars: 4, text: 'Trempés, boueux, ravis. La machine à laver, elle, l’est moins.', when: (s) => s.weather === 'pluie', weight: 3 },
   { id: 'storm', stars: 2, text: 'L’orage nous a cloués sous un auvent pendant une heure. On a appris un jeu de cartes.', when: (s) => s.weather === 'orage', weight: 3 },
   { id: 'sun', stars: 5, text: 'Grand soleil, terre souple, zéro souci. Je signe pour toute la saison.', when: (s) => s.weather === 'soleil' && s.reputation > 60 },
-  { id: 'event', stars: 5, text: (s) => `Tombés par hasard sur « ${eventDef(s)!.name} » : quelle ambiance !`, when: (s) => !!eventDef(s) && (eventDef(s)!.sat ?? 0) > 0, weight: 3 },
+  { id: 'event', stars: 5, text: (s) => EVENT_REVIEWS[EVENTS.indexOf(eventDef(s)!) % EVENT_REVIEWS.length].replace('{x}', eventDef(s)!.name), when: (s) => !!eventDef(s) && (eventDef(s)!.sat ?? 0) > 0, weight: 3 },
+  ...Object.entries(RACE_CROWD).map(([id, x]): Template => ({ id: 'jour-' + id, stars: 5, text: x.review, when: (s) => raceToday(s) === x, weight: 5 })),
   // selon la montagne
   { id: 'alpes', stars: 5, text: 'Une marmotte m’a regardé tomber. Elle avait l’air d’avoir vu pire.', when: () => here('alpes') },
   { id: 'canyon', stars: 5, text: 'La roche rouge au coucher du soleil… J’ai du sable jusque dans mes souvenirs.', when: () => here('canyon') },
@@ -198,9 +211,19 @@ const T: Template[] = [
   { id: 'plain1', stars: 3, text: 'Un parc à taille humaine. Je reviendrai voir comment il grandit.', when: (s) => (s.lastDay?.riders ?? 0) < 80 },
   { id: 'plain2', stars: 4, text: 'Bonne journée, bon accueil, bonnes courbatures.', when: (s) => s.reputation >= 50 },
   { id: 'plain3', stars: 2, text: 'Pas convaincu. J’ai connu des journées plus organisées, y compris à la préfecture.', when: (s) => s.reputation < 50, weight: 3 },
+  ...SAGAS.flatMap((x) => x.reviews.map((r, i) => ({ id: `saga-${x.id}-${i}`, ...r, when: x.when, weight: 2 }))),
   ...LOCALS.map((x) => ({ id: 'r-' + x.id, stars: 5, text: x.review, when: heard(x.id), weight: 2 })),
 ]
 export const REVIEW_TEMPLATES = T
+/** Un avis qui revient change de mots : trois versions, à tour de rôle. */
+export function reviewText(s: GameState, t: Template, times: number): string {
+  const x = inTurn([null, ...(MORE_REVIEWS[t.id] ?? REVIEWS_AGAIN[t.id] ?? LOCAL_REVIEWS_AGAIN[t.id] ?? [])], times)
+  if (x === null) return typeof t.text === 'string' ? t.text : t.text(s)
+  return x.replace('{x}', t.id === 'worn' ? worst(s).name : t.id === 'pricey' || t.id === 'cheap' ? `${s.price} €` : best(s).name)
+}
+const seenTimes = (s: GameState, id: string) => { const n = s.content.counters['avis-vu:' + id]; return Number.isFinite(n) && n > 0 ? n : 0 }
+/** Un bon avis déjà lu pèse moins ; un reproche garde son poids, il aide à savoir quoi améliorer (la foule n'en est pas un). */
+const pull = (s: GameState, t: Template) => (t.weight ?? 1) / (t.stars >= 4 || t.id === 'crowd' ? 1 + seenTimes(s, t.id) : 1)
 const KEEP = 12
 
 /** Ajoute les avis du soir (appelé à la fermeture). */
@@ -211,13 +234,14 @@ export function writeReviews(s: GameState, rnd: () => number = Math.random) {
   const list = T.filter((t) => !recent.has(t.id) && t.when(s))
   const fresh: Review[] = []
   for (let n = 0; n < 3 && list.length; n++) {
-    let k = rnd() * list.reduce((a, t) => a + (t.weight ?? 1), 0)
-    const at = Math.max(0, list.findIndex((t) => (k -= t.weight ?? 1) <= 0))
+    let k = rnd() * list.reduce((a, t) => a + pull(s, t), 0)
+    const at = Math.max(0, list.findIndex((t) => (k -= pull(s, t)) <= 0))
     const [t] = list.splice(at, 1)
     const names = NAMES.filter((x) => !usedNames.has(x))
     const name = names[Math.floor(rnd() * names.length)]
     usedNames.add(name)
-    fresh.push({ id: t.id, name, stars: t.stars, text: typeof t.text === 'string' ? t.text : t.text(s), day: s.totalDays })
+    fresh.push({ id: t.id, name, stars: t.stars, text: reviewText(s, t, seenTimes(s, t.id)), day: s.totalDays })
+    count(s, 'avis-vu:' + t.id)
   }
   s.content.guestbook = [...fresh, ...book].slice(0, KEEP)
 }

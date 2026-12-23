@@ -1,4 +1,5 @@
 // Compétitions : formats, coureurs, résultats et championnat de la saison.
+import { crownWords } from './crowns'
 import { PISTES, STYLE, WORLD_ID, type Level, type Style, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { pisteFun } from '../sim'
@@ -8,7 +9,7 @@ import { resetCoach } from './coach'
 import { notePodium } from './podiums'
 import { TEAM, teamRider } from './team'
 
-export type FormatId = 'descente' | 'slopestyle' | 'enduro' | 'xc' | 'nocturne' | 'fourcross' | 'relais' | 'classique' | 'eliminatoire' | 'epoque' | 'duo' | 'gadoue'
+export type FormatId = 'descente' | 'slopestyle' | 'enduro' | 'xc' | 'nocturne' | 'fourcross' | 'relais' | 'classique' | 'eliminatoire' | 'epoque' | 'duo' | 'gadoue' | 'chaudfroid' | 'refrain'
 export interface RaceFormat {
   id: FormatId
   name: string
@@ -41,6 +42,8 @@ export const FORMATS: RaceFormat[] = [
   { id: 'epoque', name: 'Vélos d’époque', desc: 'Des vélos sans suspension, des freins sans conviction, des combinaisons fluo réglementaires.', tip: 'beaucoup d’éléments, mais aucun saut', levels: ['verte', 'bleue'], weights: { flow: 0.35, saut: 0, technique: 0.65 }, crowd: 1.2, after: 6, img: 'an-retro' },
   { id: 'duo', name: 'La Course en duo', desc: 'Un champion, un enfant du club, et interdiction d’arriver l’un sans l’autre. Seul le champion est classé. L’enfant conteste.', tip: 'des éléments posés exactement par deux', levels: ['verte', 'bleue', 'rouge'], weights: { flow: 0.6, saut: 0.1, technique: 0.3 }, crowd: 1.25, after: 10, img: 'duo' },
   { id: 'gadoue', name: 'La Grande Gadoue', desc: 'La seule course où l’on supplie les shapers de ne rien réparer.', tip: 'une piste en très mauvais état', levels: ['bleue', 'rouge', 'noire'], weights: { flow: 0.15, saut: 0.15, technique: 0.7 }, crowd: 1.35, after: 15, img: 'boue' },
+  { id: 'chaudfroid', name: 'Le Chaud et Froid', desc: 'Un saut, des cailloux, un virage, un saut… Interdiction de s’habituer à quoi que ce soit.', tip: 'un style différent à chaque élément', levels: ['bleue', 'rouge', 'noire'], weights: { flow: 0.3, saut: 0.35, technique: 0.35 }, crowd: 1.3, after: 21, img: 'arcenciel' },
+  { id: 'refrain', name: 'Le Refrain', desc: 'Le même obstacle, encore et encore. Au dernier passage, le public le connaît par cœur et chante avec.', tip: 'le même élément répété le plus possible', levels: ['verte', 'bleue', 'rouge'], weights: { flow: 0.5, saut: 0.25, technique: 0.25 }, crowd: 1.3, after: 28, img: 'pumpages' },
 ]
 const racesRun = (s: GameState) => { const n = s.content.counters.races; return Number.isFinite(n) ? n : 0 }
 export const formatOpen = (s: GameState, f: RaceFormat) => racesRun(s) >= (f.after ?? 0)
@@ -89,7 +92,7 @@ export interface RaceResult { day: number; year: number; format: string; tier: n
 export interface Championship {
   points: Record<string, number>
   results: RaceResult[]
-  palmares: { year: number; name: string; points: number; sponsored: boolean }[]
+  palmares: { year: number; park?: number; name: string; points: number; sponsored: boolean }[] // park : absent des titres anciens
   sponsored: string | null // coureur parrainé cette saison
 }
 
@@ -108,6 +111,8 @@ export function courseFit(s: GameState, pisteId: string, format?: string): numbe
   if (f.id === 'epoque') return Math.min(1, Math.max(0, share('flow') + share('technique') - share('saut')) * 0.75 + fun * 0.25)
   if (f.id === 'duo') return Math.min(1, (slots.filter((e) => e && slots.filter((x) => x === e).length === 2).length / slots.length) * 0.75 + fun * 0.25)
   if (f.id === 'gadoue') return Math.max(0, Math.min(1, 1 - s.pistes[pisteId].cond / 100))
+  if (f.id === 'chaudfroid') return Math.min(1, (slots.filter((e, i) => i > 0 && e && slots[i - 1] && STYLE[e] !== STYLE[slots[i - 1]!]).length / Math.max(1, slots.length - 1)) * 0.75 + fun * 0.25)
+  if (f.id === 'refrain') return Math.min(1, (Math.max(...slots.map((e) => (e ? slots.filter((x) => x === e).length : 0))) / slots.length) * 0.75 + fun * 0.25)
   if (f.id === 'xc') return Math.min(1, share('flow') * 1.3 * 0.75 + fun * 0.25)
   return fun
 }
@@ -211,7 +216,7 @@ export const SCENES: Record<FormatId, ((a: string) => string)[]> = {
   epoque: [
     (a) => `${a} a gagné sur un vélo plus vieux que le parc, et plus lourd que la caisse.`,
     (a) => `Les freins de ${a} n’ont pas marché une seule fois. C’est sans doute le secret.`,
-    (a) => `La combinaison fluo de ${a} se voyait depuis la vallée. Les commissaires ont mis des lunettes.`,
+    (a) => `La combinaison fluo de ${a} se voyait depuis le parking. Les commissaires ont mis des lunettes.`,
   ],
   duo: [
     (a) => `${a} voulait passer à gauche. L’enfant du club a dit « à droite ». C’était à droite.`,
@@ -222,6 +227,16 @@ export const SCENES: Record<FormatId, ((a: string) => string)[]> = {
     (a) => `On a reconnu ${a} à son numéro, une fois passé au jet.`,
     (a) => `${a} a perdu une chaussure au départ. Un spectateur l’a retrouvée au podium, avec une grenouille dedans.`,
     (a) => `Personne ne sait vraiment qui a gagné. Tout le monde s’est mis d’accord sur ${a}.`,
+  ],
+  chaudfroid: [
+    (a) => `${a} a changé d’avis à chaque obstacle, et c’était exactement la bonne méthode.`,
+    (a) => `Au milieu de la piste, ${a} a demandé si c’était toujours la même course. Oui, et en tête.`,
+    (a) => `${a} a sauté, freiné, tourné et respiré, dans cet ordre. Les autres ont mélangé.`,
+  ],
+  refrain: [
+    (a) => `${a} a passé le même obstacle encore et encore. À la fin, l’obstacle a dit merci.`,
+    (a) => `Le public chantait chaque passage. ${a} a fini avant la dernière note.`,
+    (a) => `${a} assure que le septième passage était le plus beau. Les juges avaient arrêté de compter.`,
   ],
 }
 const CHASERS: ((b: string, d: string) => string)[] = [
@@ -277,18 +292,20 @@ export function recordRace(s: GameState, order: Pro[], prize: number): { podium:
 export const standings = (s: GameState) =>
   Object.entries(s.content.championship.points).sort((a, b) => b[1] - a[1]).map(([name, points]) => ({ name, points }))
 
-/** Fin de saison : sacre le champion et remet les compteurs à zéro. */
-export function closeSeason(s: GameState, year: number) {
+/** Fin de saison, ou parc transmis (`handover`) : sacre le champion et remet les compteurs à zéro. */
+export function closeSeason(s: GameState, year: number, handover = false) {
   const c = s.content.championship
   const [first] = standings(s)
   if (first) {
     const sponsored = first.name === c.sponsored
-    c.palmares = [{ year, name: first.name, points: first.points, sponsored }, ...c.palmares].slice(0, 20)
+    c.palmares = [{ year, park: s.prestige.count + 1, name: first.name, points: first.points, sponsored }, ...c.palmares].slice(0, 20)
     const home = !sponsored && !!teamRider(first.name)
     if (sponsored || home) s.gems += 30
-    const text = `${first.name} remporte le championnat du parc avec ${first.points} points.${sponsored ? ' C’est ton coureur : +30 gemmes !' : home ? ' Le titre reste au parc : +30 gemmes !' : ''}`
-    s.news.push({ title: `Champion de la saison ${year}`, text, img: proFace(first.name) ?? (teamRider(first.name) ? 'portraits/' + teamRider(first.name)!.id : 'competition') })
-    addJournal(s, `Champion de la saison ${year}`, text, 'ico-trophee-or')
+    const words = crownWords(first.name)
+    const title = handover ? 'Un dernier podium avant de partir' : `Champion de la saison ${year}`
+    const text = `${first.name} remporte le championnat du parc avec ${first.points} points.${words ? ` « ${words} »` : ''}${sponsored ? ' C’est ton coureur : +30 gemmes !' : home ? ' Le titre reste au parc : +30 gemmes !' : ''}`
+    s.news.push({ title, text, img: proFace(first.name) ?? (teamRider(first.name) ? 'portraits/' + teamRider(first.name)!.id : 'competition') })
+    addJournal(s, title, text, 'ico-trophee-or')
   }
   c.points = {}
   c.sponsored = null
