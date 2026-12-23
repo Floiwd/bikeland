@@ -28,7 +28,7 @@ export const LOCAL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'reine2', title: 'La descente en fleurs', img: 'histoires/vache', world: ['alpes'], followUp: true, once: true,
+    id: 'reine2', title: 'La descente en fleurs', img: 'histoires/vachefleurie', world: ['alpes'], followUp: true, once: true,
     text: 'C’est le jour où le troupeau redescend, couvert de fleurs. Pâquerette s’est arrêtée devant le parc et refuse d’aller plus loin. Trois villages attendent derrière elle.',
     choices: [
       { label: 'Lui ouvrir la bleue', text: 'Elle l’a descendue au pas, cloche au cou, avec quatre-vingts vaches et deux cents riders à pied. Son temps est affiché à l’accueil : une heure douze.', out: { demand: [20, 5], rep: 5, cond: -8 } },
@@ -53,7 +53,7 @@ export const LOCAL_DILEMMAS: Dilemma[] = [
   },
   // --- Canyon ---
   {
-    id: 'saut-canyon', title: 'Au-dessus du vide', img: 'histoires/falaise', world: ['canyon'], once: true,
+    id: 'saut-canyon', title: 'Au-dessus du vide', img: 'histoires/ruby', world: ['canyon'], once: true,
     text: 'Ruby, cascadeuse, veut sauter la faille du sud. Onze mètres. Elle a tout calculé, tout noté, et elle te tend le carnet : « Trouve l’erreur. S’il y en a une, je ne saute pas. »',
     choices: [
       { label: 'Vérifier avec toute l’équipe', cost: 0.06, text: 'Deux jours de calculs. L’atelier a trouvé une virgule. Ruby a pâli, corrigé, puis serré très fort la main du mécanicien.', out: { rep: 5, then: ['saut-canyon2', 8] } },
@@ -62,7 +62,7 @@ export const LOCAL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'saut-canyon2', title: 'Le jour du grand saut', img: 'histoires/falaise', world: ['canyon'], followUp: true, once: true,
+    id: 'saut-canyon2', title: 'Le jour du grand saut', img: 'histoires/ruby', world: ['canyon'], followUp: true, once: true,
     text: 'Le vent est bon, la rampe est prête. Une chaîne de télévision propose de retransmettre le saut. Ruby hausse les épaules : « C’est ton canyon. Moi, je serai occupée. »',
     choices: [
       { label: 'Accepter la télévision', text: 'Trois secondes en l’air, onze pays en direct. À l’arrivée, elle a demandé un sandwich. On l’a vu en direct aussi.', out: { demand: [26, 6], money: 0.5 } },

@@ -88,7 +88,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'bureau-reunion', title: 'La réunion sur les réunions', img: 'histoires/stagiaire', needs: 'bureau',
+    id: 'bureau-reunion', title: 'La réunion sur les réunions', img: 'histoires/reunion', needs: 'bureau',
     text: 'Le bureau propose une réunion pour décider du nombre de réunions. Elle durerait la matinée, il fait beau, et tout le monde regarde par la fenêtre.',
     choices: [
       { label: 'La tenir en roulant', text: 'Tout est décidé en une descente. Le compte rendu tient en un mot : « Moins. »', out: { sat: [3, 3], rep: 1 } },
@@ -106,7 +106,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'parking-peinture', title: 'Un dessin sur le parking', img: 'histoires/parkingvide', needs: 'parking2', once: true,
+    id: 'parking-peinture', title: 'Un dessin sur le parking', img: 'histoires/velogeant', needs: 'parking2', once: true,
     text: 'Les lignes du nouveau parking sont à peindre. Le peintre propose autre chose : un immense vélo, dont les rayons seraient les places.',
     choices: [
       { label: 'Peindre le vélo géant', cost: 0.12, text: 'Vu d’en haut, c’est magnifique. Vu d’en bas, personne ne sait où se garer, mais tout le monde trouve cela beau.', out: { rep: 4, demand: [12, 5], then: ['velo-geant2', 25] }, risk: { chance: 0.25, text: 'Le vélo a trois roues. Le peintre assure que c’est voulu. Les gens viennent les compter.', out: { rep: 2, demand: [9, 4], then: ['velo-geant2', 25] } } },
@@ -147,7 +147,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'secours-calme', title: 'Personne ne tombe', img: 'histoires/secours', needs: 'secours',
+    id: 'secours-calme', title: 'Personne ne tombe', img: 'histoires/personnetombe', needs: 'secours',
     text: 'Pas une seule chute depuis ce matin. Les secouristes ont rangé trois fois l’armoire à pansements, et commencent à regarder les gens avec espoir.',
     choices: [
       { label: 'Leur offrir une descente', text: 'Ils roulent tous ensemble, prudemment, et se relèvent mutuellement à chaque virage par habitude.', out: { sat: [3, 2], rep: 1 } },

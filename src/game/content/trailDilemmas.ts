@@ -76,7 +76,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-tremplin', title: 'Le dernier de la file', img: 'histoires/peur', element: 'tremplin', once: true,
+    id: 'piste-tremplin', title: 'Le dernier de la file', img: 'histoires/petittremplin', element: 'tremplin', once: true,
     text: 'Un petit garçon laisse passer tout le monde devant le petit tremplin. Cela fait deux heures. Son père propose de rentrer, il répond : « Encore un. »',
     choices: [
       { label: 'Lui envoyer un moniteur', cost: 0.03, text: 'Ils regardent le tremplin ensemble, un long moment. Puis il y va. Dix centimètres. Il veut dormir ici.', out: { sat: [4, 4], rep: 2, then: ['tremplin2', 20] } },
@@ -84,7 +84,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-gap', title: 'Deux mètres de plus', img: 'histoires/photochute', element: 'gap', once: true,
+    id: 'piste-gap', title: 'Deux mètres de plus', img: 'histoires/metreruban', element: 'gap', once: true,
     text: 'Un groupe de confirmés trouve le gap « un peu court ». Ils ont mesuré, dessiné, et proposent de creuser eux-mêmes.',
     choices: [
       { label: 'Allonger le gap', cost: 0.05, text: 'Le premier passe large et disparaît dans les buissons. On l’entend rire. Le parc a un nouveau repère.', out: { demand: [13, 4], rep: 1 }, risk: { chance: 0.35, text: 'Trois chutes dans l’après-midi. On remet les deux mètres à leur place.', out: { rep: -3, cond: -5 } } },
@@ -108,7 +108,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-rampe', title: 'On vous voit de la route', img: 'histoires/maires', element: 'rampe', once: true,
+    id: 'piste-rampe', title: 'On vous voit de la route', img: 'histoires/regards', element: 'rampe', once: true,
     text: 'La grande rampe se voit depuis la vallée. Les conducteurs ralentissent pour regarder les sauts, et le maire a reçu une pétition du facteur.',
     choices: [
       { label: 'Aménager un point de vue', cost: 0.15, text: 'Six places, un banc, une longue-vue. La moitié des curieux finit par acheter un forfait.', out: { demand: [14, 5], rep: 2 } },
@@ -140,7 +140,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-spirale', title: 'Il tourne encore', img: 'histoires/stagiaire', element: 'spirale', once: true,
+    id: 'piste-spirale', title: 'Il tourne encore', img: 'histoires/tourne', element: 'spirale', once: true,
     text: 'Le stagiaire a testé la spirale quarante fois « pour la science ». Il est assis sur un banc et assure que c’est le banc qui tourne.',
     choices: [
       { label: 'Lui offrir un sirop et sa journée', cost: 0.01, text: 'Il rend quand même un rapport de six pages. La conclusion : « Très bien. À refaire. »', out: { sat: [2, 3], cond: 4 } },
@@ -204,7 +204,7 @@ export const TRAIL_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piste-stepdown', title: 'La marche de trop', img: 'histoires/secours', element: 'stepdown', once: true,
+    id: 'piste-stepdown', title: 'La marche de trop', img: 'histoires/eblouis', element: 'stepdown', once: true,
     text: 'Le step-down fait trébucher les mêmes riders, au même endroit, à la même heure. Les secours ont trouvé : à seize heures, le soleil tape pile en face.',
     choices: [
       { label: 'Planter deux arbres', cost: 0.05, text: 'De l’ombre à seize heures. Les secouristes terminent enfin leur partie de cartes.', out: { sat: [4, 5], rep: 1 } },

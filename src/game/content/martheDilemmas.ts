@@ -11,7 +11,7 @@ export const MARTHE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'marthe2', title: 'Quatre-vingt-dix ans de ronces', img: 'histoires/benevoles', followUp: true, once: true,
+    id: 'marthe2', title: 'Quatre-vingt-dix ans de ronces', img: 'histoires/ronces', followUp: true, once: true,
     text: 'Le début du sentier est là, sous les ronces. Le chef shaper pose sa pelle et compte sur ses doigts. Il n’a pas assez de doigts.',
     choices: [
       { label: 'Appeler tout le monde à l’aide', cost: 0.05, text: 'Soixante personnes, vingt sécateurs, une seule paire de gants droite. À midi, on voit le premier virage.', out: { sat: [5, 4], then: ['marthe3a', 5] } },
@@ -35,7 +35,7 @@ export const MARTHE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'marthe4', title: 'Deux voisins et une clôture', img: 'histoires/maires', followUp: true, once: true,
+    id: 'marthe4', title: 'Deux voisins et une clôture', img: 'histoires/deuxvoisins', followUp: true, once: true,
     text: 'Le sentier traverse deux jardins. Leurs propriétaires ne se parlent plus depuis une histoire d’échelle prêtée. Aucun ne veut ouvrir si l’autre ouvre.',
     choices: [
       { label: 'Les inviter à la même table', cost: 0.04, text: 'Au dessert, on retrouve l’échelle : elle était chez un troisième voisin. Les deux grilles s’ouvrent le soir même.', out: { rep: 5, then: ['marthe5', 6] }, risk: { chance: 0.35, text: 'Ils se disputent jusqu’au café, puis se réconcilient contre toi. Les grilles s’ouvrent quand même. On ne cherche pas à comprendre.', out: { rep: 2, sat: [3, 3], then: ['marthe5', 6] } } },

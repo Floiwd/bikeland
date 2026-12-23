@@ -31,7 +31,7 @@ export const RESTART_DILEMMAS: Dilemma[] = [
   },
   // --- troisième parc : la carte à dessiner ---
   {
-    id: 'blanche1', title: 'La carte est toute blanche', img: 'histoires/maquette', followUp: true, once: true,
+    id: 'blanche1', title: 'La carte est toute blanche', img: 'histoires/carteblanche', followUp: true, once: true,
     text: 'Philibert dessine des cartes. La sienne a un trou, pile ici. « Trois parcs, et vous n’avez jamais été dessus. Donnez-moi un nom pour ce coin, je l’imprime demain. »',
     choices: [
       { label: 'Lui dire de venir le parcourir d’abord', text: 'Il a marché toute la journée avec un crayon derrière chaque oreille. Il est revenu avec onze noms, dont « Là où j’ai perdu ma gourde ».', out: { sat: [3, 3], then: ['blanche2a', 2] } },
@@ -39,7 +39,7 @@ export const RESTART_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'blanche2a', title: 'Onze noms, une gourde', img: 'histoires/detecteur', followUp: true, once: true,
+    id: 'blanche2a', title: 'Onze noms, une gourde', img: 'histoires/gourde', followUp: true, once: true,
     text: 'La carte est en vente depuis ce matin. Tout le monde descend au même endroit, celui de la gourde. Philibert est ravi. Il n’a toujours pas de gourde.',
     choices: [
       { label: 'Organiser les recherches', text: 'Trente riders, une heure, quatre gourdes. Aucune n’est la sienne. Il a gardé la plus cabossée, elle avait l’air d’avoir voyagé.', out: { sat: [5, 4], gems: 2 } },

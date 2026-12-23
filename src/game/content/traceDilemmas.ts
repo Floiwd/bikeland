@@ -28,7 +28,7 @@ export const TRACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'trace2c', title: 'Un vélo de vingt-huit ans', img: 'histoires/mecanos', followUp: true, once: true,
+    id: 'trace2c', title: 'Un vélo de vingt-huit ans', img: 'histoires/vieuxvtt', followUp: true, once: true,
     text: 'L’atelier a retrouvé le modèle. On n’en fabrique plus depuis longtemps, les pièces non plus. Celui-ci roule encore, donc quelqu’un l’aime beaucoup.',
     choices: [
       { label: 'Laisser une chaîne neuve au départ', cost: 0.03, text: 'Prise dans la nuit, posée avant l’aube. Le lendemain, la trace est la même, un peu plus rapide.', out: { rep: 3, then: ['trace3', 4] } },

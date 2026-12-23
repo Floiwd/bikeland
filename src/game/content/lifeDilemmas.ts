@@ -23,7 +23,7 @@ const LIFE: Dilemma[] = [
     ],
   },
   {
-    id: 'greve', title: 'L’équipe a une demande', img: 'histoires/benevoles', level: 5,
+    id: 'greve', title: 'L’équipe a une demande', img: 'histoires/pausecafe', level: 5,
     text: 'La saison est belle, mais longue. L’équipe te demande une journée de repos de plus, ou au moins une machine à café qui marche.',
     choices: [
       { label: 'Le jour de repos', cost: 0.35, text: 'Tout le monde revient reposé, et les pistes n’ont jamais été aussi bien peignées.', out: { cond: 20, sat: [4, 6] } },
