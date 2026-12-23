@@ -189,8 +189,8 @@ div.event-box { margin: 10px 0; }
 .former .picks { display: grid; gap: 8px; margin-bottom: 10px; } .former .picks p { margin: 6px 0 0; }
 .visit-done { margin-top: 8px; padding: 8px 12px; background: #ffe9ad; border-radius: 12px; } .visit-done b, .visit-done span { display: block; }
 
-/* les habitués aussi, partout où leur visage apparaît */
-img[src*='/habitues/'] { border-radius: 50%; object-fit: cover; }
+/* les habitués et les clients du comptoir aussi, partout où leur visage apparaît */
+img[src*='/habitues/'], img[src*='/clients/'] { border-radius: 50%; object-fit: cover; }
 /* portraits des gérants : carrés, arrondis ici */
 img.staff-face, .manager img.staff-face { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid #c9a46a; box-shadow: 0 1px 4px rgba(80, 50, 10, .3); flex: none; }
 img.staff-face.big { width: 112px; height: 112px; }
@@ -406,6 +406,7 @@ img.staff-face.off { filter: grayscale(1) brightness(.75); opacity: .45; }
 
 /* Le parfum du mois */
 .flavors > div { text-align: left; margin-top: 8px; }
+.flavor-who { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; text-align: left; } .flavor-who img { flex: none; width: 72px; height: 72px; } .flavor-who h2, .flavor-who p { margin: 0; text-align: left; } .flavor-who h2 { font-size: 20px; } .flavor-who p { font-size: 14.5px; line-height: 1.3; }
 .flavor-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .flavor { flex: 1 1 30%; min-height: 48px; padding: 5px 6px; border: 2px solid #e2cfa0; border-radius: 12px; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: inherit; line-height: 1.15; }
 .flavor small { display: block; font-size: 12px; font-weight: 500; opacity: .75; }
