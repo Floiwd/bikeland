@@ -5,7 +5,7 @@ import { eur } from './money'
 import { BUILDINGS, LOTS } from '../game/data'
 import { upgradeIcon } from './upgradeIcon'
 import { ALL_OBJECTIVES } from '../game/objectives'
-import { AT_BUILDING, AT_TAB, goalOf, woeGoal } from './goal'
+import { AT_BUILDING, AT_TAB, goalOf, nextSlot, woeGoal } from './goal'
 import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
 
@@ -103,6 +103,20 @@ describe('aller à un objectif', () => {
     s.lots[free].building = 'cafe'
     expect(goalOf(s, 'cafe')).toEqual({ to: 'building', id: 'cafe' })
     expect(goalOf(s, 'niveau2')).toBeNull()
+  })
+  it('propose la place libre suivante, tant qu’il en reste et que le joueur peut payer', () => {
+    const g = newGame()
+    const p = g.pistes.vert ? 'vert' : Object.keys(g.pistes).find((k) => g.pistes[k].open)!
+    const { slots } = g.pistes[p]
+    g.money = 5000
+    slots[1] = 'virage'
+    expect(nextSlot(g, p, 1)).toEqual({ slot: 2, left: slots.length - 1 })
+    expect(nextSlot(g, p, slots.length - 1)).toMatchObject({ slot: 0 })
+    g.money = 0
+    expect(nextSlot(g, p, 1)).toBeNull()
+    g.money = 5000
+    slots.fill('virage')
+    expect(nextSlot(g, p, 1)).toBeNull()
   })
   it('règle chaque reproche du bilan, sauf la météo et un bâtiment encore verrouillé', () => {
     const g = newGame()

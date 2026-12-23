@@ -5,21 +5,47 @@ import { eur, icon } from '../format'
 import { PBar } from '../common/PBar'
 import { alerts } from '../alerts'
 import { openPanel } from '../panels'
-import { goalOf } from '../goal'
+import { useEffect, useState } from 'react'
+import { PISTES } from '../../game/data'
+import { goalOf, nextSlot } from '../goal'
 import { goTo } from '../goto'
 import { haptic } from '../haptics'
 import { sfx } from '../audio'
 
+/** « Place suivante », quelques secondes après avoir posé un élément : on enchaîne sans viser chaque pastille. */
+const NEXT_MS = 9000
+function useNextSlot() {
+  const e = useEngine()
+  const at = e.placed?.at ?? 0
+  const [, redraw] = useState(0)
+  useEffect(() => {
+    const left = at + NEXT_MS - Date.now()
+    if (left <= 0) return
+    const t = setTimeout(() => redraw(at), left)
+    return () => clearTimeout(t)
+  }, [at])
+  if (!e.placed || Date.now() - at >= NEXT_MS) return null
+  const { pisteId, slot } = e.placed
+  const next = nextSlot(e.state, pisteId, slot)
+  return next && { ...next, pisteId, name: PISTES.find((p) => p.id === pisteId)!.name }
+}
+
 export function Tracker() {
   const e = useEngine()
   const s = e.state
-  const alert = alerts(s)[0]
+  const next = useNextSlot()
+  const alert = next ? undefined : alerts(s)[0]
   const act = activeObjectives(s)
   const done = act.find((o) => isDone(s, o))
   const obj = done ?? act[0]
   const [a, b] = obj ? obj.progress(s) : [0, 1]
   return (
     <div className="tracker">
+      {next && (
+        <button key={'place' + next.slot} className="pill-alert next" onClick={() => goTo(e, { to: 'slot', pisteId: next.pisteId, slot: next.slot })}>
+          <img src={icon('pistes')} alt="" /><span>{next.name} : encore {next.left} place{next.left > 1 ? 's' : ''}</span><b>Suivante</b>
+        </button>
+      )}
       {alert && (
         <button key={alert.id} className={'pill-alert ' + alert.level} onClick={() => { haptic('light'); alert.run() }}>
           <img src={icon(alert.icon)} alt="" /><span>{alert.text}</span><b>{alert.action}</b>
