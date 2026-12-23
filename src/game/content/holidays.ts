@@ -28,6 +28,7 @@ export const GIFTS: string[] = [
 ]
 const FIRST = [11, 15] as const // 15 décembre (mois comptés à partir de 0)
 export const GIFT_GEMS = 3
+export const giftImg = (i: number) => `noel/cadeau${i}`
 /** La veille, le jour de Noël et le premier de l'an. */
 const BIG: Record<number, number> = { 9: 8, 10: 15, 17: 8 }
 export const giftGems = (i: number) => BIG[i] ?? GIFT_GEMS
@@ -108,12 +109,12 @@ export function greetDate(s: GameState, now: Date): boolean {
   }
   return true
 }
-export function openGift(s: GameState, now: Date): { text: string; gems: number } | null {
+export function openGift(s: GameState, now: Date): { text: string; gems: number; img: string } | null {
   const i = giftIndex(now)
   if (i < 0 || !giftWaiting(s, now)) return null
   s.content.counters[K + 'cadeau'] = stamp(now)
   s.content.counters[K + 'vu'] = stamp(now)
   s.gems += giftGems(i)
-  addJournal(s, i === 10 ? 'Joyeux Noël' : 'Un cadeau sous l’arbre', GIFTS[i], i === 10 ? 'noel/bonhomme' : 'noel/ouvert')
-  return { text: GIFTS[i], gems: giftGems(i) }
+  addJournal(s, i === 10 ? 'Joyeux Noël' : 'Un cadeau sous l’arbre', GIFTS[i], giftImg(i))
+  return { text: GIFTS[i], gems: giftGems(i), img: giftImg(i) }
 }

@@ -588,7 +588,7 @@ export class Engine {
     const g = openGift(this.state, new Date())
     if (!g) { this.showToast('Le cadeau du jour est ouvert. Le prochain arrive demain.'); return }
     haptic('success'); sfx('level')
-    this.state.news.unshift({ title: 'Le cadeau du jour', text: `${g.text} +${g.gems} gemmes.`, img: 'noel/ouvert' })
+    this.state.news.unshift({ title: 'Le cadeau du jour', text: `${g.text} +${g.gems} gemmes.`, img: g.img })
     this.notify(); this.save()
   }
   guessSanta(id: BuildingId) {
