@@ -1181,6 +1181,9 @@ describe('souvenirs', () => {
       }
     }
   })
+  it('chaque grande histoire laisse un objet dans la vitrine, et un seul', () => {
+    for (const [first, ends] of Object.entries(ENDS_OF)) expect(SOUVENIRS.filter((x) => x.from === newsId(first) || ends.includes(x.from)).length, first).toBe(1)
+  })
   it('se gagne une seule fois, après la réponse, et attire du monde', () => {
     const s = newGame()
     s.content.dilemma = 'classe-verte'
