@@ -16,18 +16,18 @@ export const BELONGINGS: { img: string; name: string }[] = [
 ]
 export interface Whisper { by: string; img: string; text: string }
 export const WHISPERS: Whisper[] = [
-  { by: 'Un mollet gauche', img: 'objets/chaussette', text: 'Il a demandé si l’on pouvait masser seulement lui. Le droit n’avait rien fait de la journée.' },
-  { by: 'Une directrice de banque', img: 'objets/lunettes', text: 'Elle vient pour ne prendre aucune décision pendant une heure. On lui choisit même sa serviette.' },
-  { by: 'Un rider qui n’a peur de rien', img: 'souvenirs/casque', text: 'Il a mis onze minutes à entrer dans le bain froid. Il en a passé trois à dire qu’il était bon.' },
-  { by: 'Deux rivaux', img: 'souvenirs/couronne', text: 'Ils se sont réconciliés dans la vapeur, sans se voir. En sortant, ils se sont reconnus. Trop tard, c’était fait.' },
-  { by: 'Une chanteuse', img: 'souvenirs/micro', text: 'Elle dit que la meilleure acoustique du parc est sous la douche numéro deux. Elle a fini par y donner un rappel.' },
-  { by: 'Un comptable', img: 'objets/montre', text: 'Il a compté les gouttes du plafond. Il en manque une par minute. Il est reparti sans chercher pourquoi, et très fier.' },
-  { by: 'Une grand-mère en palmes', img: 'objets/palme', text: 'Le bassin fait quatre mètres. Elle y a nagé un kilomètre. Elle a demandé où était le ravitaillement.' },
-  { by: 'Un monsieur très bavard', img: 'objets/talkie', text: 'Il s’est tu au bout de vingt minutes. Il a découvert qu’il aimait bien le bruit de l’eau. Il nous l’a raconté longtemps.' },
-  { by: 'Une championne à l’arrêt', img: 'souvenirs/fer', text: 'Elle avait peur de ne plus savoir s’arrêter. Elle s’est endormie avant la fin de la phrase.' },
-  { by: 'Un jeune papa', img: 'objets/ourson', text: 'Il a demandé une heure de silence. À la moitié, il a sorti des photos. Toute la salle de repos connaît la petite.' },
-  { by: 'Celui qui n’enlève pas son bonnet', img: 'souvenirs/bonnet', text: 'Il l’a enlevé. Dessous, il y avait un deuxième bonnet. Ondine n’a rien dit, elle a l’habitude des pudeurs.' },
-  { by: 'Ondine', img: 'gerants/spa', text: 'Un soir, après la fermeture, elle est entrée dans l’eau avec son maillot de course. Elle a fait la planche. Elle a gagné.' },
+  { by: 'Un mollet gauche', img: 'histoires/mollet', text: 'Il a demandé si l’on pouvait masser seulement lui. Le droit n’avait rien fait de la journée.' },
+  { by: 'Une directrice de banque', img: 'histoires/banquiere', text: 'Elle vient pour ne prendre aucune décision pendant une heure. On lui choisit même sa serviette.' },
+  { by: 'Un rider qui n’a peur de rien', img: 'histoires/bainfroid', text: 'Il a mis onze minutes à entrer dans le bain froid. Il en a passé trois à dire qu’il était bon.' },
+  { by: 'Deux rivaux', img: 'histoires/rivaux', text: 'Ils se sont réconciliés dans la vapeur, sans se voir. En sortant, ils se sont reconnus. Trop tard, c’était fait.' },
+  { by: 'Une chanteuse', img: 'histoires/chanteuse', text: 'Elle dit que la meilleure acoustique du parc est sous la douche numéro deux. Elle a fini par y donner un rappel.' },
+  { by: 'Un comptable', img: 'histoires/comptable', text: 'Il a compté les gouttes du plafond. Il en manque une par minute. Il est reparti sans chercher pourquoi, et très fier.' },
+  { by: 'Une grand-mère en palmes', img: 'histoires/palmes', text: 'Le bassin fait quatre mètres. Elle y a nagé un kilomètre. Elle a demandé où était le ravitaillement.' },
+  { by: 'Un monsieur très bavard', img: 'histoires/bavard', text: 'Il s’est tu au bout de vingt minutes. Il a découvert qu’il aimait bien le bruit de l’eau. Il nous l’a raconté longtemps.' },
+  { by: 'Une championne à l’arrêt', img: 'histoires/endormie', text: 'Elle avait peur de ne plus savoir s’arrêter. Elle s’est endormie avant la fin de la phrase.' },
+  { by: 'Un jeune papa', img: 'histoires/jeunepapa', text: 'Il a demandé une heure de silence. À la moitié, il a sorti des photos. Toute la salle de repos connaît la petite.' },
+  { by: 'Celui qui n’enlève pas son bonnet', img: 'histoires/deuxbonnets', text: 'Il l’a enlevé. Dessous, il y avait un deuxième bonnet. Ondine n’a rien dit, elle a l’habitude des pudeurs.' },
+  { by: 'Ondine', img: 'histoires/ondine', text: 'Un soir, après la fermeture, elle est entrée dans l’eau avec son maillot de course. Elle a fait la planche. Elle a gagné.' },
 ]
 const K = 'casier-'
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0 }

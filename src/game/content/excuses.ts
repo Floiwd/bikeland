@@ -20,7 +20,7 @@ const TOLD: Excuse[] = [
   { id: 'burger', name: 'L’appel du midi', img: 'burgers', text: 'J’ai senti les burgers. Mon ventre a tourné, le vélo non.' },
   { id: 'chanson', name: 'La chanson', img: 'concert', text: 'J’avais une chanson dans la tête. Au refrain, on lève les bras. Tout le monde le sait.' },
   { id: 'cafe', name: 'Le café', img: 'cafetiere', text: 'Je n’avais pas bu mon café. Je le savais. Le vélo le savait. Seule la piste l’ignorait.' },
-  { id: 'tutu', name: 'La banane', img: 'tutu', text: 'Une banane m’a doublé. À vélo. Elle m’a dit bonjour. J’avais besoin de m’asseoir.' },
+  { id: 'tutu', name: 'La banane', img: 'banane', text: 'Une banane m’a doublé. À vélo. Elle m’a dit bonjour. J’avais besoin de m’asseoir.' },
   { id: 'moustache', name: 'La moustache', img: 'moustache', text: 'J’ai perdu ma moustache en route. Je la cherchais. Ne posez pas de questions.' },
   { id: 'pelle', name: 'L’inspection', img: 'pelle', text: 'Je ne suis pas tombé. J’inspectais la terre. Elle est très bien, bravo. Un peu dure.' },
   { id: 'abeilles', name: 'L’abeille', img: 'essaim', text: 'Une abeille est montée dans mon casque. Je l’ai laissée conduire. Elle débute.' },

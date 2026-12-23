@@ -36,13 +36,13 @@ export const HERE: Record<WorldId, Instant[]> = {
   ],
   canyon: [
     { title: 'L’heure de l’ombre', img: 'histoires/desert', text: 'Le grand rocher a posé son ombre sur le parking. Tout le monde a déplacé sa chaise, d’un mètre, toutes les dix minutes.' },
-    { title: 'Un buisson a fait la queue', img: 'histoires/virevoltants', text: 'Il a roulé jusqu’à la caisse, il a attendu un moment, puis il est reparti. Personne n’a su quel tarif lui faire.' },
+    { title: 'Un buisson a fait la queue', img: 'histoires/buissoncaisse', text: 'Il a roulé jusqu’à la caisse, il a attendu un moment, puis il est reparti. Personne n’a su quel tarif lui faire.' },
     { title: 'Le lézard du panneau', img: 'histoires/desert', text: 'Il fait des pompes sur le panneau de départ. Les riders comptent à voix haute. Son record est à vingt-six.' },
   ],
   ile: [
     { title: 'La marée est à l’heure', img: 'histoires/alizes', text: 'Elle est montée, elle est redescendue. La doyenne l’a notée huit sur dix, pour le style.' },
     { title: 'Un crabe a pris le raccourci', img: 'histoires/crabes', text: 'Il a coupé le virage, de côté, sans freiner. Trois riders ont essayé de faire pareil. Le crabe avait raison.' },
-    { title: 'La sieste des pirogues', img: 'histoires/pirogue', text: 'Les six rameurs dorment à l’ombre, dans l’ordre des places. Le troisième rame encore un peu.' },
+    { title: 'La sieste des pirogues', img: 'histoires/siestepirogue', text: 'Les six rameurs dorment à l’ombre, dans l’ordre des places. Le troisième rame encore un peu.' },
   ],
 }
 export const instants = () => INSTANTS.flatMap((x, i) => (i % 6 === 2 ? [x, HERE[WORLD_ID][Math.floor(i / 6)]] : [x]))

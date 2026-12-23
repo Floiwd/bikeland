@@ -9,7 +9,7 @@ export const BULLETIN: Record<WorldId, Presenter> = {
   alpes: { name: 'Bertille', about: 'bergère, se fie à ses brebis', says: {
     soleil: { img: 'histoires/aube', lines: ['Mes brebis dorment déjà dehors. Demain, grand beau, et du monde au portail.', 'Pas un nuage dans la laine. Sors les transats, et de la monnaie.', 'Le coq a chanté en avance pour réserver sa place au soleil.'] },
     nuageux: { img: 'histoires/brouillard', lines: ['Les brebis regardent en l’air, puis haussent les épaules. Ce sera gris, sans plus.', 'Du coton sur les crêtes. On roule très bien sous du coton.', 'Ni chaud ni froid. Mon bélier appelle ça un temps de bélier.'] },
-    pluie: { img: 'histoires/boue', lines: ['Elles se sont serrées contre la grange. Prends un ciré, et attends moins de monde.', 'Mon genou gauche dit pluie. Le droit aussi, et ils sont rarement d’accord.', 'Il va tomber de quoi remplir les bottes. Les vrais viendront, les autres téléphoneront.'] },
+    pluie: { img: 'histoires/bottes', lines: ['Elles se sont serrées contre la grange. Prends un ciré, et attends moins de monde.', 'Mon genou gauche dit pluie. Le droit aussi, et ils sont rarement d’accord.', 'Il va tomber de quoi remplir les bottes. Les vrais viendront, les autres téléphoneront.'] },
     orage: { img: 'histoires/foudre', lines: ['Le chien s’est mis sous la table avant moi. Demain, ça va gronder.', 'Rentre les parasols. Et les parapluies, tant que tu y es.', 'Les brebis comptent les moutons pour se calmer. Gros orage.'] },
   } },
   canyon: { name: 'Eusebio', about: 'jardinier du désert, parle à ses cactus', says: {
