@@ -16,7 +16,7 @@ export function Puzzles({ engine: e }: { engine: Engine }) {
         <ul>
           {ready.map((p) => (
             <li key={p.at}>
-              <img src={contentImg(p.at)} alt="" />
+              <img src={contentImg('jeux/' + p.at)} alt="" />
               <span><b>{p.name}</b><small>{fr(p.done(s) && p.done(s) < p.total ? `${p.text} ${p.done(s)} sur ${p.total}.` : p.text)}</small></span>
               <button className="btn gold" aria-label={`${p.go} : ${p.name}`} onClick={() => e.select({ type: 'building', id: p.at })}>{p.go}</button>
             </li>

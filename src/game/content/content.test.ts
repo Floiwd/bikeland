@@ -6005,3 +6005,14 @@ describe('les scènes au décor de chaque montagne', () => {
     expect(sceneHere('ico-nuit', 'ile')).toBe('ico-nuit')
   })
 })
+
+describe('les dessins des activités', () => {
+  it('chaque activité, rendez-vous et casse-tête a le sien, et aucun ne reste sans usage', () => {
+    const used = new Set(['games.ts', 'outings.ts'].flatMap((f) => [...SOURCES[`/src/game/content/${f}`].matchAll(/'(jeux\/[a-z]+)'/g)].map((m) => m[1])))
+    for (const p of PUZZLES) used.add('jeux/' + p.at)
+    expect(used.size).toBe(21)
+    for (const k of used) expect(exists(k), k).toBe(true)
+    for (const f of files) if (f.includes('/art/jeux/')) expect(used.has(f.slice(12, -4)), f).toBe(true)
+  })
+})
+const SOURCES = import.meta.glob<string>('/src/game/content/{games,outings}.ts', { query: '?raw', import: 'default', eager: true })

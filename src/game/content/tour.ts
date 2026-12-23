@@ -1,7 +1,7 @@
 // La tournée du patron : un tampon par activité réussie sans faute. La carte pleine raconte ce que l'équipe prépare en cachette.
 import type { GameState } from '../state'
 import { DAWN } from './dawnRides'
-import { gamesToday, type Game } from './games'
+import { DESCENT_IMG, gamesToday, type Game } from './games'
 import { addJournal } from './state'
 
 export const TOUR_MIN = 4 // activités ouvertes avant de recevoir une carte
@@ -39,7 +39,7 @@ export interface TourCard { slots: { id: Game['id']; name: string; img: string; 
 export function tourCard(s: GameState): TourCard | null {
   const list = gamesToday(s)
   if (list.length < TOUR_MIN) return null
-  const slots = list.map((g) => ({ id: g.id, name: g.name, img: g.id === 'descente' ? 'virage' : g.img, on: num(s, g.id) > 0 }))
+  const slots = list.map((g) => ({ id: g.id, name: g.name, img: g.id === 'descente' ? DESCENT_IMG : g.img, on: num(s, g.id) > 0 }))
   return { slots, left: slots.filter((x) => !x.on).length }
 }
 /** À la fin d'une activité : le tampon si tout était juste, et la surprise quand la carte est pleine. */
