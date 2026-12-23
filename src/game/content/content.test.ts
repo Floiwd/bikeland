@@ -134,7 +134,8 @@ import { ELEMENT_GLANCES, LOCAL_PARKING, PARKING_GLANCES, elementGlance, parking
 import { NO_GEMS, NO_MONEY, REFUSAL_WORDS, refusal, whereToFind } from './refusals'
 import { EPILOGUES, EPILOGUE_DAYS, EPILOGUE_GEMS, epiloguesRead, markEnd, tickEpilogues } from './epilogues'
 import { PLAQUES, PLAQUES_OF, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwPlaques } from './plaques'
-import { CLIENTS, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClients } from './clients'
+import { CLIENTS_FAR } from './clientsFar'
+import { CLIENTS_ALPES, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClients } from './clients'
 import { eventEffects, eventText } from './eventEffects'
 import { crowdReasons } from './crowdReasons'
 import { MORE_BULLETIN, MORE_TILL } from './daily2'
@@ -5022,10 +5023,11 @@ describe('plaques des pistes', () => {
 
 describe('clients mémorables', () => {
   it('quatre par service qui encaisse, racontés deux par soir au plus', () => {
-    expect(Object.keys(CLIENTS).sort()).toEqual([...REVENUE_BUILDINGS].sort())
-    const all = Object.values(CLIENTS).flat()
-    expect([all.length, new Set(all).size, CLIENT_GEMS.length]).toEqual([REVENUE_BUILDINGS.length * 4, all.length, CLIENT_AT.length])
-    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(125)
+    const books = [CLIENTS_ALPES, CLIENTS_FAR.canyon, CLIENTS_FAR.ile] // trois montagnes, trois clientèles
+    for (const b of books) expect(Object.keys(b).sort()).toEqual([...REVENUE_BUILDINGS].sort())
+    const all = books.flatMap((b) => Object.values(b).flat())
+    expect([all.length, new Set(all).size, CLIENT_GEMS.length]).toEqual([books.length * REVENUE_BUILDINGS.length * 4, all.length, CLIENT_AT.length])
+    for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(125); expect(t).not.toMatch(/['"]/) }
     const s = newGame(), gems = s.gems
     s.content.counters[clientsKey('caisse')] = 99
     rememberClients(s)
