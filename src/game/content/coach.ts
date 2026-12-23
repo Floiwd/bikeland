@@ -1,7 +1,8 @@
 // Le coureur parrainé : il choisit son entraînement avec toi avant chaque course, et téléphone après.
 import type { Style } from '../data'
 import type { GameState } from '../state'
-import { PROS, type Pro } from './races'
+import { MORE_CALLS } from './coach2'
+import { PROS, formatOf, type Pro } from './races'
 
 export const STYLES: Style[] = ['flow', 'saut', 'technique']
 export const TRAIN_FULL = 8 // points de qualité pour la prochaine course
@@ -64,15 +65,30 @@ export function phoneCall(s: GameState, order: Pro[]): { title: string; text: st
   c['coach:choix'] = 0
   c['coach:place'] = place
   const v = voice(who.name)
-  return v ? { title: `${who.name} au téléphone`, text: `« ${v[place <= 3 ? 2 : 3]} »` } : null
+  c['coach:appels'] = num(s, 'appels') + 1
+  // après une course ratée, il dit ce qu'il fallait travailler
+  const w = formatOf(s.competition?.format).weights, asked = STYLES.reduce((a, b) => (w[b] > w[a] ? b : a))
+  return v ? { title: `${who.name} au téléphone`, text: `« ${called(s, who.name, place)} »${place > 3 ? ` ${LESSON[asked]}` : ''}` } : null
+}
+/** Ce que la course ratée demandait le plus. */
+export const LESSON: Record<Style, string> = {
+  flow: 'Cette course se jouait sur le flow : pense à l’entraîner quand ce format reviendra.',
+  saut: 'Cette course se jouait dans les sauts : pense à les entraîner quand ce format reviendra.',
+  technique: 'Cette course se jouait sur la technique : pense à l’entraîner quand ce format reviendra.',
+}
+/** Son mot sur la dernière course : jamais le même deux courses de suite. */
+function called(s: GameState, name: string, place: number): string {
+  const v = voice(name)!, more = MORE_CALLS[name]
+  const list = place <= 3 ? [v[2], ...more.podium] : [v[3], ...more.miss]
+  return list[Math.max(0, num(s, 'appels') - 1) % list.length]
 }
 /** Ce que ton coureur dit en ce moment : son mot d'arrivée, puis celui de sa dernière course. */
 export function lastWord(s: GameState): string {
   const who = protege(s), v = who && voice(who.name)
   if (!v) return ''
   const place = num(s, 'place')
-  return place === 0 ? v[1] : place <= 3 ? v[2] : v[3]
+  return place === 0 ? v[1] : called(s, who.name, place)
 }
 export function resetCoach(s: GameState) {
-  for (const k of ['choix', 'dernier', 'place']) s.content.counters['coach:' + k] = 0
+  for (const k of ['choix', 'dernier', 'place', 'appels']) s.content.counters['coach:' + k] = 0
 }
