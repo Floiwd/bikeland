@@ -8,6 +8,8 @@ export const LOCAL_SCENES = [
   'nuit', 'ornieres', 'panne', 'panneau', 'parkingvide', 'pelle', 'peur', 'photochute', 'plaque', 'premiernuit',
   'prototype', 'pumpages', 'randonneurs', 'retro', 'roger', 'scolaire', 'secours', 'seminaire', 'sprint', 'stagiaire',
   'tournage', 'travaux', 'trophee', 'tutu', 'vacanciers', 'victoire', 'vieuxbanc', 'virage',
+  'baleinepeinte', 'bains', 'cabine', 'cabinepeinte', 'cadenas', 'chaudiere', 'chauves', 'critique', 'ecolenom', 'maillots', 'maires', 'rocher', 'sacha', 'train', 'treve',
+  'an-anciens', 'an-cinema', 'an-clubs', 'an-dolce', 'an-etoiles', 'an-familles', 'an-jeux', 'an-retro', 'an-shapers',
 ]
 const PAINTED = new Set(LOCAL_SCENES.map((x) => 'histoires/' + x))
 
