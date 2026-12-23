@@ -1,5 +1,6 @@
 // Un exploit accompli amène sa décision, une seule fois, un ou deux jours plus tard.
 import type { GameState } from '../state'
+import { ENDS_OF, newsId, newsReady } from './aftermath'
 import { species } from './animals'
 import { autographs } from './autographs'
 import { learned } from './dog'
@@ -19,6 +20,7 @@ export const DEEDS: { id: string; done: (s: GameState) => boolean }[] = [
   { id: 'exploit-concours', done: (s) => learned(s).length >= 5 },
   { id: 'exploit-treve', done: (s) => duelWins(s) >= 4 },
   ...Object.entries(MARGAUX_AFTER).map(([id, n]) => ({ id, done: (s: GameState) => (s.content.counters['margaux:numero'] ?? 0) >= n })),
+  ...Object.keys(ENDS_OF).map((first) => ({ id: newsId(first), done: (s: GameState) => newsReady(s, first) })),
 ]
 /** Chaque matin, au plus un exploit : la décision est réservée, et ne le sera plus jamais ensuite. */
 export function scheduleDeeds(s: GameState) {

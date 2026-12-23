@@ -1,6 +1,7 @@
 // « Tes grandes histoires » : les longues histoires se relisent du début à la fin, avec tes choix.
 import { WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
+import { newsId } from './aftermath'
 import { dilemmaById, type Dilemma, type Outcome } from './dilemmas'
 import { choiceMade } from './recall'
 
@@ -38,6 +39,9 @@ export function talePages(s: GameState, t: Tale): TalePage[] {
     pages.push({ id, title: d.title, img: d.img, text: d.text, label: made?.label, said: made?.text })
     id = next(made ? [made.out] : outs(d)).find(lived)
   }
+  // un mois après la fin, des nouvelles des personnages
+  const news = newsId(t.first), d = lived(news) && dilemmaById(news), made = choiceMade(s, news)
+  if (d && pages.length) pages.push({ id: news, title: d.title, img: d.img, text: d.text, label: made?.label, said: made?.text })
   return pages
 }
 /** L'histoire est allée jusqu'à l'une de ses fins. */
@@ -49,5 +53,5 @@ export function taleDone(s: GameState, t: Tale): boolean {
 export function talePathsLeft(s: GameState, t: Tale): number {
   const all = new Set([t.first])
   for (const id of all) for (const n of next(outs(dilemmaById(id)!))) all.add(n)
-  return all.size - talePages(s, t).length
+  return all.size - talePages(s, t).filter((p) => p.id !== newsId(t.first)).length
 }
