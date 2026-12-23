@@ -22,7 +22,7 @@ export function Vows({ engine: e }: { engine: Engine }) {
       <h3>Les bonnes résolutions</h3>
       <ul>
         <li>
-          <img src={contentImg(at ? at.vow.img : 'histoires/carnet')} alt="" />
+          <img src={contentImg(at ? at.vow.img : 'histoires/pageblanche')} alt="" />
           <span>
             <b>{fr(at ? at.vow.name : `Résolution ${done + 1} sur ${VOWS_A_YEAR}`)}</b>
             <small>{fr(text)}</small>

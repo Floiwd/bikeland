@@ -26,7 +26,7 @@ export function Retro({ engine: e }: { engine: Engine }) {
       <h3>{`Le film de ${retroYear(now) || ''}`}</h3>
       <ul>
         <li className={seen ? 'done' : ''}>
-          <img src={contentImg('histoires/bougies')} alt="" />
+          <img src={contentImg('histoires/film-ecran')} alt="" />
           <span><b>Une année sur un drap</b><small>{fr(seen ? 'La bobine est encore dans l’appareil.' : `La salle est prête. Pop-corn compris, et +${RETRO_GEMS} gemmes au générique.`)}</small></span>
           <button className={`btn ${seen ? '' : 'gold'}`} onClick={() => { haptic('light'); setWon(0); setI(0); setFilm(retro(e.state, new Date())) }}>{seen ? 'Revoir' : 'Projeter'}</button>
         </li>
