@@ -290,6 +290,7 @@ import { ONCE, TIPS_FAR, onceWords } from './tipsHere'
 import { STAR_PERK } from '../events'
 import atlas from '../atlas.json'
 import { STAR_FRIENDS } from './starFriends'
+import { STAR_HERE, starHere } from './starHere'
 import { starWords } from './starTalk'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
@@ -4672,6 +4673,19 @@ describe('les stars parlent les unes des autres', () => {
     expect(new Set([1, 2, 3, 4].map((visits) => { s.stars.star13 = { visits }; return starWords(s, 'star13')[0] })).size).toBe(4)
     s.stars.star13 = { visits: NaN }
     expect(starWords(s, 'star13')[0]).toBe(STAR_TALK.star13.lines[0])
+  })
+})
+
+describe('les stars loin des Alpes', () => {
+  it('chacune a un bonjour et deux remarques par pays, tous différents', () => {
+    const all: string[] = []
+    for (const world of ['canyon', 'ile'] as const) {
+      expect(Object.keys(STAR_HERE[world]).sort()).toEqual(STARS.map((x) => x.id).sort())
+      for (const h of Object.values(STAR_HERE[world])) all.push(h.hello, ...h.lines)
+    }
+    expect(new Set([...all, ...Object.values(STAR_TALK).flatMap((t) => [t.hello, ...t.lines])]).size).toBe(all.length + STARS.length * 6)
+    for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(130); expect(t).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/i) }
+    expect(starHere('alpes', 'star1')).toBeNull()
   })
 })
 
