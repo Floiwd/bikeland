@@ -58,7 +58,7 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'colonie', scene: 'minibus', name: 'Colonie de vacances', desc: 'Vingt enfants en gilet jaune arrivent à 10 h. Courage aux moniteurs.', demand: 1, group: { size: 20, kind: 'debutant', at: H(10) }, icon: 'riders', months: [3, 4] },
   { id: 'chasse-croise', scene: 'travaux', name: 'Chassé-croisé des vacanciers', desc: 'Bouchons sur l’autoroute le matin, parking plein l’après-midi : +20 % d’affluence.', demand: 1.2, icon: 'chrono', months: [3, 4] },
   { id: 'etrangers', scene: 'car', name: 'Bus de riders étrangers', desc: 'Seize riders venus d’Allemagne et d’Italie arrivent à 11 h avec leurs vélos de descente.', demand: 1.05, group: { size: 16, kind: 'confirme', at: H(11) }, icon: 'riders', months: [2, 3, 4], level: 5 },
-  { id: 'aout', scene: 'concert', name: 'Fête du village', desc: 'Fanfare, tombola et tartes géantes : +25 % d’affluence.', demand: 1.25, sat: 3, icon: 'sat-bon', months: [4], weight: 1.5 },
+  { id: 'aout', scene: 'fetevillage', name: 'Fête du village', desc: 'Fanfare, tombola et tartes géantes : +25 % d’affluence.', demand: 1.25, sat: 3, icon: 'sat-bon', months: [4], weight: 1.5 },
   // --- automne ---
   { id: 'rentree', scene: 'scolaire', name: 'Jour de rentrée', desc: 'Les enfants sont en classe : 20 % de monde en moins, mais des pistes tranquilles.', demand: 0.8, sat: 3, icon: 'calendrier', months: [5], weight: 1.5 },
   { id: 'terre-parfaite', scene: 'terre', name: 'Terre parfaite', desc: 'Une petite pluie cette nuit, du grip partout. Les connaisseurs appellent ça « hero dirt ».', demand: 1.15, sat: 6, wear: 0.6, icon: 'star', months: [0, 1, 5, 6], weather: ['soleil', 'nuageux'] },
@@ -68,7 +68,7 @@ export const DAY_EVENTS: EventDef[] = [
   // --- météo ---
   { id: 'boue', scene: 'boue', name: 'Concours de boue', desc: 'Il pleut, et alors ? Les irréductibles se mesurent au plus sale : +25 % d’affluence.', demand: 1.25, sat: 5, wear: 1.8, icon: 'pluie', weather: ['pluie'] },
   { id: 'arbre-tombe', scene: 'sapin', name: 'Arbre couché par l’orage', desc: 'Un sapin barre un virage. L’équipe tronçonne, les riders patientent.', demand: 0.9, sat: -2, icon: 'orage', weather: ['orage'], world: ['alpes'] },
-  { id: 'cocotier-tombe', scene: 'cocotier', name: 'Un cocotier en travers', desc: 'L’orage en a couché un sur un virage. L’équipe tronçonne, les riders boivent les noix.', demand: 0.9, sat: -2, icon: 'orage', weather: ['orage'], world: ['ile'] },
+  { id: 'cocotier-tombe', scene: 'cocotiertombe', name: 'Un cocotier en travers', desc: 'L’orage en a couché un sur un virage. L’équipe tronçonne, les riders boivent les noix.', demand: 0.9, sat: -2, icon: 'orage', weather: ['orage'], world: ['ile'] },
   // --- Canyon Rouge ---
   { id: 'tournage', scene: 'tournage', name: 'Tournage de western', desc: 'Une équipe de cinéma s’installe dans le canyon. Les curieux affluent : +30 %.', demand: 1.3, sat: 2, icon: 'star', world: ['canyon'] },
   { id: 'vent-sable', scene: 'sable', name: 'Vent de sable', desc: 'Lunettes obligatoires : 25 % de riders en moins et des pistes qui s’ensablent.', demand: 0.75, sat: -3, wear: 1.7, icon: 'nuage', world: ['canyon'] },
@@ -92,7 +92,7 @@ export const DAY_EVENTS: EventDef[] = [
   // --- petits riens et grands jours ---
   { id: 'duos', scene: 'duo', name: 'Journée des duos', desc: 'Père et fille, voisins, vieux copains : on roule à deux aujourd’hui. +15 % d’affluence et beaucoup de tapes dans le dos.', demand: 1.15, sat: 4, icon: 'riders' },
   { id: 'debutantes', scene: 'debutantes', name: 'Premières descentes', desc: 'Une association amène douze débutantes à 10 h. À midi, il faudra les convaincre de déjeuner.', demand: 1, sat: 1, group: { size: 12, kind: 'debutant', at: H(10) }, icon: 'riders', months: [1, 2, 3, 4, 5] },
-  { id: 'facteurs', scene: 'habitues', name: 'Sortie des facteurs', desc: 'Quatorze facteurs à la retraite arrivent à 11 h. Ils connaissent la pente et craignent les chiens.', demand: 1, sat: 2, group: { size: 14, kind: 'confirme', at: H(11) }, icon: 'riders', level: 2 },
+  { id: 'facteurs', scene: 'facteurs', name: 'Sortie des facteurs', desc: 'Quatorze facteurs à la retraite arrivent à 11 h. Ils connaissent la pente et craignent les chiens.', demand: 1, sat: 2, group: { size: 14, kind: 'confirme', at: H(11) }, icon: 'riders', level: 2 },
   { id: 'pompiers', scene: 'secours', name: 'Entraînement des pompiers', desc: 'Les secours répètent un sauvetage sur les pistes. Impressionnant, et rassurant.', demand: 0.95, sat: 4, icon: 'orage', level: 3 },
   { id: 'panne-gps', scene: 'vacanciers', name: 'Erreur de GPS', desc: 'Une application envoie tous les vacanciers sur ton parking. Certains restent : +20 % d’affluence.', demand: 1.2, icon: 'chrono', months: [2, 3, 4] },
   { id: 'match', scene: 'parkingvide', name: 'Grand match à la télé', desc: 'Les rues sont vides et tes pistes aussi : 20 % de riders en moins, zéro file d’attente.', demand: 0.8, sat: 4, icon: 'star', months: [0, 1, 2] },
@@ -111,7 +111,7 @@ export const DAY_EVENTS: EventDef[] = [
   { id: 'montgolfieres', scene: 'montgolfieres', name: 'Montgolfières à l’aube', desc: 'Trente ballons se lèvent derrière la mesa. Le parc est plein avant 9 h : +30 % d’affluence.', demand: 1.3, sat: 5, icon: 'soleil', world: ['canyon'], weather: ['soleil'], weight: 1.5 },
   { id: 'desert-fleuri', scene: 'desert', name: 'Désert en fleurs', desc: 'Une pluie, et le canyon devient rose. Les photographes accourent : +25 % d’affluence.', demand: 1.25, sat: 5, icon: 'star', world: ['canyon'], months: [0, 1] },
   { id: 'baleines', scene: 'baleines', name: 'Baleines au large', desc: 'Du haut des pistes, on voit les souffles. Les pauses durent un peu plus longtemps.', demand: 1.15, sat: 6, icon: 'star', world: ['ile'], months: [3, 4, 5] },
-  { id: 'fete-port', scene: 'concert', name: 'Fête du port', desc: 'Guirlandes, poisson grillé et accordéon jusqu’à la mer : +30 % d’affluence.', demand: 1.3, sat: 4, icon: 'son', world: ['ile'], months: [2, 3, 4], weight: 1.5 },
+  { id: 'fete-port', scene: 'feteport', name: 'Fête du port', desc: 'Guirlandes, poisson grillé et accordéon jusqu’à la mer : +30 % d’affluence.', demand: 1.3, sat: 4, icon: 'son', world: ['ile'], months: [2, 3, 4], weight: 1.5 },
   { id: 'mustangs', scene: 'mustang', name: 'Passage des mustangs', desc: 'Une harde traverse la vallée au galop. Les appareils photo aussi : +20 % d’affluence.', demand: 1.2, sat: 4, icon: 'star', world: ['canyon'], months: [0, 1, 2] },
   { id: 'jour-chili', scene: 'chili', name: 'Journée du chili', desc: 'Le relais offre une assiette à chacun. Les fontaines à eau sont très demandées.', demand: 1.2, sat: 3, icon: 'star', world: ['canyon'], months: [3, 4, 5] },
   { id: 'diligences', scene: 'diligence', name: 'Fête des diligences', desc: 'Chapeaux, chevaux et poussière jusqu’au soir : +25 % d’affluence.', demand: 1.25, sat: 3, icon: 'star', world: ['canyon'], months: [2, 3, 4] },

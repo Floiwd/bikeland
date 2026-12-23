@@ -51,7 +51,7 @@ export const LOCAL_CASES: Record<WorldId, Case[]> = {
       suspects: [{ name: 'Le naufragé', trait: 'Il n’existe pas, on a vérifié : aucun bateau ne manque.' }, { name: 'La doyenne', trait: 'Elle habite juste au-dessus de la plage.' }, { name: 'Le plongeur', trait: 'Tout ce qu’il touche est trempé.' }, { name: 'Le pâtissier du port', trait: 'Des tartes, il en a quarante au frais.' }],
       clues: ['Aucun bateau n’est passé cette semaine.', 'Le papier est parfaitement sec, la bouteille aussi.', 'La personne n’a vraiment plus une seule part.'], out: [0, 2, 3],
       truth: 'C’était la doyenne. Elle a lancé la bouteille depuis son balcon. On lui a livré une tarte, dans une bouteille un peu plus grande.' },
-    { id: 'coco', title: 'Les noix bien rangées', img: 'histoires/cocotier', ask: 'Toutes les noix de coco tombées ont été alignées cette nuit, de la plus petite à la plus grosse.',
+    { id: 'coco', title: 'Les noix bien rangées', img: 'histoires/noixrangees', ask: 'Toutes les noix de coco tombées ont été alignées cette nuit, de la plus petite à la plus grosse.',
       suspects: [{ name: 'Le crabe', trait: 'Il pousse les noix, mais toujours de travers.' }, { name: 'Le surfeur', trait: 'Il ne range rien. Sa mère confirme.' }, { name: 'Le comptable en vacances', trait: 'Le bureau lui manque un peu.' }, { name: 'La cueilleuse', trait: 'Elle emporte toutes les noix qu’elle touche.' }],
       clues: ['La ligne est droite. Absolument droite.', 'Pas une noix ne manque.', 'Quelqu’un aime vraiment, vraiment ranger.'], out: [0, 3, 1],
       truth: 'C’était le comptable. Il a aussi fait un tableau. L’île possède cent douze noix, dont trois en retard.' },

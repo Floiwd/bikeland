@@ -15,7 +15,7 @@ export const BULLETIN: Record<WorldId, Presenter> = {
   canyon: { name: 'Eusebio', about: 'jardinier du désert, parle à ses cactus', says: {
     soleil: { img: 'histoires/canicule', lines: ['Mes cactus ont mis leur chapeau. Demain, soleil, et de l’ombre à partager à deux.', 'Le ciel sera vide. Ton parking, non.', 'Il fera beau. Je dis ça trois cents jours par an, on me trouve très fort.'] },
     nuageux: { img: 'histoires/virevoltants', lines: ['Un nuage. J’ai prévenu la famille, on sort les chaises pour le regarder.', 'Des virevoltants au petit trot : temps couvert, sans méchanceté.', 'Demain, le désert fait la sieste sous un drap gris.'] },
-    pluie: { img: 'histoires/desert', lines: ['Mes cactus ouvrent la bouche. Il va pleuvoir, et tout fleurira.', 'De la pluie ! Moins de riders, mais des fleurs partout. Je ne choisis pas, je regarde.', 'Odeur de poussière mouillée ce soir. Mets les chaises à l’abri, laisse les pots dehors.'] },
+    pluie: { img: 'histoires/cactuspluie', lines: ['Mes cactus ouvrent la bouche. Il va pleuvoir, et tout fleurira.', 'De la pluie ! Moins de riders, mais des fleurs partout. Je ne choisis pas, je regarde.', 'Odeur de poussière mouillée ce soir. Mets les chaises à l’abri, laisse les pots dehors.'] },
     orage: { img: 'histoires/torrent', lines: ['Les lézards montent sur les toits. Demain, ne gare rien au fond du canyon.', 'Le ciel a la couleur de ma vieille casserole. Mauvais signe, bonne soupe.', 'Ça va rouler là-haut, et sans vélo. Peu de monde demain, repose ton équipe.'] },
   } },
   ile: { name: 'Poema', about: 'pêcheuse, écoute dans les coquillages', says: {

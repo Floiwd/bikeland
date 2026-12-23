@@ -22,15 +22,15 @@ const TOLD: Excuse[] = [
   { id: 'cafe', name: 'Le café', img: 'cafetiere', text: 'Je n’avais pas bu mon café. Je le savais. Le vélo le savait. Seule la piste l’ignorait.' },
   { id: 'tutu', name: 'La banane', img: 'banane', text: 'Une banane m’a doublé. À vélo. Elle m’a dit bonjour. J’avais besoin de m’asseoir.' },
   { id: 'moustache', name: 'La moustache', img: 'moustache', text: 'J’ai perdu ma moustache en route. Je la cherchais. Ne posez pas de questions.' },
-  { id: 'pelle', name: 'L’inspection', img: 'pelle', text: 'Je ne suis pas tombé. J’inspectais la terre. Elle est très bien, bravo. Un peu dure.' },
+  { id: 'pelle', name: 'L’inspection', img: 'inspection', text: 'Je ne suis pas tombé. J’inspectais la terre. Elle est très bien, bravo. Un peu dure.' },
   { id: 'abeilles', name: 'L’abeille', img: 'essaim', text: 'Une abeille est montée dans mon casque. Je l’ai laissée conduire. Elle débute.' },
   { id: 'panneau', name: 'Le panneau', img: 'panneau', text: 'Le panneau disait « attention, regardez devant vous ». Je le lisais.' },
   { id: 'enfant', name: 'Le conseil', img: 'peur', text: 'Un enfant m’a dit que je roulais bien. Je me suis retourné pour dire merci. Voilà.' },
   { id: 'etoiles', name: 'Les étoiles', img: 'telescope', text: 'J’ai voulu voir les étoiles en plein jour. Ça a marché. J’en vois encore trois.' },
   { id: 'chien', name: 'Le bâton', img: 'chien', text: 'Un chien m’a apporté un bâton. En pleine descente. On ne refuse pas un bâton.' },
-  { id: 'banc', name: 'Le banc', img: 'vieuxbanc', text: 'Deux messieurs passaient avec un banc. Je me suis assis. C’était un malentendu.' },
+  { id: 'banc', name: 'Le banc', img: 'bancporte', text: 'Deux messieurs passaient avec un banc. Je me suis assis. C’était un malentendu.' },
   { id: 'miroir', name: 'Les affaires', img: 'maillots', text: 'J’ai vu mon maillot sur quelqu’un d’autre. Il lui allait mieux. J’ai perdu mes moyens.' },
-  { id: 'duo', name: 'Le bonjour', img: 'duo', text: 'On m’a tendu la main pour un « tope là ». J’ai topé. Le vélo est parti sans moi.' },
+  { id: 'duo', name: 'Le bonjour', img: 'topela', text: 'On m’a tendu la main pour un « tope là ». J’ai topé. Le vélo est parti sans moi.' },
   { id: 'motos', name: 'Le grand frère', img: 'motos', text: 'J’ai entendu un moteur derrière moi. C’était mon cœur.' },
   { id: 'sieste', name: 'La sieste', img: 'chaises', text: 'J’ai fermé les yeux une seconde. Elle était très confortable, cette seconde.' },
   { id: 'tresor', name: 'Le détecteur', img: 'detecteur', text: 'Quelqu’un cherchait du métal dans l’herbe. Il en a trouvé : moi, avec mon vélo.' },
@@ -47,7 +47,7 @@ const TOLD: Excuse[] = [
 /** Au canyon et sur l'île, la vache et la marmotte laissent la place aux voisins du coin. Mêmes identifiants. */
 export const LOCAL_EXCUSES: Record<Exclude<WorldId, 'alpes'>, Record<string, Omit<Excuse, 'id'>>> = {
   canyon: {
-    vache: { name: 'Le mustang', img: 'mustang', text: 'Un mustang galopait à côté de moi. J’ai voulu faire la course. Lui, il regardait devant.' },
+    vache: { name: 'Le mustang', img: 'mustangcourse', text: 'Un mustang galopait à côté de moi. J’ai voulu faire la course. Lui, il regardait devant.' },
     marmottes: { name: 'La sonnette', img: 'crotale', text: 'J’ai entendu une sonnette, je me suis poussé. C’était un crotale. Très bien élevé, d’ailleurs.' },
     champignons: { name: 'Le virevoltant', img: 'virevoltants', text: 'Un virevoltant m’a coupé la route sans clignotant. J’ai relevé son numéro. Il n’en avait pas.' },
     neige: { name: 'La fleur', img: 'desert', text: 'Une fleur poussait au milieu de la piste. Je l’ai évitée. Elle va très bien, merci pour elle.' },

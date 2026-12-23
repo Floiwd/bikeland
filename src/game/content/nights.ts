@@ -8,10 +8,10 @@ import { NIGHTS_AGAIN, WHITE_NIGHT } from './nightsAgain'
 export interface Night { id: string; name: string; img: string; text: string; clear?: boolean; rain?: boolean; world?: WorldId }
 export const ALL_NIGHTS: Night[] = [
   { id: 'frontale', name: 'La dernière lampe', img: 'histoires/nuit', text: 'Une seule lampe descend encore, très lentement. En bas, trois amis applaudissent chaque virage. C’était sa première nocturne.' },
-  { id: 'bougies', name: 'La descente aux lanternes', img: 'histoires/bougies', text: 'Quelqu’un a accroché une lanterne à son guidon. Puis un autre. À vingt heures, la piste ressemblait à une guirlande qui rit.' },
+  { id: 'bougies', name: 'La descente aux lanternes', img: 'histoires/lanterneguidon', text: 'Quelqu’un a accroché une lanterne à son guidon. Puis un autre. À vingt heures, la piste ressemblait à une guirlande qui rit.' },
   { id: 'etoiles', name: 'La dame au télescope', img: 'histoires/telescope', clear: true, text: 'Elle s’installe au bord de la piste et prête son télescope à qui passe. Un rider a vu Saturne. Il a oublié de redescendre.' },
   { id: 'guitare', name: 'Trois accords', img: 'histoires/guitare', clear: true, text: 'Il ne connaît que trois accords. Autour du feu, personne n’en demandait un quatrième.' },
-  { id: 'bal', name: 'Le bal improvisé', img: 'histoires/concert', text: 'L’accordéon répétait, la file attendait. La file a dansé. Maurice a encaissé en rythme.' },
+  { id: 'bal', name: 'Le bal improvisé', img: 'histoires/accordeon', text: 'L’accordéon répétait, la file attendait. La file a dansé. Maurice a encaissé en rythme.' },
   { id: 'film', name: 'Le film muet', img: 'histoires/cinema', clear: true, text: 'Le son est tombé en panne à la première minute. Le public a fait les voix. Le méchant avait l’accent du village.' },
   { id: 'thermos', name: 'Le club du thermos', img: 'histoires/premiernuit', text: 'Quatre inconnus se sont assis sur le même tronc pour souffler. Une heure plus tard, ils avaient un nom de club et un trésorier.' },
   { id: 'soupe', world: 'alpes', name: 'La soupe de minuit moins cinq', img: 'histoires/refuge', text: 'La gardienne du refuge a laissé la porte ouverte et la marmite pleine. Le parc fermait à vingt et une heures. La soupe, non.' },

@@ -27,7 +27,7 @@ export const POSTCARDS: Record<WorldId, Postcard[]> = {
     { img: 'montgolfieres', title: 'Trente ballons', text: 'Ils passent sans bruit. J’ai fait signe à chacun, au cas où Greta serait dedans. Elle m’a écrit que non.' },
     { img: 'buissonpot', title: 'Un tremplin qui roule', text: 'J’ai bâti un saut, et le vent l’a emballé. J’ai envoyé un virevoltant à Tavita, par colis. Il l’a planté dans un pot. Il l’arrose.' },
     { img: 'orpailleur', title: 'Une paillette', text: 'Le vieux de la rivière a trouvé de l’or. Un grain. Il l’a rejeté à l’eau, pour avoir encore quelque chose à chercher. J’y pense souvent.' },
-    { img: 'desert', title: 'Il a plu', text: 'Une heure de pluie, et tout a fleuri. J’ai enlevé mes bottes pour traverser. J’ai séché une fleur pour chacun de vous trois.' },
+    { img: 'cactuspluie', title: 'Il a plu', text: 'Une heure de pluie, et tout a fleuri. J’ai enlevé mes bottes pour traverser. J’ai séché une fleur pour chacun de vous trois.' },
     { img: 'buse', title: 'Trois petits', text: 'La buse a eu trois petits : je les ai appelés Greta, Tavita, et ton nom. Le tien crie le plus fort.' },
     { img: 'diligence', title: 'Je fais ma valise', text: 'Je n’ai jamais quitté le canyon. J’ai mis une chemise, un râteau, et la fleur. Greta dit que le râteau est inutile. Je le prends quand même.' },
   ],

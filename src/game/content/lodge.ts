@@ -35,7 +35,7 @@ export const LODGE: { band: string; secrets: [Secret, Secret] }[] = [
   ] },
   { band: 'Les Chaises longues', secrets: [
     { title: 'La répétition', img: 'objets/flute', text: 'Elle commence après la sieste et s’arrête avant la suivante. Certaines semaines, les deux se touchent. Ce sont, disent-ils, leurs meilleures semaines.' },
-    { title: 'Quarante ans côte à côte', img: 'histoires/chaises', text: 'Ils se sont fâchés une fois, en 1994, pour un ré. Ils ne se sont pas parlé de tout l’été, mais ils ont joué chaque soir. Le ré est resté. Ils en rient, chacun de son côté.' },
+    { title: 'Quarante ans côte à côte', img: 'histoires/vieuxmusiciens', text: 'Ils se sont fâchés une fois, en 1994, pour un ré. Ils ne se sont pas parlé de tout l’été, mais ils ont joué chaque soir. Le ré est resté. Ils en rient, chacun de son côté.' },
   ] },
   { band: 'Néon Pédale', secrets: [
     { title: 'Le tube', img: 'objets/accordeon', text: 'Il est resté numéro un pendant neuf jours, dans un seul magasin. Le magasin vendait des lampes. La chanson éclaire encore l’entrée, paraît-il.' },
