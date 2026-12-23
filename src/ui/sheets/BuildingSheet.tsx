@@ -1,7 +1,10 @@
 import { houseName } from '../../game/content/houseNames'
 import { BUILDINGS, type BuildingId } from '../../game/data'
 import * as sim from '../../game/sim'
+import { Fragment } from 'react'
+import { Pager } from '../common/Pager'
 import { useEngine } from '../context'
+import { goTo } from '../goto'
 import { icon, sprite, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { offlineMaxSeconds } from '../../game/progress'
@@ -38,6 +41,7 @@ import { RepairsCall } from '../content/Repairs'
 import { StaffCard } from '../content/StaffCard'
 import { PBar } from '../common/PBar'
 
+const BUILT = Object.keys(BUILDINGS) as BuildingId[]
 const num = (v: number) => v.toLocaleString('fr-FR')
 
 export function BuildingSheet({ id }: { id: BuildingId }) {
@@ -54,10 +58,14 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
   const ground = groundOf(s, id)
   return (
     <Sheet title={def.name} sub={def.desc} img={sprite(id)} onClose={() => e.select(null)}>
+      <Pager ids={BUILT.filter((b) => sim.isBuilt(s, b))} value={id} name={(b) => BUILDINGS[b].name} onChange={(b) => goTo(e, { to: 'building', id: b })}>
       <div className="level-line">
         <span className="lvl-pill">Niveau {1 + Object.values(bs.levels).reduce((a, v) => a + v, 0)} / {1 + def.upgrades.reduce((a, u) => a + u.costs.length, 0)}</span>
         <p className="house-name">« {houseName(s, id)} »</p>
       </div>
+      </Pager>
+      {/* rien d'un bâtiment (confirmation ouverte, appui long) ne passe au suivant */}
+      <Fragment key={id}>
       <div className="stats-row">
         <div><b>{eur(bs.todayRevenue)}</b><span>aujourd’hui</span></div>
         <div><b>{eur(bs.lastDayRevenue)}</b><span>hier{bs.lastDayRevenue > 0 && <> · {eur((bs.lastDayRevenue * 60) / 245)}/min</>}</span></div>
@@ -149,6 +157,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           Voir sur la carte
         </button>
       )}
+      </Fragment>
     </Sheet>
   )
 }

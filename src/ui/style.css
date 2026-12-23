@@ -381,3 +381,9 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 /* reproches du bilan : sur un écran étroit, le bouton passe sous le texte */
 @media (max-width: 350px) { .rows li.woe { flex-wrap: wrap; } .rows li.woe > .grow { flex-basis: 100%; } .rows li.woe > .btn { width: 100%; } }
 .take-all { margin: 0 0 10px; }
+/* flèches vers la fiche voisine */
+.pager { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pager .level-line { margin: 0; flex-wrap: wrap; gap: 4px 10px; justify-content: center; text-align: center; }
+.page-btn { width: 44px; height: 44px; border-radius: 50%; background: #ecdcbc; display: grid; place-items: center; flex: none; }
+.page-btn .chev.left { transform: translateX(2px) rotate(135deg); } .page-btn .chev.right { transform: translateX(-2px) rotate(-45deg); }
+.page-count { margin: 0; text-align: center; font-weight: 600; }
