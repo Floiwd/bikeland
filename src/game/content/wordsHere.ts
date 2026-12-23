@@ -13,6 +13,7 @@ import { SEQUEL_WORDS } from './sequelWordsHere'
 import { STAFF_WORDS } from './staffWordsHere'
 import { STAR_WORDS } from './starWordsHere'
 import { TRAIL_WORDS } from './trailWordsHere'
+import { VISIT_WORDS } from './visitWordsHere'
 import { YEAR_WORDS } from './yearWordsHere'
 
 /** `ends` : la suite de chaque choix, dans l'ordre. `labels` : les réponses, quand elles changent aussi. `risk` : la mauvaise surprise du premier choix ; `risks` : celle de chaque choix. */
@@ -195,7 +196,7 @@ export const WORDS_HERE: Record<Exclude<WorldId, 'alpes'>, Record<string, LocalW
 
 /** La même décision, racontée comme ici. Les effets, les coûts et le rang des choix ne changent jamais : les parties en cours s'y retrouvent. */
 export function toldHere(d: Dilemma, world: WorldId = WORLD_ID): Dilemma {
-  const w = world === 'alpes' ? undefined : WORDS_HERE[world][d.id] ?? STAR_WORDS[world][d.id] ?? STAFF_WORDS[world][d.id] ?? GROUP_WORDS[world][d.id] ?? BUILDING_WORDS[world][d.id] ?? TRAIL_WORDS[world][d.id] ?? YEAR_WORDS[world][d.id] ?? CREW_WORDS[world][d.id] ?? DAY_WORDS[world][d.id] ?? SEASON_WORDS[world][d.id] ?? LEGACY_WORDS[world][d.id] ?? SEQUEL_WORDS[world][d.id] ?? DEED_WORDS[world][d.id]
+  const w = world === 'alpes' ? undefined : WORDS_HERE[world][d.id] ?? STAR_WORDS[world][d.id] ?? STAFF_WORDS[world][d.id] ?? GROUP_WORDS[world][d.id] ?? BUILDING_WORDS[world][d.id] ?? TRAIL_WORDS[world][d.id] ?? YEAR_WORDS[world][d.id] ?? CREW_WORDS[world][d.id] ?? DAY_WORDS[world][d.id] ?? SEASON_WORDS[world][d.id] ?? LEGACY_WORDS[world][d.id] ?? SEQUEL_WORDS[world][d.id] ?? DEED_WORDS[world][d.id] ?? VISIT_WORDS[world][d.id]
   if (!w) return d
   return {
     ...d, title: w.title, text: w.text,
