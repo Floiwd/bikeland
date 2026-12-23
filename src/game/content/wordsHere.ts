@@ -2,12 +2,13 @@
 // mêmes choix et mêmes effets, mais une autre histoire à qui change de montagne. Les textes d'origine servent aux Alpes.
 import { WORLD_ID, type WorldId } from '../data'
 import type { Dilemma } from './dilemmas'
+import { BUILDING_WORDS } from './buildingWordsHere'
 import { GROUP_WORDS } from './groupWordsHere'
 import { STAFF_WORDS } from './staffWordsHere'
 import { STAR_WORDS } from './starWordsHere'
 
-/** `ends` : la suite de chaque choix, dans l'ordre. `labels` : les réponses, quand elles changent aussi. `risk` : la mauvaise surprise du premier choix. */
-export interface LocalWords { title: string; text: string; ends?: string[]; labels?: string[]; risk?: string }
+/** `ends` : la suite de chaque choix, dans l'ordre. `labels` : les réponses, quand elles changent aussi. `risk` : la mauvaise surprise du premier choix ; `risks` : celle de chaque choix. */
+export interface LocalWords { title: string; text: string; ends?: string[]; labels?: string[]; risk?: string; risks?: (string | undefined)[] }
 
 export const WORDS_HERE: Record<Exclude<WorldId, 'alpes'>, Record<string, LocalWords>> = {
   canyon: {
@@ -166,13 +167,13 @@ export const WORDS_HERE: Record<Exclude<WorldId, 'alpes'>, Record<string, LocalW
 
 /** La même décision, racontée comme ici. Les effets, les coûts et le rang des choix ne changent jamais : les parties en cours s'y retrouvent. */
 export function toldHere(d: Dilemma, world: WorldId = WORLD_ID): Dilemma {
-  const w = world === 'alpes' ? undefined : WORDS_HERE[world][d.id] ?? STAR_WORDS[world][d.id] ?? STAFF_WORDS[world][d.id] ?? GROUP_WORDS[world][d.id]
+  const w = world === 'alpes' ? undefined : WORDS_HERE[world][d.id] ?? STAR_WORDS[world][d.id] ?? STAFF_WORDS[world][d.id] ?? GROUP_WORDS[world][d.id] ?? BUILDING_WORDS[world][d.id]
   if (!w) return d
   return {
     ...d, title: w.title, text: w.text,
-    choices: d.choices.map((c, i) => ({
-      ...c, label: w.labels?.[i] ?? c.label, text: w.ends?.[i] ?? c.text,
-      ...(c.risk && i === 0 && w.risk ? { risk: { ...c.risk, text: w.risk } } : {}),
-    })),
+    choices: d.choices.map((c, i) => {
+      const risk = w.risks?.[i] ?? (i === 0 ? w.risk : undefined)
+      return { ...c, label: w.labels?.[i] ?? c.label, text: w.ends?.[i] ?? c.text, ...(c.risk && risk ? { risk: { ...c.risk, text: risk } } : {}) }
+    }),
   }
 }
