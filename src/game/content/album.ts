@@ -20,7 +20,7 @@ import { ALL_KINDS, KINDS, WALL, markName, type RecordKind } from './wall'
 import { SKY as CONSTELLATIONS, skyFound } from './sky'
 import { caseBack } from './detective'
 import { HOSTING, isFriend } from './hosting'
-import { CASES, casesClosed } from './mystery'
+import { CASES, isClosed } from './mystery'
 import { ALL_SHOTS, keptPhoto, photoBack, type Point, type Shot } from './photos'
 import { COMBO_LINES } from './comboLines'
 import type { ContractKind } from '../contracts'
@@ -288,7 +288,7 @@ export const ALBUM: AlbumPage[] = [
     items: ALL_KINDS.flatMap((k) => WALL[k].map((m) => ({ key: `${k}:${m.at}`, name: markName(m), img: 'gerants/' + m.who, hint: `${KINDS[k].name} : ${KINDS[k].say(m.at)}`, back: `${KINDS[k].name}, ${KINDS[k].say(m.at)}. « ${m.beaten} »` }))),
   },
   {
-    id: 'enquetes', name: 'Affaires classées', found: (s, key) => casesClosed(s) > Number(key),
+    id: 'enquetes', name: 'Affaires classées', found: (s, key) => isClosed(s, CASES[Number(key)]),
     note: 'Dans Gestion, onglet Vie, Hippolyte ouvre une enquête de temps en temps. Le dossier refermé se range ici.',
     items: CASES.map((c, i) => ({ key: String(i), name: c.title, img: c.img, hint: 'Une enquête d’Hippolyte', back: (s: GameState) => caseBack(s, i) })),
   },

@@ -82,5 +82,25 @@ describe('autres montagnes : tout est faisable', () => {
       const alpine = /(^|[^a-zà-ÿ])(vaches?|marmottes?|chamois|mélèzes?|raclette|alpages?)(?![a-zà-ÿ])/i
       expect(texts.filter((t) => alpine.test(t)).map((t) => t.slice(0, 90))).toEqual([])
     })
+    it(`${world} : les enquêtes ont leur ordre, sauf dans une partie qui en avait déjà ouvert`, async () => {
+      await load(world)
+      const { newGame } = await import('./state'), M = await import('./content/mystery'), { ALBUM } = await import('./content/album')
+      const fresh = () => { const s = newGame(); s.xp = 1e6; s.totalDays = 10; return s }
+      const s = fresh()
+      M.tickMystery(s)
+      const order = M.casesOf(s)
+      expect(new Set(order)).toEqual(new Set(M.CASES))
+      expect(order).toHaveLength(M.CASES.length)
+      expect(M.openCase(s)!.file).toBe(order[0])
+      expect(M.CASES.slice(0, 3)).not.toContain(order[0]) // pas les mêmes débuts que dans les Alpes
+      expect([order[15].id, order[16].id, order.at(-1)!.id]).toEqual(['moustache', 'pantoufle', 'coeur'])
+      M.accuse(s, M.culprit(order[0]))
+      const page = ALBUM.find((p) => p.id === 'enquetes')!
+      expect(page.items.filter((x) => page.found(s, x.key)).map((x) => x.name)).toEqual([order[0].title])
+      const old = fresh()
+      old.content.counters['enquete:closes'] = 2
+      M.tickMystery(old)
+      expect(M.openCase(old)!.file).toBe(M.CASES[2])
+    })
   }
 })
