@@ -11,6 +11,7 @@ import { SOIL } from './scene/soil'
 import { BuildingLife, glowsOf, placeAt } from './scene/life'
 import { Ceremony, PODIUM_SCALE, podiumSpot, raceDay } from './scene/ceremony'
 import { Particles } from './scene/particles'
+import { ELEMENT_SCALE, anchorOf, naturalDir } from './scene/lines'
 import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
@@ -39,9 +40,6 @@ const FREE_LOT = 'terrain libre' // masqué sur les photos
 const CABLE_H = 38 // hauteur du câble du télésiège
 const CABLE_GAP = 11 // écart entre câble montant et descendant
 const SEAT_SCALE = 0.19
-const ELEMENT_SCALE = 0.23
-/** aménagements dessinés vers la gauche, à retourner quand la piste part à droite */
-const LEFTWARD = new Set(['gap', 'northshore', 'baleine', 'bascule', 'escalier', 'rampe'])
 /** bois et eau : pas de teinte du sol */
 const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe', 'rondin', 'quarter', 'dalle', 'pont', 'tremplin', 'cascade'])
 const BUILDING_SCALE = 0.72 // bâtiments un peu agrandis : le village a de la place
@@ -474,11 +472,13 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           // version de l'atlas si elle existe, sinon l'image d'origine ramenée à la même largeur
           const f = frames['el-' + el]
           const sp = f ? new Sprite(f) : placed(el as SpriteKey, p.x, p.y)
-          if (f) sp.anchor.copyFrom(f.defaultAnchor!)
+          const foot = anchorOf(el)
+          if (f && foot) sp.anchor.set(foot[0] / f.width, foot[1] / f.height) // les roues passent au milieu de l'aménagement
+          else if (f) sp.anchor.copyFrom(f.defaultAnchor!)
           const size = f ? ELEMENT_SCALE : (200 * ELEMENT_SCALE) / sp.texture.width
           sp.position.set(p.x, p.y)
           // l'aménagement est tourné dans le sens de la descente
-          const natural = LEFTWARD.has(el) ? -1 : 1
+          const natural = naturalDir(el)
           sp.scale.set(size * (p.dx * natural < 0 ? -1 : 1), size)
           if (!OWN_COLOR.has(el)) sp.tint = SOIL.element
           sp.zIndex = el === 'tunnel' || el === 'cascade' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc et derrière l'eau
