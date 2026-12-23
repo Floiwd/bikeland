@@ -304,6 +304,7 @@ import { SEASON_WORDS } from './seasonWordsHere'
 import { LEGACY_WORDS } from './legacyWordsHere'
 import { SEQUEL_WORDS } from './sequelWordsHere'
 import { DEED_WORDS } from './deedWordsHere'
+import { EVENT_WORDS, eventsHere } from './eventWordsHere'
 import { VISIT_WORDS } from './visitWordsHere'
 import { SEQUEL_DILEMMAS } from './sequelDilemmas'
 import { SEASON_DILEMMAS } from './seasonDilemmas'
@@ -5261,6 +5262,27 @@ describe('clients mémorables', () => {
 })
 
 describe('effet de l’événement du jour', () => {
+  it('l’annonce laisse les chiffres aux effets, et se raconte autrement au canyon et sur l’île', () => {
+    for (const e of DAY_EVENTS) expect(e.desc, e.id).not.toContain('%')
+    expect(Object.keys(EVENT_WORDS.canyon).sort()).toEqual(Object.keys(EVENT_WORDS.ile).sort())
+    const all: string[] = DAY_EVENTS.flatMap((e) => [e.name, e.desc])
+    for (const w of ['canyon', 'ile'] as const) {
+      const told = eventsHere(DAY_EVENTS, w)
+      expect(eventsHere(DAY_EVENTS, 'alpes')).toEqual(DAY_EVENTS)
+      for (const id of Object.keys(EVENT_WORDS[w])) {
+        const e = told.find((x) => x.id === id)!
+        expect(e.world, id).toBeUndefined()
+        expect(e.name.length, e.name).toBeLessThanOrEqual(45)
+        expect(eventText(e).length, id).toBeLessThanOrEqual(230)
+        expect(e.name + e.desc, id).not.toMatch(/[%'"]|sapin|vache|neige|forêt|vallée|marmotte/)
+        // l'heure d'arrivée du groupe est celle de la simulation
+        const at = e.desc.match(/à (\d+) h(?: (\d+))?/)
+        if (at) expect(Number(at[1]) * 60 + Number(at[2] ?? 0), id).toBe(e.group!.at)
+        all.push(e.name, e.desc)
+      }
+    }
+    expect(new Set(all).size).toBe(all.length)
+  })
   it('chaque effet chiffré est dit, et rien d’autre', () => {
     for (const ev of EVENTS) {
       const t = eventEffects(ev)

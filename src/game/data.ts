@@ -7,6 +7,8 @@ export const WORLD_H = 1334
 
 const P = (x: number, y: number): Pt => ({ x, y })
 
+import { DAY_EVENTS } from './content/dayEvents'
+import { eventsHere } from './content/eventWordsHere'
 import art from './art.json'
 import carte from './carte.json'
 
@@ -768,7 +770,8 @@ export const WEATHER: Record<Weather, { name: string; demand: number; sat: numbe
 }
 
 // ---------- Événements du jour ----------
-export { DAY_EVENTS as EVENTS, type EventDef } from './content/dayEvents'
+export type { EventDef } from './content/dayEvents'
+export const EVENTS = eventsHere(DAY_EVENTS, WORLD_ID)
 
 // ---------- Temps ----------
 export const DAY_REAL_SECONDS = 240 // une journée = 4 min réelles
