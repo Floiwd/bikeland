@@ -11,6 +11,7 @@ import { SAGAS } from './sagaEchoes'
 import { caseName, lastCase } from './detective'
 import { LOCALS, chaptersOf } from './regulars'
 import { PISTES, WORLD_ID, type WorldId } from '../data'
+import { caredFor } from './care'
 import type { GameState } from '../state'
 import { goodTrails } from './goodTrails'
 import { inTurn } from './returning'
@@ -78,7 +79,7 @@ export const ANGLES: Angle[] = [
   { id: 'baisse', img: 'histoires/parkingvide', weight: 7, when: (_s, w) => !!w.before && w.riders < w.before.riders * 0.8, title: () => 'Semaine calme : on a entendu un oiseau', lead: (_s, w) => `Seulement ${n(w.riders)} visiteurs, contre ${n(w.before!.riders)} la semaine d’avant. L’oiseau, interrogé, se dit satisfait.` },
   { id: 'adore', img: 'histoires/debutantes', weight: 5, when: (_s, w) => w.sat >= 85, title: () => 'Ils repartent avec le sourire, et c’est louche', lead: (_s, w) => `${n(w.sat)} % de satisfaction moyenne. Notre rédaction a cherché un mécontent pendant deux jours. Il s’était trompé de parc.` },
   { id: 'grogne', img: 'histoires/critique', weight: 8, when: (_s, w) => w.sat < 55, title: () => 'Ça râle en bas des pistes', lead: (_s, w) => `La satisfaction plafonne à ${n(w.sat)} %. Le livre d’or a dû être remplacé : le précédent était rempli de points d’exclamation.` },
-  { id: 'usee', img: 'histoires/ornieres', weight: 7, when: (s) => s.pistes[worst(s).id].cond < 45, title: (s) => `${worst(s).name} : la piste qui secoue`, lead: (s) => `État mesuré par nos soins : ${n(s.pistes[worst(s).id].cond)} %. Un lecteur y a perdu un plombage, et retrouvé celui de l’an dernier.` },
+  { id: 'usee', img: 'histoires/ornieres', weight: 7, when: (s) => s.pistes[worst(s).id].cond < 45 && !caredFor(s, worst(s).id, 1), title: (s) => `${worst(s).name} : la piste qui secoue`, lead: (s) => `État mesuré par nos soins : ${n(s.pistes[worst(s).id].cond)} %. Un lecteur y a perdu un plombage, et retrouvé celui de l’an dernier.` },
   { id: 'nickel', img: 'histoires/benevoles', weight: 3, when: (s) => s.pistes[worst(s).id].cond > 88, title: () => 'Pistes : on pourrait manger dessus', lead: () => 'Un lecteur a essayé, avec une tartine. Il recommande la confiture, et déconseille le deuxième virage.' },
   { id: 'cher', img: 'histoires/inventaire', weight: 6, when: (s) => s.price > fairPrice(s) * 1.2, title: (s) => `${n(s.price)} € la journée : le débat du comptoir`, lead: () => 'Les uns trouvent cela trop cher, les autres aussi, mais ils y retournent. Le patron du café se frotte les mains.' },
   { id: 'donne', img: 'histoires/surplus', weight: 5, when: (s) => s.price < fairPrice(s) * 0.8, title: (s) => `À ${n(s.price)} €, est-ce encore un prix ?`, lead: () => 'Des familles viennent de loin pour vérifier que ce n’est pas une faute de frappe. Notre imprimeur, vexé, dément.' },

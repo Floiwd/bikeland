@@ -1,4 +1,5 @@
 // « Le bulletin de Margaux » : l'inspectrice des bosses note le parc tous les quatorze jours, d'après ce qui s'y passe vraiment.
+import { caredFor } from './care'
 import type { GameState } from '../state'
 import { knowsWay } from './state'
 import { PISTES, SEASON_DAYS } from '../data'
@@ -21,7 +22,7 @@ export const SUBJECTS: Subject[] = [
     ['De bonnes bosses. J’en voudrais juste une de plus, puis une autre.', 'On vole un peu. Pas encore assez pour avoir peur.', 'Ça progresse. J’ai compté deux fois, dont une en l’air.'],
     ['Rien à ajouter. J’ai cherché.', 'J’ai sauté partout. Mes lacets aussi.', 'Note maximale, sauf pour le dernier saut, où j’ai fermé les yeux.'],
   ] },
-  { id: 'rateau', name: 'Râteau', grade: (s) => mean(open(s).map((p) => p.cond)) / 10, said: [
+  { id: 'rateau', name: 'Râteau', grade: (s) => mean(PISTES.filter((p) => s.pistes[p.id].open).map((p) => Math.max(s.pistes[p.id].cond, caredFor(s, p.id) ? 85 : 0))) / 10, said: [
     ['La piste a des rides. Ma grand-mère aussi, mais elle, on ne roule pas dessus.', 'J’ai trouvé un trou. Il avait déjà un nom.', 'Il faut ratisser. J’ai apporté le mien, il est en plastique.'],
     ['Propre au milieu, moins propre sur les bords. Comme ma chambre.', 'Quelques cailloux. Je les ai rangés par taille.', 'Bien, mais on voit que l’équipe a fait vite avant ma visite.'],
     ['On pourrait goûter par terre. Je l’ai fait.', 'Lisse comme un lundi de vacances.', 'J’ai passé le doigt sur le virage. Rien. Bravo.'],

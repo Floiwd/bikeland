@@ -6,6 +6,7 @@ import { DARE_WON, RACE_ENDS, STAR_BACK, STAR_SAYS } from './content/headlines'
 import { inTurn } from './content/returning'
 import { tip, tipWords } from './content/tips'
 import { rogerSays } from './content/dares'
+import { noteCare } from './content/care'
 import { noteRepair, openLook } from './content/secondLook'
 import { podiumImg } from './content/podiums'
 import {
@@ -330,6 +331,7 @@ export function repairPiste(s: GameState, pisteId: string): Result {
   s.money -= cost
   s.pistes[pisteId].cond = 100
   noteRepair(s, pisteId)
+  noteCare(s, pisteId)
   return { ok: true }
 }
 export const CREW_COST = 2500

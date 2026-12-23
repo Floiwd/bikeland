@@ -1,7 +1,8 @@
 // Contrats : un partenaire fixe un but sur 10 jours (un nouveau parc revient tous les 12 à 25 jours et
 // remet le contrat à zéro, il doit donc tenir dedans). On en choisit un parmi trois ; réussi, il paie
 // une prime, des gemmes et une étoile ; manqué, il s'arrête sans pénalité.
-import { levelOf } from './data'
+import { PISTES, levelOf } from './data'
+import { tended } from './content/care'
 import { celebrate, consolation, GRACE, PARTNERS, partnerImg } from './content/partners'
 import type { GameState } from './state'
 
@@ -23,7 +24,7 @@ export const TRAIL_GOAL = 70
 /** Contrats qui comptent des journées réussies, jugées chaque soir. */
 const DAY_COUNT: Partial<Record<ContractKind, (s: GameState) => boolean>> = {
   satisfaction: (s) => s.lastDay!.satisfaction >= SAT_GOAL,
-  sentiers: (s) => Object.values(s.pistes).some((p) => p.open) && Object.values(s.pistes).every((p) => !p.open || p.cond >= TRAIL_GOAL),
+  sentiers: (s) => Object.values(s.pistes).some((p) => p.open) && PISTES.every((p) => !s.pistes[p.id].open || tended(s, p.id, TRAIL_GOAL)),
 }
 export const CONTRACTS: Record<ContractKind, KindDef> = {
   riders: { name: 'Objectif affluence', partner: 'Office du tourisme', title: (n) => `Accueille ${n.toLocaleString('fr-FR')} riders`, value: (s) => s.stats.riders, target: (s) => round2(avg(s, 'riders') * CONTRACT_DAYS * 1.25), share: 1, gems: 10 },
@@ -31,7 +32,7 @@ export const CONTRACTS: Record<ContractKind, KindDef> = {
   satisfaction: { name: 'Label qualité', partner: 'Fédération de cyclisme', title: (n) => `Termine ${n} jours à ${SAT_GOAL} % de satisfaction ou plus`, value: (s) => s.contract.active?.days ?? 0, target: () => 7, share: 1.2, gems: 15 },
   groupes: { name: 'Tourisme de groupe', partner: 'Agences de voyage', title: (n) => `Rends ${n} groupes heureux`, value: (s) => s.stats.groups, target: () => 4, share: 1.2, gems: 15 },
   courses: { name: 'Saison de courses', partner: 'Marque de vélos', title: (n) => `Organise ${n} courses`, value: (s) => s.stats.races, target: () => 2, share: 1, gems: 12 },
-  sentiers: { name: 'Sentiers soignés', partner: 'Gardes des sentiers', title: (n) => `Termine ${n} jours avec toutes tes pistes ouvertes à ${TRAIL_GOAL} % d’état ou plus`, value: (s) => s.contract.active?.days ?? 0, target: () => 6, share: 1.1, gems: 14 },
+  sentiers: { name: 'Sentiers soignés', partner: 'Gardes des sentiers', title: (n) => `Termine ${n} jours avec toutes tes pistes à ${TRAIL_GOAL} % d’état, ou réparées dans la journée`, value: (s) => s.contract.active?.days ?? 0, target: () => 6, share: 1.1, gems: 14 },
 }
 /** Avancement du contrat en cours, borné au but. */
 export const contractProgress = (s: GameState) => {
