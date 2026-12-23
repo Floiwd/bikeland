@@ -18,7 +18,12 @@ export function goTo(e: Engine, g: Goal) {
   if (g.to === 'gestion') return openPanel('gestion', g.tab)
   closePanel()
   if (g.to === 'slot') return openSlot(e, g.pisteId, g.slot)
-  if (g.to === 'piste') return e.select({ type: 'piste', pisteId: g.id })
+  if (g.to === 'piste') {
+    const { path } = PISTES.find((p) => p.id === g.id)!
+    const mid = path[Math.floor(path.length / 2)]
+    e.focusOn(mid.x, mid.y)
+    return e.select({ type: 'piste', pisteId: g.id })
+  }
   const lot = g.to === 'lot' ? LOTS.find((l) => l.id === g.id) : sim.lotOf(e.state, g.id)
   if (lot) e.focusOn(lot.x, lot.y)
   e.select(g.to === 'lot' ? { type: 'lot', lotId: g.id, want: g.want } : { type: 'building', id: g.id })

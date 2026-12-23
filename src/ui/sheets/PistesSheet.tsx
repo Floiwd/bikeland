@@ -7,8 +7,9 @@ import { ART, icon, eur, LEVEL_NAME } from '../format'
 import { Sheet } from '../common/Sheet'
 import { haptic } from '../haptics'
 import { closePanel } from '../panels'
+import { Pager } from '../common/Pager'
 import { Buy } from '../common/Buy'
-import { openSlot } from '../goto'
+import { goTo, openSlot } from '../goto'
 import { RAKE_MIN, rakeView } from '../../game/content/rakeStreak'
 import { crewNote } from '../../game/content/crewNotes'
 import { nightView } from '../../game/content/lights'
@@ -97,7 +98,10 @@ export function PisteSheet({ id }: { id: string }) {
   const def = PISTES.find((p) => p.id === id)!
   return (
     <Sheet title={def.name} sub="Touche une place pour l’aménager ou la renforcer." img={icon('pistes')} onClose={() => e.select(null)}>
-      <PisteCard id={id} />
+      <Pager ids={PISTES.map((p) => p.id)} value={id} name={(p) => PISTES.find((x) => x.id === p)!.name} onChange={(p) => goTo(e, { to: 'piste', id: p })}>
+        <p className="page-count">Piste {PISTES.indexOf(def) + 1} sur {PISTES.length}</p>
+      </Pager>
+      <PisteCard key={id} id={id} />
     </Sheet>
   )
 }
