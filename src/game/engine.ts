@@ -113,7 +113,7 @@ import { setNight, sfx } from '../ui/audio'
 
 export type Selection =
   | { type: 'building'; id: BuildingId }
-  | { type: 'slot'; pisteId: string; slot: number; sx: number; sy: number }
+  | { type: 'slot'; pisteId: string; slot: number; sx: number; sy: number; replace?: boolean } // place libre ou « replace » : la roue ; sinon la fiche de l'élément
   | { type: 'piste'; pisteId: string }
   | { type: 'lot'; lotId: string }
   | null

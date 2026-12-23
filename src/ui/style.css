@@ -228,6 +228,8 @@ img.dim { filter: grayscale(1); opacity: .6; }
 .line-slot.flow { border: 2px solid #3aa0d8; background: #e8f5fd; } .line-slot.saut { border: 2px solid #f08a24; background: #fff1e2; } .line-slot.technique { border: 2px solid #7a5bd6; background: #f0ebff; }
 .line-slot.linked::after { content: ''; position: absolute; right: -8px; top: 50%; width: 10px; height: 4px; margin-top: -2px; background: var(--gold); border-radius: 2px; box-shadow: 0 0 6px var(--gold); }
 .combos, .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.style-chip { font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1.5px solid; } .style-chip.flow { background: #e8f5fd; border-color: #3aa0d8; } .style-chip.saut { background: #fff1e2; border-color: #f08a24; } .style-chip.technique { background: #f0ebff; border-color: #7a5bd6; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .combo-chip { font-size: 13px; font-weight: 500; background: #fff; border: 1.5px solid var(--gold); border-radius: 999px; padding: 2px 8px; }
 .combo-chip b { color: var(--gold-text); font-weight: 600; } .combo-chip.gold { background: linear-gradient(#fff3c4, #ffd25a); }
 .night-tag { display: flex; align-items: center; gap: 6px; font-size: 13px; background: #1c2650; color: #ffe9a8; border-radius: 10px; padding: 6px 10px; } .night-tag img { width: 22px; height: 22px; }

@@ -1,5 +1,5 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
-import { elementGlance, parkingGlance } from './content/glances'
+import { parkingGlance } from './content/glances'
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
 import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
@@ -161,6 +161,16 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       const done = b && engine.state.lots[def.id].buildLeft <= 0
       if (!b && !bubbles.visible) continue
       out.push({ x: def.x, y: def.y, w: 60, h: 30, act: () => engine.select(done ? { type: 'building', id: b } : { type: 'lot', lotId: def.id }) })
+    }
+    for (const def of PISTES) {
+      const st = engine.state.pistes[def.id]
+      if (!st.open) continue
+      const len = pathLength(def.path)
+      st.slots.forEach((el, slot) => {
+        if (!el) return
+        const p = pointDirAt(def.path, len * def.slots[slot])
+        out.push({ x: p.x, y: p.y, w: 26, h: 16, act: () => engine.select({ type: 'slot', pisteId: def.id, slot, sx: 0, sy: 0 }) })
+      })
     }
     signs.children.forEach((c, i) => out.push({ x: c.x, y: c.y, w: c.width / 2, h: 12, act: () => engine.select({ type: 'piste', pisteId: PISTES[i].id }) }))
     return out
@@ -538,7 +548,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           sp.scale.set(size * (p.dx * natural < 0 ? -1 : 1), size)
           if (!OWN_COLOR.has(el)) sp.tint = SOIL.element
           sp.zIndex = el === 'tunnel' || el === 'cascade' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc et derrière l'eau
-          onTap(sp, () => engine.showToast(elementGlance(el)))
+          onTap(sp, () => engine.select({ type: 'slot', pisteId: def.id, slot: i, sx: 0, sy: 0 }))
           depth.addChild(sp)
           elementSprites.push(sp)
           placedSlots[`${def.id}-${i}`] = el

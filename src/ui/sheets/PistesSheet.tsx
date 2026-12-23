@@ -63,7 +63,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
         <>
           <div className="line">
             {st.slots.map((el, i) => el ? (
-              <div key={i} className={'line-slot ' + STYLE[el] + (combos.some((c) => c.at === i) ? ' linked' : '')}><img src={`${ART}${el}.png`} alt={elementById(el).name} /></div>
+              <button key={i} className={'line-slot ' + STYLE[el] + (combos.some((c) => c.at === i) ? ' linked' : '')} onClick={() => { haptic('light'); openSlot(e, id, i) }}><img src={`${ART}${el}.png`} alt={elementById(el).name} /></button>
             ) : (
               <button key={i} className="line-slot" aria-label={`Aménager la place ${i + 1}`} onClick={() => openSlot(e, id, i)}><span>+</span></button>
             ))}
@@ -105,7 +105,7 @@ export function PisteSheet({ id }: { id: string }) {
   const e = useEngine()
   const def = PISTES.find((p) => p.id === id)!
   return (
-    <Sheet title={def.name} sub="Touche une place + pour l’aménager." img={icon('pistes')} onClose={() => e.select(null)}>
+    <Sheet title={def.name} sub="Touche une place pour l’aménager ou la renforcer." img={icon('pistes')} onClose={() => e.select(null)}>
       <PisteCard id={id} />
     </Sheet>
   )
