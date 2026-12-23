@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { holdBanners } from '../panels'
 import { Backdrop } from './Backdrop'
 
 // une feuille à onglets agrandie le reste jusqu'à la fin de la partie en cours
@@ -18,6 +19,7 @@ export function Sheet({ title, sub, img, onClose, tabs, children }: { title: str
   }
   const closeRef = useRef(close)
   closeRef.current = close
+  useEffect(holdBanners, []) // les annonces cacheraient l'argent et le haut de la feuille : elles attendent sa fermeture
   useEffect(() => {
     // lecteurs d'écran et clavier : le focus entre dans la feuille puis revient où il était
     const before = document.activeElement as HTMLElement | null

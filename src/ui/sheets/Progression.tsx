@@ -162,6 +162,7 @@ export function TrophiesSection() {
   return (
     <>
       <p className="muted small">Chaque palier donne +{TROPHY_BONUS * 100} % de recettes pour toujours. Bonus actuel : <b>+{Math.round(trophyCount(s) * TROPHY_BONUS * 100)} %</b>.</p>
+      <TakeAll n={list.filter((t) => trophyReady(s, t)).length} onTake={() => e.claimAllTrophies()} />
       <ul className="objectives">
         {list.map((t) => {
           const tier = trophyTier(s, t.id)
@@ -226,6 +227,11 @@ export function Bookings() {
 }
 
 /** Ce qui a le plus déplu hier, avec le remède. */
+/** Plusieurs récompenses prêtes : un seul bouton pour toutes. */
+export function TakeAll({ n, onTake }: { n: number; onTake: () => void }) {
+  return n < 2 ? null : <button className="btn gold wide take-all" onClick={onTake}>Tout prendre · {n} récompenses</button>
+}
+
 /** Bouton qui emmène là où le problème se règle. */
 export function GoButton({ goal }: { goal: Goal | null }) {
   const e = useEngine()
