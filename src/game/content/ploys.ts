@@ -5,7 +5,7 @@ import { ADVICE, FRIEND_GEMS } from './friendly'
 
 /** `rumour` : l'indice ; `answer` : la riposte qui déjoue ce plan ; `win` : ce qui se passe si on la choisit ; `plan` : le plan révélé si on s'est trompé. */
 export interface Ploy { rumour: string; answer: string; win: string; plan: string }
-/** Trois plans par terrain de duel, dans l'ordre de DUEL_KINDS (la foule, le sourire, la caisse). Les trois ripostes proposées sont celles du terrain. */
+/** Trois plans par terrain de duel, dans l'ordre de DUEL_KINDS (la foule, le sourire, la caisse, les petits plaisirs, le grand jour). Les trois ripostes proposées sont celles du terrain. */
 export const PLOYS: Ploy[][] = [
   [
     { rumour: 'Son équipe a commandé quarante pots de peinture et des flèches. Beaucoup de flèches.', answer: 'Poster Marcel au rond-point', plan: 'de fausses flèches au rond-point, toutes vers son parking', win: 'Marcel a retourné chaque flèche. Le directeur a suivi les siennes et a passé l’après-midi chez toi.' },
@@ -21,6 +21,16 @@ export const PLOYS: Ploy[][] = [
     { rumour: 'L’imprimeur du village n’a plus d’encre rouge. Quelqu’un a tout pris pour écrire « -50 % ».', answer: 'Afficher des prix ronds et honnêtes', plan: 'des prix barrés, après les avoir doublés la veille', win: 'Un enfant de neuf ans a fait le calcul devant sa caisse. Tout haut. Très haut.' },
     { rumour: 'Il a fait livrer six cents gobelets géants. Le plus petit contient un litre et demi.', answer: 'Servir la recette de la grand-mère', plan: 'un menu géant dont personne ne vient à bout', win: 'Ses clients ont fini leur gobelet chez toi, en mangeant de la tarte. Deux parts chacun.' },
     { rumour: 'Il cherche une peluche de vélo, en gros. « Avec de grands yeux », a-t-il précisé.', answer: 'Vendre les porte-clés de l’atelier', plan: 'une mascotte en peluche à chaque sortie', win: 'Tes porte-clés en vieille chaîne ont tout raflé. Sa peluche a un œil qui se décolle.' },
+  ],
+  [
+    { rumour: 'Il a fait repeindre sa boutique en labyrinthe. On cherche encore deux clients d’hier.', answer: 'Laisser essayer avant d’acheter', plan: 'une sortie qui passe par la boutique, trois fois', win: 'Chez toi, on essaie, on rit, on garde. Chez lui, on cherche la porte. Un client a demandé un guide.' },
+    { rumour: 'Un photographe est caché dans un buisson, chez lui. Le buisson a toussé.', answer: 'Offrir la photo avec le goûter', plan: 'une photo surprise de chaque chute, vendue au prix fort', win: 'Tes visiteurs repartent avec une photo souriante et une gaufre. Les siens ont acheté leur grimace pour la brûler.' },
+    { rumour: 'Il goûte des cafés depuis lundi. Il n’a pas dormi, et il parle très vite.', answer: 'Soigner la carte du goûter', plan: 'un café à dix euros, avec une paille dorée', win: 'Une part de tarte, un vrai café, une chaise à l’ombre : ils ont tous repris une part. La paille dorée fondait.' },
+  ],
+  [
+    { rumour: 'Il a commandé une montgolfière à son image. Le nez est arrivé hier, dans un camion à part.', answer: 'Annoncer une descente aux lampions', plan: 'un ballon géant à sa figure au-dessus de la région', win: 'Le ballon s’est dégonflé par le nez. Au même moment, deux cents lampions descendaient chez toi.' },
+    { rumour: 'Il téléphone à des célébrités. Pour l’instant, il a le cousin d’un présentateur de météo.', answer: 'Inviter les clubs du coin', plan: 'une vedette à l’entrée pour son grand jour', win: 'Le cousin est venu. Il a demandé où étaient les clubs. Ils étaient chez toi, et il les a rejoints.' },
+    { rumour: 'On l’a vu coller des affiches la nuit. Il a collé aussi une manche de sa veste.', answer: 'Faire passer le mot de bouche à oreille', plan: 'une affiche sur chaque poteau, avec la mauvaise date', win: 'Ses affiches disaient mardi. Tes visiteurs, eux, se sont dit « samedi, on y retourne », et ils sont revenus à dix.' },
   ],
 ]
 export const PLOY_CUT = 8 // % de moins pour Mega Ride (points, sur le terrain du sourire : PLOY_CUT / 2)

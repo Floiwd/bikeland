@@ -1673,6 +1673,18 @@ describe('duel contre Mega Ride', () => {
     expect([duelWins(s), duelLosses(s), s.gems, s.money]).toEqual([0, 1, gems, money])
     expect(s.content.journal[0].text).toBe(spoken(DUEL_LOST[0]))
   })
+  it('les petits plaisirs comparent la recette par visiteur, le grand jour la meilleure journée', () => {
+    const on = (kind: number) => { const s = ready(); s.content.counters['duel:terrain'] = kind; return s }
+    const purse = on(DUEL_KINDS.findIndex((k) => k.id === 'panier'))
+    for (const n of [100, 300, 50]) day(purse, n)
+    expect(duel(purse)!.score).toBe(30) // toujours 30 € par visiteur, quelle que soit la foule
+    expect(Math.abs(duel(purse)!.rival / 30 - 1)).toBeLessThan(0.08)
+    const peak = on(DUEL_KINDS.findIndex((k) => k.id === 'pic'))
+    for (const n of [100, 300, 50, 60]) day(peak, n)
+    expect(duel(peak)!.score).toBe(300)
+    expect(duel(peak)!.rival).toBeGreaterThan(300 * 0.78 - 1)
+    expect(duel(peak)!.rival).toBeLessThan(300 * 1.03 + 1)
+  })
   it('un nouveau parc en pleine semaine annule le duel', () => {
     const s = ready()
     day(s, 200)
@@ -1705,7 +1717,7 @@ describe('duel contre Mega Ride', () => {
     for (let i = 0, n = 200; i < DUEL_DAYS - 1; i++) day(s, n *= 2)
     expect([duelWins(s), friendWins(s), s.gems - gems]).toEqual([DUEL_WINS, 1, FRIEND_GEMS.advice + FRIEND_GEMS.won])
     expect(duel(s)).toBeNull()
-    for (const l of [ADVICE, FRIEND_BOASTS]) for (const x of l) expect([l.length, x.length]).toEqual([3, 3])
+    for (const l of [ADVICE, FRIEND_BOASTS]) for (const x of l) expect([l.length, x.length]).toEqual([DUEL_KINDS.length, 3])
     s.content.seen['rival-fin'] = 1
     for (let i = 0; i < 20; i++) day(s, 100)
     expect(duel(s)).toBeNull()
@@ -3287,7 +3299,7 @@ describe('les rendez-vous qui reviennent', () => {
   })
   it('deux duels sur le même terrain, deux contrats manqués et deux éditions du Guide ne disent pas la même chose', () => {
     const s = newGame(), first = boast(s, 0)
-    s.content.counters['duel:gagnes'] = 3
+    s.content.counters['duel:gagnes'] = DUEL_KINDS.length
     expect(boast(s, 0)).not.toBe(first)
     expect(new Set([1, 2, 3].map(() => consolation(s, 'sentiers'))).size).toBe(3)
     s.xp = 8000; s.day = GUIDE_DAYS[0]
@@ -3794,7 +3806,7 @@ describe('le coup de Mega Ride', () => {
   it('trois plans et trois ripostes par terrain, tous différents', () => {
     expect(PLOYS).toHaveLength(DUEL_KINDS.length)
     for (const l of PLOYS) expect(l).toHaveLength(3)
-    for (const k of ['rumour', 'answer', 'win', 'plan'] as const) expect(new Set(PLOYS.flat().map((p) => p[k])).size).toBe(9)
+    for (const k of ['rumour', 'answer', 'win', 'plan'] as const) expect(new Set(PLOYS.flat().map((p) => p[k])).size).toBe(DUEL_KINDS.length * 3)
   })
   it('la bonne riposte fait baisser son score, une mauvaise n’y change rien, et on ne choisit qu’une fois', () => {
     const plans = new Set<number>()
