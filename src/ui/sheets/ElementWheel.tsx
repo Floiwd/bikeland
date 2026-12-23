@@ -60,16 +60,17 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
         {els.map((el, i) => {
           const a = (-90 + (i * 360) / els.length) * (Math.PI / 180)
           const lock = locked(el)
+          const here = e.state.pistes[sel.pisteId].slots[sel.slot] === el.id
           const afford = !lock && e.state.money >= el.cost
           const pv = preview(el.id)
           return (
             <button key={el.id} className={'wheel-item' + (!afford ? ' poor' : '') + (pv.combo && !lock ? ' combo' : '')}
               style={{ transform: `translate(${dx(a)}px, ${Math.sin(a) * ry}px)`, animationDelay: `${i * 18}ms` }}
-              onClick={() => e.buyElement(sel.pisteId, sel.slot, el.id)}>
+              disabled={here} onClick={() => e.buyElement(sel.pisteId, sel.slot, el.id)}>
               {pv.combo && !lock && <i className="combo-tag">COMBO</i>}
               <img src={`${ART}${el.id}.png`} alt="" />
               <b>{el.name}</b>
-              {!lock && !afford ? <span>manque {eur(Math.ceil(el.cost - e.state.money))}</span> : lock ? <span className="wheel-lock"><img src={icon('cadenas')} alt="" />Niveau {el.parkLevel}</span> : <span>{eur(el.cost)} · <strong>{pv.gain >= 0 ? `+${pv.gain}` : pv.gain}</strong></span>}
+              {here ? <span>Déjà posé</span> : !lock && !afford ? <span>manque {eur(Math.ceil(el.cost - e.state.money))}</span> : lock ? <span className="wheel-lock"><img src={icon('cadenas')} alt="" />Niveau {el.parkLevel}</span> : <span>{eur(el.cost)} · <strong>{pv.gain >= 0 ? `+${pv.gain}` : pv.gain}</strong></span>}
             </button>
           )
         })}

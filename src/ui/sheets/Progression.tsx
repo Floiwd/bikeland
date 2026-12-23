@@ -77,7 +77,7 @@ export function PisteElements({ id }: { id: string }) {
                 <span className="muted">Renfort {lv}/{ELEMENT_MAX}{lv > 0 && fr(` · ${workName(el, lv)}`)}</span>
                 {lv > 0 && <span className="muted">{fr(`Plaisir : +${extraFun(lv)} %`)}</span>}
                 {!max && <span className="up small">{fr(`Ensuite : ${workName(el, lv + 1)}, +${extraFun(lv + 1)} % de plaisir`)}</span>}
-                <button className="link" onClick={() => e.select({ type: 'slot', pisteId: id, slot: i, sx: window.innerWidth / 2, sy: window.innerHeight / 2 })}>Remplacer</button>
+                <button className="link" onClick={() => e.select({ type: 'slot', pisteId: id, slot: i, sx: window.innerWidth / 2, sy: window.innerHeight / 2, replace: true })}>Remplacer</button>
               </div>
               {max ? <span className="max">Max</span> : <Buy cost={cost} repeat onBuy={() => e.upgradeElement(id, i)} />}
             </li>

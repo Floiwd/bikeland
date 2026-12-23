@@ -13,6 +13,7 @@ import { LevelUp } from './hud/LevelUp'
 import { Welcome } from './hud/Welcome'
 import { Tutorial, useTutorial } from './hud/Tutorial'
 import { ElementWheel } from './sheets/ElementWheel'
+import { ElementSheet } from './sheets/ElementSheet'
 import { BuildingSheet } from './sheets/BuildingSheet'
 import { ConstruireSheet, LotSheet } from './sheets/LotSheet'
 import { PisteSheet, PistesSheet } from './sheets/PistesSheet'
@@ -55,7 +56,7 @@ export default function App() {
       {free && !teaching && s.dayOver <= 0 && (e.hunting ? <HuntBar engine={e} /> : isLive(s) ? <RaceBar engine={e} /> : <Tracker />)}
       <NavBar />
 
-      {sel?.type === 'slot' && <ElementWheel sel={sel} />}
+      {sel?.type === 'slot' && (s.pistes[sel.pisteId].slots[sel.slot] && !sel.replace ? <ElementSheet key={sel.pisteId + sel.slot} pisteId={sel.pisteId} slot={sel.slot} /> : <ElementWheel sel={sel} />)}
       {sel?.type === 'building' && <BuildingSheet key={sel.id} id={sel.id} />}
       {sel?.type === 'piste' && <PisteSheet key={sel.pisteId} id={sel.pisteId} />}
       {sel?.type === 'lot' && <LotSheet key={sel.lotId} id={sel.lotId} />}
