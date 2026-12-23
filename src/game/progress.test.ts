@@ -263,4 +263,25 @@ describe('progression longue', () => {
     d.contract = { offers: 'x', active: { kind: 'inconnu' } }
     expect(deserialize(JSON.stringify(d))!.contract).toEqual({ offers: [], active: null })
   })
+
+  it('vente en ligne : la caisse est évitée, la commission est prélevée', () => {
+    const s = newGame()
+    expect(sim.setOnline(s, 3).ok).toBe(false) // pas avant le niveau requis
+    const day = (online: number, offPeak: boolean) => {
+      const p = rich()
+      p.flow = { online, offPeak }
+      let wait = 0
+      while (p.day < 2) { sim.tick(p, 0.1); wait = Math.max(wait, p.caisseQueue.length) }
+      return { wait, perRider: p.lastDay!.forfaits / p.lastDay!.riders }
+    }
+    const none = day(0, false), web = day(3, false), off = day(0, true)
+    expect(web.wait).toBeLessThan(none.wait)
+    expect(web.perRider).toBeLessThan(none.perRider)
+    expect(off.perRider).toBeLessThan(none.perRider)
+    const d = JSON.parse(serialize(s))
+    d.flow = { online: 9, offPeak: 'oui' }
+    expect(deserialize(JSON.stringify(d))!.flow).toEqual({ online: 0, offPeak: false })
+    delete d.flow
+    expect(deserialize(JSON.stringify(d))!.flow).toEqual({ online: 0, offPeak: false })
+  })
 })

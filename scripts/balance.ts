@@ -64,6 +64,16 @@ function options(s: GameState): Buy[] {
   return out.sort((a, b) => a.cost - b.cost)
 }
 
+/** Une fois par jour : règle les leviers de flux selon ce qui a déplu la veille. */
+function tuneFlow(s: GameState) {
+  const d = s.lastDay
+  if (!d || process.argv.includes('sansflux')) return
+  const pts = (k: string) => (d.woes[k] ?? 0) / Math.max(1, d.riders)
+  const lifts = Object.keys(d.woes).filter((k) => k.startsWith('file:') && k !== 'file:caisse').reduce((a, k) => a + pts(k), 0)
+  if (pts('file:caisse') > 4) sim.setOnline(s, Math.min(3, s.flow.online + 1))
+  else if (pts('file:caisse') < 0.5 && lifts > 4) sim.setOnline(s, Math.max(0, s.flow.online - 1))
+  sim.setOffPeak(s, lifts + pts('file:caisse') > (s.flow.offPeak ? 3 : 8))
+}
 const CHOIX = process.env.CHOIX
 let asked = 0, spent = 0
 const seen = new Set<string>()
@@ -104,7 +114,7 @@ function play(s: GameState) {
   }
 }
 
-const prestige = process.argv[4] !== 'sans'
+const prestige = !process.argv.includes('sans')
 const s = newGame()
 const bought: Record<string, number> = {}
 let clock = 0, next = 0, last = 0, maxed = false, peak = 0
@@ -122,6 +132,7 @@ while (s.totalDays <= days) {
   }
   if (s.totalDays !== last) {
     last = s.totalDays
+    tuneFlow(s)
     const o = options(s), d = s.lastDay
     if (last <= 5 || last % (days > 60 ? 10 : 5) === 0) console.log([last, real(), sim.parkLevel(s), d ? Math.round(d.forfaits + d.services) : 0, d?.riders ?? 0, Math.round(s.reputation), Math.round(s.money), o.length, `${OBJECTIVES.filter((x) => s.objectives[x.id]).length}/${OBJECTIVES.length}`, d ? topWoes(d, 2).map((w) => `${w.label} −${w.pts}`).join(', ') : ''].join(' | '))
     if (!o.length && !maxed) { maxed = true; console.log(`>>> plus rien à acheter au jour ${last}, ${real()} en ×1 (${(clock / 3600 / 4).toFixed(1)} h en ×4)`) }

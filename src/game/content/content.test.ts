@@ -1555,7 +1555,7 @@ describe('courrier des groupes', () => {
   it('un groupe déçu dit son premier reproche, et chaque groupe sait se réconcilier', () => {
     expect(Object.keys(MADE_UP).sort()).toEqual(Object.keys(LETTERS).sort())
     for (const t of Object.values(MADE_UP)) { expect(t.length, t).toBeLessThanOrEqual(115); expect(t).not.toMatch(/['"%]/) }
-    expect(groupWoe({ meteo: 3, 'file:caisse': 12 })).toBe(` Premier reproche : trop d’attente, ${BUILDINGS.caisse.name}. Ajoute des guichets.`)
+    expect(groupWoe({ meteo: 3, 'file:caisse': 12 })).toBe(` Premier reproche : trop d’attente, ${BUILDINGS.caisse.name}. Ajoute des guichets ou vends en ligne (Gestion, Flux).`)
     expect([groupWoe(undefined), groupWoe({}), groupWoe({ inconnu: 4 }), groupWoe({ prix: null as unknown as number })]).toEqual(['', '', '', ''])
   })
   it('un groupe devient fidèle une seule fois, et une visite ratée ne compte pas', () => {

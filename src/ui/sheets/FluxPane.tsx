@@ -2,6 +2,7 @@ import { useEngine } from '../context'
 import { icon, sprite, satIcon } from '../format'
 import { PBar } from '../common/PBar'
 import { alerts } from '../alerts'
+import { FlowControl } from './Progression'
 import { missingNeeds, queues, services } from '../flow'
 import { Where } from '../content/Where'
 import * as sim from '../../game/sim'
@@ -58,6 +59,8 @@ export function FluxPane() {
           </li>
         ))}
       </ul>
+
+      <FlowControl />
 
       <h3 className="section">Services</h3>
       {svc.length === 0 && <p className="muted">Aucun service pour l’instant. Un café ou des toilettes rendent les riders bien plus contents.</p>}
