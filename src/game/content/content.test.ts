@@ -295,6 +295,7 @@ import { starWords } from './starTalk'
 import { STAR_WORDS } from './starWordsHere'
 import { scenesHere } from './hostingHere'
 import { FIRST_LONG, closeness } from './dilemmas'
+import { STAFF_WORDS } from './staffWordsHere'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -6258,8 +6259,9 @@ describe('les scènes au décor de chaque montagne', () => {
   it('les décisions que tout le monde rencontre sont racontées autrement au canyon et sur l’île, avec les mêmes effets', () => {
     expect(Object.keys(WORDS_HERE.canyon).sort()).toEqual(Object.keys(WORDS_HERE.ile).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(STAR_WORDS[w]).sort()).toEqual([...STARS.map((x) => 'retour-' + x.id), ...DILEMMAS.filter((d) => d.id.startsWith('duo-')).map((d) => d.id)].sort())
+    for (const w of ['canyon', 'ile'] as const) expect(Object.keys(STAFF_WORDS[w]).sort()).toEqual(STAFF_DILEMMAS.map((d) => d.id).sort())
     const told = new Set<string>()
-    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w] })) {
+    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w] })) {
       const d = dilemmaById(id)!, here = toldHere(d, w)
       expect(toldHere(d, 'alpes')).toBe(d)
       expect(x.ends?.length ?? d.choices.length, id).toBe(d.choices.length)
