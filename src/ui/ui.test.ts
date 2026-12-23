@@ -56,3 +56,11 @@ describe('niveaux', () => {
     expect(unlocksBetween(1, 3).filter((u) => u.key !== 'lots').length).toBe([...two, ...three].filter((k) => k !== 'lots').length)
   })
 })
+
+describe('textes', () => {
+  it("n'affiche pas le code de l'espace insécable à la place de l'espace", () => {
+    const files = import.meta.glob(['../ui/**/*.{ts,tsx}', '../game/**/*.ts', '!./**/*.test.ts', '!../**/*.test.ts'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
+    expect(Object.keys(files).length).toBeGreaterThan(40)
+    expect(Object.keys(files).filter((f) => /(^|[^u])00A0/i.test(files[f]))).toEqual([])
+  })
+})

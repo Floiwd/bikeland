@@ -1,9 +1,11 @@
 // Bureau des objets trouvés : un rider touché du doigt rapporte parfois ce qu'il a ramassé, et le propriétaire finit par se montrer.
+import { WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { addJournal } from './state'
+import { THANKS, THANKS_AFTER, THANKS_GEMS, THANKS_REST } from './thanks'
 
-export interface LostItem { id: string; name: string; found: string; back: string } // found : la trouvaille ; back : la restitution
-export const LOST_ITEMS: LostItem[] = [
+export interface LostItem { id: string; name: string; found: string; back: string; world?: WorldId } // found : la trouvaille ; back : la restitution
+export const ALL_ITEMS: LostItem[] = [
   { id: 'chaussette', name: 'Une chaussette bleue', found: 'Seule, au milieu de la piste, avec l’air d’attendre quelqu’un.', back: 'Un rider est venu la chercher avec l’autre à la main, « pour prouver ».' },
   { id: 'dentier', name: 'Un dentier', found: 'Trouvé à la sortie d’un saut. Il souriait déjà.', back: 'Un vieux monsieur l’a repris sans un mot. Puis il a dit merci, très distinctement.' },
   { id: 'cle', name: 'Une clé et son étiquette', found: 'L’étiquette porte un seul mot, « Garage », ce qui réduit peu les recherches.', back: 'La dame a essayé la clé sur la porte du local. Elle a ouvert. Nous avons changé la serrure.' },
@@ -24,7 +26,21 @@ export const LOST_ITEMS: LostItem[] = [
   { id: 'rouleau', name: 'Un rouleau à pâtisserie', found: 'Trouvé au bord d’une bosse étonnamment bien lissée.', back: 'Un shaper l’a repris en rougissant. Il refuse de donner sa technique.' },
   { id: 'gateau', name: 'Un gâteau d’anniversaire', found: 'La bougie est encore allumée. Il n’est donc pas perdu depuis longtemps.', back: 'La fête le cherchait partout. On nous en a laissé une part, et on nous a fait chanter.' },
   { id: 'escarpin', name: 'Un escarpin rouge', found: 'Un seul, sur les marches du départ, un peu après la fermeture.', back: 'Personne n’a pu l’enfiler, sauf la mécano. Elle a dit : « Il était à moi, en fait. »' },
+  { id: 'rape', world: 'alpes', name: 'Une râpe et son fromage', found: 'Trouvées ensemble au bord de la bleue. Elles n’ont manifestement jamais été séparées.', back: 'Mme Perrin les cherchait depuis le goûter. Elle a râpé un petit merci dans la main de chacun.' },
+  { id: 'accordeon', world: 'alpes', name: 'Un accordéon rouge', found: 'Il a soupiré quand on l’a ramassé. En do majeur.', back: 'Un vieux berger l’a repris et a joué une valse. La file de la caisse a tourné dans le bon sens, pour une fois.' },
+  { id: 'moufle', world: 'alpes', name: 'Une moufle à ficelle', found: 'En plein été. La ficelle est longue, l’autre moufle a dû tirer plus fort.', back: 'Un petit garçon est arrivé avec l’autre moufle, déjà enfilée. Il avait traversé la manche de son père pour cela.' },
+  { id: 'coucou', world: 'alpes', name: 'Une horloge à coucou', found: 'Le coucou est sorti pendant qu’on la portait. Il a eu l’air aussi surpris que nous.', back: 'L’horlogère l’a remise à l’heure. Le coucou sonne maintenant une minute en avance, « pour ne plus jamais être oublié ».' },
+  { id: 'botte', world: 'canyon', name: 'Une botte et son éperon', found: 'Une seule. Son propriétaire a donc fini la piste à cloche-pied, ou à cheval.', back: 'Un cow-boy l’a remise sans s’asseoir, très dignement, en tenant le comptoir, le mur, puis le caissier.' },
+  { id: 'harmonica', world: 'canyon', name: 'Un harmonica', found: 'Il restait un peu de blues dedans.', back: 'Son propriétaire a joué trois notes pour vérifier. Un coyote a fait la quatrième.' },
+  { id: 'etoile', world: 'canyon', name: 'Une étoile de shérif', found: 'Un peu tordue. Elle a visiblement arrêté quelque chose, mais pas la chute.', back: 'Le shérif l’a récupérée en nous demandant de rester discrets. Il a ensuite payé son forfait au tarif enfant, par erreur.' },
+  { id: 'lasso', world: 'canyon', name: 'Un lasso et son fer à cheval', found: 'Le nœud tenait encore une selle de vélo. Pas le vélo.', back: 'La propriétaire s’entraîne à attraper les navettes. Celle de 14 h lui échappe toujours.' },
+  { id: 'ukulele', world: 'ile', name: 'Un ukulélé fleuri', found: 'Il lui manque une corde, et il n’a pas l’air de s’en être aperçu.', back: 'La musicienne l’a accordé en marchant. Trois riders l’ont suivie jusqu’à la plage sans s’en rendre compte.' },
+  { id: 'palme', world: 'ile', name: 'Une palme jaune', found: 'Trouvée sur la pédale gauche d’un vélo. La droite avait une basket.', back: 'Le plongeur explique qu’il voulait gagner du temps. Il en a perdu beaucoup.' },
+  { id: 'coco', world: 'ile', name: 'Une noix de coco avec paille', found: 'Encore à moitié pleine. Le petit parasol, lui, a parfaitement tenu dans la descente.', back: 'Le client l’a reprise, l’a finie, et l’a rapportée vide. « Pour le bureau », a-t-il dit.' },
+  { id: 'chemise', world: 'ile', name: 'Une chemise à fleurs', found: 'Pliée au carré sur un rocher, au milieu de la rouge. Quelqu’un avait un plan.', back: 'Tout le personnel l’a essayée avant de la rendre. Le propriétaire en a commandé neuf autres.' },
 ]
+/** Ce qui peut se perdre ici : les objets de partout et ceux de cette montagne. */
+export const LOST_ITEMS = ALL_ITEMS.filter((x) => !x.world || x.world === WORLD_ID)
 export const FIND_CHANCE = 0.35
 export const RETURN_GEMS = 2
 
@@ -56,4 +72,19 @@ export function returnItem(s: GameState) {
   const title = `Objet rendu : ${x.name.charAt(0).toLowerCase()}${x.name.slice(1)}`
   s.news.push({ title, text: `${x.back} +${RETURN_GEMS} gemmes.`, img: 'objets/' + x.id })
   addJournal(s, title, x.back, 'objets/' + x.id)
+}
+export const isThanked = (s: GameState, id: string) => at(s, 'merci:' + id) > 0
+export const thanked = (s: GameState) => LOST_ITEMS.filter((x) => isThanked(s, x.id)).length
+/** Le matin : le plus ancien propriétaire servi donne de ses nouvelles. Jamais le jour d'une restitution. */
+export function thankYou(s: GameState) {
+  const c = s.content.counters, last = c['merci-jour']
+  if (Number.isFinite(last) && s.totalDays - last < THANKS_REST) return
+  const x = LOST_ITEMS.filter((x) => isReturned(s, x.id) && !isThanked(s, x.id)).sort((a, b) => at(s, 'rendu:' + a.id) - at(s, 'rendu:' + b.id))[0]
+  if (!x || s.totalDays - at(s, 'rendu:' + x.id) < THANKS_AFTER || LOST_ITEMS.some((y) => at(s, 'rendu:' + y.id) === s.totalDays)) return
+  c['merci-jour'] = s.totalDays
+  c['merci:' + x.id] = s.totalDays
+  s.gems += THANKS_GEMS
+  const title = `Un colis au comptoir : ${x.name.charAt(0).toLowerCase()}${x.name.slice(1)}`
+  s.news.push({ title, text: `${THANKS[x.id]} +${THANKS_GEMS} gemme.`, img: 'objets/' + x.id, minor: true })
+  addJournal(s, title, THANKS[x.id], 'objets/' + x.id)
 }

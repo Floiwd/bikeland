@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { engine } from './context'
 
 export type Panel = null | 'construire' | 'pistes' | 'gestion' | 'objectifs' | 'menu'
-export type GestionTab = 'flux' | 'forfaits' | 'courses' | 'bilan'
+export type GestionTab = 'flux' | 'forfaits' | 'courses' | 'vie' | 'bilan'
 
 let state: { panel: Panel; tab: GestionTab } = { panel: null, tab: 'flux' }
 const listeners = new Set<() => void>()

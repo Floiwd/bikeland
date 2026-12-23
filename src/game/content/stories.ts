@@ -1,9 +1,12 @@
 // Histoires des riders stars : quatre chapitres chacune, puis la star devient ambassadrice du parc.
-import { COMBOS, PISTES, STYLE, type BuildingId, type Style } from '../data'
+import { PISTES, WORLD_ID } from '../data'
 import type { GameState } from '../state'
-import { isBuilt, pisteCombos, pisteFun } from '../sim'
 import { applyOutcome, type Outcome } from './dilemmas'
-import { addJournal, count } from './state'
+import { addJournal, count, spoken } from './state'
+import { open, cap, styleCount, bestFun, kinds, named, hasCombo, has, upgraded, minCond, riders, daySat, races, lit, fullPistes, openCount } from './storyGoals'
+import { STORIES_FAR } from './starStoriesFar'
+
+export { placed, cap, styleCount, bestFun, kinds, named, hasCombo, has, upgraded, minCond, riders, daySat, races, lit, fullPistes, openCount } from './storyGoals'
 
 export interface Chapter {
   title: string
@@ -13,26 +16,6 @@ export interface Chapter {
   thanks: string // sa réaction quand c'est fait
   out: Outcome
 }
-
-// ---------- Objectifs mesurables, partagés avec les chroniques ----------
-const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
-export const placed = (s: GameState) => open(s).flatMap((p) => s.pistes[p.id].slots.filter(Boolean) as string[])
-export const cap = (n: number, max: number): [number, number] => [Math.min(max, Math.floor(n)), max]
-export const styleCount = (st: Style, max: number) => (s: GameState) => cap(placed(s).filter((e) => STYLE[e] === st).length, max)
-export const bestFun = (max: number) => (s: GameState) => cap(Math.max(0, ...open(s).map((p) => pisteFun(s, p.id))), max)
-export const kinds = (max: number) => (s: GameState) => cap(new Set(placed(s)).size, max)
-export const named = (max: number) => (s: GameState) =>
-  cap(open(s).flatMap((p) => pisteCombos(s, p.id)).filter((c) => COMBOS.some((x) => x.name === c.name)).length, max)
-export const hasCombo = (name: string) => (s: GameState) => cap(open(s).some((p) => pisteCombos(s, p.id).some((c) => c.name === name)) ? 1 : 0, 1)
-export const has = (...ids: BuildingId[]) => (s: GameState) => cap(ids.filter((b) => isBuilt(s, b)).length, ids.length)
-export const upgraded = (b: BuildingId, max: number) => (s: GameState) => cap(isBuilt(s, b) ? Object.values(s.buildings[b].levels).reduce((a, n) => a + n, 0) : 0, max)
-export const minCond = (max: number) => (s: GameState) => cap(Math.min(100, ...open(s).map((p) => s.pistes[p.id].cond)), max)
-export const riders = (max: number) => (s: GameState) => cap(Math.max(s.today.riders, s.lastDay?.riders ?? 0), max)
-export const daySat = (max: number) => (s: GameState) => cap(s.lastDay?.satisfaction ?? 0, max)
-export const races = (max: number) => (s: GameState) => cap(s.content.counters.races ?? 0, max)
-export const lit = (max: number) => (s: GameState) => cap(open(s).filter((p) => s.pistes[p.id].lit).length, max)
-export const fullPistes = (max: number) => (s: GameState) => cap(open(s).filter((p) => s.pistes[p.id].slots.every(Boolean)).length, max)
-export const openCount = (max: number) => (s: GameState) => cap(open(s).length, max)
 
 export const STORIES: Record<string, Chapter[]> = {
   // Léa Morin, descente, 24 ans : revient de blessure
@@ -105,12 +88,47 @@ export const STORIES: Record<string, Chapter[]> = {
     { title: 'Le carnet mouillé', say: 'Mon carnet de voyage a pris l’eau dans les Vosges. Vingt pays à recopier. Il me faudrait une table et un toit, quelques semaines.', goal: 'Faire 3 améliorations au chalet-hôtel', progress: upgraded('hebergement', 3), thanks: 'Vingt pays recopiés. Le chapitre sur ton parc est le plus long. Je repars au printemps.', out: { gems: 12, demand: [15, 5] } },
     { title: 'La dernière étape', say: 'Le livre est fini. Il manque une fin. Je crois que je cherche un endroit où toutes les routes arrivent.', goal: 'Ouvrir toutes les pistes', progress: openCount(PISTES.length), thanks: 'Dernière phrase du livre : « Puis j’ai posé mon vélo contre la caisse, et je l’y ai laissé. »', out: { gems: 25, rep: 8, demand: [20, 8] } },
   ],
+  // Nour Haddad, trial, horlogère, 29 ans : lâcher les freins
+  star11: [
+    { title: 'Au millimètre', say: 'Je répare des montres, et le soir je saute de caillou en caillou sans poser le pied. Il me faut des obstacles, des vrais, et du silence.', goal: 'Installer 4 éléments techniques', progress: styleCount('technique', 4), thanks: 'Onze minutes sans poser le pied. J’ai entendu mon cœur. Il est réglé un peu vite.', out: { gems: 5, sat: [3, 3] } },
+    { title: 'Un ressort fatigué', say: 'Mon frein arrière grince en fa. Je peux le démonter, mais pas sur un comptoir de caisse. Votre atelier a une bonne lampe ?', goal: 'Faire 3 améliorations à l’atelier', progress: upgraded('atelier', 3), thanks: 'Ta mécano et moi, nous avons parlé de vis pendant deux heures. Des vis de quatre. Ce fut une très belle soirée.', out: { gems: 8, rep: 4 } },
+    { title: 'La seconde qui dépasse', say: 'Je vais vous avouer une chose. Je ne sais pas rouler vite. Dès que ça file, je freine. Il me faudrait une piste qui donne envie de ne plus compter.', goal: 'Installer 8 éléments de flow', progress: styleCount('flow', 8), thanks: 'J’ai lâché les freins dans le quatrième virage. J’ai crié. Je ne savais pas que j’avais cette voix-là.', out: { gems: 12, sat: [6, 5] } },
+    { title: 'Départ à l’heure', say: 'Je me suis inscrite à une descente. Moi. Une course où il faut aller vite. J’ai réglé l’horloge du départ moi-même, au cas où.', goal: 'Organiser 7 compétitions', progress: races(7), thanks: 'Dernière. Et je n’ai jamais été aussi contente. L’horloge, elle, était parfaite.', out: { gems: 25, rep: 6, demand: [20, 5] } },
+  ],
+  // Iñaki Etxeberria, malvoyant, 42 ans : descendre à l'oreille, guidé par la clochette de sa sœur Maialen
+  star12: [
+    { title: 'La clochette de Maialen', say: 'Je ne vois plus depuis mes trente ans. Ma sœur roule devant avec une clochette, et je la suis. Une piste propre, pour moi, c’est une phrase sans faute.', goal: 'Toutes les pistes ouvertes à 90 % d’état', progress: minCond(90), thanks: 'Pas une faute. Maialen a pris un virage trop large. Je l’ai entendu, je le lui rappellerai longtemps.', out: { gems: 5, sat: [4, 3] } },
+    { title: 'La piste en musique', say: 'Une bosse, puis un virage, puis une bosse : c’est un refrain. Quand les éléments vont bien ensemble, je connais la piste par cœur au deuxième passage.', goal: 'Réunir 3 combos nommés sur tes pistes', progress: named(3), thanks: 'Je l’ai chantée toute la soirée. Maialen m’a demandé d’arrêter. Le camping m’a demandé de continuer.', out: { gems: 8, demand: [12, 3] } },
+    { title: 'Les yeux des autres', say: 'On me demande toujours comment je fais. Venez, je vous montre. Un bandeau, une clochette, et une école avec des moniteurs patients.', goal: 'Faire 3 améliorations à l’école VTT', progress: upgraded('ecole', 3), thanks: 'Quarante personnes avec un bandeau, sur l’herbe, au pas. Elles riaient toutes. Puis elles ont écouté.', out: { gems: 12, rep: 6 } },
+    { title: 'À égalité', say: 'J’ai une idée. Une descente, le soir, lampes éteintes, chacun derrière une clochette. Pour une fois, c’est moi qui guide.', goal: 'Éclairer 3 pistes', progress: lit(3), thanks: 'On a tout éteint au signal. Vingt clochettes dans le noir. En bas, quelqu’un pleurait, et c’était de joie, je m’y connais.', out: { gems: 25, rep: 8, sat: [6, 6] } },
+  ],
+  // Fatou Ndiaye, coursière, 28 ans : elle livre tout le monde, et personne ne la livre
+  star13: [
+    { title: 'Remise en main propre', say: 'J’ai un paquet pour quelqu’un qui sera chez toi un jour de monde. On m’a seulement dit : « Un casque et un grand sourire. » Il me faut une foule.', goal: 'Accueillir 150 riders en une journée', progress: riders(150), thanks: 'J’ai demandé à quatre-vingt-dix sourires. C’était le quatre-vingt-onzième. Dans le paquet, il y avait une lettre.', out: { gems: 5, demand: [10, 3] } },
+    { title: 'Dix ans de poussière', say: 'Mon vélo a trente mille kilomètres de ville sur le dos. Je voudrais le voir propre, une fois. Je ne sais plus de quelle couleur il est.', goal: 'Faire 3 améliorations à la station de lavage', progress: upgraded('lavage', 3), thanks: 'Jaune ! Il est jaune ! J’ai cru pendant dix ans que j’avais un vélo gris.', out: { gems: 8, sat: [4, 4] } },
+    { title: 'Le chemin le plus long', say: 'Toute l’année, je cherche le trajet le plus court. Fais-moi une piste que je n’aurai pas envie de finir.', goal: 'Une piste à 70 de fun', progress: bestFun(70), thanks: 'Je me suis arrêtée au milieu, exprès. Dix minutes. Mon téléphone a sonné et je l’ai laissé sonner.', out: { gems: 12, demand: [14, 5] } },
+    { title: 'Destinataire : Fatou', say: 'Deux cents colis par semaine, et jamais un seul à mon nom. Ce n’est pas un reproche. Je voudrais juste voir une journée où tout le monde est content.', goal: 'Finir une journée à 90 % de satisfaction', progress: daySat(90), thanks: 'Un paquet m’attendait à la caisse. À MON NOM. Une sonnette, et la signature de tout le parc. J’ai signé le bon sans rien voir, à cause des larmes.', out: { gems: 25, rep: 8, demand: [18, 7] } },
+  ],
+  // Wassim Belkacem, équilibriste de cirque, 33 ans : retrouver l'envie après une chute, et apprendre aux autres à tomber
+  star14: [
+    { title: 'La deuxième roue', say: 'J’ai grandi sur un monocycle. Un vélo, pour moi, c’est du luxe : deux roues, un guidon, des freins ! Il me faut un endroit doux pour faire connaissance.', goal: 'Faire 2 améliorations au pumptrack', progress: upgraded('pumptrack', 2), thanks: 'On s’est bien entendus. La roue avant veut toujours passer la première, je la laisse faire.', out: { gems: 5, sat: [3, 3] } },
+    { title: 'Savoir tomber', say: 'L’an dernier, je suis tombé du fil. Rien de cassé, sauf l’envie. J’aimerais retrouver le bon côté de la chute. Il me faut du mou, et quelqu’un avec des pansements.', goal: 'Avoir l’airbag et le poste de secours', progress: has('airbag', 'secours'), thanks: 'Vingt-deux chutes dans la journée. À la dernière, je riais avant de toucher la toile. La voilà, l’envie.', out: { gems: 8, rep: 4 } },
+    { title: 'Le fil', say: 'Je veux remonter. Pas à dix mètres, pas encore. Des planches étroites, des rochers, tout ce qui oblige à regarder loin devant.', goal: 'Installer 6 éléments techniques', progress: styleCount('technique', 6), thanks: 'J’ai regardé loin. J’ai vu le bout de la planche, puis le bout du parc, puis ma troupe, qui était venue sans me le dire.', out: { gems: 12, sat: [6, 5] } },
+    { title: 'Le grand numéro', say: 'Un spectacle, ici, sur les pistes. Un numéro par élément, un artiste sur chacun, et moi au milieu, sur une seule roue. Tu as assez de décors ?', goal: 'Installer 8 éléments différents', progress: kinds(8), thanks: 'Je suis tombé au salut final, devant tout le monde. Ovation. Personne n’a su si c’était prévu. Même pas moi.', out: { gems: 25, rep: 8, demand: [18, 6] } },
+  ],
 }
 
 const step = (s: GameState, id: string) => s.content.stories[id] ?? 0
 export const storyStep = step
 export const storyStarted = (s: GameState, id: string) => !!s.stars[id]?.visits
-export const currentChapter = (s: GameState, id: string): Chapter | undefined => (storyStarted(s, id) ? STORIES[id]?.[step(s, id)] : undefined)
+const told = (id: string) => 'recit-pays:' + id
+/** L'histoire de cette star, telle qu'on la vit ici. Une histoire déjà commencée sous sa forme des Alpes la garde jusqu'au bout. */
+export function chaptersOf(s: GameState, id: string, world = WORLD_ID): Chapter[] {
+  const base = STORIES[id] ?? [], far = STORIES_FAR[world]?.[id]
+  if (!far || (step(s, id) > 0 && !s.content.counters[told(id)])) return base
+  return far.map(([title, say, aim, thanks], i) => ({ title, say, ...aim, thanks, out: base[i].out }))
+}
+export const currentChapter = (s: GameState, id: string): Chapter | undefined => (storyStarted(s, id) ? chaptersOf(s, id)[step(s, id)] : undefined)
 export const isAmbassador = (s: GameState, id: string) => step(s, id) >= (STORIES[id]?.length ?? Infinity)
 export function chapterReady(s: GameState, id: string): boolean {
   const c = currentChapter(s, id)
@@ -125,8 +143,9 @@ export function finishChapter(s: GameState, id: string, name: string): Chapter |
   const c = currentChapter(s, id)
   if (!c || !chapterReady(s, id)) return null
   applyOutcome(s, c.out, c.title)
+  if (!step(s, id) && STORIES_FAR[WORLD_ID]?.[id]) s.content.counters[told(id)] = 1
   s.content.stories[id] = step(s, id) + 1
   count(s, 'chapters')
-  addJournal(s, `${name} : ${c.title}`, c.thanks, 'portraits/' + id)
+  addJournal(s, `${name} : ${c.title}`, spoken(c.thanks), 'portraits/' + id)
   return c
 }

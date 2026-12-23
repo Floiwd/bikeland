@@ -84,4 +84,36 @@ export const STAR_DILEMMAS: Dilemma[] = [
       { label: 'Lui poser la question', text: '« Partir ? Je vais chercher du pain. » Elle est revenue quatre jours plus tard, avec du pain d’un autre pays.', out: { sat: [6, 5], rep: 2 } },
     ],
   }),
+  back('star11', {
+    title: 'Nour arrête l’horloge',
+    text: 'L’horloge du départ s’est arrêtée à midi. Nour l’a ouverte, l’a regardée longtemps et l’a refermée. « Elle n’a rien. Elle avait envie de rester. » Que faire ?',
+    choices: [
+      { label: 'La laisser à midi', text: 'Il est toujours midi au départ de la navette. Les gens mangent un peu plus, courent un peu moins et rentrent plus tard.', out: { sat: [7, 6], demand: [10, 5] } },
+      { label: 'Lui commander une horloge neuve', cost: 0.12, text: 'Elle y a caché un petit vélo de laiton qui descend une pente à chaque heure pleine. On vient de loin pour voir quatorze heures.', out: { rep: 5, gems: 8 } },
+    ],
+  }),
+  back('star12', {
+    title: 'Maialen prend un jour de congé',
+    text: 'Maialen veut rouler seule, une fois, sans clochette. Iñaki est d’accord. Il cherche quelqu’un pour le guider, et il a demandé à tout le parc de ne pas se battre.',
+    choices: [
+      { label: 'Tirer un guide au sort', text: 'C’est le comptable. Il a annoncé chaque virage avec deux décimales. Iñaki dit qu’il n’a jamais été aussi bien informé.', out: { sat: [6, 5], rep: 4 } },
+      { label: 'Former dix guides pour toujours', cost: 0.2, text: 'Dix clochettes, dix guides, et des riders malvoyants qui viennent de toute l’Europe. Maialen a pris goût aux jours de congé.', out: { rep: 9, demand: [16, 7] } },
+    ],
+  }),
+  back('star13', {
+    title: 'Le colis sans adresse',
+    text: 'Fatou garde un paquet depuis trois ans. Pas de nom, pas d’adresse, et l’étiquette dit seulement : « Pour l’endroit où l’on rit le plus. » Elle le pose sur ton comptoir.',
+    choices: [
+      { label: 'L’ouvrir avec tout le parc', text: 'Trois cents cartes postales vierges, et un mot : « Écrivez à quelqu’un. » Tout le monde a écrit. Fatou a tout livré, en onze jours.', out: { rep: 6, sat: [5, 5] } },
+      { label: 'Créer la tournée des cartes', cost: 0.2, text: 'Une boîte jaune en haut de chaque piste, une carte offerte à chaque rider. La ville reçoit de la poussière et de bonnes nouvelles. Elle vient voir d’où cela tombe.', out: { demand: [24, 7], rep: 5 } },
+    ],
+  }),
+  back('star14', {
+    title: 'La troupe cherche un toit',
+    text: 'Le chapiteau de Wassim part en réparation pour deux semaines. Dix-neuf artistes, une fanfare et un tigre en peluche de deux mètres attendent sur le parking.',
+    choices: [
+      { label: 'Leur prêter le pré', cost: 0.18, text: 'Un spectacle chaque soir. Le tigre a fait la queue à la navette, avec un forfait. Au départ de la troupe, il est resté. Il garde la caisse.', out: { demand: [26, 6], rep: 5 } },
+      { label: 'Échanger le pré contre des cours', text: 'Le matin, dix-neuf artistes apprennent aux riders à tomber. Les secouristes ont ressorti le jeu de cartes.', out: { sat: [7, 6], rep: 3 } },
+    ],
+  }),
 ]

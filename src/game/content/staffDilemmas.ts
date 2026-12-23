@@ -1,13 +1,11 @@
 // Quand un gérant bien formé pousse la porte du bureau : une demande par gérant, une seule fois.
-import type { BuildingId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt } from '../sim'
 import type { Dilemma } from './dilemmas'
-
-const ask = (staff: BuildingId, img: string, d: Omit<Dilemma, 'id' | 'img' | 'once' | 'followUp' | 'staff'>): Dilemma => ({ id: 'gerant-' + staff, img: 'histoires/' + img, once: true, followUp: true, staff, ...d })
+import { MORE_STAFF_DILEMMAS, ask } from './staffDilemmas2'
 
 export const STAFF_DILEMMAS: Dilemma[] = [
-  ask('caisse', 'carnet', {
+  ask('caisse', 'dessins', {
     title: 'Maurice a une idée',
     text: 'En vingt ans de caisse, Maurice n’avait jamais eu d’idée. Il en a une : un carnet où chaque enfant dessine en attendant. Il rougit en le posant sur ton bureau.',
     choices: [
@@ -15,7 +13,7 @@ export const STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Commencer avec un seul carnet', text: 'Le carnet passe de main en main. À la fin de la semaine, il raconte une histoire complète, avec un requin et un mariage.', out: { sat: [3, 6], rep: 3 } },
     ],
   }),
-  ask('cafe', 'cafetiere', {
+  ask('cafe', 'cafefort', {
     title: 'Le café de Gaspard est trop fort',
     text: 'Pétition au comptoir : onze signatures réclament un café plus léger. En dessous, d’une autre main : « Surtout pas. » Signé quarante-trois fois.',
     choices: [
@@ -31,7 +29,7 @@ export const STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Les offrir à l’école du village', text: 'Quarante enfants, quarante vélos trop grands. « Ils vont grandir », a dit Titouan. Il parlait des enfants, je crois.', out: { rep: 7, demand: [8, 6] } },
     ],
   }),
-  ask('snack', 'chili', {
+  ask('snack', 'momochef', {
     title: 'Momo contre le chef étoilé',
     text: 'Un chef étoilé a affirmé, à la radio, qu’« on mange mal au bord des pistes ». Momo a coupé la radio. Il lui a envoyé une invitation, et une serviette.',
     choices: [
@@ -47,7 +45,7 @@ export const STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Les prendre en plein travail', text: 'Cambouis jusqu’aux sourcils, quatre sourires. Ils ont profité de l’élan pour revoir toutes les pistes du parc.', out: { cond: 25 } },
     ],
   }),
-  ask('boutique', 'maillots', {
+  ask('boutique', 'septmaillots', {
     title: 'La collection de Josiane',
     text: 'Josiane a dessiné sept maillots, un par jour de la semaine. Celui du lundi est gris, « par honnêteté ». Elle attend ton avis, bras croisés.',
     choices: [
@@ -55,7 +53,7 @@ export const STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Habiller l’équipe du parc avec', text: 'On sait maintenant quel jour on est en regardant le guichet. Trois personnes ont ainsi évité de rater un train.', out: { sat: [4, 6], rep: 3 } },
     ],
   }),
-  ask('camping', 'guitare', {
+  ask('camping', 'aristide', {
     title: 'La guitare d’Aristide',
     text: 'Quelqu’un a oublié une guitare au camping. Aristide ne sait pas en jouer. Il s’entraîne pourtant, tard, derrière la remise. Les campeurs commencent à le savoir.',
     choices: [
@@ -63,7 +61,7 @@ export const STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Chercher le propriétaire', text: 'Le propriétaire est venu, a écouté derrière la remise, puis est reparti sans rien dire. Il a laissé un étui et des cordes neuves.', out: { rep: 5, sat: [3, 5] } },
     ],
   }),
-  ask('ecole', 'peur', {
+  ask('ecole', 'kevin', {
     title: 'L’élève qui ne voulait pas descendre',
     text: 'Depuis une heure, Kévin est assis à côté d’un petit garçon, en haut de la verte. Le garçon a peur. Kévin a annulé ses deux cours suivants sans te le dire.',
     choices: [
@@ -71,6 +69,15 @@ export const STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Leur ouvrir la piste pour eux seuls', text: 'Une piste, deux vélos, et toute l’équipe cachée dans les buissons pour applaudir. L’un des buissons a éternué.', out: { rep: 5, sat: [4, 5] } },
     ],
   }),
+  ask('observatoire', 'classeciel', {
+    title: 'Le ciel d’Aïssatou',
+    text: 'Dans son ancien quartier, les enfants ne voient toujours que la Lune. Aïssatou voudrait en inviter une classe entière, une nuit, et elle a déjà compté les couvertures.',
+    choices: [
+      { label: 'Affréter un car', cost: 0.15, text: 'Vingt-huit enfants, allongés dans l’herbe, sans un bruit pendant six minutes. Leur maître n’avait jamais vu cela. Les étoiles non plus.', out: { rep: 7, sat: [6, 6] } },
+      { label: 'Envoyer un télescope là-bas', cost: 0.05, text: 'Ils l’ont installé sur le toit de l’école. Le mercredi, tout l’immeuble monte. Aïssatou commente au téléphone.', out: { rep: 6, demand: [10, 6] } },
+    ],
+  }),
+  ...MORE_STAFF_DILEMMAS,
 ]
 export const STAFF_LEVEL = 3
 const REST = 4 // jours entre deux visites de gérants

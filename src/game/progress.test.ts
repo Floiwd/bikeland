@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS, LEVEL_XP, levelOf } from './data'
 import { buyGemPerk, offlineMaxSeconds, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, revenueMult, trophyTier } from './progress'
-import { contractProgress, rollContracts, settleContract, signContract } from './contracts'
+import { GRACE, dealsWith, offerLine, PARTNERS } from './content/partners'
+import { CONTRACTS, CONTRACT_DAYS, type ContractKind, contractProgress, rollContracts, settleContract, signContract } from './contracts'
 import { acceptBooking } from './bookings'
 import { topWoes } from './woes'
 import * as sim from './sim'
@@ -206,6 +207,56 @@ describe('progression longue', () => {
     s.totalDays += 9
     settleContract(s)
     expect(s).toMatchObject({ money: money + 5000, contract: { active: null }, stats: { contracts: 1 } })
+  })
+  it('contrat tout près du but : deux jours de plus, une seule fois', () => {
+    for (const x of Object.values(GRACE)) { expect(x.length, x).toBeLessThanOrEqual(170); expect(x).not.toMatch(/['"%]/) }
+    const s = rich()
+    s.contract.offers = [{ kind: 'groupes', target: 4, money: 5000, gems: 40 }]
+    signContract(s, 'groupes')
+    s.stats.groups += 3
+    s.totalDays += CONTRACT_DAYS - 1
+    settleContract(s)
+    expect(s.contract.active).toMatchObject({ longer: true })
+    expect(s.news.at(-1)!.text).toContain('3 sur 4')
+    s.totalDays++
+    settleContract(s)
+    expect(s.contract.active).not.toBeNull()
+    const again = structuredClone(s)
+    s.totalDays++
+    settleContract(s)
+    expect([s.contract.active, s.stats.contracts]).toEqual([null, 0])
+    again.stats.groups++ // le dernier groupe arrive pendant la prolongation
+    settleContract(again)
+    expect([again.contract.active, again.stats.contracts]).toEqual([null, 1])
+  })
+  it('contrat des sentiers : ne compte que les soirs où toutes les pistes ouvertes sont en état', () => {
+    const s = rich()
+    s.contract.offers = [{ kind: 'sentiers', target: 2, money: 1000, gems: 1 }]
+    signContract(s, 'sentiers')
+    s.lastDay = { ...s.today, riders: 50, satisfaction: 10 }
+    const open = Object.values(s.pistes).filter((p) => p.open)
+    expect(open.length).toBeGreaterThan(0)
+    open.forEach((p) => (p.cond = 90))
+    settleContract(s)
+    open[0].cond = 40
+    settleContract(s)
+    expect(contractProgress(s)).toBe(1)
+    open[0].cond = 90
+    settleContract(s)
+    expect(s.contract.active).toBeNull()
+    expect(dealsWith(s, 'sentiers')).toBe(1)
+    expect(s.news.at(-1)!.text).toContain(PARTNERS.sentiers.wins[0])
+  })
+  it('chaque contrat a son partenaire, et sa relation avance avec les réussites', () => {
+    const s = newGame()
+    for (const k of Object.keys(CONTRACTS) as ContractKind[]) {
+      const p = PARTNERS[k]
+      expect(new Set([...p.offers, ...p.wins, p.ahead, p.behind, p.miss, p.note]).size, k).toBe(11)
+      const said = [0, 1, 3, 6].map((n) => { s.content.counters['contrat:' + k] = n; return offerLine(s, k) })
+      expect(said).toEqual(p.offers)
+    }
+    s.content.counters['contrat:riders'] = NaN
+    expect(dealsWith(s, 'riders')).toBe(0)
   })
   it('contrat abîmé dans une sauvegarde : ignoré', () => {
     const d = JSON.parse(serialize(newGame()))

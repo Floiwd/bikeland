@@ -1,5 +1,6 @@
 // Garde-fous : parties abîmées ou d'une autre version, exploits d'économie, longues parties, retour d'arrière-plan.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DARE_WON } from './content/headlines'
 import { BUILDINGS, PISTES } from './data'
 import * as sim from './sim'
 import { deserialize, newGame, serialize, type GameState } from './state'
@@ -59,6 +60,25 @@ describe('autres montagnes', () => {
   }, 120_000)
 })
 
+// Les autres montagnes n'ont que trois pistes, avec d'autres identifiants : tout récit rangé par piste doit les connaître.
+describe('récits des pistes hors des Alpes', () => {
+  for (const world of ['canyon', 'ile']) it(world, async () => {
+    vi.stubGlobal('localStorage', fakeStorage({ 'bikeland-world': world }))
+    vi.resetModules()
+    const s = (await import('./state')).newGame()
+    const { PISTES } = await import('./data')
+    const { openTrail } = await import('./content/openings')
+    const { lightUp, nightView } = await import('./content/lights')
+    const legends = (await import('./content/legends')).LEGENDS[world as 'ile']
+    for (const p of PISTES) {
+      expect(openTrail(s, p.id), p.id).toBe(p.unlockCost > 0)
+      expect(lightUp(s, p.id), p.id).toBe(true)
+      expect(nightView(p.id)).not.toBe('')
+      expect(legends[p.id].length).toBeGreaterThan(0)
+    }
+  })
+})
+
 describe('exploits de prix', () => {
   const earn = (price?: [number, number]) => {
     const s = newGame()
@@ -85,7 +105,7 @@ describe('défi du jour', () => {
     const gems = s.gems
     runDay(s)
     expect(s.gems).toBe(gems + 4)
-    expect(s.news.some((n) => n.title.startsWith('Défi'))).toBe(true)
+    expect(s.news.some((n) => DARE_WON.includes(n.title))).toBe(true)
     expect(s.daily!.day).toBe(2)
   })
 })
@@ -121,6 +141,25 @@ describe('rechargement', () => {
     checkSane(s)
   })
 
+  it('recharger pendant la visite d’une star ne fait pas perdre son avis', () => {
+    let s = newGame()
+    s.starToday = 'star1'
+    while (s.time < 11.5 * 60) sim.tick(s, 0.1)
+    expect(s.riders.some((r) => r.star)).toBe(true)
+    s = deserialize(serialize(s))!
+    runDay(s)
+    expect(s.stars.star1.visits).toBe(1)
+    expect(s.stars.star1.review).toBeTruthy()
+    s = deserialize(serialize(s))!
+    expect(s.stars.star1.visits).toBe(1)
+    expect(s.stars.star1.day).toBe(1) // visite terminée : elle ne revient pas
+  })
+
+  it('la visite abîmée d’une star est oubliée, les autres restent', () => {
+    const d = JSON.parse(serialize(newGame()))
+    d.stars = { star1: null, star2: { visits: 2 }, star3: { visits: 'x' } }
+    expect(deserialize(JSON.stringify(d))!.stars).toEqual({ star2: { visits: 2 }, star3: { visits: 0 } })
+  })
   it('n’importe quel champ abîmé ou absent : la partie se charge et la journée se termine', () => {
     const played = newGame()
     played.money = 1e6

@@ -33,12 +33,16 @@ export interface Rider {
   skin?: string // sprite particulier (pro, star)
   pro?: boolean // coureur d'une compétition
   star?: string // rider star
+  asks?: boolean // a une question à poser (content/askers.ts)
+  regular?: string // habitué du jour (content/regulars.ts)
+  hi?: boolean // déjà salué par le joueur
   book?: number // réservation de groupe
   n?: number // personnes représentées par ce rider quand l'affluence dépasse l'affichage (1 par défaut)
   sat: number
   pisteId?: string
   crashAt?: number // distance de la chute pendant cette descente
   fell?: boolean // chute déjà passée
+  told?: boolean // a déjà raconté sa chute (content/excuses.ts)
   down?: number // secondes restantes au sol
   lane: number // décalage latéral sur le tracé
   cur: number // vitesse actuelle (lissée)
@@ -103,9 +107,9 @@ export interface GameState {
   autoPrice: boolean // tarif automatique (suit le prix juste)
   competition: { pisteId: string; day: number; tier: number; format?: string; done?: boolean } | null // course prévue
   lastCompetition: number // jour de la dernière course
-  stars: Record<string, { visits: number; review?: string; day?: number }> // riders stars venus au parc
+  stars: Record<string, { visits: number; review?: string; day?: number; here?: boolean }> // riders stars venus au parc
   starToday: string | null // star présente aujourd'hui
-  news: { title: string; text: string; img?: string }[] // annonces à afficher (vidées par le moteur)
+  news: { title: string; text: string; img?: string; minor?: boolean; hint?: boolean }[] // hint : fait découvrir un geste, jamais regroupée et espacée des autres ; annonces à afficher (vidées par le moteur) ; minor : regroupée en premier s'il y en a trop
   daily: { id: string; target: number; claimed: boolean; done: boolean; day: number; from?: number } | null // défi du jour
   buildings: Record<BuildingId, BuildingState>
   pistes: Record<string, PisteState>
@@ -262,6 +266,9 @@ function sanitize(s: GameState, base: GameState) {
   for (const k of ['offers', 'accepted'] as const) s.bookings[k] = s.bookings[k].filter((b) => b && GROUPS.some((g) => g.id === b.type) && Number.isFinite(b.size) && Number.isFinite(b.price))
   // un groupe présent au moment de la fermeture de la page a disparu avec elle
   for (const b of s.bookings.accepted) b.left = 0
+  // star encore au parc à la fermeture de la page : elle revient, sa visite n'est pas perdue
+  s.stars = Object.fromEntries(Object.entries(s.stars).filter(([, st]) => st && typeof st === 'object').map(([id, st]) => [id, { ...st, visits: Math.floor(num(st.visits, 0, 0)) }]))
+  for (const st of Object.values(s.stars)) if (st.here) { delete st.here; delete st.day }
   if (s.competition && !PISTES.some((p) => p.id === s.competition!.pisteId)) s.competition = null
 }
 

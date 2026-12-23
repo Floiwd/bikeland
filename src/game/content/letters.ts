@@ -1,4 +1,7 @@
 // Courrier des groupes : chaque groupe écrit après sa visite. Bien reçu, il revient, et ses lettres racontent la suite.
+import { LOYAL_WORDS } from './loyalWords'
+import { MADE_UP } from './madeUp'
+import { HAPPY_TITLES, MORE_LOYAL } from './loyalWords2'
 import { WORLD_ID } from '../data'
 import { GROUPS } from '../bookings'
 import type { GameState } from '../state'
@@ -11,7 +14,7 @@ export const LOYAL_GEMS = 8
 
 export const LETTERS: Record<string, Mail> = {
   scolaire: {
-    img: 'histoires/scolaire', from: 'La classe de CM1',
+    img: 'histoires/minibus', from: 'La classe de CM1',
     good: [
       'Vingt-quatre élèves, vingt-quatre sourires, une seule chaussette perdue. Merci !',
       'La chaussette était à Léo. Il est revenu exprès, et il en a perdu une autre.',
@@ -65,7 +68,7 @@ export const LETTERS: Record<string, Mail> = {
     bad: 'Une équipe nationale se prépare au détail près. Il en manquait plusieurs.',
   },
   colonie: {
-    img: 'histoires/chamois', from: 'Les moniteurs de la colonie',
+    img: 'histoires/scolaire', from: 'Les moniteurs de la colonie',
     good: [
       'Quarante enfants couchés à vingt heures, sans un bruit. Nous avons vérifié deux fois qu’ils respiraient.',
       'Ils ont inventé une chanson sur votre parc. Elle a dix-sept couplets. Nous la connaissons tous, hélas.',
@@ -113,7 +116,7 @@ export const LETTERS: Record<string, Mail> = {
     img: 'histoires/randonneurs', from: 'La compagnie des guides',
     good: [
       'Nous passons notre vie à monter. Personne ne nous avait dit que descendre était aussi bien.',
-      'Un de nos guides a proposé d’installer un refuge au bout de la noire. Il a déjà choisi sa chambre.',
+      'Un de nos guides a proposé d’installer un refuge au bout de la plus longue piste. Il a déjà choisi sa chambre.',
       'Le plus ancien de la compagnie a accroché son piolet au mur, et son casque de VTT à côté. À la même hauteur.',
     ],
     bad: 'La montagne nous a appris la patience. Votre organisation l’a mise à l’épreuve.',
@@ -138,7 +141,8 @@ export const LETTERS: Record<string, Mail> = {
   },
 }
 
-const KEY = 'groupe:'
+const KEY = 'groupe:', ANGRY = 'groupe-fache:'
+export const MADE_UP_REP = 2
 export const happyVisits = (s: GameState, id: string) => s.content.counters[KEY + id] ?? 0
 export const loyalGroups = (s: GameState) => GROUPS.filter((g) => happyVisits(s, g.id) >= LOYAL_VISITS).length
 export const letterImg = (id: string) => LETTERS[id].img
@@ -147,13 +151,24 @@ export function visitLabel(s: GameState, id: string) {
   return n >= LOYAL_VISITS ? `Groupe fidèle, ${n} visites réussies` : `Déjà venu, ${n} visite${n > 1 ? 's' : ''} réussie${n > 1 ? 's' : ''} sur ${LOYAL_VISITS}`
 }
 
-/** Note la visite et renvoie la lettre reçue (vide quand le groupe a déjà tout dit). */
+/** Une citation dans une lettre déjà entre guillemets : guillemets intérieurs. */
+const inner = (t: string) => t.replace(/«\s?/g, '“').replace(/\s?»/g, '”')
+/** La fin du titre quand un groupe repart content, à lire avant de noter la visite. */
+export const happyTitle = (s: GameState, id: string) => HAPPY_TITLES[happyVisits(s, id) % HAPPY_TITLES.length]
+/** Note la visite et renvoie la lettre reçue (un mot plus court quand le groupe a déjà tout écrit). */
 export function groupLetter(s: GameState, id: string, happy: boolean): string {
   const mail = LETTERS[id]
-  if (!happy) return ` « ${mail.bad} » ${mail.from}.`
+  if (!happy) s.content.counters[ANGRY + id] = 1
+  if (!happy) return ` « ${inner(s.totalDays % 2 ? mail.bad : LOYAL_WORDS[id].bad)} » ${mail.from}.`
   count(s, KEY + id)
   const n = happyVisits(s, id)
-  if (n > LOYAL_VISITS) return ''
+  // la visite d'avant s'était mal passée : le groupe le dit, sauf le jour où il devient fidèle
+  if (s.content.counters[ANGRY + id] && n !== LOYAL_VISITS) {
+    delete s.content.counters[ANGRY + id]
+    s.reputation = Math.min(100, s.reputation + MADE_UP_REP)
+    return ` « ${inner(MADE_UP[id])} » ${mail.from}. Réconciliés : +${MADE_UP_REP} réputation.`
+  }
+  if (n > LOYAL_VISITS) { const back = [...LOYAL_WORDS[id].back, ...MORE_LOYAL[id]]; return ` « ${inner(back[(n - LOYAL_VISITS - 1) % back.length])} » ${mail.from}.` }
   const text = mail.good[n - 1]
   if (n < LOYAL_VISITS) return ` « ${text} » ${mail.from}.`
   s.gems += LOYAL_GEMS

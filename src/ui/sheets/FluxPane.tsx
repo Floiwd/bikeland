@@ -2,7 +2,8 @@ import { useEngine } from '../context'
 import { icon, sprite, satIcon } from '../format'
 import { PBar } from '../common/PBar'
 import { alerts } from '../alerts'
-import { missingNeeds, queues, services, whereabouts } from '../flow'
+import { missingNeeds, queues, services } from '../flow'
+import { Where } from '../content/Where'
 import * as sim from '../../game/sim'
 import { BUILDINGS, PISTES } from '../../game/data'
 
@@ -12,7 +13,6 @@ const loadText = (l: number) => (l >= 1.5 ? 'Saturé' : l >= 0.8 ? 'Chargé' : '
 export function FluxPane() {
   const e = useEngine()
   const s = e.state
-  const at = whereabouts(s)
   const list = alerts(s)
   const miss = missingNeeds(s)
   const svc = services(s)
@@ -22,7 +22,7 @@ export function FluxPane() {
       <div className="stats-row">
         <div><img src={icon('riders')} alt="" /><b>{sim.visitors(s)}</b><span>au parc</span></div>
         <div><img src={icon('calendrier')} alt="" /><b>{s.today.riders} / {Math.max(s.today.riders, sim.expectedRiders(s))}</b><span>venus / prévus</span></div>
-        <div><img src={satIcon(s.reputation)} alt="" /><b>{Math.round(s.reputation)} %</b><span>satisfaction</span></div>
+        <div><img src={satIcon(s.reputation)} alt="" /><b>{Math.round(s.reputation)} %</b><span>satisfaction</span></div>
       </div>
 
       {list.length > 0 && (
@@ -41,14 +41,7 @@ export function FluxPane() {
       )}
 
       <h3 className="section">Où sont les riders</h3>
-      <div className="where">
-        <div><b>{at.arrivent}</b><span>arrivent</span></div>
-        <div className={at.attendent > Math.max(6, sim.visitors(s) * 0.35) ? 'hot' : ''}><b>{at.attendent}</b><span>attendent</span></div>
-        <div><b>{at.montent}</b><span>montent</span></div>
-        <div><b>{at.roulent}</b><span>roulent</span></div>
-        <div><b>{at.services}</b><span>services</span></div>
-        <div><b>{at.repartent}</b><span>repartent</span></div>
-      </div>
+      <Where s={s} />
 
       <h3 className="section">Files d’attente</h3>
       <ul className="rows">

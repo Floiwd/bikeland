@@ -21,6 +21,7 @@ export interface ContentState {
   dilemmaAt: number // heure prévue aujourd'hui (minutes), 0 = aucune
   dilemmaNext: string | null // décision prévue aujourd'hui
   parkName: string | null // nom choisi par le joueur
+  pisteNames: Record<string, string> // pistes rebaptisées par le joueur
   lastDilemma: number // jour de la dernière décision
   seen: Record<string, number> // jour de la dernière apparition, par identifiant
   followUps: { id: string; day: number }[] // suites programmées
@@ -39,7 +40,7 @@ export interface ContentState {
 }
 
 export const newContent = (): ContentState => ({
-  dilemma: null, dilemmaAt: 0, dilemmaNext: null, parkName: null, lastDilemma: 0,
+  dilemma: null, dilemmaAt: 0, dilemmaNext: null, parkName: null, pisteNames: {}, lastDilemma: 0,
   seen: {}, followUps: [], flags: {}, stories: {}, effects: [], journal: [], counters: {},
   championship: { points: {}, results: [], palmares: [], sponsored: null },
   guestbook: [], gazette: [], yearbook: [], album: {}, albumClaimed: {}, records: {},
@@ -64,9 +65,15 @@ export function mergeContent(data: unknown): ContentState {
     else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = v
   }
   if (base.parkName) base.parkName = cleanName(base.parkName)
+  for (const [k, v] of Object.entries(base.pisteNames)) {
+    const name = typeof v === 'string' ? cleanName(v) : null
+    if (name) base.pisteNames[k] = name
+    else delete base.pisteNames[k]
+  }
   base.championship = { ...newContent().championship, ...base.championship }
   for (const [k, r] of Object.entries(base.records)) if (!r || typeof r !== 'object' || !Number.isFinite(r.value) || typeof r.name !== 'string' || !Number.isFinite(r.year)) delete base.records[k]
   for (const p of base.yearbook) if (p.name !== undefined && typeof p.name !== 'string') delete p.name
+  for (const p of base.yearbook) if (p.margin !== undefined && typeof p.margin !== 'string') delete p.margin
   base.yearbook = base.yearbook.filter((p) => [p.title, p.text, p.img].every((x) => typeof x === 'string') && [p.park, p.year, p.days, p.riders, p.revenue, p.races].every(Number.isFinite))
   for (const p of base.yearbook) if (p.awards && !(Array.isArray(p.awards) && p.awards.every((a) => a && [a.prize, a.winner, a.word].every((x) => typeof x === 'string')))) delete p.awards
   base.gazette = base.gazette.filter((g) => [g.title, g.lead, g.img, g.story, g.saga, g.ad, g.tip].every((x) => typeof x === 'string') && [g.no, g.day].every(Number.isFinite))
@@ -88,7 +95,12 @@ export const contentDemand = (s: WithContent) =>
 export const contentSat = (s: WithContent) => active(s).reduce((n, e) => n + (e.sat ?? 0), 0)
 
 export const JOURNAL_MAX = 40
+/** Une parole recopiée au journal : avec ses guillemets, et le nom de qui l'a dite si le titre ne le donne pas. */
+export const spoken = (text: string, who = '') => `« ${text.replace(/«\s*/g, '“').replace(/\s*»/g, '”')} »${who && ` ${who}.`}`
 export function addJournal(s: WithContent & { year: number }, title: string, text: string, img?: string) {
   s.content.journal = [{ day: s.totalDays, year: s.year, title, text, img }, ...s.content.journal].slice(0, JOURNAL_MAX)
 }
 export const count = (s: WithContent, key: string, n = 1) => { s.content.counters[key] = (s.content.counters[key] ?? 0) + n }
+
+/** Après une saison, on sait où est l'onglet Vie : les annonces qui reviennent toutes les semaines ne le redisent plus. */
+export const knowsWay = (s: { totalDays: number }) => s.totalDays > 28

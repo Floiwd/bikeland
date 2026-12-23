@@ -59,7 +59,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'passeport2', title: 'Le premier passeport complet', img: 'histoires/passeport', followUp: true,
+    id: 'passeport2', title: 'Le premier passeport complet', img: 'histoires/passeportnino', followUp: true,
     text: 'Nino, 8 ans, pose son passeport sur le comptoir. Tous les tampons y sont. Il a convaincu ses grands-parents de changer trois fois de lieu de vacances.',
     choices: [
       { label: 'Lui offrir l’accès à vie', text: 'Il demande si « à vie » compte aussi quand il aura trente ans. Oui, Nino. Même quarante.', out: { rep: 6, sat: [4, 5] } },
@@ -68,7 +68,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
   },
   // --- la réputation ---
   {
-    id: 'virage-copie', title: 'Le virage qu’on recopie', img: 'histoires/virage', once: true, priority: true, parks: 3, level: 3,
+    id: 'virage-copie', title: 'Le virage qu’on recopie', img: 'histoires/virage2', once: true, priority: true, parks: 3, level: 3,
     text: 'Deux constructeurs venus de très loin mesurent ton plus beau virage au centimètre. L’un photographie, l’autre avoue : « C’est pour faire le même. »',
     choices: [
       { label: 'Leur donner les plans', text: 'Trois mois plus tard, une photo arrive : le même virage, sous des palmiers. Ils lui ont donné ton nom.', out: { rep: 7 } },

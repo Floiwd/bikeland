@@ -89,9 +89,25 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     id: 'tyro-mamie', title: 'Quatre-vingts ans aujourd’hui', img: 'histoires/mamie', needs: 'tyrolienne', once: true,
     text: 'Odile fête ses 80 ans et veut faire la tyrolienne. Sa famille est contre, son cardiologue est pour.',
     choices: [
-      { label: 'L’équiper et l’applaudir', text: 'Elle crie de joie du début à la fin, puis demande à recommencer sans les mains.', out: { rep: 4, demand: [14, 4] } },
-      { label: 'Fermer pour elle et sa famille', cost: 0.12, text: 'Toute la famille y passe, le gendre en dernier et les yeux fermés.', out: { rep: 6, sat: [3, 2] } },
+      { label: 'L’équiper et l’applaudir', text: 'Elle crie de joie du début à la fin, puis demande à recommencer sans les mains.', out: { rep: 4, demand: [14, 4], then: ['odile2', 24] } },
+      { label: 'Fermer pour elle et sa famille', cost: 0.12, text: 'Toute la famille y passe, le gendre en dernier et les yeux fermés.', out: { rep: 6, sat: [3, 2], then: ['odile2', 24] } },
       { label: 'Refuser poliment', text: 'Elle te regarde longuement. Tu te sens tout petit.', out: { rep: -2 } },
+    ],
+  },
+  {
+    id: 'observatoire-lampes', title: 'Trop de lumière', img: 'histoires/nuit', needs: 'observatoire',
+    text: 'Aïssatou a compté les étoiles visibles : il en manque deux mille. Les lampes du parking les effacent. Elle demande une soirée dans le noir complet.',
+    choices: [
+      { label: 'Tout éteindre un soir', text: 'Le parc a disparu, et le ciel est arrivé d’un coup. Personne n’a trouvé sa voiture avant minuit. Personne n’a cherché.', out: { sat: [7, 4], rep: 4 } },
+      { label: 'Poser des lampes orientées vers le sol', cost: 0.18, text: 'On voit ses pieds et la Voie lactée. Les papillons de nuit ont envoyé, à leur façon, des remerciements.', out: { rep: 7, demand: [10, 6] } },
+    ],
+  },
+  {
+    id: 'observatoire-comete', title: 'Une comète sans nom', img: 'histoires/nuitclaire', needs: 'observatoire', once: true,
+    text: 'Une petite tache floue bouge un peu chaque nuit dans le télescope. Aïssatou a vérifié onze fois : personne ne l’a encore signalée. Il faut lui trouver un nom.',
+    choices: [
+      { label: 'Lui donner le nom du parc', text: 'L’union des astronomes a accepté. Elle repassera dans quatre cent douze ans. Il faudra garder les pistes en état.', out: { rep: 8, demand: [18, 6], then: ['comete2', 30] } },
+      { label: 'Laisser choisir les enfants de l’école', text: 'Elle s’appelle donc « Pouêt ». C’est officiel, c’est imprimé, et Aïssatou l’annonce avec un sérieux admirable.', out: { sat: [8, 6], gems: 10, then: ['comete2', 30] } },
     ],
   },
   {
@@ -104,11 +120,11 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'telecabine-pub', title: 'Des cabines à décorer', img: 'telecabine', needs: 'telecabine', once: true,
+    id: 'telecabine-pub', title: 'Des cabines à décorer', img: 'histoires/cabinepeinte', needs: 'telecabine', once: true,
     text: 'Une banque veut couvrir les cabines de publicité. L’école du village propose de les faire peindre par les élèves.',
     choices: [
       { label: 'La banque', text: 'Le contrat tombe tous les mois. Les cabines sont grises.', out: { money: 1.5, sat: [-2, 5] } },
-      { label: 'Les élèves', cost: 0.1, text: 'Il y a la cabine dragon, la cabine fromage et une cabine que personne ne comprend. Les familles attendent leur préférée.', out: { rep: 5, demand: [15, 6] } },
+      { label: 'Les élèves', cost: 0.1, text: 'Il y a la cabine dragon, la cabine fromage et une cabine que personne ne comprend. Les familles attendent leur préférée.', out: { rep: 5, demand: [15, 6], then: ['cabines2', 26] } },
     ],
   },
   {
@@ -141,8 +157,8 @@ export const BUILDING_DILEMMAS: Dilemma[] = [
     id: 'boutique-collection', title: 'Le maillot du parc', img: 'histoires/maillots', needs: 'boutique', once: true, level: 4,
     text: 'La boutique veut sortir un maillot officiel. Il faut décider combien en commander avant ce soir.',
     choices: [
-      { label: 'Une petite série numérotée', cost: 0.2, text: 'Épuisé en un jour. Le numéro 1 est accroché dans l’atelier.', out: { money: 0.4, rep: 2 } },
-      { label: 'Voir grand', cost: 0.5, text: 'On voit ton maillot dans toute la région.', out: { money: 1.1, demand: [10, 6] }, risk: { chance: 0.4, text: 'Le logo est imprimé à l’envers. Tout part en solde, et devient culte malgré toi.', out: { money: 0.2, demand: [6, 3] } } },
+      { label: 'Une petite série numérotée', cost: 0.2, text: 'Épuisé en un jour. Le numéro 1 est accroché dans l’atelier.', out: { money: 0.4, rep: 2, then: ['maillot2', 35] } },
+      { label: 'Voir grand', cost: 0.5, text: 'On voit ton maillot dans toute la région.', out: { money: 1.1, demand: [10, 6], then: ['maillot2', 35] }, risk: { chance: 0.4, text: 'Le logo est imprimé à l’envers. Tout part en solde, et devient culte malgré toi.', out: { money: 0.2, demand: [6, 3] } } },
       { label: 'Attendre la saison prochaine', text: 'La vendeuse garde le dessin au mur. On le lui réclame déjà.', out: { rep: 1 } },
     ],
   },

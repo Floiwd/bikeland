@@ -20,7 +20,7 @@ export function Hud() {
   return (
     <header className="hud">
       <div className="hud-row">
-        <button className="level" onClick={go(() => openPanel('objectifs'))} aria-label={`Niveau ${lvl}, ${Math.round(pct * 100)} % vers le suivant`}
+        <button className="level" onClick={go(() => openPanel('objectifs'))} aria-label={`Niveau ${lvl}, ${Math.round(pct * 100)} % vers le suivant`}
           style={{ background: `conic-gradient(var(--accent) ${pct * 360}deg, rgba(40, 24, 6, .55) 0)` }}>
           <span>{lvl}</span>
         </button>
@@ -32,8 +32,8 @@ export function Hud() {
           <img src={icon(sim.isNight(s) ? 'nuit' : WEATHER_ICON[s.weather])} alt="" />
           <span className="day-txt">J{s.day} · {clock(s.time)}<i className="day-bar"><i style={{ width: `${day * 100}%` }} /></i></span>
         </button>
-        <button className="chip" onClick={go(() => openPanel('gestion', 'flux'))} aria-label={`${sim.visitors(s)} riders au parc, satisfaction ${Math.round(s.reputation)} %`}>
-          <img src={satIcon(s.reputation)} alt="" />{Math.round(s.reputation)} %
+        <button className="chip" onClick={go(() => openPanel('gestion', 'flux'))} aria-label={`${sim.visitors(s)} riders au parc, satisfaction ${Math.round(s.reputation)} %`}>
+          <img src={satIcon(s.reputation)} alt="" />{Math.round(s.reputation)} %
           <img src={icon('riders')} alt="" />{sim.visitors(s)}
         </button>
         <div className="chip speed" role="group" aria-label="Vitesse du jeu">
@@ -45,9 +45,9 @@ export function Hud() {
       </div>
       <div className="hud-tags">
         {e.paused && <div className="tagchip pause">Jeu en pause</div>}
-        {sim.competToday(s) && <div className="tagchip compet">Jour de course !</div>}
-        {s.starToday && <div className="tagchip star">Star : {STARS.find((x) => x.id === s.starToday)?.name}</div>}
-        {ev && <div className="tagchip event">{ev.name}</div>}
+        {sim.competToday(s) && <button className="tagchip compet" onClick={go(() => openPanel('gestion', 'courses'))}>Jour de course !</button>}
+        {s.starToday && <button className="tagchip star" onClick={go(() => e.findStar())}>Star : {STARS.find((x) => x.id === s.starToday)?.name}</button>}
+        {ev && <button className="tagchip event" onClick={go(() => e.retellEvent())}>{ev.name}</button>}
         {s.boost > 0 && <div className="tagchip boost">Campagne pub · {s.boost} j</div>}
       </div>
     </header>

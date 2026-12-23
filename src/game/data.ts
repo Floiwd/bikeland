@@ -7,6 +7,9 @@ export const WORLD_H = 1334
 
 const P = (x: number, y: number): Pt => ({ x, y })
 
+import { DAY_EVENTS } from './content/dayEvents'
+import { eventsHere } from './content/eventWordsHere'
+import { housesHere } from './content/housesHere'
 import art from './art.json'
 import carte from './carte.json'
 
@@ -185,14 +188,17 @@ export const ELEMENTS: ElementDef[] = [
   { id: 'dalle', name: 'Grande dalle', cost: 3600, fun: 10, levels: ['rouge', 'noire'], parkLevel: 9 },
   { id: 'pont', name: 'Pont suspendu', cost: 4200, fun: 9, levels: ['bleue', 'rouge', 'noire'], parkLevel: 10 },
   { id: 'arete', name: 'Arête de terre', cost: 5000, fun: 13, levels: ['rouge', 'noire'], parkLevel: 12 },
+  { id: 'tremplin', name: 'Petit tremplin', cost: 600, fun: 4, levels: ['verte', 'bleue'], parkLevel: 2 },
+  { id: 'toboggan', name: 'Toboggan de terre', cost: 3400, fun: 10, levels: ['rouge', 'noire'], parkLevel: 8 },
+  { id: 'cascade', name: 'Passage sous la cascade', cost: 5600, fun: 12, levels: ['bleue', 'rouge', 'noire'], parkLevel: 13 },
 ]
 export const elementById = (id: string) => ELEMENTS.find((e) => e.id === id)!
 
 // ---------- Combos : les bons enchaînements rapportent beaucoup plus ----------
 export type Style = 'flow' | 'saut' | 'technique'
 export const STYLE: Record<string, Style> = {
-  virage: 'flow', bosses: 'flow', wallride: 'flow', baleine: 'flow', tunnel: 'flow', spirale: 'flow', bol: 'flow',
-  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut', hip: 'saut', rampe: 'saut', quarter: 'saut', arete: 'saut',
+  virage: 'flow', bosses: 'flow', wallride: 'flow', baleine: 'flow', tunnel: 'flow', spirale: 'flow', bol: 'flow', toboggan: 'flow', cascade: 'flow',
+  table: 'saut', stepdown: 'saut', drop: 'saut', gap: 'saut', hip: 'saut', rampe: 'saut', quarter: 'saut', arete: 'saut', tremplin: 'saut',
   passerelle: 'technique', rockgarden: 'technique', northshore: 'technique', gue: 'technique', racines: 'technique', bascule: 'technique', escalier: 'technique', rondin: 'technique', dalle: 'technique', pont: 'technique',
 }
 export const STYLE_NAME: Record<Style, string> = { flow: 'Flow', saut: 'Sauts', technique: 'Technique' }
@@ -228,12 +234,18 @@ export const COMBOS: { a: string[]; b: string[]; name: string; bonus: number }[]
   { a: ['pont'], b: ['rondin', 'dalle'], name: 'Traversée du ravin', bonus: 12 },
   { a: ['dalle'], b: ['drop', 'gap'], name: 'Pierre qui roule', bonus: 13 },
   { a: ['arete'], b: ['spirale', 'bol'], name: 'Fil du rasoir', bonus: 15 },
+  { a: ['tremplin'], b: ['virage', 'baleine'], name: 'Premier envol', bonus: 5 },
+  { a: ['rondin', 'bosses'], b: ['tremplin'], name: 'Prendre son élan', bonus: 5 },
+  { a: ['toboggan'], b: ['gap', 'hip'], name: 'Coup de canon', bonus: 14 },
+  { a: ['dalle', 'arete'], b: ['toboggan'], name: 'Avalanche', bonus: 14 },
+  { a: ['pont', 'gue'], b: ['cascade'], name: 'Remonter à la source', bonus: 12 },
+  { a: ['cascade'], b: ['toboggan', 'tunnel'], name: 'Grandes eaux', bonus: 13 },
 ]
 
 // ---------- Bâtiments et améliorations (3 axes max) ----------
 export type BuildingId = 'caisse' | 'navette' | 'cafe' | 'location' | 'snack' | 'toilettes' | 'atelier' | 'boutique' | 'secours' | 'hebergement' | 'telesiege' | 'teleski'
   | 'ecole' | 'pumptrack' | 'lavage' | 'camping' | 'bureau' | 'solaire' | 'parking2' | 'piquenique' | 'ebike' | 'parcenfants'
-  | 'glacier' | 'photo' | 'airbag' | 'scene' | 'musee' | 'resto' | 'tyrolienne' | 'spa' | 'telecabine'
+  | 'glacier' | 'photo' | 'airbag' | 'scene' | 'musee' | 'resto' | 'tyrolienne' | 'spa' | 'telecabine' | 'observatoire'
 export type Need = 'pause' | 'faim' | 'toilettes' | 'reparation' | 'shopping'
 export interface UpgradeDef {
   id: string
@@ -270,7 +282,7 @@ export interface PerkDef {
   daily?: string // € gagnés chaque soir
 }
 const TIROIR = (v: number[]): UpgradeDef => ({ id: 'caisse', name: 'Tiroir-caisse', values: v, costs: v.slice(1).map((x) => Math.round((x * 0.3) / 50) * 50), unit: ' €' })
-export const BUILDINGS: Record<BuildingId, BuildingDef> = {
+export const BUILDINGS: Record<BuildingId, BuildingDef> = housesHere<BuildingId, BuildingDef>({
   caisse: {
     id: 'caisse',
     name: 'Caisse',
@@ -626,6 +638,20 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     build: { cost: 15000, time: 60, level: 8 },
     perk: { demand: 7, sale: { chance: 'cables', price: 'ticket' } },
   },
+  observatoire: {
+    id: 'observatoire',
+    name: 'Observatoire',
+    desc: 'Le soir, on range les vélos et on lève la tête. Des séances payantes chaque soir, et bien plus d’histoires pendant les nocturnes.',
+    upgrades: [
+      { id: 'places', name: 'Places', values: [30, 45, 62, 85], costs: [9000, 22000, 46000], unit: ' places' },
+      { id: 'seance', name: 'Prix de la séance', values: [15, 19, 24, 30], costs: [8000, 20000, 42000], unit: ' €' },
+      TIROIR([3000, 8000, 19000, 44000]),
+    ],
+    managerCost: 12000,
+    managerName: 'Astronome',
+    build: { cost: 17000, time: 60, level: 9 },
+    perk: { demand: 5, nightly: { count: 'places', price: 'seance' } },
+  },
   spa: {
     id: 'spa',
     name: 'Spa des Cimes',
@@ -651,7 +677,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     build: { cost: 34000, time: 80, level: 12 },
     perk: { demand: 'cabines', daily: 'panorama' },
   },
-}
+}, WORLD_ID)
 // ---------- Améliorations longues ----------
 // Chaque amélioration est décrite avec ses premiers niveaux ; la suite est calculée ici, jusqu'à UPGRADE_STEPS.
 export const UPGRADE_STEPS = 10
@@ -677,7 +703,7 @@ function extendUpgrade(u: UpgradeDef) {
 }
 for (const b of Object.values(BUILDINGS)) b.upgrades.forEach(extendUpgrade)
 
-export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement', 'ecole', 'lavage', 'camping', 'ebike', 'glacier', 'photo', 'musee', 'resto', 'tyrolienne', 'spa']
+export const REVENUE_BUILDINGS: BuildingId[] = ['caisse', 'cafe', 'location', 'snack', 'atelier', 'boutique', 'hebergement', 'ecole', 'lavage', 'camping', 'ebike', 'glacier', 'photo', 'musee', 'resto', 'tyrolienne', 'spa', 'observatoire']
 export const SERVICE_BY_NEED: Record<Need, BuildingId> = {
   pause: 'cafe', faim: 'snack', toilettes: 'toilettes', reparation: 'atelier', shopping: 'boutique',
 }
@@ -745,7 +771,8 @@ export const WEATHER: Record<Weather, { name: string; demand: number; sat: numbe
 }
 
 // ---------- Événements du jour ----------
-export { DAY_EVENTS as EVENTS, type EventDef } from './content/dayEvents'
+export type { EventDef } from './content/dayEvents'
+export const EVENTS = eventsHere(DAY_EVENTS, WORLD_ID)
 
 // ---------- Temps ----------
 export const DAY_REAL_SECONDS = 240 // une journée = 4 min réelles

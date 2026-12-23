@@ -2,7 +2,13 @@
 import { LETTERS } from './letters'
 import type { Dilemma } from './dilemmas'
 
-const ask = (group: string, d: Omit<Dilemma, 'id' | 'img' | 'once' | 'followUp' | 'group'>): Dilemma => ({ id: 'fidele-' + group, img: LETTERS[group].img, once: true, followUp: true, group, ...d })
+// Les propositions qui ont leur propre scène ; les autres gardent celle de la lettre du groupe.
+const SCENES: Record<string, string> = {
+  equipe: 'histoires/valise', colonie: 'histoires/chorale', secouristes: 'histoires/victime',
+  aines: 'histoires/raymond', guides: 'histoires/piolet', croisiere: 'histoires/commandant',
+}
+
+const ask = (group: string, d: Omit<Dilemma, 'id' | 'img' | 'once' | 'followUp' | 'group'>): Dilemma => ({ id: 'fidele-' + group, img: SCENES[group] ?? LETTERS[group].img, once: true, followUp: true, group, ...d })
 
 export const GROUP_DILEMMAS: Dilemma[] = [
   ask('scolaire', {

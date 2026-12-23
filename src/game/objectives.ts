@@ -1,7 +1,50 @@
 // Objectifs : une suite de missions qui guident la progression, avec argent et gemmes à la clé.
+import { cleanDescents, descents } from './content/descent'
+import { rivalsBeaten } from './content/rivals'
+import { bikesFixed } from './content/bikesFixed'
+import { ordersServed } from './content/ordersServed'
+import { mudWashed } from './content/mudWashed'
+import { pumpLaps } from './content/pumpLaps'
+import { datesPlaced } from './content/datesPlaced'
+import { photosTaken } from './content/photosTaken'
+import { landmarksSeen } from './content/landmarks'
+import { EATERS, napkinsUp } from './content/eaters'
+import { TAGS } from './content/tags'
+import { unearthedCount } from './content/capsule'
+import { dinnerCount } from './content/seating'
+import { STARS } from './events'
+import { VERSES, campsDone } from './content/pitchCamp'
+import { SAFES, safesOpened } from './content/safes'
+import { WHISPERS, lockersDone } from './content/lockers'
+import { STORED, panelsDone } from './content/panels'
+import { CARVED, tablesSet } from './content/tilt'
+import { WORDS, wordsKnown } from './content/lexicon'
+import { PUZZLES, puzzlesFull } from './content/puzzles'
+import { CRAVINGS, menuCount } from './content/flavors'
+import { notebook } from './content/notebooks'
+import { placesVisited } from './content/placesAgain'
+import { marcelPages, toursDone } from './content/memoirs'
+import { excusesHeard } from './content/excuses'
+import { species, talesDone } from './content/animals'
+import { wellTold } from './content/askers'
+import { clientsRemembered } from './content/clients'
+import { duoSeen } from './content/duos'
+import { epiloguesRead } from './content/epilogues'
+import { plaquesTotal } from './content/plaques'
+import { REGULARS, storiesDone } from './content/regulars'
+import { nightsAgain, nightsSeen } from './content/nights'
+import { NOTES, notesSent } from './content/littleNotes'
+import { convincedCount } from './content/tailored'
+import { autographs } from './content/autographs'
 import { learned } from './content/dog'
-import { LOST_ITEMS, isFound } from './content/lostfound'
+import { posters } from './content/festival'
+import { cluesFound, hunt, secondClues, sequel } from './content/treasure'
+import { PUPILS, graduates } from './content/pupils'
+import { LOST_ITEMS, isFound, thanked } from './content/lostfound'
 import { loyalGroups } from './content/letters'
+import { surprisesFound, tagsRead } from './content/surprises'
+import { tripsSeen } from './content/trips'
+import { featsDone } from './content/feats'
 import { BUILDINGS, PISTES, SEASON_DAYS, WORLD_ID, type BuildingId } from './data'
 import type { GameState } from './state'
 import { isBuilt, parkLevel } from './sim'
@@ -30,7 +73,7 @@ const counter = (key: string, max: number) => (s: GameState): [number, number] =
 const loyal = (max: number) => (s: GameState): [number, number] => [Math.min(max, loyalGroups(s)), max]
 const openPistes = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open).length
 
-const ALL_OBJECTIVES: Objective[] = [
+export const ALL_OBJECTIVES: Objective[] = [
   { id: 'amenager1', title: 'Aménage une piste (touche une pastille +)', progress: (s) => [Math.min(1, elements(s)), 1], money: 200, gems: 3 },
   { id: 'recolte', title: 'Récolte la caisse (bulle jaune)', progress: (s) => [s.money > 1500 || s.stats.revenue > 0 ? 1 : 0, 1], money: 100, gems: 2 },
   { id: 'cafe', title: 'Achète un terrain et construis un café', progress: built('cafe'), money: 300, gems: 5 },
@@ -53,7 +96,7 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'secours', title: 'Construis le poste de secours', progress: built('secours'), money: 1500, gems: 10 },
   { id: 'managers3', title: 'Aie 3 gérants', progress: (s) => [Math.min(3, managers(s)), 3], money: 2000, gems: 12 },
   { id: 'rouge', title: 'Ouvre la piste rouge et son télésiège', progress: (s) => [s.pistes.rouge?.open ? 1 : 0, 1], money: 4000, gems: 20 },
-  { id: 'hotel', title: 'Construis le chalet-hôtel', progress: built('hebergement'), money: 4000, gems: 15 },
+  { id: 'hotel', title: WORLD_ID === 'alpes' ? 'Construis le chalet-hôtel' : `Construis l’${BUILDINGS.hebergement.name}`, progress: built('hebergement'), money: 4000, gems: 15 },
   { id: 'chronique1', title: 'Termine un chapitre de la chronique', progress: counter('chronique', 1), money: 3000, gems: 12 },
   { id: 'riders200', title: 'Accueille 200 riders en une journée', progress: (s) => [Math.min(200, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 200], money: 5000, gems: 20 },
   { id: 'noire', title: 'Ouvre la piste noire et son téléski', progress: (s) => [s.pistes.noire?.open ? 1 : 0, 1], money: 8000, gems: 30 },
@@ -82,7 +125,8 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'resto', title: 'Ouvre le restaurant panoramique', progress: built('resto'), money: 15000, gems: 35 },
   { id: 'chapitres6', title: 'Termine 6 chapitres avec les riders stars', progress: (s) => [Math.min(6, s.content.counters.chapters ?? 0), 6], money: 15000, gems: 40 },
   { id: 'chronique6', title: 'Termine la première chronique de la montagne', progress: counter('chronique', CHRONICLE_LENGTH), money: 20000, gems: 50 },
-  { id: 'spa', title: 'Construis le Spa des Cimes', progress: built('spa'), money: 30000, gems: 60 },
+  { id: 'observatoire', title: 'Construis l’observatoire', progress: built('observatoire'), money: 25000, gems: 50 },
+  { id: 'spa', title: `Construis le ${BUILDINGS.spa.name}`, progress: built('spa'), money: 30000, gems: 60 },
   { id: 'souvenirs5', title: 'Rassemble 5 souvenirs dans la vitrine', progress: (s) => [Math.min(5, souvenirCount(s)), 5], money: 40000, gems: 50 },
   { id: 'telecabine', title: 'Lance la télécabine panoramique', progress: built('telecabine'), money: 50000, gems: 90 },
   { id: 'saison5', title: 'Tiens 5 saisons', progress: (s) => [Math.min(5, Math.floor((s.totalDays - 1) / SEASON_DAYS)), 5], money: 60000, gems: 100 },
@@ -95,7 +139,85 @@ const ALL_OBJECTIVES: Objective[] = [
   { id: 'record1', title: 'Fais tomber un record de piste en course', progress: counter('records', 1), money: 30000, gems: 20 },
   { id: 'chien3', title: 'Apprends 3 tours à la mascotte', progress: (s) => [Math.min(3, learned(s).length), 3], money: 25000, gems: 15 },
   { id: 'objets5', title: 'Retrouve 5 objets perdus en touchant les riders', progress: (s) => [Math.min(5, LOST_ITEMS.filter((x) => isFound(s, x.id)).length), 5], money: 25000, gems: 15 },
+  { id: 'animaux4', title: 'Photographie 4 animaux sauvages sur la carte', progress: (s) => [Math.min(4, species(s).length), 4], money: 20000, gems: 15 },
+  { id: 'tresor', title: 'Retrouve le trésor de la carte déchirée', progress: (s) => [cluesFound(s), hunt.riddles.length], money: 50000, gems: 20 },
+  { id: 'lieux4', title: 'Touche 4 endroits du paysage', progress: (s) => [Math.min(4, landmarksSeen(s)), 4], money: 15000, gems: 10 },
+  { id: 'excuses5', title: 'Écoute 5 excuses de riders tombés', progress: (s) => [Math.min(5, excusesHeard(s)), 5], money: 25000, gems: 15 },
+  { id: 'farfelus4', title: 'Fais homologuer 4 records farfelus', progress: (s) => [Math.min(4, featsDone(s)), 4], money: 40000, gems: 15 },
+  { id: 'annonces5', title: 'Réponds à 5 petites annonces de la gazette', progress: counter('annonces', 5), money: 40000, gems: 15 },
+  { id: 'coffre10', title: 'Trouve 10 objets au fond des coffres', progress: counter('coffre-n', 10), money: 30000, gems: 15 },
+  { id: 'surprises6', title: 'Ramasse 6 objets posés au bord des pistes', progress: (s) => [Math.min(6, surprisesFound(s)), 6], money: 40000, gems: 15 },
+  { id: 'course15', title: 'Organise 15 compétitions, et ouvre tous les formats', progress: (s) => [Math.min(15, s.content.counters.races ?? 0), 15], money: 90000, gems: 30 },
+  { id: 'tresor2', title: 'Retrouve le deuxième trésor, sous le premier', progress: (s) => [secondClues(s), sequel.riddles.length], money: 80000, gems: 25 },
+  { id: 'voyages6', title: 'Envoie le minibus du club vers 6 destinations', progress: (s) => [Math.min(6, tripsSeen(s)), 6], money: 60000, gems: 20 },
+  { id: 'affiche1', title: 'Réussis une fête du parc : 3 bons choix sur 3', progress: (s) => [Math.min(1, posters(s).length), 1], money: 40000, gems: 15 },
+  { id: 'eleves3', title: 'Mène 3 élèves jusqu’au diplôme', progress: (s) => [Math.min(3, graduates(s).length), 3], money: 60000, gems: 25 },
+  { id: 'pub3', title: 'Lance 3 campagnes de pub', progress: counter('campagnes', 3), money: 50000, gems: 20 },
+  { id: 'descente5', title: 'Descends toi-même 5 fois, depuis la fiche d’une piste', progress: (s) => [Math.min(5, descents(s)), 5], money: 25000, gems: 10 },
+  { id: 'descente-or5', title: 'Réussis 5 descentes sans faute', progress: (s) => [Math.min(5, cleanDescents(s)), 5], money: 70000, gems: 25 },
+  { id: 'champions6', title: 'Bats le chrono de 6 champions sur tes pistes', progress: (s) => [Math.min(6, rivalsBeaten(s)), 6], money: 60000, gems: 20 },
+  { id: 'velos15', title: 'Trouve 15 pannes à l’établi de l’atelier', progress: (s) => [Math.min(15, bikesFixed(s)), 15], money: 40000, gems: 15 },
+  { id: 'commandes15', title: 'Sers 15 commandes justes au snack', progress: (s) => [Math.min(15, ordersServed(s)), 15], money: 30000, gems: 15 },
+  { id: 'gestes15', title: 'Fais 15 bons gestes au poste de secours', progress: (s) => [Math.min(15, bikesFixed(s, 'secours')), 15], money: 50000, gems: 15 },
+  { id: 'photos15', title: 'Réussis 15 photos au studio', progress: (s) => [Math.min(15, photosTaken(s)), 15], money: 40000, gems: 15 },
+  { id: 'boue15', title: 'Reconnais 15 objets sous la boue, au lavage', progress: (s) => [Math.min(15, mudWashed(s)), 15], money: 25000, gems: 15 },
+  { id: 'dates15', title: 'Range 15 dates sur la frise du musée', progress: (s) => [Math.min(15, datesPlaced(s)), 15], money: 50000, gems: 15 },
+  { id: 'rythme15', title: 'Réussis 15 tours en rythme au pumptrack', progress: (s) => [Math.min(15, pumpLaps(s)), 15], money: 25000, gems: 15 },
+  { id: 'ciel6', title: 'Trouve 6 constellations à l’observatoire', progress: counter('ciel-trouvees', 6), money: 60000, gems: 25 },
+  { id: 'sauts12', title: 'Pose 12 tours complets à l’airbag', progress: counter('saut-tours', 12), money: 40000, gems: 20 },
+  { id: 'rappel20', title: 'Rejoue 20 phrases sur la scène de concert', progress: counter('rappel-phrases', 20), money: 45000, gems: 20 },
+  { id: 'range24', title: 'Range 24 objets au parc enfants', progress: counter('rangement-objets', 24), money: 45000, gems: 20 },
+  { id: 'coudes6', title: 'Bats 6 champions au coude à coude, en roue libre', progress: (s) => [Object.keys(s.content.counters).filter((k) => k.startsWith('coude:')).length, 6], money: 45000, gems: 15 },
+  { id: 'coudes18', title: 'Bats les 18 champions au coude à coude', progress: (s) => [Object.keys(s.content.counters).filter((k) => k.startsWith('coude:')).length, 18], money: 160000, gems: 30 },
+  { id: 'roue-etoiles6', title: 'Gagne 6 étoiles en roulant tes pistes', progress: counter('roue-etoiles', 6), money: 45000, gems: 15 },
+  { id: 'roue1000', title: 'Roule 1 000 mètres en roue libre', progress: counter('roue-record', 1000), money: 20000, gems: 15 },
+  { id: 'colis20', title: 'Livre 20 colis depuis la tyrolienne', progress: counter('colis-livres', 20), money: 55000, gems: 20 },
+  { id: 'numero', title: 'Donne le Grand Numéro avec les cinq élèves', progress: counter('numero:scenes', 7), money: 120000, gems: 30 },
+  { id: 'numero-tournee', title: 'Emmène le Grand Numéro en tournée, huit étapes', progress: (s) => { const n = s.content.counters['numero:scenes']; return [Number.isFinite(n) ? Math.max(0, Math.min(8, n - 7)) : 0, 8] }, money: 90000, gems: 25 },
+  { id: 'enquetes3', title: 'Résous 3 enquêtes d’Hippolyte', progress: counter('enquete:resolues', 3), money: 30000, gems: 15 },
+  { id: 'accueil5', title: 'Réussis l’accueil parfait de 5 stars', progress: counter('accueil:amis', 5), money: 50000, gems: 20 },
+  { id: 'tournee3', title: 'Remplis 3 cartes de tournée', progress: counter('tournee:cartes', 3), money: 50000, gems: 20 },
+  { id: 'aube10', title: 'Roule dix matins à l’aube sur le vélo offert par l’équipe', progress: (s) => { const n = s.content.counters['tournee:cartes']; return [Number.isFinite(n) ? Math.max(0, Math.min(10, n - 8)) : 0, 10] }, money: 90000, gems: 25 },
+  { id: 'lieux12', title: 'Touche les 12 endroits du paysage', progress: (s) => [landmarksSeen(s), 12], money: 60000, gems: 20 },
+  { id: 'animaux10', title: 'Photographie 10 espèces d’une même montagne', progress: (s) => [Math.min(10, species(s).length), 10], money: 70000, gems: 25 },
+  { id: 'plaques8', title: 'Fais visser 8 plaques au départ des pistes', progress: (s) => [Math.min(8, plaquesTotal(s)), 8], money: 50000, gems: 20 },
+  { id: 'clients12', title: 'Garde le souvenir de 12 clients mémorables', progress: (s) => [Math.min(12, clientsRemembered(s)), 12], money: 60000, gems: 20 },
+  { id: 'recits8', title: 'Vis 8 histoires de pistes', progress: (s) => [Math.min(8, Object.keys(s.content.seen).filter((k) => k.startsWith('piste-')).length), 8], money: 60000, gems: 25 },
+  { id: 'memoires20', title: 'Écoute les mémoires de Papi Roger', progress: (s) => [Math.min(20, toursDone(s)), 20], money: 80000, gems: 30 },
+  { id: 'questions10', title: 'Renseigne bien 10 visiteurs', progress: (s) => [Math.min(10, wellTold(s)), 10], money: 40000, gems: 15 },
+  { id: 'habitues1', title: 'Écoute l’histoire d’un habitué jusqu’au bout', progress: (s) => [Math.min(1, storiesDone(s)), 1], money: 30000, gems: 15 },
+  { id: 'croisements6', title: 'Vois les 6 habitués se croiser', progress: (s) => [REGULARS.filter((x) => duoSeen(s, x.id)).length, 6], money: 60000, gems: 20 },
+  { id: 'habitues6', title: 'Écoute les 6 histoires des habitués', progress: (s) => [storiesDone(s), 6], money: 80000, gems: 30 },
+  { id: 'lettres6', title: 'Reçois une lettre à propos de chaque habitué', progress: (s) => [epiloguesRead(s).length, 6], money: 90000, gems: 30 },
+  { id: 'mots12', title: 'Remets les 12 petits mots des habitués', progress: (s) => [notesSent(s), NOTES.length], money: 90000, gems: 25 },
+  { id: 'mercis12', title: 'Reçois 12 remerciements pour des objets rendus', progress: (s) => [Math.min(12, thanked(s)), 12], money: 90000, gems: 25 },
+  { id: 'etiquettes12', title: 'Découvre qui pose des objets au bord des pistes', progress: (s) => [tagsRead(s), TAGS.length], money: 90000, gems: 25 },
+  { id: 'faune12', title: 'Raconte 12 animaux en quatre photos chacun', progress: (s) => [talesDone(s), 12], money: 90000, gems: 30 },
+  { id: 'marcel20', title: 'Écoute les corrections de Marcel', progress: (s) => [marcelPages(s), 20], money: 90000, gems: 30 },
+  { id: 'nuits2', title: 'Vis la suite de 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsAgain(s)), 10], money: 90000, gems: 25 },
+  { id: 'carnet45', title: 'Remplis le carnet de l’atelier', progress: (s) => notebook(s, 'atelier'), money: 90000, gems: 25 },
+  { id: 'secours30', title: 'Remplis le carnet de secours', progress: (s) => notebook(s, 'secours'), money: 90000, gems: 25 },
+  { id: 'avant8', title: 'Reçois 8 visites de ceux d’avant sur leurs terrains', progress: (s) => [Math.min(8, placesVisited(s)), 8], money: 60000, gems: 20 },
+  { id: 'jeu25', title: 'Donne 25 bonnes réponses au grand jeu de la gazette', progress: counter('jeu:bonnes', 25), money: 80000, gems: 25 },
+  { id: 'capsule3', title: 'Déterre 3 capsules, une saison après', progress: (s) => [Math.min(3, unearthedCount(s)), 3], money: 80000, gems: 25 },
+  { id: 'tablees12', title: 'Réussis la grande tablée de chacune des stars', progress: (s) => [dinnerCount(s), STARS.length], money: 120000, gems: 25 },
+  { id: 'camps12', title: 'Remplis le livre de chansons du camping', progress: (s) => [campsDone(s), VERSES.length], money: 90000, gems: 25 },
+  { id: 'coffres12', title: 'Ouvre les 12 coffres du Bellevue', progress: (s) => [safesOpened(s), SAFES.length], money: 110000, gems: 25 },
+  { id: 'casiers12', title: 'Recueille les 12 confidences du spa', progress: (s) => [lockersDone(s), WHISPERS.length], money: 110000, gems: 25 },
+  { id: 'panneaux12', title: 'Règle 12 fois les panneaux de Nestor', progress: (s) => [panelsDone(s), STORED.length], money: 100000, gems: 25 },
+  { id: 'bancales12', title: 'Lis les 12 inscriptions sous la table', progress: (s) => [tablesSet(s), CARVED.length], money: 70000, gems: 20 },
+  { id: 'mots36', title: 'Complète le lexique d’Eugénie', progress: (s) => [wordsKnown(s), WORDS.length], money: 80000, gems: 25 },
+  { id: 'casse-tete8', title: 'Termine les 8 collections de casse-tête', progress: (s) => [puzzlesFull(s), PUZZLES.length], money: 400000, gems: 60 },
+  { id: 'parfums12', title: 'Compose les 12 parfums de la carte de Luigi', progress: (s) => [menuCount(s), CRAVINGS.length], money: 90000, gems: 25 },
+  { id: 'serviettes24', title: 'Accroche les 24 serviettes au mur du snack', progress: (s) => [napkinsUp(s), EATERS.length], money: 60000, gems: 20 },
+  { id: 'surmesure6', title: 'Souffle une excuse parfaite à 6 personnes', progress: (s) => [Math.min(6, convincedCount(s)), 6], money: 90000, gems: 25 },
+  { id: 'nuits10', title: 'Vis 10 soirées du carnet de nuit', progress: (s) => [Math.min(10, nightsSeen(s)), 10], money: 70000, gems: 25 },
+  { id: 'lumiere5', title: 'Éclaire toutes les pistes', progress: (s) => [PISTES.filter((p) => s.pistes[p.id].lit).length, PISTES.length], money: 120000, gems: 30 },
+  { id: 'eleves5', title: 'Mène tes 5 élèves jusqu’au diplôme', progress: (s) => [graduates(s).length, PUPILS.length], money: 150000, gems: 35 },
+  { id: 'guide3', title: 'Obtiens 3 sapins au Guide des Sentiers', progress: counter('guide:record', 3), money: 60000, gems: 30 },
+  { id: 'dedicaces9', title: 'Fais signer 9 coureurs après une course', progress: (s) => [Math.min(9, autographs(s).length), 9], money: 40000, gems: 20 },
   { id: 'duel1', title: 'Gagne un duel de la semaine contre Mega Ride', progress: counter('duel:gagnes', 1), money: 30000, gems: 15 },
+  { id: 'projets5', title: 'Réussis 5 projets du mois', progress: counter('projets', 5), money: 30000, gems: 15 },
   { id: 'renfort5', title: 'Renforce des éléments de piste 5 fois', progress: (s) => [Math.min(5, reinforced(s)), 5], money: 30000, gems: 25 },
   { id: 'prono1', title: 'Trouve le vainqueur d’une course contre Papi Roger', progress: counter('prono:gagnes', 1), money: 40000, gems: 15 },
   { id: 'formation3', title: 'Forme un gérant jusqu’au niveau 3', progress: (s) => [Math.min(3, bestManager(s)), 3], money: 40000, gems: 30 },

@@ -5,6 +5,8 @@ import { addJournal } from './state'
 
 type Legend = [open: string, full: string, strong: string, lit: string]
 export const LEGEND_GEMS = 3
+/** Une scène par chapitre : l'album, la malle, le vieux vélo, puis la veillée. */
+export const LEGEND_IMGS = ['histoires/legende-album', 'histoires/legende-malle', 'histoires/legende-velo', 'histoires/legende-feu']
 export const LEGENDS: Record<WorldId, Record<string, Legend>> = {
   alpes: {
     myrtilles: [
@@ -94,6 +96,8 @@ const ready = (s: GameState, id: string) => {
   const p = s.pistes[id]
   return [p.open, p.slots.every(Boolean), p.lv.every((l) => l > 0), p.lit === true][legendKnown(s, id)] ?? false
 }
+/** La première phrase du chapitre, pour donner envie de lire les autres. */
+export const teaser = (t: string) => /^.+?[.?!…](?=\s|$)/.exec(t)?.[0] ?? t
 /** Le soir : au plus un chapitre par jour, pour laisser le temps de le lire. */
 export function tellLegends(s: GameState) {
   const p = PISTES.find((x) => s.pistes[x.id].open && ready(s, x.id))
@@ -102,6 +106,6 @@ export function tellLegends(s: GameState) {
   s.content.counters[key(p.id)] = n
   s.gems += LEGEND_GEMS
   const text = LEGENDS[WORLD_ID][p.id][n]
-  s.news.push({ title: `La légende de la piste « ${p.name} »`, text: `Le chapitre ${n + 1} se raconte ce soir au coin du feu. À lire sur la fiche de la piste, +${LEGEND_GEMS} gemmes.`, img: 'histoires/bougies' })
-  addJournal(s, `Légende : ${p.name}`, text, 'histoires/bougies')
+  s.news.push({ title: `La légende de la piste « ${p.name} »`, text: `${teaser(text)} La suite se lit sur la fiche de la piste, chapitre ${n + 1}. +${LEGEND_GEMS} gemmes.`, img: LEGEND_IMGS[n], minor: true })
+  addJournal(s, `Légende : ${p.name}`, text, LEGEND_IMGS[n])
 }
