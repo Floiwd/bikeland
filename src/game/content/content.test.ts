@@ -293,6 +293,7 @@ import { STAR_FRIENDS } from './starFriends'
 import { STAR_HERE, starHere } from './starHere'
 import { starWords } from './starTalk'
 import { STAR_WORDS } from './starWordsHere'
+import { FIRST_LONG, closeness } from './dilemmas'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -5680,6 +5681,24 @@ describe('le mot des groupes fidèles', () => {
     const bad = groupLetter(s, 'famille', false)
     s.totalDays++
     expect(groupLetter(s, 'famille', false)).not.toBe(bad)
+  })
+})
+
+describe('les grandes histoires et leur montagne', () => {
+  it('chaque montagne commence par deux longues histoires à elle, les autres viennent ensuite', () => {
+    expect(Object.values(FIRST_LONG).flat().sort()).toEqual([...LONG_STORIES].sort()) // toute nouvelle longue histoire doit avoir sa montagne
+    const s = newGame()
+    for (const w of ['alpes', 'canyon', 'ile'] as const) {
+      const weigh = () => LONG_STORIES.filter((id) => !FIRST_LONG[w].includes(id)).map((id) => closeness(s, dilemmaById(id)!, w))
+      s.content.seen = {}
+      const home = () => FIRST_LONG[w].map((id) => closeness(s, dilemmaById(id)!, w))
+      expect(Math.min(...home())).toBeGreaterThan(Math.max(...weigh()) * 5)
+      const start = Math.max(...weigh())
+      s.content.seen[FIRST_LONG[w][0]] = 3
+      const one = Math.min(...weigh())
+      s.content.seen[FIRST_LONG[w][1]] = 9
+      expect(one).toBeGreaterThan(start); expect(Math.min(...weigh())).toBeGreaterThan(one)
+    }
   })
 })
 
