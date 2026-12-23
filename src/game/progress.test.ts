@@ -308,4 +308,21 @@ describe('progression longue', () => {
     expect(ids).toHaveLength(3)
     for (const id of ['solaire', 'ebike', 'enfants', 'spa']) expect(ids).not.toContain(id)
   })
+
+  it('un parc célèbre est attendu au tournant, un petit parc non', () => {
+    const at = (level: number) => { const s = newGame(); s.xp = LEVEL_XP[level - 1]; expect(sim.parkLevel(s)).toBe(level); return s }
+    for (const l of [1, 4, sim.FAME_LEVEL - 1]) {
+      expect(sim.pickiness(at(l), 'file:caisse')).toBe(1)
+      expect(sim.expectations(at(l))).toBeCloseTo(l * 0.4)
+    }
+    for (let l = sim.FAME_LEVEL; l < 60; l++) {
+      expect(sim.expectations(at(l + 1))).toBeGreaterThanOrEqual(sim.expectations(at(l)))
+      expect(sim.pickiness(at(l), 'file:caisse')).toBeGreaterThan(1)
+      expect(sim.pickiness(at(l), 'file:caisse')).toBeLessThanOrEqual(1.5)
+      // ce que le joueur ne peut pas éviter garde le même poids
+      expect(sim.pickiness(at(l), 'meteo')).toBe(1)
+      expect(sim.pickiness(at(l), 'prix')).toBe(1)
+    }
+    expect(sim.expectations(at(60))).toBeLessThanOrEqual(27)
+  })
 })

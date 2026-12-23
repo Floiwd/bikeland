@@ -529,15 +529,28 @@ export const visitors = (s: GameState) => s.riders.reduce((a, r) => a + (r.n ?? 
 
 /** Mécontente un rider et note pourquoi. */
 function upset(s: GameState, r: Rider, why: string, pts: number) {
+  pts *= pickiness(s, why)
   r.sat -= pts
   s.today.woes[why] = (s.today.woes[why] ?? 0) + pts * (r.n ?? 1)
   const b = r.book ? s.bookings.accepted.find((x) => x.id === r.book) : undefined
   if (b) b.woes = { ...b.woes, [why]: (b.woes?.[why] ?? 0) + pts * (r.n ?? 1) }
 }
+// Un parc célèbre est attendu au tournant : à partir du niveau 8, les riders arrivent un peu plus exigeants
+// et ce que le joueur peut éviter (attente, service absent, chute, piste trop simple) les agace davantage.
+export const FAME_LEVEL = 8
+const FAME_STEP = 1
+const FAME_MAX = 12
+const FAME_WOE = 0.05 // agacement en plus par niveau
+const FAME_WOE_MAX = 0.5
+const fame = (s: GameState) => Math.max(0, parkLevel(s) - FAME_LEVEL + 1)
+/** Points de satisfaction retirés d'avance, parce qu'on attend mieux d'un parc de ce niveau. */
+export const expectations = (s: GameState) => Math.min(15, parkLevel(s) * 0.4) + Math.min(FAME_MAX, fame(s) * FAME_STEP)
+/** Poids des reproches évitables ; la météo et le prix gardent toujours le même. */
+export const pickiness = (s: GameState, why = '') => (why === 'meteo' || why === 'prix' ? 1 : 1 + Math.min(FAME_WOE_MAX, fame(s) * FAME_WOE))
 /** Humeur à l'arrivée : les équipements aident de moins en moins, et un parc connu est attendu au tournant. */
 export function arrivalSat(s: GameState): number {
   const perk = satPerk(s)
-  const base = 70 + (25 * perk) / (perk + 25) - Math.min(15, parkLevel(s) * 0.4)
+  const base = 70 + (25 * perk) / (perk + 25) - expectations(s)
   return Math.max(20, Math.min(100, base + contentSat(s) + themeSat(s) + (eventDef(s)?.sat ?? 0))) // décisions et événement du jour
 }
 /** Place prise par un rider dans les files, la navette et les services : un groupe nombreux en prend plus. */
