@@ -716,6 +716,8 @@ export class Engine {
   focusOn(x: number, y: number) { this.focus = { x, y, id: Date.now() } }
 
   /** dernier combo réalisé, affiché en grand */
+  /** dernier élément posé, pour proposer la place suivante */
+  placed: { pisteId: string; slot: number; at: number } | null = null
   combo: { names: string[]; gain: number; id: number } | null = null
   buyElement(pisteId: string, slot: number, elementId: string) {
     const key = (c: sim.ComboHit) => c.name + ':' + (c.at ?? '')
@@ -729,6 +731,7 @@ export class Engine {
         haptic('heavy')
         sfx('combo')
       }
+      this.placed = { pisteId, slot, at: Date.now() }
       this.select(null)
     }
   }

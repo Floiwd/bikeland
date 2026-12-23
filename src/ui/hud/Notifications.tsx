@@ -21,6 +21,9 @@ export function Toast() {
     const t = setTimeout(() => setVisible(null), 1600 + e.toast.text.length * 25)
     return () => clearTimeout(t)
   }, [e.toast?.id])
+  // la roue s'ouvre jusque sous le bandeau du haut : la bulle du geste précédent lui laisse la place
+  const wheel = e.selection?.type === 'slot'
+  useEffect(() => { if (wheel) setVisible(null) }, [wheel])
   return <div className="toast-zone" style={{ top: below }} role="status" aria-live="polite">{visible && <div className="toast" key={visible.id}>{fr(visible.text)}</div>}</div>
 }
 

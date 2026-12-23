@@ -1,5 +1,5 @@
 // « Y aller » : pour chaque objectif, conseil ou reproche, l'endroit du jeu où il se règle.
-import { BUILDINGS, LOTS, PISTES, type BuildingId } from '../game/data'
+import { BUILDINGS, ELEMENTS, LOTS, PISTES, type BuildingId } from '../game/data'
 import { ELEMENT_MAX } from '../game/progress'
 import * as sim from '../game/sim'
 import type { GameState } from '../game/state'
@@ -42,6 +42,14 @@ const freeSlot = (s: GameState): Goal => {
   }
   return { to: 'panel', panel: 'pistes' }
 }
+/** Après un élément posé : la place libre suivante de la même piste, si le joueur peut encore en payer un. */
+export function nextSlot(s: GameState, pisteId: string, from: number): { slot: number; left: number } | null {
+  const { slots } = s.pistes[pisteId], { level } = PISTES.find((p) => p.id === pisteId)!
+  const left = slots.filter((x) => !x).length
+  if (!left || !ELEMENTS.some((el) => el.levels.includes(level) && sim.parkLevel(s) >= (el.parkLevel ?? 1) && s.money >= el.cost)) return null
+  for (let i = 1; ; i++) { const slot = (from + i) % slots.length; if (!slots[slot]) return { slot, left } }
+}
+
 const built = (s: GameState) => (Object.keys(BUILDINGS) as BuildingId[]).filter((b) => sim.isBuilt(s, b))
 const cheapest = (list: { id: BuildingId; cost: number }[]): Goal | null => {
   const best = list.sort((a, b) => a.cost - b.cost)[0]
