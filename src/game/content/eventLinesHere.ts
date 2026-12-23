@@ -2,6 +2,7 @@
 // Deux phrases ici remplacent les phrases communes, quand celles-ci contredisent l'annonce locale (eventWordsHere.ts).
 import type { WorldId } from '../data'
 import { EVENT_LINES } from './eventLines'
+import { ECHO_CANYON, ECHO_ILE } from './eventLinesHere2'
 
 type Lines = Record<string, [string] | [string, string]>
 const CANYON: Lines = {
@@ -192,7 +193,7 @@ const ILE: Lines = {
   'ciel-gris': ['La mer ne m’éblouit plus. J’ai vu le virage, et il m’a vu.'],
   'ciel-pari': ['J’ai demandé à Anselme. Il a souri. J’ai pris mon ciré.'],
 }
-export const EVENT_LINES_HERE: { canyon: Lines; ile: Lines } = { canyon: CANYON, ile: ILE }
+export const EVENT_LINES_HERE: { canyon: Lines; ile: Lines } = { canyon: { ...CANYON, ...ECHO_CANYON }, ile: { ...ILE, ...ECHO_ILE } }
 
 export function eventLines(id: string, world: WorldId): string[] {
   const here = world === 'alpes' ? undefined : EVENT_LINES_HERE[world][id], common = EVENT_LINES[id] ?? []
