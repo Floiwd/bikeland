@@ -2,6 +2,7 @@
 // Les suites lointaines (sequelDilemmas.ts et sequelDilemmas2.ts) valent partout : la « Terre de piste », Inès et son backflip, les 80 ans d'Odile,
 // la cabine que personne ne comprend et le nom de la comète doivent rester vrais dans les trois récits.
 import type { WorldId } from '../data'
+import { MORE_TOLD } from './buildingWordsHere2'
 import type { LocalWords } from './wordsHere'
 
 /** Titre, situation, puis chaque réponse avec sa suite et, s'il y en a une, sa mauvaise surprise. */
@@ -151,5 +152,5 @@ const TOLD: Record<Exclude<WorldId, 'alpes'>, Record<string, ToldAll>> = {
 }
 const words = ([title, text, ...choices]: ToldAll): LocalWords => ({ title, text, labels: choices.map((c) => c[0]), ends: choices.map((c) => c[1]), risks: choices.map((c) => c[2]) })
 export const BUILDING_WORDS = Object.fromEntries((['canyon', 'ile'] as const).map((w) => [w,
-  Object.fromEntries(Object.entries(TOLD[w]).map(([id, t]) => [id, words(t)])),
+  Object.fromEntries(Object.entries({ ...TOLD[w], ...MORE_TOLD[w] }).map(([id, t]) => [id, words(t)])),
 ])) as Record<Exclude<WorldId, 'alpes'>, Record<string, LocalWords>>
