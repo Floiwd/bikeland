@@ -47,6 +47,7 @@ import { groupWoe } from '../woes'
 import { SECOND_LOOKS, noteRepair, openLook, tickLooks } from './secondLook'
 import { PARDONS, tickPardons } from './pardons'
 import { caredFor, noteCare, tended } from './care'
+import { RAKE_STEPS, RAKE_TALES, countRake, rakeDays, rakeView } from './rakeStreak'
 import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
 import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, lineUp, openCase, tickMystery } from './mystery'
@@ -1414,6 +1415,30 @@ describe('avis des stars et visiteurs mémorables', () => {
     expect([tended(s, 'lac', 60), caredFor(s, 'lac', 1)]).toEqual([false, true])
     s.pistes.lac.cond = 90
     expect(tended(s, 'lac', 60)).toBe(true)
+  })
+  it('la série du râteau avance chaque soir soigné et ne retombe jamais sous un palier passé', () => {
+    const all = Object.values(RAKE_TALES).flatMap((w) => [...w.steps, ...w.again])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(150)
+    for (const w of ['canyon', 'ile'] as const) for (const t of [...RAKE_TALES[w].steps, ...RAKE_TALES[w].again]) expect(t).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte|mélèze/)
+    const s = newGame()
+    s.today.riders = 10
+    const night = (fine: boolean) => { s.totalDays++; for (const p of PISTES) s.pistes[p.id].cond = fine ? 90 : 30; countRake(s) }
+    const gems = s.gems
+    night(true); night(true)
+    expect([rakeDays(s), s.gems - gems, rakeView(s).goal]).toEqual([2, 0, 3])
+    night(true)
+    expect([rakeDays(s), s.gems - gems, s.news.length]).toEqual([3, 3, 1])
+    night(true); night(false)
+    expect(rakeDays(s)).toBe(3)
+    for (let i = 0; i < 25; i++) night(true)
+    expect([rakeDays(s), s.gems - gems, s.news.length]).toEqual([28, 34, RAKE_STEPS.length])
+    for (let i = 0; i < 28; i++) night(true)
+    expect([rakeDays(s), s.gems - gems]).toEqual([56, 39])
+    // une piste réparée dans la journée suffit, même usée le soir
+    s.pistes.lac.open = true
+    for (const p of PISTES) { s.pistes[p.id].cond = 30; noteCare(s, p.id) }
+    expect(rakeView(s).left).toEqual([])
   })
   it('un pari perdu se fait pardonner par une belle journée, sans jamais rapporter plus que la perte', () => {
     const costly = DILEMMAS.filter((d) => d.choices.some((c) => (c.risk?.out.rep ?? 0) < 0)).map((d) => d.id)
