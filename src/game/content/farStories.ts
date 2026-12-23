@@ -23,7 +23,7 @@ export const ECHO_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'reponse2b', title: 'Le rapport de la shérif', img: 'histoires/virevoltants', world: ['canyon'], followUp: true, once: true,
+    id: 'reponse2b', title: 'Le rapport de la shérif', img: 'histoires/rapport', world: ['canyon'], followUp: true, once: true,
     text: 'Trois pages. « Le suspect connaît l’heure des navettes. Il demande des nouvelles du petit au casque vert. Il trouve que l’on freine trop. Il a raison sur ce point. »',
     choices: [
       { label: 'Amener le petit au casque vert', text: 'Il a crié son prénom. D’en face : « Alors, ce genou ? » Il l’a montré, très haut. « C’est mieux. »', out: { sat: [4, 3], then: ['reponse3', 4] } },

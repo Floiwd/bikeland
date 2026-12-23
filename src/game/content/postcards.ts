@@ -25,7 +25,7 @@ export const POSTCARDS: Record<WorldId, Postcard[]> = {
     { img: 'mustang', title: 'Un mot du désert', text: 'Il fait beau. Il fait toujours beau. Le cheval sur la photo n’est à personne. Il a demandé quand tu venais. Enfin, il a soufflé.' },
     { img: 'motel', title: 'Chambres libres', text: 'La chouette du motel garde une clé pour toi depuis lundi. Elle ne dort pas la nuit, de toute façon.' },
     { img: 'montgolfieres', title: 'Trente ballons', text: 'Ils passent sans bruit. J’ai fait signe à chacun, au cas où Greta serait dedans. Elle m’a écrit que non.' },
-    { img: 'virevoltants', title: 'Un tremplin qui roule', text: 'J’ai bâti un saut, et le vent l’a emballé. J’ai envoyé un virevoltant à Tavita, par colis. Il l’a planté dans un pot. Il l’arrose.' },
+    { img: 'buissonpot', title: 'Un tremplin qui roule', text: 'J’ai bâti un saut, et le vent l’a emballé. J’ai envoyé un virevoltant à Tavita, par colis. Il l’a planté dans un pot. Il l’arrose.' },
     { img: 'orpailleur', title: 'Une paillette', text: 'Le vieux de la rivière a trouvé de l’or. Un grain. Il l’a rejeté à l’eau, pour avoir encore quelque chose à chercher. J’y pense souvent.' },
     { img: 'desert', title: 'Il a plu', text: 'Une heure de pluie, et tout a fleuri. J’ai enlevé mes bottes pour traverser. J’ai séché une fleur pour chacun de vous trois.' },
     { img: 'buse', title: 'Trois petits', text: 'La buse a eu trois petits : je les ai appelés Greta, Tavita, et ton nom. Le tien crie le plus fort.' },

@@ -20,7 +20,7 @@ type Telling = Record<string, Pick<Moment, 'title' | 'text' | 'img'>>
 export const ELSEWHERE: Record<Exclude<WorldId, 'alpes'>, Telling> = {
   canyon: {
     descente: { title: 'Première trace dans le rouge', img: 'histoires/ouvre-canyon-rouge', text: 'Un coyote l’a suivie jusqu’en bas, par curiosité. La poussière est retombée dix minutes après elle.' },
-    element: { title: 'Le premier ouvrage du canyon', img: 'histoires/virevoltants', text: 'Fini le matin, adopté par les virevoltants à midi. On les chasse au balai, ils reviennent en famille. Les riders, eux, trouvent que cela amortit.' },
+    element: { title: 'Le premier ouvrage du canyon', img: 'histoires/buissonsaut', text: 'Fini le matin, adopté par les virevoltants à midi. On les chasse au balai, ils reviennent en famille. Les riders, eux, trouvent que cela amortit.' },
     batiment: { title: 'De l’ombre, enfin', img: 'histoires/motel', text: 'Trois personnes sont entrées sans rien demander. Elles voulaient l’ombre. Elles sont restées pour le reste.' },
     roger: { title: 'Papi Roger a pris le car', img: 'histoires/roger', text: '« Vingt-deux heures de route, assis à côté d’un ventilateur. Je voulais voir si tu savais aussi le faire dans le sable. Je te dirai. »' },
     midi: { title: 'Midi, quarante degrés', img: 'histoires/canicule', text: 'Six riders mangent debout dans l’ombre d’un seul panneau. Ils tournent avec elle. Un café leur éviterait la géométrie.' },
@@ -32,7 +32,7 @@ export const ELSEWHERE: Record<Exclude<WorldId, 'alpes'>, Telling> = {
     batiment: { title: 'Des murs, et un toit de palmes', img: 'histoires/ouvre-ile-foret', text: 'La doyenne a béni la porte avec de l’eau de mer. Puis elle a demandé où se trouvait la chaise la plus confortable.' },
     roger: { title: 'Papi Roger descend du bateau', img: 'histoires/roger', text: '« J’ai été malade tout le trajet, et je recommence demain s’il le faut. Montre-moi cette fameuse terre noire. »' },
     midi: { title: 'Déjeuner au cocotier', img: 'histoires/cocotier', text: 'Quatre riders attendent qu’une noix tombe. Une heure déjà. Un snack serait plus rapide, et moins dangereux.' },
-    facteur: { title: 'Le courrier en pirogue', img: 'histoires/pirogue', text: 'Six rameurs, une seule enveloppe. C’est un prospectus. Ils t’ont quand même félicité, et ils sont repartis en chantant.' },
+    facteur: { title: 'Le courrier en pirogue', img: 'histoires/courrierpirogue', text: 'Six rameurs, une seule enveloppe. C’est un prospectus. Ils t’ont quand même félicité, et ils sont repartis en chantant.' },
   },
 }
 /** Après une vente : on arrive avec des habitudes, et des gens vous reconnaissent. Trois par parc, à tour de rôle. */
