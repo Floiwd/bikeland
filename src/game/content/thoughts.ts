@@ -7,7 +7,7 @@ import { groupDef } from '../bookings'
 import { starDef } from '../events'
 import { RACER_TALK, racerOf } from './racerTalk'
 import { regularName } from './regulars'
-import { STAR_TALK } from './starTalk'
+import { starWords } from './starTalk'
 import { fairPrice, isBuilt } from '../sim'
 import { freshParty, preparing } from './festival'
 import { graduates } from './pupils'
@@ -196,7 +196,7 @@ export const riderName = (r: Rider) => (r.star ? starDef(r.star).name : r.pro ? 
 export function riderThought(s: GameState, r: Rider, turn = 0, now?: Date): string {
   const g = r.book ? s.bookings.accepted.find((b) => b.id === r.book) : undefined
   const today = now && !r.star && !r.pro && !r.down ? realLine(r, now) : null
-  const list = r.star ? STAR_TALK[r.star].lines : today ? [today, ...thoughtsOf(s, r)] : thoughtsOf(s, r)
+  const list = r.star ? starWords(s, r.star) : today ? [today, ...thoughtsOf(s, r)] : thoughtsOf(s, r)
   return `${riderName(r)}${g ? `, ${groupDef(g).name.toLowerCase()}` : ''} : « ${list[turn % list.length].replace(/« /g, '“').replace(/ »/g, '”')} »`
 }
 /** Le rider le plus proche d'un point de la carte, s'il est vraiment sous le doigt. */

@@ -289,6 +289,8 @@ import { WORDS_HERE, toldHere } from './wordsHere'
 import { ONCE, TIPS_FAR, onceWords } from './tipsHere'
 import { STAR_PERK } from '../events'
 import atlas from '../atlas.json'
+import { STAR_FRIENDS } from './starFriends'
+import { starWords } from './starTalk'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -4645,6 +4647,31 @@ describe('paroles de stars', () => {
     s.totalDays += 9
     expect(meetStar(s, 'star2')!.again).toBe(true)
     expect(s.gems).toBe(gems + 2 * STAR_GEMS)
+  })
+})
+
+describe('les stars parlent les unes des autres', () => {
+  const name = (id: string) => STARS.find((x) => x.id === id)!.name
+  it('trois mots chacune, sur des stars nommées, et personne n’est oublié', () => {
+    expect(Object.keys(STAR_FRIENDS).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const all = Object.entries(STAR_FRIENDS).flatMap(([id, l]) => l.map(([who, text]) => ({ id, who, text })))
+    expect(new Set(all.map((x) => x.text)).size).toBe(STARS.length * 3)
+    for (const x of all) {
+      expect(x.who).not.toBe(x.id)
+      expect(name(x.who).split(' ').some((n) => x.text.includes(n)), x.text).toBe(true)
+      expect(x.text.length, x.text).toBeLessThanOrEqual(130); expect(x.text).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/i)
+    }
+    for (const x of STARS) expect(all.filter((y) => y.who === x.id).length, x.name).toBeGreaterThanOrEqual(2)
+  })
+  it('seulement de celles que le parc a reçues, et chaque visite commence plus loin', () => {
+    const s = newGame()
+    s.stars.star13 = { visits: 1 }
+    expect([...starWords(s, 'star13')].sort()).toEqual([...STAR_TALK.star13.lines].sort())
+    for (const x of STARS) s.stars[x.id] = { visits: 1 }
+    for (const x of STARS) expect(new Set(starWords(s, x.id)).size).toBe(STAR_TALK[x.id].lines.length + 3)
+    expect(new Set([1, 2, 3, 4].map((visits) => { s.stars.star13 = { visits }; return starWords(s, 'star13')[0] })).size).toBe(4)
+    s.stars.star13 = { visits: NaN }
+    expect(starWords(s, 'star13')[0]).toBe(STAR_TALK.star13.lines[0])
   })
 })
 
