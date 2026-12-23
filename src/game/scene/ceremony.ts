@@ -23,6 +23,7 @@ export class Ceremony {
   private winners: { sp: Sprite; y: number }[] = []
   private spot = { x: 0, y: 0 }
   private party = 0
+  get partying() { return this.party > 0 }
   private next = 0
   /** course en cours au dernier dessin : la fête ne part que si on a vu l'arrivée */
   private racing: GameState | null = null

@@ -99,6 +99,17 @@ figures = cells('figures')
 for name, row, rng in [('rider1', 0, []), ('rider6', 0, [(165, 200, 110, 0.9, 0.9)]), ('rider4', 4, []), ('rider2', 8, [])]:
     for n, im in zip(['sansmains', 'superman', 'salto'], figures[row:]):
         frames[f'{name}-{n}'] = (trim(recolor(im, rng) if rng else im, 0.44), 0.5, 0.9)
+# visiteurs qui patientent, debout au téléphone ou assis par terre
+attente = cells('attente', ys=(0, 338, 596, 960))
+for name, up, down, rng in [('rider1', 0, 4, []), ('rider2', 1, 5, []), ('rider3', 2, 6, []), ('rider4', 3, 7, []), ('rider5', 8, 9, []), ('rider6', 0, 4, CHARS['rider6'][1])]:
+    for pose, i in (('attend', up), ('parterre', down)):
+        im = attente[i]
+        frames[f'{name}-{pose}'] = (trim(recolor(im, rng) if rng else im, 0.38), 0.5, 0.97 if pose == 'attend' else 0.88)
+frames['cameraman'] = (trim(attente[11], 0.38), 0.55, 0.97)
+# Papi Roger au micro : quatre colonnes
+roger = Image.open(SRC / 'roger.png').convert('RGBA')
+for i in range(4):
+    frames[f'roger{i + 1}'] = (trim(roger.crop((i * roger.width // 4, 0, (i + 1) * roger.width // 4, roger.height)), 0.195), 0.5, 0.97)
 trafic = cells('trafic', ys=(0, 320, 620, 960))
 for i, n in enumerate(['suv', 'break', 'fourgon', 'combi']):
     frames[f'{n}-dos'] = (trim(trafic[i], 0.4), 0.5, 0.86)
