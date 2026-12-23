@@ -161,6 +161,8 @@ button.tagchip { pointer-events: auto; position: relative; border: 0; font-famil
   animation: sheetin .32s var(--spring); transition: transform .25s var(--spring), max-height .3s var(--spring); will-change: transform;
 }
 .sheet.tall { max-height: calc(100% - var(--above-bar) - var(--safe-t) - 8px); }
+/* avec des onglets, la hauteur ne change pas : les onglets restent sous le pouce */
+.sheet.tabbed { height: 100%; }
 .sheet.out { animation: sheetout .18s ease-in forwards; }
 @keyframes sheetin { from { transform: translateY(40px) scale(.97); opacity: 0; } }
 @keyframes sheetout { to { transform: translateY(60px); opacity: 0; } }

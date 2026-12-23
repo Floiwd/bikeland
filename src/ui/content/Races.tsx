@@ -20,7 +20,7 @@ import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
 
-const pct = (n: number) => `${Math.round(n * 100)}00A0%`
+const pct = (n: number) => `${Math.round(n * 100)} %`
 
 export function Races({ engine: e }: { engine: Engine }) {
   const s = e.state

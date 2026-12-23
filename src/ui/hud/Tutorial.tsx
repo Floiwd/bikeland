@@ -39,7 +39,7 @@ const STEPS: Step[] = [
   { title: 'Bienvenue dans ton bike park !', text: 'Je suis ton gérant. En quatre gestes, je te montre comment transformer cette colline en parc de référence.', next: 'C’est parti', done: () => false },
   { title: 'Aménage ta première piste', text: 'Touche la pastille + sur la piste, puis choisis un élément. Plus une piste est amusante, plus elle attire de riders.', at: slotAt, done: (s) => nElements(s) > 0 },
   { title: 'Récolte la caisse', text: 'Les riders arrivent et paient leur forfait. Dès qu’une bulle jaune apparaît au-dessus de la caisse, touche-la.', at: () => ({ x: caisse.x, y: caisse.y - 60 }), done: () => engine.collects > collectsAtStart },
-  { title: 'Achète un emplacement', text: 'Touche le panneau « À vendre » pour agrandir le parc.', at: lotAt, done: (s) => buyLots().some((l) => s.lots[l.id].owned) },
+  { title: 'Achète un terrain', text: 'Touche le panneau « À vendre » pour agrandir le parc.', at: lotAt, done: (s) => buyLots().some((l) => s.lots[l.id].owned) },
   { title: 'Construis un café', text: 'Touche ton terrain et choisis le bâtiment. Les riders ont faim, soif et besoin de pauses : c’est ce qui les rend contents.', at: lotAt, done: (s) => buyLots().some((l) => s.lots[l.id].building) },
   { title: 'À toi de jouer !', text: 'Suis les objectifs en bas de l’écran pour gagner argent et gemmes. Dans Gestion, tu vois où les riders attendent.', next: 'Compris', done: () => false },
 ]

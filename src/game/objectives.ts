@@ -81,9 +81,9 @@ const openPistes = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open).l
 export const ALL_OBJECTIVES: Objective[] = [
   { id: 'amenager1', title: 'Aménage une piste (touche une pastille +)', progress: (s) => [Math.min(1, elements(s)), 1], money: 200, gems: 3 },
   { id: 'recolte', title: 'Récolte la caisse (bulle jaune)', progress: (s) => [s.money > 1500 || s.stats.revenue > 0 ? 1 : 0, 1], money: 100, gems: 2 },
-  { id: 'cafe', title: 'Achète un emplacement et construis un café', progress: built('cafe'), money: 300, gems: 5 },
+  { id: 'cafe', title: 'Achète un terrain et construis un café', progress: built('cafe'), money: 300, gems: 5 },
   { id: 'toilettes', title: 'Construis des toilettes', progress: built('toilettes'), money: 300, gems: 5 },
-  { id: 'amenager4', title: 'Aménage 4 emplacements de piste', progress: (s) => [Math.min(4, elements(s)), 4], money: 500, gems: 5 },
+  { id: 'amenager4', title: 'Aménage 4 places sur tes pistes', progress: (s) => [Math.min(4, elements(s)), 4], money: 500, gems: 5 },
   { id: 'upgrade3', title: 'Fais 3 améliorations de bâtiments', progress: (s) => [Math.min(3, upgrades(s)), 3], money: 600, gems: 5 },
   { id: 'riders80', title: 'Accueille 80 riders en une journée', progress: (s) => [Math.min(80, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 80], money: 800, gems: 8 },
   { id: 'combo1', title: 'Réussis un enchaînement (deux éléments qui vont bien ensemble)', progress: named(1), money: 600, gems: 5 },
