@@ -12,7 +12,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'navette-detour2', title: 'Un jury très officiel', img: 'histoires/chaises', followUp: true, once: true,
+    id: 'navette-detour2', title: 'Un jury très officiel', img: 'histoires/jury', followUp: true, once: true,
     text: 'Les pensionnaires ont fabriqué des pancartes de 1 à 10. Les riders demandent maintenant à être notés, et font la queue pour l’être.',
     choices: [
       { label: 'Leur installer une vraie tribune', cost: 0.2, text: 'Trois bancs, un parasol, une sonnette. Un champion est reparti avec un 4. Il a promis de revenir.', out: { demand: [14, 6], sat: [4, 6], gems: 4 } },

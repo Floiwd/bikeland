@@ -56,7 +56,7 @@ export const HOLIDAYS: Holiday[] = [
   { month: 4, day: 1, name: 'La piste carrée', img: 'histoires/perroquet', text: 'Dès aujourd’hui, tous les virages seront à angle droit. Merci de votre compréhension. (Regarde la date.)' },
   { month: 5, day: 1, name: 'Un brin de muguet', img: 'histoires/benevoles', text: 'Chaque rider a reçu un brin. À l’arrivée, on a surtout récolté des tiges, et beaucoup de sourires.' },
   { month: 6, day: 3, name: 'Journée mondiale du vélo', img: 'histoires/sansmoteur', text: 'Le monde entier fête le vélo. Ici, on n’a rien changé au programme.' },
-  { month: 6, day: 21, name: 'Fête de la musique', img: 'histoires/concert', text: 'Un accordéon à la caisse, une batterie à l’atelier. Le compresseur a eu un solo.' },
+  { month: 6, day: 21, name: 'Fête de la musique', img: 'histoires/accordeon', text: 'Un accordéon à la caisse, une batterie à l’atelier. Le compresseur a eu un solo.' },
   { month: 7, day: 14, name: 'Le bal du 14 Juillet', img: 'histoires/artifice', text: 'Bal à la caisse, lampions sur les guidons. Maurice a valsé avec la caisse enregistreuse.' },
   { month: 8, day: 12, name: 'La nuit des étoiles filantes', img: 'histoires/nuitclaire', text: 'Quarante riders couchés dans l’herbe. Trente-huit vœux, deux ronflements.' },
   { month: 10, day: 31, name: 'Halloween au parc', img: 'histoires/halloween', text: 'Un squelette a battu le record de la bleue. Il n’avait rien à perdre, a-t-il dit.' },
