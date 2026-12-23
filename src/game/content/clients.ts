@@ -121,12 +121,13 @@ const num = (s: GameState, key: string) => {
 export const clientsKey = (id: BuildingId) => 'clients:' + id // compté dans sim.ts, à chaque vente
 export const clientsOf = (s: GameState, id: BuildingId) => num(s, clientsKey(id))
 export const clientTier = (s: GameState, id: BuildingId) => Math.min(CLIENT_AT.length, num(s, 'client-n:' + id))
-/** Le dernier client mémorable, et le prochain attendu. */
+/** Un client mémorable par jour, à tour de rôle parmi ceux déjà passés, et le prochain attendu. */
 export function clientBook(s: GameState, id: BuildingId) {
   const list = CLIENTS[id]
   if (!list) return null
   const tier = clientTier(s, id)
-  return { total: clientsOf(s, id), text: tier ? list[tier - 1] : '', next: CLIENT_AT[tier] ?? 0, gems: CLIENT_GEMS[tier] ?? 0 }
+  const day = Math.max(0, Math.floor(s.totalDays) || 0)
+  return { total: clientsOf(s, id), text: tier ? list[day % tier] : '', next: CLIENT_AT[tier] ?? 0, gems: CLIENT_GEMS[tier] ?? 0 }
 }
 export const clientsRemembered = (s: GameState) => REVENUE_BUILDINGS.reduce((n, b) => n + clientTier(s, b), 0)
 /** Le soir : deux annonces au plus, pour ne pas noyer le reste ; les autres attendent le lendemain. */

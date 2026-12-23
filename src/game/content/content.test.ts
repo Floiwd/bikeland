@@ -37,7 +37,7 @@ import { CARVED, DISHES, TILT_GEMS, TILT_REST, balances, loadNow, setTable, tabl
 import { FILES, FILE_GEMS, FILE_REST, FILE_SIZE, WORDS, closeFile, fileNow, fileWait, jumble, plain, wordsKnown } from './lexicon'
 import { PUZZLES, puzzlesFull, puzzlesHere } from './puzzles'
 import { PIECE_GEMS, WHOLE, WHOLE_GEMS, WOOD, offerPiece, piecesGot, wholeSeen } from './puzzleEnds'
-import { PLACES_AGAIN, VISIT_REST, groundOf, placesVisited, visitPlace } from './placesAgain'
+import { PLACES_AGAIN, VISIT_REST, groundOf, groundWord, placesVisited, visitPlace } from './placesAgain'
 import { DARES, rogerSays } from './dares'
 import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
@@ -2249,6 +2249,9 @@ describe('portraits des gérants', () => {
     expect(days).toHaveLength(3) // rien pour l'airbag, sans porte
     expect(days.every((d, i) => i ? d - days[i - 1] >= VISIT_REST : d >= 16)).toBe(true)
     expect(groundOf(s, 'snack')!.visit).toBe(PLACES_AGAIN.alpes[0])
+    const g = groundOf(s, 'snack')!
+    expect([1, 2].map((d) => groundWord(g, d))).toEqual([g.story, g.visit])
+    expect(groundWord({ story: g.story, visit: null }, 2)).toBe(g.story)
   })
   it('chaque gérant a le sien', () => {
     for (const id of Object.keys(STAFF)) expect(files.has(`/public/art/gerants/${id}.png`), id).toBe(true)

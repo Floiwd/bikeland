@@ -11,7 +11,7 @@ import { STAFF } from '../../game/content/staff'
 import { contentImg } from '../content/img'
 import { clientBook } from '../../game/content/clients'
 import { upgradeTale } from '../../game/content/upgradeTales'
-import { groundOf } from '../../game/content/placesAgain'
+import { groundOf, groundWord } from '../../game/content/placesAgain'
 import { seenHere } from '../../game/content/seenHere'
 import { fr } from '../content/text'
 import { KEEPERS, keeperLine } from '../../game/content/keepers'
@@ -125,7 +125,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
       {ground && (
         <div className="client-book">
           <b>{fr(`Avant, ici : ${ground.name}`)}</b>
-          <span>{fr(ground.visit ?? ground.story)}</span>
+          <span>{fr(groundWord(ground, s.totalDays))}</span>
         </div>
       )}
       {def.managerCost && (
