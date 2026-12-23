@@ -5386,10 +5386,21 @@ describe('le projet du mois', () => {
     expect(new Set(told).size).toBe(MONTH_KINDS.length * 12)
     for (const t of told) expect(t.length, t).toBeLessThanOrEqual(90)
   })
+  it('dès les premières semaines, il ne tourne pas entre trois idées', () => {
+    const s = newGame(), names = new Set<string>()
+    s.history = [1, 2, 3].map((day) => ({ day, revenue: 900, riders: 30, sat: 70 }))
+    s.stats.revenue = 2700
+    for (let m = 0; m < 6; m++) { startMonthGoal(s); names.add(monthGoal(s)!.id); expect(monthGoal(s)!.value).toBe(0); expect(monthGoal(s)!.goal).toBeGreaterThan(0); next(s) }
+    expect(names.size).toBeGreaterThanOrEqual(5)
+    Object.assign(s.content.counters, { 'projet-genre': MONTH_KINDS.findIndex((k) => k.id === 'bonjour'), 'projet-depart': 0, 'projet-but': 25, saluts: 25 })
+    expect(monthGoal(s)!.reached).toBe(true)
+  })
   it('un projet fini mais oublié est payé, et deux mois de suite diffèrent', () => {
     const s = newGame()
     s.stats.races = 1; s.stats.groups = 2; s.content.counters.tours = 1; s.content.counters['questions-bonnes'] = 1
-    Object.assign(s.content.counters, { ['habitue:' + REGULARS[0].id]: 1, ['excuse:' + EXCUSES[0].id]: 1, 'photo-groupe:club': 1 })
+    Object.assign(s.content.counters, { ['habitue:' + REGULARS[0].id]: 1, ['excuse:' + EXCUSES[0].id]: 1, 'photo-groupe:club': 1, decisions: 3 })
+    s.xp = 1e6; Object.assign(Object.values(s.lots).find((l) => !l.building)!, { owned: true, building: 'atelier', buildLeft: 0 })
+    s.history = [1, 2, 3].map((day) => ({ day, revenue: 900, riders: 30, sat: 70 }))
     startMonthGoal(s)
     const seen = new Set<string>()
     for (let m = 0; m < MONTH_KINDS.length; m++) { // tous passent avant qu’un seul ne revienne
@@ -5413,9 +5424,9 @@ describe('le projet du mois', () => {
     s.reputation = 50
     for (const b of Object.values(BUILDINGS)) for (const u of b.upgrades) s.buildings[b.id].levels[u.id] = u.costs.length
     for (const p of Object.values(s.pistes)) { p.slots = p.slots.map(() => 'virage'); p.lv = p.lv.map(() => 8) }
-    s.stats.races = 1; s.stats.groups = 2; s.content.counters['questions-bonnes'] = 1 // quatre projets possibles : la cadence qui bloquait
+    s.stats.races = 1; s.stats.groups = 2; s.content.counters['questions-bonnes'] = 1 // cinq projets possibles
     startMonthGoal(s)
-    for (let m = 0; m < 24; m++) { const g = monthGoal(s)!; if (g.id === 'visiteurs') told.push(g.done); if (s.day + 4 > 28) { s.day -= 28; s.year++ } next(s) }
+    for (let m = 0; m < 30; m++) { const g = monthGoal(s)!; if (g.id === 'visiteurs') told.push(g.done); if (s.day + 4 > 28) { s.day -= 28; s.year++ } next(s) }
     expect([told.length, new Set(told).size]).toEqual([6, 6])
   })
   it('un parc terminé garde un projet faisable', () => {
@@ -5423,7 +5434,7 @@ describe('le projet du mois', () => {
     for (const b of Object.values(BUILDINGS)) for (const u of b.upgrades) s.buildings[b.id].levels[u.id] = u.costs.length
     for (const p of Object.values(s.pistes)) { p.slots = p.slots.map(() => 'virage'); p.lv = p.lv.map(() => 8) }
     s.reputation = 50
-    for (let m = 0; m < 5; m++) { next(s); expect(monthGoal(s)!.id).toBe('visiteurs') }
+    for (let m = 0; m < 5; m++) { next(s); expect(['visiteurs', 'bonjour']).toContain(monthGoal(s)!.id) }
   })
   it('une sauvegarde abîmée ou ancienne n’affiche rien', () => {
     const s = newGame()
