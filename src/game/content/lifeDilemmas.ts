@@ -139,6 +139,14 @@ const DUOS: Dilemma[] = [
     ],
   },
   {
+    id: 'duo-yuna-marguerite', title: 'La sortie qui ne finit pas', img: 'portraits/star6', once: true, when: both('star6', 'star7'),
+    text: 'Le club de Yuna roule vite. Le club des grands débutants de Marguerite roule longtemps. Hier, ils sont partis ensemble par erreur. Ils sont rentrés à la nuit, tous enrhumés de rire. Ils veulent recommencer.',
+    choices: [
+      { label: 'Créer la sortie des deux clubs', cost: 0.18, text: 'Les rapides ouvrent les barrières, les lents choisissent où l’on s’arrête. On s’arrête souvent. On n’a jamais eu autant d’inscrits.', out: { demand: [22, 7], rep: 5, gems: 10 } },
+      { label: 'Leur prêter la grande table', text: 'Quarante-huit couverts et une dictée au dessert. Bruno a fait deux fautes. Il demande une autre dictée.', out: { sat: [7, 6], rep: 4 } },
+    ],
+  },
+  {
     id: 'duo-solveig-fatou', title: 'Un colis pour le bout du monde', img: 'histoires/stars-colis', once: true, when: both('star10', 'star13'),
     text: 'Solveig a oublié son carnet au parc. Elle est déjà à trois cents kilomètres. Fatou a resserré son casque avant la fin de ta phrase. Elle n’a jamais quitté la ville à vélo.',
     choices: [
