@@ -1,9 +1,12 @@
 // Histoires des riders stars : quatre chapitres chacune, puis la star devient ambassadrice du parc.
-import { COMBOS, PISTES, STYLE, type BuildingId, type Style } from '../data'
+import { PISTES, WORLD_ID } from '../data'
 import type { GameState } from '../state'
-import { isBuilt, pisteCombos, pisteFun } from '../sim'
 import { applyOutcome, type Outcome } from './dilemmas'
 import { addJournal, count, spoken } from './state'
+import { open, cap, styleCount, bestFun, kinds, named, hasCombo, has, upgraded, minCond, riders, daySat, races, lit, fullPistes, openCount } from './storyGoals'
+import { STORIES_FAR } from './starStoriesFar'
+
+export { placed, cap, styleCount, bestFun, kinds, named, hasCombo, has, upgraded, minCond, riders, daySat, races, lit, fullPistes, openCount } from './storyGoals'
 
 export interface Chapter {
   title: string
@@ -13,26 +16,6 @@ export interface Chapter {
   thanks: string // sa réaction quand c'est fait
   out: Outcome
 }
-
-// ---------- Objectifs mesurables, partagés avec les chroniques ----------
-const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
-export const placed = (s: GameState) => open(s).flatMap((p) => s.pistes[p.id].slots.filter(Boolean) as string[])
-export const cap = (n: number, max: number): [number, number] => [Math.min(max, Math.floor(n)), max]
-export const styleCount = (st: Style, max: number) => (s: GameState) => cap(placed(s).filter((e) => STYLE[e] === st).length, max)
-export const bestFun = (max: number) => (s: GameState) => cap(Math.max(0, ...open(s).map((p) => pisteFun(s, p.id))), max)
-export const kinds = (max: number) => (s: GameState) => cap(new Set(placed(s)).size, max)
-export const named = (max: number) => (s: GameState) =>
-  cap(open(s).flatMap((p) => pisteCombos(s, p.id)).filter((c) => COMBOS.some((x) => x.name === c.name)).length, max)
-export const hasCombo = (name: string) => (s: GameState) => cap(open(s).some((p) => pisteCombos(s, p.id).some((c) => c.name === name)) ? 1 : 0, 1)
-export const has = (...ids: BuildingId[]) => (s: GameState) => cap(ids.filter((b) => isBuilt(s, b)).length, ids.length)
-export const upgraded = (b: BuildingId, max: number) => (s: GameState) => cap(isBuilt(s, b) ? Object.values(s.buildings[b].levels).reduce((a, n) => a + n, 0) : 0, max)
-export const minCond = (max: number) => (s: GameState) => cap(Math.min(100, ...open(s).map((p) => s.pistes[p.id].cond)), max)
-export const riders = (max: number) => (s: GameState) => cap(Math.max(s.today.riders, s.lastDay?.riders ?? 0), max)
-export const daySat = (max: number) => (s: GameState) => cap(s.lastDay?.satisfaction ?? 0, max)
-export const races = (max: number) => (s: GameState) => cap(s.content.counters.races ?? 0, max)
-export const lit = (max: number) => (s: GameState) => cap(open(s).filter((p) => s.pistes[p.id].lit).length, max)
-export const fullPistes = (max: number) => (s: GameState) => cap(open(s).filter((p) => s.pistes[p.id].slots.every(Boolean)).length, max)
-export const openCount = (max: number) => (s: GameState) => cap(open(s).length, max)
 
 export const STORIES: Record<string, Chapter[]> = {
   // Léa Morin, descente, 24 ans : revient de blessure
@@ -138,7 +121,14 @@ export const STORIES: Record<string, Chapter[]> = {
 const step = (s: GameState, id: string) => s.content.stories[id] ?? 0
 export const storyStep = step
 export const storyStarted = (s: GameState, id: string) => !!s.stars[id]?.visits
-export const currentChapter = (s: GameState, id: string): Chapter | undefined => (storyStarted(s, id) ? STORIES[id]?.[step(s, id)] : undefined)
+const told = (id: string) => 'recit-pays:' + id
+/** L'histoire de cette star, telle qu'on la vit ici. Une histoire déjà commencée sous sa forme des Alpes la garde jusqu'au bout. */
+export function chaptersOf(s: GameState, id: string, world = WORLD_ID): Chapter[] {
+  const base = STORIES[id] ?? [], far = STORIES_FAR[world]?.[id]
+  if (!far || (step(s, id) > 0 && !s.content.counters[told(id)])) return base
+  return far.map(([title, say, aim, thanks], i) => ({ title, say, ...aim, thanks, out: base[i].out }))
+}
+export const currentChapter = (s: GameState, id: string): Chapter | undefined => (storyStarted(s, id) ? chaptersOf(s, id)[step(s, id)] : undefined)
 export const isAmbassador = (s: GameState, id: string) => step(s, id) >= (STORIES[id]?.length ?? Infinity)
 export function chapterReady(s: GameState, id: string): boolean {
   const c = currentChapter(s, id)
@@ -153,6 +143,7 @@ export function finishChapter(s: GameState, id: string, name: string): Chapter |
   const c = currentChapter(s, id)
   if (!c || !chapterReady(s, id)) return null
   applyOutcome(s, c.out, c.title)
+  if (!step(s, id) && STORIES_FAR[WORLD_ID]?.[id]) s.content.counters[told(id)] = 1
   s.content.stories[id] = step(s, id) + 1
   count(s, 'chapters')
   addJournal(s, `${name} : ${c.title}`, spoken(c.thanks), 'portraits/' + id)
