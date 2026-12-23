@@ -124,6 +124,27 @@ describe('autres montagnes : tout est faisable', () => {
       expect([week(0), week(5), week(SAGA.length)]).toEqual([mine[0], SAGA[5], mine[0]])
     })
   }
+  it('la première année à thème change d’une montagne à l’autre, sans toucher une année en cours', async () => {
+    const first: string[] = []
+    for (const world of ['alpes', 'canyon', 'ile'] as const) {
+      await load(world)
+      const { newGame } = await import('./state'), S = await import('./content/seasons')
+      const s = newGame()
+      s.year = 2
+      expect(S.seasonTheme(s)).toBe(S.SEASON_THEMES[0]) // une partie déjà dans cette année la garde
+      S.announceTheme(s)
+      first.push(S.seasonTheme(s)!.id)
+      expect(s.news.at(-1)!.title).toBe(S.seasonTheme(s)!.name)
+      const seen = new Set<string>()
+      for (let y = 2; y < 2 + S.SEASON_THEMES.length; y++) { s.year = y; seen.add(S.seasonTheme(s)!.id) }
+      expect(seen.size).toBe(S.SEASON_THEMES.length)
+      const young = newGame(), promised = S.nextParkTheme(young)
+      young.prestige.count = 1
+      S.announceTheme(young, true)
+      expect(S.seasonTheme(young)).toBe(promised)
+    }
+    expect(new Set(first).size).toBe(3)
+  })
   it('au même jour de parc, chaque montagne pose ses propres questions', async () => {
     const asked: Record<string, string[]>[] = []
     for (const world of ['alpes', 'canyon', 'ile'] as const) {
