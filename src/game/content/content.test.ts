@@ -39,7 +39,8 @@ import { FILES, FILE_GEMS, FILE_REST, FILE_SIZE, WORDS, closeFile, fileNow, file
 import { PUZZLES, puzzlesFull, puzzlesHere } from './puzzles'
 import { PIECE_GEMS, WHOLE, WHOLE_GEMS, WOOD, offerPiece, piecesGot, wholeSeen } from './puzzleEnds'
 import { PLACES_AGAIN, VISIT_REST, groundOf, groundWord, placesVisited, visitPlace } from './placesAgain'
-import { DARES, rogerSays } from './dares'
+import { DARES, noteDare, rogerSays } from './dares'
+import { LAST_DARES } from './dares3'
 import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
 import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, lineUp, openCase, tickMystery } from './mystery'
@@ -279,7 +280,7 @@ import { SEASON_THEMES, THEME_ARRIVAL, announceTheme, nextParkTheme, seasonTheme
 import { TEAM, parkTeam } from './team'
 import { FORMATS, PROS, SCENES, announceFormat, formatOpen, nextFormat, closeSeason, courseFit, raceAllowed, raceStory, recordRace, runRace, sponsorPro, standings } from './races'
 import { ALL_OBJECTIVES, OBJECTIVES } from '../objectives'
-import { DAILIES, checkDaily } from '../daily'
+import { DAILIES, checkDaily, rollDaily } from '../daily'
 import { SCENES as PHOTO_SCENES } from './photos'
 import { MEN, WORRIED, benchFaces } from './benchFaces'
 import { LOCAL_REVIEWS_AGAIN, REVIEWS_AGAIN } from './reviews3'
@@ -2114,12 +2115,23 @@ describe('portraits des gérants', () => {
     expect(DARES.riders.dare).toContain(rogerSays(s))
     s.daily.done = true
     expect(rogerSays(s)).toBe(DARES.riders.win)
-    const said = (done: boolean) => new Set([0, 7, 14, 21].map((d) => { s.totalDays = d; s.daily!.done = done; return rogerSays(s) })).size
-    expect([said(false), said(true)]).toEqual([4, 3])
-    expect(Object.keys(MORE_DARES).sort()).toEqual(Object.keys(DARES).sort())
-    const all = [...Object.values(DARES).flatMap((d) => [...d.dare, d.win]), ...Object.values(MORE_DARES).flatMap((d) => [...d.dare, ...d.win])]
+    // un mot différent à chacun des sept premiers passages, et le même toute la journée
+    const said: [string, string][] = Array.from({ length: 7 }, () => { noteDare(s, 'riders'); s.daily!.done = false; const a = rogerSays(s)!; s.daily!.done = true; return [a, rogerSays(s)!] })
+    expect([new Set(said.map((x) => x[0])).size, new Set(said.map((x) => x[1])).size]).toEqual([7, 7])
+    expect(rogerSays(s)).toBe(said[6][1])
+    for (const more of [MORE_DARES, LAST_DARES]) expect(Object.keys(more).sort()).toEqual(Object.keys(DARES).sort())
+    const all = [...Object.values(DARES).flatMap((d) => [...d.dare, d.win]), ...[...Object.values(MORE_DARES), ...Object.values(LAST_DARES)].flatMap((d) => [...d.dare, ...d.win])]
     expect(new Set(all).size).toBe(all.length)
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(115)
+  })
+  it('le même défi du jour ne revient pas avant quatre jours', () => {
+    const s = newGame(), last: Record<string, number> = {}
+    for (s.totalDays = 1; s.totalDays < 200; s.totalDays++) {
+      rollDaily(s)
+      const id = s.daily!.id
+      if (last[id]) expect(s.totalDays - last[id], id).toBeGreaterThanOrEqual(4)
+      last[id] = s.totalDays
+    }
   })
   it('terrains : un lieu-dit et une histoire par terrain, sur chaque montagne', () => {
     const lots = LOTS.filter((l) => !l.initial)
