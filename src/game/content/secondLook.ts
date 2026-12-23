@@ -8,7 +8,14 @@ import { count } from './state'
 export const LOOK_DAYS = 3
 export const LOOK_COND = 75
 export const LOOK_REP = 3
-const WHEN = 'recours:jour:', WHERE = 'recours:piste:', DONE = 'recours:gagnes'
+const WHEN = 'recours:jour:', WHERE = 'recours:piste:', DONE = 'recours:gagnes', ASKED = 'recours:demandes'
+/** Ce qui reste à faire, d'un avis à l'autre. */
+const ASKS = [
+  'Remets « {p} » en état d’ici trois jours : cela se saura.',
+  'Il reste trois jours pour soigner « {p} » et faire changer cet avis.',
+  'Un bon ratissage sur « {p} » avant trois jours, et la nouvelle ira vite.',
+  'Trois jours pour réparer « {p} », et cet avis peut changer.',
+]
 
 /** Trois façons, pour chaque star, de dire qu'elle a changé d'avis. Toute nouvelle star doit y être (testé). */
 export const SECOND_LOOKS: Record<string, [string, string, string]> = {
@@ -35,7 +42,9 @@ export function openLook(s: GameState, star: string, piste: string): string {
   if (at < 0) return ''
   s.content.counters[WHEN + star] = s.totalDays
   s.content.counters[WHERE + star] = at
-  return `Remets « ${PISTES[at].name} » en état d’ici trois jours : cela se saura.`
+  const n = num(s.content.counters[ASKED])
+  count(s, ASKED)
+  return inTurn(ASKS, n).replace('{p}', PISTES[at].name)
 }
 /** Le matin : les pistes réparées à temps font changer d'avis, une star par jour ; les autres oublient. */
 export function tickLooks(s: GameState) {

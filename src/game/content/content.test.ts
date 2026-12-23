@@ -41,6 +41,7 @@ import { PIECE_GEMS, WHOLE, WHOLE_GEMS, WOOD, offerPiece, piecesGot, wholeSeen }
 import { PLACES_AGAIN, VISIT_REST, groundOf, groundWord, placesVisited, visitPlace } from './placesAgain'
 import { DARES, noteDare, rogerSays } from './dares'
 import { LAST_DARES } from './dares3'
+import { MORE_CALLS } from './coach2'
 import { MADE_UP } from './madeUp'
 import { groupWoe } from '../woes'
 import { SECOND_LOOKS, openLook, tickLooks } from './secondLook'
@@ -3862,6 +3863,10 @@ describe('coureur parrainé', () => {
   it('chaque coureur a sa voix, dans le même ordre', () => {
     expect(PRO_VOICES.map((v) => v[0])).toEqual(PROS.map((p) => p.name))
     expect(new Set(PRO_VOICES.flatMap((v) => v.slice(1))).size).toBe(PROS.length * 3)
+    expect(Object.keys(MORE_CALLS)).toEqual(PROS.map((p) => p.name))
+    const calls = Object.values(MORE_CALLS).flatMap((x) => [...x.podium, ...x.miss])
+    expect(new Set([...calls, ...PRO_VOICES.flatMap((v) => v.slice(1))]).size).toBe(PROS.length * 7)
+    for (const x of calls) { expect(x.length, x).toBeLessThanOrEqual(115); expect(x).not.toMatch(/['"%]/) }
   })
   it('l’entraînement aide une course, et moins si on le répète', () => {
     const s = ready()
@@ -3881,8 +3886,9 @@ describe('coureur parrainé', () => {
     expect(lastWord(s)).toBe(v[1])
     phoneCall(s, [PROS[2], ...PROS.filter((_, i) => i !== 2)])
     expect(lastWord(s)).toBe(v[2])
-    phoneCall(s, [...PROS.filter((_, i) => i !== 2), PROS[2]])
-    expect(lastWord(s)).toBe(v[3])
+    const missed = phoneCall(s, [...PROS.filter((_, i) => i !== 2), PROS[2]])!
+    expect(lastWord(s)).toBe(MORE_CALLS['Inès Caron'].miss[0]) // deuxième appel : un autre mot que le premier
+    expect(missed.text).toMatch(/Cette course se jouait/)
     s.content.championship.sponsored = null
     expect(phoneCall(s, PROS)).toBeNull()
     expect(setTraining(s, 'flow')).toBe(false)
