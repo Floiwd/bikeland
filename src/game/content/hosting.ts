@@ -81,6 +81,18 @@ export const HOSTING: Record<string, Hosting> = {
     { ask: 'Sa sœur le guide à la voix. Au départ, il y a beaucoup de bruit.', picks: ['Demander un peu de silence', 'Lui prêter un sifflet', 'Commenter au micro'], yes: 'Là, j’entends sa voix, le vent et le sol. J’ai tout ce qu’il me faut.', no: 'Trop de voix ! J’ai failli tourner à cause d’un marchand de gaufres.' },
     { ask: 'En haut, il te demande comment est la vue.', picks: ['Prendre le temps de la raconter', 'Répondre « très belle »', 'Changer de sujet, par gêne'], yes: 'Tu parles bien des ombres. Ma sœur, elle, oublie toujours les ombres.', no: 'C’est court ! Demande-moi, je te la raconte, moi.' },
   ] },
+  star13: { friend: 'Fatou a ajouté ton parc à sa tournée. Rien à livrer : elle a écrit « pause » sur le bon.', scenes: [
+    { ask: 'Fatou arrive en trombe, un paquet sous le bras. Elle cherche quelqu’un dans la foule.', picks: ['Faire une annonce au micro', 'Lui dire de repasser demain', 'Poser le paquet aux objets trouvés'], yes: 'Trouvé en quarante secondes ! Si tu cherches du travail, le dépôt recrute.', no: 'Demain ? Ce mot n’existe pas dans mon métier.' },
+    { ask: 'Elle garde son gros sac sur le dos, même devant la piste.', picks: ['Lui offrir un casier fermé à clé', 'Lui dire que le sac est moche', 'Porter le sac sans demander'], yes: 'Une clé ! Mon dos te remercie, il avait oublié la position debout.', no: 'Pas touche au sac. Il y a la confiance de douze personnes dedans.' },
+    { ask: 'Elle regarde le plan du parc et fronce les sourcils.', picks: ['Lui demander ce qu’elle changerait', 'Retourner le plan', 'Lui en vendre un plus grand'], yes: 'Ici, une flèche. Là, un détour qui ne sert à rien. De rien, c’est gratuit.', no: 'Le problème n’est pas la taille. Le problème, c’est la flèche.' },
+    { ask: 'Quatorze heures. Elle n’a rien mangé et regarde sa montre.', picks: ['Lui apporter un repas, là où elle est', 'Lui conseiller de manger plus tôt', 'Lui réciter la carte du jour'], yes: 'On m’a livrée ? Moi ? Attends, je m’assois. C’est la première fois.', no: 'Tu as raison. Je note le conseil, et je le livrerai à mon estomac.' },
+  ] },
+  star14: { friend: 'Wassim t’a donné sa première balle de jonglage. Elle est cabossée, elle est tombée dix mille fois.', scenes: [
+    { ask: 'Wassim tombe devant l’accueil, se relève et attend.', picks: ['Applaudir', 'Appeler le secours', 'Faire semblant de n’avoir rien vu'], yes: 'Merci ! Une chute sans public, ce n’est qu’une chute.', no: 'C’était le numéro d’ouverture. On le refera, avec un tambour.' },
+    { ask: 'Un enfant pleure : il est tombé et n’ose plus remonter.', picks: ['Demander à Wassim de tomber avec lui', 'Dire à l’enfant que ce n’est rien', 'Ranger le petit vélo jusqu’à demain'], yes: 'À trois, on tombe ensemble. Un, deux… Tu vois ? Il rit déjà.', no: 'Ce n’est pas rien, une chute. C’est même la moitié du métier.' },
+    { ask: 'Il cherche un endroit pour répéter, loin des vélos.', picks: ['Lui prêter le pré, avec des tapis', 'Lui proposer le toit de la caisse', 'Lui montrer le milieu de la piste'], yes: 'De l’herbe, des tapis, du calme. C’est mieux que l’Olympia.', no: 'Même moi, je trouve ça imprudent. Et j’ai dormi sur un fil.' },
+    { ask: 'Avant de partir, il pose son vieux monocycle devant toi.', picks: ['Essayer, et tomber de bon cœur', 'Demander où est l’autre roue', 'Le mettre à la benne'], yes: 'Deux secondes ! Moi, le premier jour, j’en ai tenu une.', no: 'Il a tout entendu. Je vais devoir lui parler ce soir.' },
+  ] },
 }
 
 const K = 'accueil:'

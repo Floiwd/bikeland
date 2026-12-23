@@ -64,6 +64,16 @@ export const STAR_TALK: Record<string, { hello: string; lines: string[] }> = {
     hello: 'Iñaki ! Et le rire, devant, c’est ma sœur : je suis sa voix, elle suit la pente. Tu marches vite, toi.',
     lines: ['Ne dis rien… Le vélo qui passe a la chaîne sèche. Tu lui diras ?', 'Ma sœur dit « gauche », je tourne à gauche. Une seule fois, elle s’est trompée. J’en parle encore.', 'Ton parc sonne bien. On y rit en haut et on y rit en bas.', 'On me demande si j’ai peur dans le noir. J’ai surtout peur du silence.', 'Décris-moi la vue. Prends ton temps, je compare avec la version de ma sœur.'],
   },
+  // Fatou, coursière : pressée et chaleureuse
+  star13: {
+    hello: 'Fatou, coursière. Je livre à vélo depuis dix ans. Signe ici ! Non, je plaisante. Quoique, signe quand même.',
+    lines: ['En ville, je connais chaque pavé. Ici, je ne connais rien. Quel bonheur.', 'Un colis, c’est quelqu’un qui a pensé à quelqu’un. Je ne fais que le trajet.', 'Je ne suis pas pressée. C’est ma vitesse de repos.', 'J’ai livré un gâteau de mariage à vélo, trois étages. Il en restait trois à l’arrivée.', 'Le meilleur raccourci, c’est de partir tout de suite.'],
+  },
+  // Wassim, équilibriste : drôle, généreux, sait tomber
+  star14: {
+    hello: 'Wassim, équilibriste. J’ai appris sur une roue. La deuxième, je ne sais pas encore à quoi elle sert.',
+    lines: ['Tomber, ça s’apprend. Se relever aussi. Saluer, c’est le plus long.', 'Au cirque, on dit : si tu n’es pas tombé aujourd’hui, tu n’as pas répété.', 'L’équilibre n’existe pas. On tombe un peu à gauche, puis un peu à droite, très vite.', 'Prête-moi ton casque, ton gant et une pomme. Regarde bien la pomme.', 'Mon grand-père marchait sur un fil. Il avait le vertige sur les échelles.'],
+  },
 }
 
 const key = (id: string) => 'star-salut:' + id

@@ -154,6 +154,8 @@ const T: Template[] = [
   // ce qui se joue dans l'onglet Vie
   { id: 't-nour', stars: 5, text: 'Une dame tenait en équilibre sur un caillou. Je suis allé manger. À mon retour, elle y était encore.', when: (s) => !!s.stars.star11, weight: 2 },
   { id: 't-inaki', stars: 5, text: 'Un monsieur aveugle m’a doublé en me disant que ma chaîne était sèche. Elle l’était.', when: (s) => !!s.stars.star12, weight: 2 },
+  { id: 't-fatou', stars: 5, text: 'Une dame m’a doublé avec un colis, puis m’a redoublé avec le reçu. J’ai signé en roulant.', when: (s) => !!s.stars.star13, weight: 2 },
+  { id: 't-wassim', stars: 5, text: 'Un monsieur m’a appris à tomber. Depuis, je tombe mieux que toute ma famille.', when: (s) => !!s.stars.star14, weight: 2 },
   { id: 'v-fete', stars: 5, text: 'Resté pour la fête. Je suis rentré avec un lampion, trois numéros de téléphone et une seule chaussure.', when: (s) => freshParty(s)?.score === 3, weight: 5 },
   { id: 'v-fete-plate', stars: 3, text: 'La fête était calme. J’ai entendu un pissenlit pousser. Bonne nuit de sommeil, en revanche.', when: (s) => freshParty(s)?.score === 0, weight: 5 },
   { id: 'v-pelles', stars: 4, text: 'Tout le monde regarde la montagne avec une pelle à la main. J’en ai pris une, pour ne pas avoir l’air bête.', when: (s) => cluesFound(s) > 0 && !treasureDone(s), weight: 3 },

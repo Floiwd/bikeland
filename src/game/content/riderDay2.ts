@@ -15,6 +15,8 @@ export const STAR_SIGHTED: Record<string, [string, string, string]> = {
   star10: ['Solveig Dahl arrive d’un autre pays. À vélo. Elle cherchait juste de l’eau.', 'Solveig Dahl a une petite cuillère et une carte. Je pars en week-end avec quatre valises.', 'Solveig Dahl trouve la piste « courte et charmante ». J’ai mis une heure.'],
   star11: ['Nour Haddad est debout sur un caillou, à l’arrêt, depuis cinq minutes. Le caillou est ravi.', 'Nour Haddad a écouté ma chaîne. Elle retarde de deux maillons, il paraît.', 'Nour Haddad avance de trois centimètres, avec plus de talent que moi en trois kilomètres.'],
   star12: ['Iñaki Etxeberria descend à l’oreille. Il m’a dit que ma roue arrière se plaignait.', 'Taisez-vous dans le virage, Iñaki Etxeberria écoute la piste. Elle a l’air bavarde.', 'Iñaki Etxeberria m’a reconnu à ma façon de freiner. Je ne sais pas si c’est un compliment.'],
+  star13: ['Fatou Ndiaye m’a doublé en montée, un colis sous le bras. Le colis avait l’air frais, lui.', 'Fatou Ndiaye connaît déjà trois raccourcis. Je viens ici depuis deux ans, j’en connais un faux.', 'J’ai vu Fatou Ndiaye livrer un sandwich au départ de la piste. Il était encore chaud.'],
+  star14: ['Wassim Belkacem est tombé, puis il a salué. J’ai applaudi avant de comprendre.', 'Wassim Belkacem jongle dans la file. Avec nos gants. Le mien est revenu en premier.', 'Wassim Belkacem trouve que deux roues, c’est beaucoup. Il m’en a proposé une.'],
 }
 /** Deux phrases de plus par mois, d'avril à octobre, dans l'ordre de MONTH_TALK. */
 export const MORE_MONTH_TALK: Record<WorldId, [string, string][]> = {

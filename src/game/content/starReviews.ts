@@ -106,6 +106,22 @@ export const VOICES: Record<string, Voice> = {
     meh: [(p) => `${p}, c’est très calme. J’ai entendu une mouche réfléchir. Elle aussi attendait quelque chose.`, () => 'Bel endroit, belles voix, bon café. La piste, elle, n’a encore rien dit.'],
     combo: [(p, c) => `L’enchaînement “${c}” sur ${p} : trois notes, un silence, et le ventre qui remonte. On recommence ?`],
   },
+  // Fatou, coursière : pressée, précise, toujours un colis
+  star13: {
+    worn: [(p) => `${p} : mon colis est arrivé en trois morceaux. C’était un ballon.`, () => 'Trop de trous. J’ai livré mes dents avant le paquet. Un coup de râteau, et je remets une étoile.'],
+    great: [(p) => `${p}, je l’ai prise en livraison. J’ai fait demi-tour en bas et j’ai tout rapporté, pour recommencer.`, (p) => `Sur ${p}, pour la première fois en dix ans, je n’ai pas regardé l’heure.`],
+    good: [(p) => `${p}, ça file, c’est direct, on ne se perd pas. Il manque la petite folie qu’on raconte au dépôt.`, (p) => `Bon itinéraire, ${p}. J’accepterais même une livraison le lundi.`],
+    meh: [(p) => `${p}, je l’ai descendue en répondant au téléphone. Ce n’est pas un compliment.`, () => 'Livré en avance, sans un frisson. Mettez-moi des bosses, je tiendrai mieux mes sacs.'],
+    combo: [(p, c) => `L’enchaînement “${c}”, sur ${p} : j’ai crié si fort qu’un client a ouvert sa fenêtre.`],
+  },
+  // Wassim, équilibriste de cirque : sait tomber, aime saluer
+  star14: {
+    worn: [(p) => `Sur ${p}, je suis tombé quatre fois. D’habitude, je choisis où.`, () => 'Un trou, un numéro. Deux trous, un spectacle. Ici, on a trop de matière.'],
+    great: [(p) => `${p}, c’est un chapiteau sans toile. J’ai applaudi la piste, elle a rougi de poussière.`, (p) => `J’ai fait ${p} sans une seule blague. Demandez à ma troupe, ils sont inquiets.`],
+    good: [(p) => `${p}, joli numéro, bien répété. Il lui faut un final, avec un roulement de tambour.`, (p) => `J’ai tenu debout du haut en bas sur ${p}. C’est rare. J’en veux plus à raconter.`],
+    meh: [(p) => `${p}, je l’ai faite en jonglant. J’ai eu le temps de compter les balles.`, () => 'Bonne scène, bon public. On attend juste le premier numéro.'],
+    combo: [(p, c) => `L’enchaînement “${c}” sur ${p}, je l’ai réussi sur deux roues. Sur une seule, il me faut huit jours.`],
+  },
 }
 
 export function starReview(s: GameState, star: string, rnd: () => number = Math.random): { text: string; good: boolean } {

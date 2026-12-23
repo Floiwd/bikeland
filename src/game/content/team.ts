@@ -17,6 +17,8 @@ export const TEAM: Record<string, TeamRider> = {
   star10: r(88, 66, 86, 'ne commence à s’échauffer qu’après l’arrivée', 'C’est déjà fini ? Je refais un tour.', 'Je me suis arrêtée regarder un aigle. Cela valait la deuxième place.'),
   star11: r(64, 72, 91, 'avance au millimètre, et le millimètre avance bien', 'J’ai lâché les freins au dernier virage. Ne le dites pas à mes clients.', 'Trois centièmes. Dans mon métier, on appelle ça un gouffre.'),
   star12: r(85, 62, 80, 'écoute la piste, avec sa sœur Maialen devant', 'Maialen, tu peux arrêter la clochette. On a gagné. MAIALEN !', 'J’ai entendu le premier passer la ligne. Il soufflait comme un bœuf, tout va bien.'),
+  star13: r(90, 70, 78, 'part à l’heure, arrive en avance', 'Livré ! Il me faut juste une signature, ici, sur la coupe.', 'Deuxième. Il y avait un feu rouge ? Non ? Alors je n’ai pas d’excuse.'),
+  star14: r(72, 84, 88, 'tient debout sur tout, surtout sur le reste', 'Mesdames, messieurs, deux roues, sans filet !', 'J’ai salué un peu tôt. C’est le métier.'),
 }
 type WithStories = { content: { stories: Record<string, number> } }
 export interface TeamPro { id: string; name: string; from: string; note: string; skill: Record<Style, number> }

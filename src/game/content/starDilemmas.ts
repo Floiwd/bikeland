@@ -100,4 +100,20 @@ export const STAR_DILEMMAS: Dilemma[] = [
       { label: 'Former dix guides pour toujours', cost: 0.2, text: 'Dix clochettes, dix guides, et des riders malvoyants qui viennent de toute l’Europe. Maialen a pris goût aux jours de congé.', out: { rep: 9, demand: [16, 7] } },
     ],
   }),
+  back('star13', {
+    title: 'Le colis sans adresse',
+    text: 'Fatou garde un paquet depuis trois ans. Pas de nom, pas d’adresse, et l’étiquette dit seulement : « Pour l’endroit où l’on rit le plus. » Elle le pose sur ton comptoir.',
+    choices: [
+      { label: 'L’ouvrir avec tout le parc', text: 'Trois cents cartes postales vierges, et un mot : « Écrivez à quelqu’un. » Tout le monde a écrit. Fatou a tout livré, en onze jours.', out: { rep: 6, sat: [5, 5] } },
+      { label: 'Créer la tournée des cartes', cost: 0.2, text: 'Une boîte jaune en haut de chaque piste, une carte offerte à chaque rider. La ville reçoit de la poussière et de bonnes nouvelles. Elle vient voir d’où cela tombe.', out: { demand: [24, 7], rep: 5 } },
+    ],
+  }),
+  back('star14', {
+    title: 'La troupe cherche un toit',
+    text: 'Le chapiteau de Wassim part en réparation pour deux semaines. Dix-neuf artistes, une fanfare et un tigre en peluche de deux mètres attendent sur le parking.',
+    choices: [
+      { label: 'Leur prêter le pré', cost: 0.18, text: 'Un spectacle chaque soir. Le tigre a fait la queue à la navette, avec un forfait. Au départ de la troupe, il est resté. Il garde la caisse.', out: { demand: [26, 6], rep: 5 } },
+      { label: 'Échanger le pré contre des cours', text: 'Le matin, dix-neuf artistes apprennent aux riders à tomber. Les secouristes ont ressorti le jeu de cartes.', out: { sat: [7, 6], rep: 3 } },
+    ],
+  }),
 ]
