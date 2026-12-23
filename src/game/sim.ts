@@ -627,7 +627,7 @@ function finishVisit(s: GameState, r: Rider) {
       s.gems += perk.gems ?? 0
     } else s.reputation = Math.max(0, s.reputation - 2)
     const extra = rev.good ? [perk.boost ? `Affluence en hausse ${perk.boost} jour${perk.boost > 1 ? 's' : ''}` : '', perk.gems ? `+${perk.gems} gemmes` : '', `+${perk.rep} réputation`].filter(Boolean).join(', ') : 'Réputation −2'
-    s.news.push({ title: inTurn(STAR_SAYS, s.totalDays).replace('{x}', starDef(r.star).name), text: `« ${rev.text} » ${extra}.`, img: 'portraits/' + r.star })
+    s.news.push({ title: inTurn(STAR_SAYS, Object.values(s.stars).reduce((n, x) => n + x.visits, 0)).replace('{x}', starDef(r.star).name), text: `« ${rev.text} » ${extra}.`, img: 'portraits/' + r.star })
   }
   const sat = Math.max(0, Math.min(100, r.sat))
   s.reputation = s.reputation * 0.95 + sat * 0.05

@@ -1292,6 +1292,18 @@ describe('avis des stars et visiteurs mémorables', () => {
     }
     expect(told.size).toBe(names.length)
   })
+  it('les stars se partagent les pistes, et chacune fait le tour de ses phrases', () => {
+    const s = newGame(), open = ['myrtilles', 'lac'], told: Record<string, number> = {}, said: string[] = []
+    for (const id of open) { s.pistes[id].open = true; s.pistes[id].cond = 100; s.pistes[id].slots = ['bosses', 'table', 'virage', 'bosses'] }
+    for (let i = 0; i < 24; i++) {
+      const id = STARS[i % STARS.length].id, { text } = starReview(s, id, () => 1)
+      for (const p of PISTES) if (text.includes(p.name)) told[p.id] = (told[p.id] ?? 0) + 1
+      said.push(text)
+      s.stars[id] = { visits: Math.floor(i / STARS.length) + 1, review: text, day: i }
+    }
+    for (const id of open) expect(told[id], id).toBeGreaterThan(24 / open.length / 2)
+    expect(new Set(said).size).toBe(said.length)
+  })
   it('un cap de visiteurs est fêté une seule fois, sans rattrapage en rafale', () => {
     const s = newGame()
     s.stats.riders = 12000
