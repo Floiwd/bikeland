@@ -1,3 +1,4 @@
+import { MORE_RETURNS } from './starReturns2'
 import type { GameState } from '../state'
 
 /**
@@ -57,5 +58,5 @@ export const STAR_RETURNS: Record<string, { arrive: [string, string, string]; ag
 const at = <T,>(list: T[], n: number) => list[Math.abs(n) % list.length]
 const seen = (s: GameState, id: string) => { const v = s.stars[id]?.visits; return Number.isFinite(v) ? Math.floor(v) : 0 }
 /** Rien à la première visite : l'annonce présente alors la star et son métier. */
-export const starArrives = (s: GameState, id: string) => (seen(s, id) > 0 ? at(STAR_RETURNS[id].arrive, seen(s, id) - 1) : null)
-export const starAgain = (s: GameState, id: string) => at(STAR_RETURNS[id].again, seen(s, id) - 1)
+export const starArrives = (s: GameState, id: string) => (seen(s, id) > 0 ? at([...STAR_RETURNS[id].arrive, ...MORE_RETURNS[id].arrive], seen(s, id) - 1) : null)
+export const starAgain = (s: GameState, id: string) => at([...STAR_RETURNS[id].again, ...MORE_RETURNS[id].again], seen(s, id) - 1)

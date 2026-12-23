@@ -162,6 +162,7 @@ import { MORE_MONTH_TALK, STAR_SIGHTED } from './riderDay2'
 import { LOYAL_WORDS } from './loyalWords'
 import { MORE_LOYAL } from './loyalWords2'
 import { STAR_RETURNS, starAgain, starArrives } from './starReturns'
+import { MORE_RETURNS } from './starReturns2'
 import { CROWNS, crownAhead, crownWords } from './crowns'
 import { TIP_MAX, TIP_WORDS, tip, tipWords } from './tips'
 import { DUOS, DUO_GEMS, crossPaths, duoSeen } from './duos'
@@ -183,6 +184,7 @@ import { ELSEWHERE, FIRST_DAYS, FIRST_MOMENTS, NEW_PARK, firstDays } from './fir
 import { STAMPS, WISHES } from '../../ui/content/cardWords'
 import { REPLIES, REPLY_GEMS, canReply, replied, sendReply } from './smallads'
 import { CLUES_OF, clueFor } from './clues'
+import { MORE_CLUES } from './clues2'
 import { VOWS, VOWS_A_YEAR, VOW_DAYS, VOW_GEMS, activeVow, checkVow, inviteVow, takeVow, vowChoices, vowCount, vowYear } from './vows'
 import { PORTRAITS, RETRO_FROM_DAY, RETRO_GEMS, closeRetro, inviteRetro, retro, retroSeen, retroYear } from './retro'
 import { STAR_COMBOS } from './starCombos'
@@ -4178,6 +4180,13 @@ describe('objets posés au bord des pistes', () => {
     for (const w of ['alpes', 'canyon', 'ile']) expect(SURPRISES.filter((x) => x.world === w), w).toHaveLength(4)
     for (const x of SURPRISES) expect(files.has(`/public/art/surprises/${x.id}.png`), x.id).toBe(true)
   })
+  it('une fois tout trouvé, chaque objet revient à son tour, jamais deux fois en un mois', () => {
+    const s = newGame()
+    s.xp = 9000; s.time = SURPRISE_HOUR; s.totalDays = 101
+    for (const x of HERE) s.content.counters['surprise:' + x.id] = 1
+    const ids = HERE.map(() => { const id = surprise(s)!.item.id; s.totalDays += 2; return id })
+    expect(new Set(ids).size).toBe(HERE.length)
+  })
   it('tout est trouvé : douze étiquettes dans l’ordre, puis on repose les objets soi-même', () => {
     const s = newGame()
     s.xp = 9000
@@ -5522,11 +5531,11 @@ describe('les modes d’emploi se taisent', () => {
     s.content.counters['conseil:photo'] = NaN
     expect(tip(s, 'photo')).toBe(true)
   })
-  it('chaque objet a ses deux annonces, qui ne le nomment pas', () => {
-    expect(Object.keys(CLUES_OF).sort()).toEqual(SURPRISES.map((x) => x.id).sort())
-    const all = Object.values(CLUES_OF).flat()
+  it('chaque objet a ses quatre annonces, qui ne le nomment pas', () => {
+    for (const book of [CLUES_OF, MORE_CLUES]) expect(Object.keys(book).sort()).toEqual(SURPRISES.map((x) => x.id).sort())
+    const all = [...Object.values(CLUES_OF), ...Object.values(MORE_CLUES)].flat()
     expect(new Set(all.map((c) => c[0])).size).toBe(all.length)
-    for (const x of SURPRISES) for (const [title, text] of CLUES_OF[x.id]) {
+    for (const x of SURPRISES) for (const [title, text] of [...CLUES_OF[x.id], ...MORE_CLUES[x.id]]) {
       expect(title.length, title).toBeLessThanOrEqual(45)
       expect(text.length, text).toBeLessThanOrEqual(150)
       expect(text).toContain('« {x} »')
@@ -5534,7 +5543,7 @@ describe('les modes d’emploi se taisent', () => {
       expect((title + ' ' + text).toLowerCase(), title).not.toContain(x.name.toLowerCase().replace(/très gros(se)? /, '').split(' ')[1])
       if (!x.world) expect(title + text, title).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte|sommet/i)
     }
-    expect([0, 1, 2, 3].map((n) => clueFor('piano', n, 'Test')?.title)).toEqual([CLUES_OF.piano[0][0], CLUES_OF.piano[1][0], undefined, CLUES_OF.piano[0][0]])
+    expect([0, 1, 2, 3, 4, 5, 6].map((n) => clueFor('piano', n, 'Test')?.title)).toEqual([CLUES_OF.piano[0][0], CLUES_OF.piano[1][0], undefined, MORE_CLUES.piano[0][0], MORE_CLUES.piano[1][0], undefined, CLUES_OF.piano[0][0]])
   })
   it('l’objet trouvé et la légende varient ensuite', () => {
     for (const t of SPOTTED) { expect(t).toContain('« {x} »'); expect(t.length, t).toBeLessThanOrEqual(110) }
@@ -5564,18 +5573,18 @@ describe('le mot des groupes fidèles', () => {
 })
 
 describe('le retour des stars', () => {
-  it('chaque star a ses trois arrivées et ses trois retrouvailles', () => {
-    expect(Object.keys(STAR_RETURNS).sort()).toEqual(STARS.map((x) => x.id).sort())
-    const all = Object.values(STAR_RETURNS).flatMap((r) => [...r.arrive, ...r.again])
+  it('chaque star a ses six arrivées et ses six retrouvailles', () => {
+    for (const book of [STAR_RETURNS, MORE_RETURNS]) expect(Object.keys(book).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const all = [...Object.values(STAR_RETURNS), ...Object.values(MORE_RETURNS)].flatMap((r) => [...r.arrive, ...r.again])
     expect(new Set(all).size).toBe(all.length)
-    for (const t of all) expect(t.length, t).toBeLessThanOrEqual(115)
-    for (const x of STARS) for (const t of STAR_RETURNS[x.id].arrive) expect(t, t).toContain(x.name.split(' ')[0])
+    for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(115); expect(t).not.toMatch(/['"]/) }
+    for (const x of STARS) for (const t of [...STAR_RETURNS[x.id].arrive, ...MORE_RETURNS[x.id].arrive]) expect(t, t).toContain(x.name.split(' ')[0])
   })
   it('présentation la première fois, puis une arrivée différente à chaque visite', () => {
     const s = newGame()
     expect(starArrives(s, 'star4')).toBeNull()
-    const said = [1, 2, 3].map((visits) => { s.stars.star4 = { visits }; return starArrives(s, 'star4') + starAgain(s, 'star4') })
-    expect(new Set(said).size).toBe(3)
+    const said = [1, 2, 3, 4, 5, 6].map((visits) => { s.stars.star4 = { visits }; return starArrives(s, 'star4') + starAgain(s, 'star4') })
+    expect(new Set(said).size).toBe(6)
     s.stars.star4 = { visits: NaN }
     expect(starAgain(s, 'star4')).toBeTruthy()
   })
