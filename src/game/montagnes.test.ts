@@ -49,6 +49,16 @@ async function load(world: string) {
 
 describe('autres montagnes : tout est faisable', () => {
   for (const world of ['canyon', 'ile'] as const) {
+    it(`${world} : les stars se présentent à la mode du pays`, async () => {
+      const { parks: [s] } = await load(world)
+      const { meetStar, starWords } = await import('./content/starTalk')
+      const { STAR_HERE } = await import('./content/starHere')
+      for (const [id, h] of Object.entries(STAR_HERE[world])) {
+        s.stars[id] = { visits: 1 }
+        expect(meetStar(s, id)).toEqual({ again: false, text: h.hello })
+        expect(starWords(s, id)).toEqual(expect.arrayContaining(h.lines))
+      }
+    })
     it(`${world} : histoires des stars et chroniques`, async () => {
       const { parks, settle, rounds } = await load(world)
       const { STORIES } = await import('./content/stories')

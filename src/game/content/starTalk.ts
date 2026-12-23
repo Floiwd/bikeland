@@ -1,4 +1,6 @@
+import { WORLD_ID } from '../data'
 import type { GameState } from '../state'
+import { starHere } from './starHere'
 import { starAgain } from './starReturns'
 import { aboutFriends } from './starFriends'
 
@@ -85,13 +87,12 @@ export function meetStar(s: GameState, id: string): { text: string; again: boole
   const again = Number.isFinite(last)
   c[key(id)] = s.totalDays + 1
   s.gems += STAR_GEMS
-  const talk = STAR_TALK[id]
-  return { again, text: again ? starAgain(s, id) : talk.hello }
+  return { again, text: again ? starAgain(s, id) : (starHere(WORLD_ID, id) ?? STAR_TALK[id]).hello }
 }
 export const starsMet = (s: GameState) => Object.keys(STAR_TALK).filter((id) => Number.isFinite(s.content.counters[key(id)])).length
-/** Ses mots du jour : une phrase à elle, une sur une autre star déjà reçue, et ainsi de suite. Chaque visite commence plus loin. */
+/** Ses mots du jour, en commençant par le pays quand on est loin des Alpes : une phrase à elle, une sur une autre star déjà reçue, et ainsi de suite. Chaque visite commence plus loin. */
 export function starWords(s: GameState, id: string): string[] {
-  const own = STAR_TALK[id].lines, friends = aboutFriends(s, id), visits = s.stars[id]?.visits
+  const own = [...(starHere(WORLD_ID, id)?.lines ?? []), ...STAR_TALK[id].lines], friends = aboutFriends(s, id), visits = s.stars[id]?.visits
   const all = own.flatMap((l, i) => (friends[i] ? [l, friends[i]] : [l]))
   const at = Number.isFinite(visits) ? (Math.max(0, Math.floor(visits!) - 1) * 2) % all.length : 0
   return [...all.slice(at), ...all.slice(0, at)]
