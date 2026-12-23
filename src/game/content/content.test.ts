@@ -41,6 +41,8 @@ import { PIECE_GEMS, WHOLE, WHOLE_GEMS, WOOD, offerPiece, piecesGot, wholeSeen }
 import { PLACES_AGAIN, VISIT_REST, groundOf, groundWord, placesVisited, visitPlace } from './placesAgain'
 import { DARES, noteDare, rogerSays } from './dares'
 import { LAST_DARES } from './dares3'
+import { MADE_UP } from './madeUp'
+import { groupWoe } from '../woes'
 import { SECOND_LOOKS, openLook, tickLooks } from './secondLook'
 import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
@@ -260,7 +262,7 @@ import { ADS, ANGLES, SAGA, TIPS, article, toldByPaper, weekStory, writeGazette 
 import { MORE_SAGA, MORE_UNES } from './gazette3'
 import { LOCAL_UNES, STORY_UNES } from './gazette4'
 import { LEGEND_IMGS, LEGENDS, LEGEND_GEMS, legendKnown, legendNext, teaser, tellLegends } from './legends'
-import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
+import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, MADE_UP_REP, groupLetter, happyVisits, mailbox } from './letters'
 import { GROUPS } from '../bookings'
 import { riderAt, riderThought, thoughtsOf } from './thoughts'
 import { ELEMENT_LORE, SOUVENIR_LORE } from './lore'
@@ -1467,12 +1469,21 @@ describe('courrier des groupes', () => {
     }
     expect(mailbox(newGame()).filter((x) => x.group.world).map((x) => x.group.id)).toEqual(['guides'])
   })
+  it('un groupe déçu dit son premier reproche, et chaque groupe sait se réconcilier', () => {
+    expect(Object.keys(MADE_UP).sort()).toEqual(Object.keys(LETTERS).sort())
+    for (const t of Object.values(MADE_UP)) { expect(t.length, t).toBeLessThanOrEqual(115); expect(t).not.toMatch(/['"%]/) }
+    expect(groupWoe({ meteo: 3, 'file:caisse': 12 })).toBe(` Premier reproche : trop d’attente, ${BUILDINGS.caisse.name}. Ajoute des guichets.`)
+    expect([groupWoe(undefined), groupWoe({}), groupWoe({ inconnu: 4 }), groupWoe({ prix: null as unknown as number })]).toEqual(['', '', '', ''])
+  })
   it('un groupe devient fidèle une seule fois, et une visite ratée ne compte pas', () => {
     const s = newGame()
     const gems = s.gems
     expect(groupLetter(s, 'club', false)).toContain(LETTERS.club.bad)
     expect(happyVisits(s, 'club')).toBe(0)
-    for (let i = 0; i < LOYAL_VISITS; i++) expect(groupLetter(s, 'club', true)).toContain(LETTERS.club.good[i])
+    // après une déception, le premier mot est celui de la réconciliation
+    const rep = s.reputation = 50
+    for (let i = 0; i < LOYAL_VISITS; i++) expect(groupLetter(s, 'club', true)).toContain(i ? LETTERS.club.good[i] : MADE_UP.club)
+    expect(s.reputation).toBe(rep + MADE_UP_REP)
     expect(groupLetter(s, 'club', true)).toContain(LOYAL_WORDS.club.back[0])
     expect(s.gems).toBe(gems + LOYAL_GEMS)
     expect(s.content.journal.filter((j) => j.title.startsWith('Groupe fidèle'))).toHaveLength(1)
