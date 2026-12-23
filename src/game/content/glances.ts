@@ -1,5 +1,6 @@
 // Ce que l'on voit en touchant un aménagement de piste ou le parking : une petite scène, jamais deux fois la même de suite.
 import { WORLD_ID, elementById, type WorldId } from '../data'
+import { GLANCES_HERE } from './glancesHere'
 
 export const ELEMENT_GLANCES: Record<string, string[]> = {
   virage: ['Quelqu’un le reprend. Il dit que c’est pour vérifier.', 'La trace est nette, sauf une qui sort tout droit.'],
@@ -52,6 +53,6 @@ const next = (key: string, list: string[]) => list[(turns[key] = (turns[key] ?? 
 
 export const parkingGlance = () => next('parking', PARKED)
 export function elementGlance(id: string): string {
-  const el = elementById(id), list = ELEMENT_GLANCES[id]
-  return `${el.name}, +${el.fun} de fun.${list ? ' ' + next(id, list) : ''}`
+  const el = elementById(id), list = [...(ELEMENT_GLANCES[id] ?? []), GLANCES_HERE[WORLD_ID][id]].filter(Boolean)
+  return `${el.name}, +${el.fun} de fun.${list.length ? ' ' + next(id, list) : ''}`
 }
