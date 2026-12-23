@@ -296,6 +296,7 @@ import { STAR_WORDS } from './starWordsHere'
 import { scenesHere } from './hostingHere'
 import { FIRST_LONG, closeness } from './dilemmas'
 import { STAFF_WORDS } from './staffWordsHere'
+import { TRAIL_WORDS } from './trailWordsHere'
 import { MORE_BUILDING_DILEMMAS } from './buildingDilemmas2'
 import { BUILDING_WORDS } from './buildingWordsHere'
 import { BUILDING_DILEMMAS } from './buildingDilemmas'
@@ -6266,9 +6267,10 @@ describe('les scènes au décor de chaque montagne', () => {
     const visits = [...GROUP_DILEMMAS.filter((d) => !d.world), ...MARGAUX_DILEMMAS].map((d) => d.id).filter((id) => !WORDS_HERE.ile[id])
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(GROUP_WORDS[w]).sort()).toEqual([...visits, 'exploit-treve'].sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(BUILDING_WORDS[w]).sort()).toEqual([...BUILDING_DILEMMAS, ...MORE_BUILDING_DILEMMAS].map((d) => d.id).sort())
+    for (const w of ['canyon', 'ile'] as const) expect(Object.keys(TRAIL_WORDS[w]).sort()).toEqual(TRAIL_DILEMMAS.filter((d) => !d.world).map((d) => d.id).sort())
     for (const w of ['canyon', 'ile'] as const) expect(Object.keys(STAFF_WORDS[w]).sort()).toEqual(STAFF_DILEMMAS.map((d) => d.id).sort())
     const told = new Set<string>()
-    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w], ...GROUP_WORDS[w], ...BUILDING_WORDS[w] })) {
+    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries({ ...WORDS_HERE[w], ...STAR_WORDS[w], ...STAFF_WORDS[w], ...GROUP_WORDS[w], ...BUILDING_WORDS[w], ...TRAIL_WORDS[w] })) {
       const d = dilemmaById(id)!, here = toldHere(d, w)
       expect(toldHere(d, 'alpes')).toBe(d)
       expect(x.ends?.length ?? d.choices.length, id).toBe(d.choices.length)

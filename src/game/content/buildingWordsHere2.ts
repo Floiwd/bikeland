@@ -92,7 +92,7 @@ export const MORE_TOLD: Record<Exclude<WorldId, 'alpes'>, Record<string, ToldAll
       ['« Occupé »', 'On se l’arrache. On te le tend à signer par-dessus, par-dessous et une fois par la fenêtre.'],
       ['« Poèmes de pleine pente »', 'Un critique y entend « l’appel du large ». Il n’en est pas loin.']],
     'hotel-ronfleur': ['La corne de brume de la chambre 7', 'Cette nuit, deux bateaux ont répondu à la chambre 7. Son occupant a dormi comme un ange. Il a demandé s’il y avait du brouillard, et s’il pouvait rester jusqu’à samedi.',
-      ['Poser des bouchons sur chaque oreiller', '« Avec les excuses du phare. » Il n’y a pas de phare. Tout le monde a compris.'],
+      ['Poser des bouchons sur chaque oreiller', '« Avec les excuses du phare. » Le gardien du phare a protesté, puis il a demandé une paire.'],
       ['Aller le voir avant le petit déjeuner', 'Il ne le savait pas, il en rit encore. Il a pris la chambre côté mer. Le port est très rassuré.', 'Il a pris le premier bateau. On s’est ennuyé, la nuit suivante, dans le calme.'],
       ['Laisser les bateaux répondre', 'Le matin, douze riders dormaient debout, la tartine à la main. Au port, on se plaint aussi.']],
     'telesiege-demande': ['Seize heures, entre deux nuages', 'Un rider voudrait que le télésiège s’arrête deux minutes à seize heures. Il a une bague dans son gant et un œil sur le ciel. On annonce la pluie à seize heures cinq.',
