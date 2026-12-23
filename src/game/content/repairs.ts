@@ -7,6 +7,7 @@ import { worth } from './crafts'
 import { AID_WORDS, WOUNDS } from './firstAid'
 import { learn } from './notebooks'
 import { keepNote } from './played'
+import { drawDay } from './returning'
 import { count } from './state'
 export { bikesFixed }
 
@@ -75,13 +76,12 @@ const BENCHES: Record<BenchId, { list: Fault[]; words: string[][]; day: string; 
   secours: { list: WOUNDS, words: AID_WORDS, day: 'secours-jour', perfect: 'secours-parfait' },
 }
 export const casesOf = (id: BenchId) => BENCHES[id].list
-const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 export const repairsOpen = (s: GameState, id: BenchId = 'atelier') => isBuilt(s, id)
 export const repairsDone = (s: GameState, id: BenchId = 'atelier') => s.content.counters[BENCHES[id].day] === s.totalDays
 export interface Bike { fault: Fault; options: string[]; right: number }
 /** Les trois cas du jour : toute la liste passe avant qu'un cas revienne, et la bonne réponse change de place. */
 export function bikes(s: GameState, id: BenchId = 'atelier', hard = false): Bike[] {
-  const { list } = BENCHES[id], day = today(s), from = day * BIKES_A_DAY
+  const { list } = BENCHES[id], day = drawDay(s), from = day * BIKES_A_DAY
   return Array.from({ length: BIKES_A_DAY }, (_, i) => {
     const n = (from + i) % list.length, fault = list[n], turn = (n * 2 + Math.floor((from + i) / list.length) + day) % 3
     if (hard && CLOSE_CALLS[fault.id]) { // version corsée : deux pannes voisines, et une réponse de plus
@@ -102,5 +102,5 @@ export function finishRepairs(s: GameState, run: Bike[], picks: number[], id: Be
   keepNote(s, id, good)
   if (good === BIKES_A_DAY) count(s, perfect)
   s.gems += gems
-  return { good, gems, learnt, text: words[good][today(s) % words[good].length] }
+  return { good, gems, learnt, text: words[good][drawDay(s) % words[good].length] }
 }

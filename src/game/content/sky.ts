@@ -4,6 +4,7 @@
 import { WORLD_ID, type WorldId } from '../data'
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
+import { HEAD_START } from './returning'
 
 export type Star = [ra: number, dec: number, mag: number]
 /** `links` : les traits de la figure ; `hint` : comment la reconnaître ; `tale` : ce qu'Aïssatou raconte une fois trouvée. */
@@ -68,7 +69,7 @@ export const skyCount = (s: GameState) => SKY.filter((c) => skyFound(s, c.id)).l
 /** La constellation de la séance : la première encore inconnue, puis chacune son tour. */
 export const tonight = (s: GameState) => SKY.find((c) => !skyFound(s, c.id)) ?? SKY[Math.floor(today(s) / SKY_REST) % SKY.length]
 
-const dice = (n: number) => { const x = Math.sin(n * 78.233 + 1.7) * 43758.5453; return x - Math.floor(x) }
+const dice = (n: number) => { const x = Math.sin((n + HEAD_START * 500) * 78.233 + 1.7) * 43758.5453; return x - Math.floor(x) }
 export interface Dot { x: number; y: number; mag: number; at: number } // at : rang dans la figure, ou -1 pour une étoile de passage
 /** Le ciel de la séance : la figure, tournée, et des étoiles de passage qui ne la touchent pas. */
 export function skyDots(c: Constellation, day: number): Dot[] {

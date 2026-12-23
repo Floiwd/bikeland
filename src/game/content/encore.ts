@@ -3,6 +3,7 @@
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { openLodge } from './lodge'
+import { HEAD_START } from './returning'
 
 export type Instrument = 'accordeon' | 'flute' | 'harmonica' | 'ukulele'
 export const BAND: { id: Instrument; name: string }[] = [
@@ -13,7 +14,7 @@ export const ROUNDS = 6 // la dernière en compte huit
 export const PARDON = 1
 export const ENCORE_REST = 3 // jours entre deux concerts
 
-const dice = (n: number) => { const x = Math.sin(n * 91.177 + 4.3) * 24634.6345; return x - Math.floor(x) }
+const dice = (n: number) => { const x = Math.sin((n + HEAD_START * 500) * 91.177 + 4.3) * 24634.6345; return x - Math.floor(x) }
 /** Le morceau du jour : jamais trois fois le même instrument de suite, et les quatre jouent. */
 export function song(day: number): number[] {
   for (let n = 0; ; n++) {

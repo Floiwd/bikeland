@@ -115,7 +115,7 @@ function finish(s: GameState, d: Duel) {
   }
   count(s, won ? 'duel:gagnes' : 'duel:perdus')
   const n = won ? duelWins(s) : duelLosses(s)
-  const text = won ? DUEL_WON[Math.min(n, DUEL_WON.length) - 1] : DUEL_LOST[(n - 1) % DUEL_LOST.length]
+  const text = won ? DUEL_WON[Math.min(n, DUEL_WON.length) - 1] : inTurn(DUEL_LOST, n - 1)
   const last = won && n >= DUEL_WINS
   const gems = won ? (last ? DUEL_FINAL_GEMS : DUEL_GEMS) : 0
   s.gems += gems

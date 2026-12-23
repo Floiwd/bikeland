@@ -5,6 +5,7 @@ import type { GameState } from '../state'
 import { worth } from './crafts'
 import { datesPlaced } from './datesPlaced'
 import { keepNote } from './played'
+import { drawDay } from './returning'
 import { count } from './state'
 export { datesPlaced }
 
@@ -48,19 +49,18 @@ export const DATE_GEMS = [0, 0, 1, 3]
 /** Écart minimal entre deux dates d'une même frise : on demande de comprendre l'ordre, pas de réciter. */
 export const APART = 4
 const DAY = 'frise-jour'
-const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 export const timelineOpen = (s: GameState) => isBuilt(s, 'musee')
 export const timelineDone = (s: GameState) => s.content.counters[DAY] === s.totalDays
 const CLOSE = [[2, 0, 4, 1], [3, 5, 1, 2], [1, 3, 0, 5], [4, 2, 3, 0], [0, 4, 5, 3]]
 /** La carte déjà posée, puis les trois à ranger. */
 export function facts(s: GameState, hard = false): Fact[] {
   if (hard) { // six dates qui se suivent, dont quatre tirées dans le désordre
-    const from = (today(s) * 5) % (FACTS.length - 5)
-    return CLOSE[today(s) % CLOSE.length].map((k) => FACTS[from + k])
+    const from = (drawDay(s) * 5) % (FACTS.length - 5)
+    return CLOSE[drawDay(s) % CLOSE.length].map((k) => FACTS[from + k])
   }
   const out: Fact[] = []
   for (let k = 0; out.length < CARDS_A_DAY + 1; k++) {
-    const f = FACTS[(today(s) * 5 + k * 7) % FACTS.length]
+    const f = FACTS[(drawDay(s) * 5 + k * 7) % FACTS.length]
     if (out.every((x) => Math.abs(x.year - f.year) >= APART)) out.push(f)
   }
   return out
@@ -82,5 +82,5 @@ export function finishTimeline(s: GameState, run: Fact[], picks: number[], hard 
   keepNote(s, 'musee', good)
   if (good === CARDS_A_DAY) count(s, 'frise-parfaite')
   s.gems += gems
-  return { good, gems, text: LABELS[good][today(s) % LABELS[good].length] }
+  return { good, gems, text: LABELS[good][drawDay(s) % LABELS[good].length] }
 }

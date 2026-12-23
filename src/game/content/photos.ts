@@ -5,6 +5,7 @@ import type { GameState } from '../state'
 import { worth } from './crafts'
 import { photosTaken } from './photosTaken'
 import { keepNote } from './played'
+import { drawDay } from './returning'
 import { count } from './state'
 export { photosTaken }
 
@@ -239,7 +240,6 @@ export function photoBack(s: GameState, shot: Shot): string {
   return `La demande : « ${shot.subject.say} » ${d <= 3 ? 'Au dos, une étoile au crayon. Irma n’en donne pas souvent.' : d <= 6 ? 'Au dos : « Bien vu. Encore un petit pas de côté, un jour. »' : 'Au dos : « Bonne photo. Le sujet penche vers la sortie, repasse me voir. »'}`
 }
 
-const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 const DAY = 'cliche-jour'
 export const photosOpen = (s: GameState) => isBuilt(s, 'photo')
 export const photosDone = (s: GameState) => s.content.counters[DAY] === s.totalDays
@@ -247,7 +247,7 @@ export const photosDone = (s: GameState) => s.content.counters[DAY] === s.totalD
 export function shots(s: GameState): Shot[] {
   const list = SCENES[WORLD_ID]
   return Array.from({ length: SHOTS_A_DAY }, (_, k) => {
-    const n = today(s) * SHOTS_A_DAY + k, scene = list[n % list.length]
+    const n = drawDay(s) * SHOTS_A_DAY + k, scene = list[n % list.length]
     return { scene, subject: scene.subjects[Math.floor(n / list.length) % 3] }
   })
 }
@@ -266,5 +266,5 @@ export function finishPhotos(s: GameState, run: Shot[], taken: Point[], hard = f
   run.forEach((r, i) => { if (framed(r, taken[i])) keepPhoto(s, r, taken[i]) })
   if (good === SHOTS_A_DAY) count(s, 'cliches-parfaits')
   s.gems += gems
-  return { good, gems, text: PRINTS[good][today(s) % PRINTS[good].length] }
+  return { good, gems, text: PRINTS[good][drawDay(s) % PRINTS[good].length] }
 }

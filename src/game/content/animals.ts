@@ -3,6 +3,7 @@ import { WORLD_ID, levelOf, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { addJournal } from './state'
 import { ANIMAL_TALES, TALE_GEMS, TALE_PHOTOS } from './animalTales'
+import { HEAD_START } from './returning'
 
 /** Une nouvelle espèce va à la fin de sa liste : la sauvegarde garde un numéro. */
 export interface Animal { id: string; name: string; photo: string; rain?: boolean; size?: number } // rain : ne sort que les jours de pluie ou d'orage ; size : taille sur la carte (1 par défaut)
@@ -107,7 +108,7 @@ export const taleDone = (s: GameState, id: string) => photos(s, id) >= TALE_PHOT
 export const talesDone = (s: GameState) => ANIMALS.filter((a) => taleDone(s, a.id)).length
 /** La légende de la énième photo ; après la quatrième, on reprend depuis la première. */
 export const caption = (a: Animal, n: number) => [a.photo, ...ANIMAL_TALES[a.id]][(n - 1) % TALE_PHOTOS]
-const dice = (n: number) => { const x = Math.sin(n * 91.713 + 4.7) * 24634.6345; return x - Math.floor(x) }
+const dice = (n: number) => { const x = Math.sin((n + HEAD_START * 500) * 91.713 + 4.7) * 24634.6345; return x - Math.floor(x) }
 
 /** L'animal du jour et sa cachette : les mêmes toute la journée, une espèce encore inconnue d'abord. Rien une fois la photo prise. */
 export function sighting(s: GameState): { animal: Animal; spot: Spot } | null {

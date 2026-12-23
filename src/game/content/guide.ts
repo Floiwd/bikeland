@@ -3,7 +3,7 @@ import { SEASON_DAYS, levelOf } from '../data'
 import type { GameState, Rider } from '../state'
 import { isBuilt } from '../sim'
 import { bestFun, kinds, minCond, upgraded } from './stories'
-import { INSPECTOR_HERE, MORE_VERDICTS, MORE_WORDS, inTurn } from './returning'
+import { HEAD_START, INSPECTOR_HERE, MORE_VERDICTS, MORE_WORDS, inTurn } from './returning'
 import { GUIDE_NONE, GUIDE_SAYS, GUIDE_TITLES } from './headlines'
 import { addJournal } from './state'
 
@@ -38,7 +38,7 @@ const num = (s: GameState, key: string) => {
   return Number.isFinite(v) ? v : 0
 }
 const set = (s: GameState, key: string, v: number) => { s.content.counters['guide:' + key] = v }
-const dice = (n: number) => { const x = Math.sin(n * 47.31 + 2.9) * 31415.9265; return x - Math.floor(x) }
+const dice = (n: number) => { const x = Math.sin((n + HEAD_START * 500) * 47.31 + 2.9) * 31415.9265; return x - Math.floor(x) }
 
 export const inspection = (s: GameState) => levelOf(s.xp) >= GUIDE_LEVEL && GUIDE_DAYS.includes(s.day)
 export const disguise = (s: GameState) => DISGUISES[Math.floor(dice(s.totalDays) * DISGUISES.length)]

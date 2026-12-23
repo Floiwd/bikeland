@@ -6,6 +6,7 @@ import { worth } from './crafts'
 import { EATERS, hangNapkin, type Eater } from './eaters'
 import { ordersServed } from './ordersServed'
 import { keepNote } from './played'
+import { drawDay } from './returning'
 import { count } from './state'
 export { ordersServed }
 
@@ -53,7 +54,6 @@ export const SERVICE: string[][] = [
   ['Trois sur trois, sans rien écrire. Je t’ai fait un badge. Il sent la frite.', 'Sans faute. Demain, tu apprends à retourner les steaks sans regarder.', 'Trois sur trois. Même moi, je note. Ne le dis à personne.'],
 ]
 const DAY = 'coup-de-feu-jour'
-const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 export const ordersOpen = (s: GameState) => isBuilt(s, 'snack')
 export const ordersDone = (s: GameState) => s.content.counters[DAY] === s.totalDays
 const dice = (n: number, size: number) => { const x = Math.sin(n * 78.233) * 43758.5453; return Math.min(size - 1, Math.floor((x - Math.floor(x)) * size)) }
@@ -61,7 +61,7 @@ const dice = (n: number, size: number) => { const x = Math.sin(n * 78.233) * 437
 export interface Order { eater: Eater; lines: { ask: string; items: string[]; right: number }[]; text: string }
 /** Les trois commandes du jour, toujours les mêmes pour un même jour : trois, quatre, puis cinq choses à retenir. Trois jours sur quatre, l'un des clients se ravise. */
 export function orders(s: GameState, hard = false): Order[] {
-  const day = today(s)
+  const day = drawDay(s)
   return ORDER_SIZES.map((normal, i) => {
     const size = normal + (hard ? 1 : 0)
     const eater = EATERS[(day * ORDERS_A_DAY + i) % EATERS.length], rest = [1, 2, 3, 4, 5], from = dice(day * 11 + i * 5, rest.length)
@@ -90,5 +90,5 @@ export function finishOrders(s: GameState, run: Order[], picks: number[][], hard
   keepNote(s, 'snack', good)
   if (good === ORDERS_A_DAY) count(s, 'coup-de-feu-parfait')
   s.gems += gems
-  return { good, gems, napkins, text: SERVICE[good][today(s) % SERVICE[good].length] }
+  return { good, gems, napkins, text: SERVICE[good][drawDay(s) % SERVICE[good].length] }
 }

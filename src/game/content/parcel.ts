@@ -4,6 +4,7 @@ import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { PUMPERS } from './pump'
 import { signReceipt } from './receipts'
+import { HEAD_START } from './returning'
 
 export const DROPS = 5
 export const PARCEL_REST = 3 // jours entre deux tournées
@@ -37,7 +38,7 @@ export const DELIVERIES: Delivery[] = [
   { to: 'scene', item: 'flute', ask: 'Une flûte pour Cyprien. Le flûtiste est là, mais il est venu les mains vides.' },
 ]
 
-const dice = (n: number) => { const x = Math.sin(n * 63.71 + 8.1) * 27182.8183; return x - Math.floor(x) }
+const dice = (n: number) => { const x = Math.sin((n + HEAD_START * 500) * 63.71 + 8.1) * 27182.8183; return x - Math.floor(x) }
 export interface Leg extends Delivery { x: number; speed: number; wind: number } // x : le milieu du bâtiment ; wind : positif vers la droite, en pixels par seconde
 /** Les cinq passages du jour : de plus en plus vite, avec un vent qui forcit. */
 export function round(day: number): Leg[] {

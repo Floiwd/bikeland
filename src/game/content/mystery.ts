@@ -110,7 +110,7 @@ export function tickMystery(s: GameState) {
     const now = openCase(s)
     if (now?.left) return
     if (now) {
-      s.news.push({ title: inTurn(CASE_CLOSED, num(s, 'closes')), text: `Hippolyte a trouvé tout seul. ${now.file.truth}`, img: MYSTERY_IMG, minor: true })
+      s.news.push({ title: inTurn(CASE_CLOSED, num(s, 'closes')), text: `« ${now.file.title} » : Hippolyte a trouvé tout seul. ${now.file.truth}`, img: now.file.img, minor: true })
       addJournal(s, now.file.title, now.file.truth, now.file.img)
     }
     return close(s)

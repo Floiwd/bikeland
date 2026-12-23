@@ -4,6 +4,7 @@ import type { GameState } from '../state'
 import { PISTES, WORLD_ID, levelOf, pointDirAt, pathLength, type Pt, type WorldId } from '../data'
 import { addJournal } from './state'
 import { clueFor } from './clues'
+import { HEAD_START } from './returning'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
 
 export interface Surprise { id: string; name: string; size?: number; found: string; after: string; world?: WorldId } // world : seulement sur cette montagne
@@ -61,7 +62,7 @@ export function surprise(s: GameState): { item: Surprise; piste: string; spot: P
   const i = Math.floor(dice(s.totalDays + 300) * (p.slots.length - 1))
   const at = pointDirAt(p.path, pathLength(p.path) * (p.slots[i] + p.slots[i + 1]) / 2)
   const side = dice(s.totalDays + 600) < 0.5 ? 1 : -1
-  return { item: list[Math.floor(dice(s.totalDays + 900) * list.length)], piste: p.name, spot: { x: at.x - at.dy * SIDE * side, y: at.y + at.dx * SIDE * side } }
+  return { item: list[Math.floor(dice(s.totalDays + 900 + HEAD_START * 500) * list.length)], piste: p.name, spot: { x: at.x - at.dy * SIDE * side, y: at.y + at.dx * SIDE * side } }
 }
 const SIDE = 13 // du milieu de la piste au bas-côté
 
