@@ -5,7 +5,7 @@ import { isBuilt } from '../sim'
 import { bestFun, kinds, minCond, upgraded } from './stories'
 import { HEAD_START, INSPECTOR_HERE, MORE_VERDICTS, MORE_WORDS, inTurn } from './returning'
 import { GUIDE_NONE, GUIDE_SAYS, GUIDE_TITLES } from './headlines'
-import { addJournal } from './state'
+import { addJournal, knowsWay } from './state'
 
 export const GUIDE_LEVEL = 4
 export const GUIDE_DAYS = [10, 24] // jours de la saison où il passe
@@ -71,7 +71,7 @@ export function publishGuide(s: GameState) {
   if (n) s.content.effects.push({ label: `Guide des Sentiers : ${n} sapin${n > 1 ? 's' : ''}`, demand: GUIDE_DEMAND[n], until: s.totalDays + SEASON_DAYS / 2 })
   const title = inTurn(n ? GUIDE_SAYS : GUIDE_NONE, num(s, 'editions') - 1).replace('{x}', `${n} sapin${n > 1 ? 's' : ''}`)
   const img = n ? 'guide/sapin' + n : 'guide/livre'
-  s.news.push({ title, text: `« ${said} »${n ? ` +${GUIDE_GEMS[n]} gemmes, +${GUIDE_DEMAND[n]} % d’affluence pendant deux semaines.` : ''} Le détail est dans Gestion, onglet Vie.`, img })
+  s.news.push({ title, text: `« ${said} »${n ? ` +${GUIDE_GEMS[n]} gemmes, +${GUIDE_DEMAND[n]} % d’affluence pendant deux semaines.` : ''}${knowsWay(s) ? '' : ' Le détail est dans Gestion, onglet Vie.'}`, img })
   addJournal(s, title, `« ${said} »`, img)
 }
 /** Dernière édition, si elle concerne bien le parc actuel. */

@@ -6,7 +6,7 @@ import { parkLevel } from '../sim'
 import { FRIEND_BOASTS, FRIEND_GEMS, FRIEND_LOST, FRIEND_REST, FRIEND_WON } from './friendly'
 import { PLOY_CUT, foiled } from './ploys'
 import { MORE_BOASTS, MORE_LOST, inTurn } from './returning'
-import { addJournal, count, spoken } from './state'
+import { addJournal, count, knowsWay, spoken } from './state'
 
 export const DUEL_DAYS = 7
 export const DUEL_REST = 2 // jours de calme entre deux duels
@@ -98,10 +98,10 @@ function start(s: GameState) {
   set(s, 'debut', s.totalDays); set(s, 'terrain', kind); set(s, 'riposte', 0)
   const k = DUEL_KINDS[kind]
   if (friendly(s)) {
-    s.news.push({ title: `Match amical : ${k.name}`, text: `« ${boast(s, kind)} » ${k.rule} Il a aussi un conseil à te demander : Gestion, onglet Vie.`, img: 'histoires/burgers' })
+    s.news.push({ title: `Match amical : ${k.name}`, text: `« ${boast(s, kind)} » ${k.rule} Il a aussi un conseil à te demander${knowsWay(s) ? '.' : ' : Gestion, onglet Vie.'}`, img: 'histoires/burgers' })
     return
   }
-  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `« ${boast(s, kind)} » ${k.rule} Une rumeur court sur son plan : elle t’attend dans Gestion, onglet Vie.`, img: IMG, hint: !played(s) })
+  s.news.push({ title: `Duel de la semaine : ${k.name}`, text: `« ${boast(s, kind)} » ${k.rule} Une rumeur court sur son plan${knowsWay(s) ? '.' : ' : elle t’attend dans Gestion, onglet Vie.'}`, img: IMG, hint: !played(s) })
 }
 
 function finish(s: GameState, d: Duel) {

@@ -306,6 +306,9 @@ import { SEQUEL_WORDS } from './sequelWordsHere'
 import { DEED_WORDS } from './deedWordsHere'
 import { EVENT_LINES_HERE, eventLines } from './eventLinesHere'
 import { EVENT_WORDS, eventsHere } from './eventWordsHere'
+import { HOUSES_HERE, housesHere } from './housesHere'
+import { knowsWay } from './state'
+import { CASE_ALONE } from './mystery'
 import { VISIT_WORDS } from './visitWordsHere'
 import { SEQUEL_DILEMMAS } from './sequelDilemmas'
 import { SEASON_DILEMMAS } from './seasonDilemmas'
@@ -6412,5 +6415,29 @@ describe('les visages du comptoir', () => {
     const used = new Set([...EATERS, ...CRAVINGS, ...LISTENERS].map((x) => x.img))
     for (const id of ['atelier', 'secours']) for (let i = 0; i < 12; i++) used.add(`clients/${id}${i}`)
     for (const f of files) if (f.includes('/art/clients/')) expect(used.has(f.slice(12, -4)), f).toBe(true)
+  })
+})
+
+describe('bâtiments du canyon et de l’île', () => {
+  it('chaque bâtiment y a sa présentation, sans rien changer d’autre', () => {
+    const built = [...CONSTRUCTIBLES.map((b) => b.id as string), 'caisse', 'navette'].sort()
+    const all = Object.values(BUILDINGS).map((b) => b.desc)
+    expect(housesHere(BUILDINGS, 'alpes')).toBe(BUILDINGS)
+    for (const w of ['canyon', 'ile'] as const) {
+      expect(Object.keys(HOUSES_HERE[w]).sort()).toEqual(built)
+      for (const [id, h] of Object.entries(HOUSES_HERE[w])) {
+        expect(h.desc.length, h.desc).toBeLessThanOrEqual(125)
+        expect(h.desc).not.toMatch(/['"%]|sapin|vache|neige|forêt|vallée|marmotte|chalet/)
+        const before = BUILDINGS[id as keyof typeof BUILDINGS], now = housesHere(BUILDINGS, w)[id as keyof typeof BUILDINGS]
+        expect({ ...now, name: '', desc: '' }).toEqual({ ...before, name: '', desc: '' })
+        all.push(h.desc)
+      }
+    }
+    expect(new Set(all).size).toBe(all.length)
+  })
+  it('les annonces qui reviennent n’expliquent plus le chemin après une saison', () => {
+    expect([1, 28, 29, 300].map((totalDays) => knowsWay({ totalDays }))).toEqual([false, false, true, true])
+    for (const x of CASE_ALONE) expect(x).toMatch(/^[A-Z].*\.$/)
+    expect(new Set(CASE_ALONE).size).toBe(CASE_ALONE.length)
   })
 })

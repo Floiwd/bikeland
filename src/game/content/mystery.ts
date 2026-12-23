@@ -6,7 +6,7 @@ import { CASE_CLOSED, CASE_OPENS } from './headlines'
 import { inTurn } from './returning'
 import { LOCAL_CASES, MORE_CASES } from './mystery2'
 import { LATE_CASES } from './mystery3'
-import { addJournal, count } from './state'
+import { addJournal, count, knowsWay } from './state'
 
 export const MYSTERY_LEVEL = 5
 export const MYSTERY_REST = 5 // jours de calme entre deux affaires
@@ -87,6 +87,11 @@ export function openCase(s: GameState): OpenCase | null {
 function close(s: GameState) {
   put(s, 'closes', num(s, 'closes') + 1); put(s, 'debut', 0); put(s, 'repos', s.totalDays + MYSTERY_REST); put(s, 'jour', s.totalDays)
 }
+/** Personne ne l'a aidé : ce qu'il a fait en attendant, avant la vérité. */
+export const CASE_ALONE = [
+  'Hippolyte a trouvé tout seul.', 'Hippolyte a relu ses notes à l’endroit, et tout s’est éclairé.', 'Le coupable s’est lassé d’attendre, il est venu le dire.',
+  'Hippolyte a posé la bonne question, par erreur.', 'Hippolyte a accusé trois personnes. La quatrième a rougi.', 'Un enfant a donné la réponse, contre une glace.',
+]
 export interface Verdict { right: boolean; gems: number; culprit: string; text: string; title: string }
 export const culprit = (c: Case) => [0, 1, 2, 3].find((i) => !c.out.includes(i))!
 /** L'ordre d'affichage : fixe pour une affaire, et le coupable passe par les quatre places d'une affaire à l'autre. */
@@ -110,7 +115,7 @@ export function tickMystery(s: GameState) {
     const now = openCase(s)
     if (now?.left) return
     if (now) {
-      s.news.push({ title: inTurn(CASE_CLOSED, num(s, 'closes')), text: `« ${now.file.title} » : Hippolyte a trouvé tout seul. ${now.file.truth}`, img: now.file.img, minor: true })
+      s.news.push({ title: inTurn(CASE_CLOSED, num(s, 'closes')), text: `« ${now.file.title} » : ${inTurn(CASE_ALONE, num(s, 'closes'))} ${now.file.truth}`, img: now.file.img, minor: true })
       addJournal(s, now.file.title, now.file.truth, now.file.img)
     }
     return close(s)
@@ -120,5 +125,5 @@ export function tickMystery(s: GameState) {
   const next = casesOf(s)[num(s, 'closes')]
   if (!next) return
   put(s, 'debut', s.totalDays)
-  s.news.push({ title: next.title, text: `${inTurn(CASE_OPENS, num(s, 'closes'))} : Gestion, onglet Vie.`, img: MYSTERY_IMG, hint: !num(s, 'closes') })
+  s.news.push({ title: next.title, text: `${inTurn(CASE_OPENS, num(s, 'closes'))}${knowsWay(s) ? '.' : ' : Gestion, onglet Vie.'}`, img: MYSTERY_IMG, hint: !num(s, 'closes') })
 }
