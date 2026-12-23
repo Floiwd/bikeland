@@ -8,7 +8,7 @@ import { HEAD_START } from './returning'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
 
 export interface Surprise { id: string; name: string; size?: number; found: string; after: string; world?: WorldId } // world : seulement sur cette montagne
-/** Une nouvelle surprise va à la fin, avec son image dans art/surprises/ et ses deux annonces dans clues.ts. */
+/** Une nouvelle surprise va à la fin, avec son image dans art/surprises/ et ses annonces dans clues.ts et clues2.ts. */
 export const SURPRISES: Surprise[] = [
   { id: 'tronc', name: 'Un tronc couché', found: 'Il est tombé cette nuit, sans prévenir et sans bruit. Le chef d’équipe le regarde comme un collègue parti trop tôt.', after: 'Il est devenu trois bancs, un porte-vélos et une cuillère en bois.' },
   { id: 'brebis', name: 'Une brebis décidée', found: 'Elle ne s’est pas perdue. Elle a choisi ce virage, elle le trouve bien, et elle attend tes arguments.', after: 'Il a fallu une carotte, une chanson et des excuses. Elle revient jeudi.' },
@@ -51,18 +51,21 @@ const tagged = (s: GameState) => Math.max(0, Math.floor(num(s, 'etiquettes')))
 export const tagsRead = (s: GameState) => Math.min(TAGS.length, tagged(s))
 const dice = (n: number) => { const x = Math.sin(n * 57.119 + 11.3) * 19341.1317; return x - Math.floor(x) }
 
+/** Tout est trouvé : les objets reviennent chacun leur tour, dans un ordre mélangé, plutôt que deux fois le même en une semaine. */
+const ROUND = HERE.map((x, i) => [dice(i + 40), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x)
+
 /** La surprise du moment et l'endroit : sur le bas-côté, entre deux aménagements d'une piste ouverte. Fixe toute la journée. */
 export function surprise(s: GameState): { item: Surprise; piste: string; spot: Pt } | null {
   if (levelOf(s.xp) < SURPRISE_LEVEL || s.totalDays % 2 === 0 || s.time < SURPRISE_HOUR || num(s, 'jour') === s.totalDays) return null
   const open = PISTES.filter((p) => s.pistes[p.id].open)
   const fresh = HERE.filter((x) => !found(s, x.id))
-  const list = fresh.length ? fresh : HERE
   const p = open[Math.floor(dice(s.totalDays) * open.length)]
   if (!p) return null
   const i = Math.floor(dice(s.totalDays + 300) * (p.slots.length - 1))
   const at = pointDirAt(p.path, pathLength(p.path) * (p.slots[i] + p.slots[i + 1]) / 2)
   const side = dice(s.totalDays + 600) < 0.5 ? 1 : -1
-  return { item: list[Math.floor(dice(s.totalDays + 900 + HEAD_START * 500) * list.length)], piste: p.name, spot: { x: at.x - at.dy * SIDE * side, y: at.y + at.dx * SIDE * side } }
+  const item = fresh.length ? fresh[Math.floor(dice(s.totalDays + 900 + HEAD_START * 500) * fresh.length)] : ROUND[Math.floor(Math.abs(s.totalDays) / 2) % ROUND.length]
+  return { item, piste: p.name, spot: { x: at.x - at.dy * SIDE * side, y: at.y + at.dx * SIDE * side } }
 }
 const SIDE = 13 // du milieu de la piste au bas-côté
 

@@ -1,5 +1,7 @@
 // Ce que l'on raconte d'un objet posé au bord d'une piste avant de l'avoir vu : chaque annonce met sur la voie, sans jamais le nommer.
 // Deux par objet de surprises.ts, dans l'ordre où on le retrouve. `{x}` : la piste.
+import { MORE_CLUES } from './clues2'
+
 export type Clue = [title: string, text: string]
 export const CLUES_OF: Record<string, [Clue, Clue]> = {
   tronc: [
@@ -99,8 +101,9 @@ export const CLUES_OF: Record<string, [Clue, Clue]> = {
     ['La marée est montée très haut', 'Trois cents mètres, à vue de nez. Elle a laissé quelque chose sur « {x} », bien bouché.'],
   ],
 }
-/** L'annonce de l'objet du jour selon le nombre de fois où on l'a déjà ramassé ; vide une fois sur trois, pour laisser parler les témoins ordinaires. */
+/** L'annonce de l'objet du jour selon le nombre de fois où on l'a déjà ramassé : quatre à lui, et une fois sur trois rien, pour laisser parler les témoins ordinaires. */
 export const clueFor = (id: string, times: number, piste: string): { title: string; text: string } | null => {
-  const c = CLUES_OF[id]?.[Math.max(0, Math.floor(times)) % 3]
+  const n = Math.max(0, Math.floor(times)) % 6
+  const c = (n < 3 ? CLUES_OF : MORE_CLUES)[id]?.[n % 3]
   return c ? { title: c[0], text: c[1].replace('{x}', piste) } : null
 }
