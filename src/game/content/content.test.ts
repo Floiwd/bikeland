@@ -6289,7 +6289,7 @@ describe('les scènes au décor de chaque montagne', () => {
   })
   it('tout fichier repeint est bien déclaré', () => {
     for (const f of files) {
-      const m = /histoires\/([a-z0-9]+)-(canyon|ile)\.png$/.exec(f)
+      const m = /histoires\/((?:an-)?[a-z0-9]+)-(canyon|ile)\.png$/.exec(f)
       if (m) expect(LOCAL_SCENES, f).toContain(m[1])
     }
   })
