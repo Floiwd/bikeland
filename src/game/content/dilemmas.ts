@@ -248,7 +248,7 @@ export const DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'toilettes-manque', title: 'La pétition des toilettes', img: 'histoires/file', missing: 'toilettes',
+    id: 'toilettes-manque', title: 'La pétition des toilettes', img: 'histoires/petition', missing: 'toilettes',
     text: 'Trente-deux signatures sur une feuille gondolée : « Des toilettes, par pitié. »',
     choices: [
       { label: 'Louer des cabines pour la semaine', cost: 0.15, text: 'Pas glamour, mais très applaudi.', out: { sat: [5, 5] } },

@@ -9,7 +9,7 @@ const afterRace = (s: GameState) => (s.content.counters.races ?? 0) > 0 && s.tot
 export const RACE_DILEMMAS: Dilemma[] = [
   // --- le jour de la course ---
   {
-    id: 'course-dossard', title: 'Deux dossards numéro 7', img: 'histoires/sprint', priority: true, when: raceDay,
+    id: 'course-dossard', title: 'Deux dossards numéro 7', img: 'histoires/dossards', priority: true, when: raceDay,
     text: 'Deux pros portent le même numéro, et chacun jure que c’est son chiffre porte-bonheur. Le départ est dans vingt minutes.',
     choices: [
       { label: 'Tirer au sort', text: 'Pile. Le perdant repart avec le 77 et déclare que c’est deux fois mieux.', out: { sat: [2, 2] } },
@@ -42,7 +42,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'course-pari', title: 'Le pari du boulanger', img: 'histoires/benevoles', priority: true, once: true, when: raceDay,
+    id: 'course-pari', title: 'Le pari du boulanger', img: 'histoires/boulanger', priority: true, once: true, when: raceDay,
     text: 'Le boulanger promet des croissants à tout le parc si le record de la piste tombe aujourd’hui. Il a l’air de le regretter déjà.',
     choices: [
       { label: 'L’annoncer au micro', text: 'Record battu de deux secondes ! Le boulanger n’a pas dormi, mais tout le monde a déjeuné.', out: { demand: [15, 3], sat: [4, 2] }, risk: { chance: 0.4, text: 'Raté pour un dixième. Le boulanger, soulagé, offre quand même les chouquettes.', out: { sat: [3, 2] } } },
@@ -59,7 +59,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'course-dechets', title: 'Le jour d’après', img: 'histoires/benevoles', when: afterRace,
+    id: 'course-dechets', title: 'Le jour d’après', img: 'histoires/gobelets', when: afterRace,
     text: 'Le public est reparti, pas ses gobelets. Six bénévoles attendent tes consignes, une pince à la main.',
     choices: [
       { label: 'Payer une équipe', cost: 0.08, text: 'À midi, on croirait que rien n’a eu lieu. Les bénévoles, eux, ont dormi.', out: { rep: 2, sat: [2, 2] } },
@@ -77,7 +77,7 @@ export const RACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'docu2', title: 'La scène de trop', img: 'histoires/tournage', followUp: true, once: true,
+    id: 'docu2', title: 'La scène de trop', img: 'histoires/glissade', followUp: true, once: true,
     text: 'La caméra tournait quand tu as glissé dans la boue, devant trente visiteurs, un plateau de burgers à la main. La réalisatrice adore cette scène.',
     choices: [
       { label: 'La garder', text: 'Tu signes l’autorisation avec dignité, et un peu de moutarde sur la manche.', out: { sat: [4, 3], then: ['docu3', 8] } },

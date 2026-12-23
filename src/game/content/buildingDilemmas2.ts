@@ -20,7 +20,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'snack-recette', title: 'La sauce est trop bonne', img: 'histoires/cuisine', needs: 'snack', once: true,
+    id: 'snack-recette', title: 'La sauce est trop bonne', img: 'histoires/sauce', needs: 'snack', once: true,
     text: 'Un industriel propose d’acheter la recette de la sauce du snack. La recette n’existe pas : elle change chaque jour selon ce qu’il reste.',
     choices: [
       { label: 'Avouer la vérité', text: 'Il rit, puis il reprend une barquette. Il en parle partout, ce qui est encore mieux qu’un chèque.', out: { rep: 3, demand: [10, 4] } },
@@ -28,7 +28,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'location-abime', title: 'Un vélo rendu en deux morceaux', img: 'histoires/debutantes', needs: 'location',
+    id: 'location-abime', title: 'Un vélo rendu en deux morceaux', img: 'histoires/deuxmorceaux', needs: 'location',
     text: 'Le client pose le vélo de location sur le comptoir, puis la roue avant à côté. Il assure qu’il était déjà comme ça.',
     choices: [
       { label: 'Garder la caution', text: 'C’est le règlement, et il le sait. Il raconte quand même sa version à tout le parking.', out: { money: 0.25, rep: -2 } },
@@ -37,7 +37,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'toilettes-poeme', title: 'Un poème sur la porte', img: 'histoires/file', needs: 'toilettes', once: true,
+    id: 'toilettes-poeme', title: 'Un poème sur la porte', img: 'histoires/poeme', needs: 'toilettes', once: true,
     text: 'Quelqu’un écrit des poèmes au feutre sur la porte des toilettes. Ils sont bons. La file s’allonge, car chacun prend le temps de lire.',
     choices: [
       { label: 'Repeindre la porte', cost: 0.03, text: 'La porte est impeccable et la file avance. Le lendemain, on y lit un seul mot : « Dommage. »', out: { sat: [1, 2] } },
@@ -46,7 +46,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'toilettes-poeme2', title: 'Le prix de la Porte', img: 'histoires/file', followUp: true, once: true,
+    id: 'toilettes-poeme2', title: 'Le prix de la Porte', img: 'histoires/poeme', followUp: true, once: true,
     text: 'Une petite maison d’édition a vu les tableaux. Elle veut publier un recueil et demande un titre, avec le nom du parc sur la couverture.',
     choices: [
       { label: '« Occupé »', text: 'Le recueil se vend très bien. On te demande des dédicaces, et l’on te tend toujours un feutre.', out: { rep: 5, demand: [12, 4], gems: 4 } },
@@ -54,7 +54,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'hotel-ronfleur', title: 'La chambre 7 ronfle', img: 'histoires/refuge', needs: 'hebergement',
+    id: 'hotel-ronfleur', title: 'La chambre 7 ronfle', img: 'histoires/ronfleur', needs: 'hebergement',
     text: 'Tout l’hébergement a entendu la chambre 7 cette nuit. Son occupant, lui, a très bien dormi et reste jusqu’à samedi.',
     choices: [
       { label: 'Offrir des bouchons d’oreilles', cost: 0.04, text: 'Une paire sur chaque oreiller, avec un mot d’excuse. Les clients en rient au petit déjeuner.', out: { sat: [2, 3], rep: 2 } },
@@ -71,7 +71,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'teleski-record', title: 'Quatre sur une perche', img: 'histoires/peur', needs: 'teleski',
+    id: 'teleski-record', title: 'Quatre sur une perche', img: 'histoires/perche', needs: 'teleski',
     text: 'Quatre copains veulent monter au téléski sur la même perche pour battre un record. Le record n’existe pas, ils viennent de l’inventer.',
     choices: [
       { label: 'Refuser poliment', text: 'Ils battent alors le record du plus long débat devant un téléski. Tu l’homologues.', out: { rep: 2 } },
@@ -97,7 +97,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'solaire-surplus', title: 'Trop de soleil', img: 'histoires/electriques', needs: 'solaire', weather: ['soleil'],
+    id: 'solaire-surplus', title: 'Trop de soleil', img: 'histoires/guirlandes', needs: 'solaire', weather: ['soleil'],
     text: 'La centrale produit plus que le parc ne consomme. Il y a de l’électricité à ne savoir qu’en faire jusqu’à ce soir.',
     choices: [
       { label: 'La vendre au réseau', text: 'Le compteur tourne à l’envers, et tout le monde vient le regarder faire.', out: { money: 0.4 } },
@@ -114,7 +114,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'piquenique-fourmis', title: 'La table des fourmis', img: 'histoires/habitues', needs: 'piquenique',
+    id: 'piquenique-fourmis', title: 'La table des fourmis', img: 'histoires/fourmis', needs: 'piquenique',
     text: 'Une colonie de fourmis a choisi une table de l’aire de pique-nique. Elle a l’air de s’y plaire, et elle a une vraie organisation.',
     choices: [
       { label: 'Leur laisser la table', text: 'Une pancarte annonce « Réservée ». Les enfants y déposent une miette et saluent la reine.', out: { sat: [3, 3], rep: 2 } },
@@ -123,7 +123,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'ebike-batterie', title: 'Une panne loin de tout', img: 'histoires/electriques', needs: 'ebike',
+    id: 'ebike-batterie', title: 'Une panne loin de tout', img: 'histoires/batterie', needs: 'ebike',
     text: 'Un rider en vélo électrique est à plat au point le plus éloigné du parc. Le vélo pèse vingt-cinq kilos, et la remontée est longue.',
     choices: [
       { label: 'Lui apporter une batterie', cost: 0.03, text: 'Il a préparé un discours de remerciement en t’attendant. Il a eu le temps d’en faire trois versions.', out: { rep: 3, sat: [2, 2] } },
@@ -131,7 +131,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'enfants-loi', title: 'Le règlement des enfants', img: 'histoires/fillette', needs: 'parcenfants', once: true,
+    id: 'enfants-loi', title: 'Le règlement des enfants', img: 'histoires/reglement', needs: 'parcenfants', once: true,
     text: 'Les enfants du parc ont voté leur propre règlement. Article premier : les parents aussi doivent mettre leurs coudières. Ils demandent ta signature.',
     choices: [
       { label: 'Signer, et l’afficher à l’entrée', text: 'Des adultes en coudières partout. Les secours n’ont jamais eu une journée aussi calme.', out: { rep: 5, sat: [3, 4], then: ['enfants-loi2', 9] } },
@@ -139,7 +139,7 @@ export const MORE_BUILDING_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'enfants-loi2', title: 'Une visite très sérieuse', img: 'histoires/fillette', followUp: true, once: true,
+    id: 'enfants-loi2', title: 'Une visite très sérieuse', img: 'histoires/reglement', followUp: true, once: true,
     text: 'La mairie a entendu parler du règlement et voudrait l’appliquer en ville. Les enfants acceptent de la recevoir, mais seulement au toboggan.',
     choices: [
       { label: 'Préparer la salle, enfin le toboggan', cost: 0.05, text: 'L’accord est signé au feutre rose. La ville paie une nouvelle balançoire, et les coudières de toute l’équipe municipale.', out: { rep: 5, demand: [12, 5], gems: 4 } },

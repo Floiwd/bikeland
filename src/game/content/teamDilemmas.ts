@@ -33,7 +33,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'saisonniere', title: 'La saisonnière de juillet', img: 'histoires/benevoles', months: [2, 3], level: 2,
+    id: 'saisonniere', title: 'La saisonnière de juillet', img: 'histoires/saisonniere', months: [2, 3], level: 2,
     text: 'Elle sait skier, coudre, conduire un tracteur et parler islandais. Elle n’a jamais touché un vélo et te l’annonce avec le sourire.',
     choices: [
       { label: 'L’embaucher', cost: 0.08, text: 'En trois jours, elle tient la caisse, répare la bâche et rassure un groupe d’Islandais.', out: { sat: [5, 4] } },
@@ -75,7 +75,7 @@ export const TEAM_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'livre', title: 'On veut écrire ton histoire', img: 'histoires/carnet', once: true, priority: true, parks: 3,
+    id: 'livre', title: 'On veut écrire ton histoire', img: 'histoires/editeur', once: true, priority: true, parks: 3,
     text: 'Un éditeur te propose un livre sur tes parcs. Il a déjà le titre : « Une pelle et beaucoup de patience ».',
     choices: [
       { label: 'Tout raconter', text: 'Même la fois où la navette est partie sans chauffeur. Surtout celle-là. Le livre est un succès.', out: { demand: [22, 7], gems: 10 } },

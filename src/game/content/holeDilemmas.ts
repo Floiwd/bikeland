@@ -60,7 +60,7 @@ export const HOLE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'trou5b', title: 'Une réponse est sortie de terre', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'trou5b', title: 'Une réponse est sortie de terre', img: 'histoires/enveloppe', followUp: true, once: true,
     text: 'Félix a trouvé une enveloppe plantée dans le talus, avec des timbres jamais vus. L’équipe regarde ailleurs, tous en même temps. « J’ai commencé à creuser aussi », écrit-elle. « On se retrouve au milieu. »',
     choices: [
       { label: 'Installer une boîte aux lettres dans le talus', cost: 0.02, text: 'Elle est ronde, et profonde comme une botte. D’autres enfants s’en servent. Le facteur fait semblant de ne pas savoir.', out: { gems: 7, sat: [6, 6], rep: 4 } },

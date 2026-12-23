@@ -21,7 +21,7 @@ export const MORE_STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Confier les bocaux aux shapers', text: 'Ils ont lu les étiquettes comme un livre de recettes. Chaque virage a retrouvé exactement la terre qu’il aimait.', out: { cond: 28, rep: 2 } },
     ],
   }),
-  ask('ebike', 'electriques', {
+  ask('ebike', 'batterie', {
     title: 'La batterie numéro 14',
     text: 'La batterie 14 refuse de se charger depuis lundi. Damien l’a posée sur ton bureau, enveloppée dans une écharpe. « Elle ne s’éteint pas. Elle se repose. »',
     choices: [
@@ -29,7 +29,7 @@ export const MORE_STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Laisser Damien essayer encore', text: 'Il a passé la nuit à lui parler. Au matin, elle affichait cent pour cent. Personne ne sait ce qu’il lui a dit, et lui ne veut pas le répéter.', out: { rep: 5, demand: [8, 5] } },
     ],
   }),
-  ask('glacier', 'glacier', {
+  ask('glacier', 'luigi', {
     title: 'Luigi a perdu un parfum',
     text: 'Luigi a créé hier la meilleure glace de sa vie. Il n’a rien noté. Il se souvient d’une cuillère en bois, d’une chanson, et d’avoir été interrompu par un chien.',
     choices: [
@@ -53,7 +53,7 @@ export const MORE_STAFF_DILEMMAS: Dilemma[] = [
       { label: 'Ouvrir toute une salle sur Berthe', cost: 0.18, text: 'Ses lettres, ses gants, son dossard cousu à la main. La presse est venue. Théodule a répondu à tout, d’une voix qui tremblait à peine.', out: { rep: 6, demand: [18, 6] } },
     ],
   }),
-  ask('resto', 'banquet', {
+  ask('resto', 'tablevide', {
     title: 'La table vide de Gontran',
     text: 'Tous les vendredis, Gontran garde une table libre près de la fenêtre, même quand on refuse du monde. Le cuisinier s’en plaint. Gontran, lui, ne dit rien, et arrange les fleurs.',
     choices: [
