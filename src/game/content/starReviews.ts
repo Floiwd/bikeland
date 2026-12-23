@@ -124,7 +124,7 @@ export const VOICES: Record<string, Voice> = {
   },
 }
 
-export function starReview(s: GameState, star: string, rnd: () => number = Math.random): { text: string; good: boolean } {
+export function starReview(s: GameState, star: string, rnd: () => number = Math.random): { text: string; good: boolean; worn?: string } {
   const id = VOICES[star] ? star : 'star1', v = VOICES[id], more = MORE_VOICES[id], last = s.stars[id]?.review
   const visits = (id: string) => Math.max(0, Math.floor(s.stars[id]?.visits ?? 0) || 0), turn = visits(id)
   /** Ses phrases à tour de rôle, jamais celle de sa visite précédente. */
@@ -140,7 +140,7 @@ export function starReview(s: GameState, star: string, rnd: () => number = Math.
   const best = turns.find((p) => !last?.includes(p.name)) ?? turns[0] ?? open[0]
   const worst = open.reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a), open[0])
   const fun = pisteFun(s, best.id)
-  if (s.pistes[worst.id].cond < 50) return { text: pick(v.worn, more.worn, worst.name), good: false }
+  if (s.pistes[worst.id].cond < 50) return { text: pick(v.worn, more.worn, worst.name), good: false, worn: worst.id }
   if (fun < PLEASANT) return { text: pick(v.meh, [more.meh], best.name), good: false }
   const combos = pisteCombos(s, best.id).filter((c) => c.at !== undefined && !c.name.startsWith('Rythme')).sort((a, b) => b.bonus - a.bonus)
   if (combos.length && rnd() < 0.35) return { text: pick(v.combo, STAR_COMBOS[id], best.name, combos[turn % combos.length].name), good: true }

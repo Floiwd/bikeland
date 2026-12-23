@@ -6,6 +6,7 @@ import { DARE_WON, RACE_ENDS, STAR_BACK, STAR_SAYS } from './content/headlines'
 import { inTurn } from './content/returning'
 import { tip, tipWords } from './content/tips'
 import { rogerSays } from './content/dares'
+import { openLook } from './content/secondLook'
 import { podiumImg } from './content/podiums'
 import {
   WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
@@ -627,7 +628,8 @@ function finishVisit(s: GameState, r: Rider) {
       s.gems += perk.gems ?? 0
     } else s.reputation = Math.max(0, s.reputation - 2)
     const extra = rev.good ? [perk.boost ? `Affluence en hausse ${perk.boost} jour${perk.boost > 1 ? 's' : ''}` : '', perk.gems ? `+${perk.gems} gemmes` : '', `+${perk.rep} réputation`].filter(Boolean).join(', ') : 'Réputation −2'
-    s.news.push({ title: inTurn(STAR_SAYS, Object.values(s.stars).reduce((n, x) => n + x.visits, 0)).replace('{x}', starDef(r.star).name), text: `« ${rev.text} » ${extra}.`, img: 'portraits/' + r.star })
+    const hint = rev.worn ? ` ${openLook(s, r.star, rev.worn)}` : ''
+    s.news.push({ title: inTurn(STAR_SAYS, Object.values(s.stars).reduce((n, x) => n + x.visits, 0)).replace('{x}', starDef(r.star).name), text: `« ${rev.text} » ${extra}.${hint}`, img: 'portraits/' + r.star })
   }
   const sat = Math.max(0, Math.min(100, r.sat))
   s.reputation = s.reputation * 0.95 + sat * 0.05

@@ -41,6 +41,7 @@ import { PIECE_GEMS, WHOLE, WHOLE_GEMS, WOOD, offerPiece, piecesGot, wholeSeen }
 import { PLACES_AGAIN, VISIT_REST, groundOf, groundWord, placesVisited, visitPlace } from './placesAgain'
 import { DARES, noteDare, rogerSays } from './dares'
 import { LAST_DARES } from './dares3'
+import { SECOND_LOOKS, openLook, tickLooks } from './secondLook'
 import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
 import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, lineUp, openCase, tickMystery } from './mystery'
@@ -1360,6 +1361,26 @@ describe('avis des stars et visiteurs mémorables', () => {
       s.pistes.lac.cond = 20
       expect(starReview(s, id).good).toBe(false)
     }
+  })
+  it('une piste réparée à temps fait changer une star d’avis, une seule fois', () => {
+    expect(Object.keys(SECOND_LOOKS).sort()).toEqual(STARS.map((x) => x.id).sort())
+    const all = Object.values(SECOND_LOOKS).flat()
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(130); expect(t).not.toMatch(/['"%]|(de|à|que) \{p\}/) }
+    const s = newGame()
+    s.totalDays = 10; s.reputation = 50; s.pistes.lac.cond = 20
+    expect(openLook(s, 'star1', 'lac')).toContain(PISTES.find((p) => p.id === 'lac')!.name)
+    tickLooks(s)
+    expect([s.reputation, s.news.length]).toEqual([50, 0])
+    s.totalDays = 12; s.pistes.lac.cond = 100
+    tickLooks(s); tickLooks(s)
+    expect([s.reputation, s.news.length]).toEqual([53, 1])
+    expect(s.news[0].title).toBe('Léa Morin change d’avis')
+    // trop tard : on n'en parle plus
+    s.pistes.lac.cond = 20; openLook(s, 'star2', 'lac')
+    s.totalDays = 16; tickLooks(s)
+    s.pistes.lac.cond = 100; tickLooks(s)
+    expect(s.news.length).toBe(1)
   })
   it('une star ne redit jamais sa phrase de la visite d’avant', () => {
     expect(Object.keys(MORE_VOICES).sort()).toEqual(Object.keys(VOICES).sort())
