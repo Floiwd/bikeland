@@ -6,6 +6,7 @@ import { CRAFTS, CRAFT_AT, PLAYS, craftRank } from './crafts'
 import { hasMet } from './descent'
 import { LEAP_BOOK, bestOf } from './leap'
 import { HEIRS } from './heirs'
+import { FEASTS, HOLIDAY_GEMS, feastYear } from './holidays'
 import { VISITS, visitKey, visited } from './visits'
 import { FIRST_CARDS, PENPALS, POSTCARDS, cardSays, cardsFrom, penName } from './postcards'
 import { dozers, jumpedOver } from './wheelJumps'
@@ -341,6 +342,11 @@ export const ALBUM: AlbumPage[] = [
     id: 'fetes', name: 'Affiches de fête', found: (s, k) => hasPoster(s, k),
     note: `Au milieu de chaque saison, le soir du jour ${PARTY_DAY}, le parc fait la fête. Trois bons choix pour le public du soir, et l’affiche est à toi.`,
     items: PUBLICS.map((p) => ({ key: p.id, name: p.name, img: 'fetes/' + p.id, hint: 'Réussis leur soirée', back: p.best })),
+  },
+  {
+    id: 'calendrier', name: 'Calendrier des fêtes', found: (s, k) => feastYear(s, k) > 0,
+    note: `Ces dates sont celles du vrai calendrier. Ouvre le jeu le bon jour : le parc fait la fête et tu reçois ${HOLIDAY_GEMS} gemmes. Ce que tu rates revient l’année suivante.`,
+    items: FEASTS.map((f) => ({ key: f.key, name: f.feast.name, img: f.feast.img, hint: f.when, back: (s: GameState) => `${f.feast.text} ${feastYear(s, f.key) ? `Fêté ici en ${feastYear(s, f.key)}.` : ''}` })),
   },
   {
     id: 'elements', name: 'Éléments de piste', found: (s, k) => noted(s, k),

@@ -111,6 +111,18 @@ export function holidayOf(now: Date): Pick<Holiday, 'name' | 'img' | 'text'> | n
   return MOVABLE.find((m) => { const d = new Date(e.getFullYear(), e.getMonth(), e.getDate() + m.shift); return d.getMonth() === now.getMonth() && d.getDate() === now.getDate() }) ?? null
 }
 
+const MONTH_NAMES = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+const MOVABLE_DAYS: Record<number, string> = { [-47]: 'Un mardi de février ou de mars', 0: 'Un dimanche de mars ou d’avril', 1: 'Le lendemain de Pâques' }
+type Feast = Pick<Holiday, 'name' | 'img' | 'text'>
+const feastKey = (h: Feast) => 'fete:' + ('month' in h ? `${(h as Holiday).month}-${(h as Holiday).day}` : `paques${(h as (typeof MOVABLE)[number]).shift}`)
+/** Le calendrier de l'album : les fêtes dans l'ordre de l'année, avec le jour où revenir. */
+export const FEASTS = [
+  ...[...HOLIDAYS].sort((a, b) => a.month - b.month || a.day - b.day).map((h) => ({ key: feastKey(h), feast: h as Feast, when: `${h.day === 1 ? '1er' : h.day} ${MONTH_NAMES[h.month - 1]}` })),
+  ...MOVABLE.map((h) => ({ key: feastKey(h), feast: h as Feast, when: MOVABLE_DAYS[h.shift] })),
+]
+/** L'année où une fête a été vécue au parc pour la première fois, 0 sinon. */
+export const feastYear = (s: GameState, key: string) => num(s, key)
+
 /** Une fois par jour réel : l'arbre rappelle qu'il y a un paquet, ou la date du jour se fête. Rien pendant les deux premiers jours de jeu. */
 export function greetDate(s: GameState, now: Date): boolean {
   if (s.totalDays < 3 || s.dayOver > 0 || num(s, 'vu') === stamp(now)) return false
@@ -119,8 +131,10 @@ export function greetDate(s: GameState, now: Date): boolean {
   s.content.counters[K + 'vu'] = stamp(now)
   if (gift) s.news.push({ title: 'Un paquet sous l’arbre', text: 'L’équipe a décoré l’entrée du parc. Touche l’arbre sur la carte : il y a un cadeau par jour jusqu’au 3 janvier.' + (giftIndex(now) >= 7 ? ' Et dans Gestion, onglet Vie, on joue au Père Noël secret.' : ''), img: 'noel/ferme' })
   else if (h) {
+    const key = feastKey(h), first = !FEASTS.some((f) => num(s, f.key) > 0)
+    if (!num(s, key)) s.content.counters[K + key] = now.getFullYear()
     s.gems += HOLIDAY_GEMS
-    s.news.push({ title: h.name, text: `${h.text} +${HOLIDAY_GEMS} gemmes.`, img: h.img })
+    s.news.push({ title: h.name, text: `${h.text} +${HOLIDAY_GEMS} gemmes.${first ? ' Cette date a rejoint le calendrier des fêtes, dans ton album.' : ''}`, img: h.img })
     addJournal(s, h.name, h.text, h.img)
   }
   return true
