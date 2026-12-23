@@ -285,6 +285,7 @@ import { LOCAL_REVIEWS_AGAIN, REVIEWS_AGAIN } from './reviews3'
 import { goodTrails } from './goodTrails'
 import { BOX_DILEMMAS } from './boxDilemmas'
 import { AFTERMATH, ENDS_OF, NEWS_AFTER, newsId } from './aftermath'
+import { WORDS_HERE, toldHere } from './wordsHere'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -6143,6 +6144,27 @@ describe('les scènes au décor de chaque montagne', () => {
     for (const x of LOCAL_SCENES) for (const w of ['canyon', 'ile'] as const) {
       expect(sceneHere('histoires/' + x, w)).toBe(`histoires/${x}-${w}`)
       expect(exists(sceneHere('histoires/' + x, w)), x + ' ' + w).toBe(true)
+    }
+  })
+  it('les décisions que tout le monde rencontre sont racontées autrement au canyon et sur l’île, avec les mêmes effets', () => {
+    expect(Object.keys(WORDS_HERE.canyon).sort()).toEqual(Object.keys(WORDS_HERE.ile).sort())
+    const told = new Set<string>()
+    for (const w of ['canyon', 'ile'] as const) for (const [id, x] of Object.entries(WORDS_HERE[w])) {
+      const d = dilemmaById(id)!, here = toldHere(d, w)
+      expect(toldHere(d, 'alpes')).toBe(d)
+      expect(x.ends?.length ?? d.choices.length, id).toBe(d.choices.length)
+      expect(x.labels?.length ?? d.choices.length, id).toBe(d.choices.length)
+      if (x.risk) expect(d.choices[0].risk, id).toBeTruthy()
+      const deeds = (y: typeof d) => [y.id, y.img, y.level, y.once, y.choices.map((c) => [c.cost, c.out, c.risk?.chance, c.risk?.out])]
+      expect(deeds(here)).toEqual(deeds(d))
+      expect(here.title.length, here.title).toBeLessThanOrEqual(45)
+      expect(here.text.length, here.text).toBeLessThanOrEqual(240)
+      for (const c of here.choices) { expect(c.label.length, c.label).toBeLessThanOrEqual(45); expect(c.text.length, c.text).toBeLessThanOrEqual(170) }
+      for (const t of [x.title, x.text, ...(x.ends ?? []), ...(x.risk ? [x.risk] : [])]) {
+        expect(t).not.toMatch(/['"]|vache|neige|forêt|vallée|marmotte/)
+        expect(told.has(t) || t === d.title || t === d.text, t).toBe(false)
+        told.add(t)
+      }
     }
   })
   it('tout fichier repeint est bien déclaré', () => {

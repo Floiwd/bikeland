@@ -1,4 +1,5 @@
 // Décisions : de petites histoires de la vie du parc, avec un choix et des conséquences.
+import { toldHere } from './wordsHere'
 import { PISTES, WORLD_ID, type BuildingId, type Weather, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { isBuilt, monthIndex, parkLevel } from '../sim'
@@ -89,7 +90,7 @@ export interface Dilemma {
 
 const worn = (s: GameState) => PISTES.some((p) => s.pistes[p.id].open && s.pistes[p.id].cond < 60)
 
-export const DILEMMAS: Dilemma[] = [
+const EVERY: Dilemma[] = [
   {
     id: 'chien', title: 'Un chien sans collier', img: 'histoires/chien',
     text: 'Un border collie suit les riders depuis ce matin et attend la navette comme tout le monde. Personne ne le réclame.',
@@ -347,6 +348,7 @@ export const DILEMMAS: Dilemma[] = [
   ...LIFE_DILEMMAS, ...RACE_DILEMMAS, ...WORLD_DILEMMAS, ...TEAM_DILEMMAS, ...SEQUEL_DILEMMAS, ...MORE_SEQUELS, ...MARTHE_DILEMMAS, ...TRACE_DILEMMAS, ...LOAN_DILEMMAS, ...CROSSED_DILEMMAS, ...LAST_DILEMMAS, ...HOLE_DILEMMAS, ...BOX_DILEMMAS, ...FAR_STORIES, ...FAR_STORIES_2, ...FIRST_DILEMMAS, ...RESTART_DILEMMAS, ...MARGAUX_DILEMMAS, ...SEASON_DILEMMAS, ...FAR_DILEMMAS, ...LOCAL_DILEMMAS,
   ...PENPAL_DILEMMAS, ...LEGACY_DILEMMAS, ...THEME_DILEMMAS, ...STAR_DILEMMAS, ...GROUP_DILEMMAS, ...STAFF_DILEMMAS, ...DEED_DILEMMAS, ...AFTERMATH, ...TRIP_DILEMMAS, NAME_DILEMMA,
 ]
+export const DILEMMAS: Dilemma[] = EVERY.map((d) => toldHere(d))
 export const dilemmaById = (id: string | null) => DILEMMAS.find((d) => d.id === id)
 
 /** Une journée de recette, arrondie : l'unité des coûts et des gains. */

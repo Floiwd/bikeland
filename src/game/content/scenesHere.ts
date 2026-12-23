@@ -3,8 +3,8 @@ import { WORLD_ID, type WorldId } from '../data'
 /** Scènes communes repeintes au décor du canyon et de l'île (`<nom>-canyon`, `<nom>-ile`) : le fichier sans suffixe montre les Alpes. */
 export const LOCAL_SCENES = [
   'airbag', 'artifice', 'aube', 'banquet', 'benevoles', 'boue', 'bougies', 'brocante', 'burgers', 'car',
-  'chaises', 'charpentier', 'concert', 'debutantes', 'detecteur', 'directeur', 'duo', 'electriques', 'equipe', 'essaim',
-  'file', 'fillette', 'fresque', 'glacier', 'guitare', 'habitues', 'handisport', 'mamie', 'maries', 'moustache',
+  'chaises', 'charpentier', 'chien', 'chiots', 'concert', 'concurrent', 'cuisine', 'debutantes', 'detecteur', 'directeur', 'duo', 'electriques', 'equipe', 'essaim',
+  'file', 'fillette', 'fresque', 'gantvole', 'glacier', 'guitare', 'habitues', 'handisport', 'inspecteurs', 'mamie', 'maries', 'moustache',
   'nuit', 'ornieres', 'panne', 'panneau', 'parkingvide', 'pelle', 'peur', 'photochute', 'plaque', 'premiernuit',
   'prototype', 'pumpages', 'randonneurs', 'retro', 'roger', 'scolaire', 'secours', 'seminaire', 'sprint', 'stagiaire',
   'tournage', 'travaux', 'trophee', 'tutu', 'vacanciers', 'victoire', 'vieuxbanc', 'virage',
