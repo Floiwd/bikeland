@@ -51,6 +51,11 @@ export function nextSlot(s: GameState, pisteId: string, from: number): { slot: n
 }
 
 const built = (s: GameState) => (Object.keys(BUILDINGS) as BuildingId[]).filter((b) => sim.isBuilt(s, b))
+/** Prix de la prochaine amélioration la moins chère d'un bâtiment ; rien quand tout est au maximum. */
+export function nextUpgrade(s: GameState, b: BuildingId): number | null {
+  const costs = BUILDINGS[b].upgrades.map((u) => u.costs[s.buildings[b].levels[u.id]]).filter((c) => c !== undefined)
+  return costs.length ? Math.min(...costs) : null
+}
 const cheapest = (list: { id: BuildingId; cost: number }[]): Goal | null => {
   const best = list.sort((a, b) => a.cost - b.cost)[0]
   return best ? { to: 'building', id: best.id } : null
@@ -92,7 +97,7 @@ export function goalOf(s: GameState, id: string): Goal | null {
   if (OPENS[id]) return { to: 'piste', id: OPENS[id] }
   if (id === 'agrandir' || id === 'terrains7') return { to: 'panel', panel: 'construire' }
   if (UPGRADES.includes(id)) {
-    return cheapest(built(s).flatMap((x) => BUILDINGS[x].upgrades.map((u) => ({ id: x, cost: u.costs[s.buildings[x].levels[u.id]] })).filter((u) => u.cost !== undefined)))
+    return cheapest(built(s).flatMap((id) => { const cost = nextUpgrade(s, id); return cost === null ? [] : [{ id, cost }] }))
   }
   if (MANAGERS.includes(id)) {
     return cheapest(built(s).filter((x) => BUILDINGS[x].managerCost && !s.buildings[x].manager).map((x) => ({ id: x, cost: BUILDINGS[x].managerCost! }))) ?? { to: 'panel', panel: 'construire' }
