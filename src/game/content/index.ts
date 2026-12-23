@@ -42,6 +42,7 @@ import { tickDuel } from './duel'
 import { tickMystery } from './mystery'
 import { gazette, writeGazette } from './gazette'
 import { roomForHint } from './tips'
+import { tickLooks } from './secondLook'
 import { announceTheme } from './seasons'
 import { writeReport } from './margaux'
 import { checkVow } from './vows'
@@ -81,6 +82,7 @@ export function contentStartDay(s: GameState) {
   schedulePainter(s, parkLevel(s))
   returnItem(s)
   thankYou(s)
+  tickLooks(s)
   visitPlace(s)
   announceCapsule(s)
   offerPiece(s)
