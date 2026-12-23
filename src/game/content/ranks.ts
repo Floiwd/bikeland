@@ -1,6 +1,9 @@
 // Ce que l'on dit du parc à chaque niveau : un surnom qui grandit, et la preuve que ça se sait.
+import { WORLD_ID } from '../data'
+import { ranksHere } from './ranksHere'
+
 export interface Rank { level: number; name: string; word: string }
-export const RANKS: Rank[] = [
+export const RANKS: Rank[] = ranksHere([
   { level: 1, name: 'Un champ avec une idée', word: 'Pour l’instant, seuls les corbeaux sont au courant.' },
   { level: 2, name: 'Le bon coin du village', word: 'Le boulanger en parle. Le boulanger parle de tout, mais quand même.' },
   { level: 3, name: 'La sortie du dimanche', word: 'Les gens commencent à dire « on y va ? » sans préciser où.' },
@@ -23,7 +26,7 @@ export const RANKS: Rank[] = [
   { level: 30, name: 'Le mythe', word: 'Des gens tombent amoureux ici, puis reviennent montrer l’endroit à leurs enfants.' },
   { level: 40, name: 'L’éternel', word: 'Un petit-fils a posé la même question que son grand-père, au même guichet.' },
   { level: 50, name: 'Celui dont on ne revient pas pareil', word: 'Personne ne sait l’expliquer. Tout le monde hoche la tête.' },
-]
+], WORLD_ID)
 export const rankOf = (level: number) => RANKS.reduce((a, r) => (r.level <= level ? r : a), RANKS[0])
 /** Le nouveau surnom gagné entre deux niveaux, s'il y en a un. */
 export const newRank = (from: number, to: number) => { const r = rankOf(to); return r.level > from ? r : null }

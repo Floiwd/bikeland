@@ -25,7 +25,7 @@ export const PARTNERS: Record<ContractKind, Partner> = {
       'J’ai huit mille dépliants dans mon garage et mon mari voudrait y remettre la voiture. Aidez-moi.',
       'Il me reste quatre mille dépliants. La voiture rentre, mais pas les portières.',
       'Les gens me demandent le chemin de votre parc avant celui des toilettes. C’est historique.',
-      'J’ai fait refaire le plan de la vallée. Vous êtes au milieu. Le village est dans un coin.',
+      'J’ai fait refaire le plan de la région. Vous êtes au milieu. Le village est dans un coin.',
     ],
     ahead: 'Je n’ai plus un seul dépliant à la gare. Continuez !',
     behind: 'J’ai mis un dépliant sous chaque essuie-glace. Même sur le tracteur.',
@@ -38,7 +38,7 @@ export const PARTNERS: Record<ContractKind, Partner> = {
     note: 'Elle connaît tous les horaires de car par cœur, y compris ceux qui n’existent plus.',
   },
   recette: {
-    who: 'Maître Gonzague', job: 'Banque de la vallée',
+    who: 'Maître Gonzague', job: 'Banque du Cochon d’or',
     offers: [
       'Je ne souris jamais pendant les heures de bureau. Le cochon, lui, fait ce qu’il veut.',
       'Vos chiffres sont corrects. J’emploie rarement ce mot deux fois dans l’année.',

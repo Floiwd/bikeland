@@ -15,7 +15,7 @@ export const GROUP_LINES: Record<string, string[]> = {
     'Notre président note nos temps. Personne ne lui a demandé.',
     'On roule ensemble depuis douze ans. On se perd ensemble aussi.',
     'Le dernier paie les cafés. Je suis en train de réfléchir à une chute.',
-    'Le nouveau maillot du club est orange. On nous voit depuis la vallée d’à côté.',
+    'Le nouveau maillot du club est orange. On nous voit depuis le village d’à côté.',
     'On attend le trésorier. On attend toujours le trésorier.',
     'Règle du club : on ne parle pas du dernier virage de l’an dernier.',
   ],

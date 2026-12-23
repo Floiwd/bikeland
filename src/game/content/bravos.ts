@@ -87,7 +87,7 @@ export const BRAVOS: Record<string, string> = {
   groupe1: 'Ils sont repartis en chantant. Faux, mais tous ensemble.',
   groupes15: 'Quinze groupes ravis. Le livre d’or passe au second volume.',
   guide3: 'La note maximale. L’inspecteur a demandé s’il pouvait revenir sans déguisement.',
-  hotel: 'Premier petit déjeuner servi face aux sommets. Personne ne parlait.',
+  hotel: 'Premier petit déjeuner servi face aux pistes. Personne ne parlait.',
   label1: 'Il fallait du courage pour repartir de zéro. Tu en avais en réserve.',
   label3: 'Trois nouveaux départs. Tes cartons connaissent le chemin.',
   label7: 'Sept parcs. Quelque part, il est toujours l’heure d’ouvrir chez toi.',
