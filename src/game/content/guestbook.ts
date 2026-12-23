@@ -7,6 +7,7 @@ import { found } from './surprises'
 import { tripsSeen } from './trips'
 import { hasSeenNight, nightsSeen } from './nights'
 import { excusesHeard } from './excuses'
+import { tended } from './care'
 import type { GameState } from '../state'
 import { species } from './animals'
 import { freshParty } from './festival'
@@ -47,7 +48,7 @@ const T: Template[] = [
   { id: 'no-cafe', stars: 3, text: 'Personne pour me servir un café avant dix heures. J’ai roulé les yeux fermés.', when: (s) => !isBuilt(s, 'cafe'), weight: 2 },
   { id: 'no-fix', stars: 2, text: 'Crevaison à la première descente, et pas d’atelier. J’ai regardé les autres rouler. Longtemps.', when: (s) => !isBuilt(s, 'atelier'), weight: 2 },
   { id: 'no-rent', stars: 3, text: 'Venus sans vélo, on pensait en louer. Nous avons donc fait une très jolie promenade.', when: (s) => !isBuilt(s, 'location') },
-  { id: 'worn', stars: 2, text: (s) => `${worst(s).name}, quel chantier ! Mes poignets demandent une pause, et moi un râteau.`, when: (s) => s.pistes[worst(s).id].cond < 50, weight: 4 },
+  { id: 'worn', stars: 2, text: (s) => `${worst(s).name}, quel chantier ! Mes poignets demandent une pause, et moi un râteau.`, when: (s) => !tended(s, worst(s).id, 50), weight: 4 },
   { id: 'pricey', stars: 2, text: (s) => `${s.price} € la journée, tout de même. J’ai compté mes descentes pour rentabiliser.`, when: (s) => s.price > fairPrice(s) * 1.2, weight: 4 },
   { id: 'cheap', stars: 5, text: (s) => `${s.price} € pour tout ça ? N’en parlez à personne, ils vont augmenter.`, when: (s) => s.price < fairPrice(s) * 0.85, weight: 3 },
   { id: 'empty-slots', stars: 3, text: (s) => `${best(s).name}, ça a du potentiel, mais il manque encore des modules. On sent que ça va venir.`, when: (s) => !s.pistes[best(s).id].slots.every(Boolean), weight: 2 },

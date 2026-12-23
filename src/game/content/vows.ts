@@ -1,6 +1,7 @@
 // Les bonnes résolutions : du 29 décembre au 17 janvier (dates réelles), le parc en choisit jusqu'à trois, l'une après l'autre.
 // Chacune dure sept journées de jeu ; deux écarts sont permis. Une résolution prise se termine même après les dates.
 import { PISTES } from '../data'
+import { tended } from './care'
 import type { GameState } from '../state'
 import { caredToday, hasDog } from './dog'
 import { regularDay } from './regulars'
@@ -18,8 +19,8 @@ export interface Vow {
 }
 /** Une nouvelle résolution va à la fin : la sauvegarde retient leur rang. */
 export const VOWS: Vow[] = [
-  { id: 'rateau', name: 'Ratisser avant qu’on le demande', rule: 'Le soir, toutes les pistes ouvertes sont à 60 % d’état ou plus.', img: 'histoires/voeu-rateau',
-    held: (s) => PISTES.every((p) => !s.pistes[p.id].open || s.pistes[p.id].cond >= 60),
+  { id: 'rateau', name: 'Ratisser avant qu’on le demande', rule: 'Le soir, chaque piste ouverte est à 60 % d’état ou plus, ou a été réparée dans la journée.', img: 'histoires/voeu-rateau',
+    held: (s) => PISTES.every((p) => !s.pistes[p.id].open || tended(s, p.id, 60)),
     kept: 'Le râteau n’a jamais été aussi propre. L’équipe l’a accroché au mur, avec un petit cadre autour.',
     missed: 'Le râteau a été retrouvé là où tu l’avais posé en y pensant très fort. Il ne t’en veut pas.' },
   { id: 'sourire', name: 'Soigner tout le monde, même les ronchons', rule: 'La journée finit à 75 % de satisfaction ou plus.', img: 'histoires/voeu-sourire',

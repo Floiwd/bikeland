@@ -46,6 +46,7 @@ import { MADE_UP } from './madeUp'
 import { groupWoe } from '../woes'
 import { SECOND_LOOKS, noteRepair, openLook, tickLooks } from './secondLook'
 import { PARDONS, tickPardons } from './pardons'
+import { caredFor, noteCare, tended } from './care'
 import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
 import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, lineUp, openCase, tickMystery } from './mystery'
@@ -1402,6 +1403,17 @@ describe('avis des stars et visiteurs mémorables', () => {
     expect(s.reputation).toBe(50)
     noteRepair(s, 'lac'); s.totalDays = 13; tickLooks(s); tickLooks(s)
     expect([s.reputation, s.news.length]).toEqual([53, 1])
+  })
+  it('une piste réparée le matin compte comme soignée, même usée le soir', () => {
+    const s = newGame()
+    s.totalDays = 10; s.pistes.lac.cond = 20
+    expect([tended(s, 'lac', 60), caredFor(s, 'lac', 1)]).toEqual([false, false])
+    noteCare(s, 'lac')
+    expect([tended(s, 'lac', 60), caredFor(s, 'myrtilles')]).toEqual([true, false])
+    s.totalDays = 11
+    expect([tended(s, 'lac', 60), caredFor(s, 'lac', 1)]).toEqual([false, true])
+    s.pistes.lac.cond = 90
+    expect(tended(s, 'lac', 60)).toBe(true)
   })
   it('un pari perdu se fait pardonner par une belle journée, sans jamais rapporter plus que la perte', () => {
     const costly = DILEMMAS.filter((d) => d.choices.some((c) => (c.risk?.out.rep ?? 0) < 0)).map((d) => d.id)
