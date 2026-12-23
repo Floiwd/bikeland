@@ -127,6 +127,8 @@ export const runsOn = (s: GameState, id: string) => num(s, runsKey(id))
 export const plaquesOn = (s: GameState, id: string) => Math.min(PLAQUE_AT.length, num(s, 'plaque:' + id))
 export const plaqueText = (id: string, tier: number) => PLAQUES[tier][Math.max(0, PISTES.findIndex((p) => p.id === id)) % PLAQUES[tier].length]
 export const PLAQUE_IMG = 'histoires/plaque'
+/** Une scène par palier. */
+export const PLAQUE_IMGS = ['histoires/plaque-vis', 'histoires/plaque-encoches', 'histoires/plaque-confettis', PLAQUE_IMG, 'histoires/plaque-rangee', 'histoires/plaque-confettis']
 
 export const plaquesTotal = (s: GameState) => PISTES.reduce((n, p) => n + plaquesOn(s, p.id), 0)
 
@@ -138,7 +140,7 @@ export function screwPlaques(s: GameState) {
     s.content.counters['plaque:' + p.id] = tier + 1
     s.gems += PLAQUE_GEMS[tier]
     const title = `${PLAQUE_AT[tier].toLocaleString('fr-FR')} descentes : ${p.name}`, text = plaqueText(p.id, tier)
-    s.news.push({ title, text: `${text} +${PLAQUE_GEMS[tier]} gemmes.`, img: PLAQUE_IMG, minor: true })
-    addJournal(s, title, text, PLAQUE_IMG)
+    s.news.push({ title, text: `${text} +${PLAQUE_GEMS[tier]} gemmes.`, img: PLAQUE_IMGS[tier], minor: true })
+    addJournal(s, title, text, PLAQUE_IMGS[tier])
   }
 }

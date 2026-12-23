@@ -117,7 +117,7 @@ import { seeded } from '../testing'
 import { AT_SERVICE, GROUP_LINES, WANTS, from, shuffled } from './crowdLines'
 import { RACER_TALK, meetRacer, racerOf, racersMet } from './racerTalk'
 import { REGULARS, REGULAR_FROM, REGULAR_HOUR, chaptersOf, regularToday, storyDone, talkRegular, welcomeRegular } from './regulars'
-import { ASKS, ASK_FROM, ASK_GEMS, ASK_HOUR, ASK_IMG, answer, askToday, isAsking, question, welcomeAsker, wellTold } from './askers'
+import { ASKS, ASK_FROM, ASK_GEMS, ASK_HOUR, ASK_IMGS, answer, askImg, askToday, isAsking, question, welcomeAsker, wellTold } from './askers'
 import { ALL_MORE } from './askers2'
 import { CANYON_REGULARS, ISLE_REGULARS } from './regulars2'
 import { GROUP_PHOTOS, GROUP_PHOTO_GEMS, PHOTO_WAIT, groupPhotos, shootGroup, waves } from './groupPhoto'
@@ -134,7 +134,7 @@ import { RECAP_MAX, recap } from './recap'
 import { ELEMENT_GLANCES, LOCAL_PARKING, PARKING_GLANCES, elementGlance, parkingGlance } from './glances'
 import { NO_GEMS, NO_MONEY, REFUSAL_WORDS, refusal, whereToFind } from './refusals'
 import { EPILOGUES, EPILOGUE_DAYS, EPILOGUE_GEMS, epiloguesRead, markEnd, tickEpilogues } from './epilogues'
-import { PLAQUES, PLAQUES_OF, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwPlaques } from './plaques'
+import { PLAQUES, PLAQUES_OF, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMGS, plaquesOn, runsKey, screwPlaques } from './plaques'
 import { CLIENTS_FAR } from './clientsFar'
 import { CLIENTS_ALPES, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClients } from './clients'
 import { eventEffects, eventText } from './eventEffects'
@@ -189,7 +189,7 @@ import { MORE_CLUES } from './clues2'
 import { VOWS, VOWS_A_YEAR, VOW_DAYS, VOW_GEMS, activeVow, checkVow, inviteVow, takeVow, vowChoices, vowCount, vowYear } from './vows'
 import { PORTRAITS, RETRO_FROM_DAY, RETRO_GEMS, closeRetro, inviteRetro, retro, retroSeen, retroYear } from './retro'
 import { STAR_COMBOS } from './starCombos'
-import { SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
+import { SPOTTED_IMGS, spottedImg, SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
 import { PARCELS, SANTA_DAYS, SANTA_FIRST, SANTA_GEMS, guessSanta, santaDone, santaNext, santaOut, suspects } from './secretSanta'
 import { GIFTS, HOLIDAYS, MOVABLE, giftGems, giftIndex, greetDate, holidayOf, openGift } from './holidays'
@@ -257,7 +257,7 @@ import { ALL_NOTES, NOTES as MOTS, NOTES_END, NOTES_END_GEMS, NOTE_GEMS, NOTE_MI
 import { ADS, ANGLES, SAGA, TIPS, article, toldByPaper, weekStory, writeGazette } from './gazette'
 import { MORE_SAGA, MORE_UNES } from './gazette3'
 import { LOCAL_UNES, STORY_UNES } from './gazette4'
-import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, teaser, tellLegends } from './legends'
+import { LEGEND_IMGS, LEGENDS, LEGEND_GEMS, legendKnown, legendNext, teaser, tellLegends } from './legends'
 import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
 import { GROUPS } from '../bookings'
 import { riderAt, riderThought, thoughtsOf } from './thoughts'
@@ -4771,7 +4771,8 @@ describe('questions des visiteurs', () => {
     const s = newGame(), full = newGame()
     for (const p of PISTES) { full.pistes[p.id].open = true }
     full.content.flags.mascotte = true
-    expect(files).toContain(img(ASK_IMG))
+    for (const i of ASK_IMGS) expect(files).toContain(img(i))
+    expect(ASK_IMGS).toContain(askImg(s))
     full.buildings.caisse.manager = true
     const every = [...new Set([...ASKS, ...ALL_MORE])]
     expect(new Set(every.map((a) => a.id)).size).toBe(every.length)
@@ -5102,7 +5103,9 @@ describe('plaques des pistes', () => {
     for (const l of PLAQUES) expect(l.length).toBe(PISTES.length)
     expect(new Set(PLAQUES.flat()).size).toBe(PLAQUES.flat().length)
     for (const t of PLAQUES.flat()) expect(t.length, t).toBeLessThanOrEqual(125)
-    expect(files.has(`/public/art/${PLAQUE_IMG}.png`)).toBe(true)
+    expect([0, 1].flatMap((n) => [spottedImg('jukebox', n), spottedImg('brebis', n)]).sort()).toEqual([...SPOTTED_IMGS].sort())
+    expect(PLAQUE_IMGS.length).toBe(PLAQUE_AT.length)
+    for (const i of [...PLAQUE_IMGS, ...SPOTTED_IMGS, ...LEGEND_IMGS]) expect(files.has(`/public/art/${i}.png`), i).toBe(true)
     const s = newGame(), gems = s.gems, id = PISTES[0].id
     s.content.counters[runsKey(id)] = PLAQUE_AT[0] - 1
     screwPlaques(s)

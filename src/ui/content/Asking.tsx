@@ -1,7 +1,7 @@
 // La question d'un visiteur croisé sur la carte : trois réponses, puis ce qu'il en a fait.
 import { useState } from 'react'
 import type { Engine } from '../../game/engine'
-import { ASK_GEMS, ASK_IMG, wellTold, type answer } from '../../game/content/askers'
+import { ASK_GEMS, askImg, wellTold, type answer } from '../../game/content/askers'
 import { Modal } from '../common/Modal'
 import { contentImg } from './img'
 import { fr } from './text'
@@ -12,7 +12,7 @@ export function Asking({ engine }: { engine: Engine }) {
   const [done, setDone] = useState<ReturnType<typeof answer>>(null)
   const close = () => { setDone(null); engine.closeQuestion() }
   if (!q) return null
-  const pic = <img className="story-img scene" src={contentImg(ASK_IMG)} alt="" />
+  const pic = <img className="story-img scene" src={contentImg(askImg(engine.state))} alt="" />
   if (done) return (
     <Modal key="suite" label="Sa réponse" className="story" onClose={close}>
       {pic}
