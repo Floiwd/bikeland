@@ -11,6 +11,7 @@ import { ART, icon, sprite, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { Buy } from '../common/Buy'
 import { missingNeeds } from '../flow'
+import { nextUpgrade } from '../goal'
 import { suits, TRAITS, traitOf } from '../../game/spots'
 import { Gain, TraitLine } from './Spot'
 import { PBar } from '../common/PBar'
@@ -100,20 +101,22 @@ export function ConstruireSheet({ onClose }: { onClose: () => void }) {
   const lvl = sim.parkLevel(s)
   const rows: Row[] = LOTS.filter((l) => !l.initial).map((l, i) => ({ l, name: placeOf(l.id)?.name ?? `Terrain ${i + 1}` }))
   const st = (r: Row) => s.lots[r.l.id]
+  // la caisse, la navette et les remontées sont là dès le départ : elles s'améliorent aussi d'ici
+  const start: Row[] = LOTS.filter((l) => l.initial && s.lots[l.id].building && s.lots[l.id].building !== 'parking' && sim.isBuilt(s, s.lots[l.id].building as BuildingId)).map((l) => ({ l, name: '' }))
   const go = (r: Row) => {
     const b = st(r).building
     e.focusOn(r.l.x, r.l.y)
     e.select(b && b !== 'parking' && st(r).buildLeft <= 0 ? { type: 'building', id: b } : { type: 'lot', lotId: r.l.id })
   }
-  const groups: { title: string; rows: Row[]; sub: (r: Row) => string; tag?: string }[] = [
-    { title: 'Prêts à construire', rows: rows.filter((r) => st(r).owned && !st(r).building), sub: () => 'Choisis un bâtiment', tag: 'Construire' },
+  const groups: { title: string; rows: Row[]; sub: (r: Row) => string; tag?: (r: Row) => string | null | false }[] = [
+    { title: 'Prêts à construire', rows: rows.filter((r) => st(r).owned && !st(r).building), sub: () => 'Choisis un bâtiment', tag: () => 'Construire' },
     { title: 'Chantiers', rows: rows.filter((r) => st(r).building && st(r).buildLeft > 0), sub: (r) => `Encore ${Math.ceil(st(r).buildLeft)} s` },
     { title: 'À vendre', rows: rows.filter((r) => !st(r).owned && lvl >= r.l.level).sort((a, b) => a.l.price - b.l.price), sub: (r) => (s.money >= r.l.price ? eur(r.l.price) : `${eur(r.l.price)} · manque ${eur(Math.ceil(r.l.price - s.money))}`) },
-    { title: 'Tes bâtiments', rows: rows.filter((r) => st(r).building && st(r).buildLeft <= 0), sub: (r) => { const b = st(r).building as BuildingId; const n = Object.values(s.buildings[b].levels).reduce((a, v) => a + v, 0); return `Niveau ${n + 1}${BUILDINGS[b].managerCost && !s.buildings[b].manager ? ' · sans gérant' : ''}` } },
+    { title: 'Tes bâtiments', rows: [...start, ...rows].filter((r) => st(r).building && st(r).buildLeft <= 0), sub: (r) => { const b = st(r).building as BuildingId; const n = Object.values(s.buildings[b].levels).reduce((a, v) => a + v, 0); const up = nextUpgrade(s, b); return `Niveau ${n + 1}${BUILDINGS[b].managerCost && !s.buildings[b].manager ? ' · sans gérant' : ''}${up === null ? ' · au maximum' : ` · dès ${eur(up)}`}` }, tag: (r) => { const up = nextUpgrade(s, st(r).building as BuildingId); return up !== null && s.money >= up && 'Améliorer' } },
     { title: 'Plus tard', rows: rows.filter((r) => !st(r).owned && lvl < r.l.level).sort((a, b) => a.l.level - b.l.level), sub: (r) => `Niveau ${r.l.level} du parc` },
   ]
   return (
-    <Sheet title="Construire" sub="Achète un terrain, puis choisis quoi y bâtir." img={icon('construire')} onClose={onClose}>
+    <Sheet title="Construire" sub="Achète un terrain, bâtis dessus, améliore tes bâtiments." img={icon('construire')} onClose={onClose}>
       {groups.filter((g) => g.rows.length > 0).map((g) => (
         <section key={g.title}>
           <h3 className="section">{g.title}</h3>
@@ -126,7 +129,7 @@ export function ConstruireSheet({ onClose }: { onClose: () => void }) {
                   <button className="row-btn" onClick={() => go(r)}>
                     <img src={b ? (st(r).buildLeft > 0 ? `${ART}chantier.png` : sprite(b)) : `${ART}panneau.png`} alt="" />
                     <span className="grow"><b>{b ? BUILDINGS[b].name : r.name}</b><span className="muted">{g.sub(r)}</span>{!b && !later && traitOf(r.l.id) && <span className="trait-name">{TRAITS[traitOf(r.l.id)!].name}</span>}</span>
-                    {g.tag && <em className="go">{g.tag}</em>}
+                    {g.tag?.(r) && <em className="go">{g.tag(r)}</em>}
                     {later && <img className="lock" src={icon('cadenas')} alt="" />}
                   </button>
                 </li>

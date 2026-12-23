@@ -56,7 +56,7 @@ export default function App() {
       {free && !teaching && s.dayOver <= 0 && (e.hunting ? <HuntBar engine={e} /> : isLive(s) ? <RaceBar engine={e} /> : <Tracker />)}
       <NavBar />
 
-      {sel?.type === 'slot' && (s.pistes[sel.pisteId].slots[sel.slot] && !sel.replace ? <ElementSheet key={sel.pisteId + sel.slot} pisteId={sel.pisteId} slot={sel.slot} /> : <ElementWheel sel={sel} />)}
+      {sel?.type === 'slot' && (s.pistes[sel.pisteId].slots[sel.slot] && !sel.replace ? <ElementSheet key={sel.pisteId} pisteId={sel.pisteId} slot={sel.slot} /> : <ElementWheel sel={sel} />)}
       {sel?.type === 'building' && <BuildingSheet id={sel.id} />}
       {sel?.type === 'piste' && <PisteSheet id={sel.pisteId} />}
       {sel?.type === 'lot' && <LotSheet key={sel.lotId} id={sel.lotId} want={sel.want} />}

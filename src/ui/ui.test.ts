@@ -5,7 +5,7 @@ import { eur } from './money'
 import { BUILDINGS, LOTS } from '../game/data'
 import { upgradeIcon } from './upgradeIcon'
 import { ALL_OBJECTIVES } from '../game/objectives'
-import { AT_BUILDING, AT_TAB, goalOf, nextSlot, woeGoal } from './goal'
+import { AT_BUILDING, AT_TAB, goalOf, nextSlot, nextUpgrade, woeGoal } from './goal'
 import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
 
@@ -117,6 +117,13 @@ describe('aller à un objectif', () => {
     g.money = 5000
     slots.fill('virage')
     expect(nextSlot(g, p, 1)).toBeNull()
+  })
+  it('annonce la prochaine amélioration la moins chère, et rien au maximum', () => {
+    const g = newGame()
+    const ups = BUILDINGS.caisse.upgrades
+    expect(nextUpgrade(g, 'caisse')).toBe(Math.min(...ups.map((u) => u.costs[0])))
+    for (const u of ups) g.buildings.caisse.levels[u.id] = u.costs.length
+    expect(nextUpgrade(g, 'caisse')).toBeNull()
   })
   it('règle chaque reproche du bilan, sauf la météo et un bâtiment encore verrouillé', () => {
     const g = newGame()
