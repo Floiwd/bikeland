@@ -20,7 +20,7 @@ export const BUILDING_EVENTS: EventDef[] = [
   { id: 'bat-bureau', needs: 'bureau', scene: 'stagiaire', name: 'Le stagiaire a trié les idées', desc: 'Il a vidé la boîte à idées et appliqué la plus demandée : dire bonjour. L’effet est immédiat.', demand: 1, sat: 5, icon: 'personnel' },
   { id: 'bat-solaire', needs: 'solaire', scene: 'electriques', name: 'Journée au grand soleil', desc: 'Le parc tourne tout entier à l’énergie du jour. Une classe d’ingénieurs vient vérifier, et reste rouler.', demand: 1.1, sat: 2, group: { size: 13, kind: 'debutant', at: H(10.5) }, icon: 'soleil', weather: ['soleil'] },
   { id: 'bat-parking', needs: 'parking2', scene: 'parkingvide', name: 'Une place pour chacun', desc: 'Personne n’a tourné vingt minutes pour se garer. Les gens sortent de voiture détendus, ce qui surprend tout le monde.', demand: 1.2, sat: 2, icon: 'sat-bon' },
-  { id: 'bat-piquenique', needs: 'piquenique', scene: 'habitues', name: 'Le grand pique-nique partagé', desc: 'Chacun apporte un plat. Résultat : quarante et une salades de pâtes, et une très bonne journée.', demand: 1.15, sat: 4, icon: 'sat-bon', weather: ['soleil', 'nuageux'] },
+  { id: 'bat-piquenique', needs: 'piquenique', scene: 'terrasse', name: 'Le grand pique-nique partagé', desc: 'Chacun apporte un plat. Résultat : quarante et une salades de pâtes, et une très bonne journée.', demand: 1.15, sat: 4, icon: 'sat-bon', weather: ['soleil', 'nuageux'] },
   { id: 'bat-parcenfants', needs: 'parcenfants', scene: 'fillette', name: 'Les enfants commandent', desc: 'Jusqu’à ce soir, ce sont eux qui décident de l’heure du départ. Les parents ont demandé dix minutes de plus. Refusé.', demand: 1.15, sat: 4, icon: 'riders' },
 ]
 
@@ -33,5 +33,5 @@ export const SKY_EVENTS: EventDef[] = [
   { id: 'ciel-compteurs', weather: ['orage'], scene: 'mecanos', name: 'Compter après l’éclair', desc: 'Un mécano apprend aux enfants à compter les secondes jusqu’au tonnerre. Ils comptent maintenant tout, même les virages.', demand: 1.05, sat: 3, icon: 'personnel' },
   { id: 'ciel-boueux', weather: ['pluie', 'nuageux'], needs: 'photo', scene: 'boue', name: 'Portraits de boue', desc: 'Le studio photographie chacun avant d’essuyer. Certaines familles ne se sont reconnues qu’au casque.', demand: 1.2, sat: 3, icon: 'marketing' },
   { id: 'ciel-gris', weather: ['nuageux'], scene: 'debutantes', name: 'La lumière des photographes', desc: 'Ni ombre ni éblouissement : on voit enfin où l’on met ses roues. Les débutants osent, les autres se vantent moins.', demand: 1.15, sat: 3, icon: 'cloud' },
-  { id: 'ciel-pari', weather: ['nuageux'], scene: 'habitues', name: 'Pleuvra, pleuvra pas', desc: 'Le parc est coupé en deux camps, et l’enjeu est une tournée de gaufres. On n’a jamais autant regardé en l’air.', demand: 1.15, sat: 2, icon: 'cloud' },
+  { id: 'ciel-pari', weather: ['nuageux'], scene: 'terrasse', name: 'Pleuvra, pleuvra pas', desc: 'Le parc est coupé en deux camps, et l’enjeu est une tournée de gaufres. On n’a jamais autant regardé en l’air.', demand: 1.15, sat: 2, icon: 'cloud' },
 ]

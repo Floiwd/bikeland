@@ -3,7 +3,7 @@ import type { Dilemma } from './dilemmas'
 
 export const TRACE_DILEMMAS: Dilemma[] = [
   {
-    id: 'trace1', title: 'Une trace avant tout le monde', img: 'histoires/ornieres', once: true, level: 5,
+    id: 'trace1', title: 'Une trace avant tout le monde', img: 'histoires/aurore', once: true, level: 5,
     text: 'Chaque matin, avant l’ouverture, une seule trace de pneu descend la piste fraîchement ratissée. Une ligne parfaite. Le portail est fermé, et toute l’équipe jure qu’elle dormait.',
     choices: [
       { label: 'Veiller toute une nuit', cost: 0.02, text: 'Trois couvertures, deux thermos, une équipe endormie à quatre heures. Au réveil, il y a la trace. Et quelqu’un a remonté les couvertures.', out: { sat: [4, 3], then: ['trace2a', 3] } },
@@ -20,7 +20,7 @@ export const TRACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'trace2b', title: 'Une correspondance au biscuit', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'trace2b', title: 'Une correspondance au biscuit', img: 'histoires/petitmot', followUp: true, once: true,
     text: 'Le deuxième mot est arrivé sous un caillou : « Je ne dérange personne. Je répare toujours ce que j’abîme. » C’est vrai. Le virage du haut n’a jamais été aussi propre.',
     choices: [
       { label: 'Répondre : « Revenez quand vous voulez »', text: 'Troisième biscuit, au citron cette fois. L’équipe a commencé à discuter du suivant.', out: { sat: [4, 3], then: ['trace3', 4] } },
@@ -52,7 +52,7 @@ export const TRACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'trace4b', title: 'Le club de cinq heures et demie', img: 'histoires/aube', followUp: true, once: true,
+    id: 'trace4b', title: 'Le club de cinq heures et demie', img: 'histoires/aurore', followUp: true, once: true,
     text: 'Ils sont vingt-six, maintenant. Ils apportent le pain, le café et le silence. Édith voudrait savoir s’ils pourraient, une fois, montrer la piste à leurs collègues de jour.',
     choices: [
       { label: 'Organiser une descente à l’aube', cost: 0.06, text: 'Ceux de la nuit devant, ceux du jour derrière. En bas, les uns disent bonjour, les autres bonne nuit. Tout le monde rit.', out: { gems: 6, demand: [18, 5], sat: [5, 4] } },

@@ -59,7 +59,7 @@ export const MARTHE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'marthe6b', title: 'Marthe a de nouveaux élèves', img: 'histoires/scolaire', followUp: true, once: true,
+    id: 'marthe6b', title: 'Marthe a de nouveaux élèves', img: 'histoires/minibus', followUp: true, once: true,
     text: 'Vingt enfants attendent en haut du sentier, casques de travers. Ils veulent savoir qui était Marthe, si elle allait vite, et s’il y a vraiment du pain à la fin.',
     choices: [
       { label: 'Leur lire le carnet, puis les lancer', cost: 0.03, text: '« Regarde devant, pas ta peur. » Vingt descentes, dix-neuf cris de joie, et un « encore » très ferme. Il y avait bien du pain.', out: { gems: 8, demand: [20, 6], sat: [5, 5] } },

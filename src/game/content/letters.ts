@@ -13,7 +13,7 @@ export const LOYAL_GEMS = 8
 
 export const LETTERS: Record<string, Mail> = {
   scolaire: {
-    img: 'histoires/scolaire', from: 'La classe de CM1',
+    img: 'histoires/minibus', from: 'La classe de CM1',
     good: [
       'Vingt-quatre élèves, vingt-quatre sourires, une seule chaussette perdue. Merci !',
       'La chaussette était à Léo. Il est revenu exprès, et il en a perdu une autre.',

@@ -98,7 +98,7 @@ export const SEASON_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'aube', title: 'Ouvrir avant le soleil', img: 'histoires/aube', level: 3, months: [1, 2, 3, 4, 5],
+    id: 'aube', title: 'Ouvrir avant le soleil', img: 'histoires/aurore', level: 3, months: [1, 2, 3, 4, 5],
     text: 'Demain, la météo promet une mer de nuages au sommet. Des habitués demandent une ouverture à cinq heures et demie.',
     choices: [
       { label: 'Ouvrir et offrir le café', cost: 0.07, text: 'Personne n’a parlé pendant dix minutes. Puis tout le monde a dévalé en même temps.', out: { sat: [7, 3], rep: 3 } },

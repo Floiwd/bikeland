@@ -28,7 +28,7 @@ export const MEMOIRS: MemoirChapter[] = [
     'Ma meilleure note, c’est quatre. Elle avait écrit à côté : « Pour le sourire, pendant la chute. »',
     'Et puis, un printemps, je suis monté sans elle. J’ai laissé sa place, à gauche. Marcel s’est assis à droite et n’a rien dit. C’est la seule fois de sa vie.',
   ] },
-  { id: 'cahier', name: 'La dernière page du cahier', img: 'histoires/carnet', pages: [
+  { id: 'cahier', name: 'La dernière page du cahier', img: 'histoires/registre', pages: [
     'J’ai continué le cahier. Mais je ne savais pas compter comme elle. J’ai mis quatre à tout le monde.',
     'Et ton parc a ouvert. J’ai vu descendre une gamine, tout de travers, morte de rire. Ma main a écrit sept. Toute seule.',
     'Depuis, je compte tes riders et je te lance des paris. Tu croyais que c’était pour les gemmes ? C’est pour remplir le cahier.',

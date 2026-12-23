@@ -30,7 +30,7 @@ export const VOWS: Vow[] = [
     held: (s) => s.today.lost <= 0,
     kept: 'Pas une pièce par terre en une semaine. Maurice a cherché quand même, par habitude.',
     missed: 'Quelques pièces ont roulé jusqu’au virage. Un enfant les a rapportées. Il en manquait une, le prix d’une glace.' },
-  { id: 'bonjour', name: 'Prendre des nouvelles des habitués', rule: 'Chaque jour, touche l’habitué du parc sur la carte : il a un cœur au-dessus de la tête.', img: 'histoires/habitues',
+  { id: 'bonjour', name: 'Prendre des nouvelles des habitués', rule: 'Chaque jour, touche l’habitué du parc sur la carte : il a un cœur au-dessus de la tête.', img: 'histoires/terrasse',
     held: (s) => s.content.counters[regularDay] === s.totalDays,
     kept: 'Tu sais maintenant qui dort mal, qui a un nouveau vélo et qui a changé de recette. On te demande de tes nouvelles, à toi aussi.',
     missed: 'Ils ont raconté leur semaine au chien. Il a écouté jusqu’au bout, mais il ne répète rien.' },
@@ -101,5 +101,5 @@ export function inviteVow(s: GameState, now: Date) {
   const y = vowYear(now)
   if (!y || num(s, 'annonce') === y || s.dayOver > 0 || !vowChoices(s, now).length) return
   s.content.counters[K + 'annonce'] = y
-  s.news.push({ title: 'Les bonnes résolutions', text: 'L’équipe a accroché une feuille blanche au mur. En haut : « Cette année, le parc… » La suite s’écrit dans Gestion, onglet Vie.', img: 'histoires/carnet', hint: true })
+  s.news.push({ title: 'Les bonnes résolutions', text: 'L’équipe a accroché une feuille blanche au mur. En haut : « Cette année, le parc… » La suite s’écrit dans Gestion, onglet Vie.', img: 'histoires/pageblanche', hint: true })
 }

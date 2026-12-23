@@ -3,7 +3,7 @@ import type { Dilemma } from './dilemmas'
 
 export const MORE_SEQUELS: Dilemma[] = [
   {
-    id: 'comete2', title: 'La comète a un fan-club', img: 'histoires/telescope', followUp: true, once: true,
+    id: 'comete2', title: 'La comète a un fan-club', img: 'histoires/nuitclaire', followUp: true, once: true,
     text: 'Quarante personnes en pyjama attendent devant l’observatoire. Elles ont lu le nom de la comète dans une revue, et veulent la voir de leurs yeux.',
     choices: [
       { label: 'Ouvrir toute la nuit', cost: 0.08, text: 'Chacun a droit à dix secondes d’oculaire. On entend quarante fois « oh », jamais deux fois pareil.', out: { rep: 5, demand: [14, 5] } },

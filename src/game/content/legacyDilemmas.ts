@@ -68,7 +68,7 @@ export const LEGACY_DILEMMAS: Dilemma[] = [
   },
   // --- la réputation ---
   {
-    id: 'virage-copie', title: 'Le virage qu’on recopie', img: 'histoires/virage', once: true, priority: true, parks: 3, level: 3,
+    id: 'virage-copie', title: 'Le virage qu’on recopie', img: 'histoires/virage2', once: true, priority: true, parks: 3, level: 3,
     text: 'Deux constructeurs venus de très loin mesurent ton plus beau virage au centimètre. L’un photographie, l’autre avoue : « C’est pour faire le même. »',
     choices: [
       { label: 'Leur donner les plans', text: 'Trois mois plus tard, une photo arrive : le même virage, sous des palmiers. Ils lui ont donné ton nom.', out: { rep: 7 } },

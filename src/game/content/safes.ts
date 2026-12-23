@@ -24,7 +24,7 @@ export const SAFES: Safe[] = [
   { room: 5, item: 'Une boucle d’oreille', img: 'souvenirs/boucle', text: 'Et une liste de treize danseurs, tous barrés sauf un. À côté du dernier nom : « peut-être ».' },
   { room: 13, item: 'La carte d’un pays inventé', img: 'objets/carte', text: 'Deux enfants y ont passé tout un été de pluie. La capitale s’appelle Chambre-Treize.' },
   { room: 17, item: 'Un gâteau, très dur', img: 'objets/gateau', text: 'Avec une bougie jamais allumée. Archibald l’a allumée. On a chanté pour quelqu’un, on ne sait pas qui.' },
-  { room: 12, item: 'Le registre du Bellevue', img: 'histoires/carnet', text: 'La dernière page est vide, sauf une ligne : « Que la maison suivante soit gaie. » Archibald l’a posé sur le comptoir, ouvert.' },
+  { room: 12, item: 'Le registre du Bellevue', img: 'histoires/registre', text: 'La dernière page est vide, sauf une ligne : « Que la maison suivante soit gaie. » Archibald l’a posé sur le comptoir, ouvert.' },
 ]
 const K = 'coffre-'
 const raw = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? Math.floor(v) : -1 }

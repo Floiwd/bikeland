@@ -48,7 +48,7 @@ const COMMON: Case[] = [
     suspects: [{ name: 'Le champion en titre', trait: 'Le pollen le fait éternuer à dix mètres.' }, { name: 'Le chauffeur du minibus', trait: 'Il se marie samedi, et il ne sait pas mentir.' }, { name: 'La gardienne du musée', trait: 'Le vertige l’empêche de monter sur un tabouret.' }, { name: 'Le concurrent jaloux', trait: 'Il jure qu’il l’aurait gardée.' }],
     clues: ['Il a fallu grimper sur le toit pour la poser là.', 'Les fleurs ont été cueillies à la main, une par une.', 'La personne a pris soin de rendre la coupe, bien astiquée.'], out: [2, 0, 3],
     truth: 'C’était le chauffeur. Il cherchait un vase pour sa fiancée. Elle a dit oui, puis elle a dit de rendre la coupe.' },
-  { id: 'lettre', title: 'La lettre sans nom', img: 'histoires/carnet', ask: 'Dans la boîte à idées, une lettre d’amour. Elle est adressée au parc. On rougit tous un peu.',
+  { id: 'lettre', title: 'La lettre sans nom', img: 'histoires/lettre', ask: 'Dans la boîte à idées, une lettre d’amour. Elle est adressée au parc. On rougit tous un peu.',
     suspects: [{ name: 'Le poète du village', trait: 'Il écrit en vers, même sa liste de courses.' }, { name: 'La championne', trait: 'Elle a découvert le parc hier seulement.' }, { name: 'Le peintre de panneaux', trait: 'Il n’a que des stylos rouges.' }, { name: 'L’inspecteur des impôts', trait: 'Il vient tous les mardis, pour vérifier. Il n’y a rien à vérifier.' }],
     clues: ['Il est écrit : « Je t’aime depuis le premier printemps. »', 'La lettre ne rime pas du tout.', 'L’encre est bleue, bien appliquée, avec des marges.'], out: [1, 0, 2],
     truth: 'C’était l’inspecteur des impôts. Il a demandé si une lettre d’amour se déclarait. On lui a dit que c’était justement le principe.' },
