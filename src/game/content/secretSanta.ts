@@ -38,6 +38,8 @@ export const PARCELS: Parcel[] = [
   { to: 'toi', from: null, others: ['caisse', 'atelier', 'snack'], label: 'Le dernier paquet porte ton nom. Dedans, une clé du parc et une photo. L’étiquette a été signée, raturée, puis signée encore.',
     back: 'Bien vu, et tous les autres aussi. Ils se sont mis à dix-huit. Sur la photo, personne ne regarde l’objectif : ils te cherchaient.' },
 ]
+/** Ce que contient le paquet. */
+export const parcelImg = (i: number) => `noel/secret${i}`
 const K = 'pere-noel:'
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0 }
 /** L'hiver en cours, compté par l'année de son mois de décembre. */
@@ -60,7 +62,7 @@ export function guessSanta(s: GameState, now: Date, id: BuildingId): Unwrapped |
   s.content.counters[K + 'hiver'] = winter(now)
   s.content.counters[K + 'fait'] = i + 1
   s.gems += gems
-  addJournal(s, p.from ? `Père Noël secret : de ${STAFF[p.from]!.name}, pour ${p.to}` : 'Père Noël secret : pour toi', p.back, 'noel/ouvert')
+  addJournal(s, p.from ? `Père Noël secret : de ${STAFF[p.from]!.name}, pour ${p.to}` : 'Père Noël secret : pour toi', p.back, parcelImg(i))
   return { i, ok, from: p.from, gems }
 }
 export const SANTA_DAYS = GIFTS.length - SANTA_FIRST

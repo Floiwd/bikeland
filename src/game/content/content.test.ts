@@ -191,7 +191,7 @@ import { PORTRAITS, RETRO_FROM_DAY, RETRO_GEMS, closeRetro, inviteRetro, retro, 
 import { STAR_COMBOS } from './starCombos'
 import { SPOTTED_IMGS, spottedImg, SPOTTED_TITLES, HERE, SPOTTED, SURPRISES, SURPRISE_HOUR, announceSurprise, pickSurprise, surprise, surprisesFound, tagsRead } from './surprises'
 import { PLACED, TAGS, TAG_LAST_GEMS } from './tags'
-import { PARCELS, SANTA_DAYS, SANTA_FIRST, SANTA_GEMS, guessSanta, santaDone, santaNext, santaOut, suspects } from './secretSanta'
+import { PARCELS, SANTA_DAYS, SANTA_FIRST, SANTA_GEMS, guessSanta, parcelImg, santaDone, santaNext, santaOut, suspects } from './secretSanta'
 import { GIFTS, HOLIDAYS, MOVABLE, giftGems, giftImg, giftIndex, greetDate, holidayOf, openGift } from './holidays'
 import { BACK } from './tripsAgain'
 import { lastTrip, BAGS, BAD_BAG_GEMS, FIRST_TRIP_GEMS, GOOD_BAG_GEMS, TRIPS, away, offers, readyToGo, sendBus, tickTrips, tripRank, tripsSeen } from './trips'
@@ -4284,7 +4284,9 @@ describe('fêtes du vrai calendrier', () => {
   })
   it('le Père Noël secret : un paquet de plus par jour, les retards se rattrapent, et tout recommence l’hiver suivant', () => {
     expect([PARCELS.length, giftIndex(new Date(2026, 11, 22))]).toEqual([SANTA_DAYS, SANTA_FIRST])
+    expect(exists('noel/hotte')).toBe(true)
     PARCELS.forEach((p, i) => {
+      expect(exists(parcelImg(i)), parcelImg(i)).toBe(true)
       expect(new Set(suspects(i)).size).toBe(3)
       for (const id of suspects(i)) { expect(STAFF[id], id).toBeTruthy(); expect(exists('gerants/' + id), id).toBe(true); expect(STAFF[id]!.name).not.toBe(p.to) }
       for (const t of [p.label, p.back]) { expect(t.length, t).toBeLessThanOrEqual(150); expect(t).not.toMatch(/['"]/) }
