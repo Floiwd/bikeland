@@ -299,9 +299,7 @@ export function GemPerks() {
                 <span className="muted">{p.effect(l)}</span>
                 {!max && <span className="up small">{p.effect(l + 1)}</span>}
               </div>
-              <button className="btn gem" disabled={max || s.gems < p.cost(l)} onClick={() => e.buyGemPerk(p.id)}>
-                {max ? 'Max' : <><img src={icon('gemme')} alt="gemmes" />{p.cost(l)}</>}
-              </button>
+              {max ? <span className="max">Max</span> : <Buy gems cost={p.cost(l)} onBuy={() => e.buyGemPerk(p.id)} />}
             </li>
           )
         })}

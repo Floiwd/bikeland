@@ -32,9 +32,7 @@ export function LotSheet({ id, want }: { id: string; want?: BuildingId }) {
       <Sheet title={`Chantier : ${b.name}`} sub={`Encore ${Math.ceil(st.buildLeft)} s`} img={`${ART}chantier.png`} onClose={() => e.select(null)}>
         <PBar v={1 - st.buildLeft / total} />
         <p className="seen-here">{fr(worksiteLine(id, s.totalDays))}</p>
-        <button className="btn gem wide" disabled={s.gems < gems} onClick={() => e.rushBuild(id)}>
-          <img src={icon('gemme')} alt="" /> Terminer maintenant · {gems}
-        </button>
+        <Buy wide gems cost={gems} label="Terminer maintenant" onBuy={() => e.rushBuild(id)} />
       </Sheet>
     )
   }

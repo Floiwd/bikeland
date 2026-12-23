@@ -9,7 +9,7 @@ import { fr } from '../content/text'
 import { contentImg } from '../content/img'
 import { GemPerks } from './Progression'
 
-import { useRepeat } from '../common/Buy'
+import { Buy, useRepeat } from '../common/Buy'
 
 export function PriceControl({ label, value, fair, set }: { label: string; value: number; fair: number; set: (n: number) => void }) {
   const diff = value - fair
@@ -43,15 +43,16 @@ export function ForfaitsPane() {
       <p className="dare"><img src={contentImg('gerants/caisse')} alt="" /><span><b>Maurice</b>, à la caisse<br />« {tillTalk(s)} »</span></p>
       <p className="muted">Affluence prévue aujourd’hui : environ <b>{sim.expectedRiders(s)}</b> riders. Plus cher que le prix juste : moins de monde et moins de satisfaction.</p>
       {running && <p className="dare"><img src={contentImg(running.img)} alt="" /><span><b>{fr(`En ce moment : ${running.name}`)}</b><br />{fr(heardToday(s, running))}</span></p>}
+      <h3 className="section" data-at="gemmes">Tes gemmes : {s.gems.toLocaleString('fr-FR')}</h3>
       <div className="manager">
         <img src={icon('marketing')} alt="" />
         <p className="grow"><b>Campagne de pub</b><br /><span className="muted">+50 % d’affluence pendant {campaignDays(s)} jours</span><br /><span className="muted">{fr(`Prochaine idée : ${next.name}, « ${next.slogan} »`)}</span></p>
-        <button className="btn gem" disabled={s.gems < sim.BOOST_GEMS} onClick={() => e.buyBoost()}><img src={icon('gemme')} alt="" />{sim.BOOST_GEMS}</button>
+        <Buy gems cost={sim.BOOST_GEMS} onBuy={() => e.buyBoost()} />
       </div>
       <div className="manager">
         <img src={icon('argent')} alt="" />
         <p className="grow"><b>Échanger des gemmes</b><br /><span className="muted">10 gemmes → {eur(sim.cashForGems(s))}</span></p>
-        <button className="btn gem" disabled={s.gems < 10} onClick={() => e.exchangeGems()}><img src={icon('gemme')} alt="" />10</button>
+        <Buy gems cost={10} onBuy={() => e.exchangeGems()} />
       </div>
       <GemPerks />
     </>
