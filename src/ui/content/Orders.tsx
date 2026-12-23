@@ -22,7 +22,7 @@ function Service({ engine: e, run, picks, at, step }: NonNullable<Engine['servin
   const close = () => e.closeOrders()
   const marks = (
     <ol className="descent-marks" aria-label={`Client ${at + 1} sur ${run.length}`}>
-      {run.map((o, i) => { const served = i < at || (i === at && step === 'suite') || !!end; return <li key={i} className={served ? (orderRight(o, picks[i]) ? 'juste' : 'rate') : i === at ? 'now' : ''}><img src={contentImg('snack')} alt="" /></li> })}
+      {run.map((o, i) => { const served = i < at || (i === at && step === 'suite') || !!end; return <li key={i} className={served ? (orderRight(o, picks[i]) ? 'juste' : 'rate') : i === at ? 'now' : ''}><img src={contentImg(o.eater.img)} alt="" /></li> })}
     </ol>
   )
   if (end) return (
@@ -40,6 +40,7 @@ function Service({ engine: e, run, picks, at, step }: NonNullable<Engine['servin
   if (step === 'ecoute') return (
     <Modal key={'ecoute' + at} label="La commande" className="story" onClose={close}>
       {marks}
+      <img className="story-img" src={contentImg(o.eater.img)} alt="" />
       <h2>{o.eater.who}</h2>
       <p>{fr(`« ${o.eater.hello} »`)}</p>
       <p className="order-text">{fr(`« ${o.text} »`)}</p>
@@ -57,6 +58,7 @@ function Service({ engine: e, run, picks, at, step }: NonNullable<Engine['servin
     return (
       <Modal key={'suite' + at} label="Sa réaction" className="story" onClose={close}>
         {marks}
+        <img className="story-img" src={contentImg(o.eater.img)} alt="" />
         <h2>{good ? 'C’est exactement ça !' : 'Ce n’est pas tout à fait ça'}</h2>
         <p>{fr(good ? o.eater.happy : o.eater.sorry)}</p>
         {!good && <p className="muted">{fr(`Il fallait : ${o.lines.filter((l, k) => tray[k] !== l.right).map((l) => l.items[l.right]).join(', ')}.`)}</p>}

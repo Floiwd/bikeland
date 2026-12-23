@@ -32,8 +32,10 @@ export function FlavorCall({ engine: e }: { engine: Engine }) {
     </Modal>
   ) : (
     <Modal key="choix" label="Le parfum du mois" className="story flavors" onClose={close}>
-      <h2>{fr(who.who)}</h2>
-      <p>{fr(`« ${who.say} »`)}</p>
+      <div className="flavor-who">
+        <img src={contentImg(who.img)} alt="" />
+        <div><h2>{fr(who.who)}</h2><p>{fr(`« ${who.say} »`)}</p></div>
+      </div>
       {LAYERS.map((l, k) => (
         <div key={l.ask} role="group" aria-label={l.ask}>
           <b>{l.ask}</b>

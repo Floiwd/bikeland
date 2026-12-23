@@ -6016,3 +6016,11 @@ describe('les dessins des activités', () => {
   })
 })
 const SOURCES = import.meta.glob<string>('/src/game/content/{games,outings}.ts', { query: '?raw', import: 'default', eager: true })
+
+describe('les visages du comptoir', () => {
+  it('chaque client du snack et du glacier a le sien, et aucun ne sert deux fois', () => {
+    const faces = [...EATERS.map((x) => x.img), ...CRAVINGS.map((x) => x.img)]
+    expect(new Set(faces).size).toBe(faces.length)
+    for (const k of faces) { expect(k).toMatch(/^clients\//); expect(exists(k), k).toBe(true) }
+  })
+})
