@@ -155,6 +155,11 @@ describe('rechargement', () => {
     expect(s.stars.star1.day).toBe(1) // visite terminée : elle ne revient pas
   })
 
+  it('la visite abîmée d’une star est oubliée, les autres restent', () => {
+    const d = JSON.parse(serialize(newGame()))
+    d.stars = { star1: null, star2: { visits: 2 }, star3: { visits: 'x' } }
+    expect(deserialize(JSON.stringify(d))!.stars).toEqual({ star2: { visits: 2 }, star3: { visits: 0 } })
+  })
   it('n’importe quel champ abîmé ou absent : la partie se charge et la journée se termine', () => {
     const played = newGame()
     played.money = 1e6

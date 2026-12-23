@@ -267,7 +267,8 @@ function sanitize(s: GameState, base: GameState) {
   // un groupe présent au moment de la fermeture de la page a disparu avec elle
   for (const b of s.bookings.accepted) b.left = 0
   // star encore au parc à la fermeture de la page : elle revient, sa visite n'est pas perdue
-  for (const st of Object.values(s.stars)) if (st?.here) { delete st.here; delete st.day }
+  s.stars = Object.fromEntries(Object.entries(s.stars).filter(([, st]) => st && typeof st === 'object').map(([id, st]) => [id, { ...st, visits: Math.floor(num(st.visits, 0, 0)) }]))
+  for (const st of Object.values(s.stars)) if (st.here) { delete st.here; delete st.day }
   if (s.competition && !PISTES.some((p) => p.id === s.competition!.pisteId)) s.competition = null
 }
 

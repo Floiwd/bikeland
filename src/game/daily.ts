@@ -3,6 +3,7 @@ import { acceptedFor } from './bookings'
 import { levelOf, type BuildingId } from './data'
 import { sighting } from './content/animals'
 import { regularDay, regularToday } from './content/regulars'
+import { freshDare, noteDare } from './content/dares'
 import { caredToday, hasDog } from './content/dog'
 import { lessonsDone, lessonWaiting } from './content/pupils'
 import type { GameState } from './state'
@@ -75,9 +76,11 @@ export const dailyDef = (s: GameState) => DAILIES.find((d) => d.id === s.daily?.
 
 /** Tire le défi du jour (appelé au début de chaque journée). */
 export function rollDaily(s: GameState) {
-  const list = DAILIES.filter((d) => !d.when || d.when(s))
+  const open = DAILIES.filter((d) => !d.when || d.when(s))
+  const fresh = open.filter((d) => freshDare(s, d.id)), list = fresh.length ? fresh : open
   const d = list[Math.floor(Math.random() * list.length)]
   s.daily = { id: d.id, target: d.target(s), claimed: false, done: false, day: s.totalDays, from: d.from?.(s) }
+  noteDare(s, d.id)
 }
 
 /** Vérifie le défi en cours de journée. Les défis « jusqu'au soir » se valident à la fermeture. */
