@@ -306,6 +306,7 @@ import { SEQUEL_WORDS } from './sequelWordsHere'
 import { DEED_WORDS } from './deedWordsHere'
 import { EVENT_LINES_HERE, eventLines } from './eventLinesHere'
 import { EVENT_WORDS, eventsHere } from './eventWordsHere'
+import { GLANCES_HERE } from './glancesHere'
 import { HOUSES_HERE, housesHere } from './housesHere'
 import { HOUSE_NAMES_HERE, namesHere } from './houseNamesHere'
 import { RANKS_HERE, ranksHere } from './ranksHere'
@@ -5186,6 +5187,19 @@ describe('coups d’œil sur la carte', () => {
     for (const t of all) expect(t.length, t).toBeLessThanOrEqual(80)
     for (const e of ELEMENTS) expect(elementGlance(e.id)).not.toBe(elementGlance(e.id))
     expect(parkingGlance()).not.toBe(parkingGlance())
+  })
+  it('chaque montagne a sa scène sur chaque aménagement', () => {
+    const all = Object.values(ELEMENT_GLANCES).flat()
+    for (const [w, book] of Object.entries(GLANCES_HERE)) {
+      expect(Object.keys(book).sort(), w).toEqual(ELEMENTS.map((e) => e.id).sort())
+      for (const t of Object.values(book)) {
+        expect(t.length, t).toBeLessThanOrEqual(88)
+        expect(t).not.toMatch(/['"%]/)
+        if (w !== 'alpes') expect(t).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte/)
+        all.push(t)
+      }
+    }
+    expect(new Set(all).size).toBe(all.length)
   })
 })
 
