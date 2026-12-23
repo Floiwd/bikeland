@@ -47,6 +47,8 @@ export const REVIEWS_AGAIN: Record<string, [string, string]> = {
   't-win': ['L’équipe du parc a gagné ! Mon fils a demandé si l’on dormait sur place. On a dormi sur place.', 'La coupe est passée devant moi. Je l’ai touchée. Je ne me lave plus cette main-là.'],
   't-nour': ['Nour a posé sa roue avant sur un galet, et rien d’autre. Mon café a refroidi pendant ce temps.', 'Une horlogère a regardé ma montre, puis mon équilibre. Les deux retardent.'],
   't-inaki': ['Iñaki m’a décrit la piste au bruit. J’ai fermé les yeux dans la file, pour essayer. J’ai perdu ma place.', 'Un monsieur descend en écoutant sa sœur. J’ai voulu faire pareil. Ma sœur m’a dit de me débrouiller.'],
+  't-fatou': ['J’avais oublié mon goûter à la caisse. Fatou me l’a livré au milieu de la piste. Il était encore tiède.', 'Une coursière m’a demandé mon adresse. J’ai répondu « ici ». Elle a trouvé que c’était une bonne adresse.'],
+  't-wassim': ['Wassim est tombé, il a salué, et la file a applaudi. Je suis tombé juste après. Rien. Il faut travailler le salut.', 'J’ai pris un cours de chute. Note finale : très bien, avec une réserve sur l’atterrissage.'],
   // la saga des parcs
   'second-parc': ['Même équipe, autre montagne. Je les ai reconnus à leur façon de ranger les râteaux.', 'Je suivais déjà le parc d’avant. Mon forfait est neuf, mes habitudes sont vieilles.'],
   'l-ambre': ['Ambre m’envoie dire bonjour. Voilà. Elle a ajouté que vos virages lui manquent.', 'Chez Ambre, on fait le café comme ici. Quelqu’un devrait lui en parler.'],

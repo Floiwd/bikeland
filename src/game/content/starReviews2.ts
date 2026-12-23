@@ -73,4 +73,16 @@ export const MORE_VOICES: Record<string, MoreVoice> = {
     good: ['{p}, le tempo est juste. Il me faudrait un silence, un vrai, celui où les roues quittent le sol.', 'J’ai reconnu {p} à l’odeur et au premier virage. Donnez-lui un refrain, je la chanterai.'],
     meh: 'Sur {p}, j’ai entendu mon ventre avant d’entendre la piste. Il était pourtant discret.',
   },
+  star13: {
+    worn: ['J’ai roulé sur des pavés pendant dix ans. Depuis {p}, je leur dois des excuses.', '{p}, adresse introuvable : la piste est quelque part sous les trous.'],
+    great: ['{p} : livraison la plus rapide de ma vie. Il n’y avait rien à livrer, et alors ?', 'J’ai donné {p} comme adresse au dépôt. C’est là qu’on me trouve, maintenant.'],
+    good: ['{p}, trajet propre, bon rythme. Ajoutez un détour. Moi qui ne demande jamais de détour !', 'Sur {p}, mon sac n’a pas bougé. J’aimerais qu’il ait un peu peur, la prochaine fois.'],
+    meh: '{p}, c’est un trajet. Je cherche une aventure, avec accusé de réception.',
+  },
+  star14: {
+    worn: ['Sur {p}, je suis tombé avant d’être prêt. C’est contraire à tous les usages du cirque.', 'J’enseigne la chute. Sur {p}, j’ai pris un cours.'],
+    great: ['En bas, sur {p}, des inconnus m’ont pris dans leurs bras. Personne n’avait vu le même spectacle.', '{p}, on dirait qu’elle a été répétée cent fois. Chaque virage arrive à l’instant où on l’espère.'],
+    good: ['{p}, ça tient en équilibre. Un peu de vide sous les roues, et je vends les billets moi-même.', 'Bonne piste, {p}. J’ai lâché une main, puis l’autre. Il me reste à trouver quoi lâcher ensuite.'],
+    meh: 'Sur {p}, j’ai fait une pause au milieu, pour créer du suspense.',
+  },
 }

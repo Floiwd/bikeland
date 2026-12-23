@@ -12,4 +12,6 @@ export const STAR_COMBOS: Record<string, [string, string]> = {
   star10: ['En Mongolie, on m’a appris un mot pour dire « encore ». Il va très bien à l’enchaînement “{c}”, sur {p}.', 'L’enchaînement “{c}” sur {p} : j’ai posé mes sacoches pour y retourner. Je ne les pose jamais.'],
   star11: ['L’enchaînement “{c}”, sur {p}, dure deux secondes et quatre dixièmes. J’ai vérifié onze fois. Par rigueur.', 'Dans l’enchaînement “{c}”, sur {p}, rien ne dépasse et rien ne manque. J’ai refermé ma trousse à outils.'],
   star12: ['On m’avait décrit l’enchaînement “{c}”, sur {p}. On avait oublié de me dire que le vent change de note.', 'L’enchaînement “{c}” sur {p}, ma sœur a crié « maintenant ! » avec une seconde de retard. C’était encore mieux.'],
+  star13: ['Sur {p}, l’enchaînement “{c}” m’a fait gagner douze secondes. Mon colis, lui, a perdu son ruban.', 'L’enchaînement “{c}”, sur {p} : j’ai livré mon ventre en bas, le reste est arrivé juste après.'],
+  star14: ['L’enchaînement “{c}”, sur {p}, c’est un vrai numéro : une entrée, un silence, un « oh », et la sortie.', 'Sur {p}, j’ai passé l’enchaînement “{c}”, puis j’ai salué. Il n’y avait personne. J’ai salué quand même.'],
 }

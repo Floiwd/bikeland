@@ -31,6 +31,8 @@ export const CROWNS: Record<string, string> = {
   star10: 'Elle n’entre pas dans mes sacoches. Gardez-la, cela me fera revenir.',
   star11: 'J’ai démonté la coupe pour voir. Elle est remontée. Il ne reste qu’une vis.',
   star12: 'Elle sonne en sol. C’est ma sœur qui la porte, et c’est elle qui pleure.',
+  star13: 'Une coupe, à remettre en main propre. Destinataire : moi. Attendez, je relis l’étiquette.',
+  star14: 'J’avais répété la chute, pas la victoire. Je vais donc tomber un peu, pour ne pas perdre la main.',
 }
 export const crownWords = (name: string): string | null => CROWNS[teamRider(name)?.id ?? name] ?? null
 

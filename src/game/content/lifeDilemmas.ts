@@ -138,6 +138,22 @@ const DUOS: Dilemma[] = [
       { label: 'Commencer par un seul virage', text: 'Il l’a pris quarante fois dans la journée. La quarante et unième, Nour l’a pris derrière lui, les yeux fermés.', out: { rep: 4, sat: [6, 5] } },
     ],
   },
+  {
+    id: 'duo-solveig-fatou', title: 'Un colis pour le bout du monde', img: 'histoires/stars-colis', once: true, when: both('star10', 'star13'),
+    text: 'Solveig a oublié son carnet au parc. Elle est déjà à trois cents kilomètres. Fatou a resserré son casque avant la fin de ta phrase. Elle n’a jamais quitté la ville à vélo.',
+    choices: [
+      { label: 'Équiper Fatou pour le voyage', cost: 0.15, text: 'Quatre jours, deux crevaisons, un carnet livré en main propre. Elles sont rentrées ensemble, très lentement. Le carnet a un chapitre de plus.', out: { rep: 8, demand: [18, 7], gems: 10 } },
+      { label: 'Organiser un relais de riders', text: 'Trente-deux riders, dix kilomètres chacun. Le carnet est arrivé avec trente-deux signatures. Fatou a fait le dernier relais, au sprint, comme il se doit.', out: { rep: 5, sat: [6, 6], gems: 5 } },
+    ],
+  },
+  {
+    id: 'duo-theo-wassim', title: 'L’école de la chute', img: 'histoires/stars-roue', once: true, when: both('star3', 'star14'),
+    text: 'Wassim a passé une planche entière sur une seule roue. Théo a compté les secondes, puis il a dit : « Apprends-moi. » Wassim accepte, à une condition : d’abord, un mois de chutes.',
+    choices: [
+      { label: 'Ouvrir le cours à tout le monde', cost: 0.2, text: 'Soixante élèves, trois tapis, zéro bobo. Théo est tombé quatre cents fois. La quatre cent unième, il est resté debout, et il a eu l’air déçu.', out: { rep: 7, sat: [6, 7], gems: 10 } },
+      { label: 'Les laisser répéter le soir', text: 'On entend « boum », puis « bravo », puis « boum ». Un soir, on n’a plus entendu que « bravo ».', out: { sat: [7, 6], rep: 3 } },
+    ],
+  },
 ]
 
 export const LIFE_DILEMMAS: Dilemma[] = [...LIFE, ...DUOS]

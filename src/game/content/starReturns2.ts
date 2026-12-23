@@ -49,4 +49,12 @@ export const MORE_RETURNS: Record<string, { arrive: Three; again: Three }> = {
     arrive: ['Une clochette a tinté devant l’accueil. Iñaki dit qu’on a repeint la porte. C’est vrai, ça sentait encore.', 'Iñaki est là. Il a demandé des nouvelles du troisième virage, comme on demande des nouvelles d’un cousin.', 'Deux rires, une clochette, un seul sandwich pour deux. Iñaki et sa sœur font la pause avant de commencer.'],
     again: ['J’ai écouté la pluie sur ta piste, l’autre fois. Elle tombe plus joyeusement ici.', 'Ma sœur a pris un jour de congé. J’ai roulé avec un guide qui chuchotait. J’ai cru qu’on cambriolait la piste.', 'Un oiseau a changé de place, près du départ. Il est plus à gauche. Il chante mieux.'],
   },
+  star13: { // Fatou, coursière
+    arrive: ['Fatou a demandé trois adresses en arrivant : la piste, le café, et encore la piste.', 'On a trouvé un mot sur la porte : « Passée à 8 h 02, vous dormiez. Fatou. » Elle est revenue à 8 h 04.', 'Le vélo jaune est contre la barrière. Fatou ne l’attache pas : « Qui le rattraperait ? »'],
+    again: ['J’ai pris un jour de repos. J’ai tenu jusqu’à neuf heures.', 'J’ai un paquet fragile. C’est mon casse-croûte. Je te confie son avenir.', 'Tu sais ce qui ne rentre pas dans un sac ? Ta piste. J’ai essayé de l’expliquer au dépôt.'],
+  },
+  star14: { // Wassim, équilibriste
+    arrive: ['Une chute, un silence, un salut : Wassim vient de garer son vélo.', 'Les enfants marchent en file sur la bordure, les bras écartés. Wassim est au parc.', 'Wassim a déplié un nez rouge, puis l’a rangé. « Pas avant la première descente. »'],
+    again: ['Ma troupe joue ce soir à trente kilomètres. J’ai dit que j’allais acheter du pain.', 'J’ai appris un nouveau tour : rester assis. Il me demande beaucoup de travail.', 'On m’a demandé où je m’entraînais. J’ai dit « chez des amis ». Ça ne t’ennuie pas ?'],
+  },
 }

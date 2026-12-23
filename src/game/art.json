@@ -2993,6 +2993,22 @@
    "name": "Iñaki Etxeberria",
    "bio": "descente guidée au son, 42 ans",
    "sprite": null
+  },
+  "star13": {
+   "file": "portraits/star13.png",
+   "w": 256,
+   "h": 256,
+   "name": "Fatou Ndiaye",
+   "bio": "coursière à vélo, 28 ans",
+   "sprite": "star13"
+  },
+  "star14": {
+   "file": "portraits/star14.png",
+   "w": 256,
+   "h": 256,
+   "name": "Wassim Belkacem",
+   "bio": "équilibriste de cirque, 33 ans",
+   "sprite": "star14"
   }
  },
  "worlds": {

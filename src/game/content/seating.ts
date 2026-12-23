@@ -32,6 +32,8 @@ export const DINNERS: Record<string, { title: string; text: string }> = {
   star10: { title: 'Le sel du bout du monde', text: 'Solveig a sorti de son sac un sel ramené d’un désert. Gontran a goûté, fermé les yeux, et demandé où il fallait signer pour partir.' },
   star11: { title: 'La pendule du restaurant', text: 'Nour a entendu que la pendule boitait. Entre deux plats, elle l’a réparée avec une fourchette. Le service a pris dix minutes d’avance.' },
   star12: { title: 'Le repas les yeux fermés', text: 'Iñaki a proposé de manger un plat les yeux fermés, tous ensemble. On a reconnu le thym, le beurre, et le rire de chacun.' },
+  star13: { title: 'Le dîner livré', text: 'Fatou a porté les plats elle-même, du passe à la table, en onze secondes. Puis on l’a assise et servie. Elle ne savait plus où mettre ses mains.' },
+  star14: { title: 'La pile d’assiettes', text: 'Wassim a débarrassé quinze assiettes d’une main. La salle a cessé de respirer. Il n’en a cassé qu’une, la sienne, et il l’a saluée.' },
 }
 const K = 'table-'
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0 }

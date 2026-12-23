@@ -72,6 +72,9 @@ CHARS = {n: (n, []) for n in base} | {
     'star10': ('rider1', [(*TEAL, 356, 1.05, 1.15)]),
     'star11': ('rider3', [(*RED, 176, 0.9, 0.72), (*EDGE, 176, 0.9, 0.72), (*BLUE, 178, 0.75, 1.05)]),
     'star12': ('rider4', [(*YEL, 344, 0.95, 0.6)]),
+    # la peau et les cheveux foncent d'abord ; le bord du maillot, pris au passage, retrouve ensuite sa clarté
+    'star13': ('rider3', [(13, 55, 21, 0.95, 0.5), (*RED, 26, 1.05, 1.05), (*EDGE, 26, 1.1, 2.05), (*BLUE, 48, 1.0, 1.0)]),
+    'star14': ('rider1', [(*TEAL, 340, 0.85, 0.8)]),
 }
 for name, (src, rng) in CHARS.items():
     for pose, im in list(zip(POSES, base[src])) + [('debout', idle[src])] + list(zip(['monte1', 'monte2'], back[src])):

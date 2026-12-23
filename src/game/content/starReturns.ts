@@ -54,6 +54,14 @@ export const STAR_RETURNS: Record<string, { arrive: [string, string, string]; ag
     arrive: ['On rit au départ de la piste. On rit déjà à l’arrivée. Iñaki et sa sœur sont là.', 'Iñaki a reconnu le parc au bruit de la barrière. Sa sœur confirme, il n’a pas triché.', 'Quelqu’un salue chaque vélo par son nom, à l’oreille. Iñaki est revenu.'],
     again: ['C’est toi ! Je connais tes pas. Tu as changé de chaussures, non ?', 'La chaîne sèche de l’autre fois a été graissée. Je l’ai entendue passer, enfin, je ne l’ai pas entendue.', 'Ma sœur s’est encore trompée de côté. On a découvert un très joli buisson.'],
   },
+  star13: { // Fatou, coursière
+    arrive: ['Un coup de sonnette, une trace de pneu devant l’accueil : Fatou est déjà là.', 'Fatou est arrivée avant le message qui annonçait Fatou.', 'Un colis attend à la caisse. Fatou attend derrière, avec un stylo.'],
+    again: ['Je passais par ici. Enfin, j’ai fait en sorte de passer par ici.', 'J’ai parlé de toi à toutes mes adresses. Il y en a deux cents.', 'Le chemin est plus court que l’autre fois. Ou alors, c’est l’envie.'],
+  },
+  star14: { // Wassim, équilibriste
+    arrive: ['Quelqu’un traverse l’accueil sur les mains. Bonjour, Wassim.', 'Trois casques tournent en l’air devant le départ. Wassim en a rattrapé deux.', 'Wassim est de retour. Il est entré par la barrière. Dessus, pas à côté.'],
+    again: ['Je suis tombé dans onze villes depuis notre dernière rencontre. Ici, c’est toujours plus doux.', 'J’ai gardé un numéro pour ton parc. Il me fait un peu peur, c’est bon signe.', 'La deuxième roue te salue. Je commence à m’y habituer.'],
+  },
 }
 const at = <T,>(list: T[], n: number) => list[Math.abs(n) % list.length]
 const seen = (s: GameState, id: string) => { const v = s.stars[id]?.visits; return Number.isFinite(v) ? Math.floor(v) : 0 }

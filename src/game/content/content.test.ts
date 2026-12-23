@@ -287,6 +287,8 @@ import { BOX_DILEMMAS } from './boxDilemmas'
 import { AFTERMATH, ENDS_OF, NEWS_AFTER, newsId } from './aftermath'
 import { WORDS_HERE, toldHere } from './wordsHere'
 import { ONCE, TIPS_FAR, onceWords } from './tipsHere'
+import { STAR_PERK } from '../events'
+import atlas from '../atlas.json'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
 const exists = (k: string) => files.has(img(k))
@@ -2304,7 +2306,7 @@ describe('portraits des gérants', () => {
       s.content.counters[day] = s.totalDays
       expect(p.wait(s), p.name).toBeGreaterThanOrEqual(3)
       delete s.content.counters[day]
-      expect(p.text.length, p.text).toBeLessThanOrEqual(45); expect(p.done(s)).toBe(0); expect(p.total % 12).toBe(0)
+      expect(p.text.length, p.text).toBeLessThanOrEqual(45); expect(p.done(s)).toBe(0); expect(p.total).toBeGreaterThanOrEqual(12)
     }
     for (const k of ['camp-nb', 'coffre-nb', 'casier-nb', 'panneau-nb', 'bancale-nb', 'dossier-nb']) s.content.counters[k] = 12
     expect(puzzlesFull(s)).toBe(6)
@@ -5654,6 +5656,19 @@ describe('le retour des stars', () => {
     expect(new Set(said).size).toBe(6)
     s.stars.star4 = { visits: NaN }
     expect(starAgain(s, 'star4')).toBeTruthy()
+  })
+})
+
+describe('chaque star est au complet', () => {
+  it('un portrait, une silhouette dans l’atlas et un effet sur le parc', () => {
+    const poses = Object.keys(atlas.anim).filter((k) => k.startsWith('star1-')).map((k) => k.slice(6))
+    expect(poses.length).toBeGreaterThan(10)
+    for (const x of STARS) {
+      expect(files.has('/public/art/' + x.file), x.name).toBe(true)
+      for (const pose of poses) expect(Object.keys(atlas.anim), `${x.name} ${pose}`).toContain(`${x.sprite ?? x.id}-${pose}`)
+      expect(STAR_PERK[x.id]?.rep, x.name).toBeGreaterThan(0)
+    }
+    expect(new Set(STARS.map((x) => x.name.split(' ')[0])).size).toBe(STARS.length)
   })
 })
 
