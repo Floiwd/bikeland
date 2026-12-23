@@ -18,6 +18,15 @@ export interface Partner {
   /** ce qu'on retient de lui dans le carnet d'adresses */
   note: string
 }
+/** Le contrat finit ce soir, tout près du but : le partenaire laisse deux jours de plus. */
+export const GRACE: Record<ContractKind, string> = {
+  riders: 'Bernadette a retrouvé une boîte de dépliants sous l’escalier. « Il me faut deux jours pour les distribuer. Vous ne bougez pas. »',
+  recette: 'Maître Gonzague regarde l’horloge, puis le cochon, puis l’horloge. « Elle avance de deux jours. Je l’ai toujours dit. »',
+  satisfaction: 'Constance a remis sa moustache. « Je ne suis pas encore passée, officiellement. Je passerai dans deux jours. »',
+  groupes: 'Fabio a déchiré le calendrier. « Mon ami, chez moi, la semaine a neuf jours ! Allez, encore deux ! »',
+  courses: 'Zazie a crevé en venant chercher les prototypes. Les quatre roues. « Deux jours de réparation, au moins. Quel dommage ! » Elle range un clou.',
+  sentiers: 'Athéna s’est endormie sur le contrat. Ursule refuse de la déranger. « Deux jours, pas plus. Elle a le sommeil léger. »',
+}
 export const PARTNERS: Record<ContractKind, Partner> = {
   riders: {
     who: 'Bernadette', job: 'Office du tourisme',

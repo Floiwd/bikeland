@@ -2,14 +2,17 @@
 // remet le contrat à zéro, il doit donc tenir dedans). On en choisit un parmi trois ; réussi, il paie
 // une prime, des gemmes et une étoile ; manqué, il s'arrête sans pénalité.
 import { levelOf } from './data'
-import { celebrate, consolation, PARTNERS, partnerImg } from './content/partners'
+import { celebrate, consolation, GRACE, PARTNERS, partnerImg } from './content/partners'
 import type { GameState } from './state'
 
 export const CONTRACT_LEVEL = 6
 export const CONTRACT_DAYS = 10
+/** Tout près du but, le partenaire laisse deux jours de plus, une seule fois. */
+export const GRACE_DAYS = 2
+export const GRACE_AT = 0.75
 export type ContractKind = 'riders' | 'recette' | 'satisfaction' | 'groupes' | 'courses' | 'sentiers'
 export interface ContractOffer { kind: ContractKind; target: number; money: number; gems: number }
-export interface ActiveContract extends ContractOffer { from: number; until: number; base: number; days: number }
+export interface ActiveContract extends ContractOffer { from: number; until: number; base: number; days: number; longer?: boolean }
 
 interface KindDef { name: string; partner: string; title: (n: number) => string; value: (s: GameState) => number; target: (s: GameState) => number; share: number; gems: number }
 const recent = (s: GameState) => s.history.slice(-7)
@@ -54,6 +57,8 @@ export function signContract(s: GameState, kind: ContractKind): { ok: true } | {
   s.contract.offers = []
   return { ok: true }
 }
+const nearly = (n: number, target: number) => n > 0 && (n >= target * GRACE_AT || target - n <= 1)
+const score = (s: GameState) => `Ton contrat en est à ${Math.floor(contractProgress(s)).toLocaleString('fr-FR')} sur ${s.contract.active!.target.toLocaleString('fr-FR')}.`
 /** Bilan du soir : compte la journée, puis paie ou clôt le contrat. */
 export function settleContract(s: GameState) {
   const c = s.contract.active
@@ -67,6 +72,11 @@ export function settleContract(s: GameState) {
     s.stats.contracts++
     s.news.push({ title: `Contrat réussi : ${PARTNERS[c.kind].who}`, text: `${celebrate(s, c.kind)} +${c.money.toLocaleString('fr-FR')} €, +${c.gems} gemmes et +1 étoile. De nouveaux contrats t’attendent demain.`, img: partnerImg(c.kind) })
   } else if (s.totalDays + 1 < c.until) return
-  else s.news.push({ title: `Contrat terminé : ${PARTNERS[c.kind].who}`, text: `${consolation(s, c.kind)} Aucune pénalité, et de nouveaux contrats t’attendent demain.`, img: partnerImg(c.kind) })
+  else if (!c.longer && nearly(contractProgress(s), c.target)) {
+    c.longer = true
+    c.until += GRACE_DAYS
+    s.news.push({ title: `Deux jours de plus : ${PARTNERS[c.kind].who}`, text: `${GRACE[c.kind]} ${score(s)}`, img: partnerImg(c.kind) })
+    return
+  } else s.news.push({ title: `Contrat terminé : ${PARTNERS[c.kind].who}`, text: `${consolation(s, c.kind)} ${score(s)} Aucune pénalité, et de nouveaux contrats t’attendent demain.`, img: partnerImg(c.kind) })
   s.contract.active = null
 }
