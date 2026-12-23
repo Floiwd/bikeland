@@ -9,8 +9,9 @@ export const LOCAL_SCENES = [
   'prototype', 'pumpages', 'randonneurs', 'retro', 'roger', 'scolaire', 'secours', 'seminaire', 'sprint', 'stagiaire',
   'tournage', 'travaux', 'trophee', 'tutu', 'vacanciers', 'victoire', 'vieuxbanc', 'virage',
   'baleinepeinte', 'bains', 'cabine', 'cabinepeinte', 'cadenas', 'chaudiere', 'chauves', 'critique', 'ecolenom', 'maillots', 'maires', 'rocher', 'sacha', 'train', 'treve',
-  'an-anciens', 'an-cinema', 'an-clubs', 'an-dolce', 'an-etoiles', 'an-familles', 'an-jeux', 'an-retro', 'an-shapers',
+  'an-anciens', 'an-brume', 'an-cinema', 'an-clubs', 'an-dolce', 'an-etoiles', 'an-familles', 'an-jeux', 'an-retro', 'an-shapers',
   'ambre1', 'ambre2', 'ambre3', 'arcenciel', 'camoufle', 'cloture', 'concourschien', 'drone', 'encheres', 'foudre', 'groupes', 'halloween', 'inspectrice', 'maquette', 'moustiques', 'oeufs', 'passeport', 'perdu', 'reseau', 'reserve', 'ruisseau', 'sansmoteur', 'sponsorvert', 'terre',
+  'boulanger', 'cinema', 'documentaire', 'minibus', 'piolet', 'remorque', 'rep-anselme', 'rep-colette', 'rep-ingrid', 'rep-youssef', 'sono',
   'nouvelles-trace', 'podium-descente', 'podium-duo', 'podium-eliminatoire', 'podium-enduro', 'podium-epoque', 'podium-fourcross', 'podium-nocturne', 'podium-relais', 'podium-xc',
 ]
 const PAINTED = new Set(LOCAL_SCENES.map((x) => 'histoires/' + x))
