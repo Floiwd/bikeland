@@ -304,6 +304,7 @@ import { SEASON_WORDS } from './seasonWordsHere'
 import { LEGACY_WORDS } from './legacyWordsHere'
 import { SEQUEL_WORDS } from './sequelWordsHere'
 import { DEED_WORDS } from './deedWordsHere'
+import { EVENT_LINES_HERE, eventLines } from './eventLinesHere'
 import { EVENT_WORDS, eventsHere } from './eventWordsHere'
 import { VISIT_WORDS } from './visitWordsHere'
 import { SEQUEL_DILEMMAS } from './sequelDilemmas'
@@ -365,6 +366,17 @@ describe('événements du jour', () => {
     s.event = 'compet'
     const said = new Set(Array.from({ length: 30 }, (_, id) => dayTalk(s, { id })).flat())
     for (const x of EVENT_LINES.compet) expect(said.has(x), x).toBe(true)
+  })
+  it('au canyon et sur l’île, les riders ont aussi leurs mots sur les événements communs', () => {
+    const all = Object.values(EVENT_LINES).flat()
+    for (const w of ['canyon', 'ile'] as const) for (const [id, l] of Object.entries(EVENT_LINES_HERE[w])) {
+      expect(EVENT_WORDS[w][id], id).toBeTruthy()
+      all.push(...l)
+      for (const x of l) { expect(x.length, x).toBeLessThanOrEqual(115); expect(x).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/) }
+      expect(eventLines(id, w).length, id).toBeGreaterThan(1)
+      expect(eventLines(id, 'alpes')).toEqual(EVENT_LINES[id])
+    }
+    expect(new Set(all).size).toBe(all.length)
   })
   it('un même événement ne revient pas avant six jours', () => {
     const s = newGame()
