@@ -20,7 +20,7 @@ export function ChronicleCard({ engine }: { engine: Engine }) {
       </div>
       {previousEnd(s) && <p className="muted small">{previousEnd(s)}</p>}
       <ChapterCard s={s} chapter={chronicleChapter(s)} step={chronicleStep(s)} total={tome.chapters.length}
-        end={{ title: 'Fin de l’histoire', text: `${tome.end} +${CHRONICLE_DEMAND}00A0% d’affluence, pour toujours.` }}
+        end={{ title: 'Fin de l’histoire', text: `${tome.end} +${CHRONICLE_DEMAND} % d’affluence, pour toujours.` }}
         onFinish={() => engine.finishChronicle()} />
       {past.length > 0 && (
         <details className="help">

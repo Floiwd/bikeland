@@ -84,7 +84,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
           <DescentCall engine={e} id={id} />
           <PisteElements id={id} />
           <div className="cond">
-            <div className="grow"><span className="muted">État {Math.round(st.cond)}00A0% · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
+            <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
             {st.cond < 99 && <Buy cost={rc} label="Réparer" onBuy={() => e.repairPiste(id)} />}
           </div>
           {st.lit
@@ -131,7 +131,7 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
       <div className="manager">
         <img src={contentImg('histoires/voeu-rateau')} alt="" />
         <p className="grow"><b>Série du râteau : {rake.days} jour{rake.days > 1 ? 's' : ''}</b><br />
-          <span className="muted">Chaque soir, toutes les pistes à {RAKE_MIN}00A0% d’état ou réparées dans la journée. Prochain palier : {rake.goal} jours{rake.gems ? `, +${rake.gems} gemmes` : ''}.</span><br />
+          <span className="muted">Chaque soir, toutes les pistes à {RAKE_MIN} % d’état ou réparées dans la journée. Prochain palier : {rake.goal} jours{rake.gems ? `, +${rake.gems} gemmes` : ''}.</span><br />
           <span className="small">{fr(rake.left.length ? `Encore à soigner aujourd’hui : ${rake.left.join(', ')}.` : 'Tout est soigné pour aujourd’hui.')}</span></p>
       </div>
       <div className="manager">

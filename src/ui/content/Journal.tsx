@@ -20,7 +20,7 @@ export function Journal({ s }: { s: GameState }) {
         <span className="chips-out left">
           {fx.map((e, i) => (
             <i key={i} className={(e.demand ?? e.sat ?? 0) > 0 ? 'good' : 'bad'}>
-              {e.label} : {e.demand ? `${sign(e.demand)}00A0% d’affluence` : `${sign(e.sat ?? 0)} satisfaction`}, {e.until > s.totalDays ? `encore ${e.until - s.totalDays} j` : 'dernier jour'}
+              {e.label} : {e.demand ? `${sign(e.demand)} % d’affluence` : `${sign(e.sat ?? 0)} satisfaction`}, {e.until > s.totalDays ? `encore ${e.until - s.totalDays} j` : 'dernier jour'}
             </i>
           ))}
         </span>

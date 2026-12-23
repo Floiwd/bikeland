@@ -37,7 +37,7 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
       {done.souvenir && (
         <div className="souvenir">
           <img src={contentImg('souvenirs/' + done.souvenir.img)} alt="" />
-          <p><b>{done.souvenir.name}</b> rejoint la vitrine du parc : +{SOUVENIR_DEMAND}00A0% d’affluence, pour toujours.</p>
+          <p><b>{done.souvenir.name}</b> rejoint la vitrine du parc : +{SOUVENIR_DEMAND} % d’affluence, pour toujours.</p>
         </div>
       )}
       {toBeContinued(done.out) && <p className="to-follow">À suivre…</p>}

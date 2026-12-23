@@ -735,7 +735,7 @@ export class Engine {
     const ok = this.apply(sim.unlockPiste(this.state, id), 'Nouvelle piste ouverte !')
     if (ok) { this.select(null); openTrail(this.state, id) }
   }
-  buyLot(id: string) { this.apply(sim.buyLot(this.state, id), `${placeOf(id)?.name ?? 'L’emplacement'}, c’est à toi ! Choisis quoi y construire`) }
+  buyLot(id: string) { this.apply(sim.buyLot(this.state, id), `${placeOf(id)?.name ?? 'Le terrain'}, c’est à toi ! Choisis quoi y construire`) }
   construct(id: string, b: Constructible) {
     const ok = this.apply(sim.construct(this.state, id, b), gesture('chantier'))
     if (ok) sfx('build')

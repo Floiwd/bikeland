@@ -45,7 +45,7 @@ export function ManagerTraining({ id }: { id: BuildingId }) {
     <div className="manager">
       <img src={icon('personnel')} alt="" />
       <p className="grow"><b>Formation · {st.mlv}/{MANAGER_MAX}</b><br />
-        <span className="muted">Recettes ici : +{pct(st.mlv)}00A0%{!max && <> → <b className="up">+{pct(st.mlv + 1)}00A0%</b></>}</span>
+        <span className="muted">Recettes ici : +{pct(st.mlv)} %{!max && <> → <b className="up">+{pct(st.mlv + 1)} %</b></>}</span>
         {!max && <><br /><span className="muted">{fr(`Prochain stage : « ${nextCourse(st.mlv)} »`)}</span></>}</p>
       {max ? <span className="max">Max</span> : <Buy cost={cost} repeat onBuy={() => e.trainManager(id)} />}
     </div>
@@ -75,8 +75,8 @@ export function PisteElements({ id }: { id: string }) {
               <div className="grow">
                 <b>{elementById(el).name}</b>
                 <span className="muted">Renfort {lv}/{ELEMENT_MAX}{lv > 0 && fr(` · ${workName(el, lv)}`)}</span>
-                {lv > 0 && <span className="muted">{fr(`Plaisir : +${extraFun(lv)}00A0%`)}</span>}
-                {!max && <span className="up small">{fr(`Ensuite : ${workName(el, lv + 1)}, +${extraFun(lv + 1)}00A0% de plaisir`)}</span>}
+                {lv > 0 && <span className="muted">{fr(`Plaisir : +${extraFun(lv)} %`)}</span>}
+                {!max && <span className="up small">{fr(`Ensuite : ${workName(el, lv + 1)}, +${extraFun(lv + 1)} % de plaisir`)}</span>}
                 <button className="link" onClick={() => e.select({ type: 'slot', pisteId: id, slot: i, sx: window.innerWidth / 2, sy: window.innerHeight / 2 })}>Remplacer</button>
               </div>
               {max ? <span className="max">Max</span> : <Buy cost={cost} repeat onBuy={() => e.upgradeElement(id, i)} />}
@@ -159,7 +159,7 @@ export function TrophiesSection() {
   const list = [...TROPHIES].sort((a, b) => Number(trophyReady(s, b)) - Number(trophyReady(s, a)))
   return (
     <>
-      <p className="muted small">Chaque palier donne +{TROPHY_BONUS * 100}00A0% de recettes pour toujours. Bonus actuel : <b>+{Math.round(trophyCount(s) * TROPHY_BONUS * 100)}00A0%</b>.</p>
+      <p className="muted small">Chaque palier donne +{TROPHY_BONUS * 100} % de recettes pour toujours. Bonus actuel : <b>+{Math.round(trophyCount(s) * TROPHY_BONUS * 100)} %</b>.</p>
       <ul className="objectives">
         {list.map((t) => {
           const tier = trophyTier(s, t.id)
@@ -198,9 +198,9 @@ export function Bookings() {
   return (
     <>
       <h3 className="section">Réservations de groupes</h3>
-      {s.bookings.offers.length > 0 && <p className="muted small">{bookingMax(s)} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)}00A0%</b>.</p>}
+      {s.bookings.offers.length > 0 && <p className="muted small">{bookingMax(s)} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>}
       {[...today, ...next].map((b) => (
-        <p key={b.id} className="event-box with-scene calm"><img className="group-pic" src={contentImg(letterImg(b.type))} alt="" /><span><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat}00A0% attendus</span></p>
+        <p key={b.id} className="event-box with-scene calm"><img className="group-pic" src={contentImg(letterImg(b.type))} alt="" /><span><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</span></p>
       ))}
       <ul className="rows partners">
         {s.bookings.offers.map((b) => (
@@ -208,7 +208,7 @@ export function Bookings() {
             <img className="group-pic" src={contentImg(letterImg(b.type))} alt="" loading="lazy" />
             <div className="grow">
               <b>{groupDef(b).name} · {b.size} personnes</b>
-              <span className="muted">{eur(b.size * b.price)} + prime {eur(bookingBonus(b))} si {b.minSat}00A0% de satisfaction</span>
+              <span className="muted">{eur(b.size * b.price)} + prime {eur(bookingBonus(b))} si {b.minSat} % de satisfaction</span>
               <span className="muted small">Demain {hour(groupDef(b).hour)} · veut {groupDef(b).wants}</span>
               <span className="muted small">{fr(`« ${requestLine(s, b.type)} »`)}</span>
               {happyVisits(s, b.type) > 0 && <span className="muted small">{visitLabel(s, b.type)}</span>}

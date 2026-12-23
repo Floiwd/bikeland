@@ -16,7 +16,7 @@ export function Duel({ engine: e }: { engine: Engine }) {
   const d = duel(s)
   if (!d) return null
   const k = DUEL_KINDS[d.kind], pals = friendly(s)
-  const show = (n: number) => (k.id === 'revenue' ? eur(Math.round(n)) : k.id === 'sat' ? `${Math.round(n)}00A0%` : k.id === 'panier' ? `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}00A0€ par visiteur` : `${Math.round(n).toLocaleString('fr-FR')} riders`)
+  const show = (n: number) => (k.id === 'revenue' ? eur(Math.round(n)) : k.id === 'sat' ? `${Math.round(n)} %` : k.id === 'panier' ? `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € par visiteur` : `${Math.round(n).toLocaleString('fr-FR')} riders`)
   const top = k.id === 'sat' ? 100 : Math.max(1, d.rival, d.score)
   const left = DUEL_DAYS - d.day
   return (
@@ -31,7 +31,7 @@ export function Duel({ engine: e }: { engine: Engine }) {
           <p>{fr(ploy.picked === null ? pals ? `Il te demande conseil : « ${ploy.rumour} »` : `Une rumeur court. ${ploy.rumour} Que fais-tu ?` : ploy.after)}</p>
           {ploy.picked === null
             ? <div role="group" aria-label={pals ? 'Ton conseil' : 'Ta riposte'}>{ploy.answers.map((a, i) => <button key={a} className="choice" onClick={() => { haptic('light'); e.counterPloy(i) }}><b>{a}</b></button>)}</div>
-            : <p className="muted small">{fr(pals ? ploy.right ? `Le bon conseil. +${FRIEND_GEMS.advice} gemmes.` : 'Il te redemandera au prochain match.' : ploy.right ? `Plan déjoué : Mega Ride perd ${k.id === 'sat' ? `${PLOY_CUT / 2} points` : `${PLOY_CUT}00A0%`} cette semaine.` : 'Son score ne change pas. Tu feras mieux au prochain duel.')}</p>}
+            : <p className="muted small">{fr(pals ? ploy.right ? `Le bon conseil. +${FRIEND_GEMS.advice} gemmes.` : 'Il te redemandera au prochain match.' : ploy.right ? `Plan déjoué : Mega Ride perd ${k.id === 'sat' ? `${PLOY_CUT / 2} points` : `${PLOY_CUT} %`} cette semaine.` : 'Son score ne change pas. Tu feras mieux au prochain duel.')}</p>}
         </div>
       )}
       <div className="scores">

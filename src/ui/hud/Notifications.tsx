@@ -2,6 +2,7 @@ import { contentImg, isPortrait } from '../content/img'
 import { comboLine } from '../../game/content/comboLines'
 import { useEffect, useState } from 'react'
 import { engine, useEngine } from '../context'
+import { useModalOpen } from '../panels'
 import type { BuildingId } from '../../game/data'
 import { icon, sprite } from '../format'
 import { fr } from '../content/text'
@@ -57,7 +58,8 @@ export function Banner() {
     })
     return () => { off() }
   }, [])
-  const cur = queue[0]
+  const held = useModalOpen()
+  const cur = held ? undefined : queue[0]
   const next = () => setOut(true)
   useEffect(() => {
     if (!cur) return

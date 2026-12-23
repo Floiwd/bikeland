@@ -1,4 +1,5 @@
 import './textsize'
+import './ghostclick'
 import { APP_ICON } from './format'
 import { useEngine } from './context'
 import { GameCanvas } from './GameCanvas'

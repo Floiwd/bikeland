@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
+import { holdBanners } from '../panels'
 
 /** Carte au centre de l'écran : elle prend le focus (lecteur d'écran, clavier) puis le rend en partant. */
 export function Modal({ label, className = '', onClose, children }: { label: string; className?: string; onClose: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
+  useEffect(holdBanners, [])
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
     const card = ref.current!

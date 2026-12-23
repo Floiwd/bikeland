@@ -52,7 +52,7 @@ export function Sheet({ title, sub, img, onClose, tabs, children }: { title: str
   return (
     <>
       <Backdrop className={'sheet-backdrop' + (closing ? ' out' : '')} onClose={close} />
-      <div ref={ref} tabIndex={-1} className={'sheet' + (closing ? ' out' : '') + (tall ? ' tall' : '')} role="dialog" aria-label={title}>
+      <div ref={ref} tabIndex={-1} className={'sheet' + (closing ? ' out' : '') + (tall ? ' tall' : '') + (tabs ? ' tabbed' : '')} role="dialog" aria-label={title}>
         <div className="sheet-drag" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <div className="sheet-grip" />
           <div className="sheet-head">

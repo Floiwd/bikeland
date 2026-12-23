@@ -16,4 +16,12 @@ export function openPanel(panel: Panel, tab: GestionTab = state.tab) {
 export const togglePanel = (panel: Panel) => openPanel(state.panel === panel ? null : panel)
 export const closePanel = () => set({ ...state, panel: null })
 export const setTab = (tab: GestionTab) => set({ ...state, tab })
+// Cartes centrales ouvertes : les annonces attendent leur fermeture au lieu de les recouvrir.
+let modals = 0
+export function holdBanners() {
+  modals++
+  listeners.forEach((l) => l())
+  return () => { modals--; listeners.forEach((l) => l()) }
+}
+export const useModalOpen = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => modals > 0)
 export const usePanel = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => state)
