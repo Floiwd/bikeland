@@ -82,6 +82,10 @@ export const STORY_UNES: Unes = {
     ['Le Bureau des loisirs commande quatre cents casques', 'Les contrôleurs devront essayer ce qu’ils mesurent. Premier rapport reçu : illisible, plein de boue, et signé d’un cœur.'],
     ['Pénurie de cravates dans la région', 'Le marchand n’y comprend rien. On les achète laides, on les noue mal, et on ne les rapporte jamais. Ambroise lui a conseillé de monter voir.'],
   ],
+  'saga-milo': [
+    ['La navette a un tarif « petit pot »', 'Ceinture obligatoire, place côté fenêtre, gratuit jusqu’à un mètre de haut. Le chauffeur conduit plus doucement. Les passagers aussi se taisent.'],
+    ['Milo, sept ans, a nommé onze sommets', 'La mairie hésite à refaire ses cartes. « Le grand Marcel » et « La soupe » ont déjà été adoptés par les guides. Le préfet demande à en avoir un.'],
+  ],
   lucette: [
     ['Lucette a donné le départ de la course du village', 'Au levier, comme en 1958. Le premier coureur est parti trop vite. Elle l’a rappelé, et il a présenté ses excuses à la perche.'],
     ['Quatre-vingt-sept ans et pas un retard', 'Lucette ouvre avant l’heure et ferme après. Un inspecteur du travail est venu lui en parler. Il a fait trois montées, et il a oublié pourquoi.'],

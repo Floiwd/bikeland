@@ -175,6 +175,8 @@ export const EVENT_LINES: Record<string, [string, string]> = {
   'echo-passage': ['Je suis allé au bout du monde et je suis revenu pour le goûter.', 'Le guide m’a demandé si je n’avais rien oublié de ce côté-ci. J’ai réfléchi.'],
   'echo-cravates': ['J’ai emprunté la cravate de mon père. Il va la reconnaître, là-haut.', 'La mienne avait des canards. Elle vole très bien.'],
   'echo-soleils': ['J’ai tremblé exprès pour avoir un soleil. Il l’a vu. Il a tamponné quand même.', 'Ma mère en a eu un aussi. Elle le montre à tout le monde.'],
+  'echo-chaine': ['J’ai versé mon eau, il m’a fait de l’ombre. Une toute petite. On est quittes.', 'Un sommet porte mon prénom depuis dix minutes. C’est Milo qui décide.'],
+  'echo-pots': ['Un cactus m’a doublé pendant ma sieste. Je ne vois que ça.', 'J’ai tenu le laurier dans la navette. Il a regardé dehors tout le long.'],
   'echo-talus': ['J’ai posté une lettre dans la terre. Ma femme dit que j’ai jardiné.', 'Un dessin de kiwi. On ne sait pas si c’est le fruit ou l’oiseau.'],
   'echo-rameurs': ['Ils pédalent tous du même pied. J’ai essayé de suivre, j’ai fini à la mer.', 'On m’a donné la troisième place dans la file. Il paraît que c’est un honneur.'],
   'echo-chambre': ['J’ai dormi dans la 9. J’ai retrouvé la chaussette du poète.', 'Archibald a soufflé la bougie au bon moment. J’ai crié. Tout le monde a crié.'],

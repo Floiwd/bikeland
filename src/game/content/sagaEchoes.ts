@@ -181,6 +181,14 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'Plaisir du visiteur : j’ai coché, j’ai entouré, j’ai débordé sur la table.' },
     { stars: 5, text: 'Un monsieur très droit m’a demandé si j’étais content. J’ai dit oui. Il a dit : « Moi aussi. » Il avait l’air surpris.' },
   ], une: { title: 'Après trente et un ans, il coche enfin la case', img: 'histoires/trottinette', lead: 'Quatre cent onze parcs, une seule croix, et elle est pour celui-ci. Interrogé, Ambroise a parlé d’une trottinette rouge pendant quarante minutes.' } },
+  { id: 'milo', when: (s) => s.content.seen.pot5a !== undefined || s.content.seen.pot5b !== undefined, talk: [
+    'J’ai porté quelque chose de lourd sur deux mètres, hier. Je ne dirai pas quoi. Tout le monde sait.',
+    'Milo m’a montré les sommets. Il y en a un qui s’appelle « le grand Marcel ». Je ne l’ai pas sur ma carte.',
+    'J’ai laissé un caillou blanc là-haut. Je ne sais pas pourquoi j’étais aussi content.',
+  ], reviews: [
+    { stars: 5, text: 'On m’a tendu un pot de fleurs au milieu de la montée. J’ai fait mes deux mètres. Meilleure randonnée de ma vie.' },
+    { stars: 5, text: 'Un enfant a la clé d’un pré qui n’a pas de porte. Il nous a fait entrer. On a dit merci.' },
+  ], une: { title: 'Trente-huit suspects, un seul pot', img: 'histoires/potsenfile', lead: 'Chacun croyait être seul à l’aider. Le facteur, le boulanger et la moitié du conseil municipal ont avoué. Aucune plainte : l’arbre se dit satisfait.' } },
 ]
 /** L'histoire dont on parle aujourd'hui, ou rien : une seule par jour, chacune son tour. */
 export function sagaTalk(s: GameState): string[] {
