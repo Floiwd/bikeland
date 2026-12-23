@@ -22,7 +22,7 @@ export function FluxPane() {
       <div className="stats-row">
         <div><img src={icon('riders')} alt="" /><b>{sim.visitors(s)}</b><span>au parc</span></div>
         <div><img src={icon('calendrier')} alt="" /><b>{s.today.riders} / {Math.max(s.today.riders, sim.expectedRiders(s))}</b><span>venus / prévus</span></div>
-        <div><img src={satIcon(s.reputation)} alt="" /><b>{Math.round(s.reputation)} %</b><span>satisfaction</span></div>
+        <div><img src={satIcon(s.reputation)} alt="" /><b>{Math.round(s.reputation)}00A0%</b><span>satisfaction</span></div>
       </div>
 
       {list.length > 0 && (

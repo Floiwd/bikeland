@@ -16,7 +16,7 @@ export function Reasons({ s }: { s: GameState }) {
           <li key={r.id}>
             <img src={contentImg(r.img)} alt="" />
             <span className="grow"><b>{fr(r.label)}</b><span className="muted">{fr(r.line)}</span></span>
-            <b className={r.pct > 0 ? 'good' : 'bad'}>{r.pct > 0 ? '+' : '−'}{Math.abs(r.pct)} %</b>
+            <b className={r.pct > 0 ? 'good' : 'bad'}>{r.pct > 0 ? '+' : '−'}{Math.abs(r.pct)}00A0%</b>
           </li>
         ))}
       </ul>

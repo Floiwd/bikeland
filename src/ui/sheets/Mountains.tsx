@@ -22,7 +22,7 @@ export function Mountains() {
   return (
     <>
       <h3 className="section">Montagnes</h3>
-      <p className="muted small">Chaque montagne est un parc à part, avec sa propre partie. Chaque autre montagne au niveau 10 donne +15 % d’affluence partout (bonus actuel : +{Math.round((sim.worldBonus() - 1) * 100)} %).</p>
+      <p className="muted small">Chaque montagne est un parc à part, avec sa propre partie. Chaque autre montagne au niveau 10 donne +15 % d’affluence partout (bonus actuel : +{Math.round((sim.worldBonus() - 1) * 100)}00A0%).</p>
       <div className="worlds">
         {WORLDS.map((w) => {
           const unlocked = sim.worldUnlocked(w.id, lv)

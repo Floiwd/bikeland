@@ -13,7 +13,7 @@ import { contentImg, isPortrait } from './img'
 import { fr } from './text'
 import './content.css'
 
-const eur = (n: number) => `${Math.floor(n).toLocaleString('fr-FR')} €`
+const eur = (n: number) => `${Math.floor(n).toLocaleString('fr-FR')}\u00a0€`
 const Pic = ({ k }: { k: string }) => <img className={'story-img' + (isPortrait(k) ? ' portrait' : k.startsWith('histoires/') ? ' scene' : '')} src={contentImg(k)} alt="" />
 const Chips = ({ s, out }: { s: GameState; out: Outcome }) => (
   <span className="chips-out">{outcomeChips(s, out).map((c) => <i key={c.text} className={c.good ? 'good' : 'bad'}>{c.text}</i>)}</span>
@@ -37,7 +37,7 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
       {done.souvenir && (
         <div className="souvenir">
           <img src={contentImg('souvenirs/' + done.souvenir.img)} alt="" />
-          <p><b>{done.souvenir.name}</b> rejoint la vitrine du parc : +{SOUVENIR_DEMAND} % d’affluence, pour toujours.</p>
+          <p><b>{done.souvenir.name}</b> rejoint la vitrine du parc : +{SOUVENIR_DEMAND}00A0% d’affluence, pour toujours.</p>
         </div>
       )}
       {toBeContinued(done.out) && <p className="to-follow">À suivre…</p>}

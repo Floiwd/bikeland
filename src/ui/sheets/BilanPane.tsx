@@ -76,7 +76,7 @@ export function BilanPane() {
           ))}
         </div>
       )}
-      <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
+      <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)}00A0%</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
     </>
   )
 }

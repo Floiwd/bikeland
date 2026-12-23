@@ -8,7 +8,7 @@ export function StarStory({ engine, id, name }: { engine: Engine; id: string; na
   const s = engine.state
   return (
     <ChapterCard s={s} chapter={currentChapter(s, id)} step={storyStep(s, id)} total={STORIES[id].length}
-      end={{ title: 'Ambassade du parc', text: `${name} parle de toi partout : +${AMBASSADOR_DEMAND} % d’affluence, pour toujours.` }}
+      end={{ title: 'Ambassade du parc', text: `${name} parle de toi partout : +${AMBASSADOR_DEMAND}00A0% d’affluence, pour toujours.` }}
       onFinish={() => engine.finishStory(id)} />
   )
 }
