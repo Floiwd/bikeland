@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ELEMENTS, PISTES, STYLE, STYLE_NAME, type Style } from '../../game/data'
 import * as sim from '../../game/sim'
+import { holdBanners } from '../panels'
 import { haptic } from '../haptics'
 import { useEngine } from '../context'
 import { ART, eur, icon } from '../format'
@@ -8,6 +9,7 @@ import { Backdrop } from '../common/Backdrop'
 
 export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx: number; sy: number } }) {
   const e = useEngine()
+  useEffect(holdBanners, []) // une annonce cacherait la carte du haut
   const piste = PISTES.find((p) => p.id === sel.pisteId)!
   const all = ELEMENTS.filter((el) => el.levels.includes(piste.level))
   // aperçu : fun gagné si on pose cet élément ici, et s'il crée un combo

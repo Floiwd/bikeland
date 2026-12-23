@@ -149,6 +149,7 @@ button.tagchip { pointer-events: auto; position: relative; border: 0; font-famil
 .pill-goal.done { width: auto; background: linear-gradient(#fff3c4, #ffd25a); border-color: #c99a1d; }
 .pill-goal.done > b, .pill-alert > b { background: rgba(255,255,255,.75); border-radius: 9px; padding: 6px 10px; font-size: 14px; font-weight: 600; }
 .pill-alert { padding: 4px 6px 4px 8px; font-size: 14px; font-weight: 600; color: #fff; background: #b5301c; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.pill-alert.next { background: #1f6b3a; }
 .pill-alert.conseil { background: #2d4f7c; } .pill-alert > b { background: rgba(255,255,255,.2); white-space: nowrap; }
 
 /* ---------- Feuilles ---------- */
