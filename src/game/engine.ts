@@ -115,7 +115,7 @@ export type Selection =
   | { type: 'building'; id: BuildingId }
   | { type: 'slot'; pisteId: string; slot: number; sx: number; sy: number; replace?: boolean } // place libre ou « replace » : la roue ; sinon la fiche de l'élément
   | { type: 'piste'; pisteId: string }
-  | { type: 'lot'; lotId: string }
+  | { type: 'lot'; lotId: string; want?: BuildingId } // want : bâtiment déjà choisi à l'ouverture
   | null
 
 type Listener = () => void

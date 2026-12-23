@@ -4,6 +4,8 @@ import { missingNeeds, queues, whereabouts } from './flow'
 import { eur } from './money'
 import { BUILDINGS } from '../game/data'
 import { upgradeIcon } from './upgradeIcon'
+import { ALL_OBJECTIVES } from '../game/objectives'
+import { AT_BUILDING, AT_TAB, goalOf } from './goal'
 import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
 
@@ -79,6 +81,25 @@ describe('images des améliorations', () => {
     const of = (id: 'caisse' | 'cafe' | 'navette', i: number) => upgradeIcon(BUILDINGS[id].upgrades[i])
     expect([of('caisse', 0), of('caisse', 1), of('caisse', 2)]).toEqual(['personnel', 'cadenas', 'sat-bon'])
     expect([of('cafe', 0), of('cafe', 1), of('navette', 1)]).toEqual(['riders', 'argent', 'chrono'])
+  })
+})
+
+describe('aller à un objectif', () => {
+  const s = newGame()
+  it('ne vise que des objectifs qui existent, et en guide la plupart au début', () => {
+    const ids = ALL_OBJECTIVES.map((o) => o.id)
+    for (const id of [...Object.keys(AT_BUILDING), ...Object.keys(AT_TAB)]) expect(ids).toContain(id)
+    for (const o of ALL_OBJECTIVES.slice(0, 9)) expect(goalOf(s, o.id), o.id).not.toBeNull()
+  })
+  it('suit la partie : place libre, terrain à bâtir, puis bâtiment', () => {
+    expect(goalOf(s, 'amenager1')).toMatchObject({ to: 'slot', slot: 0 })
+    expect(goalOf(s, 'cafe')).toEqual({ to: 'panel', panel: 'construire' })
+    const free = Object.keys(s.lots).find((l) => !s.lots[l].building)!
+    s.lots[free].owned = true
+    expect(goalOf(s, 'cafe')).toEqual({ to: 'lot', id: free, want: 'cafe' })
+    s.lots[free].building = 'cafe'
+    expect(goalOf(s, 'cafe')).toEqual({ to: 'building', id: 'cafe' })
+    expect(goalOf(s, 'niveau2')).toBeNull()
   })
 })
 
