@@ -1,5 +1,6 @@
 // Journal du parc : effets en cours et histoires passées.
 import { activeEffects } from '../../game/content/state'
+import { decisionTold } from '../../game/content/recall'
 import type { GameState } from '../../game/state'
 import { eur } from '../format'
 import { contentImg, isPortrait } from './img'
@@ -25,12 +26,15 @@ export function Journal({ s }: { s: GameState }) {
         </span>
       )}
       <ul className="journal">
-        {log.slice(0, 12).map((j, i) => (
+        {log.slice(0, 12).map((j, i) => {
+          const choice = decisionTold(j)
+          return (
           <li key={i}>
             {j.img && <img className={isPortrait(j.img) ? 'portrait' : ''} src={contentImg(j.img)} alt="" />}
-            <div className="grow"><b>{fr(j.title)}</b><span>{fr(j.text)}</span><span className="muted small">Saison {j.year} · jour {j.day} du parc</span></div>
+            <div className="grow"><b>{fr(j.title)}</b>{choice && <span className="muted small">{fr(`Ton choix : « ${choice.label} »`)}</span>}<span>{fr(j.text)}</span><span className="muted small">Saison {j.year} · jour {j.day} du parc</span></div>
           </li>
-        ))}
+          )
+        })}
       </ul>
       {book.length > 0 && (
         <details className="help">

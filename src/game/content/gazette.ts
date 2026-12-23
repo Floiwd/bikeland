@@ -5,7 +5,7 @@ import { ECHO_NEWS } from './echoes'
 import { ECHO_NEWS_2 } from './echoes2'
 import { MORE_SAGA, MORE_UNES } from './gazette3'
 import { LOCAL_SAGA } from './gazetteFar'
-import { DILEMMAS } from './dilemmas'
+import { decisionTold } from './recall'
 import { SAGAS } from './sagaEchoes'
 import { caseName, lastCase } from './detective'
 import { LOCALS, chaptersOf } from './regulars'
@@ -271,10 +271,10 @@ export function weekStory(s: GameState, since: number): string {
   const told = s.content.journal.filter((j) => j.day >= since && /^(histoires|portraits|fetes|tresor|eleves|animaux|guide)\//.test(j.img ?? '') && typeof j.text === 'string' && toldByPaper(j.text))
   const say = (j: JournalEntry, before = '') => `${j.title}${/[!?…]$/.test(j.title) ? '' : '.'} ${before}${j.text}`
   for (const j of told) {
-    const d = DILEMMAS.find((x) => x.title === j.title && x.choices.some((c) => c.text === j.text || c.risk?.text === j.text))
+    const d = decisionTold(j)
     if (!d) return say(j)
-    const full = say(j, d.text + ' ')
-    if (toldByPaper(d.text) && full.length <= STORY_MAX) return full
+    const full = say(j, d.asked + ' ')
+    if (toldByPaper(d.asked) && full.length <= STORY_MAX) return full
   }
   return told[0] ? say(told[0]) : ''
 }

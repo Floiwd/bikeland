@@ -6,7 +6,7 @@ import { parkLevel } from '../sim'
 import { FRIEND_BOASTS, FRIEND_GEMS, FRIEND_LOST, FRIEND_REST, FRIEND_WON } from './friendly'
 import { PLOY_CUT, foiled } from './ploys'
 import { MORE_BOASTS, MORE_LOST, inTurn } from './returning'
-import { addJournal, count } from './state'
+import { addJournal, count, spoken } from './state'
 
 export const DUEL_DAYS = 7
 export const DUEL_REST = 2 // jours de calme entre deux duels
@@ -116,7 +116,7 @@ function finish(s: GameState, d: Duel) {
   const title = last ? 'Mega Ride dépose les armes' : inTurn(won ? DUEL_UP : DUEL_DOWN, n - 1)
   const img = last ? 'histoires/burgers' : won ? 'histoires/victoire' : IMG
   s.news.push({ title, text: `« ${text} »${gems ? ` +${gems} gemmes.` : ''}`, img })
-  addJournal(s, title, text, img)
+  addJournal(s, title, spoken(text), img)
 }
 
 /** Chaque matin, après la préparation des décisions. */
