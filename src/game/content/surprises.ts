@@ -91,10 +91,13 @@ export function announceSurprise(s: GameState) {
   const now = surprise(s)
   if (!now || num(s, 'annonce') === s.totalDays) return
   s.content.counters[K + 'annonce'] = s.totalDays
+  // Un objet resté sur place est annoncé autrement la fois suivante.
+  const times = Math.max(num(s, now.item.id), num(s, 'dit-' + now.item.id))
+  s.content.counters[K + 'dit-' + now.item.id] = times + 1
   const nth = Math.floor(Math.abs(s.totalDays) / 2) // un objet un jour sur deux
   const words = tip(s, 'objet')
     ? tipWords(s, 'objet', now.piste)
-    : clueFor(now.item.id, num(s, now.item.id), now.piste) ?? { title: SPOTTED_TITLES[nth % SPOTTED_TITLES.length], text: SPOTTED[nth % SPOTTED.length].replace('{x}', now.piste) }
+    : clueFor(now.item.id, times, now.piste) ?? { title: SPOTTED_TITLES[nth % SPOTTED_TITLES.length], text: SPOTTED[nth % SPOTTED.length].replace('{x}', now.piste) }
   s.news.push({ ...words, img: 'histoires/carnet', minor: true })
 }
 export function pickSurprise(s: GameState, x: number, y: number, reach: number): { item: Surprise; first: boolean; gems: number; title: string; text: string } | null {

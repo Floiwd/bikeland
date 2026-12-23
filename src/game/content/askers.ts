@@ -57,6 +57,7 @@ export const ASKS: Ask[] = [
 ]
 const key = (id: string) => 'question:' + id
 const DAY = 'question-jour'
+const TOLD = 'question-annonce'
 const last = (s: GameState, id: string) => { const v = s.content.counters[key(id)]; return Number.isFinite(v) ? v : -1 }
 export const wellTold = (s: GameState) => { const v = s.content.counters['questions-bonnes']; return Number.isFinite(v) ? v : 0 }
 export const askToday = (s: GameState) => s.totalDays >= ASK_FROM && s.content.counters[DAY] !== s.totalDays
@@ -67,7 +68,11 @@ export function welcomeAsker(s: GameState, r: Rider) {
   if (s.riders.some((x) => x.asks && x.phase !== 'gone')) return
   r.asks = true
   r.runsLeft = 8
-  if (!Number.isFinite(s.content.counters[DAY]) && tip(s, 'question')) s.news.push({ ...tipWords(s, 'question'), img: ASK_IMG, hint: true })
+  const c = s.content.counters
+  // Un rappel par jour au plus : il peut passer plusieurs visages perplexes dans le même après-midi.
+  if (Number.isFinite(c[DAY]) || c[TOLD] === s.totalDays || !tip(s, 'question')) return
+  c[TOLD] = s.totalDays
+  s.news.push({ ...tipWords(s, 'question'), img: ASK_IMG, hint: true })
 }
 export const isAsking = (s: GameState, r: Rider) => !!r.asks && askToday(s)
 

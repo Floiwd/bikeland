@@ -133,7 +133,7 @@ import { RECAP_MAX, recap } from './recap'
 import { ELEMENT_GLANCES, LOCAL_PARKING, PARKING_GLANCES, elementGlance, parkingGlance } from './glances'
 import { NO_GEMS, NO_MONEY, REFUSAL_WORDS, refusal, whereToFind } from './refusals'
 import { EPILOGUES, EPILOGUE_DAYS, EPILOGUE_GEMS, epiloguesRead, markEnd, tickEpilogues } from './epilogues'
-import { PLAQUES, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwPlaques } from './plaques'
+import { PLAQUES, PLAQUES_OF, PLAQUE_AT, PLAQUE_GEMS, PLAQUE_IMG, plaquesOn, runsKey, screwPlaques } from './plaques'
 import { CLIENTS, CLIENT_AT, CLIENT_GEMS, clientTier, clientsKey, rememberClients } from './clients'
 import { eventEffects, eventText } from './eventEffects'
 import { crowdReasons } from './crowdReasons'
@@ -234,7 +234,7 @@ import { STAFF, STAFF_STEPS, staffLines, staffNext } from './staff'
 import { ELEMENT_MAX, GEM_PERKS, MANAGER_MAX, TALENTS, TROPHIES } from '../progress'
 import { VOICES, starReview } from './starReviews'
 import { MORE_VOICES } from './starReviews2'
-import { MILESTONES, checkMilestones, milestoneImg } from './milestones'
+import { MILESTONES, MILESTONES_OF, checkMilestones, milestoneImg } from './milestones'
 import { CHRONICLES_2 } from './chronicles2'
 import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES_4 } from './chronicles4'
@@ -1301,6 +1301,19 @@ describe('avis des stars et visiteurs mémorables', () => {
     expect(s.news.map((n) => n.title)).toEqual(['10 000 visiteurs'])
     expect(s.gems).toBe(gems + MILESTONES[3].gems)
     MILESTONES.forEach((m, i) => expect(exists(milestoneImg(i)), m.title).toBe(true))
+  })
+  it('chaque montagne a ses visiteurs mémorables et ses plaques, sans rien reprendre aux autres', () => {
+    const worlds = ['alpes', 'canyon', 'ile'] as const
+    for (const w of worlds) {
+      expect(MILESTONES_OF[w].map((m) => [m.riders, m.gems])).toEqual(MILESTONES.map((m) => [m.riders, m.gems]))
+      MILESTONES_OF[w].forEach((m, i) => { expect(exists(milestoneImg(i, w)), `${w} ${i}`).toBe(true); expect(m.text.length, m.text).toBeLessThanOrEqual(150) })
+      expect(PLAQUES_OF[w].length).toBe(PLAQUE_AT.length)
+      for (const l of PLAQUES_OF[w]) expect(l.length).toBe(w === 'alpes' ? 5 : 3)
+    }
+    const all = worlds.flatMap((w) => [...MILESTONES_OF[w].map((m) => m.text), ...PLAQUES_OF[w].flat()])
+    expect(new Set(all).size).toBe(all.length)
+    for (const t of all) expect(t).not.toMatch(/['"]/)
+    for (const t of worlds.flatMap((w) => PLAQUES_OF[w].flat())) expect(t.length, t).toBeLessThanOrEqual(125)
   })
 })
 
