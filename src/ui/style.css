@@ -394,3 +394,7 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 .trait b { display: block; font-size: 15px; } .trait-name { display: block; font-size: 13px; font-weight: 600; color: var(--green-text); }
 .spot-gain { margin: 8px 0; font-size: 14px; line-height: 1.4; }
 .ideal { position: absolute; top: -8px; left: -4px; background: var(--green-text); color: #fff; font-style: normal; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+/* le bouton d'achat reste visible sous un texte long */
+.buy-bar { position: sticky; bottom: -16px; margin: 0 -14px -16px; padding: 8px 14px 16px; background: linear-gradient(transparent, #fffaf0 10px); }
+/* petit écran : la fiche du bâtiment choisi laisse voir la grille */
+@media (max-height: 700px) { .pitch .pitch-says, .pitch .pitch-desc { display: none; } .pitch .pitch-head img { width: 40px; height: 40px; } .pitch .spot-gain { margin: 4px 0 8px; } .pitch { padding: 8px 14px 14px; } }
