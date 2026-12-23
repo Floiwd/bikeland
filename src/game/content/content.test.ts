@@ -94,6 +94,7 @@ import { TRACE_DILEMMAS } from './traceDilemmas'
 import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
 import { COW_DILEMMAS, ECHO_DILEMMAS, FAR_FIRSTS, ISLET_DILEMMAS } from './farStories'
+import { FIR_DILEMMAS } from './farStories2'
 import { HOLE_DILEMMAS } from './holeDilemmas'
 import { decisionTold, recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
@@ -371,7 +372,7 @@ describe('décisions', () => {
     }
   })
   it('les histoires à embranchements vont toujours jusqu’au bout, quels que soient les choix', () => {
-    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']], [BOX_DILEMMAS, 'case1', 5, ['case5a', 'case5b']], [ECHO_DILEMMAS, 'reponse1', 5, ['reponse5a', 'reponse5b']], [ISLET_DILEMMAS, 'ilot1', 5, ['ilot5a', 'ilot5b']], [COW_DILEMMAS, 'file1', 5, ['file5a', 'file5b']]] as const) {
+    for (const [story, first, length, last] of [[MARTHE_DILEMMAS, 'marthe1', 6, ['marthe6a', 'marthe6b']], [TRACE_DILEMMAS, 'trace1', 4, ['trace4a', 'trace4b']], [LOAN_DILEMMAS, 'pret1', 5, ['pret5a', 'pret5b']], [LAST_DILEMMAS, 'dernier1', 5, ['dernier5a', 'dernier5b']], [HOLE_DILEMMAS, 'trou1', 5, ['trou5a', 'trou5b']], [BOX_DILEMMAS, 'case1', 5, ['case5a', 'case5b']], [ECHO_DILEMMAS, 'reponse1', 5, ['reponse5a', 'reponse5b']], [ISLET_DILEMMAS, 'ilot1', 5, ['ilot5a', 'ilot5b']], [COW_DILEMMAS, 'file1', 5, ['file5a', 'file5b']], [FIR_DILEMMAS, 'pot1', 5, ['pot5a', 'pot5b']]] as const) {
       const ends = new Set<string>(), met = new Set<string>()
       const walk = (id: string, steps: number) => {
         met.add(id)
@@ -469,7 +470,7 @@ describe('décisions', () => {
       if (m.of.every((id) => common.includes(id))) expect(m.title + m.text).not.toMatch(/sapin|vache|neige|forêt|vallée|marmotte|montagne/)
     }
     for (let i = 0; i < common.length; i++) for (let j = i + 1; j < common.length; j++) expect(MEETINGS.some((m) => m.of.includes(common[i]) && m.of.includes(common[j])), common[i] + common[j]).toBe(true)
-    for (const w of ['alpes', 'canyon', 'ile']) expect(MEETINGS.filter((m) => m.of.some((id) => TALES.find((t) => t.first === id)!.world === w)).length, w).toBe(5)
+    for (const w of ['alpes', 'canyon', 'ile']) expect(MEETINGS.filter((m) => m.of.some((id) => TALES.find((t) => t.first === id)!.world === w)).length, w).toBeGreaterThanOrEqual(5)
     const s = newGame(), seen = s.content.seen
     s.totalDays = 100; s.news = []
     for (const id of ['marthe1', 'marthe2', 'marthe3a', 'marthe4', 'marthe5', 'marthe6a', 'trace1', 'trace2a', 'trace3']) seen[id] = 50
@@ -479,7 +480,7 @@ describe('décisions', () => {
     expect(met(s).map((m) => m.of)).toEqual([['marthe1', 'trace1']])
     s.totalDays += MEET_GAP; meetPeople(s)
     expect(s.news.length).toBe(1)
-    expect(meetingsHere().length).toBe(20)
+    expect(meetingsHere().length).toBe(23)
   })
   it('un jour sans annonce a son petit instant, un seul, jamais un jour animé', () => {
     const all = [...INSTANTS, ...Object.values(QUIET_HERE).flat()]

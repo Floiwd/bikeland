@@ -11,6 +11,7 @@ export const TALES: Tale[] = [
   { first: 'saga-radio', name: 'La radio de onze heures', hint: 'Une voix passe la nuit sur les talkies-walkies.', world: 'canyon' },
   { first: 'saga-bouteille', name: 'La bouteille de Teva', hint: 'Regarde ce que la marée apporte.', world: 'ile' },
   { first: 'file1', name: 'La file d’attente de Praline', hint: 'Regarde bien qui attend la navette.', world: 'alpes' },
+  { first: 'pot1', name: 'Le sapin qui voulait monter', hint: 'Quelqu’un avance de deux mètres par nuit.', world: 'alpes' },
   { first: 'reponse1', name: 'L’écho d’en face', hint: 'Crie quelque chose au bord du vide, pour voir.', world: 'canyon' },
   { first: 'ilot1', name: 'L’îlot du jeudi', hint: 'Regarde le large quand la mer est très basse.', world: 'ile' },
   { first: 'marthe1', name: 'Le sentier de Marthe', hint: 'Quelqu’un roulait déjà ici, il y a très longtemps.' },

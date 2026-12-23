@@ -140,4 +140,11 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'J’ai rempli un formulaire de trente-six cases. C’était pour un sandwich. Il était très bon.',
     'Chez nous, on dit « case dix-sept » quand on est heureux. Les voisins ne comprennent pas.',
   ],
+  milo: [
+    'Ma voisine a sorti son ficus sur le palier. Ce matin, il était au deuxième étage.',
+    'J’ai arrosé avec mon bidon. Il me restait la montée à faire. Aucun regret.',
+    'Mon fils a posé un cactus au départ, « pour voir ». On va voir.',
+    'Deux mètres, ce n’est rien. À trente-huit, c’est une montagne.',
+    'Il a une plus belle vue que mon appartement. Il ne paie pas de loyer non plus.',
+  ],
 }

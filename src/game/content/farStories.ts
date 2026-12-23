@@ -2,7 +2,7 @@
 import type { Dilemma } from './dilemmas'
 
 /** Leur première étape sort plus souvent que les autres, comme celle des sagas. */
-export const FAR_FIRSTS = ['file1', 'reponse1', 'ilot1']
+export const FAR_FIRSTS = ['file1', 'reponse1', 'ilot1', 'pot1']
 
 export const ECHO_DILEMMAS: Dilemma[] = [
   {
