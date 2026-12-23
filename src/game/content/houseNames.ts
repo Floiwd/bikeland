@@ -1,9 +1,10 @@
 // Le surnom de chaque bâtiment : il change quand on l'améliore, à un cinquième, à la moitié et au bout du chemin.
-import { BUILDINGS, type BuildingId } from '../data'
+import { BUILDINGS, WORLD_ID, type BuildingId } from '../data'
 import type { GameState } from '../state'
+import { namesHere } from './houseNamesHere'
 
 type Names = [string, string, string, string]
-export const HOUSE_NAMES: Record<BuildingId, Names> = {
+export const HOUSE_NAMES: Record<BuildingId, Names> = namesHere<BuildingId>({
   caisse: ['Une planche et un tampon', 'Le guichet qui sourit', 'La porte du domaine', 'La grande entrée'],
   telesiege: ['Quatre places et un grincement', 'Le siège qui ronronne', 'Le banc le plus haut du pays', 'Le salon volant'],
   teleski: ['La perche capricieuse', 'La perche apprivoisée', 'Le raccourci des costauds', 'L’ascenseur à mollets'],
@@ -36,7 +37,7 @@ export const HOUSE_NAMES: Record<BuildingId, Names> = {
   observatoire: ['Une lunette et une couverture', 'La coupole aux questions', 'La fenêtre sur les anneaux', 'Le phare des étoiles'],
   spa: ['Une bassine tiède', 'Le bain des courbatures', 'La brume qui répare', 'Le sanctuaire des mollets'],
   telecabine: ['Six cabines et du vent', 'Le balcon qui avance', 'La promenade en l’air', 'Le grand panorama'],
-}
+}, WORLD_ID)
 const progress = (s: GameState, id: BuildingId) => {
   const done = Object.values(s.buildings[id].levels).reduce((a, v) => a + v, 0)
   return { done, total: BUILDINGS[id].upgrades.reduce((a, u) => a + u.costs.length, 0) }

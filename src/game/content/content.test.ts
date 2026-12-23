@@ -307,6 +307,8 @@ import { DEED_WORDS } from './deedWordsHere'
 import { EVENT_LINES_HERE, eventLines } from './eventLinesHere'
 import { EVENT_WORDS, eventsHere } from './eventWordsHere'
 import { HOUSES_HERE, housesHere } from './housesHere'
+import { HOUSE_NAMES_HERE, namesHere } from './houseNamesHere'
+import { RANKS_HERE, ranksHere } from './ranksHere'
 import { knowsWay } from './state'
 import { CASE_ALONE } from './mystery'
 import { VISIT_WORDS } from './visitWordsHere'
@@ -6439,5 +6441,29 @@ describe('bâtiments du canyon et de l’île', () => {
     expect([1, 28, 29, 300].map((totalDays) => knowsWay({ totalDays }))).toEqual([false, false, true, true])
     for (const x of CASE_ALONE) expect(x).toMatch(/^[A-Z].*\.$/)
     expect(new Set(CASE_ALONE).size).toBe(CASE_ALONE.length)
+  })
+})
+
+describe('surnoms du parc et des bâtiments, au canyon et sur l’île', () => {
+  const alien = /['"%]|sapin|vache|neige|forêt|vallée|marmotte|chalet|cime/
+  it('quatre surnoms par bâtiment, tous différents', () => {
+    expect(namesHere(HOUSE_NAMES, 'alpes')).toBe(HOUSE_NAMES)
+    const all = Object.values(HOUSE_NAMES).flat() as string[]
+    for (const w of ['canyon', 'ile'] as const) {
+      expect(Object.keys(HOUSE_NAMES_HERE[w]).sort()).toEqual(Object.keys(HOUSES_HERE[w]).sort())
+      for (const n of Object.values(HOUSE_NAMES_HERE[w]).flat()) { expect(n.length, n).toBeLessThanOrEqual(38); expect(n).not.toMatch(alien); all.push(n) }
+    }
+    expect(all.filter((n, i) => all.indexOf(n) !== i)).toEqual([])
+  })
+  it('un surnom par niveau, aux mêmes niveaux que dans les Alpes', () => {
+    expect(ranksHere(RANKS, 'alpes')).toBe(RANKS)
+    const words = RANKS.map((r) => r.word)
+    for (const w of ['canyon', 'ile'] as const) {
+      expect(RANKS_HERE[w].length).toBe(RANKS.length)
+      expect(ranksHere(RANKS, w).map((r) => r.level)).toEqual(RANKS.map((r) => r.level))
+      expect(new Set(RANKS_HERE[w].map(([n]) => n)).size).toBe(RANKS.length)
+      for (const [n, word] of RANKS_HERE[w]) { expect(n.length, n).toBeLessThanOrEqual(36); expect(word.length, word).toBeLessThanOrEqual(95); expect(n + word).not.toMatch(alien); words.push(word) }
+    }
+    expect(new Set(words).size).toBe(words.length)
   })
 })

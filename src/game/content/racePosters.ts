@@ -18,7 +18,7 @@ export const POSTERS: Record<FormatId, [img: string, speaker: string]> = {
   relais: ['an-clubs', 'Passez le bidon ! Pas la gourde, le bidon ! Non, monsieur, pas votre femme non plus !'],
   classique: CLASSIC[WORLD_ID],
   eliminatoire: ['sprint', 'Le dernier est éliminé. L’avant-dernier respire. Pas longtemps.'],
-  epoque: ['an-retro', 'Admirez ce fluo ! On le voit depuis la vallée. On l’entend presque.'],
+  epoque: ['an-retro', 'Admirez ce fluo ! On le voit depuis la route. On l’entend presque.'],
   duo: ['duo', 'Le petit donne le rythme, le champion porte le goûter. Ne vous trompez pas de vedette.'],
   gadoue: ['boue', 'Je commenterai les dossards tant que je les verrai. Soit onze secondes.'],
   chaudfroid: ['arcenciel', 'Oubliez l’obstacle d’avant. Oubliez aussi le suivant. Voilà, vous êtes prêts !'],
