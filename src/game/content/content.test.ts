@@ -250,7 +250,7 @@ import { SAGAS, sagaTalk } from './sagaEchoes'
 import { MORE_SAGA_TALK } from './sagaTalk2'
 import { LISTENERS, PIECES, TASTES, convinced, convincedCount, listenerNow, piecesNow, tailorToday, tell, whisper } from './tailored'
 import { ALL_NOTES, NOTES as MOTS, NOTES_END, NOTES_END_GEMS, NOTE_GEMS, NOTE_MISS_GEMS, deliver, noteChoices, noteSent, noteToday, notesSent } from './littleNotes'
-import { ADS, ANGLES, SAGA, TIPS, article, writeGazette } from './gazette'
+import { ADS, ANGLES, SAGA, TIPS, article, toldByPaper, weekStory, writeGazette } from './gazette'
 import { MORE_SAGA, MORE_UNES } from './gazette3'
 import { LEGENDS, LEGEND_GEMS, legendKnown, legendNext, teaser, tellLegends } from './legends'
 import { loyalGroups, LETTERS, LOYAL_GEMS, LOYAL_VISITS, groupLetter, happyVisits, mailbox } from './letters'
@@ -1415,6 +1415,19 @@ describe('gazette', () => {
     }
     expect(new Set(s.content.gazette.map((g) => g.ad)).size).toBe(12)
     expect(deserialize(serialize(s))!.content.gazette).toEqual(s.content.gazette)
+  })
+  it('le journal raconte comme un journal, sans « je » ni « tu »', () => {
+    expect(['On voit ton maillot partout.', 'Viens les entendre, moi je n’en peux plus.', 'J’ai tout vu.', 'Je t’attends.'].filter(toldByPaper)).toEqual([])
+    const fine = ['Félix a dit : « Je creuse. » Puis il a creusé.', 'La mairie attend le maître et ses testaments.']
+    expect(fine.filter(toldByPaper)).toEqual(fine)
+    const s = played()
+    s.content.journal = [{ day: 8, year: 1, title: 'Le maillot', text: 'On voit ton maillot.', img: 'histoires/chien' }, { day: 7, year: 1, title: 'Le banc', text: 'Il est revenu.', img: 'histoires/chien' }]
+    expect(writeGazette(s)!.story).toBe('Le banc. Il est revenu.')
+    // la suite d'une décision rappelle d'abord de quoi il s'agissait
+    const d = DILEMMAS.find((q) => toldByPaper(q.text) && q.text.length < 200 && q.choices[0].text.length < 150 && toldByPaper(q.choices[0].text) && !q.title.includes('{'))!
+    s.content.journal = [{ day: 8, year: 1, title: d.title, text: d.choices[0].text, img: 'histoires/chien' }]
+    expect(weekStory(s, 0)).toContain(`${d.text} ${d.choices[0].text}`)
+    expect(weekStory(s, 9)).toBe('')
   })
   it('l’onglet Vie passe dans le journal, le livre d’or et les pensées, seulement quand c’est vrai', () => {
     const s = played()

@@ -4,6 +4,8 @@ import { descents, freshWin } from './descent'
 import { ECHO_NEWS } from './echoes'
 import { ECHO_NEWS_2 } from './echoes2'
 import { MORE_SAGA, MORE_UNES } from './gazette3'
+import { LOCAL_SAGA } from './gazetteFar'
+import { DILEMMAS } from './dilemmas'
 import { SAGAS } from './sagaEchoes'
 import { caseName, lastCase } from './detective'
 import { LOCALS, chaptersOf } from './regulars'
@@ -163,7 +165,7 @@ export const SAGA = [
   'REÇU une carte postale signée de mon nain. Il est au départ de la rouge. Il dit qu’il va bien. M. Bouvier.',
   'AU NAIN. Rentre, les géraniums te demandent. M. Bouvier.',
   'REÇU une photo : il porte maintenant un casque. Au moins, il est prudent. M. Bouvier.',
-  'À CELUI QUI PROMÈNE MON NAIN. Il craint le gel. Il y a une petite écharpe sur ma boîte aux lettres. M. Bouvier.',
+  'À CELUI QUI PROMÈNE MON NAIN. Il s’enrhume. Il y a une petite écharpe sur ma boîte aux lettres. M. Bouvier.',
   'L’écharpe a disparu. Merci. M. Bouvier.',
   'REÇU une photo du nain dans la navette, côté fenêtre. Il n’a jamais eu l’air aussi content. M. Bouvier.',
   'CHERCHE vélo d’occasion, taille homme, soixante-dix-huit ans. J’ai envie de voir ce qu’il voit. M. Bouvier.',
@@ -195,6 +197,11 @@ export const SAGA = [
   'JE NE DORS PLUS, mais je connais tous les résultats. Un voisin de la mairie.',
   ...MORE_SAGA,
 ]
+const HERE = LOCAL_SAGA[WORLD_ID] ?? []
+/** Les feuilletons dans l'ordre de ce parc : ceux du pays d'abord, ou à la fin si la gazette paraissait déjà. */
+export const serials = (s: GameState) => (s.content.counters['gazette:pays'] === 1 ? [...HERE, ...SAGA] : [...SAGA, ...HERE])
+/** Chaque montagne commence les petites annonces et l'horoscope ailleurs dans la liste. */
+const SHIFT: Record<WorldId, number> = { alpes: 0, canyon: 11, ile: 22 }
 export const ADS = [
   'VENDS vélo de course, jamais servi en descente, jamais servi en montée non plus.',
   'CHERCHE partenaire de VTT, niveau moyen, pour pouvoir gagner.',
@@ -216,7 +223,7 @@ export const ADS = [
   'PERDU la notion du temps, dimanche. Ne pas rapporter.',
   'VENDS trottinette. J’ai compris.',
   'CHERCHE maison près du parc, trois chambres, garage pour onze vélos.',
-  'VENDS tente deux places. Nous étions deux. Le sanglier aussi.',
+  'VENDS tente deux places. Nous étions deux. Une chèvre aussi.',
   'CHERCHE professeur de patience. Répondre vite.',
   'PERDU pari contre ma fille de six ans. Cherche tutu, taille XXL.',
   'ÉCHANGE belle-mère très gentille contre place dans la navette de neuf heures.',
@@ -256,9 +263,21 @@ export const TIPS = [
   'POISSONS. Vous nagerez dans le bonheur, puis dans la flaque du quatrième virage.',
 ]
 
-/** Le fait illustré de la semaine, raconté au journal du parc. */
-const moment = (s: GameState, since: number): JournalEntry | undefined =>
-  s.content.journal.find((j) => j.day >= since && /^(histoires|portraits|fetes|tresor|eleves|animaux|guide)\//.test(j.img ?? ''))
+/** Un journaliste ne dit ni « je » ni « tu » : hors des guillemets, ces phrases-là ont été écrites pour la direction, pas pour les lecteurs. */
+export const toldByPaper = (text: string) => !/(^|[^a-zà-ÿ])(je|tu|toi|ton|ta|tes|moi|mon|ma|mes)(?![a-zà-ÿ])|(^|[^a-zà-ÿ])[jt]’/i.test(text.replace(/«[^»]*»/g, ''))
+const STORY_MAX = 420
+/** Le fait illustré de la semaine, raconté au journal du parc. La suite d'une décision est précédée de ce qui l'avait posée : le lecteur n'y était pas. */
+export function weekStory(s: GameState, since: number): string {
+  const told = s.content.journal.filter((j) => j.day >= since && /^(histoires|portraits|fetes|tresor|eleves|animaux|guide)\//.test(j.img ?? '') && typeof j.text === 'string' && toldByPaper(j.text))
+  const say = (j: JournalEntry, before = '') => `${j.title}${/[!?…]$/.test(j.title) ? '' : '.'} ${before}${j.text}`
+  for (const j of told) {
+    const d = DILEMMAS.find((x) => x.title === j.title && x.choices.some((c) => c.text === j.text || c.risk?.text === j.text))
+    if (!d) return say(j)
+    const full = say(j, d.text + ' ')
+    if (toldByPaper(d.text) && full.length <= STORY_MAX) return full
+  }
+  return told[0] ? say(told[0]) : ''
+}
 
 const shown = (s: GameState, id: string) => { const x = s.content.counters['une-fois-' + id]; return Number.isFinite(x) && x > 0 ? x : 0 }
 /** Le titre et l'article d'un sujet : à chaque retour, la version suivante. */
@@ -290,12 +309,13 @@ export function writeGazette(s: GameState, rnd: () => number = Math.random): Iss
   count(s, 'une-fois-' + angle.id)
   c.seen['une-' + angle.id] = s.totalDays
   const no = c.counters.gazette ?? 0
+  if (!no) c.counters['gazette:pays'] = 1
+  const saga = serials(s), shift = SHIFT[WORLD_ID]
   count(s, 'gazette')
-  const m = moment(s, s.totalDays - 7)
   const issue: Issue = {
     no: no + 1, day: s.totalDays, title, lead, img: angle.img,
-    story: m ? `${m.title}${/[!?…]$/.test(m.title) ? '' : '.'} ${m.text}` : '',
-    saga: SAGA[no % SAGA.length], ad: ADS[(no * 7) % ADS.length], tip: TIPS[no % TIPS.length],
+    story: weekStory(s, s.totalDays - 7),
+    saga: saga[no % saga.length], ad: ADS[(no * 7 + shift) % ADS.length], tip: TIPS[(no + shift) % TIPS.length],
   }
   c.gazette = [issue, ...c.gazette].slice(0, KEEP)
   return issue
