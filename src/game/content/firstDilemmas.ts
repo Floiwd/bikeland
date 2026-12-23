@@ -9,7 +9,7 @@ export const FIRSTS: Record<WorldId, string> = { alpes: FIRST_DILEMMA, canyon: '
 export const FIRST_DAY = 2
 export const FIRST_DILEMMAS: Dilemma[] = [
   {
-    id: 'margaux1', title: 'Margaux veut un poste', img: 'histoires/fillette', followUp: true, once: true,
+    id: 'margaux1', title: 'Margaux veut un poste', img: 'histoires/margaux', followUp: true, once: true,
     text: 'C’est elle qui a descendu ta piste la première. Neuf ans, un casque trop grand, une enveloppe : « Je vous écris pour devenir inspectrice des bosses. J’ai de l’expérience. J’ai commencé hier. »',
     choices: [
       { label: 'L’engager sur-le-champ', text: 'Tu lui dessines un badge sur un coin de carton. Elle le met à l’endroit, puis à l’envers, pour pouvoir le lire elle-même. Elle commence tout de suite.', out: { sat: [3, 3], then: ['margaux2a', 2] } },
@@ -17,7 +17,7 @@ export const FIRST_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'margaux2a', title: 'Le premier rapport', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'margaux2a', title: 'Le premier rapport', img: 'histoires/margaux', followUp: true, once: true,
     text: '« Bosse 1 : très bien. Bosse 2 : bien, mais timide. Virage : il manque un oiseau. » L’équipe a lu le rapport debout, en silence, comme un vrai.',
     choices: [
       { label: 'Corriger la bosse timide', text: 'Trois coups de pelle. Margaux a vérifié avec une règle d’école. « Voilà. Maintenant, elle ose. »', out: { cond: 8, gems: 2 } },
@@ -34,7 +34,7 @@ export const FIRST_DILEMMAS: Dilemma[] = [
   },
   // --- le canyon : la lettre du premier courrier ---
   {
-    id: 'sherif1', title: 'La shérif veut voir tes papiers', img: 'histoires/diligence', world: ['canyon'], followUp: true, once: true,
+    id: 'sherif1', title: 'La shérif veut voir tes papiers', img: 'histoires/cassidy', world: ['canyon'], followUp: true, once: true,
     text: 'La lettre d’hier venait d’elle. Cassidy, shérif du canyon, a flashé un vélo à quarante-deux à l’heure. Elle ignore s’il existe une limite. Elle aimerait qu’on en parle.',
     choices: [
       { label: 'Lui prêter un vélo pour comparer', text: 'Elle est descendue avec son étoile et son chapeau. Le radar affiche quarante-trois. Elle s’est mise à l’amende elle-même, puis elle a demandé un deuxième tour.', out: { sat: [3, 3], then: ['sherif2a', 2] } },
@@ -67,7 +67,7 @@ export const FIRST_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'bienvenue2a', title: 'La mer a répondu', img: 'histoires/crabes', world: ['ile'], followUp: true, once: true,
+    id: 'bienvenue2a', title: 'La mer a répondu', img: 'histoires/crabe', world: ['ile'], followUp: true, once: true,
     text: 'Ce matin, un crabe traverse la piste en faisant « ding ». Il porte la clochette sur le dos, avec beaucoup de dignité. Trois autres le suivent.',
     choices: [
       { label: 'Lui laisser la clochette', text: 'On l’entend venir de loin, c’est même pratique. Les riders s’arrêtent, il passe, et tout le monde repart en saluant.', out: { sat: [5, 4], gems: 2 } },

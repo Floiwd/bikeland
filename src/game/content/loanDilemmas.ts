@@ -7,7 +7,7 @@ const allTold = (s: GameState) => [['marthe6a', 'marthe6b'], ['trace4a', 'trace4
 
 export const LOAN_DILEMMAS: Dilemma[] = [
   {
-    id: 'pret1', title: 'Le vélo de personne', img: 'histoires/antivol', once: true, level: 7,
+    id: 'pret1', title: 'Le vélo de personne', img: 'histoires/velojaune', once: true, level: 7,
     text: 'Un vélo jaune attend au râtelier, sans antivol. Une étiquette pend au guidon : « Je ne suis à personne. Prêtez-moi à quelqu’un qui n’ose pas demander. » Un carnet vide est glissé sous la selle.',
     choices: [
       { label: 'Le prêter au plongeur du restaurant', text: 'Il lave les assiettes de ceux qui roulent depuis deux saisons. Il a dit non, puis il a demandé à quelle heure.', out: { sat: [3, 3], then: ['pret2a', 3] } },
@@ -16,7 +16,7 @@ export const LOAN_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'pret2a', title: 'Première page du carnet', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'pret2a', title: 'Première page du carnet', img: 'histoires/carnetjaune', followUp: true, once: true,
     text: '« Je connaissais les pistes par les taches sur les assiettes. Terre rouge, terre noire, gadoue. En vrai, c’est mieux. » C’est signé : le plongeur.',
     choices: [
       { label: 'Décaler son service d’une heure', cost: 0.03, text: 'La vaisselle attend un peu. Personne ne s’en plaint, surtout pas la vaisselle.', out: { sat: [4, 4], then: ['pret3', 5] } },
@@ -24,7 +24,7 @@ export const LOAN_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'pret2b', title: 'Première page du carnet', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'pret2b', title: 'Première page du carnet', img: 'histoires/carnetjaune', followUp: true, once: true,
     text: '« Cinquante-sept ans. Onze mètres sans poser le pied. Je note la date, parce que personne ne me croira. » En dessous, une monitrice a écrit : « Moi, je l’ai vu. »',
     choices: [
       { label: 'Peindre une ligne à onze mètres', cost: 0.01, text: 'Le lendemain, il est tombé à douze. Il s’est relevé en réclamant de la peinture.', out: { sat: [5, 3], then: ['pret3', 5] } },
@@ -32,7 +32,7 @@ export const LOAN_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'pret2c', title: 'Première page du carnet', img: 'histoires/carnet', followUp: true, once: true,
+    id: 'pret2c', title: 'Première page du carnet', img: 'histoires/carnetjaune', followUp: true, once: true,
     text: '« Je rentre en huit minutes, au lieu de quarante. Il me reste trente-deux minutes. Je ne savais plus quoi en faire. J’ai pris la piste. » Une trace de tomate sert de signature.',
     choices: [
       { label: 'Lui offrir un casque à sa taille', cost: 0.02, text: 'Elle l’a choisi rouge. « Comme ça, on ne voit pas la tomate. »', out: { sat: [4, 3], then: ['pret3', 5] } },
@@ -48,7 +48,7 @@ export const LOAN_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'pret4', title: 'Armande lit le carnet', img: 'histoires/mecanos', followUp: true, once: true,
+    id: 'pret4', title: 'Armande lit le carnet', img: 'histoires/armande', followUp: true, once: true,
     text: 'Une dame reconnaît le vélo, puis s’assoit dans l’atelier pour lire les vingt pages. « Il était à ma sœur. Elle le prêtait à tout le monde. Je ne savais pas comment continuer. »',
     choices: [
       { label: 'Ouvrir un râtelier de vélos à personne', cost: 0.08, text: 'Armande a peint le râtelier en jaune. Le soir même, quelqu’un y a laissé un vélo bleu, sans rien dire.', out: { rep: 4, sat: [4, 4], then: ['pret5a', 7] } },
@@ -56,7 +56,7 @@ export const LOAN_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'pret5a', title: 'Quatorze vélos sans antivol', img: 'histoires/brocante', followUp: true, once: true,
+    id: 'pret5a', title: 'Quatorze vélos sans antivol', img: 'histoires/velosjaunes', followUp: true, once: true,
     text: 'Le râtelier jaune déborde. Des vélos arrivent la nuit, réparés, avec leur carnet. Aucun n’a été volé. L’assurance demande comment c’est possible.',
     choices: [
       { label: 'Fêter le centième emprunt', cost: 0.05, text: 'C’est l’homme du banc, qui vient chercher un vélo pour sa femme. Armande a coupé le ruban. Le ruban a été prêté aussi.', out: { gems: 7, demand: [16, 5], sat: [5, 4] } },

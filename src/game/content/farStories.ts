@@ -39,7 +39,7 @@ export const ECHO_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'reponse3', title: 'Elle s’appelle Opal', img: 'histoires/desert', world: ['canyon'], followUp: true, once: true,
+    id: 'reponse3', title: 'Elle s’appelle Opal', img: 'histoires/opal', world: ['canyon'], followUp: true, once: true,
     text: 'Quatre-vingt-quatre ans, et toute sa vie sur l’autre bord. Le pont est tombé, la route fait deux jours. « Avant vous, j’appelais, et ça répétait. C’est lassant, quelqu’un qui est toujours d’accord. »',
     choices: [
       { label: 'Tendre un fil et deux boîtes de conserve', text: 'Quatre cents mètres de ficelle, un archer, onze essais. Elle a décroché. « Allô ? Criez moins fort, je ne suis pas sourde. »', out: { sat: [5, 4], then: ['reponse4', 5] } },
@@ -55,7 +55,7 @@ export const ECHO_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'reponse5a', title: 'La traversée d’Opal', img: 'histoires/montgolfieres', world: ['canyon'], followUp: true, once: true,
+    id: 'reponse5a', title: 'La traversée d’Opal', img: 'histoires/opalballon', world: ['canyon'], followUp: true, once: true,
     text: 'Elle est montée dans la nacelle au lever du soleil, avec son thermos et son plus beau chapeau. Au milieu du vide, elle a crié « ohé ». Personne n’a osé répondre. Elle attend.',
     choices: [
       { label: 'Répondre « oui, quoi ? »', text: 'Elle a ri si fort que la nacelle a tangué. Elle a posé le pied ici, elle a regardé en face, et elle a dit : « C’est donc là que j’habite. C’est joli. »', out: { gems: 7, sat: [7, 6], rep: 3 } },
@@ -74,7 +74,7 @@ export const ECHO_DILEMMAS: Dilemma[] = [
 
 export const ISLET_DILEMMAS: Dilemma[] = [
   {
-    id: 'ilot1', title: 'L’îlot du jeudi', img: 'histoires/alizes', world: ['ile'], once: true, level: 5,
+    id: 'ilot1', title: 'L’îlot du jeudi', img: 'histoires/ilot', world: ['ile'], once: true, level: 5,
     text: 'Certains jeudis, quand la mer descend très bas, un îlot sort de l’eau devant le parc. Un rond de sable, grand comme deux terrasses. Ce matin, il y avait un vélo dessus.',
     choices: [
       { label: 'Y aller à la rame', text: 'La marée est arrivée en même temps que toi, c’est-à-dire trop tôt. Le vélo n’était plus là. Il restait une trace, bien ronde, qui se mordait la queue.', out: { sat: [3, 3], then: ['ilot2a', 3] } },
@@ -107,7 +107,7 @@ export const ISLET_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'ilot3', title: 'Heiata et Rosalie', img: 'histoires/alizes', world: ['ile'], followUp: true, once: true,
+    id: 'ilot3', title: 'Heiata et Rosalie', img: 'histoires/heiata', world: ['ile'], followUp: true, once: true,
     text: 'Soixante-dix ans chacune, une de chaque village. Elles apprennent à faire du vélo. « Au nord, on se moquerait. Au sud, on dirait que c’est la chèvre qui recommence. L’îlot n’est à personne. »',
     choices: [
       { label: 'Leur donner une leçon', text: 'Une main sur la selle, et tu cours. Rosalie a tenu sept secondes. Heiata a crié si fort que les deux villages ont entendu. Ils ont accusé une mouette.', out: { sat: [5, 4], then: ['ilot4', 5] } },
@@ -115,7 +115,7 @@ export const ISLET_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'ilot4', title: 'La mer reprend son sable', img: 'histoires/secousse', world: ['ile'], followUp: true, once: true,
+    id: 'ilot4', title: 'La mer reprend son sable', img: 'histoires/ilot', world: ['ile'], followUp: true, once: true,
     text: 'À chaque grande marée, l’îlot rétrécit. Elles tournent de plus en plus serré. « Encore deux jeudis », dit Heiata. « Et je ne sais toujours pas freiner », dit Rosalie.',
     choices: [
       { label: 'Leur faire une boucle dans le parc', cost: 0.12, text: 'Un rond de sable tassé, juste au milieu entre les deux villages. L’équipe l’a mesuré trois fois, pour que personne ne puisse dire qu’il penche d’un côté.', out: { sat: [4, 4], rep: 2, then: ['ilot5a', 6] } },
@@ -141,7 +141,7 @@ export const ISLET_DILEMMAS: Dilemma[] = [
 ]
 export const COW_DILEMMAS: Dilemma[] = [
   {
-    id: 'file1', title: 'Elle attend son tour', img: 'histoires/vache', world: ['alpes'], once: true, level: 5,
+    id: 'file1', title: 'Elle attend son tour', img: 'histoires/praline', world: ['alpes'], once: true, level: 5,
     text: 'Une vache fait la queue à la navette. C’est le troisième matin. Elle avance quand la file avance, elle ne double personne, et hier elle a laissé passer une poussette.',
     choices: [
       { label: 'La laisser monter', text: 'On a rabattu deux sièges. Elle a regardé par la fenêtre pendant tout le trajet. Au terminus, elle est descendue sans hésiter, comme quelqu’un qui a rendez-vous.', out: { sat: [3, 3], then: ['file2a', 3] } },
@@ -166,7 +166,7 @@ export const COW_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'file2c', title: 'Abonnée numéro 47', img: 'histoires/vache', world: ['alpes'], followUp: true, once: true,
+    id: 'file2c', title: 'Abonnée numéro 47', img: 'histoires/praline', world: ['alpes'], followUp: true, once: true,
     text: 'Elle présente son forfait elle-même, il pend à sa cloche. Elle monte à neuf heures, descend à cinq, et passe la journée au même endroit, tournée vers le même versant.',
     choices: [
       { label: 'Y installer un banc', text: 'Les riders s’assoient à côté d’elle pour manger. Un petit a suivi son regard. « Il y a une maison, là-bas. Elle regarde sa maison. »', out: { sat: [4, 3], then: ['file3', 4] } },
@@ -190,7 +190,7 @@ export const COW_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'file5a', title: 'La clé tournait encore', img: 'histoires/refuge', world: ['alpes'], followUp: true, once: true,
+    id: 'file5a', title: 'La clé tournait encore', img: 'histoires/alpage', world: ['alpes'], followUp: true, once: true,
     text: 'Praline est montée la première, comme avant. Théophile a suivi, à son rythme, avec tout le village derrière. Devant la porte, il cherche la clé. Elle, elle a déjà ouvert la barrière.',
     choices: [
       { label: 'Le laisser entrer seul', text: 'On a attendu dehors, un bon moment. Puis de la fumée est sortie de la cheminée, et sa tête de la fenêtre. « Alors ? Vous attendez que la soupe descende ? »', out: { gems: 7, sat: [7, 6], rep: 3 } },
@@ -198,7 +198,7 @@ export const COW_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'file5b', title: 'Deux abonnés', img: 'histoires/vache', world: ['alpes'], followUp: true, once: true,
+    id: 'file5b', title: 'Deux abonnés', img: 'histoires/navette47', world: ['alpes'], followUp: true, once: true,
     text: 'Neuf heures, la navette. Théophile côté fenêtre, Praline côté couloir. Ce matin, quelqu’un a allumé une lampe dans le chalet d’en face. Ils se sont levés tous les deux.',
     choices: [
       { label: 'Aller voir qui c’est', text: 'Une jeune bergère, un sac à dos, et une question : « C’est à vous ? On m’a dit que c’était vide. » Théophile lui a tout appris, depuis le banc, en criant.', out: { gems: 7, sat: [6, 6], rep: 4 } },

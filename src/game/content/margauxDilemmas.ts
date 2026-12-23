@@ -3,7 +3,7 @@ import type { Dilemma } from './dilemmas'
 
 export const MARGAUX_DILEMMAS: Dilemma[] = [
   {
-    id: 'margaux-equipe', title: 'Margaux recrute', img: 'histoires/scolaire', followUp: true, deed: true,
+    id: 'margaux-equipe', title: 'Margaux recrute', img: 'histoires/inspecteurs', followUp: true, deed: true,
     text: 'L’inspectrice des bosses ne suffit plus. Elle a fait passer des entretiens à la récréation, et retenu sept adjoints. L’un d’eux est préposé aux cailloux. Il en a déjà les poches pleines.',
     choices: [
       { label: 'Leur ouvrir le parc un matin', cost: 0.04, text: 'Sept enfants, sept carnets, une seule règle : ne rien toucher sans le noter. Ils ont tout noté. Ils ont tout touché.', out: { sat: [6, 5], rep: 3, gems: 3 } },

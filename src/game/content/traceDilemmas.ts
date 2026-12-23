@@ -36,7 +36,7 @@ export const TRACE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'trace3', title: 'Elle s’appelle Édith', img: 'histoires/aube', followUp: true, once: true,
+    id: 'trace3', title: 'Elle s’appelle Édith', img: 'histoires/edith', followUp: true, once: true,
     text: 'Ce matin, elle attend au portail. Soixante et un ans, infirmière de nuit. « Après certaines nuits, il me faut une descente avant de rentrer. Je suis désolée pour la clôture. »',
     choices: [
       { label: 'Lui donner une clé', text: 'Elle la regarde longtemps. Elle dit qu’on lui en confie beaucoup, des clés, mais jamais pour elle.', out: { rep: 5, then: ['trace4a', 7] } },

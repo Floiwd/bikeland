@@ -19,7 +19,7 @@ export const MARTHE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'marthe3a', title: 'Ils ont tous appris avec elle', img: 'histoires/an-anciens', followUp: true, once: true,
+    id: 'marthe3a', title: 'Ils ont tous appris avec elle', img: 'histoires/marthe', followUp: true, once: true,
     text: 'Pendant la pause, les plus anciens regardent le carnet et se taisent. Puis ils parlent tous à la fois : enfants, c’est Marthe qui leur a appris à tenir sur un vélo.',
     choices: [
       { label: 'Enregistrer leurs souvenirs', cost: 0.03, text: 'Onze voix, et onze versions de la même chute. Dans toutes, elle dit : « Regarde devant, pas ta peur. »', out: { rep: 5, then: ['marthe4', 6] } },
@@ -51,7 +51,7 @@ export const MARTHE_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'marthe6a', title: 'Le sentier qu’on se raconte', img: 'histoires/aube', followUp: true, once: true,
+    id: 'marthe6a', title: 'Le sentier qu’on se raconte', img: 'histoires/painchaud', followUp: true, once: true,
     text: 'Aucune affiche, et pourtant ils viennent. À l’aube, par deux ou trois, en silence. Ce matin, quelqu’un a laissé un pain encore chaud sur la dernière pierre.',
     choices: [
       { label: 'Partager le pain avec eux', text: 'On coupe des tranches trop grosses, sur le guidon. Personne ne demande qui l’a posé là. La boulangère a de la farine sur les manches.', out: { gems: 8, sat: [8, 6], rep: 4 } },
