@@ -109,5 +109,19 @@ describe('autres montagnes : tout est faisable', () => {
       const again = { ...MORE_REVIEWS, ...REVIEWS_AGAIN, ...LOCAL_REVIEWS_AGAIN }
       expect(REVIEW_TEMPLATES.map((t) => t.id).filter((id) => !again[id] && id !== 'event' && !id.startsWith('jour-'))).toEqual([])
     })
+    it(`${world} : la gazette commence par les feuilletons du pays, sauf si elle paraissait déjà`, async () => {
+      await load(world)
+      const { newGame } = await import('./state'), { SAGA, writeGazette } = await import('./content/gazette'), { LOCAL_SAGA } = await import('./content/gazetteFar')
+      const mine = LOCAL_SAGA[world]!
+      expect(new Set([...mine, ...SAGA]).size).toBe(mine.length + SAGA.length)
+      for (const t of mine) { expect(t.length, t).toBeLessThanOrEqual(140); expect(t).not.toMatch(/['"]|sapin|neige|marmotte|vache/) }
+      const week = (no: number) => {
+        const s = newGame()
+        Object.assign(s, { day: 8, totalDays: 8, history: Array.from({ length: 7 }, (_, i) => ({ day: i + 1, revenue: 1000, riders: 100, sat: 70 })) })
+        if (no) s.content.counters.gazette = no
+        return writeGazette(s)!.saga
+      }
+      expect([week(0), week(5), week(SAGA.length)]).toEqual([mine[0], SAGA[5], mine[0]])
+    })
   }
 })
