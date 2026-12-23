@@ -18,6 +18,7 @@ export interface Booking {
   left: number // riders affichés encore au parc
   seen: number // personnes reparties
   satSum: number
+  woes?: Record<string, number> // points de satisfaction perdus par le groupe, par cause
 }
 export interface GroupDef { id: string; name: string; kind: 'debutant' | 'confirme'; hour: number; needs: Need[]; wants: string; share: number; price: number; minSat: number; level: number; world?: WorldId }
 export const GROUPS: GroupDef[] = [

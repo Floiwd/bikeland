@@ -16,6 +16,7 @@ import {
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
 import { campaignDays, offlineMaxSeconds, ELEMENT_BONUS, ELEMENT_MAX, MANAGER_MAX, buildTimeTalent, demandTalent, elementUpCost, managerCost, offlineTalent, revenueMult, talent, wearTalent, xpTalent } from './progress'
+import { groupWoe } from './woes'
 import { groupLetter, happyTitle, letterImg } from './content/letters'
 import { acceptedFor, bookingBonus, groupDef, rollBookings, type Booking } from './bookings'
 import { rollContracts, settleContract } from './contracts'
@@ -509,6 +510,8 @@ export const visitors = (s: GameState) => s.riders.reduce((a, r) => a + (r.n ?? 
 function upset(s: GameState, r: Rider, why: string, pts: number) {
   r.sat -= pts
   s.today.woes[why] = (s.today.woes[why] ?? 0) + pts * (r.n ?? 1)
+  const b = r.book ? s.bookings.accepted.find((x) => x.id === r.book) : undefined
+  if (b) b.woes = { ...b.woes, [why]: (b.woes?.[why] ?? 0) + pts * (r.n ?? 1) }
 }
 /** Humeur à l'arrivée : les équipements aident de moins en moins, et un parc connu est attendu au tournant. */
 export function arrivalSat(s: GameState): number {
@@ -595,7 +598,7 @@ function settleGroup(s: GameState, b: Booking) {
     s.news.push({ title: `${name} : ${happyTitle(s, b.type)}`, text: `${sat} % de satisfaction (${b.minSat} attendus). Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.${groupLetter(s, b.type, true)}`, img: letterImg(b.type), minor: true })
   } else {
     s.reputation = Math.max(0, s.reputation - 3)
-    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction (${b.minSat} attendus) : pas de prime, réputation −3.${groupLetter(s, b.type, false)}`, img: letterImg(b.type), minor: true })
+    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction (${b.minSat} attendus) : pas de prime, réputation −3.${groupWoe(b.woes)}${groupLetter(s, b.type, false)}`, img: letterImg(b.type), minor: true })
   }
 }
 function spawnGroup(s: GameState, b: Booking) {

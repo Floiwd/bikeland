@@ -35,7 +35,7 @@ export function openLook(s: GameState, star: string, piste: string): string {
   if (at < 0) return ''
   s.content.counters[WHEN + star] = s.totalDays
   s.content.counters[WHERE + star] = at
-  return `Remets « ${PISTES[at].name} » en état d’ici ${LOOK_DAYS} jours : cela se saura.`
+  return `Remets « ${PISTES[at].name} » en état d’ici trois jours : cela se saura.`
 }
 /** Le matin : les pistes réparées à temps font changer d'avis, une star par jour ; les autres oublient. */
 export function tickLooks(s: GameState) {

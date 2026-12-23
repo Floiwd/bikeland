@@ -1,5 +1,6 @@
 // Courrier des groupes : chaque groupe écrit après sa visite. Bien reçu, il revient, et ses lettres racontent la suite.
 import { LOYAL_WORDS } from './loyalWords'
+import { MADE_UP } from './madeUp'
 import { HAPPY_TITLES, MORE_LOYAL } from './loyalWords2'
 import { WORLD_ID } from '../data'
 import { GROUPS } from '../bookings'
@@ -140,7 +141,8 @@ export const LETTERS: Record<string, Mail> = {
   },
 }
 
-const KEY = 'groupe:'
+const KEY = 'groupe:', ANGRY = 'groupe-fache:'
+export const MADE_UP_REP = 2
 export const happyVisits = (s: GameState, id: string) => s.content.counters[KEY + id] ?? 0
 export const loyalGroups = (s: GameState) => GROUPS.filter((g) => happyVisits(s, g.id) >= LOYAL_VISITS).length
 export const letterImg = (id: string) => LETTERS[id].img
@@ -156,9 +158,16 @@ export const happyTitle = (s: GameState, id: string) => HAPPY_TITLES[happyVisits
 /** Note la visite et renvoie la lettre reçue (un mot plus court quand le groupe a déjà tout écrit). */
 export function groupLetter(s: GameState, id: string, happy: boolean): string {
   const mail = LETTERS[id]
+  if (!happy) s.content.counters[ANGRY + id] = 1
   if (!happy) return ` « ${inner(s.totalDays % 2 ? mail.bad : LOYAL_WORDS[id].bad)} » ${mail.from}.`
   count(s, KEY + id)
   const n = happyVisits(s, id)
+  // la visite d'avant s'était mal passée : le groupe le dit, sauf le jour où il devient fidèle
+  if (s.content.counters[ANGRY + id] && n !== LOYAL_VISITS) {
+    delete s.content.counters[ANGRY + id]
+    s.reputation = Math.min(100, s.reputation + MADE_UP_REP)
+    return ` « ${inner(MADE_UP[id])} » ${mail.from}. Réconciliés : +${MADE_UP_REP} réputation.`
+  }
   if (n > LOYAL_VISITS) { const back = [...LOYAL_WORDS[id].back, ...MORE_LOYAL[id]]; return ` « ${inner(back[(n - LOYAL_VISITS - 1) % back.length])} » ${mail.from}.` }
   const text = mail.good[n - 1]
   if (n < LOYAL_VISITS) return ` « ${text} » ${mail.from}.`
