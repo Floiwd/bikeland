@@ -1,7 +1,9 @@
 // L'accueil des stars : le jour de sa visite, deux petites attentions à choisir. Tout se devine en l'écoutant.
+import { WORLD_ID } from '../data'
 import type { GameState } from '../state'
 import { starDef } from '../events'
 import { addJournal, count } from './state'
+import { scenesHere } from './hostingHere'
 
 export const HOST_GEMS = 2 // par attention réussie
 export const HOST_TURNS = 2 // attentions par visite
@@ -108,10 +110,11 @@ export function hosting(s: GameState): Hosted | null {
   const id = s.starToday
   if (!id || !HOSTING[id]) return null
   const today = num(s, 'jour') === s.totalDays + 1, turn = today ? num(s, 'tour') : 0, visit = num(s, 'fois:' + id)
-  // les visites passent les quatre scènes en revue, deux par deux ; `fois` monte à la fin d'un accueil
-  const n = turn < HOST_TURNS ? (visit * HOST_TURNS + turn) % HOSTING[id].scenes.length : -1
+  const scenes = [...scenesHere(WORLD_ID, id), ...HOSTING[id].scenes]
+  // les visites passent les scènes en revue, deux par deux, celles du pays d'abord ; `fois` monte à la fin d'un accueil
+  const n = turn < HOST_TURNS ? (visit * HOST_TURNS + turn) % scenes.length : -1
   const shift = Math.abs(s.totalDays + n + id.length + Number(id.slice(4))) % 3
-  return { id, turn, good: today ? num(s, 'bien') : 0, scene: HOSTING[id].scenes[n] ?? null, order: [0, 1, 2].map((i) => (i + shift) % 3), friend: isFriend(s, id) }
+  return { id, turn, good: today ? num(s, 'bien') : 0, scene: scenes[n] ?? null, order: [0, 1, 2].map((i) => (i + shift) % 3), friend: isFriend(s, id) }
 }
 export interface HostReply { right: boolean; text: string; gems: number; last: boolean; friend: string | null }
 /** `pick` : le rang dans `picks`, 0 étant la bonne idée. */

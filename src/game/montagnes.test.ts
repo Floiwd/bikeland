@@ -52,7 +52,9 @@ describe('autres montagnes : tout est faisable', () => {
     it(`${world} : les stars se présentent à la mode du pays`, async () => {
       const { parks: [s] } = await load(world)
       const { meetStar, starWords } = await import('./content/starTalk')
-      const { STAR_HERE } = await import('./content/starHere')
+      const { STAR_HERE } = await import('./content/starHere'), { hosting } = await import('./content/hosting'), { scenesHere } = await import('./content/hostingHere')
+      s.starToday = 'star3'
+      expect(hosting(s)!.scene).toEqual(scenesHere(world, 'star3')[0])
       for (const [id, h] of Object.entries(STAR_HERE[world])) {
         s.stars[id] = { visits: 1 }
         expect(meetStar(s, id)).toEqual({ again: false, text: h.hello })

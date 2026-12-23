@@ -293,6 +293,7 @@ import { STAR_FRIENDS } from './starFriends'
 import { STAR_HERE, starHere } from './starHere'
 import { starWords } from './starTalk'
 import { STAR_WORDS } from './starWordsHere'
+import { scenesHere } from './hostingHere'
 import { FIRST_LONG, closeness } from './dilemmas'
 
 const files = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')))
@@ -2571,7 +2572,9 @@ describe('l’accueil des stars', () => {
   const day = (id = 'star1') => { const s = newGame(); s.totalDays = 12; s.starToday = id; return s }
   it('chaque star a quatre scènes à elle, et la bonne idée ne se voit pas à sa longueur', () => {
     expect(Object.keys(HOSTING).sort()).toEqual(STARS.map((x) => x.id).sort())
-    const scenes = Object.values(HOSTING).flatMap((h) => h.scenes)
+    for (const w of ['canyon', 'ile'] as const) for (const x of STARS) expect(scenesHere(w, x.id), x.name).toHaveLength(2)
+    expect(scenesHere('alpes', 'star1')).toEqual([])
+    const scenes = [...Object.values(HOSTING).flatMap((h) => h.scenes), ...STARS.flatMap((x) => [...scenesHere('canyon', x.id), ...scenesHere('ile', x.id)])]
     expect(new Set(scenes.flatMap((x) => [x.ask, x.yes, x.no])).size).toBe(scenes.length * 3)
     for (const x of scenes) {
       expect(new Set(x.picks).size).toBe(3)
