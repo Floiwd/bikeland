@@ -1,6 +1,7 @@
 // Vie des bâtiments : riders au pumptrack, sauts dans l'airbag, concert, cours de l'école, vapeur du spa.
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js'
-import { LOTS, type BuildingId } from '../data'
+import { LOTS, WORLD_ID, type BuildingId, type WorldId } from '../data'
+import { isLocalHouse } from '../houseArt'
 import type { GameState } from '../state'
 import type { Frames } from './atlas'
 import type { Particles } from './particles'
@@ -131,6 +132,25 @@ const LIFE: Partial<Record<BuildingId, Actor[]>> = {
   ],
 }
 
+/** Là où le bâtiment a sa propre image, les tables et les bancs ne sont pas aux mêmes places. */
+const LIFE_HERE: Partial<Record<WorldId, typeof LIFE>> = {
+  ile: {
+    resto: [
+      { kind: 'stand', frame: 'assis1', x: -48, y: -6 },
+      { kind: 'stand', frame: 'assis2', x: -18, y: -5, dir: -1 },
+      { kind: 'stand', frame: 'assis3', x: 5, y: -1 },
+      { kind: 'stand', frame: 'assis2', x: 34, y: -1, dir: -1 },
+      { kind: 'stand', frame: 'assis1', x: 46, y: -19 },
+      { kind: 'stand', frame: 'assis4', x: 69, y: -23, dir: -1 },
+    ],
+    hebergement: [
+      { kind: 'stand', frame: 'assis3', x: 45, y: -1 },
+      { kind: 'stand', frame: 'assis1', x: 65, y: -9, dir: -1 },
+    ],
+  },
+}
+const lifeOf = (b: BuildingId) => (isLocalHouse(b) ? LIFE_HERE[WORLD_ID]?.[b] : undefined) ?? LIFE[b] ?? []
+
 /** Lumières de nuit : [x, y, largeur, hauteur, couleur]. Les autres bâtiments ont des fenêtres éclairées. */
 export type Glow = [number, number, number, number, number?]
 const WINDOWS: Glow[] = [[-28, -22, 62, 50], [26, -16, 62, 50], [0, 8, 130, 54]]
@@ -178,7 +198,7 @@ export class BuildingLife {
     for (const lot of LOTS) {
       const st = s.lots[lot.id]
       if (!st.building || st.buildLeft > 0) continue
-      for (const a of LIFE[st.building as BuildingId] ?? []) {
+      for (const a of lifeOf(st.building as BuildingId)) {
         let c: Container | null = null, body: Sprite | null = null
         if (a.kind !== 'fx') {
           c = new Container()
