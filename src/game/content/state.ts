@@ -94,6 +94,8 @@ export const contentDemand = (s: WithContent) =>
 export const contentSat = (s: WithContent) => active(s).reduce((n, e) => n + (e.sat ?? 0), 0)
 
 export const JOURNAL_MAX = 40
+/** Une parole recopiée au journal : avec ses guillemets, et le nom de qui l'a dite si le titre ne le donne pas. */
+export const spoken = (text: string, who = '') => `« ${text.replace(/«\s*/g, '“').replace(/\s*»/g, '”')} »${who && ` ${who}.`}`
 export function addJournal(s: WithContent & { year: number }, title: string, text: string, img?: string) {
   s.content.journal = [{ day: s.totalDays, year: s.year, title, text, img }, ...s.content.journal].slice(0, JOURNAL_MAX)
 }

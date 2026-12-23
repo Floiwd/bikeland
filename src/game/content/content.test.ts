@@ -95,7 +95,7 @@ import { LOAN_DILEMMAS } from './loanDilemmas'
 import { LAST_DILEMMAS } from './lastDilemmas'
 import { COW_DILEMMAS, ECHO_DILEMMAS, FAR_FIRSTS, ISLET_DILEMMAS } from './farStories'
 import { HOLE_DILEMMAS } from './holeDilemmas'
-import { recall, toBeContinued } from './recall'
+import { decisionTold, recall, toBeContinued } from './recall'
 import { REPORT_FROM, SUBJECTS, VERDICTS as SCHOOL_WORDS, report, reportsDone, writeReport } from './margaux'
 import { HERE as QUIET_HERE, INSTANTS, QUIET_HOUR, instants, noteTold, quietMoment } from './quietDays'
 import { MEETINGS, MEET_GAP, meetPeople, meetingsHere, met } from './meetings'
@@ -109,7 +109,7 @@ import { LEGACY_DILEMMAS } from './legacyDilemmas'
 import { PENPAL_DILEMMAS } from './penpalDilemmas'
 import { DILEMMAS, choiceCost, dilemmaById, eligible, outcomeChips, planDilemma, resolveDilemma, tickDilemma, LONG_STORIES } from './dilemmas'
 import { contentStartDay, eventPossible, rollEvent } from './index'
-import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand } from './state'
+import { CHRONICLE_LENGTH, STORY_LENGTH, activeEffects, addJournal, ambassadors, contentDemand, spoken } from './state'
 import { STORIES, currentChapter, finishChapter, isAmbassador } from './stories'
 import { STARS } from '../events'
 import { seeded } from '../testing'
@@ -1663,14 +1663,14 @@ describe('duel contre Mega Ride', () => {
     for (let i = 0, n = 100; i < DUEL_DAYS; i++) day(s, n *= 1.4)
     expect([duelWins(s), duelLosses(s), s.gems - gems]).toEqual([1, 0, DUEL_GEMS])
     expect(duel(s)).toBeNull()
-    expect(s.content.journal[0].text).toBe(DUEL_WON[0])
+    expect(s.content.journal[0].text).toBe(spoken(DUEL_WON[0]))
   })
   it('une semaine plus faible est perdue, sans rien coûter', () => {
     const s = ready()
     const { gems, money } = s
     for (let i = 0, n = 100; i < DUEL_DAYS; i++) day(s, n *= 0.8)
     expect([duelWins(s), duelLosses(s), s.gems, s.money]).toEqual([0, 1, gems, money])
-    expect(s.content.journal[0].text).toBe(DUEL_LOST[0])
+    expect(s.content.journal[0].text).toBe(spoken(DUEL_LOST[0]))
   })
   it('un nouveau parc en pleine semaine annule le duel', () => {
     const s = ready()
@@ -5343,6 +5343,33 @@ describe('noms de pistes dans les phrases des stars', () => {
     }
     for (const v of Object.values(VOICES)) for (const line of [...v.worn, ...v.great, ...v.good, ...v.meh, ...v.combo]) check(line('LesMyrtilles', 'Ligne'))
     for (const v of Object.values(MORE_VOICES)) for (const t of [...v.worn, ...v.great, ...v.good, v.meh]) { expect(t.split('{p}').length, t).toBe(2); check(t.replace('{p}', 'LesMyrtilles')) }
+  })
+})
+
+describe('une décision passée se comprend seule', () => {
+  it('le journal, le livre du parc et le film rappellent la question ou la réponse', () => {
+    const s = newGame(), d = DILEMMAS.find((x) => x.img.startsWith('histoires/') && x.text.length + x.choices[0].text.length < 300)!
+    s.totalDays = 20
+    s.content.journal = [{ day: 18, year: 1, title: d.title, text: d.choices[0].text, img: d.img }]
+    expect(decisionTold(s.content.journal[0])).toEqual({ asked: d.text, label: d.choices[0].label })
+    expect(decisionTold({ title: d.title, text: 'Autre chose.' })).toBeNull()
+    expect(decisionTold({ title: 'Autre chose', text: null as unknown as string })).toBeNull()
+    expect(retro(s, new Date(2026, 11, 28)).map((x) => x.text)).toContain(`${d.text} ${d.choices[0].text}`)
+    expect(writePage(s)!.text).toContain(`« ${d.title} », et ta réponse : « ${d.choices[0].label} »`)
+    s.content.journal = [{ day: 18, year: 1, title: 'Abîmé', text: null as unknown as string, img: 'histoires/duo' }]
+    expect(() => retro(s, new Date(2026, 11, 28))).not.toThrow()
+  })
+})
+
+describe('une parole gardée au journal', () => {
+  it('a ses guillemets et son auteur', () => {
+    expect(spoken('Tu as dit « oui ».')).toBe('« Tu as dit “oui”. »')
+    expect(spoken('Bien vu.', 'Firmin, cartographe')).toBe('« Bien vu. » Firmin, cartographe.')
+    const s = newGame(), c = chronicleOf(s).chapters[0], was = c.progress
+    c.progress = () => [1, 1]
+    finishChronicleChapter(s)
+    c.progress = was
+    expect(s.content.journal[0].text).toBe(spoken(c.thanks, chronicleOf(s).host))
   })
 })
 

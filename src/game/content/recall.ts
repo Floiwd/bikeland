@@ -1,6 +1,7 @@
 // Ce qui s'est passé avant : une suite arrive parfois un mois après, quand on a tout oublié.
 import type { GameState } from '../state'
-import { DILEMMAS, dilemmaById, type Outcome } from './dilemmas'
+import { DILEMMAS, dilemmaById, type Dilemma, type Outcome } from './dilemmas'
+import type { JournalEntry } from './state'
 
 const KEY = 'choix:' // rang du choix × 2, plus 1 si le risque a mal tourné
 const leadsTo = (o: Outcome | undefined, id: string) => o?.then?.[0] === id
@@ -14,6 +15,13 @@ export function choiceMade(s: GameState, id: string): { label: string; text: str
   const code = s.content.counters[KEY + id]
   const c = code === undefined ? undefined : dilemmaById(id)?.choices[Math.floor(code / 2)]
   return c && { label: c.label, ...(code % 2 && c.risk ? { text: c.risk.text, out: c.risk.out } : { text: c.text, out: c.out }) }
+}
+
+/** La décision que raconte une ligne du journal : le journal ne garde que la fin, illisible sans la question. Rien si la ligne parle d'autre chose. */
+export function decisionTold(j: Pick<JournalEntry, 'title' | 'text'>): { asked: string; label: string } | null {
+  const same = (d: Dilemma) => d.choices.find((c) => c.text === j.text || c.risk?.text === j.text)
+  const d = DILEMMAS.find((x) => x.title === j.title && same(x))
+  return d ? { asked: d.text, label: same(d)!.label } : null
 }
 
 export interface Recall { title: string; days: number; episode: number; label?: string; text?: string }

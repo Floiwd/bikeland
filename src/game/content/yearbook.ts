@@ -1,5 +1,6 @@
 // Le livre du parc : une page à la fin de chaque saison, et une dernière quand on transmet le parc.
 import { giveAwards, type Award } from './awards'
+import { decisionTold } from './recall'
 import { inTurn } from './returning'
 import type { GameState } from '../state'
 import type { JournalEntry } from './state'
@@ -61,13 +62,14 @@ export function writePage(s: GameState, handover = false): YearPage | null {
   for (const [k, v] of Object.entries(now)) c[mark(k)] = v
   if (d.days < 1) return null
   const moment = highlight(s, since)
+  const choice = moment && decisionTold(moment)
   const facts = [
     plural(d.riders, 'visiteur', 'visiteurs'),
     ...(d.races ? [plural(d.races, 'course', 'courses')] : []),
     ...(d.decisions ? [plural(d.decisions, 'décision', 'décisions')] : []),
   ]
   const last = facts.pop()!
-  const text = `${plural(d.days, 'jour', 'jours')}, ${facts.length ? facts.join(', ') + ' et ' : ''}${last}.${moment ? ` On retiendra « ${moment.title} ».` : ''}${handover ? ' Puis tu as confié les clés à l’équipe, et regardé une dernière fois la première piste.' : ''}`
+  const text = `${plural(d.days, 'jour', 'jours')}, ${facts.length ? facts.join(', ') + ' et ' : ''}${last}.${moment ? ` On retiendra « ${moment.title} »${choice ? `, et ta réponse : « ${choice.label} »` : ''}.` : ''}${handover ? ' Puis tu as confié les clés à l’équipe, et regardé une dernière fois la première piste.' : ''}`
   const page: YearPage = {
     title: handover ? 'Le jour où tu as transmis les clés' : titleOf(s, d), text, img: moment?.img ?? 'ico-calendrier',
     park: s.prestige.count + 1, year: s.year, days: d.days, riders: d.riders, revenue: d.revenue, races: d.races, awards: giveAwards(s),

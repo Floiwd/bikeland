@@ -14,5 +14,5 @@ export function tickPostcards(s: GameState, levels = worldLevels()) {
   c['carte-postale'] = s.totalDays + CARD_EVERY
   s.gems += CARD_GEMS
   s.news.push({ title: `Une carte de ${penName(w)}`, text: cardSays(card), img: 'histoires/' + card.img })
-  addJournal(s, `${penName(w)} : ${card.title}`, card.text, 'histoires/' + card.img)
+  addJournal(s, `${penName(w)} : ${card.title}`, cardSays(card), 'histoires/' + card.img)
 }

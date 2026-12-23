@@ -3,7 +3,7 @@ import { COMBOS, PISTES, STYLE, type BuildingId, type Style } from '../data'
 import type { GameState } from '../state'
 import { isBuilt, pisteCombos, pisteFun } from '../sim'
 import { applyOutcome, type Outcome } from './dilemmas'
-import { addJournal, count } from './state'
+import { addJournal, count, spoken } from './state'
 
 export interface Chapter {
   title: string
@@ -141,6 +141,6 @@ export function finishChapter(s: GameState, id: string, name: string): Chapter |
   applyOutcome(s, c.out, c.title)
   s.content.stories[id] = step(s, id) + 1
   count(s, 'chapters')
-  addJournal(s, `${name} : ${c.title}`, c.thanks, 'portraits/' + id)
+  addJournal(s, `${name} : ${c.title}`, spoken(c.thanks), 'portraits/' + id)
   return c
 }

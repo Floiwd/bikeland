@@ -11,10 +11,12 @@ import { wheelRuns } from './freewheelRun'
 import { CASES, casesSolved } from './mystery'
 import { runsOn } from './plaques'
 import { REGULARS, chaptersOf } from './regulars'
-import { addJournal } from './state'
+import { decisionTold } from './recall'
+import { addJournal, type JournalEntry } from './state'
 
 export const RETRO_FROM_DAY = 8 // jours de jeu : avant, il n'y a rien à projeter
 export const RETRO_GEMS = 6
+const STORY_MAX = 320 // la question et sa réponse, sur une image du film
 export interface Slide { kicker: string; big: string; text: string; img: string }
 
 const K = 'film:'
@@ -76,8 +78,10 @@ export function retro(s: GameState, now: Date): Slide[] {
     out.push({ kicker: 'La star de l’année', big: star.name, img: 'portraits/' + star.id,
       text: `${d[star.id] > 1 ? `${d[star.id]} visites` : 'Une visite'}, et autant de cafés.${said ? ` La dernière fois : « ${said} »` : ''}` })
   }
-  const moment = s.content.journal.find((j) => j.img?.startsWith('histoires/') && j.text.length <= 170)
-  if (moment) out.push({ kicker: d.decisions > 1 ? `${n(d.decisions, 'décision', 'décisions')}, et ce souvenir-là` : 'Un souvenir parmi d’autres', big: moment.title, img: moment.img!, text: moment.text })
+  // la question avant la fin : un an après, personne ne sait plus de quoi il s'agissait
+  const story = (j: JournalEntry) => { const told = decisionTold(j); return told ? `${told.asked} ${j.text}` : j.text }
+  const moment = s.content.journal.find((j) => j.img?.startsWith('histoires/') && typeof j.text === 'string' && story(j).length <= STORY_MAX)
+  if (moment) out.push({ kicker: d.decisions > 1 ? `${n(d.decisions, 'décision', 'décisions')}, et ce souvenir-là` : 'Un souvenir parmi d’autres', big: moment.title, img: moment.img!, text: story(moment) })
   const who = portrait(s)
   out.push({ kicker: 'Et la direction, dans tout ça ?', big: who.big, img: who.img, text: who.text })
   out.push({ kicker: 'Fin de la bobine', big: `Bonne année ${y + 1} !`, img: 'noel/bonhomme',
