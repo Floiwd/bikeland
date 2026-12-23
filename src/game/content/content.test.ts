@@ -45,6 +45,7 @@ import { MORE_CALLS } from './coach2'
 import { MADE_UP } from './madeUp'
 import { groupWoe } from '../woes'
 import { SECOND_LOOKS, openLook, tickLooks } from './secondLook'
+import { PARDONS, tickPardons } from './pardons'
 import { MORE_DARES } from './dares2'
 import { LOCAL_CASES } from './mystery2'
 import { CASES, MYSTERY_DAYS, MYSTERY_GEMS, MYSTERY_REST, accuse, casesClosed, casesSolved, culprit, lineUp, openCase, tickMystery } from './mystery'
@@ -1385,6 +1386,33 @@ describe('avis des stars et visiteurs mémorables', () => {
     s.totalDays = 16; tickLooks(s)
     s.pistes.lac.cond = 100; tickLooks(s)
     expect(s.news.length).toBe(1)
+  })
+  it('un pari perdu se fait pardonner par une belle journée, sans jamais rapporter plus que la perte', () => {
+    const costly = DILEMMAS.filter((d) => d.choices.some((c) => (c.risk?.out.rep ?? 0) < 0)).map((d) => d.id)
+    expect(Object.keys(PARDONS).sort()).toEqual(costly.sort())
+    for (const t of Object.values(PARDONS)) { expect(t.length, t).toBeLessThanOrEqual(150); expect(t).not.toMatch(/['"%]|sapin|vache|neige|forêt|vallée|marmotte/) }
+    const lose = () => {
+      const s = newGame()
+      s.totalDays = 10; s.reputation = 50; s.money = 1e6; s.content.dilemma = 'foudre'
+      const i = DILEMMAS.find((d) => d.id === 'foudre')!.choices.findIndex((c) => c.risk)
+      const done = resolveDilemma(s, i, 0)!
+      expect(done.pardon).toContain('80 %')
+      return s
+    }
+    const day = (s: ReturnType<typeof newGame>, sat: number) => { s.totalDays++; s.history.push({ day: s.totalDays - 1, revenue: 1, riders: 1, sat }); tickPardons(s) }
+    const s = lose(), low = s.reputation
+    expect(low).toBeLessThan(50)
+    day(s, 95) // le jour même ne compte pas
+    expect(s.reputation).toBe(low)
+    day(s, 85); day(s, 95)
+    expect([s.reputation, s.news.length, s.news[0].title]).toEqual([50, 1, 'Sans rancune'])
+    const late = lose()
+    for (const sat of [90, 60, 60, 95, 95]) day(late, sat)
+    expect([late.reputation, late.news.length]).toEqual([low, 0])
+    // un pari gagné ne demande rien
+    const won = newGame()
+    won.money = 1e6; won.content.dilemma = 'foudre'
+    expect(resolveDilemma(won, DILEMMAS.find((d) => d.id === 'foudre')!.choices.findIndex((c) => c.risk), 0.99)!.pardon).toBeUndefined()
   })
   it('une star ne redit jamais sa phrase de la visite d’avant', () => {
     expect(Object.keys(MORE_VOICES).sort()).toEqual(Object.keys(VOICES).sort())

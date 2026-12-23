@@ -26,6 +26,7 @@ import { AFTERMATH } from './aftermath'
 import { FAR_STORIES_2 } from './farStories2'
 import { MARGAUX_DILEMMAS } from './margauxDilemmas'
 import { noteChoice } from './recall'
+import { openPardon } from './pardons'
 import { FIRSTS, FIRST_DAY, FIRST_DILEMMAS } from './firstDilemmas'
 import { RESTARTS, RESTART_DILEMMAS } from './restartDilemmas'
 import { MORE_SEQUELS } from './sequelDilemmas2'
@@ -462,7 +463,7 @@ export function applyOutcome(s: GameState, o: Outcome, label: string) {
   if (o.then) s.content.followUps.push({ id: o.then[0], day: s.totalDays + o.then[1] })
 }
 
-export interface Resolution { title: string; img: string; text: string; out: Outcome; cost: number; souvenir?: Souvenir }
+export interface Resolution { title: string; img: string; text: string; out: Outcome; cost: number; souvenir?: Souvenir; pardon?: string }
 /** Répond à la décision en attente. Renvoie ce qui s'est passé, ou null si c'est impossible. */
 export function resolveDilemma(s: GameState, choice: number, rnd = Math.random()): Resolution | null {
   const d = dilemmaById(s.content.dilemma)
@@ -476,11 +477,13 @@ export function resolveDilemma(s: GameState, choice: number, rnd = Math.random()
   if (souvenir) s.content.flags['souvenir-' + d.id] = true
   const r = c.risk && rnd < c.risk.chance ? c.risk : c
   noteChoice(s, d.id, choice, r !== c, r.out)
+  const before = s.reputation
   applyOutcome(s, r.out, d.title)
+  const pardon = r !== c ? openPardon(s, d.id, r.out, before) : undefined
   s.content.dilemma = null
   count(s, 'decisions')
   addJournal(s, d.title, r.text, d.img)
-  return { title: d.title, img: d.img, text: r.text, out: r.out, cost, souvenir }
+  return { title: d.title, img: d.img, text: r.text, out: r.out, cost, souvenir, pardon }
 }
 
 /** Résumé court des conséquences, pour l'affichage. */

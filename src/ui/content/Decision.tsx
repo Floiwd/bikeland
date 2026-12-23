@@ -33,6 +33,7 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
       <h2>{fr(done.title)}</h2>
       <p>{fr(done.text)}</p>
       <Chips s={s} out={done.out} />
+      {done.pardon && <p className="to-follow" style={{ marginTop: 10 }}>{fr(done.pardon)}</p>}
       {done.souvenir && (
         <div className="souvenir">
           <img src={contentImg('souvenirs/' + done.souvenir.img)} alt="" />
