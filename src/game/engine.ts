@@ -17,8 +17,8 @@ import type { BuildingId, Constructible, Style } from './data'
 import { deserialize, newGame, serialize, type GameState } from './state'
 import { clearSave, savedElsewhere, snapshotNow, suspendSaves, takePreloaded, writeSave } from './save'
 import * as sim from './sim'
-import { claim } from './objectives'
-import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, type TalentId } from './progress'
+import { claim, claimAll } from './objectives'
+import { buyGemPerk, campaignDays, offlineMaxSeconds, type PerkId, applyPrestige, buyTalent, canPrestige, claimAllTrophies, claimTrophy, prestigeStars, type TalentId } from './progress'
 import { openBuilding, openTrail } from './content/openings'
 import { introduce } from './content/staff'
 import { signContract, type ContractKind } from './contracts'
@@ -813,6 +813,18 @@ export class Engine {
   }
   claim(id: string) {
     if (claim(this.state, id)) { this.showToast(BRAVOS[id] ?? 'Récompense obtenue !'); this.save() }
+    this.notify()
+  }
+  claimAll() {
+    const r = claimAll(this.state)
+    this.taken(r.n, `${r.n} objectifs : +${r.money.toLocaleString('fr-FR')} € et ${r.gems} gemmes`)
+  }
+  claimAllTrophies() {
+    const r = claimAllTrophies(this.state)
+    this.taken(r.n, `${r.n} paliers : +${r.gems} gemmes et +${r.n} % de recettes`)
+  }
+  private taken(n: number, text: string) {
+    if (n) { haptic('success'); sfx('coin'); this.showToast(text); this.save() }
     this.notify()
   }
   /** Répond à la décision en attente et renvoie ce qui s'est passé. */

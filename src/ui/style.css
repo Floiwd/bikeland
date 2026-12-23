@@ -380,3 +380,4 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 
 /* reproches du bilan : sur un écran étroit, le bouton passe sous le texte */
 @media (max-width: 350px) { .rows li.woe { flex-wrap: wrap; } .rows li.woe > .grow { flex-basis: 100%; } .rows li.woe > .btn { width: 100%; } }
+.take-all { margin: 0 0 10px; }

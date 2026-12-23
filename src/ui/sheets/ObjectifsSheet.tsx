@@ -18,7 +18,7 @@ import { albumsReady } from '../../game/content/album'
 import { Album } from '../content/Album'
 import { ChronicleCard } from '../content/ChronicleCard'
 import { Tabs } from '../common/Tabs'
-import { LabelSection, TrophiesSection } from './Progression'
+import { LabelSection, TakeAll, TrophiesSection } from './Progression'
 import { PBar } from '../common/PBar'
 
 const num = (v: number) => Math.floor(v).toLocaleString('fr-FR')
@@ -57,6 +57,7 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
       </div>
       <DailyCard />
       <ChronicleCard engine={e} />
+      <TakeAll n={claimable(s)} onTake={() => e.claimAll()} />
       {objs.length === 0 && <p className="muted">Tous les objectifs sont faits. Bravo !</p>}
       <ul className="objectives">
         {objs.map((o) => {

@@ -306,4 +306,12 @@ export function claim(s: GameState, id: string): boolean {
   return true
 }
 
+/** Prend tout ce qui est prêt, y compris les objectifs déjà faits qui arrivent à la suite. */
+export function claimAll(s: GameState) {
+  const { money, gems } = s
+  let n = 0
+  for (let o; (o = activeObjectives(s).find((x) => isDone(s, x))) && claim(s, o.id);) n++
+  return { n, money: s.money - money, gems: s.gems - gems }
+}
+
 export { BUILDINGS }

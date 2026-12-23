@@ -149,6 +149,14 @@ export function claimTrophy(s: GameState, id: string): Result {
   return { ok: true }
 }
 
+/** Prend tous les paliers atteints, même plusieurs pour un seul trophée. */
+export function claimAllTrophies(s: GameState) {
+  const { gems } = s
+  let n = 0
+  for (const t of TROPHIES) while (claimTrophy(s, t.id).ok) n++
+  return { n, gems: s.gems - gems }
+}
+
 // ---------- Multiplicateurs ----------
 /** Recettes : talents et trophées (partout), formation du gérant (dans son bâtiment). */
 export const revenueMult = (s: GameState, b?: BuildingId) =>
