@@ -90,6 +90,11 @@ export const SPOTTED = [
   'Trois appels, un dessin et un haussement d’épaules : c’est tout ce que l’on sait, sur « {x} ».',
 ]
 export const SPOTTED_TITLES = ['Il y a quelque chose sur la piste', 'Un objet au bord du chemin', 'Qui a laissé ça là ?', 'Ça brille, ou ça dépasse', 'On signale une trouvaille', 'Tiens, ce n’était pas là hier', 'Quelqu’un a semé quelque chose', 'Une forme bizarre près d’un virage', 'Un rider a freiné, puis il a pointé du doigt', 'Regarde un peu par terre', 'Il manque quelque chose à quelqu’un', 'Un objet cherche son propriétaire']
+/** On devine l'objet sans le voir : à toi de le trouver sur la carte. */
+export const SPOTTED_IMGS = ['histoires/objet-herbe', 'histoires/objet-rocher', 'histoires/objet-chiffon', 'histoires/objet-buisson']
+/** Ceux qui brillent se voient de loin ; les autres restent cachés. */
+const SHINY = ['chariot', 'canard', 'cor', 'cabine', 'baignoire', 'jukebox', 'bouteille']
+export const spottedImg = (id: string, nth: number) => SPOTTED_IMGS[(SHINY.includes(id) ? 0 : 2) + (nth % 2)]
 /** À dix heures, un rider signale l'objet. */
 export function announceSurprise(s: GameState) {
   const now = surprise(s)
@@ -102,7 +107,7 @@ export function announceSurprise(s: GameState) {
   const words = tip(s, 'objet')
     ? tipWords(s, 'objet', now.piste)
     : clueFor(now.item.id, times, now.piste) ?? { title: SPOTTED_TITLES[nth % SPOTTED_TITLES.length], text: SPOTTED[nth % SPOTTED.length].replace('{x}', now.piste) }
-  s.news.push({ ...words, img: 'histoires/carnet', minor: true })
+  s.news.push({ ...words, img: spottedImg(now.item.id, times), minor: true })
 }
 export function pickSurprise(s: GameState, x: number, y: number, reach: number): { item: Surprise; first: boolean; gems: number; title: string; text: string } | null {
   const now = surprise(s)

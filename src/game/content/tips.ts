@@ -17,7 +17,7 @@ export function tip(s: GameState, id: string, max = TIP_MAX): boolean {
 export const TIP_WORDS: Record<string, [title: string, text: string][]> = {
   objet: [
     ['Un objet au bord du chemin', 'Un rider signale quelque chose au bord de la piste, sur « {x} ». Il refuse d’en dire plus. Cherche sur la carte et touche l’objet.'],
-    ['Qui a laissé ça là ?', 'Encore un objet, cette fois sur « {x} ». Personne n’y a touché : on garde ce plaisir pour toi. Il attend sur la carte.'],
+    ['Qui a laissé ça là ?', 'Encore un objet, sur « {x} ». Personne n’y a touché : on garde ce plaisir pour toi. Il attend sur la carte.'],
     ['Ça brille, ou ça dépasse', 'Deux riders ont freiné sur « {x} » et se disputent : une casserole, ou un casque ? Touche l’objet sur la carte, et tranche.'],
   ],
   descente: [

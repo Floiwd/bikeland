@@ -5,6 +5,8 @@ import { addJournal } from './state'
 
 type Legend = [open: string, full: string, strong: string, lit: string]
 export const LEGEND_GEMS = 3
+/** Une scène par chapitre : l'album, la malle, le vieux vélo, puis la veillée. */
+export const LEGEND_IMGS = ['histoires/legende-album', 'histoires/legende-malle', 'histoires/legende-velo', 'histoires/legende-feu']
 export const LEGENDS: Record<WorldId, Record<string, Legend>> = {
   alpes: {
     myrtilles: [
@@ -104,6 +106,6 @@ export function tellLegends(s: GameState) {
   s.content.counters[key(p.id)] = n
   s.gems += LEGEND_GEMS
   const text = LEGENDS[WORLD_ID][p.id][n]
-  s.news.push({ title: `La légende de la piste « ${p.name} »`, text: `${teaser(text)} La suite se lit sur la fiche de la piste, chapitre ${n + 1}. +${LEGEND_GEMS} gemmes.`, img: 'histoires/bougies', minor: true })
-  addJournal(s, `Légende : ${p.name}`, text, 'histoires/bougies')
+  s.news.push({ title: `La légende de la piste « ${p.name} »`, text: `${teaser(text)} La suite se lit sur la fiche de la piste, chapitre ${n + 1}. +${LEGEND_GEMS} gemmes.`, img: LEGEND_IMGS[n], minor: true })
+  addJournal(s, `Légende : ${p.name}`, text, LEGEND_IMGS[n])
 }
