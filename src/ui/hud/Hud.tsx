@@ -25,7 +25,7 @@ export function Hud() {
           <span>{lvl}</span>
         </button>
         <MoneyChip money={s.money} />
-        <button className="chip gems" aria-label={`${s.gems} gemmes`} onClick={go(() => openPanel('gestion', 'forfaits'))}><img src={icon('gemme')} alt="" />{s.gems}</button>
+        <button className="chip gems" aria-label={`${s.gems} gemmes`} onClick={go(() => openPanel('gestion', 'forfaits', 'gemmes'))}><img src={icon('gemme')} alt="" />{s.gems}</button>
       </div>
       <div className="hud-row small">
         <button className="chip day" onClick={go(() => openPanel('gestion', 'bilan'))} aria-label={`${WEATHER[s.weather].name}, ${MONTHS[sim.monthIndex(s)]}, jour ${s.day}, ${clock(s.time)}`}>

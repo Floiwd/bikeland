@@ -32,13 +32,17 @@ const TABS: { id: GestionTab; label: string; ic: string; Pane: () => React.React
 
 export function GestionSheet() {
   const s = useEngine().state
-  const { tab } = usePanel()
+  const { tab, at } = usePanel()
   const waiting = Number(roundsReady(s)) + Number(hasDog(s) && !caredToday(s)) + Number(lessonWaiting(s) || claimWaiting(s)) + Number(!!hosting(s)?.scene) + Number(preparing(s) && !programReady(s)) + Number(ployOf(s)?.picked === null) // ce qui attend un geste dans Vie
   // la pastille « Gestion » de la barre du bas se retrouve sur l'onglet concerné
   const badges: Partial<Record<GestionTab, number>> = { flux: alerts(s).filter((a) => a.level === 'urgent').length, courses: storiesReady(s), vie: waiting, bilan: Number(monthGoalReady(s)) }
   const { Pane } = TABS.find((t) => t.id === tab)!
   const top = useRef<HTMLDivElement>(null)
-  useEffect(() => { top.current?.parentElement?.scrollTo(0, 0) }, [tab])
+  useEffect(() => {
+    const body = top.current?.parentElement
+    const goal = at && body?.querySelector<HTMLElement>(`[data-at="${at}"]`)
+    body?.scrollTo(0, goal ? goal.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 8 : 0)
+  }, [tab, at])
   return (
     <Sheet title="Gestion du parc" sub={`Saison ${s.year} · ${MONTHS[sim.monthIndex(s)]} · jour ${s.day}`} img={icon('gerant')} onClose={closePanel}
       tabs={<Tabs items={TABS.map((t) => ({ ...t, badge: badges[t.id] }))} value={tab} onChange={setTab} />}>
