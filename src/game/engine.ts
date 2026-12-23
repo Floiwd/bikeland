@@ -896,6 +896,8 @@ export class Engine {
     return n
   }
   setPrice(p: number) { this.state.autoPrice = false; sim.setPrice(this.state, p); this.notify() }
+  setOnline(i: number) { this.apply(sim.setOnline(this.state, i), i ? `Vente en ligne : ${sim.ONLINE_SHARE[i]} % des riders` : 'Vente en ligne arrêtée') }
+  setOffPeak(on: boolean) { this.apply(sim.setOffPeak(this.state, on), on ? 'Tarif heures creuses lancé' : 'Tarif heures creuses arrêté') }
   setAutoPrice(on: boolean) { this.state.autoPrice = on; sim.applyAutoPrice(this.state); this.save(); this.notify() }
   setSpeed(s: number) { this.speed = s; this.notify() }
   dismissWelcome() { this.welcome = null; this.notify() }

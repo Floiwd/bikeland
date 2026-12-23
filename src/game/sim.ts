@@ -46,6 +46,24 @@ import { COMPET_COOLDOWN, COMPET_TIERS, STAR_LEVEL, STAR_PERK, starDef } from '.
 import { starLooks, starReview } from './content/starReviews'
 
 const WALK = 55
+// Régler le flux : deux leviers gratuits, chacun payé par une part de la recette des forfaits.
+export const FLOW_LEVEL = 4
+export const ONLINE_SHARE = [0, 25, 50, 75] // % des riders qui achètent leur forfait en ligne
+export const ONLINE_FEE = 0.1 // commission du site de vente
+export const OFFPEAK_MIN = 11 * 60
+export const OFFPEAK_CUT = 0.15 // remise pour les arrivées après 11 h
+const CURVE = { normal: [1.5, 0.9, 0.5], offPeak: [1.1, 1.1, 0.9] } // arrivées : matin, midi, après-midi
+export function setOnline(s: GameState, i: number): Result {
+  if (parkLevel(s) < FLOW_LEVEL) return { ok: false, reason: `Se débloque au niveau ${FLOW_LEVEL}` }
+  if (ONLINE_SHARE[i] === undefined) return { ok: false, reason: 'Choix inconnu' }
+  s.flow.online = i
+  return { ok: true }
+}
+export function setOffPeak(s: GameState, on: boolean): Result {
+  if (parkLevel(s) < FLOW_LEVEL) return { ok: false, reason: `Se débloque au niveau ${FLOW_LEVEL}` }
+  s.flow.offPeak = on
+  return { ok: true }
+}
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
 const NAVETTE_SPEED = 160
 const NAVETTE_MAX_WAIT = 7
@@ -547,6 +565,8 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme', crowd = 1) {
     n: Math.floor(crowd + Math.random()),
     rents: k === 'debutant' && Math.random() < 0.6,
     half,
+    online: Math.random() * 100 < ONLINE_SHARE[s.flow.online],
+    offPeak: s.flow.offPeak && s.time >= OFFPEAK_MIN,
     sat: arrivalSat(s),
     lane: (Math.random() - 0.5) * 10,
     cur: 0,
@@ -769,7 +789,7 @@ export function tick(s: GameState, dt: number) {
     const crowd = crowdSize(s, expected)
     const perSec = expected / crowd / ((LAST_ARRIVAL_MIN - OPEN_MIN) / GAME_MIN_PER_SEC)
     const h = (s.time - OPEN_MIN) / 60
-    const curve = h < 3 ? 1.5 : h < 5 ? 0.9 : 0.5 // pic d'arrivées le matin
+    const curve = CURVE[s.flow.offPeak ? 'offPeak' : 'normal'][h < 3 ? 0 : h < 5 ? 1 : 2] // pic d'arrivées le matin
     s.spawnAcc += perSec * curve * dt
     while (s.spawnAcc >= 1 && s.riders.length < 240) {
       s.spawnAcc -= 1
@@ -884,7 +904,7 @@ export function tick(s: GameState, dt: number) {
       case 'queueCaisse':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 10 && r.timer < 60) upset(s, r, 'file:caisse', 0.4 * dt)
+        if (r.timer > 15 && r.timer < 60) upset(s, r, 'file:caisse', 0.4 * dt)
         break
       case 'queueLift':
         approach(r, dt)
@@ -905,17 +925,7 @@ export function tick(s: GameState, dt: number) {
   for (const sv of s.caisseServing.filter((x) => x.t <= 0)) {
     const r = byId.get(sv.id)
     if (!r) continue
-    const book = r.book ? s.bookings.accepted.find((x) => x.id === r.book) : undefined
-    const price = book ? book.price : r.night ? nightPrice(s) : r.half ? s.priceHalf : s.price
-    const fair = r.night ? Math.round(fairHalf(s) * 1.4) : r.half ? fairHalf(s) : fairPrice(s)
-    const deal = book ? 0 : Math.max(-30, Math.min(10, ((fair - price) / fair) * 40))
-    if (deal < 0) upset(s, r, 'prix', -deal)
-    r.sat += Math.max(0, deal) + upgradeValue(s, 'caisse', 'accueil')
-    s.today.forfaits += earn(s, 'caisse', price * (r.n ?? 1), r.n)
-    if (r.rents && isBuilt(s, 'location') && s.rentalsToday < upgradeValue(s, 'location', 'flotte')) {
-      r.phase = 'toLocation'
-      walkTo(r, frontOf(s, 'location'), SPOTS.plaza)
-    } else goRide(s, r)
+    payTicket(s, r)
   }
   s.caisseServing = s.caisseServing.filter((x) => x.t > 0)
   while (s.caisseServing.length < guichets && s.caisseQueue.length) {
@@ -1029,9 +1039,26 @@ function approach(r: Rider, dt: number) {
   r.y += (dy / d) * step
 }
 
+/** Le rider règle son forfait (au guichet ou en ligne), puis part vers la location ou les pistes. */
+function payTicket(s: GameState, r: Rider) {
+  const book = r.book ? s.bookings.accepted.find((x) => x.id === r.book) : undefined
+  const price = book ? book.price : r.night ? nightPrice(s) : r.half ? s.priceHalf : s.price
+  const fair = r.night ? Math.round(fairHalf(s) * 1.4) : r.half ? fairHalf(s) : fairPrice(s)
+  const deal = book ? 0 : Math.max(-30, Math.min(10, ((fair - price) / fair) * 40))
+  if (deal < 0) upset(s, r, 'prix', -deal)
+  r.sat += Math.max(0, deal) + (r.online && !book ? 0 : upgradeValue(s, 'caisse', 'accueil'))
+  const cut = book ? 1 : (r.online ? 1 - ONLINE_FEE : 1) * (r.offPeak ? 1 - OFFPEAK_CUT : 1)
+  s.today.forfaits += earn(s, 'caisse', Math.round(price * cut) * (r.n ?? 1), r.n)
+  if (r.rents && isBuilt(s, 'location') && s.rentalsToday < upgradeValue(s, 'location', 'flotte')) {
+    r.phase = 'toLocation'
+    walkTo(r, frontOf(s, 'location'), SPOTS.plaza)
+  } else goRide(s, r)
+}
+
 function arrive(s: GameState, r: Rider) {
   switch (r.phase) {
     case 'toCaisse':
+      if (r.online && !r.book) { payTicket(s, r); break }
       r.phase = 'queueCaisse'; r.timer = 0
       r.tx = r.x; r.ty = r.y
       s.caisseQueue.push(r.id)

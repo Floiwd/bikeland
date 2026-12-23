@@ -15,7 +15,7 @@ export function topWoes(d: DayStats, max = 3): Woe[] {
 function describe(key: string): { label: string; fix: string; building?: BuildingId } {
   const [kind, id] = key.split(':') as [string, BuildingId]
   const b = BUILDINGS[id]
-  if (kind === 'file' && b) return { label: `Trop d’attente : ${b.name}`, building: id, fix: id === 'caisse' ? 'Ajoute des guichets' : id === 'navette' ? 'Ajoute des places ou de la vitesse' : 'Améliore le débit' }
+  if (kind === 'file' && b) return { label: `Trop d’attente : ${b.name}`, building: id, fix: id === 'caisse' ? 'Ajoute des guichets ou vends en ligne (Gestion, Flux)' : id === 'navette' ? 'Ajoute des places ou de la vitesse' : 'Améliore le débit' }
   if (kind === 'manque' && b) return { label: `Pas de bâtiment : ${b.name}`, fix: 'Construis-le sur un terrain libre' }
   if (kind === 'complet' && b) return { label: `Complet : ${b.name}`, building: id, fix: `Améliore « ${b.upgrades[0].name} »` }
   if (kind === 'chute') return { label: 'Des chutes', fix: 'Répare les pistes, construis ou améliore le poste de secours' }
