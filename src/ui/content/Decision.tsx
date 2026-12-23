@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { Engine } from '../../game/engine'
 import { choiceCost, dilemmaById, outcomeChips, type Outcome, type Resolution } from '../../game/content/dilemmas'
 import { agoLabel, recall, toBeContinued } from '../../game/content/recall'
+import { TALES } from '../../game/content/storybook'
 import type { GameState } from '../../game/state'
 import { SOUVENIR_DEMAND } from '../../game/content/souvenirs'
 import { Modal } from '../common/Modal'
@@ -53,7 +54,7 @@ export function Decision({ engine, hidden }: { engine: Engine; hidden: boolean }
   return (
     <Modal key="choix" label={d.title} className="story" onClose={() => setOpen(false)}>
       <Pic k={d.img} />
-      {before && <small className="episode">Épisode {before.episode}</small>}
+      {before && <small className="episode">{before.tale ? fr(`Des nouvelles · ${TALES.find((t) => t.first === before.tale)?.name}`) : `Épisode ${before.episode}`}</small>}
       <h2>{fr(d.title)}</h2>
       {before && (before.text ? (
         <details className="recall">

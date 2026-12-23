@@ -1,4 +1,5 @@
 // Ce qui s'est passé avant : une suite arrive parfois un mois après, quand on a tout oublié.
+import { ENDS_OF, newsId } from './aftermath'
 import type { GameState } from '../state'
 import { DILEMMAS, dilemmaById, type Dilemma, type Outcome } from './dilemmas'
 import type { JournalEntry } from './state'
@@ -24,18 +25,19 @@ export function decisionTold(j: Pick<JournalEntry, 'title' | 'text'>): { asked: 
   return d ? { asked: d.text, label: same(d)!.label } : null
 }
 
-export interface Recall { title: string; days: number; episode: number; label?: string; text?: string }
-/** L'épisode précédent de cette décision, ou rien si elle commence une histoire. */
+export interface Recall { title: string; days: number; episode: number; tale?: string; label?: string; text?: string }
+/** L'épisode précédent de cette décision, ou rien si elle commence une histoire. `tale` : la grande histoire dont elle donne des nouvelles. */
 export function recall(s: GameState, id: string): Recall | null {
   const seen = s.content.seen
   const before = (x: string, met: string[]) => DILEMMAS
     .filter((d) => seen[d.id] !== undefined && !met.includes(d.id) && d.choices.some((c) => leadsTo(c.out, x) || leadsTo(c.risk?.out, x)))
     .sort((a, b) => seen[b.id] - seen[a.id])[0]
-  const last = before(id, [id])
+  const ends = Object.entries(ENDS_OF).find(([first]) => newsId(first) === id)
+  const last = ends ? ends[1].filter((x) => seen[x] !== undefined).map((x) => dilemmaById(x)!)[0] : before(id, [id])
   if (!last) return null
   const met = [id]
   for (let d: typeof last | undefined = last; d; d = before(d.id, met)) met.push(d.id)
-  const base = { title: last.title, days: Math.max(0, s.totalDays - seen[last.id]), episode: met.length }
+  const base = { title: last.title, days: Math.max(0, s.totalDays - seen[last.id]), episode: met.length, tale: ends?.[0] }
   const made = choiceMade(s, last.id)
   return made ? { ...base, label: made.label, text: made.text } : base
 }
