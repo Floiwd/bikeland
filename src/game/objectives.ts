@@ -45,7 +45,7 @@ import { loyalGroups } from './content/letters'
 import { surprisesFound, tagsRead } from './content/surprises'
 import { tripsSeen } from './content/trips'
 import { featsDone } from './content/feats'
-import { BUILDINGS, PISTES, SEASON_DAYS, WORLD_ID, type BuildingId } from './data'
+import { BUILDINGS, LOTS, PISTES, SEASON_DAYS, WORLD_ID, type BuildingId } from './data'
 import type { GameState } from './state'
 import { isBuilt, parkLevel } from './sim'
 import { CHRONICLE_LENGTH } from './content/state'
@@ -60,7 +60,12 @@ export interface Objective {
   gems: number
 }
 
-const built = (b: BuildingId) => (s: GameState): [number, number] => [isBuilt(s, b) ? 1 : 0, 1]
+const builds = new Set<Objective['progress']>() // objectifs « construis tel bâtiment »
+const built = (b: BuildingId): Objective['progress'] => {
+  const f = (s: GameState): [number, number] => [isBuilt(s, b) ? 1 : 0, 1]
+  builds.add(f)
+  return f
+}
 const elements = (s: GameState) => Object.values(s.pistes).reduce((a, p) => a + p.slots.filter(Boolean).length, 0)
 const upgrades = (s: GameState) =>
   Object.values(s.buildings).reduce((a, b) => a + Object.values(b.levels).reduce((x, y) => x + y, 0), 0)
@@ -129,12 +134,12 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'spa', title: `Construis le ${BUILDINGS.spa.name}`, progress: built('spa'), money: 30000, gems: 60 },
   { id: 'souvenirs5', title: 'Rassemble 5 souvenirs dans la vitrine', progress: (s) => [Math.min(5, souvenirCount(s)), 5], money: 40000, gems: 50 },
   { id: 'telecabine', title: 'Lance la télécabine panoramique', progress: built('telecabine'), money: 50000, gems: 90 },
-  { id: 'saison5', title: 'Tiens 5 saisons', progress: (s) => [Math.min(5, Math.floor((s.totalDays - 1) / SEASON_DAYS)), 5], money: 60000, gems: 100 },
+  { id: 'saison5', title: 'Tiens 5 saisons', progress: (s) => [Math.min(5, Math.floor((s.totalDays - 1) / SEASON_DAYS)), 5], money: 30000, gems: 100 },
   { id: 'decisions25', title: 'Prends 25 décisions', progress: counter('decisions', 25), money: 60000, gems: 60 },
   { id: 'equipe1', title: 'Gagne une course avec l’équipe du parc', progress: counter('equipe-victoires', 1), money: 60000, gems: 50 },
-  { id: 'niveau16', title: 'Atteins le niveau 16 : légende du VTT', progress: (s) => [Math.min(16, parkLevel(s)), 16], money: 100000, gems: 200 },
+  { id: 'niveau16', title: 'Atteins le niveau 16 : légende du VTT', progress: (s) => [Math.min(16, parkLevel(s)), 16], money: 50000, gems: 200 },
   // suite longue : label, groupes, équipe et records
-  { id: 'groupe1', title: 'Reçois un groupe et rends-le heureux', progress: (s) => [Math.min(1, s.stats.groups), 1], money: 20000, gems: 20 },
+  { id: 'groupe1', title: 'Reçois un groupe et rends-le heureux', progress: (s) => [Math.min(1, s.stats.groups), 1], money: 10000, gems: 20 },
   { id: 'fidele1', title: 'Rends un premier groupe fidèle (3 visites réussies)', progress: loyal(1), money: 25000, gems: 20 },
   { id: 'record1', title: 'Fais tomber un record de piste en course', progress: counter('records', 1), money: 30000, gems: 20 },
   { id: 'chien3', title: 'Apprends 3 tours à la mascotte', progress: (s) => [Math.min(3, learned(s).length), 3], money: 25000, gems: 15 },
@@ -217,23 +222,23 @@ export const ALL_OBJECTIVES: Objective[] = [
   { id: 'guide3', title: 'Obtiens 3 sapins au Guide des Sentiers', progress: counter('guide:record', 3), money: 60000, gems: 30 },
   { id: 'dedicaces9', title: 'Fais signer 9 coureurs après une course', progress: (s) => [Math.min(9, autographs(s).length), 9], money: 40000, gems: 20 },
   { id: 'duel1', title: 'Gagne un duel de la semaine contre Mega Ride', progress: counter('duel:gagnes', 1), money: 30000, gems: 15 },
+  { id: 'renfort5', title: 'Renforce des éléments de piste 5 fois', progress: (s) => [Math.min(5, reinforced(s)), 5], money: 15000, gems: 25 },
   { id: 'projets5', title: 'Réussis 5 projets du mois', progress: counter('projets', 5), money: 30000, gems: 15 },
-  { id: 'renfort5', title: 'Renforce des éléments de piste 5 fois', progress: (s) => [Math.min(5, reinforced(s)), 5], money: 30000, gems: 25 },
   { id: 'prono1', title: 'Trouve le vainqueur d’une course contre Papi Roger', progress: counter('prono:gagnes', 1), money: 40000, gems: 15 },
-  { id: 'formation3', title: 'Forme un gérant jusqu’au niveau 3', progress: (s) => [Math.min(3, bestManager(s)), 3], money: 40000, gems: 30 },
-  { id: 'ca100000', title: 'Encaisse 100 000 € en une journée', progress: (s) => [Math.min(1e5, dayRevenue(s)), 1e5], money: 80000, gems: 50 },
-  { id: 'label1', title: 'Lance ton premier nouveau parc', progress: (s) => [Math.min(1, s.prestige.count), 1], money: 50000, gems: 100 },
-  { id: 'talents5', title: 'Apprends 5 niveaux de talents', progress: (s) => [Math.min(5, talentLevels(s)), 5], money: 100000, gems: 50 },
+  { id: 'formation3', title: 'Forme un gérant jusqu’au niveau 3', progress: (s) => [Math.min(3, bestManager(s)), 3], money: 20000, gems: 30 },
+  { id: 'ca100000', title: 'Encaisse 100 000 € en une journée', progress: (s) => [Math.min(1e5, dayRevenue(s)), 1e5], money: 40000, gems: 50 },
+  { id: 'label1', title: 'Lance ton premier nouveau parc', progress: (s) => [Math.min(1, s.prestige.count), 1], money: 25000, gems: 100 },
+  { id: 'talents5', title: 'Apprends 5 niveaux de talents', progress: (s) => [Math.min(5, talentLevels(s)), 5], money: 50000, gems: 50 },
   { id: 'chronique12', title: 'Termine la deuxième chronique de la montagne', progress: counter('chronique', 2 * CHRONICLE_LENGTH), money: 120000, gems: 100 },
   { id: 'equipe10', title: 'Gagne 10 courses avec l’équipe du parc', progress: counter('equipe-victoires', 10), money: 200000, gems: 120 },
-  { id: 'riders1000', title: 'Accueille 1 000 riders en une journée', progress: (s) => [Math.min(1000, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 1000], money: 150000, gems: 60 },
-  { id: 'upgrades120', title: 'Fais 120 améliorations dans un même parc', progress: (s) => [Math.min(120, upgrades(s)), 120], money: 250000, gems: 80 },
-  { id: 'groupes15', title: 'Rends 15 groupes heureux', progress: (s) => [Math.min(15, s.stats.groups), 15], money: 300000, gems: 80 },
+  { id: 'riders1000', title: 'Accueille 1 000 riders en une journée', progress: (s) => [Math.min(1000, Math.max(s.today.riders, s.lastDay?.riders ?? 0)), 1000], money: 75000, gems: 60 },
+  { id: 'upgrades120', title: 'Fais 120 améliorations dans un même parc', progress: (s) => [Math.min(120, upgrades(s)), 120], money: 125000, gems: 80 },
+  { id: 'groupes15', title: 'Rends 15 groupes heureux', progress: (s) => [Math.min(15, s.stats.groups), 15], money: 150000, gems: 80 },
   { id: 'fideles6', title: 'Rends 6 groupes fidèles', progress: loyal(6), money: 300000, gems: 70 },
   { id: 'gazette12', title: 'Fais paraître 12 numéros de la gazette', progress: counter('gazette', 12), money: 300000, gems: 60 },
   { id: 'duel8', title: 'Gagne 8 duels contre Mega Ride', progress: counter('duel:gagnes', 8), money: 400000, gems: 60 },
   { id: 'ecurie', title: 'Gagne le championnat avec un coureur que tu parraines', progress: (s) => [s.content.championship.palmares.some((p) => p.sponsored) ? 1 : 0, 1], money: 300000, gems: 120 },
-  { id: 'sat90', title: 'Termine une journée à 90 % avec 1 000 riders', progress: (s) => [(s.lastDay?.riders ?? 0) >= 1000 ? Math.min(90, s.lastDay!.satisfaction) : 0, 90], money: 400000, gems: 100 },
+  { id: 'sat90', title: 'Termine une journée à 90 % avec 1 000 riders', progress: (s) => [(s.lastDay?.riders ?? 0) >= 1000 ? Math.min(90, s.lastDay!.satisfaction) : 0, 90], money: 200000, gems: 100 },
   { id: 'souvenirs12', title: 'Rassemble 12 souvenirs dans la vitrine', progress: (s) => [Math.min(12, souvenirCount(s)), 12], money: 400000, gems: 120 },
   { id: 'label3', title: 'Lance 3 nouveaux parcs', progress: (s) => [Math.min(3, s.prestige.count), 3], money: 500000, gems: 150 },
   { id: 'ca1000000', title: 'Encaisse 1 million d’euros en une journée', progress: (s) => [Math.min(1e6, dayRevenue(s)), 1e6], money: 1000000, gems: 200 },
@@ -256,12 +261,35 @@ export const OBJECTIVES: Objective[] = WORLD_ID === 'alpes' ? ALL_OBJECTIVES : A
   return ALPES_ONLY.includes(o.id) ? [] : [o]
 })
 
-/** Les 3 prochains objectifs non réclamés ; ceux déjà réussis passent devant, un objectif long ne bloque plus la suite. */
+// Objectifs de gestion : ils mènent la progression. Tous les autres (histoires, collections, combos…) sont « à côté » :
+// un nouvel objectif de contenu n'a rien à déclarer, et l'ignorer ne bloque jamais la suite.
+export const MAIN_OBJECTIVES = new Set([
+  'amenager1', 'recolte', 'amenager4', 'upgrade3', 'riders80', 'gerant', 'niveau2', 'foret',
+  'w-t2', 'w-t3', 'sat80', 'ca3000', 'managers3', 'rouge', 'riders200', 'noire',
+  'pistes5', 'ca15000', 'agrandir', 'saison2', 'managers6', 'ca30000', 'niveau10', 'terrains7',
+  'upgrades60', 'course3', 'saison5', 'niveau16', 'groupe1', 'pub3', 'renfort5', 'formation3',
+  'ca100000', 'label1', 'talents5', 'riders1000', 'upgrades120', 'groupes15', 'lumiere5', 'course15',
+  'sat90', 'label3', 'ca1000000', 'niveau25', 'gerantmax', 'label7', 'talents60', 'saison25',
+])
+export const isBuild = (o: Objective) => builds.has(o.progress)
+export const isSide = (o: Objective) => !MAIN_OBJECTIVES.has(o.id) && !isBuild(o)
+
+/**
+ * Trois objectifs affichés : ceux déjà réussis d'abord, puis la suite de la gestion avec un objectif « à côté ».
+ * On regarde 4 objectifs de gestion et 3 constructions : un objectif long ou un bâtiment sans terrain (il y a plus
+ * de bâtiments que de terrains, c'est un choix) ne bloque rien. Un objectif « à côté » réussi se réclame aussitôt.
+ */
 export function activeObjectives(s: GameState): Objective[] {
   const todo = OBJECTIVES.filter((o) => s.objectives[o.id] !== 'claimed')
-  const near = todo.slice(0, 8)
-  const done = near.filter((o) => isDone(s, o))
-  return [...done, ...near.filter((o) => !done.includes(o))].slice(0, 3)
+  const goals = todo.filter((o) => MAIN_OBJECTIVES.has(o.id)).slice(0, 4)
+  const build = todo.filter(isBuild).slice(0, 3)
+  const side = todo.filter(isSide)
+  const room = LOTS.some((l) => !s.lots[l.id].building)
+  // l'ordre de la liste tant qu'il reste un terrain, sinon les constructions passent après
+  const main = room ? todo.filter((o) => goals.includes(o) || build.includes(o)) : [...goals, ...build]
+  const done = new Set([...main, ...side].filter((o) => isDone(s, o)))
+  const m = main.filter((o) => !done.has(o)), x = side.filter((o) => !done.has(o))
+  return [...done, ...m.slice(0, 2), ...x.slice(0, 1), ...m.slice(2), ...x.slice(1)].slice(0, 3)
 }
 export const isDone = (s: GameState, o: Objective) => {
   const [a, b] = o.progress(s)

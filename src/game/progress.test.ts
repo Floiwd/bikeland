@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS, LEVEL_XP, levelOf } from './data'
 import { buyGemPerk, offlineMaxSeconds, applyPrestige, buyTalent, canPrestige, claimTrophy, prestigeStars, revenueMult, trophyTier } from './progress'
+import { MAIN_OBJECTIVES, OBJECTIVES, activeObjectives, isSide } from './objectives'
 import { GRACE, dealsWith, offerLine, PARTNERS } from './content/partners'
 import { CONTRACTS, CONTRACT_DAYS, type ContractKind, contractProgress, rollContracts, settleContract, signContract } from './contracts'
 import { acceptBooking } from './bookings'
@@ -32,7 +33,7 @@ describe('progression longue', () => {
     delete old.prestige; delete old.trophies; delete old.stats.races
     for (const p of Object.values(old.pistes) as Record<string, unknown>[]) delete p.lv
     for (const b of Object.values(old.buildings) as Record<string, unknown>[]) delete b.mlv
-    old.stats.revenue = 4e6
+    old.stats.revenue = 6e6
     old.xp = LEVEL_XP[15]
     old.buildings.cafe.levels = { places: 3, qualite: 3, caisse: 3 }
     old.buildings.cafe.manager = true
@@ -283,5 +284,28 @@ describe('progression longue', () => {
     expect(deserialize(JSON.stringify(d))!.flow).toEqual({ online: 0, offPeak: false })
     delete d.flow
     expect(deserialize(JSON.stringify(d))!.flow).toEqual({ online: 0, offPeak: false })
+  })
+
+  it('ignorer les histoires et les collections ne bloque jamais les objectifs de gestion', () => {
+    const s = newGame()
+    for (const o of OBJECTIVES) if (!isSide(o)) {
+      expect(activeObjectives(s).some((x) => !isSide(x))).toBe(true)
+      s.objectives[o.id] = 'claimed'
+    }
+    expect(activeObjectives(s).every(isSide)).toBe(true)
+    for (const id of MAIN_OBJECTIVES) if (!id.startsWith('w-')) expect(OBJECTIVES.some((o) => o.id === id), id).toBe(true)
+  })
+  it('un objectif à côté réussi passe devant, même loin dans la liste', () => {
+    const s = newGame()
+    s.content.counters.chronique = 999
+    expect(activeObjectives(s).map((o) => o.id)).toContain('chronique1')
+  })
+  it('plus aucun terrain libre : les constructions ne cachent pas les autres objectifs', () => {
+    const s = newGame()
+    for (const l of Object.values(s.lots)) { l.owned = true; l.building ??= 'cafe' }
+    for (const o of OBJECTIVES.slice(0, OBJECTIVES.findIndex((x) => x.id === 'solaire'))) s.objectives[o.id] = 'claimed'
+    const ids = activeObjectives(s).map((o) => o.id)
+    expect(ids).toHaveLength(3)
+    for (const id of ['solaire', 'ebike', 'enfants', 'spa']) expect(ids).not.toContain(id)
   })
 })

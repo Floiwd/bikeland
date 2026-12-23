@@ -1,5 +1,6 @@
 // Banc d'équilibrage : un joueur automatique (achète toujours le moins cher disponible) joue N jours.
 // Lancer : npm run balance -- [jours] [graine] [sans] (« sans » = ne jamais lancer de nouveau parc)
+// GEMMES=12 : ajoute des gemmes chaque jour (activités jouées à la main). ECHANGE=1 : échange toutes les gemmes contre de l’argent.
 // CHOIX=0, 1, 2 ou alea : répond aux décisions (toujours le même rang, ou au hasard) ; sans CHOIX, elles restent sans réponse.
 import { BUILDINGS, CONSTRUCTIBLES, DAY_REAL_SECONDS, ELEMENTS, LIGHT_COST, LIGHT_LEVEL, LOTS, PISTES, type BuildingId } from '../src/game/data'
 import { newGame, type GameState } from '../src/game/state'
@@ -95,6 +96,7 @@ function play(s: GameState) {
   for (const o of activeObjectives(s)) if (isDone(s, o)) claim(s, o.id)
   claimDaily(s)
   if (s.contract.offers.length) signContract(s, s.contract.offers[0].kind)
+  if (process.env.ECHANGE) while (sim.exchangeGems(s).ok);
   const perk = GEM_PERKS.filter((p) => gemPerk(s, p.id) < p.max).sort((a, b) => a.cost(gemPerk(s, a.id)) - b.cost(gemPerk(s, b.id)))[0]
   if (perk) buyGemPerk(s, perk.id)
   for (const o of [...s.bookings.offers]) if (s.reputation >= o.minSat) acceptBooking(s, o.id)
@@ -132,12 +134,14 @@ while (s.totalDays <= days) {
   }
   if (s.totalDays !== last) {
     last = s.totalDays
+    s.gems += Number(process.env.GEMMES ?? 0) // activités jouées à la main, que le banc ne joue pas
     tuneFlow(s)
     const o = options(s), d = s.lastDay
     if (last <= 5 || last % (days > 60 ? 10 : 5) === 0) console.log([last, real(), sim.parkLevel(s), d ? Math.round(d.forfaits + d.services) : 0, d?.riders ?? 0, Math.round(s.reputation), Math.round(s.money), o.length, `${OBJECTIVES.filter((x) => s.objectives[x.id]).length}/${OBJECTIVES.length}`, d ? topWoes(d, 2).map((w) => `${w.label} −${w.pts}`).join(', ') : ''].join(' | '))
     if (!o.length && !maxed) { maxed = true; console.log(`>>> plus rien à acheter au jour ${last}, ${real()} en ×1 (${(clock / 3600 / 4).toFixed(1)} h en ×4)`) }
   }
 }
+console.log('objectifs ratés :', OBJECTIVES.filter((o) => s.objectives[o.id] !== 'claimed').slice(0, 12).map((o) => o.id).join(' '))
 console.log('objectifs en cours :', activeObjectives(s).map((o) => o.title).join(' ; '))
 console.log(`contrats réussis : ${s.stats.contracts}, étoiles gagnées : ${s.prestige.earned}`)
 if (CHOIX !== undefined) console.log(`décisions : ${asked} (${seen.size} différentes), ${Math.round(spent)} € dépensés`)

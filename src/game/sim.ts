@@ -460,7 +460,7 @@ export function buyBoost(s: GameState): Result {
   return { ok: true }
 }
 export const cashForGems = (s: GameState) =>
-  Math.max(500, Math.round(((s.lastDay ? s.lastDay.forfaits + s.lastDay.services : 1000) * 0.8) / 50) * 50)
+  Math.max(500, Math.round(((s.lastDay ? s.lastDay.forfaits + s.lastDay.services : 1000) * 0.3) / 50) * 50)
 export function exchangeGems(s: GameState): Result {
   if (s.gems < 10) return fail('Pas assez de gemmes')
   s.gems -= 10
@@ -909,12 +909,12 @@ export function tick(s: GameState, dt: number) {
       case 'queueLift':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 15) upset(s, r, 'file:' + def(r.pisteId!).lift, 0.4 * dt)
+        if (r.timer > 15 && r.timer < 60) upset(s, r, 'file:' + def(r.pisteId!).lift, 0.4 * dt)
         break
       case 'queueNavette':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 15) upset(s, r, 'file:navette', 0.4 * dt)
+        if (r.timer > 15 && r.timer < 60) upset(s, r, 'file:navette', 0.4 * dt)
         break
     }
   }
