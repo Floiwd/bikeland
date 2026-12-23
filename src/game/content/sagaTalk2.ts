@@ -147,4 +147,18 @@ export const MORE_SAGA_TALK: Record<string, string[]> = {
     'Deux mètres, ce n’est rien. À trente-huit, c’est une montagne.',
     'Il a une plus belle vue que mon appartement. Il ne paie pas de loyer non plus.',
   ],
+  loretta: [
+    'La clé de ma chambre pèse un demi-kilo. Impossible de la perdre. J’ai essayé.',
+    'Elle nous a tous appelés « les enfants ». J’ai cinquante-neuf ans. J’ai très bien dormi.',
+    'Onze kilomètres de plat dans le désert, et des crêpes au bout. C’est la meilleure piste du pays.',
+    'Loretta m’a demandé si je revenais. J’ai dit oui. Maintenant, je suis obligé, elle l’a noté.',
+    'Il y a un bouton « complet ». Elle m’a laissé le regarder. Pas le toucher.',
+  ],
+  tehani: [
+    'Mes voisins frappent au plafond quand je m’entraîne. Ils ont un bon sens du rythme.',
+    'J’ai fait la piste avec les tambours en bas. Je n’ai jamais freiné aussi juste.',
+    'On m’a dit « au sixième, tu te tais ». Ma femme aimerait connaître la méthode.',
+    'Teiki joue trop fort. Tout le village est d’accord. Personne ne veut que cela change.',
+    'J’ai gardé une chaise vide à table, dimanche. Mon frère est venu. Il ne savait pas pourquoi.',
+  ],
 }

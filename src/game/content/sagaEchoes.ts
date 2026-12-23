@@ -189,6 +189,22 @@ export const SAGAS: Saga[] = [
     { stars: 5, text: 'On m’a tendu un pot de fleurs au milieu de la montée. J’ai fait mes deux mètres. Meilleure randonnée de ma vie.' },
     { stars: 5, text: 'Un enfant a la clé d’un pré qui n’a pas de porte. Il nous a fait entrer. On a dit merci.' },
   ], une: { title: 'Trente-huit suspects, un seul pot', img: 'histoires/potsenfile', lead: 'Chacun croyait être seul à l’aider. Le facteur, le boulanger et la moitié du conseil municipal ont avoué. Aucune plainte : l’arbre se dit satisfait.' } },
+  { id: 'loretta', when: (s) => s.content.seen.relais5a !== undefined || s.content.seen.relais5b !== undefined, talk: [
+    'J’ai dormi chez Loretta. Ma serviette était un cygne. Je n’ai pas osé me sécher.',
+    'Loretta m’a donné la chambre quatre. Elle a dit : « Enfin. » Je crois qu’elle parlait à la chambre.',
+    'J’ai oublié ma casquette là-bas. Exprès. Il paraît que cela oblige à revenir.',
+  ], reviews: [
+    { stars: 5, text: 'Crêpes à six heures, café à volonté, et quelqu’un de vraiment heureux que l’on soit là. Je ne savais plus que cela existait.' },
+    { stars: 5, text: 'Nous nous sommes perdus dans le désert. Une flèche nous a trouvés. La chambre était prête.' },
+  ], une: { title: 'Le relais qui n’a jamais fermé', img: 'histoires/crepes', lead: 'La route était partie, les clients aussi. Loretta a continué à changer les draps. Son registre compte des milliers de pages blanches, et depuis peu, une liste d’attente.' } },
+  { id: 'tehani', when: (s) => s.content.seen.tambour5a !== undefined || s.content.seen.tambour5b !== undefined, talk: [
+    'Un, deux, trois, quatre, cinq, et moi. J’ai été un tambour pendant une seconde.',
+    'Tehani dit que je suis toujours un peu en retard. Elle a eu l’air de trouver cela très bien.',
+    'Je compte dans les virages, maintenant. Je tombe toujours, mais en mesure.',
+  ], reviews: [
+    { stars: 5, text: 'Au coucher du soleil, tout le monde se tait au même moment. J’ai eu des frissons jusque dans les pneus.' },
+    { stars: 5, text: 'On nous a prêté un seau et deux pompes. Mon fils veut arrêter le piano.' },
+  ], une: { title: 'Vingt-deux ans de silence, bien gardé', img: 'histoires/tamboursfete', lead: 'Un temps vide, chaque soir, pour un frère parti en mer. Le village de Tehani n’en a jamais parlé. Il a suffi qu’un parc sache compter jusqu’à six.' } },
 ]
 /** L'histoire dont on parle aujourd'hui, ou rien : une seule par jour, chacune son tour. */
 export function sagaTalk(s: GameState): string[] {
