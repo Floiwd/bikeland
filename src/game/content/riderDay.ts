@@ -9,7 +9,7 @@ import { lastDescent } from './descent'
 import { caseTalk } from './detective'
 import { echoes } from './echoes'
 import { echoes2 } from './echoes2'
-import { EVENT_LINES } from './eventLines'
+import { eventLines } from './eventLinesHere'
 import { raceToday } from './raceTalk'
 import { MORE_MONTH_TALK, STAR_SIGHTED } from './riderDay2'
 import { sagaTalk } from './sagaEchoes'
@@ -121,7 +121,7 @@ export function dayTalk(s: GameState, rider: Pick<Rider, 'id'>): string[] {
   const r = shuffled(rider) // un rider sur trois commence par ces phrases : son numéro brut redonnerait toujours la même
   const out: string[] = []
   const ev = eventDef(s), came = s.today.riders, usual = expectedRiders(s)
-  if (ev) out.push(from([...(EVENT_LINES[ev.id] ?? []), from(EVENT_TALK, r)[0].replace('{x}', ev.name)], r)[0])
+  if (ev) out.push(from([...eventLines(ev.id, WORLD_ID), from(EVENT_TALK, r)[0].replace('{x}', ev.name)], r)[0])
   const race = raceToday(s)
   if (race) out.push(from(race.talk, r)[0])
   if (s.starToday) out.push(from([...(STAR_SIGHTED[s.starToday] ?? []), from(STAR_SEEN, r)[0].replace('{x}', starDef(s.starToday).name)], r)[0])
