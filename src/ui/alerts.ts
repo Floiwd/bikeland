@@ -5,6 +5,8 @@ import type { GameState } from '../game/state'
 import * as sim from '../game/sim'
 import { engine } from './context'
 import { missingNeeds, queues } from './flow'
+import { placeFor } from './goal'
+import { goTo } from './goto'
 import { openPanel } from './panels'
 import { applyUpdate, isStandalone, markInstallSeen, pwaState } from './pwa'
 
@@ -19,7 +21,7 @@ export function alerts(s: GameState): Alert[] {
     }
   }
   for (const q of queues(s)) {
-    if (q.load >= 1.5) out.push({ id: 'file-' + q.id, level: 'urgent', icon: 'chrono', text: `${q.waiting} riders en attente : ${q.name}`, action: 'Voir', run: () => engine.select({ type: 'building', id: q.id }) })
+    if (q.load >= 1.5) out.push({ id: 'file-' + q.id, level: 'urgent', icon: 'chrono', text: `${q.waiting} riders en attente : ${q.name}`, action: 'Voir', run: () => goTo(engine, { to: 'building', id: q.id }) })
   }
   for (const p of PISTES) {
     const st = s.pistes[p.id]
@@ -28,7 +30,7 @@ export function alerts(s: GameState): Alert[] {
   const lvl = sim.parkLevel(s)
   const miss = missingNeeds(s)[0]
   if (miss && miss.count >= 4 && lvl >= (BUILDINGS[miss.building].build?.level ?? 1)) {
-    out.push({ id: 'besoin-' + miss.need, level: 'conseil', icon: 'sat-moyen', text: `${miss.count} riders cherchent ${miss.label}`, action: 'Construire', run: () => openPanel('construire') })
+    out.push({ id: 'besoin-' + miss.need, level: 'conseil', icon: 'sat-moyen', text: `${miss.count} riders cherchent ${miss.label}`, action: 'Construire', run: () => goTo(engine, placeFor(s, miss.building)) })
   }
   if (storiesReady(s) > 0) {
     out.push({ id: 'star', level: 'conseil', icon: 'star', text: 'Un défi de rider star est réussi', action: 'Voir', run: () => openPanel('gestion', 'courses') })

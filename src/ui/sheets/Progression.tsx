@@ -26,6 +26,8 @@ import { extraFun, workName } from '../../game/content/reinforce'
 import { PERK_TALES, TALENT_TALES, tale } from '../../game/content/perkTales'
 import { topWoes } from '../../game/woes'
 import { useEngine } from '../context'
+import { goalVerb, woeGoal, type Goal } from '../goal'
+import { goTo } from '../goto'
 import { ART, icon, eur } from '../format'
 import { Buy } from '../common/Buy'
 import { PBar } from '../common/PBar'
@@ -224,6 +226,12 @@ export function Bookings() {
 }
 
 /** Ce qui a le plus déplu hier, avec le remède. */
+/** Bouton qui emmène là où le problème se règle. */
+export function GoButton({ goal }: { goal: Goal | null }) {
+  const e = useEngine()
+  return goal && <button className="btn green" onClick={() => goTo(e, goal)}>{goalVerb(goal)}</button>
+}
+
 export function Woes() {
   const e = useEngine()
   const s = e.state
@@ -236,9 +244,9 @@ export function Woes() {
       {list.length === 0 && <p className="muted">{fr(nothingWrong(s))}</p>}
       <ul className="rows">
         {list.map((w) => (
-          <li key={w.key}>
+          <li key={w.key} className="woe">
             <div className="grow"><b>{w.label}</b>{complaint(s, w.key) && <span>{fr(`« ${complaint(s, w.key)} »`)}</span>}<span className="muted">−{w.pts.toLocaleString('fr-FR')} points de satisfaction par rider · {w.fix}</span></div>
-            {w.building && <button className="btn green" onClick={() => e.select({ type: 'building', id: w.building! })}>Voir</button>}
+            <GoButton goal={woeGoal(s, w.key)} />
           </li>
         ))}
       </ul>
