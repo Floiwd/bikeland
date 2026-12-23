@@ -9,6 +9,8 @@ import { caseName, lastCase } from './detective'
 import { LOCALS, chaptersOf } from './regulars'
 import { PISTES, WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
+import { goodTrails } from './goodTrails'
+import { inTurn } from './returning'
 import { fairPrice, isBuilt, pisteFun } from '../sim'
 import { species } from './animals'
 import { featsDone } from './feats'
@@ -43,7 +45,8 @@ export const gazette = GAZETTE[WORLD_ID]
 
 const n = (x: number) => Math.round(x).toLocaleString('fr-FR')
 const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
-const best = (s: GameState) => open(s).reduce((a, p) => (pisteFun(s, p.id) > pisteFun(s, a.id) ? p : a))
+/** Une bonne piste par semaine, à tour de rôle. */
+const best = (s: GameState) => inTurn(goodTrails(s), s.totalDays / 7)
 const worst = (s: GameState) => open(s).reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a))
 
 /** Les chiffres de la semaine, et ceux d'avant pour comparer. */

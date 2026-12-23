@@ -2,6 +2,7 @@
 import { PISTES } from '../data'
 import type { GameState } from '../state'
 import { pisteCombos, pisteFun } from '../sim'
+import { PLEASANT, goodTrails } from './goodTrails'
 import { MORE_VOICES } from './starReviews2'
 import { STAR_COMBOS } from './starCombos'
 
@@ -107,7 +108,6 @@ export const VOICES: Record<string, Voice> = {
   },
 }
 
-const WORTH_A_WORD = 0.4 // une piste mérite qu'on en parle dès cette part du plaisir de la meilleure
 export function starReview(s: GameState, star: string, rnd: () => number = Math.random): { text: string; good: boolean } {
   const id = VOICES[star] ? star : 'star1', v = VOICES[id], more = MORE_VOICES[id], last = s.stars[id]?.review
   const visits = (id: string) => Math.max(0, Math.floor(s.stars[id]?.visits ?? 0) || 0), turn = visits(id)
@@ -118,15 +118,14 @@ export function starReview(s: GameState, star: string, rnd: () => number = Math.
   }
   const open = PISTES.filter((p) => s.pistes[p.id].open)
   // Les stars se partagent les bonnes pistes à tour de rôle, et aucune ne reparle de celle de sa visite précédente.
-  const fav = open.reduce((a, p) => Math.max(a, pisteFun(s, p.id)), 0)
-  const near = open.filter((p) => pisteFun(s, p.id) >= Math.max(fav * WORTH_A_WORD, fav < 30 ? 0 : 30))
+  const near = goodTrails(s)
   const round = Object.keys(s.stars).reduce((n, x) => n + visits(x), 0)
   const turns = near.map((_, i) => near[(round + i) % near.length])
   const best = turns.find((p) => !last?.includes(p.name)) ?? turns[0] ?? open[0]
   const worst = open.reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a), open[0])
   const fun = pisteFun(s, best.id)
   if (s.pistes[worst.id].cond < 50) return { text: pick(v.worn, more.worn, worst.name), good: false }
-  if (fun < 30) return { text: pick(v.meh, [more.meh], best.name), good: false }
+  if (fun < PLEASANT) return { text: pick(v.meh, [more.meh], best.name), good: false }
   const combos = pisteCombos(s, best.id).filter((c) => c.at !== undefined && !c.name.startsWith('Rythme')).sort((a, b) => b.bonus - a.bonus)
   if (combos.length && rnd() < 0.35) return { text: pick(v.combo, STAR_COMBOS[id], best.name, combos[turn % combos.length].name), good: true }
   return { text: fun >= 60 ? pick(v.great, more.great, best.name) : pick(v.good, more.good, best.name), good: true }

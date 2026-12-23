@@ -102,5 +102,12 @@ describe('autres montagnes : tout est faisable', () => {
       M.tickMystery(old)
       expect(M.openCase(old)!.file).toBe(M.CASES[2])
     })
+    it(`${world} : tout avis du livre d’or a ses trois versions`, async () => {
+      await load(world)
+      const { REVIEW_TEMPLATES } = await import('./content/guestbook'), { MORE_REVIEWS } = await import('./content/reviews2')
+      const { LOCAL_REVIEWS_AGAIN, REVIEWS_AGAIN } = await import('./content/reviews3')
+      const again = { ...MORE_REVIEWS, ...REVIEWS_AGAIN, ...LOCAL_REVIEWS_AGAIN }
+      expect(REVIEW_TEMPLATES.map((t) => t.id).filter((id) => !again[id] && id !== 'event' && !id.startsWith('jour-'))).toEqual([])
+    })
   }
 })
