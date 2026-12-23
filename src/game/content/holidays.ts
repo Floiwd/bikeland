@@ -35,7 +35,7 @@ export const giftGems = (i: number) => BIG[i] ?? GIFT_GEMS
 
 export interface Holiday { month: number; day: number; name: string; img: string; text: string }
 export const HOLIDAY_GEMS = 5
-/** Dates vérifiées sur le calendrier des Nations unies (radio, eau, abeilles, océans, enseignants, poste, alimentation, toilettes, montagne) et des sites spécialisés (chat, chien). */
+/** Dates vérifiées sur le calendrier des Nations unies (radio, eau, abeilles, océans, enseignants, poste, alimentation, toilettes, montagne, vie sauvage, poésie, livre, jazz, thé, astéroïdes, échecs, amitié, alphabétisation, paix, tourisme, télévision, bénévoles) et des sites spécialisés (chat, chien, câlins, gauchers, café). */
 export const HOLIDAYS: Holiday[] = [
   { month: 1, day: 6, name: 'L’Épiphanie', img: 'objets/gateau', text: 'Quarante parts, une seule fève, et trois riders qui mâchent très lentement. La couronne va par-dessus le casque.' },
   { month: 2, day: 13, name: 'Journée mondiale de la radio', img: 'objets/talkie', text: 'Toute l’équipe a parlé dans les talkies avec une voix grave. On n’a rien compris, mais on a tout écouté.' },
@@ -62,6 +62,22 @@ export const HOLIDAYS: Holiday[] = [
   { month: 8, day: 12, name: 'La nuit des étoiles filantes', img: 'histoires/nuitclaire', text: 'Quarante riders couchés dans l’herbe. Trente-huit vœux, deux ronflements.' },
   { month: 10, day: 31, name: 'Halloween au parc', img: 'histoires/halloween', text: 'Un squelette a battu le record de la bleue. Il n’avait rien à perdre, a-t-il dit.' },
   { month: 12, day: 6, name: 'La Saint-Nicolas', img: 'histoires/ane', text: 'Un monsieur barbu est passé avec un âne et des mandarines. L’âne a regardé les pistes et il a dit non.' },
+  { month: 1, day: 21, name: 'La journée des câlins', img: 'histoires/cadenascoeur', text: 'Câlins gratuits à la caisse. Avec deux casques, ça fait surtout « toc ». On a recommencé, sans les casques.' },
+  { month: 3, day: 3, name: 'Journée mondiale de la vie sauvage', img: 'histoires/fourmis', text: 'Quarante fourmis ont traversé la terrasse avec un sandwich. On a arrêté le service pour les laisser passer.' },
+  { month: 3, day: 21, name: 'Journée mondiale de la poésie', img: 'histoires/poeme', text: 'Un rider a déclamé quatre vers au départ. À l’arrivée, il n’en restait que deux. Ils étaient très beaux.' },
+  { month: 4, day: 23, name: 'Journée mondiale du livre', img: 'histoires/pageblanche', text: 'On a prêté des romans à la remontée. Trois riders ont refait un tour, juste pour finir leur chapitre.' },
+  { month: 4, day: 30, name: 'Journée internationale du jazz', img: 'histoires/vieuxmusiciens', text: 'Deux musiciens ont improvisé tout l’après-midi. Les riders aussi, surtout dans les virages.' },
+  { month: 5, day: 21, name: 'Journée internationale du thé', img: 'histoires/tasses', text: 'Thé offert à quatre heures. On a goûté à toutes les tasses. On a dormi à trois heures du matin.' },
+  { month: 6, day: 30, name: 'Journée des astéroïdes', img: 'histoires/telescope', text: 'On a levé les yeux toute la soirée. Rien n’est tombé du ciel, sauf un gant. On cherche son propriétaire.' },
+  { month: 7, day: 20, name: 'Journée mondiale des échecs', img: 'histoires/partiecartes', text: 'On n’avait pas d’échiquier. On a joué aux cartes, avec beaucoup de sérieux. Quelqu’un a dit « échec et mat ».' },
+  { month: 7, day: 30, name: 'Journée internationale de l’amitié', img: 'histoires/comptoir', text: 'Des inconnus ont partagé une table. En partant, ils avaient un surnom chacun, et un rendez-vous dimanche.' },
+  { month: 8, day: 13, name: 'La journée des gauchers', img: 'histoires/gants', text: 'Descente réservée aux gauchers. On a ouvert la boîte à gants perdus : il n’y a que des mains droites.' },
+  { month: 9, day: 8, name: 'Journée de l’alphabétisation', img: 'histoires/carnet', text: 'Une grand-mère a lu le plan du parc à voix haute, du début à la fin. Elle apprend depuis mars. On a applaudi.' },
+  { month: 9, day: 21, name: 'Journée internationale de la paix', img: 'histoires/deuxvoisins', text: 'Deux habitués ne se parlaient plus depuis un dépassement. Aujourd’hui, l’un a dit « après vous ».' },
+  { month: 9, day: 27, name: 'Journée mondiale du tourisme', img: 'histoires/vieillecarte', text: 'Une famille cherchait la plage. Elle s’est trompée de carte. Elle est restée jusqu’à la fermeture.' },
+  { month: 10, day: 1, name: 'Journée internationale du café', img: 'histoires/cafefort', text: 'Le café du jour était si fort que la cuillère a demandé un casque.' },
+  { month: 11, day: 21, name: 'Journée mondiale de la télévision', img: 'histoires/film-ecran', text: 'Une équipe de télé devait venir. On s’est tous coiffés. C’était demain. On reste coiffés.' },
+  { month: 12, day: 5, name: 'Journée des bénévoles', img: 'histoires/benevoles', text: 'Ils sont venus à six, avec leurs pelles et leur goûter. Le virage est neuf. Du goûter, il ne reste rien.' },
 ]
 const K = 'fetes-reel:'
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? v : 0 }
