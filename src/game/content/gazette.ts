@@ -4,6 +4,7 @@ import { descents, freshWin } from './descent'
 import { ECHO_NEWS } from './echoes'
 import { ECHO_NEWS_2 } from './echoes2'
 import { MORE_SAGA, MORE_UNES } from './gazette3'
+import { LOCAL_UNES, STORY_UNES } from './gazette4'
 import { LOCAL_SAGA } from './gazetteFar'
 import { decisionTold } from './recall'
 import { SAGAS } from './sagaEchoes'
@@ -282,7 +283,7 @@ export function weekStory(s: GameState, since: number): string {
 const shown = (s: GameState, id: string) => { const x = s.content.counters['une-fois-' + id]; return Number.isFinite(x) && x > 0 ? x : 0 }
 /** Le titre et l'article d'un sujet : à chaque retour, la version suivante. */
 export function article(s: GameState, w: Week, a: Angle, times: number): [string, string] {
-  const all = [null, ...(MORE_UNES[a.id] ?? [])], pick = all[times % all.length]
+  const all = [null, ...(MORE_UNES[a.id] ?? STORY_UNES[a.id] ?? LOCAL_UNES[a.id] ?? [])], pick = all[times % all.length]
   if (!pick) return [a.title(s, w), a.lead(s, w)]
   const words: Record<string, () => string> = {
     piste: () => (a.id === 'usee' ? worst(s) : best(s)).name, n: () => n(w.riders), sat: () => n(w.sat), top: () => n(w.top.riders),
