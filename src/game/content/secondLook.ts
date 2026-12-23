@@ -8,7 +8,7 @@ import { count } from './state'
 export const LOOK_DAYS = 3
 export const LOOK_COND = 75
 export const LOOK_REP = 3
-const WHEN = 'recours:jour:', WHERE = 'recours:piste:', DONE = 'recours:gagnes', ASKED = 'recours:demandes'
+const WHEN = 'recours:jour:', WHERE = 'recours:piste:', FIXED = 'recours:repare:', DONE = 'recours:gagnes', ASKED = 'recours:demandes'
 /** Ce qui reste à faire, d'un avis à l'autre. */
 const ASKS = [
   'Remets « {p} » en état d’ici trois jours : cela se saura.',
@@ -42,9 +42,15 @@ export function openLook(s: GameState, star: string, piste: string): string {
   if (at < 0) return ''
   s.content.counters[WHEN + star] = s.totalDays
   s.content.counters[WHERE + star] = at
+  delete s.content.counters[FIXED + at] // seule compte une réparation faite après l'avis
   const n = num(s.content.counters[ASKED])
   count(s, ASKED)
   return inTurn(ASKS, n).replace('{p}', PISTES[at].name)
+}
+/** Une piste vient d'être réparée : cela suffit à tenir parole, même si la journée l'use de nouveau. */
+export function noteRepair(s: GameState, piste: string) {
+  const at = PISTES.findIndex((p) => p.id === piste)
+  if (STARS.some((x) => num(s.content.counters[WHEN + x.id]) && num(s.content.counters[WHERE + x.id]) === at)) s.content.counters[FIXED + at] = 1
 }
 /** Le matin : les pistes réparées à temps font changer d'avis, une star par jour ; les autres oublient. */
 export function tickLooks(s: GameState) {
@@ -54,7 +60,7 @@ export function tickLooks(s: GameState) {
     const since = num(c[WHEN + star.id])
     if (!since) continue
     const piste = PISTES[num(c[WHERE + star.id])], late = s.totalDays - since > LOOK_DAYS
-    if (piste && !told && s.pistes[piste.id].cond >= LOOK_COND) {
+    if (piste && !told && (s.pistes[piste.id].cond >= LOOK_COND || c[FIXED + num(c[WHERE + star.id])])) {
       const n = num(c[DONE])
       told = true
       s.reputation = Math.min(100, s.reputation + LOOK_REP)

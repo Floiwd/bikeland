@@ -6,7 +6,7 @@ import { DARE_WON, RACE_ENDS, STAR_BACK, STAR_SAYS } from './content/headlines'
 import { inTurn } from './content/returning'
 import { tip, tipWords } from './content/tips'
 import { rogerSays } from './content/dares'
-import { openLook } from './content/secondLook'
+import { noteRepair, openLook } from './content/secondLook'
 import { podiumImg } from './content/podiums'
 import {
   WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
@@ -42,7 +42,7 @@ import { contentEndDay, contentStartDay, contentTick, rollEvent } from './conten
 import { contentDemand, contentSat, count } from './content/state'
 import { themeDemand, themeSat, themeWear } from './content/seasons'
 import { COMPET_COOLDOWN, COMPET_TIERS, STAR_LEVEL, STAR_PERK, starDef } from './events'
-import { starReview } from './content/starReviews'
+import { starLooks, starReview } from './content/starReviews'
 
 const WALK = 55
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
@@ -329,6 +329,7 @@ export function repairPiste(s: GameState, pisteId: string): Result {
   if (s.money < cost) return fail('Pas assez d’argent')
   s.money -= cost
   s.pistes[pisteId].cond = 100
+  noteRepair(s, pisteId)
   return { ok: true }
 }
 export const CREW_COST = 2500
@@ -823,6 +824,7 @@ export function tick(s: GameState, dt: number) {
     r.skin = starDef(id).sprite ?? id
     r.runsLeft = 4
     r.needs = ['pause']
+    starLooks(s)
     const known = starArrives(s, id)
     const care = tip(s, 'accueil') ? ' Soigne son accueil : Gestion, onglet Vie.' : ''
     s.news.push({ title: known ? inTurn(STAR_BACK, s.totalDays).replace('{x}', starDef(id).name) : `${starDef(id).name} est au parc !`, text: (known ? `${known} Spécialité : ${STAR_PERK[id].text}.` : `${starDef(id).bio[0].toUpperCase()}${starDef(id).bio.slice(1)}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`) + care, img: 'portraits/' + id })
