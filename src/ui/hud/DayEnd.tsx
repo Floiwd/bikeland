@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { holdBanners } from '../panels'
 import { WEATHER } from '../../game/data'
 import { eveningWord } from '../../game/content/evening'
 import { contentImg } from '../content/img'
@@ -13,6 +15,7 @@ const Delta = ({ now, prev }: { now: number; prev?: number }) => {
 
 export function DayEnd() {
   const e = useEngine()
+  useEffect(holdBanners, []) // les annonces attendent le matin
   const s = e.state
   const d = s.lastDay!
   // le dernier point de l'historique est la journée qui vient de finir : on compare à celle d'avant

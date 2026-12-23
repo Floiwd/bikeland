@@ -207,7 +207,7 @@ export class Engine {
     const dt = Math.min(realDt, 0.1)
     if (!this.paused) {
       // sous-pas pour garder la simulation stable en vitesse ×4
-      const steps = this.speed
+      const steps = this.state.dayOver > 0 ? 1 : this.speed // le bilan du soir reste lisible en accéléré
       try {
         for (let i = 0; i < steps; i++) sim.tick(this.state, dt)
       } catch (err) { this.recover(err) }

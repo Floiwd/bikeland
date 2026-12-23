@@ -5,11 +5,11 @@ import { swipeDir } from './swipe'
 
 export interface Tab<T extends string> { id: T; label: string; ic: string; badge?: number }
 
-/** Un mini-jeu ou une rangée qui défile de côté garde le geste pour lui. */
+/** Un champ, un mini-jeu ou une rangée qui défile de côté garde le geste pour lui. */
 function ownsGesture(from: EventTarget | null, until: Element) {
   for (let x = from as Element | null; x && x !== until; x = x.parentElement) {
     const st = getComputedStyle(x)
-    if (st.touchAction === 'none' || (x.scrollWidth > x.clientWidth + 1 && /auto|scroll/.test(st.overflowX))) return true
+    if (x.matches('input:not([type=checkbox]), textarea') || st.touchAction === 'none' || (x.scrollWidth > x.clientWidth + 1 && /auto|scroll/.test(st.overflowX))) return true
   }
   return false
 }
