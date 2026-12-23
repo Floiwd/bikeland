@@ -13,6 +13,16 @@ export interface LocalWords { title: string; text: string; ends?: string[]; labe
 
 export const WORDS_HERE: Record<Exclude<WorldId, 'alpes'>, Record<string, LocalWords>> = {
   canyon: {
+    drone: {
+      title: 'Un drone sur un cactus',
+      text: 'Un adolescent a posé son drone sur le plus haut cactus du parc, juste au-dessus de la piste bleue. Il assure que c’est le cactus qui s’est approché.',
+      labels: ['Faire venir quelqu’un, avec des gants', 'Secouer le cactus'],
+      ends: [
+        'Drone récupéré, onze épines aussi. Les images montrent le canyon comme personne ne l’avait vu. Il te les offre.',
+        'Avec une perche, et très poliment. Le drone est tombé dans ses mains. Le cactus n’a rien dit.',
+      ],
+      risks: [undefined, 'Il est tombé sur le seul rocher à la ronde. Le cactus, lui, va bien.'],
+    },
     chien: {
       title: 'Il a trouvé la seule ombre',
       text: 'Celle du panneau, large comme une planche. Un border collie s’y est couché à l’aube et se décale avec elle, sans jamais ouvrir l’œil. Ni collier, ni maître à trente kilomètres.',
@@ -89,6 +99,16 @@ export const WORDS_HERE: Record<Exclude<WorldId, 'alpes'>, Record<string, LocalW
     },
   },
   ile: {
+    drone: {
+      title: 'Un drone parmi les noix de coco',
+      text: 'Tout en haut du cocotier, au-dessus de la piste bleue, il y a neuf noix de coco et un drone. L’adolescent en dessous n’est plus très sûr de vouloir rester en dessous.',
+      labels: ['Appeler le grimpeur du village', 'Secouer le cocotier'],
+      ends: [
+        'Il est redescendu avec le drone et le goûter. Sur les images, on voit toute l’île, et le grimpeur qui salue.',
+        'Le drone est tombé pile dans ses mains. Les noix de coco, pile à côté. On a applaudi, un peu plus loin.',
+      ],
+      risks: [undefined, 'Le drone est tombé sur la noix de coco. La noix de coco a gagné.'],
+    },
     chien: {
       title: 'Il est arrivé à la nage',
       text: 'Un border collie est sorti du lagon ce matin. Il s’est secoué sur la file d’attente, puis il a pris sa place, au bout, comme tout le monde. Aucun bateau en vue.',
