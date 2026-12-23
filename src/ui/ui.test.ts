@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { newGame, type Rider } from '../game/state'
 import { missingNeeds, queues, whereabouts } from './flow'
 import { eur } from './money'
+import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
 
 const plain = (s: string) => s.replace(/\s/g, ' ')
@@ -54,6 +55,17 @@ describe('niveaux', () => {
     expect(three.filter((k) => k !== 'lots' && two.includes(k))).toEqual([])
     // plusieurs niveaux d'un coup : tout est annoncé en une fois
     expect(unlocksBetween(1, 3).filter((u) => u.key !== 'lots').length).toBe([...two, ...three].filter((k) => k !== 'lots').length)
+  })
+})
+
+describe('glisser entre les onglets', () => {
+  it('distingue un glissement de côté du défilement et du geste retour', () => {
+    expect(swipeDir(200, -90, 10, 200, 390)).toBe(1)
+    expect(swipeDir(200, 90, -10, 200, 390)).toBe(-1)
+    expect(swipeDir(200, -90, 80, 200, 390)).toBe(0) // surtout vertical
+    expect(swipeDir(200, -30, 0, 200, 390)).toBe(0) // trop court
+    expect(swipeDir(200, -90, 0, 900, 390)).toBe(0) // trop lent
+    expect(swipeDir(8, 120, 0, 200, 390)).toBe(0) // parti du bord : retour iOS
   })
 })
 
