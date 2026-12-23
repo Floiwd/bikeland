@@ -1,6 +1,6 @@
 // Après l'enquête : le surnom que donne Hippolyte, ce qu'en disent les riders et la gazette, et le verso de l'album.
 import type { GameState } from '../state'
-import { CASES, casesClosed, casesSolved, openCase, solvedWith } from './mystery'
+import { CASES, casesClosed, casesOf, casesSolved, openCase, solvedWith } from './mystery'
 
 /** Un surnom par palier d'affaires résolues, avec le mot d'Hippolyte. */
 export const NICKNAMES: { at: number; name: string; word: string }[] = [
@@ -36,7 +36,7 @@ export const MISSED_TALK = [
 ]
 /** La dernière affaire dénouée, pendant quelques jours. */
 export function lastCase(s: GameState, days = 3) {
-  const day = s.content.counters['enquete:jour'], file = CASES[casesClosed(s) - 1]
+  const day = s.content.counters['enquete:jour'], file = casesOf(s)[casesClosed(s) - 1]
   if (!file || !Number.isFinite(day) || s.totalDays < day || s.totalDays - day >= days) return null
   return { file, solved: solvedWith(s, file) > 0 }
 }

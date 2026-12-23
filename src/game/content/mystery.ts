@@ -1,6 +1,6 @@
 // L'enquête : de temps en temps, un petit mystère au parc. Quatre suspects, un indice par jour pendant trois jours.
 // Accuser tôt rapporte plus ; attendre rend sûr de soi. Chaque indice écarte exactement un suspect (`out`, vérifié par les tests).
-import { WORLD_ID, levelOf } from '../data'
+import { WORLD_ID, levelOf, type WorldId } from '../data'
 import type { GameState } from '../state'
 import { CASE_CLOSED, CASE_OPENS } from './headlines'
 import { inTurn } from './returning'
@@ -60,17 +60,26 @@ const COMMON: Case[] = [
 /** Dans l'ordre où elles arrivent, celles de la montagne parmi les autres. La seizième referme la première série d'Hippolyte, puis vient la seconde. Une nouvelle affaire va toujours à la fin. */
 const [HERE1, HERE2, HERE3] = LOCAL_CASES[WORLD_ID], [MORE1, MORE2, MORE3] = MORE_CASES
 export const CASES: Case[] = [...COMMON.slice(0, 3), HERE1, ...COMMON.slice(3, 6), HERE2, MORE1, ...COMMON.slice(6, 9), HERE3, MORE2, MORE3, ...COMMON.slice(9), ...LATE_CASES]
+/** Au canyon et sur l'île, un parc qui commence reçoit les mêmes dossiers dans un autre ordre, et d'abord un dossier du pays. La moustache ferme toujours la première série, la pantoufle ouvre la seconde, le cœur la referme. */
+export const CASE_ORDER: Partial<Record<WorldId, string[]>> = {
+  canyon: ['os', 'trophee', 'dore', 'pelle', 'chili', 'traces', 'lettre', 'guitare', 'rodeo', 'maillot', 'gants', 'antivol', 'cafe', 'panneau', 'gateau', 'moustache', 'pantoufle', 'drone', 'voix', 'oeuf', 'ourson', 'lanternes', 'fantome', 'coeur'],
+  ile: ['bouteille', 'lettre', 'traces', 'antivol', 'coco', 'panneau', 'maillot', 'trophee', 'chapeau', 'gateau', 'guitare', 'dore', 'pelle', 'gants', 'cafe', 'moustache', 'pantoufle', 'ourson', 'fantome', 'voix', 'lanternes', 'oeuf', 'drone', 'coeur'],
+}
+const ORDERED = (CASE_ORDER[WORLD_ID] ?? []).flatMap((id) => CASES.filter((c) => c.id === id))
 const K = 'enquete:'
 const num = (s: GameState, k: string) => { const v = s.content.counters[K + k]; return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0 }
 const put = (s: GameState, k: string, v: number) => { s.content.counters[K + k] = v }
 export const casesSolved = (s: GameState) => num(s, 'resolues')
 export const casesClosed = (s: GameState) => Math.min(CASES.length, num(s, 'closes'))
+/** Les dossiers dans l'ordre de cette partie. Une partie qui avait déjà commencé ses enquêtes garde le sien. */
+export const casesOf = (s: GameState) => ORDERED.length && num(s, 'ordre') ? ORDERED : CASES
+export const isClosed = (s: GameState, c: Case) => casesOf(s).indexOf(c) < casesClosed(s)
 /** Le nombre d'indices lus quand le joueur a trouvé le coupable, ou 0. */
 export const solvedWith = (s: GameState, c: Case) => num(s, 'flair:' + c.id)
 export interface OpenCase { file: Case; clues: number; gems: number; left: number }
 /** L'affaire en cours et les indices déjà arrivés, ou rien. */
 export function openCase(s: GameState): OpenCase | null {
-  const from = num(s, 'debut'), file = CASES[num(s, 'closes')]
+  const from = num(s, 'debut'), file = casesOf(s)[num(s, 'closes')]
   if (!from || !file || s.totalDays < from) return null
   const clues = Math.min(3, s.totalDays - from + 1)
   return { file, clues, gems: MYSTERY_GEMS[clues - 1], left: Math.max(0, from + MYSTERY_DAYS - s.totalDays) }
@@ -106,8 +115,10 @@ export function tickMystery(s: GameState) {
     }
     return close(s)
   }
-  const next = CASES[num(s, 'closes')]
-  if (!next || levelOf(s.xp) < MYSTERY_LEVEL || s.totalDays < Math.max(3, num(s, 'repos'))) return
+  if (levelOf(s.xp) < MYSTERY_LEVEL || s.totalDays < Math.max(3, num(s, 'repos'))) return
+  if (!num(s, 'closes')) put(s, 'ordre', 1)
+  const next = casesOf(s)[num(s, 'closes')]
+  if (!next) return
   put(s, 'debut', s.totalDays)
   s.news.push({ title: next.title, text: `${inTurn(CASE_OPENS, num(s, 'closes'))} : Gestion, onglet Vie.`, img: MYSTERY_IMG, hint: !num(s, 'closes') })
 }
