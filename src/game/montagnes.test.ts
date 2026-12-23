@@ -61,16 +61,37 @@ describe('autres montagnes : tout est faisable', () => {
     })
     it(`${world} : histoires des stars et chroniques`, async () => {
       const { parks, settle, rounds } = await load(world)
-      const { STORIES } = await import('./content/stories')
+      const { STORIES, chaptersOf } = await import('./content/stories')
       const tomes = [(await import('./content/chronicles')).CHRONICLES, (await import('./content/chronicles2')).CHRONICLES_2, (await import('./content/chronicles3')).CHRONICLES_3,
         (await import('./content/chronicles4')).CHRONICLES_4, (await import('./content/chronicles5')).CHRONICLES_5, (await import('./content/chronicles6')).CHRONICLES_6]
-      const goals = [...Object.values(STORIES).flat(), ...tomes.flatMap((t) => t[world].chapters)]
+      const goals = [...Object.values(STORIES).flat(), ...Object.keys(STORIES).flatMap((id) => chaptersOf(parks[0], id)), ...tomes.flatMap((t) => t[world].chapters)]
       const best = goals.map(() => 0)
       for (let r = 0; r < rounds; r += 3) {
         settle(r)
         goals.forEach((g, i) => { for (const s of parks) best[i] = Math.max(best[i], g.progress(s)[0]) })
       }
       expect(goals.map((g, i) => [g.title, g.goal, best[i], g.progress(parks[0])[1]]).filter((g) => (g[2] as number) < (g[3] as number))).toEqual([])
+    })
+    it(`${world} : les stars ont leur histoire du pays, sauf celles déjà commencées`, async () => {
+      const { parks: [s] } = await load(world)
+      const { STORIES, chaptersOf, currentChapter, finishChapter } = await import('./content/stories')
+      const { STORIES_FAR } = await import('./content/starStoriesFar'), { STARS } = await import('./events')
+      const far = STORIES_FAR[world]!
+      expect(Object.keys(far).sort()).toEqual(STARS.map((x) => x.id).sort())
+      const texts = Object.values(far).flat().flatMap(([title, say, , thanks]) => [title, say, thanks])
+      expect(new Set(texts).size).toBe(texts.length)
+      for (const t of texts) { expect(t.length, t).toBeLessThanOrEqual(190); expect(t, t).not.toMatch(/['"]|sapin|vache|neige|forêt|vallée|marmotte/i) }
+      for (const [id, l] of Object.entries(far)) {
+        expect(l, id).toHaveLength(4)
+        for (const [i, c] of l.entries()) expect(c[0]).not.toBe(STORIES[id][i].title)
+      }
+      s.stars.star1 = { visits: 1 }; s.stars.star4 = { visits: 1 }
+      s.content.stories.star4 = 2 // une partie d'avant, au milieu de l'histoire des Alpes
+      expect(currentChapter(s, 'star4')!.title).toBe(STORIES.star4[2].title)
+      expect(currentChapter(s, 'star1')!.title).toBe(far.star1[0][0])
+      expect(finishChapter(s, 'star1', 'Léa')!.thanks).toBe(far.star1[0][3])
+      expect(currentChapter(s, 'star1')).toMatchObject({ title: far.star1[1][0], out: STORIES.star1[1].out })
+      expect(chaptersOf(s, 'star4')).toBe(STORIES.star4)
     })
     it(`${world} : rien à toucher n’est caché sous un terrain`, async () => {
       const { data } = await load(world)
