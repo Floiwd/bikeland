@@ -17,6 +17,7 @@ import {
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
 import { campaignDays, offlineMaxSeconds, ELEMENT_BONUS, ELEMENT_MAX, MANAGER_MAX, buildTimeTalent, demandTalent, elementUpCost, managerCost, offlineTalent, revenueMult, talent, wearTalent, xpTalent } from './progress'
+import { spotMult } from './spots'
 import { groupWoe } from './woes'
 import { groupLetter, happyTitle, letterImg } from './content/letters'
 import { acceptedFor, bookingBonus, groupDef, rollBookings, type Booking } from './bookings'
@@ -273,12 +274,12 @@ const PERK_BUILDINGS = (Object.values(BUILDINGS)).filter((b) => b.perk)
 const perkVal = (s: GameState, b: BuildingId, v: string | number) => (typeof v === 'number' ? v : upgradeValue(s, b, v))
 export function demandPerk(s: GameState): number {
   let m = 1
-  for (const b of PERK_BUILDINGS) if (b.perk!.demand !== undefined && isBuilt(s, b.id)) m *= 1 + perkVal(s, b.id, b.perk!.demand) / 100
+  for (const b of PERK_BUILDINGS) if (b.perk!.demand !== undefined && isBuilt(s, b.id)) m *= 1 + (perkVal(s, b.id, b.perk!.demand) * spotMult(s, b.id)) / 100
   return m
 }
 export function satPerk(s: GameState): number {
   let n = 0
-  for (const b of PERK_BUILDINGS) if (b.perk!.sat !== undefined && isBuilt(s, b.id)) n += perkVal(s, b.id, b.perk!.sat)
+  for (const b of PERK_BUILDINGS) if (b.perk!.sat !== undefined && isBuilt(s, b.id)) n += perkVal(s, b.id, b.perk!.sat) * spotMult(s, b.id)
   return n
 }
 
@@ -441,6 +442,24 @@ export function storeBuilding(s: GameState, b: BuildingId): Result {
   return { ok: true }
 }
 
+/** Déménage un bâtiment sur un autre terrain acheté, gratuitement ; s'il est occupé, les deux échangent leur place. */
+export function moveBuilding(s: GameState, b: BuildingId, lotId: string): Result {
+  const from = lotOf(s, b), to = LOTS.find((l) => l.id === lotId)
+  if (!from || from.initial || !to || to.initial || to.id === from.id) return fail('Déménagement impossible')
+  const a = s.lots[from.id], z = s.lots[to.id]
+  if (!z.owned) return fail('Achète d’abord le terrain')
+  if (a.buildLeft > 0 || z.buildLeft > 0) return fail('Attends la fin du chantier')
+  ;[a.building, z.building] = [z.building, a.building]
+  // les clients en route ou sur place suivent leur bâtiment
+  for (const r of s.riders) {
+    const goal = r.phase === 'toService' || r.phase === 'atService' ? r.service : r.phase === 'toLocation' ? 'location' : undefined
+    if (!goal || (goal !== a.building && goal !== z.building)) continue
+    const at = frontOf(s, goal)
+    if (r.phase === 'atService') { r.tx = at.x; r.ty = at.y } else walkTo(r, at)
+  }
+  return { ok: true }
+}
+
 export const rushCost = (s: GameState, lotId: string) => Math.max(1, Math.ceil(s.lots[lotId].buildLeft / 8))
 export function rushBuild(s: GameState, lotId: string): Result {
   const lot = s.lots[lotId]
@@ -499,7 +518,7 @@ const def = (id: string) => PISTES.find((p) => p.id === id)!
 /** Encaisse une vente et renvoie la recette réelle (multiplicateurs compris). */
 function earn(s: GameState, b: BuildingId, base: number, clients = 1): number {
   if (base <= 0) return 0
-  const amount = base * revenueMult(s, b)
+  const amount = base * revenueMult(s, b) * spotMult(s, b)
   const bs = s.buildings[b]
   bs.todayRevenue += amount
   count(s, 'clients:' + b, clients)
@@ -538,7 +557,7 @@ function upset(s: GameState, r: Rider, why: string, pts: number) {
 // Un parc célèbre est attendu au tournant : à partir du niveau 8, les riders arrivent un peu plus exigeants
 // et ce que le joueur peut éviter (attente, service absent, chute, piste trop simple) les agace davantage.
 export const FAME_LEVEL = 8
-const FAME_STEP = 1
+const FAME_STEP = 1.4
 const FAME_MAX = 12
 const FAME_WOE = 0.05 // agacement en plus par niveau
 const FAME_WOE_MAX = 0.5
@@ -767,7 +786,7 @@ function afterRun(s: GameState, r: Rider) {
   const sky = WEATHER[s.weather].sat
   if (joy < 0) upset(s, r, 'ennui', -joy)
   if (sky < 0) upset(s, r, 'meteo', -sky)
-  r.sat += Math.max(0, joy) + Math.max(0, sky) + (r.night ? 4 : 0) + (secours ? 0.5 + upgradeValue(s, 'secours', 'quad') * 0.3 : 0)
+  r.sat += Math.max(0, joy) + Math.max(0, sky) + (r.night ? 4 : 0) + (secours ? (0.5 + upgradeValue(s, 'secours', 'quad') * 0.3) * spotMult(s, 'secours') : 0)
   // chute tirée au départ de la descente (startRun)
   if (r.crashAt !== undefined) upset(s, r, 'chute', secours ? 8 / (1 + upgradeValue(s, 'secours', 'equipe')) : 10)
   if (Math.random() < (st.cond < 40 ? 0.14 : 0.07)) r.needs.unshift('reparation')
@@ -957,7 +976,7 @@ export function tick(s: GameState, dt: number) {
       const r = byId.get(slot.id)
       if (!r) continue
       const def = BUILDINGS[b].service!
-      r.sat += def.gain + (def.bonus ? upgradeValue(s, b, def.bonus) : 0) + (def.price ? Math.min(8, upgradeValue(s, b, def.price) * 0.15) : 0)
+      r.sat += def.gain * spotMult(s, b) + (def.bonus ? upgradeValue(s, b, def.bonus) : 0) + (def.price ? Math.min(8, upgradeValue(s, b, def.price) * 0.07) : 0)
       r.needs.shift()
       next(s, r)
     }
@@ -1141,6 +1160,10 @@ function rollWeather(s: GameState): Weather {
   return 'orage'
 }
 
+/** Combien de visiteurs du jour restent le soir : une part de l'affluence, plus grande quand le parc plaît. */
+const sleepers = (s: GameState, b: BuildingId, share: string) =>
+  Math.round(s.today.riders * (upgradeValue(s, b, share) / 100) * Math.min(1, 0.3 + s.reputation / 120))
+
 function endDay(s: GameState) {
   for (const r of s.riders) if (r.phase !== 'gone') finishVisit(s, r)
   for (const b of acceptedFor(s, s.totalDays)) settleGroup(s, b) // groupe perdu par un rechargement de la page
@@ -1151,7 +1174,7 @@ function endDay(s: GameState) {
   s.today.satisfaction = s.today.visits ? Math.round(s.today.satisfaction / s.today.visits) : Math.round(s.reputation)
   s.lastDay = s.today
   if (isBuilt(s, 'hebergement')) {
-    const nights = Math.round(upgradeValue(s, 'hebergement', 'chambres') * Math.min(1, 0.3 + s.reputation / 120) * MONTH_DEMAND[monthIndex(s)] / 1.1)
+    const nights = sleepers(s, 'hebergement', 'chambres')
     const amount = nights * upgradeValue(s, 'hebergement', 'nuit')
     s.today.services += earn(s, 'hebergement', amount, nights)
   }
@@ -1159,12 +1182,12 @@ function endDay(s: GameState) {
     if (!isBuilt(s, b.id)) continue
     const { nightly, daily } = b.perk!
     if (nightly) {
-      const count = Math.round(upgradeValue(s, b.id, nightly.count) * Math.min(1, 0.3 + s.reputation / 120) * MONTH_DEMAND[monthIndex(s)] / 1.1)
+      const count = sleepers(s, b.id, nightly.count)
       const amount = count * upgradeValue(s, b.id, nightly.price)
       s.today.services += earn(s, b.id, amount, count)
     }
     if (daily) {
-      const amount = upgradeValue(s, b.id, daily) * revenueMult(s) * (b.id === 'solaire' ? (s.weather === 'soleil' ? 1.2 : s.weather === 'nuageux' ? 0.9 : 0.6) : 1)
+      const amount = upgradeValue(s, b.id, daily) * revenueMult(s) * spotMult(s, b.id) * (b.id === 'solaire' ? (s.weather === 'soleil' ? 1.2 : s.weather === 'nuageux' ? 0.9 : 0.6) : 1)
       s.money += Math.round(amount)
       s.buildings[b.id].todayRevenue += Math.round(amount)
       s.today.services += Math.round(amount)

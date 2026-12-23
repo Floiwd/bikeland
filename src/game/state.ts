@@ -2,7 +2,7 @@ import { CONTRACTS, type ActiveContract, type ContractOffer } from './contracts'
 import { mergeContent, newContent, type ContentState } from './content/state'
 import { STARS } from './events'
 import { GROUPS, type Booking } from './bookings'
-import { GEM_PERKS, ELEMENT_MAX, MANAGER_MAX, TALENTS } from './progress'
+import { GEM_PERKS, ELEMENT_MAX, MANAGER_MAX, STAR_RESCALE, TALENTS } from './progress'
 import { BUILDINGS, ELEMENTS, LOTS, OPEN_MIN, PISTES, SEASON_DAYS, WEATHER, type BuildingId, type Need, type Pt, type Weather } from './data'
 
 export type Phase =
@@ -126,7 +126,7 @@ export interface GameState {
   objectives: Record<string, 'claimed'>
   stats: { riders: number; revenue: number; bestDay: number; races: number; groups: number; contracts: number }
   content: ContentState // histoires, décisions, journal (voir content/)
-  prestige: { count: number; stars: number; earned: number; runRevenue: number; bestLevel: number; talents: Record<string, number> } // label et talents
+  prestige: { count: number; stars: number; earned: number; runRevenue: number; unit: number; bestLevel: number; talents: Record<string, number> } // label et talents
   trophies: Record<string, number> // paliers obtenus
   contract: { offers: ContractOffer[]; active: ActiveContract | null } // contrat en cours et propositions
   gemPerks: Record<string, number> // avantages permanents achetés en gemmes
@@ -195,7 +195,7 @@ export function newGame(): GameState {
     objectives: {},
     stats: { riders: 0, revenue: 0, bestDay: 0, races: 0, groups: 0, contracts: 0 },
     content: newContent(),
-    prestige: { count: 0, stars: 0, earned: 0, runRevenue: 0, bestLevel: 1, talents: {} },
+    prestige: { count: 0, stars: 0, earned: 0, runRevenue: 0, unit: 2, bestLevel: 1, talents: {} },
     trophies: {},
     gemPerks: {},
     contract: { offers: [], active: null },
@@ -254,6 +254,7 @@ function sanitize(s: GameState, base: GameState) {
   if (ac && !(okContract(ac) && Number.isFinite(ac.until) && Number.isFinite(ac.base) && Number.isFinite(ac.days))) s.contract.active = null
   const pr = s.prestige
   for (const k of ['count', 'stars', 'earned', 'runRevenue'] as const) pr[k] = num(pr[k], 0)
+  pr.unit = 2
   pr.bestLevel = num(pr.bestLevel, 1, 1)
   pr.talents = Object.fromEntries(TALENTS.map((t) => [t.id, Math.floor(num(pr.talents[t.id], 0, 0, t.max))]).filter(([, l]) => l))
   s.gemPerks = Object.fromEntries(GEM_PERKS.map((p) => [p.id, Math.floor(num(s.gemPerks[p.id], 0, 0, p.max))]).filter(([, l]) => l))
@@ -325,6 +326,8 @@ export function deserialize(json: string): GameState | null {
     // parties d'avant le label : tout ce qui a été gagné compte pour le premier
     s.prestige = { ...base.prestige, runRevenue: s.stats.revenue, ...(data.prestige ?? {}) }
     s.prestige.talents = { ...(data.prestige?.talents ?? {}) }
+    // recettes comptées avec l'ancien barème des étoiles : converties, pour que le parc en cours garde ses étoiles
+    if (data.prestige?.unit === undefined) s.prestige.runRevenue *= STAR_RESCALE
     s.lastDay = data.lastDay ? { ...emptyDay(0), ...data.lastDay } : null
     // anciennes parties : pas de compteur de visites, on repart du nombre de riders du jour
     if (data.today && data.today.visits === undefined) s.today.visits = s.today.riders
