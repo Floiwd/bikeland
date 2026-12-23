@@ -376,6 +376,7 @@ describe('événements du jour', () => {
   })
   it('au canyon et sur l’île, les riders ont aussi leurs mots sur les événements communs', () => {
     const all = Object.values(EVENT_LINES).flat()
+    for (const w of ['canyon', 'ile'] as const) expect(Object.keys(EVENT_LINES_HERE[w]).sort(), w).toEqual(Object.keys(EVENT_WORDS[w]).sort())
     for (const w of ['canyon', 'ile'] as const) for (const [id, l] of Object.entries(EVENT_LINES_HERE[w])) {
       expect(EVENT_WORDS[w][id], id).toBeTruthy()
       all.push(...l)
