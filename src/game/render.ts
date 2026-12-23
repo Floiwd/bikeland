@@ -14,6 +14,7 @@ import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
 import { Crowd } from './scene/crowd'
+import { Speaker } from './scene/speaker'
 import { Finale } from './scene/finale'
 import { Seasons } from './scene/seasons'
 import { Quality } from './scene/quality'
@@ -259,6 +260,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   let juiceState = engine.state
   const crowd = new Crowd(depth, frames, shadowTex, fx)
   const ceremony = new Ceremony(depth, frames, fx)
+  const speaker = new Speaker(depth, frames, shadowTex)
   const finale = new Finale(riders, fx)
   riders.racers = finale.riders
   const life = new BuildingLife(depth, frames, shadowTex, fx)
@@ -506,6 +508,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     riders.rebuild()
     crowd.rebuild(s)
     ceremony.rebuild(s)
+    speaker.rebuild(s)
     life.rebuild(s)
     drawnVersion = engine.structVersion
   }
@@ -641,6 +644,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     tree.update(dt, s)
     crowd.update(dt, now, s.dayOver <= 0, finale.riders)
     ceremony.update(dt, now, s.dayOver <= 0)
+    speaker.update(dt, now, s.dayOver <= 0, finale.live, finale.crossing || ceremony.partying)
     life.wind = sky.wind
     traffic.update(engine.paused ? 0 : dt, s, s.dayOver <= 0)
     life.update(engine.paused ? 0 : dt, s.dayOver <= 0, view, sky.night)

@@ -241,13 +241,13 @@ export class RidersLayer {
         } else {
           const chat = r.phase === 'queueCaisse' ? groupSpot(r.tx, r.ty) : undefined
           if (seat) this.sit(v)
-          else this.setPose(v, 'debout')
+          else this.setPose(v, r.phase === 'queueCaisse' ? this.waiting(v, r, !!chat) : 'debout')
           h = seat ? 0 : Math.max(0, Math.sin(now * 1.6 + r.id)) * 0.4 // respiration
           if (seat) v.dir = seat.dir
           else if (chat) {
             v.dir = chat.dir
             // chacun parle à son tour : celui qui raconte s'anime
-            if (hash(r.id + Math.floor(now / 2.5 + hash(r.id) * 4) * 17) < 0.3) h = Math.abs(Math.sin(now * 7 + r.id)) * 1.6
+            if (v.pose !== 'parterre' && hash(r.id + Math.floor(now / 2.5 + hash(r.id) * 4) * 17) < 0.3) h = Math.abs(Math.sin(now * 7 + r.id)) * 1.6
           }
           else if (r.phase !== 'queueCaisse' || hash(r.id) < 0.25) v.dir = hash(r.id * 3 + Math.floor(now / 5 + hash(r.id) * 5)) < 0.5 ? 1 : -1
         }
@@ -407,6 +407,13 @@ export class RidersLayer {
     }
     this.setPose(v, pose)
     return { h, tilt, shadow }
+  }
+
+  /** Pose d'attente : dans un groupe, certains s'assoient ; ailleurs, on regarde son téléphone. */
+  private waiting(v: View, r: Rider, chat: boolean) {
+    const mood = hash(r.id * 5 + 2)
+    const pose = chat && mood < 0.4 ? 'parterre' : mood > (chat ? 0.65 : 0.75) ? 'attend' : 'debout'
+    return this.frames[`${v.char}-${pose}`] ? pose : 'debout'
   }
 
   /** Figure choisie pour ce saut ; il faut de la hauteur pour un salto. */
