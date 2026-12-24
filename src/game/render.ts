@@ -2,10 +2,10 @@
 import { parkingGlance } from './content/glances'
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
-import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
+import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_ID, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
 import { loadTextures } from './assets'
 import { nearest, type TouchTarget } from './touch'
-import { spriteArt } from './houseArt'
+import { isLocalHouse, spriteArt } from './houseArt'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
 import { SOIL } from './scene/soil'
@@ -79,7 +79,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const base = import.meta.env.BASE_URL + 'art/'
   const files: Record<string, string> = { background: base + BG_FILE }
   for (const k of Object.keys(art.sprites)) if (!SKIP.test(k)) files[k] = base + spriteArt(k).file
-  files.solaire = base + 'solaire-mat.png' // les pales tournent à part
+  files.solaire = base + (isLocalHouse('solaire') ? `batiments/solaire-mat-${WORLD_ID}.png` : 'solaire-mat.png') // les pales tournent à part
   for (const [id, f] of Object.entries(FRICHES)) files['friche-' + id] = base + f.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
   for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent', 'ico-trophee-or']) files[k] = `${base}ui/${k}.png`
