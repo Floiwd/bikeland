@@ -308,6 +308,14 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 .banner.out { animation: dropout .2s ease-in forwards; }
 .banner img { width: 50px; height: 50px; object-fit: contain; flex: none; } .banner img.portrait { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; } .banner img.scene { width: 72px; height: 72px; }
 .banner span { font-size: 14px; line-height: 1.25; } .banner b { display: block; font-size: 18px; margin-bottom: 1px; }
+/* annonce courte : une ligne sous les compteurs, qui restent lisibles et touchables */
+.banner.line { top: calc(var(--safe-t) + 98px); width: auto; max-width: min(94vw, 390px); min-height: 44px; gap: 8px; padding: 4px 6px 4px 8px; border-width: 2px; border-radius: 14px; box-shadow: 0 3px 10px rgba(0,0,0,.3); touch-action: manipulation; animation: line-in .25s ease-out; }
+.banner.line.out { animation: line-out .2s ease-in forwards; }
+.banner.line img, .told img { width: 32px; height: 32px; border-width: 0; } .banner.line img.scene, .told img.scene { border-radius: 8px; }
+.banner.line b { min-width: 0; margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.banner.line i { flex: none; font-style: normal; font-size: 13px; font-weight: 600; padding: 5px 9px; border-radius: 9px; background: rgba(74, 50, 5, .14); }
+@keyframes line-in { from { opacity: 0; transform: translate(-50%, -8px); } } @keyframes line-out { to { opacity: 0; transform: translate(-50%, -8px); } }
+.told p { display: flex; gap: 10px; align-items: flex-start; } .told p img { flex: none; object-fit: contain; }
 @keyframes drop { from { transform: translate(-50%, -120%); } } @keyframes dropout { to { transform: translate(-50%, -140%); } }
 .toast-zone { position: absolute; z-index: 11; left: 16px; right: 16px; top: calc(var(--safe-t) + 104px); display: grid; justify-items: center; pointer-events: none; }
 .toast { background: rgba(29, 43, 31, .94); color: #fff; padding: 9px 16px; border-radius: 18px; font-size: 15px; font-weight: 500; text-align: center; animation: rise .22s ease-out; }

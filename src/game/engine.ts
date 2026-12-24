@@ -110,6 +110,7 @@ import { BUILDINGS, EVENTS, LOTS, PISTES, WORLD_ID, levelOf } from './data'
 import { suits } from './spots'
 import { fr } from '../ui/content/text'
 import { haptic } from '../ui/haptics'
+import { showsBig, type Told } from '../ui/announce'
 import { setNight, sfx } from '../ui/audio'
 
 export type Selection =
@@ -140,7 +141,7 @@ export class Engine {
   private lastDay = 0
   private building = new Set<string>()
   /** grande annonce (niveau, événement du jour) */
-  banner: { title: string; text: string; id: number; img?: string } | null = null
+  banner: Told | null = null
   private newsTimer = 0
   private hintTimer = 0
   /** demande à la caméra de se centrer sur un point du monde */
@@ -269,7 +270,7 @@ export class Engine {
       if (n.hint) this.hintTimer = HINT_GAP
       this.banner = { ...n, id: Date.now() }
       this.newsTimer = 4.5
-      haptic('heavy')
+      haptic(showsBig(n) ? 'heavy' : 'light')
       sfx(/podium-|ouvre-|^b:/.test(n.img ?? '') ? 'cheer' : 'level')
       this.notify()
     }
@@ -285,7 +286,7 @@ export class Engine {
   /** L'étiquette du jour, touchée : l'annonce du matin revient, sans attendre son tour. */
   retellEvent() {
     const ev = sim.eventDef(this.state)
-    if (ev) this.showBanner(ev.name, eventText(ev), ev.scene ? 'histoires/' + ev.scene : ev.icon)
+    if (ev) this.showBanner(ev.name, eventText(ev), ev.scene ? 'histoires/' + ev.scene : ev.icon, true)
   }
   /** L'étiquette de la star, touchée : la carte va vers elle si elle est là. */
   findStar() {
@@ -295,8 +296,8 @@ export class Engine {
     if (r) this.focusOn(r.x, r.y)
     this.showToast(r ? `${star.name} est ici. Touche son vélo pour lui parler.` : `${star.name} n’est pas sur les pistes pour l’instant.`)
   }
-  showBanner(title: string, text: string, img?: string) {
-    this.banner = { title, text, id: Date.now(), img }
+  showBanner(title: string, text: string, img?: string, big?: boolean) {
+    this.banner = { title, text, id: Date.now(), img, big }
     this.notify()
   }
 

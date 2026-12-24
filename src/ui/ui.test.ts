@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { newGame, type Rider } from '../game/state'
 import { earners, missingNeeds, queues, whereabouts } from './flow'
 import { buyElement, capOf, collect, fullTills, undoElement, upgradeElement } from '../game/sim'
@@ -11,6 +11,8 @@ import { AT_BUILDING, AT_TAB, dailyGoal, goalOf, nextSlot, nextStep, nextUpgrade
 import { suits } from '../game/spots'
 import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
+import { lastTold, remember, setBigNews, showsBig } from './announce'
+import { fakeStorage } from '../game/testing'
 
 const plain = (s: string) => s.replace(/\s/g, ' ')
 const rider = (id: number, p: Partial<Rider>): Rider => ({
@@ -243,5 +245,25 @@ describe('annuler une pose', () => {
     buyElement(s, id, 1, 'virage')
     expect(undoElement(s, id, 1, u)).toBeGreaterThan(0)
     expect(undoElement(s, id, 1, u)).toBe(0)
+  })
+})
+
+describe('annonces', () => {
+  it('ne montre en grand que ce qui apprend ou demande quelque chose, sauf réglage contraire', () => {
+    vi.stubGlobal('localStorage', fakeStorage())
+    expect(showsBig({ text: 'Le centième cherchait des lacets.' })).toBe(false)
+    expect(showsBig({ text: 'Un geste.', hint: true })).toBe(true)
+    expect(showsBig({ text: 'Touche l’arbre sur la carte.' })).toBe(true)
+    expect(showsBig({ text: 'À lire : Gestion, onglet Vie.' })).toBe(true)
+    setBigNews(true)
+    expect(showsBig({ text: 'Le centième cherchait des lacets.' })).toBe(true)
+    vi.unstubAllGlobals()
+  })
+  it('garde les dernières annonces, la plus récente d’abord, sans doublon', () => {
+    for (let i = 0; i < 30; i++) remember({ id: i, title: `n° ${i}`, text: '' })
+    remember({ id: 99, title: 'n° 25', text: '' })
+    expect(lastTold()).toHaveLength(20)
+    expect(lastTold()[0]).toMatchObject({ id: 99, title: 'n° 25' })
+    expect(lastTold().filter((n) => n.title === 'n° 25')).toHaveLength(1)
   })
 })

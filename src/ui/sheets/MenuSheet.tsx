@@ -13,12 +13,14 @@ import { APP_ICON, icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { Tabs } from '../common/Tabs'
 import { bigText, setBigText } from '../textsize'
+import { bigNews, lastTold, setBigNews } from '../announce'
+import { NewsImg } from '../hud/Notifications'
 import { SavePanel } from '../sheets/SavePanel'
 import { Postcard } from '../content/Postcard'
 import { ParkName } from '../content/ParkName'
 import { Mountains } from '../sheets/Mountains'
 
-const VERSION = '0.35'
+const VERSION = '0.36'
 
 export function SoundToggles() {
   const [snd, setSnd] = useState(isSoundOn())
@@ -57,6 +59,28 @@ function BigTextToggle() {
   )
 }
 
+function NewsToggle() {
+  const [on, setOn] = useState(bigNews())
+  return (
+    <label className="toggle-row">
+      <span><b>Annonces en grand</b><br /><span className="muted">Sinon, une ligne à toucher pour lire</span></span>
+      <input type="checkbox" role="switch" checked={on} onChange={(ev) => { setBigNews(ev.target.checked); setOn(ev.target.checked) }} />
+    </label>
+  )
+}
+
+/** Les annonces passées trop vite, à relire. */
+function LastNews() {
+  const list = lastTold()
+  if (!list.length) return null
+  return (
+    <details className="help told">
+      <summary>Dernières annonces ({list.length})</summary>
+      {list.map((n) => <p key={n.id + n.title}><NewsImg img={n.img} /><span><b>{fr(n.title)}</b><br />{fr(n.text)}</span></p>)}
+    </details>
+  )
+}
+
 /** Installation : plein écran, hors ligne, et l'iPhone garde mieux la sauvegarde. */
 function InstallCard() {
   const pwa = usePwa()
@@ -92,6 +116,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
         <div><b>{s.totalDays}</b><span>jours</span></div>
       </div>
+      <LastNews />
       <ParkName />
       <Postcard />
       <Mountains />
@@ -101,6 +126,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
       <SoundToggles />
       <HapticsToggle />
       <BigTextToggle />
+      <NewsToggle />
       <SavePanel />
       {!confirm ? (
         <button className="btn ghost wide" onClick={() => setConfirm(true)}>Recommencer une partie</button>
