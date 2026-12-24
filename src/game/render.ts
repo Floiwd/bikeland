@@ -14,6 +14,7 @@ import { Ceremony, PODIUM_SCALE, podiumSpot, raceDay } from './scene/ceremony'
 import { Particles } from './scene/particles'
 import { ELEMENT_SCALE, anchorOf, naturalDir } from './scene/lines'
 import { Puddles } from './scene/puddles'
+import { Seesaws } from './scene/seesaw'
 import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
@@ -91,7 +92,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const [tex, frames, dry] = await Promise.all([
     loadTextures(files, ['background'], (p) => { texPart = p; progress() }),
     loadAtlas(base, (p) => { atlasPart = p; progress() }),
-    Promise.all(DRY.map((id) => loadImage(base + elementFile(id), { autoGenerateMipmaps: true }).catch(() => null))),
+    Promise.all(DRY.map((id) => loadImage(base + (id === 'bascule' ? 'amenagements/bascule-socle-canyon.png' : elementFile(id)), { autoGenerateMipmaps: true }).catch(() => null))),
   ])
   // une image manquante laisse celle de l'atlas ; mipmaps, comme l'atlas : net quand on dézoome
   dry.forEach((t, i) => { const key = 'el-' + DRY[i]; if (t) frames[key] = new Texture({ source: t.source, defaultAnchor: frames[key].defaultAnchor }) })
@@ -336,6 +337,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const shadowTex = softEllipse()
   const fx = new Particles(frames)
   const riders = new RidersLayer(engine, depth, frames, tex, shadowTex, fx)
+  const seesaws = new Seesaws(frames, riders, fx)
   const puddles = new Puddles(puddleLayer, frames, fx)
   frames.piece = new Texture({ source: tex['ico-argent'].source, defaultAnchor: { x: 0.5, y: 0.5 } })
   const juice = new Juice(fx)
@@ -563,6 +565,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           onTap(sp, () => engine.select({ type: 'slot', pisteId: def.id, slot: i, sx: 0, sy: 0 }))
           depth.addChild(sp)
           elementSprites.push(sp)
+          if (el === 'bascule' && f) elementSprites.push(seesaws.add(depth, `${def.id}-${i}`, def.id, i, p, sp))
           placedSlots[`${def.id}-${i}`] = el
           if (juice.isNew(`${def.id}-${i}`, el)) juice.pop(sp, 50)
           return
@@ -710,6 +713,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     const now = performance.now() / 1000
     const wet = s.weather === 'pluie' || s.weather === 'orage'
     riders.update(dt, now, wet)
+    seesaws.update(engine.paused ? 0 : dt)
     puddles.update(engine.paused ? 0 : dt, wet, riders)
     fx.update(dt)
     juice.update(dt)

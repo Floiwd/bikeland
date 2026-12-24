@@ -11,6 +11,8 @@ interface Shape {
   /** saut : point d'envol (indice dans pts), réception au-delà de la sortie et hauteur gagnée (unités du monde) */
   lip?: number; land?: number; air?: number
   trick?: boolean; splash?: boolean
+  /** bascule : point (indice dans pts) où la planche bascule sous le poids */
+  tip?: number
 }
 /** Relevé sur les images, dans le sens de la descente. */
 export const SHAPES: Record<string, Shape> = {
@@ -35,7 +37,7 @@ export const SHAPES: Record<string, Shape> = {
   toboggan: { type: 'berm', pts: [[42, 26, 0], [64, 48, 0], [96, 76, 0], [130, 94, 0], [162, 110, 0]] },
   dalle: { type: 'roll', pts: [[38, 38, 0], [66, 54, 28], [95, 71, 26], [125, 92, 14], [155, 112, 0]] },
   baleine: { type: 'roll', pts: [[172, 48, 0], [138, 52, 25], [105, 70, 28], [75, 86, 18], [38, 104, 0]] },
-  bascule: { type: 'roll', pts: [[166, 66, 54], [105, 84, 38], [40, 96, 8], [26, 104, 0]] },
+  bascule: { type: 'roll', pts: [[178, 18, 5], [103, 66, 27], [85, 77.5, 32], [55, 96.7, 13], [28, 114, 5]], tip: 2 },
   escalier: { type: 'bump', pts: [[142, 56, 28], [124, 74, 44], [106, 84, 32], [100, 88, 32], [84, 98, 18], [78, 102, 17], [60, 114, 4], [42, 124, 0]] },
   gue: { type: 'bump', pts: [[42, 44, 0], [80, 64, 8], [95, 72, 3], [110, 80, 8], [124, 87, 3], [138, 94, 8], [166, 106, 0]], splash: true },
   racines: { type: 'bump', pts: [[44, 48, 0], [66, 58, 5], [84, 66, 1], [102, 74, 5], [120, 82, 1], [138, 90, 5], [160, 100, 0]] },
@@ -54,13 +56,15 @@ const IN = 32, OUT = 32 // distance pour rejoindre puis quitter la ligne de l'am
 const CLIMB = 22 // élan pour monter sur une plateforme
 
 interface Node extends Pt { z: number; d: number }
-export interface Line extends Omit<Shape, 'pts' | 'lip' | 'land' | 'air'> {
+export interface Line extends Omit<Shape, 'pts' | 'lip' | 'land' | 'air' | 'tip'> {
   i: number; from: number; to: number; nodes: Node[]
   /** distances d'envol et de réception, pour les sauts */
   up: number; down: number; air: number
   start: Pt; end: Pt
   /** profondeur à dépasser pour être dessiné devant l'aménagement */
   z: number
+  /** bascule : distance où la planche part, et côté chargé à cette image (-1 montée, 1 descente, 0 personne) */
+  tip?: number; load: -1 | 0 | 1
 }
 /** Où est le vélo : décalage par rapport au tracé, hauteur, avancement du vol (0..1, -1 au sol) et part de la trajectoire imposée par l'aménagement (0..1). */
 export interface Ride { ox: number; oy: number; h: number; fly: number; inside: boolean; on: number }
@@ -81,6 +85,7 @@ export function lineOf(el: string, i: number, path: Pt[], at: number): Line | nu
   const a = pointAt(path, from), b = pointAt(path, to), z = nodes[nodes.length - 1]
   return {
     type: s.type, trick: s.trick, splash: s.splash, i, from, to, nodes, z: c.y - 25,
+    tip: s.tip === undefined ? undefined : nodes[s.tip].d, load: 0,
     up: s.lip === undefined ? Infinity : nodes[s.lip].d, down: s.lip === undefined ? -Infinity : to + s.land!, air: s.air ?? 0,
     start: { x: nodes[0].x - a.x, y: nodes[0].y - a.y }, end: { x: z.x - b.x, y: z.y - b.y },
   }

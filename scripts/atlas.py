@@ -9,7 +9,7 @@ Produit public/art/anim.webp, public/art/nuages.webp et src/game/atlas.json
 import json, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageChops, ImageFilter
+from PIL import ImageOps, Image, ImageChops, ImageFilter
 
 SRC, HD = Path(sys.argv[1]), Path(sys.argv[2])
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,7 +42,15 @@ def recolor(im, ranges):
 
 def trim(im, scale):
     a = im.getchannel('A').point(lambda v: 255 if v > 24 else 0)
-    im = im.crop(a.getbbox())
+    box = a.getbbox()
+    # miette de la rangée du dessus : une bande de quelques pixels, puis un vide
+    rows = np.asarray(a.crop(box)).any(axis=1)
+    gap = 0 if rows.all() else int(np.argmin(rows))
+    if 0 < gap < 14:
+        top = box[1] + gap
+        x0, y0, x1, y1 = a.crop((0, top, *a.size)).getbbox()
+        box = (x0, y0 + top, x1, y1 + top)
+    im = im.crop(box)
     # réduction en alpha prémultiplié : pas de liseré sur les bords
     return im.convert('RGBa').resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS).convert('RGBA')
 
@@ -81,6 +89,13 @@ for name, (src, rng) in CHARS.items():
         im = trim(recolor(im, rng) if rng else im, SCALE)
         on_foot = pose.startswith(('marche', 'monte')) or pose == 'debout'
         frames[f'{name}-{pose}'] = (im, 0.5, 0.97 if on_foot else 0.9)
+# relevé après une chute : redresser le vélo, puis remonter en selle
+releve, pros = cells('releve', 5, (0, 415, 864)), cells('releve-pro', 2, (0, 864))
+pros[0] = ImageOps.mirror(pros[0])  # dessiné vers la droite
+for name, (src, rng) in CHARS.items():
+    for row, pose in enumerate(['releve', 'enselle']):
+        im, scale = (pros[row], 0.17) if src == 'pro1' else (releve[row * 5 + int(src[-1]) - 1], 0.335)
+        frames[f'{name}-{pose}'] = (trim(recolor(im, rng) if rng else im, scale), 0.5, 0.9)
 for n, im in zip(['public1', 'public2', 'public3', 'public4', 'photographe', 'secouriste'], people[6:]):
     frames[n] = (trim(im, SCALE), 0.5, 0.97)
 fete = cells('fete', ys=(0, 320, 685, 960))
@@ -175,6 +190,12 @@ for n in ['virage', 'bosses', 'passerelle', 'table', 'stepdown', 'rockgarden', '
     big.putalpha(Image.composite(ImageChops.multiply(a, soft), a, ground))
     big = big.crop((10, 10, 340, 10 + im.height)).convert('RGBa').resize((200, round(im.height * 200 / 330)), Image.LANCZOS).convert('RGBA')
     frames[f'el-{n}'] = (big, *art[n]['footCenter'])
+
+# bascule en deux morceaux : le socle (retourné pour que l'axe barre la piste) et la planche, ancrée au milieu du plateau
+bascule = Image.open(SRC / 'bascule.png').convert('RGBA')
+socle = ImageOps.mirror(trim(bascule.crop((0, 0, 860, 864)), 1)).convert('RGBa').resize((200, 125), Image.LANCZOS).convert('RGBA')
+frames['el-bascule'] = (socle, 0.515, 0.53)
+frames['planche'] = (trim(bascule.crop((880, 0, 1536, 864)), 0.29), 0.5, 0.46)
 
 
 def pack(items, width):

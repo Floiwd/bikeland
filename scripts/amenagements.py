@@ -20,6 +20,9 @@ atlas = Image.open(ROOT / 'public/art/anim.webp').convert('RGBA')
 
 WOOD = {'wallride', 'northshore', 'gue', 'spirale', 'rampe', 'rondin', 'quarter', 'dalle', 'pont', 'tremplin', 'cascade'}  # comme OWN_COLOR (render.ts)
 
+# dans l'atlas, la bascule n'a que son socle (la planche bouge à part) ; bascule-canyon.png, entière, reste l'image des menus
+FILE = {'bascule': 'bascule-socle'}
+
 
 def dry(im: Image.Image, soil: tuple) -> Image.Image:
     px = np.asarray(im).astype(float)
@@ -45,5 +48,5 @@ names = [k[3:] for k in anim if k.startswith('el-')]
 for name in names:
     x, y, w, h = anim[f'el-{name}'][:4]
     soil = (1.12, 1.1, 1.06) if name in WOOD else (1.36, 1.2, 1.12)  # la terre prend la couleur claire des pistes du canyon
-    dry(atlas.crop((x, y, x + w, y + h)), soil).save(OUT / f'{name}-canyon.png', optimize=True)
+    dry(atlas.crop((x, y, x + w, y + h)), soil).save(OUT / f'{FILE.get(name, name)}-canyon.png', optimize=True)
 print(len(names), 'aménagements')
