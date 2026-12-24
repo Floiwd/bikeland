@@ -53,7 +53,7 @@ const DECOR = ['parking', 'chantier', 'depart', 'arrivee', 'tribune', 'podium']
 describe('autres montagnes : tout est faisable', () => {
   for (const world of ['canyon', 'ile'] as const) {
     it(`${world} : chaque bâtiment a son image, celle du pays quand elle est peinte`, async () => {
-      const { data } = await load(world), { LOCAL_HOUSES, houseFile, spriteArt } = await import('./houseArt')
+      const { data } = await load(world), { LOCAL_HOUSES, elementFile, houseFile, spriteArt } = await import('./houseArt')
       const images = Object.keys(import.meta.glob('/public/art/**/*.png'))
       for (const b of data.CONSTRUCTIBLES) expect(images, b.id).toContain('/public/art/' + houseFile(b.id))
       for (const id of Object.keys(LOCAL_HOUSES)) {
@@ -65,6 +65,7 @@ describe('autres montagnes : tout est faisable', () => {
         expect(footCenter![1], id).toBeLessThan(id === 'tyrolienne' ? 0.85 : 0.75) // la tour est haute
       }
       expect(Object.keys(LOCAL_HOUSES).length).toBe(30 + DECOR.length)
+      for (const el of data.ELEMENTS) expect(images, el.id).toContain('/public/art/' + elementFile(el.id))
       expect(images).toContain(`/public/art/batiments/solaire-mat-${world}.png`)
     })
     it(`${world} : l’hôtel et le spa portent un nom du pays, jusque dans les objectifs`, async () => {

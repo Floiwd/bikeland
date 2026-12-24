@@ -2,10 +2,10 @@
 import { parkingGlance } from './content/glances'
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
-import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_ID, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
-import { loadTextures } from './assets'
+import { BG_FILE, BUILDINGS, ELEMENTS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_ID, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
+import { loadImage, loadTextures } from './assets'
 import { nearest, type TouchTarget } from './touch'
-import { isLocalHouse, spriteArt } from './houseArt'
+import { elementFile, isLocalHouse, spriteArt } from './houseArt'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
 import { SOIL } from './scene/soil'
@@ -77,6 +77,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   // remplacés par l'atlas animé
   const SKIP = /^((rider|pro|star)\d|minibus|siege|virage|bosses|passerelle|table|stepdown|rockgarden|drop|wallride|gap|northshore)$/
   const base = import.meta.env.BASE_URL + 'art/'
+  const DRY = WORLD_ID === 'canyon' ? ELEMENTS.map((el) => el.id) : [] // aménagements aux bords secs
   const files: Record<string, string> = { background: base + BG_FILE }
   for (const k of Object.keys(art.sprites)) if (!SKIP.test(k)) files[k] = base + spriteArt(k).file
   files.solaire = base + (isLocalHouse('solaire') ? `batiments/solaire-mat-${WORLD_ID}.png` : 'solaire-mat.png') // les pales tournent à part
@@ -86,10 +87,13 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   // la barre de chargement compte aussi l'atlas des animations, sinon elle finit avant lui
   let texPart = 0, atlasPart = 0
   const progress = () => onProgress?.(texPart * 0.7 + atlasPart * 0.3)
-  const [tex, frames] = await Promise.all([
+  const [tex, frames, dry] = await Promise.all([
     loadTextures(files, ['background'], (p) => { texPart = p; progress() }),
     loadAtlas(base, (p) => { atlasPart = p; progress() }),
+    Promise.all(DRY.map((id) => loadImage(base + elementFile(id), { autoGenerateMipmaps: true }).catch(() => null))),
   ])
+  // une image manquante laisse celle de l'atlas ; mipmaps, comme l'atlas : net quand on dézoome
+  dry.forEach((t, i) => { const key = 'el-' + DRY[i]; if (t) frames[key] = new Texture({ source: t.source, defaultAnchor: frames[key].defaultAnchor }) })
   parent.appendChild(app.canvas)
 
   const world = new Container()
@@ -550,7 +554,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           // l'aménagement est tourné dans le sens de la descente
           const natural = naturalDir(el)
           sp.scale.set(size * (p.dx * natural < 0 ? -1 : 1), size)
-          if (!OWN_COLOR.has(el)) sp.tint = SOIL.element
+          if (!OWN_COLOR.has(el) && !DRY.includes(el)) sp.tint = SOIL.element
           sp.zIndex = el === 'tunnel' || el === 'cascade' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc et derrière l'eau
           onTap(sp, () => engine.select({ type: 'slot', pisteId: def.id, slot: i, sx: 0, sy: 0 }))
           depth.addChild(sp)

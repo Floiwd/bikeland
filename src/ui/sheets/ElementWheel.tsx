@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ELEMENTS, PISTES, STYLE, STYLE_NAME, type Style } from '../../game/data'
+import { elementFile } from '../../game/houseArt'
 import * as sim from '../../game/sim'
 import { holdBanners } from '../panels'
 import { haptic } from '../haptics'
@@ -70,7 +71,7 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
               style={{ transform: `translate(${dx(a)}px, ${Math.sin(a) * ry}px)`, animationDelay: `${i * 18}ms` }}
               disabled={here} onClick={() => e.buyElement(sel.pisteId, sel.slot, el.id)}>
               {pv.combo && !lock && <i className="combo-tag">COMBO</i>}
-              <img src={`${ART}${el.id}.png`} alt="" />
+              <img src={`${ART}${elementFile(el.id)}`} alt="" />
               <b>{el.name}</b>
               {here ? <span>Déjà posé</span> : !lock && !afford ? <span>manque {eur(Math.ceil(el.cost - e.state.money))}</span> : lock ? <span className="wheel-lock"><img src={icon('cadenas')} alt="" />Niveau {el.parkLevel}</span> : <span>{eur(el.cost)} · <strong>{pv.gain >= 0 ? `+${pv.gain}` : pv.gain}</strong></span>}
             </button>
