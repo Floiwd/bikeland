@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { newGame, type Rider } from '../game/state'
 import { earners, missingNeeds, queues, whereabouts } from './flow'
-import { capOf, collect, fullTills } from '../game/sim'
+import { buyElement, capOf, collect, fullTills, undoElement, upgradeElement } from '../game/sim'
 import { eur } from './money'
 import { BUILDINGS, LOTS } from '../game/data'
 import { upgradeIcon } from './upgradeIcon'
@@ -199,5 +199,34 @@ describe('défi du jour', () => {
     Object.assign(s.pistes[a], { open: true, cond: 80 })
     Object.assign(s.pistes[b], { open: true, cond: 40 })
     expect(dailyGoal(s, 'pistes')).toEqual({ to: 'piste', id: b })
+  })
+})
+
+describe('annuler une pose', () => {
+  const setup = () => {
+    const s = newGame()
+    const id = Object.keys(s.pistes)[0]
+    s.pistes[id].open = true
+    s.money = 100_000
+    return { s, id }
+  }
+  it("rend le prix et remet l'élément d'avant avec son renfort", () => {
+    const { s, id } = setup()
+    buyElement(s, id, 0, 'virage')
+    upgradeElement(s, id, 0)
+    const money = s.money
+    expect(buyElement(s, id, 0, 'bosses').ok).toBe(true)
+    expect(undoElement(s, id, 0, { el: 'bosses', prev: 'virage', lv: 1 })).toBeGreaterThan(0)
+    expect([s.money, s.pistes[id].slots[0], s.pistes[id].lv[0]]).toEqual([money, 'virage', 1])
+  })
+  it("ne rend rien deux fois, ni après un renfort", () => {
+    const { s, id } = setup()
+    const u = { el: 'virage', prev: null, lv: 0 }
+    buyElement(s, id, 0, 'virage')
+    upgradeElement(s, id, 0)
+    expect(undoElement(s, id, 0, u)).toBe(0)
+    buyElement(s, id, 1, 'virage')
+    expect(undoElement(s, id, 1, u)).toBeGreaterThan(0)
+    expect(undoElement(s, id, 1, u)).toBe(0)
   })
 })
