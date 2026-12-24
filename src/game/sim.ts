@@ -10,7 +10,7 @@ import { noteCare } from './content/care'
 import { noteRepair, openLook } from './content/secondLook'
 import { podiumImg } from './content/podiums'
 import {
-  WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
+  WORLD, WORLD_ID, WORLDS, BUILDINGS, REVENUE_BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
   OFFLINE_EFFICIENCY, OPEN_MIN, PISTES, ROAD, ROAD_LEN, ROAD_PACE, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
   DAY_REAL_SECONDS, LIFTS, WEATHER, COMBOS, STYLE, STYLE_NAME, elementById, levelOf, pathLength, pointAt, pointDirAt, smooth,
   type BuildingId, type LiftId, type Need, type Pt, type Weather,
@@ -486,6 +486,10 @@ export function exchangeGems(s: GameState): Result {
   s.money += cashForGems(s)
   return { ok: true }
 }
+
+/** Bâtiments sans gérant dont le coffre est rempli à cette part au moins (0 : tout ce qui contient de l'argent). */
+export const fullTills = (s: GameState, part = 0.9) =>
+  REVENUE_BUILDINGS.filter((id) => isBuilt(s, id) && !s.buildings[id].manager && BUILDINGS[id].managerCost && s.buildings[id].pending >= Math.max(1, capOf(s, id) * part))
 
 export function collect(s: GameState, b: BuildingId): number {
   const amount = Math.floor(s.buildings[b].pending)

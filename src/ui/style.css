@@ -91,7 +91,7 @@ img.inline { width: 18px; height: 18px; vertical-align: -3px; object-fit: contai
   font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; box-shadow: 0 2px 0 rgba(0,0,0,.18), 0 3px 8px rgba(0,0,0,.18);
 }
 .chip img { width: 28px; height: 28px; object-fit: contain; }
-.chip.money { flex: 1; min-width: 0; font-size: 19px; background: linear-gradient(#fff3c4, #ffd75e); border-color: #c99a1d; }
+.chip.money { flex: 1; text-align: left; min-width: 0; font-size: 19px; background: linear-gradient(#fff3c4, #ffd75e); border-color: #c99a1d; }
 .chip.money img { width: 34px; height: 34px; }
 .chip.money .num { display: flex; flex-direction: column; line-height: 1.05; }
 .chip.money .num small { font-size: 12px; font-weight: 500; color: #6b4d08; }
