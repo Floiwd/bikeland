@@ -12,7 +12,7 @@ import { ART, icon, sprite, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { Buy } from '../common/Buy'
 import { missingNeeds } from '../flow'
-import { nextUpgrade } from '../goal'
+import { nextStep } from '../goal'
 import { suits, TRAITS, traitOf } from '../../game/spots'
 import { Gain, TraitLine } from './Spot'
 import { PBar } from '../common/PBar'
@@ -92,6 +92,29 @@ function Pitch({ id, lotId, level, onBuild }: { id: BuildingId; lotId: string; l
   )
 }
 
+const num = (v: number) => v.toLocaleString('fr-FR')
+
+/** Un bâtiment ouvert : la ligne mène à sa fiche, le bouton achète la suite sans quitter la liste. */
+function Owned({ id, onOpen }: { id: BuildingId; onOpen: () => void }) {
+  const e = useEngine()
+  const s = e.state, b = BUILDINGS[id], { levels } = s.buildings[id]
+  const step = nextStep(s, id)
+  const up = b.upgrades.find((u) => u.id === step?.upgrade)
+  const what = up ? up.name : 'Engager un gérant'
+  return (
+    <li>
+      <button className="row-btn" onClick={onOpen}>
+        <img src={sprite(id)} alt="" />
+        <span className="grow">
+          <b>{b.name} <small className="muted">niv. {1 + Object.values(levels).reduce((a, v) => a + v, 0)}</small></b>
+          {!step ? <span className="muted">Tout est au maximum</span> : <span className="muted">{what}{up ? <>{'\u00a0'}: {num(up.values[levels[up.id]])} → <b className="up">{num(up.values[levels[up.id] + 1])}{up.unit.replace(' ', '\u00a0')}</b></> : '\u00a0: il récolte pour toi'}</span>}
+        </span>
+      </button>
+      {step ? <Buy cost={step.cost} say={`${b.name}, ${what}`} onBuy={() => (up ? e.buyUpgrade(id, up.id) : e.hireManager(id))} /> : <span className="max">Max</span>}
+    </li>
+  )
+}
+
 type Row = { l: (typeof LOTS)[number]; name: string }
 
 export function ConstruireSheet({ onClose }: { onClose: () => void }) {
@@ -111,7 +134,7 @@ export function ConstruireSheet({ onClose }: { onClose: () => void }) {
     { title: 'Prêts à construire', rows: rows.filter((r) => st(r).owned && !st(r).building), sub: () => 'Choisis un bâtiment', tag: () => 'Construire' },
     { title: 'Chantiers', rows: rows.filter((r) => st(r).building && st(r).buildLeft > 0), sub: (r) => `Encore ${Math.ceil(st(r).buildLeft)} s` },
     { title: 'À vendre', rows: rows.filter((r) => !st(r).owned && lvl >= r.l.level).sort((a, b) => a.l.price - b.l.price), sub: (r) => (s.money >= r.l.price ? eur(r.l.price) : `${eur(r.l.price)} · manque ${eur(Math.ceil(r.l.price - s.money))}`) },
-    { title: 'Tes bâtiments', rows: [...start, ...rows].filter((r) => st(r).building && st(r).buildLeft <= 0), sub: (r) => { const b = st(r).building as BuildingId; const n = Object.values(s.buildings[b].levels).reduce((a, v) => a + v, 0); const up = nextUpgrade(s, b); return `Niveau ${n + 1}${BUILDINGS[b].managerCost && !s.buildings[b].manager ? ' · sans gérant' : ''}${up === null ? ' · au maximum' : ` · dès ${eur(up)}`}` }, tag: (r) => { const up = nextUpgrade(s, st(r).building as BuildingId); return up !== null && s.money >= up && 'Améliorer' } },
+    { title: 'Tes bâtiments', rows: [...start, ...rows].filter((r) => st(r).building && st(r).buildLeft <= 0), sub: () => '' },
     { title: 'Plus tard', rows: rows.filter((r) => !st(r).owned && lvl < r.l.level).sort((a, b) => a.l.level - b.l.level), sub: (r) => `Niveau ${r.l.level} du parc` },
   ]
   return (
@@ -122,6 +145,7 @@ export function ConstruireSheet({ onClose }: { onClose: () => void }) {
           <ul className="rows">
             {g.rows.map((r) => {
               const b = st(r).building as BuildingId | null
+              if (b && st(r).buildLeft <= 0) return <Owned key={r.l.id} id={b} onOpen={() => go(r)} />
               const later = !st(r).owned && lvl < r.l.level
               return (
                 <li key={r.l.id} className={later ? 'later' : ''}>

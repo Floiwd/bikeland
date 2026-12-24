@@ -52,10 +52,22 @@ export function nextSlot(s: GameState, pisteId: string, from: number): { slot: n
 }
 
 const built = (s: GameState) => (Object.keys(BUILDINGS) as BuildingId[]).filter((b) => sim.isBuilt(s, b))
-/** Prix de la prochaine amélioration la moins chère d'un bâtiment ; rien quand tout est au maximum. */
-export function nextUpgrade(s: GameState, b: BuildingId): number | null {
-  const costs = BUILDINGS[b].upgrades.map((u) => u.costs[s.buildings[b].levels[u.id]]).filter((c) => c !== undefined)
-  return costs.length ? Math.min(...costs) : null
+/** L'amélioration qui agrandit le coffre d'un bâtiment. */
+export const tillOf = (b: BuildingId) => (b === 'caisse' ? 'coffre' : 'caisse')
+/** La prochaine amélioration la moins chère d'un bâtiment ; rien quand tout est au maximum. */
+export function cheapestUpgrade(s: GameState, b: BuildingId, skip: string[] = []): { id: string; cost: number } | null {
+  const left = BUILDINGS[b].upgrades.filter((u) => !skip.includes(u.id)).map((u) => ({ id: u.id, cost: u.costs[s.buildings[b].levels[u.id]] })).filter((u) => u.cost !== undefined)
+  return left.length ? left.reduce((a, u) => (u.cost < a.cost ? u : a)) : null
+}
+export const nextUpgrade = (s: GameState, b: BuildingId): number | null => cheapestUpgrade(s, b)?.cost ?? null
+/** Le prochain achat utile d'un bâtiment : son gérant dès qu'on peut le payer, sinon l'amélioration la moins chère. */
+export function nextStep(s: GameState, b: BuildingId): { upgrade?: string; cost: number } | null {
+  const { manager } = s.buildings[b]
+  // un gérant vide le coffre au fur et à mesure : l'agrandir ne sert plus, on le garde pour la fin
+  const up = (manager && cheapestUpgrade(s, b, [tillOf(b)])) || cheapestUpgrade(s, b)
+  const boss = manager ? undefined : BUILDINGS[b].managerCost
+  if (boss !== undefined && (s.money >= boss || !up || boss < up.cost)) return { cost: boss }
+  return up && { upgrade: up.id, cost: up.cost }
 }
 const cheapest = (list: { id: BuildingId; cost: number }[]): Goal | null => {
   const best = list.sort((a, b) => a.cost - b.cost)[0]

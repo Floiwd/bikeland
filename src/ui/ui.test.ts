@@ -7,7 +7,7 @@ import { BUILDINGS, LOTS } from '../game/data'
 import { upgradeIcon } from './upgradeIcon'
 import { ALL_OBJECTIVES } from '../game/objectives'
 import { DAILIES } from '../game/daily'
-import { AT_BUILDING, AT_TAB, dailyGoal, goalOf, nextSlot, nextUpgrade, placeFor, woeGoal } from './goal'
+import { AT_BUILDING, AT_TAB, dailyGoal, goalOf, nextSlot, nextStep, nextUpgrade, placeFor, woeGoal } from './goal'
 import { suits } from '../game/spots'
 import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
@@ -139,6 +139,21 @@ describe('aller à un objectif', () => {
     expect(nextUpgrade(g, 'caisse')).toBe(Math.min(...ups.map((u) => u.costs[0])))
     for (const u of ups) g.buildings.caisse.levels[u.id] = u.costs.length
     expect(nextUpgrade(g, 'caisse')).toBeNull()
+  })
+  it('propose le gérant dès qu’on peut le payer, sinon l’amélioration la moins chère, puis plus rien', () => {
+    const g = newGame()
+    const { upgrades, managerCost } = BUILDINGS.caisse
+    g.money = managerCost! - 1
+    expect(nextStep(g, 'caisse')).toEqual({ upgrade: expect.any(String), cost: Math.min(...upgrades.map((u) => u.costs[0])) })
+    g.money = managerCost!
+    expect(nextStep(g, 'caisse')).toEqual({ cost: managerCost })
+    g.buildings.caisse.manager = true
+    // le coffre ne sert plus avec un gérant : il passe après tout le reste
+    expect(nextStep(g, 'caisse')?.upgrade).not.toBe('coffre')
+    for (const u of upgrades) if (u.id !== 'coffre') g.buildings.caisse.levels[u.id] = u.costs.length
+    expect(nextStep(g, 'caisse')?.upgrade).toBe('coffre')
+    for (const u of upgrades) g.buildings.caisse.levels[u.id] = u.costs.length
+    expect(nextStep(g, 'caisse')).toBeNull()
   })
   it('règle chaque reproche du bilan, sauf la météo et un bâtiment encore verrouillé', () => {
     const g = newGame()

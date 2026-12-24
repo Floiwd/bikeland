@@ -189,7 +189,7 @@ h3.section { font-size: 15px; font-weight: 700; margin: 16px 0 7px; color: var(-
 .rows li, .manager, .objectives li { display: flex; align-items: center; gap: 10px; background: var(--sand); border-radius: 13px; padding: 9px 11px; }
 .manager { margin-top: 8px; }
 .rows li > img, .row-btn > img, .manager > img { width: 38px; height: 36px; object-fit: contain; flex: none; }
-.rows li:has(> .row-btn) { padding: 0; }
+.rows li:has(> .row-btn) { padding: 0; } .rows li:has(> .row-btn + *) { padding-right: 11px; gap: 0; } .row-btn + * { flex: none; }
 .row-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 11px; min-height: 52px; }
 .rows li.urgent { background: #ffe1d6; } .rows li.conseil { background: #e3edf8; } .rows b { font-weight: 600; }
 .rows li.later img { opacity: .7; } .rows .lock { width: 24px; height: 24px; } .go { font-style: normal; font-weight: 600; font-size: 14px; background: linear-gradient(#ffe07a, #ffbf1f); color: #4a3209; border-radius: 10px; padding: 7px 11px; }

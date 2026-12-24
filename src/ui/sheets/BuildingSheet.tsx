@@ -5,6 +5,7 @@ import { Fragment } from 'react'
 import { Pager } from '../common/Pager'
 import { useEngine } from '../context'
 import { goTo } from '../goto'
+import { tillOf } from '../goal'
 import { icon, sprite, eur } from '../format'
 import { Sheet } from '../common/Sheet'
 import { offlineMaxSeconds } from '../../game/progress'
@@ -117,6 +118,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
               <div className="grow">
                 <b>{u.name}</b>
                 <span className="muted">{num(u.values[lvl])}{u.unit}{!max && <> → <b className="up">{num(u.values[lvl + 1])}{u.unit}</b></>}</span>
+                {bs.manager && !max && u.id === tillOf(id) && <span className="small">Ton gérant le vide déjà : à garder pour la fin.</span>}
                 {max ? <span className="small">{fr(upgradeTale(id, u.id, lvl, u.costs.length) ?? '')}</span> : u.costs.length <= 5
                   ? <span className="dots">{u.costs.map((_, i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</span>
                   : <span className="lvl-bar"><PBar v={lvl / u.costs.length} /><em>{lvl}/{u.costs.length}</em></span>}
