@@ -6,7 +6,8 @@ import { eur } from './money'
 import { BUILDINGS, LOTS } from '../game/data'
 import { upgradeIcon } from './upgradeIcon'
 import { ALL_OBJECTIVES } from '../game/objectives'
-import { AT_BUILDING, AT_TAB, goalOf, nextSlot, nextUpgrade, placeFor, woeGoal } from './goal'
+import { DAILIES } from '../game/daily'
+import { AT_BUILDING, AT_TAB, dailyGoal, goalOf, nextSlot, nextUpgrade, placeFor, woeGoal } from './goal'
 import { suits } from '../game/spots'
 import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
@@ -183,5 +184,20 @@ describe('argent', () => {
     s.buildings.cafe.todayRevenue = 80
     s.buildings.snack.lastDayRevenue = 500
     expect(earners(s).map((x) => x.id)).toEqual(['cafe', 'caisse'])
+  })
+})
+
+describe('défi du jour', () => {
+  it('mène quelque part, sauf quand il se joue sur la carte', () => {
+    const s = newGame()
+    const onMap = DAILIES.filter((d) => !dailyGoal(s, d.id)).map((d) => d.id)
+    expect(onMap).toEqual(['coffres', 'histoire', 'bonjour', 'cliche', 'trouvaille', 'habitue'])
+  })
+  it('vise la piste ouverte la plus usée', () => {
+    const s = newGame()
+    const [a, b] = Object.keys(s.pistes)
+    Object.assign(s.pistes[a], { open: true, cond: 80 })
+    Object.assign(s.pistes[b], { open: true, cond: 40 })
+    expect(dailyGoal(s, 'pistes')).toEqual({ to: 'piste', id: b })
   })
 })

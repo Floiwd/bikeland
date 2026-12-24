@@ -401,3 +401,5 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 /* gemmes : un premier appui demande confirmation */
 .btn.gem.sure { background: linear-gradient(#ffd85c, #ffbf1f); color: #4a3205; } .btn.gem .buy-txt small { color: inherit; }
 .manager + .piste-card { margin-top: 8px; }
+/* panneau ouvert : la bulle passe sur la ligne météo, déjà assombrie, et laisse le titre et la croix visibles */
+:root:has(.sheet) .toast-zone { top: calc(var(--safe-t) + 56px); }
