@@ -13,6 +13,7 @@ import { BuildingLife, glowsOf, placeAt } from './scene/life'
 import { Ceremony, PODIUM_SCALE, podiumSpot, raceDay } from './scene/ceremony'
 import { Particles } from './scene/particles'
 import { ELEMENT_SCALE, anchorOf, naturalDir } from './scene/lines'
+import { Puddles } from './scene/puddles'
 import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
@@ -198,6 +199,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
   const overlay = new Graphics()
   world.addChild(overlay)
+  const puddleLayer = new Container()
+  world.addChild(puddleLayer)
   const signs = new Container()
   const slotsLayer = new Container()
   world.addChild(slotsLayer)
@@ -319,6 +322,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const shadowTex = softEllipse()
   const fx = new Particles(frames)
   const riders = new RidersLayer(engine, depth, frames, tex, shadowTex, fx)
+  const puddles = new Puddles(puddleLayer, frames, fx)
   frames.piece = new Texture({ source: tex['ico-argent'].source, defaultAnchor: { x: 0.5, y: 0.5 } })
   const juice = new Juice(fx)
   let juiceState = engine.state
@@ -698,6 +702,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     const now = performance.now() / 1000
     const wet = s.weather === 'pluie' || s.weather === 'orage'
     riders.update(dt, now, wet)
+    puddles.update(engine.paused ? 0 : dt, wet, riders)
     fx.update(dt)
     juice.update(dt)
     const z = world.scale.x
