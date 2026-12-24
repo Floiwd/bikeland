@@ -21,11 +21,13 @@ SHEETS = {
     'ile-3': ['pumptrack', 'lavage', 'camping', 'bureau', 'solaire', 'parking2'],
     'ile-4': ['piquenique', 'ebike', 'parcenfants', 'glacier', 'photo', 'airbag'],
     'ile-5': ['scene', 'musee', 'tyrolienne', 'observatoire', 'telecabine', 'navette'],
+    'ile-6': ['parking', 'chantier', 'depart', 'arrivee', 'tribune', 'podium'],
     'canyon-1': ['caisse', 'cafe', 'snack', 'hebergement', 'spa', 'resto'],
     'canyon-2': ['location', 'toilettes', 'atelier', 'boutique', 'secours', 'ecole'],
     'canyon-3': ['pumptrack', 'lavage', 'camping', 'bureau', 'solaire', 'parking2'],
     'canyon-4': ['piquenique', 'ebike', 'parcenfants', 'glacier', 'photo', 'airbag'],
     'canyon-5': ['scene', 'musee', 'tyrolienne', 'observatoire', 'telecabine', 'navette'],
+    'canyon-6': ['parking', 'chantier', 'depart', 'arrivee', 'tribune', 'podium'],
 }
 art = json.loads((ROOT / 'src/game/art.json').read_text())['sprites']
 HAZE = {'ile-4': 205}  # planche livrée avec un voile autour des bâtiments : on l'efface sous cette opacité
