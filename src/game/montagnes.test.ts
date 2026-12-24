@@ -226,4 +226,17 @@ describe('autres montagnes : tout est faisable', () => {
       expect(same / asked[a][k].length, `${k}, ${a} et ${b}`).toBeLessThan(0.3)
     }
   })
+  it('les terrains, les nuits et le Guide ne parlent ni de pré ni de forêt dans le désert', async () => {
+    const names = new Set<string>()
+    for (const world of ['alpes', 'canyon', 'ile'] as const) {
+      await load(world)
+      const { TRAITS } = await import('./spots'), { NIGHTS } = await import('./content/nights'), { NIGHTS_AGAIN } = await import('./content/nightsAgain')
+      const { newGame } = await import('./state'), { ANGLES } = await import('./content/gazette')
+      names.add(TRAITS.calme.name)
+      if (world === 'alpes') continue
+      const bad = ANGLES.find((u) => u.id === 'guide-bas')!, s = newGame(), week = {} as Parameters<typeof bad.title>[1]
+      for (const x of [TRAITS.calme.name, NIGHTS.find((n) => n.id === 'filantes')!.text, NIGHTS_AGAIN.filantes.text, bad.title(s, week), bad.lead(s, week)]) expect(x, world).not.toMatch(/\bpré\b|herbe|forêt|bûcheron/)
+    }
+    expect(names.size).toBe(3)
+  })
 })

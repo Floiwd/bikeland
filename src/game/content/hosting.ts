@@ -92,7 +92,7 @@ export const HOSTING: Record<string, Hosting> = {
   star14: { friend: 'Wassim t’a donné sa première balle de jonglage. Elle est cabossée, elle est tombée dix mille fois.', scenes: [
     { ask: 'Wassim tombe devant l’accueil, se relève et attend.', picks: ['Applaudir', 'Appeler le secours', 'Faire semblant de n’avoir rien vu'], yes: 'Merci ! Une chute sans public, ce n’est qu’une chute.', no: 'C’était le numéro d’ouverture. On le refera, avec un tambour.' },
     { ask: 'Un enfant pleure : il est tombé et n’ose plus remonter.', picks: ['Demander à Wassim de tomber avec lui', 'Dire à l’enfant que ce n’est rien', 'Ranger le petit vélo jusqu’à demain'], yes: 'À trois, on tombe ensemble. Un, deux… Tu vois ? Il rit déjà.', no: 'Ce n’est pas rien, une chute. C’est même la moitié du métier.' },
-    { ask: 'Il cherche un endroit pour répéter, loin des vélos.', picks: ['Lui prêter le pré, avec des tapis', 'Lui proposer le toit de la caisse', 'Lui montrer le milieu de la piste'], yes: 'De l’herbe, des tapis, du calme. C’est mieux que l’Olympia.', no: 'Même moi, je trouve ça imprudent. Et j’ai dormi sur un fil.' },
+    { ask: 'Il cherche un endroit pour répéter, loin des vélos.', picks: ['Lui prêter un coin d’ombre, avec des tapis', 'Lui proposer le toit de la caisse', 'Lui montrer le milieu de la piste'], yes: 'De l’ombre, des tapis, du calme. C’est mieux que l’Olympia.', no: 'Même moi, je trouve ça imprudent. Et j’ai dormi sur un fil.' },
     { ask: 'Avant de partir, il pose son vieux monocycle devant toi.', picks: ['Essayer, et tomber de bon cœur', 'Demander où est l’autre roue', 'Le mettre à la benne'], yes: 'Deux secondes ! Moi, le premier jour, j’en ai tenu une.', no: 'Il a tout entendu. Je vais devoir lui parler ce soir.' },
   ] },
 }

@@ -14,7 +14,7 @@ export const NIGHTS_AGAIN: Record<string, NightAgain> = {
   tambours: { name: 'La réponse aux tambours', text: 'Ce soir, les riders ont répondu, avec leurs pompes sur leurs cadres. Il y a eu un silence sur la plage. Puis les tambours ont repris, deux fois plus fort.' },
   feu: { name: 'Le balcon est complet', text: 'Il n’y avait pas de feu d’artifice, ce soir. Au virage du balcon, il y avait quand même du monde. « On garde la place », a expliqué quelqu’un.' },
   hibou: { name: 'Le passager a ses habitudes', text: 'Le hibou est revenu, même guidon, même silence. Le rider avait préparé un petit forfait en carton. Le hibou l’a pris dans son bec. Il est en règle.' },
-  filantes: { name: 'Le vingt-quatrième vœu', text: 'Ils étaient de nouveau dans l’herbe. Une seule étoile est passée, très lente, très longue. C’était la navette, qui les attendait, tous phares allumés.' },
+  filantes: { name: 'Le vingt-quatrième vœu', text: 'Ils étaient de nouveau par terre. Une seule étoile est passée, très lente, très longue. C’était la navette, qui les attendait, tous phares allumés.' },
   herisson: { name: 'Le hérisson fait école', text: 'Il a retraversé, au même endroit. Derrière lui, il y en avait quatre, tout petits. Vingt-six minutes. Quelqu’un a posé son gilet jaune et a fait la circulation.' },
   pleinelune: { name: 'Les ombres en retard', text: 'Pleine lune encore. En bas, ils ont attendu leurs ombres une minute, par politesse. Un enfant a juré que la sienne était arrivée en souriant.' },
   lucioles: { name: 'Le poing ouvert', text: 'L’enfant est revenue sur la passerelle et a ouvert la main. Une luciole s’y est posée, d’elle-même. « Tu vois, a-t-elle dit à son père, elle avait retenu. »' },
