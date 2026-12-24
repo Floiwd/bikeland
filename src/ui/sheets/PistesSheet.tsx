@@ -1,4 +1,5 @@
 import { NO_MONEY, refusal } from '../../game/content/refusals'
+import { elementFile } from '../../game/houseArt'
 import { BUILDINGS, LIGHT_COST, LIGHT_LEVEL, PISTES, STYLE, STYLE_NAME, elementById } from '../../game/data'
 import * as sim from '../../game/sim'
 import { useState } from 'react'
@@ -55,7 +56,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
         <>
           <div className="line">
             {st.slots.map((el, i) => el ? (
-              <button key={i} className={'line-slot ' + STYLE[el] + (combos.some((c) => c.at === i) ? ' linked' : '')} onClick={() => { haptic('light'); openSlot(e, id, i) }}><img src={`${ART}${el}.png`} alt={elementById(el).name} /></button>
+              <button key={i} className={'line-slot ' + STYLE[el] + (combos.some((c) => c.at === i) ? ' linked' : '')} onClick={() => { haptic('light'); openSlot(e, id, i) }}><img src={`${ART}${elementFile(el)}`} alt={elementById(el).name} /></button>
             ) : (
               <button key={i} className="line-slot" aria-label={`Aménager la place ${i + 1}`} onClick={() => openSlot(e, id, i)}><span>+</span></button>
             ))}

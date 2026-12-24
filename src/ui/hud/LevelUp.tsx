@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { newRank } from '../../game/content/ranks'
+import { elementFile } from '../../game/houseArt'
 import { fr } from '../content/text'
 import { useEngine } from '../context'
 import { ART, icon, sprite } from '../format'
@@ -35,7 +36,7 @@ export function LevelUp({ up }: { up: { from: number; to: number; gems: number }
         <>
           <p className="muted">Débloqué dans ton parc</p>
           <div className="unlocks">
-            {list.map((u) => <div key={u.key}><img src={u.building ? sprite(u.building) : u.element ? `${ART}${u.element}.png` : icon(u.icon!)} alt="" /><b>{u.name}</b><span>{u.kind}</span></div>)}
+            {list.map((u) => <div key={u.key}><img src={u.building ? sprite(u.building) : u.element ? `${ART}${elementFile(u.element)}` : icon(u.icon!)} alt="" /><b>{u.name}</b><span>{u.kind}</span></div>)}
           </div>
         </>
       )}

@@ -13,3 +13,5 @@ export const spriteArt = (id: string): HouseArt => {
   const def = (art.sprites as Record<string, HouseArt>)[id]
   return isLocalHouse(id) ? { ...def, ...LOCAL_HOUSES[id], file: houseFile(id) } : def
 }
+/** L'image d'un aménagement de piste : au canyon, ses bords sont secs (scripts/amenagements.py). */
+export const elementFile = (id: string) => (WORLD_ID === 'canyon' ? `amenagements/${id}-canyon.png` : `${id}.png`)
