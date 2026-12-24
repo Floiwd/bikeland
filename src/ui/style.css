@@ -403,3 +403,6 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 .manager + .piste-card { margin-top: 8px; }
 /* panneau ouvert : la bulle passe sur la ligne météo, déjà assombrie, et laisse le titre et la croix visibles */
 :root:has(.sheet) .toast-zone { top: calc(var(--safe-t) + 56px); }
+.pill-row { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.pill-alert.undo { background: #3d4a3a; }
+@media (max-width: 350px) { .pill-row .next img { display: none; } .pill-row .next { padding-left: 12px; } }

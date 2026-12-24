@@ -717,12 +717,14 @@ export class Engine {
 
   /** dernier combo réalisé, affiché en grand */
   /** dernier élément posé, pour proposer la place suivante */
-  placed: { pisteId: string; slot: number; at: number } | null = null
+  placed: { pisteId: string; slot: number; at: number; undo?: sim.Undo } | null = null
   combo: { names: string[]; gain: number; id: number } | null = null
   buyElement(pisteId: string, slot: number, elementId: string) {
     const key = (c: sim.ComboHit) => c.name + ':' + (c.at ?? '')
     const before = new Set(sim.pisteCombos(this.state, pisteId).map(key))
     const funBefore = sim.pisteFun(this.state, pisteId)
+    const st = this.state.pistes[pisteId]
+    const undo = { el: elementId, prev: st.slots[slot], lv: st.lv[slot] ?? 0 }
     const ok = this.apply(sim.buyElement(this.state, pisteId, slot, elementId), gesture(elementGesture(elementId)))
     if (ok) {
       const fresh = sim.pisteCombos(this.state, pisteId).filter((c) => !before.has(key(c)))
@@ -731,9 +733,25 @@ export class Engine {
         haptic('heavy')
         sfx('combo')
       }
-      this.placed = { pisteId, slot, at: Date.now() }
+      this.placed = { pisteId, slot, at: Date.now(), undo }
       this.select(null)
     }
+  }
+  /** Un doigt a glissé sur la mauvaise carte : la dernière pose s'annule, tant qu'aucune récompense n'a été prise depuis. */
+  undoPlaced() {
+    const p = this.placed
+    if (!p?.undo) return
+    const back = sim.undoElement(this.state, p.pisteId, p.slot, p.undo)
+    this.placed = null
+    if (back) {
+      // le défi « travaux » ne doit pas rester réussi grâce à un élément repris
+      const d = this.state.daily
+      if (d?.id === 'travaux' && !d.claimed) d.done = false
+      this.combo = null
+      this.structVersion++
+      haptic('light'); this.showToast(`Pose annulée, ${back.toLocaleString('fr-FR')} € rendus`); this.save()
+    }
+    this.notify()
   }
   unlockPiste(id: string) {
     const ok = this.apply(sim.unlockPiste(this.state, id), 'Nouvelle piste ouverte !')
@@ -812,11 +830,11 @@ export class Engine {
     if (gems) { haptic('success'); sfx('coin'); this.showToast(`${done} +${gems} gemmes`); this.notify(); this.save() }
   }
   claimDaily() {
-    if (claimDaily(this.state)) { haptic('success'); this.showToast(gesture('defi')); this.save() }
+    if (claimDaily(this.state)) { this.keepPlaced(); haptic('success'); this.showToast(gesture('defi')); this.save() }
     this.notify()
   }
   claim(id: string) {
-    if (claim(this.state, id)) { this.showToast(BRAVOS[id] ?? 'Récompense obtenue !'); this.save() }
+    if (claim(this.state, id)) { this.keepPlaced(); this.showToast(BRAVOS[id] ?? 'Récompense obtenue !'); this.save() }
     this.notify()
   }
   claimAll() {
@@ -828,8 +846,10 @@ export class Engine {
     const r = claimAllTrophies(this.state)
     this.taken(r.n, `${r.n} paliers : +${r.gems} gemmes et +${r.n} % de recettes`)
   }
+  /** Une récompense est prise : la dernière pose devient définitive. */
+  private keepPlaced() { if (this.placed) this.placed = { ...this.placed, undo: undefined } }
   private taken(n: number, text: string) {
-    if (n) { haptic('success'); sfx('coin'); this.showToast(text); this.save() }
+    if (n) { this.keepPlaced(); haptic('success'); sfx('coin'); this.showToast(text); this.save() }
     this.notify()
   }
   /** Répond à la décision en attente et renvoie ce qui s'est passé. */

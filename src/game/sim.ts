@@ -318,6 +318,19 @@ export function buyElement(s: GameState, pisteId: string, slot: number, elementI
   return { ok: true }
 }
 
+/** Ce qu'il y avait à cette place avant une pose, pour pouvoir revenir en arrière. */
+export interface Undo { el: string; prev: string | null; lv: number }
+/** Annule une pose : l'élément d'avant revient avec son renfort, et le prix est rendu. Rien si la place a changé depuis. */
+export function undoElement(s: GameState, pisteId: string, slot: number, u: Undo): number {
+  const st = s.pistes[pisteId]
+  if (st?.slots[slot] !== u.el || st.lv[slot]) return 0
+  const { cost } = elementById(u.el)
+  st.slots[slot] = u.prev
+  st.lv[slot] = u.lv
+  s.money += cost
+  return cost
+}
+
 /** Renforce un élément posé : plus de fun, sans changer les combos. */
 export function upgradeElement(s: GameState, pisteId: string, slot: number): Result {
   const st = s.pistes[pisteId]
