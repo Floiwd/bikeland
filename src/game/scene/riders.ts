@@ -1,6 +1,6 @@
 // Riders animés : poses selon la direction et le terrain, sauts, chutes, marche à pied, émotions.
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { PISTES, pathLength, pointAt, type BuildingId } from '../data'
+import { LIFTS, PISTES, ROAD, pathLength, pointAt, type BuildingId } from '../data'
 import type { Engine } from '../engine'
 import type { Rider } from '../state'
 import { CRASH_TIME, isBuilt } from '../sim'
@@ -286,17 +286,38 @@ export class RidersLayer {
     for (const id of this.seats.keys()) if (!seen.has(id)) this.seats.delete(id)
     for (const [id, v] of this.views) {
       if (seen.has(id)) continue
-      v.c.visible = false
       this.views.delete(id)
       this.dropHelper(id)
-      this.free.push(v)
+      const to = v.phase === 'queueNavette' ? 'van' : v.phase === 'queueLift' ? 'lift' : null
+      if (to && this.boarding.length < 40) this.boarding.push({ v, to, wait: this.boarding.length * 0.07, t: 0, x: v.x, y: v.y })
+      else this.release(v)
     }
+    this.board(dt)
     for (const id of this.helpers.keys()) {
       const h = this.helpers.get(id)!
       h.alpha -= dt * 1.5
       if (h.alpha <= 0) this.dropHelper(id)
     }
     this.updateEmotes(dt)
+  }
+
+  private boarding: { v: View; to: 'van' | 'lift'; wait: number; t: number; x: number; y: number }[] = []
+  private release(v: View) { v.c.visible = false; this.free.push(v) }
+  /** Embarquement : chacun à son tour, on roule jusqu'à la navette ou au siège avant de disparaître. */
+  private board(dt: number) {
+    for (let i = this.boarding.length - 1; i >= 0; i--) {
+      const b = this.boarding[i], v = b.v
+      if ((b.wait -= dt) > 0) continue
+      b.t += dt / 0.45
+      if (b.t >= 1) { this.boarding.splice(i, 1); this.release(v); continue }
+      const to = b.to === 'van' ? pointAt(ROAD, this.engine.state.navette.dist) : LIFTS.telesiege.bottom, k = ease(b.t)
+      v.x = b.x + (to.x - b.x) * k; v.y = b.y + (to.y - b.y) * k
+      v.c.position.set(v.x, v.y - Math.sin(b.t * Math.PI) * 4)
+      v.c.zIndex = v.y
+      v.c.alpha = v.alpha * Math.min(1, (1 - b.t) * 3)
+      this.setPose(v, Math.floor(b.t * 6) % 2 ? 'roule1' : 'roule2')
+      v.body.scale.set((to.x > b.x ? -1 : 1) * SCALE, SCALE)
+    }
   }
 
   /** Bulle au-dessus d'un coureur de la finale. */
@@ -366,8 +387,14 @@ export class RidersLayer {
     }
     v.side += (Math.max(-7, Math.min(7, want)) - v.side) * Math.min(1, dt * 4)
     const lat = (grid ? r.lane * 2.2 : Math.max(-8, Math.min(8, r.lane * 0.7 + v.side))) * edge * (1 - (on?.on ?? 0))
-    const p = pointAt(r.path, at), t = tangent(r.path, at)
-    const x = p.x - t.y * lat + (on?.ox ?? 0), y = p.y + t.x * lat + (on?.oy ?? 0)
+    const p = pointAt(r.path, at), t = tangent(r.path, Math.max(0, at))
+    let x = p.x - t.y * lat + (on?.ox ?? 0), y = p.y + t.x * lat + (on?.oy ?? 0)
+    if (v.d < 30 && !grid) {
+      // en haut, chacun attend son tour un peu en retrait au lieu de s'empiler sur la ligne
+      const back = Math.max(0, -v.d) * 0.7, wide = (hash(r.id * 3 + r.runsLeft) - 0.5) * 56 * ease(Math.min(1, (30 - v.d) / 50))
+      x -= t.x * back + t.y * wide
+      y -= t.y * back * 0.6 - t.x * wide * 0.6
+    }
     if (first) { v.ex = v.x - x; v.ey = v.y - y; v.path = r.path; v.piste = id }
     const fade = Math.exp(-dt * 8)
     v.ex *= fade; v.ey *= fade
@@ -404,6 +431,12 @@ export class RidersLayer {
         if (Math.random() < dt * 14) this.fx.emit(wet ? 'boue' : 'poussiere3', v.x + v.dir * 5, v.y, { vx: v.dir * 14, vy: -9, size: 0.8 })
       }
     }
+    // en bas, les plus à l'aise s'arrêtent d'un grand dérapage
+    if (!line && r.kind === 'confirme' && r.id > 0 && r.pathLen - v.d < 24 && hash(r.id + r.runsLeft * 5) < 0.6) {
+      pose = 'penche'
+      tilt = 0
+      if (Math.random() < dt * 30) this.fx.emit(wet ? 'boue' : 'poussiere2', v.x + v.dir * 7, v.y, { vx: v.dir * 20, vy: -10, size: 0.8 })
+    }
     const air = go.fly >= 0 && go.fly < 1
     if (line?.type === 'jump') {
       if (d > line.up - 11 && d < line.up - 3) pose = 'bas' // on comprime avant de pousser
@@ -437,7 +470,7 @@ export class RidersLayer {
     v.air = air
     if (!air && !h) {
       h = Math.abs(Math.sin(now * 13 + r.id)) * 0.7 // petites irrégularités du chemin
-      if (speed > 40) {
+      if (speed > 40 && v.d > 0) {
         v.dust += dt60(speed)
         if (v.dust > 1) {
           v.dust = 0

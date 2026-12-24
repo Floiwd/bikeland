@@ -1019,7 +1019,7 @@ export function tick(s: GameState, dt: number) {
         r.speed = r.cur = upgradeValue(s, id, 'vitesse') * 0.6
       }
     }
-    layoutQueue(q, byId, { x: L.bottom.x + 10, y: L.bottom.y + 18 }, { x: 6, y: 7 }, 18)
+    layoutQueue(q, byId, { x: L.bottom.x + 10, y: L.bottom.y + 18 }, { x: 11, y: 8 }, 7, { x: -20, y: 8 })
   }
 
   // --- navette ---
@@ -1060,7 +1060,7 @@ export function tick(s: GameState, dt: number) {
     const r = byId.get(id)
     if (r) { const p = pointAt(ROAD, nav.dist); r.x = p.x; r.y = p.y }
   }
-  layoutQueue(s.navetteQueue, byId, SPOTS.navetteBoard, { x: -6, y: 9 }, 22)
+  layoutQueue(s.navetteQueue, byId, SPOTS.navetteBoard, { x: -12, y: 9 }, 7, { x: 24, y: 8 })
 
   s.riders = s.riders.filter((r) => r.phase !== 'gone')
   if (s.time >= closeMin(s)) endDay(s)
