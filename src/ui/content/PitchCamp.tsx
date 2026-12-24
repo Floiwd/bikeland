@@ -48,7 +48,7 @@ export function CampCall({ engine: e }: { engine: Engine }) {
     <Modal key="pre" label="Monter le camp" className="story camp" onClose={close}>
       <h2>Monter le camp</h2>
       <p>{fr('Une tente à côté de chaque lanterne, jamais en diagonale. Deux tentes ne se touchent pas, même par un coin. Les nombres comptent les tentes.')}</p>
-      <div className="camp-grid" style={{ gridTemplateColumns: `repeat(${camp.size}, 1fr) 26px` }} role="group" aria-label="Le pré">
+      <div className="camp-grid" style={{ gridTemplateColumns: `repeat(${camp.size}, 1fr) 26px` }} role="group" aria-label="Le terrain">
         {line.map((r) => [
           ...line.map((c) => {
             const i = r * camp.size + c, lamp = camp.lamps.includes(i), tent = tents.includes(i), no = bare.includes(i)
@@ -71,7 +71,7 @@ export function CampCall({ engine: e }: { engine: Engine }) {
   return (
     <div className="shaper-idea">
       <p><b>Monter le camp</b>{done > 0 && <span className="muted"> · {done} couplet{done > 1 ? 's' : ''}</span>}<br />
-        {fr(wait ? `${WHO} cherche ses sardines. Prochain camp ${inDays(wait)}.` : `Des campeurs arrivent, et le pré est vide. Aide ${WHO} : ${CAMP_GEMS} gemmes.`)}</p>
+        {fr(wait ? `${WHO} cherche ses sardines. Prochain camp ${inDays(wait)}.` : `Des campeurs arrivent, et le terrain est vide. Aide ${WHO} : ${CAMP_GEMS} gemmes.`)}</p>
       {!wait && <button className="btn gold" onClick={() => { haptic('light'); setOpen(true) }}>Planter</button>}
       {box && createPortal(box, document.querySelector('.app') ?? document.body)}
     </div>
