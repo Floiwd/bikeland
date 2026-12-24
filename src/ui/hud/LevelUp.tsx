@@ -7,10 +7,16 @@ import { ART, icon, sprite } from '../format'
 import { Modal } from '../common/Modal'
 import { haptic } from '../haptics'
 import { BUILDINGS } from '../../game/data'
-import { placeFor } from '../goal'
+import { placeFor, unlockGoal } from '../goal'
 import { goTo } from '../goto'
-import { openPanel } from '../panels'
-import { unlocksBetween } from '../unlocks'
+import { unlocksBetween, type Unlock } from '../unlocks'
+
+function Tile({ u }: { u: Unlock }) {
+  const e = useEngine()
+  const goal = unlockGoal(e.state, u)
+  const inside = <><img src={u.building ? sprite(u.building) : u.element ? `${ART}${elementFile(u.element)}` : icon(u.icon!)} alt="" /><b>{u.name}</b><span>{u.kind}</span></>
+  return goal ? <button onClick={() => { haptic('light'); e.dismissLevelUp(); goTo(e, goal) }}>{inside}<em>Voir</em></button> : <div>{inside}</div>
+}
 
 export function LevelUp({ up }: { up: { from: number; to: number; gems: number } }) {
   const e = useEngine()
@@ -30,19 +36,18 @@ export function LevelUp({ up }: { up: { from: number; to: number; gems: number }
     <Modal label={`Niveau ${up.to} atteint`} className="level-up" onClose={close}>
       <div className="big-medal">{up.to}</div>
       <h2>Niveau {up.to} !</h2>
-      {rank && <p className="rank"><b>{rank.name}</b>{fr(rank.word)}</p>}
+      {rank && <p className="rank"><b>{rank.name}</b><span>{fr(rank.word)}</span></p>}
       <span className="gain"><img src={icon('gemme')} alt="" />+{up.gems} gemmes</span>
       {list.length > 0 && (
         <>
           <p className="muted">Débloqué dans ton parc</p>
           <div className="unlocks">
-            {list.map((u) => <div key={u.key}><img src={u.building ? sprite(u.building) : u.element ? `${ART}${elementFile(u.element)}` : icon(u.icon!)} alt="" /><b>{u.name}</b><span>{u.kind}</span></div>)}
+            {list.map((u) => <Tile key={u.key} u={u} />)}
           </div>
         </>
       )}
       <button className="btn gold wide" onClick={close}>Continuer</button>
-      {only ? <button className="btn ghost wide" onClick={() => { close(); goTo(e, placeFor(e.state, only)) }}>Construire : {BUILDINGS[only].name}</button>
-        : list.some((u) => u.building || u.key === 'lots') && <button className="btn ghost wide" onClick={() => { close(); openPanel('construire') }}>Construire</button>}
+      {only && <button className="btn ghost wide" onClick={() => { close(); goTo(e, placeFor(e.state, only)) }}>Construire : {BUILDINGS[only].name}</button>}
     </Modal>
   )
 }

@@ -15,7 +15,7 @@ export function openSlot(e: Engine, id: string, i: number) {
 
 export function goTo(e: Engine, g: Goal) {
   if (g.to === 'panel') return openPanel(g.panel)
-  if (g.to === 'gestion') return openPanel('gestion', g.tab)
+  if (g.to === 'gestion') return openPanel('gestion', g.tab, g.at)
   closePanel()
   if (g.to === 'slot') return openSlot(e, g.pisteId, g.slot)
   if (g.to === 'piste') {

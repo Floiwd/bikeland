@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BUILDINGS, CONSTRUCTIBLES, LOTS, type BuildingId } from '../../game/data'
 import * as sim from '../../game/sim'
 import { houseFile } from '../../game/houseArt'
@@ -13,6 +13,7 @@ import { Sheet } from '../common/Sheet'
 import { Buy } from '../common/Buy'
 import { missingNeeds } from '../flow'
 import { nextStep } from '../goal'
+import { usePanel } from '../panels'
 import { suits, TRAITS, traitOf } from '../../game/spots'
 import { Gain, TraitLine } from './Spot'
 import { PBar } from '../common/PBar'
@@ -121,6 +122,9 @@ export function ConstruireSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const lvl = sim.parkLevel(s)
+  const { at } = usePanel()
+  const mine = useRef<HTMLElement>(null)
+  useEffect(() => { if (at === 'batiments') mine.current?.scrollIntoView({ block: 'start' }) }, [at])
   const rows: Row[] = LOTS.filter((l) => !l.initial).map((l, i) => ({ l, name: placeOf(l.id)?.name ?? `Terrain ${i + 1}` }))
   const st = (r: Row) => s.lots[r.l.id]
   // la caisse, la navette et les remontées sont là dès le départ : elles s'améliorent aussi d'ici
@@ -140,7 +144,7 @@ export function ConstruireSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Construire" sub="Achète un terrain, bâtis dessus, améliore tes bâtiments." img={icon('construire')} onClose={onClose}>
       {groups.filter((g) => g.rows.length > 0).map((g) => (
-        <section key={g.title}>
+        <section key={g.title} ref={g.title === 'Tes bâtiments' ? mine : undefined}>
           <h3 className="section">{g.title}</h3>
           <ul className="rows">
             {g.rows.map((r) => {

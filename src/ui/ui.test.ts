@@ -7,7 +7,7 @@ import { BUILDINGS, LOTS } from '../game/data'
 import { upgradeIcon } from './upgradeIcon'
 import { ALL_OBJECTIVES } from '../game/objectives'
 import { DAILIES } from '../game/daily'
-import { AT_BUILDING, AT_TAB, dailyGoal, goalOf, nextSlot, nextStep, nextUpgrade, placeFor, woeGoal } from './goal'
+import { AT_BUILDING, AT_TAB, dailyGoal, goalOf, nextSlot, nextStep, nextUpgrade, placeFor, RECAP_GOAL, unlockGoal, withinReach, woeGoal } from './goal'
 import { suits } from '../game/spots'
 import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
@@ -156,6 +156,26 @@ describe('aller à un objectif', () => {
     expect(nextStep(g, 'caisse')?.upgrade).toBe('coffre')
     for (const u of upgrades) g.buildings.caisse.levels[u.id] = u.costs.length
     expect(nextStep(g, 'caisse')).toBeNull()
+  })
+  it('mène à un endroit réel pour chaque nouveauté de niveau, sauf le nouveau parc', () => {
+    const g = newGame()
+    g.xp = 1e9
+    const all = unlocksBetween(1, 99)
+    expect(all.length).toBeGreaterThan(20)
+    for (const u of all) {
+      const to = unlockGoal(g, u)
+      if (u.key === 'parc') { expect(to).toBeNull(); continue }
+      expect(to, u.key).toBeTruthy()
+      if (to!.to === 'slot') expect(g.pistes[to!.pisteId].slots[to!.slot]).toBeNull()
+    }
+    expect(RECAP_GOAL.course).toMatchObject({ tab: 'courses' })
+  })
+  it('compte les bâtiments dont la suite est payable', () => {
+    const g = newGame()
+    g.money = 0
+    expect(withinReach(g)).toBe(0)
+    g.money = 1e7
+    expect(withinReach(g)).toBeGreaterThan(0)
   })
   it('règle chaque reproche du bilan, sauf la météo et un bâtiment encore verrouillé', () => {
     const g = newGame()

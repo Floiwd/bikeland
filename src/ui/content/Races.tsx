@@ -37,7 +37,7 @@ export function Races({ engine: e }: { engine: Engine }) {
   const [choosing, setChoosing] = useState(false)
   if (lvl < COMPET_LEVEL) return (
     <>
-      <h3 className="section">Compétitions</h3>
+      <h3 className="section" data-at="courses">Compétitions</h3>
       <p className="muted"><img className="inline" src={icon('cadenas')} alt="" /> Se débloque au niveau {COMPET_LEVEL}.</p>
     </>
   )
@@ -54,7 +54,7 @@ export function Races({ engine: e }: { engine: Engine }) {
   const board = recordBoard(s)
   return (
     <>
-      <h3 className="section">Compétitions</h3>
+      <h3 className="section" data-at="courses">Compétitions</h3>
       {c ? (<>
         <div className="compet-card on">
           <b>{formatOf(c.format).name}, {COMPET_TIERS[c.tier].name.toLowerCase()}, sur {PISTES.find((p) => p.id === c.pisteId)?.name}</b>

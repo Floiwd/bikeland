@@ -1,5 +1,6 @@
 // Onglet « Vie » : tout ce qui se raconte au parc, à part des chiffres du bilan.
 import { Fragment, useState } from 'react'
+import { usePanel } from '../panels'
 import { useEngine } from '../context'
 import { contentImg } from '../content/img'
 import { haptic } from '../haptics'
@@ -57,6 +58,7 @@ export function ViePane() {
   const s = e.state
   const c = s.content
   // ce qui attend un geste aujourd'hui passe devant ; l'ordre ne bouge plus tant que l'onglet reste ouvert
+  const { at } = usePanel()
   const [{ due, rest }] = useState(() => {
     const todo = { star: !!hosting(s)?.scene, enquete: !!openCase(s), fete: (preparing(s) && !programReady(s)) || freshParty(s)?.day === s.totalDays, guide: inspection(s) && !unmasked(s), chien: hasDog(s) && !caredToday(s), eleve: lessonWaiting(s) || claimWaiting(s), tresor: !!riddle(s), animal: !!sighting(s), duel: true, record: !!attempt(s), voyage: readyToGo(s) }
     const all = ['fete', 'guide', 'star', 'enquete', 'eleve', 'chien', 'tresor', 'animal', 'duel', 'voyage', 'record'] as const
@@ -64,7 +66,7 @@ export function ViePane() {
   })
   // une invitation à rendre visite remonte la section, le temps de cette ouverture
   const [asked] = useState(() => formerParks(s).some((p) => invited(s, p)))
-  const [part, setPart] = useState<Part>('faire')
+  const [part, setPart] = useState<Part>(() => (rest.some((k) => k === at) ? 'parc' : 'faire')) // venu d'un raccourci : la rubrique où se trouve la carte visée
   const nothingToRead = !c.gazette.length && !c.guestbook.length && !c.journal.length && !c.yearbook.length
   const empty = !hasDog(s) && parkLevel(s) < FAUNA_LEVEL && !currentPupil(s) && !lessonsDone(s) && !preparing(s) && !freshParty(s) && !hasMap(s) && !duel(s) && !hosting(s) && !openCase(s) && !casesClosed(s) && !featsOpen(s) && !tripsOpen(s) && nothingToRead
   const cards = { star: <Hosting engine={e} />, enquete: <Mystery engine={e} />, fete: <Party engine={e} />, duel: <Duel engine={e} />, chien: <Dog engine={e} />, tresor: <Treasure engine={e} />, animal: <Sighting s={s} />, guide: <Guide s={s} />, eleve: <><Pupils engine={e} /><Monitors engine={e} /></>, record: <Feats engine={e} />, voyage: <Trips engine={e} /> }
@@ -90,7 +92,7 @@ export function ViePane() {
           <Rounds engine={e} />
           <Games engine={e} />
           {asked && <FormerParks engine={e} />}
-          {due.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
+          {due.map((k) => <Fragment key={k}><i data-at={k} />{cards[k]}</Fragment>)}
           <Outings engine={e} />
           <Puzzles engine={e} />
           <FreewheelCall engine={e} />
@@ -99,7 +101,7 @@ export function ViePane() {
       {empty && blank}
       {show('parc') && (
         <>
-          {rest.map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
+          {rest.map((k) => <Fragment key={k}><i data-at={k} />{cards[k]}</Fragment>)}
           <Capsule engine={e} />
           <Crew engine={e} />
           {!asked && <FormerParks engine={e} />}

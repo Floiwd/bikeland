@@ -201,7 +201,7 @@ export function Bookings() {
   const hour = (h: number) => `${Math.floor(h)} h${h % 1 ? ' 30' : ''}`
   return (
     <>
-      <h3 className="section">Réservations de groupes</h3>
+      <h3 className="section" data-at="groupes">Réservations de groupes</h3>
       {s.bookings.offers.length > 0 && <p className="muted small">{bookingMax(s)} groupes par jour au maximum. Un groupe content verse une prime ; un groupe déçu coûte 3 points de réputation. Ta satisfaction actuelle : <b>{Math.round(s.reputation)} %</b>.</p>}
       {[...today, ...next].map((b) => (
         <p key={b.id} className="event-box with-scene calm"><img className="group-pic" src={contentImg(letterImg(b.type))} alt="" /><span><b>{groupDef(b).name}</b> · {b.size} personnes, {b.day === s.totalDays ? (b.arrived ? 'au parc' : `aujourd’hui à ${hour(groupDef(b).hour)}`) : `demain à ${hour(groupDef(b).hour)}`} · {b.minSat} % attendus</span></p>
