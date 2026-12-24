@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { elementGlance } from '../../game/content/glances'
+import { elementFile } from '../../game/houseArt'
 import { extraFun, workName } from '../../game/content/reinforce'
 import { PISTES, STYLE, STYLE_NAME, elementById, pathLength, pointAt } from '../../game/data'
 import { ELEMENT_MAX, elementUpCost } from '../../game/progress'
@@ -32,7 +33,7 @@ export function ElementSheet({ pisteId, slot }: { pisteId: string; slot: number 
     e.focusOn(p.x, p.y)
   }, [slot])
   return (
-    <Sheet title={el.name} sub={`${def.name} · place ${slot + 1} sur ${st.slots.length}`} img={`${ART}${id}.png`} onClose={() => e.select(null)}>
+    <Sheet title={el.name} sub={`${def.name} · place ${slot + 1} sur ${st.slots.length}`} img={`${ART}${elementFile(id)}`} onClose={() => e.select(null)}>
       <Pager ids={placed} value={String(slot)} name={(i) => elementById(st.slots[+i]!).name} onChange={(i) => e.select({ type: 'slot', pisteId, slot: +i, sx: window.innerWidth / 2, sy: window.innerHeight * 0.42 })}>
       <div className="combos">
         <span className={'style-chip ' + STYLE[id]}>{STYLE_NAME[STYLE[id]]}</span>

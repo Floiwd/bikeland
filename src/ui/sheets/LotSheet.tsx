@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BUILDINGS, CONSTRUCTIBLES, LOTS, type BuildingId } from '../../game/data'
 import * as sim from '../../game/sim'
+import { houseFile } from '../../game/houseArt'
 import { placeOf, worksiteLine } from '../../game/content/places'
 import { pitchOf } from '../../game/content/pitches'
 import { contentImg } from '../content/img'
@@ -29,7 +30,7 @@ export function LotSheet({ id, want }: { id: string; want?: BuildingId }) {
     const total = b.build?.time ?? 1
     const gems = sim.rushCost(s, id)
     return (
-      <Sheet title={`Chantier : ${b.name}`} sub={`Encore ${Math.ceil(st.buildLeft)} s`} img={`${ART}chantier.png`} onClose={() => e.select(null)}>
+      <Sheet title={`Chantier : ${b.name}`} sub={`Encore ${Math.ceil(st.buildLeft)} s`} img={`${ART}${houseFile('chantier')}`} onClose={() => e.select(null)}>
         <PBar v={1 - st.buildLeft / total} />
         <p className="seen-here">{fr(worksiteLine(id, s.totalDays))}</p>
         <Buy wide gems cost={gems} label="Terminer maintenant" onBuy={() => e.rushBuild(id)} />
@@ -125,7 +126,7 @@ export function ConstruireSheet({ onClose }: { onClose: () => void }) {
               return (
                 <li key={r.l.id} className={later ? 'later' : ''}>
                   <button className="row-btn" onClick={() => go(r)}>
-                    <img src={b ? (st(r).buildLeft > 0 ? `${ART}chantier.png` : sprite(b)) : `${ART}panneau.png`} alt="" />
+                    <img src={b ? (st(r).buildLeft > 0 ? `${ART}${houseFile('chantier')}` : sprite(b)) : `${ART}panneau.png`} alt="" />
                     <span className="grow"><b>{b ? BUILDINGS[b].name : r.name}</b><span className="muted">{g.sub(r)}</span>{!b && !later && traitOf(r.l.id) && <span className="trait-name">{TRAITS[traitOf(r.l.id)!].name}</span>}</span>
                     {g.tag?.(r) && <em className="go">{g.tag(r)}</em>}
                     {later && <img className="lock" src={icon('cadenas')} alt="" />}

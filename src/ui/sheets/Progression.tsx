@@ -2,6 +2,7 @@
 import { fr } from '../content/text'
 import { useState } from 'react'
 import { BUILDINGS, elementById, levelOf, type BuildingId } from '../../game/data'
+import { elementFile } from '../../game/houseArt'
 import {
   GEM_PERKS, gemPerk, ELEMENT_MAX, MANAGER_BONUS, MANAGER_MAX, PRESTIGE_LEVEL, TALENTS, TROPHIES, TROPHY_BONUS, canPrestige, elementUpCost, managerCost,
   prestigeStars, talent, trophyCount, trophyGems, trophyReady, trophyTier,
@@ -73,7 +74,7 @@ export function PisteElements({ id }: { id: string }) {
           const cost = elementUpCost(el, lv)
           return (
             <li key={i}>
-              <img src={`${ART}${el}.png`} alt="" />
+              <img src={`${ART}${elementFile(el)}`} alt="" />
               <div className="grow">
                 <b>{elementById(el).name}</b>
                 <span className="muted">Renfort {lv}/{ELEMENT_MAX}{lv > 0 && fr(` · ${workName(el, lv)}`)}</span>

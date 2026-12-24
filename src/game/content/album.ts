@@ -27,6 +27,7 @@ import { COMBO_LINES } from './comboLines'
 import type { ContractKind } from '../contracts'
 import { dealsWith, PARTNERS, partnerImg } from './partners'
 import { elementById, BUILDINGS, COMBOS, CONSTRUCTIBLES, ELEMENTS, EVENTS, MONTHS, PISTES, WORLD_ID, type BuildingId, type Weather, type WorldId } from '../data'
+import { elementFile } from '../houseArt'
 import { STARS } from '../events'
 import type { GameState } from '../state'
 import { isBuilt, pisteCombos } from '../sim'
@@ -350,7 +351,7 @@ export const ALBUM: AlbumPage[] = [
   },
   {
     id: 'elements', name: 'Éléments de piste', found: (s, k) => noted(s, k),
-    items: elements.map((e) => ({ key: 'el-' + e.id, name: e.name, img: e.id, hint: e.parkLevel ? `Niveau ${e.parkLevel}` : 'À poser sur une piste', back: ELEMENT_LORE[e.id] })),
+    items: elements.map((e) => ({ key: 'el-' + e.id, name: e.name, img: elementFile(e.id).slice(0, -4), hint: e.parkLevel ? `Niveau ${e.parkLevel}` : 'À poser sur une piste', back: ELEMENT_LORE[e.id] })),
   },
   {
     id: 'batiments', name: 'Bâtiments', found: (s, k) => noted(s, k),

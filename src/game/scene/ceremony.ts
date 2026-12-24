@@ -1,14 +1,19 @@
 // Remise des prix : après la course, les trois premiers montent sur le podium jusqu'à la fermeture.
 import { Container, Sprite } from 'pixi.js'
 import { sfx } from '../../ui/audio'
-import { PISTES, pathLength, pointAt } from '../data'
+import { PISTES, WORLD_ID, pathLength, pointAt, type WorldId } from '../data'
 import type { GameState } from '../state'
 import type { Frames } from './atlas'
 import type { Particles } from './particles'
 
 export const PODIUM_SCALE = 0.5
 /** dessus des marches, en pixels de l'image du podium, depuis son point au sol : 1er, 2e, 3e */
-const STEPS = [[-8, -27], [-37, -24], [16, -13]]
+const STEPS_OF: Record<WorldId, [number, number][]> = {
+  alpes: [[-8, -27], [-37, -24], [16, -13]],
+  canyon: [[-5, -19], [-34, -17], [20, -5]],
+  ile: [[-6, -26], [-44, -24], [25, -9]],
+}
+const STEPS = STEPS_OF[WORLD_ID]
 const PARTY = 14 // secondes de confettis
 
 /** Jour de course, avant comme après l'arrivée. */

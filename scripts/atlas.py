@@ -109,6 +109,12 @@ for name, up, down, rng in [('rider1', 0, 4, []), ('rider2', 1, 5, []), ('rider3
         im = attente[i]
         frames[f'{name}-{pose}'] = (trim(recolor(im, rng) if rng else im, 0.38), 0.5, 0.97 if pose == 'attend' else 0.88)
 frames['cameraman'] = (trim(attente[11], 0.38), 0.55, 0.97)
+# parapluies (ancre : bas du manche) et flaques
+pluie = cells('pluie', ys=(0, 325, 640, 960))
+for i in range(8):
+    frames[f'parapluie{i + 1}'] = (trim(pluie[i], 0.36), 0.5, 1)
+for i in range(4):
+    frames[f'flaque{i + 1}'] = (trim(pluie[8 + i], 0.5), 0.5, 0.5)
 # Papi Roger au micro : quatre colonnes
 roger = Image.open(SRC / 'roger.png').convert('RGBA')
 for i in range(4):

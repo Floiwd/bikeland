@@ -2,10 +2,10 @@
 import { parkingGlance } from './content/glances'
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
-import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
-import { loadTextures } from './assets'
+import { BG_FILE, BUILDINGS, ELEMENTS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_ID, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
+import { loadImage, loadTextures } from './assets'
 import { nearest, type TouchTarget } from './touch'
-import { spriteArt } from './houseArt'
+import { elementFile, isLocalHouse, spriteArt } from './houseArt'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
 import { SOIL } from './scene/soil'
@@ -13,6 +13,7 @@ import { BuildingLife, glowsOf, placeAt } from './scene/life'
 import { Ceremony, PODIUM_SCALE, podiumSpot, raceDay } from './scene/ceremony'
 import { Particles } from './scene/particles'
 import { ELEMENT_SCALE, anchorOf, naturalDir } from './scene/lines'
+import { Puddles } from './scene/puddles'
 import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
@@ -76,19 +77,23 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   // remplacés par l'atlas animé
   const SKIP = /^((rider|pro|star)\d|minibus|siege|virage|bosses|passerelle|table|stepdown|rockgarden|drop|wallride|gap|northshore)$/
   const base = import.meta.env.BASE_URL + 'art/'
+  const DRY = WORLD_ID === 'canyon' ? ELEMENTS.map((el) => el.id) : [] // aménagements aux bords secs
   const files: Record<string, string> = { background: base + BG_FILE }
   for (const k of Object.keys(art.sprites)) if (!SKIP.test(k)) files[k] = base + spriteArt(k).file
-  files.solaire = base + 'solaire-mat.png' // les pales tournent à part
+  files.solaire = base + (isLocalHouse('solaire') ? `batiments/solaire-mat-${WORLD_ID}.png` : 'solaire-mat.png') // les pales tournent à part
   for (const [id, f] of Object.entries(FRICHES)) files['friche-' + id] = base + f.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
   for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent', 'ico-trophee-or']) files[k] = `${base}ui/${k}.png`
   // la barre de chargement compte aussi l'atlas des animations, sinon elle finit avant lui
   let texPart = 0, atlasPart = 0
   const progress = () => onProgress?.(texPart * 0.7 + atlasPart * 0.3)
-  const [tex, frames] = await Promise.all([
+  const [tex, frames, dry] = await Promise.all([
     loadTextures(files, ['background'], (p) => { texPart = p; progress() }),
     loadAtlas(base, (p) => { atlasPart = p; progress() }),
+    Promise.all(DRY.map((id) => loadImage(base + elementFile(id), { autoGenerateMipmaps: true }).catch(() => null))),
   ])
+  // une image manquante laisse celle de l'atlas ; mipmaps, comme l'atlas : net quand on dézoome
+  dry.forEach((t, i) => { const key = 'el-' + DRY[i]; if (t) frames[key] = new Texture({ source: t.source, defaultAnchor: frames[key].defaultAnchor }) })
   parent.appendChild(app.canvas)
 
   const world = new Container()
@@ -198,6 +203,8 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
   const overlay = new Graphics()
   world.addChild(overlay)
+  const puddleLayer = new Container()
+  world.addChild(puddleLayer)
   const signs = new Container()
   const slotsLayer = new Container()
   world.addChild(slotsLayer)
@@ -319,6 +326,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const shadowTex = softEllipse()
   const fx = new Particles(frames)
   const riders = new RidersLayer(engine, depth, frames, tex, shadowTex, fx)
+  const puddles = new Puddles(puddleLayer, frames, fx)
   frames.piece = new Texture({ source: tex['ico-argent'].source, defaultAnchor: { x: 0.5, y: 0.5 } })
   const juice = new Juice(fx)
   let juiceState = engine.state
@@ -546,7 +554,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           // l'aménagement est tourné dans le sens de la descente
           const natural = naturalDir(el)
           sp.scale.set(size * (p.dx * natural < 0 ? -1 : 1), size)
-          if (!OWN_COLOR.has(el)) sp.tint = SOIL.element
+          if (!OWN_COLOR.has(el) && !DRY.includes(el)) sp.tint = SOIL.element
           sp.zIndex = el === 'tunnel' || el === 'cascade' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc et derrière l'eau
           onTap(sp, () => engine.select({ type: 'slot', pisteId: def.id, slot: i, sx: 0, sy: 0 }))
           depth.addChild(sp)
@@ -698,6 +706,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     const now = performance.now() / 1000
     const wet = s.weather === 'pluie' || s.weather === 'orage'
     riders.update(dt, now, wet)
+    puddles.update(engine.paused ? 0 : dt, wet, riders)
     fx.update(dt)
     juice.update(dt)
     const z = world.scale.x
