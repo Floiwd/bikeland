@@ -22,7 +22,8 @@ export const LINE_SPOTS: WaitSpot[] = Array.from({ length: LINE }, (_, i) => {
 
 const MEMBERS = [[-10, 1], [10, -1], [1, 9], [-2, -8]]
 const TRAIL = PISTES.flatMap((p) => { const n = Math.floor(pathLength(p.path) / 12); return Array.from({ length: n + 1 }, (_, i) => pointAt(p.path, i * 12)) })
-function free(x: number, y: number): boolean {
+/** Vrai si l'endroit n'est ni sur un terrain, ni sur une piste, ni dans la file. */
+export function free(x: number, y: number): boolean {
   if (LOTS.some((l) => Math.abs(l.x - x) / 78 + Math.abs(l.y - y) / 46 < 1)) return false
   if (Math.abs(TREE.x - x) < 44 && y > TREE.y - 95 && y < TREE.y + 20) return false
   if (LINE_SPOTS.some((q) => Math.hypot(q.x - x, (q.y - y) * 1.5) < 30)) return false

@@ -28,7 +28,7 @@ const SEATS: Partial<Record<string, [number, number][]>> = {
 const ON_FOOT = new Set<Rider['phase']>(['toCaisse', 'queueCaisse', 'atCaisse', 'toService', 'atService', 'toLocation', 'atLocation'])
 
 interface View {
-  c: Container; body: Sprite; shadow: Sprite; seat: Sprite | null
+  c: Container; body: Sprite; shadow: Sprite; brolly: Sprite; open: number
   id: number; char: string; pose: string
   x: number; y: number; vx: number; vy: number
   dir: number; tilt: number; alpha: number; h: number
@@ -96,16 +96,22 @@ export class RidersLayer {
       const shadow = new Sprite(this.shadowTex)
       shadow.anchor.set(0.5)
       const body = new Sprite()
-      c.addChild(shadow, body)
+      const brolly = new Sprite()
+      brolly.visible = false
+      c.addChild(shadow, body, brolly)
       this.depth.addChild(c)
-      v = { c, body, shadow, seat: null } as unknown as View
+      v = { c, body, shadow, brolly } as unknown as View
     }
     const skin = r.skin && this.frames[`${r.skin}-roule1`] ? r.skin : CHARS[r.id % CHARS.length]
     Object.assign(v, {
       id: r.id, char: skin, pose: '', x: r.x, y: r.y, vx: 0, vy: 0, dir: 1, tilt: 0, alpha: 0, h: 0,
       step: hash(r.id) * 10, dust: 0, air: false, lean: 0, joy: 0, phase: '', fell: false, call: 0,
-      d: 0, ex: 0, ey: 0, side: 0, sq: 0, sv: 0, flip: 0, spin: 0, slip: 0, path: null, piste: '',
+      d: 0, ex: 0, ey: 0, side: 0, sq: 0, sv: 0, flip: 0, spin: 0, slip: 0, open: 0, path: null, piste: '',
     } satisfies Partial<View>)
+    const canopy = this.frames[`parapluie${1 + Math.floor(hash(r.id * 11 + 5) * 8)}`]
+    v.brolly.texture = canopy
+    v.brolly.anchor.copyFrom(canopy.defaultAnchor!)
+    v.brolly.visible = false
     v.c.visible = true
     this.views.set(r.id, v)
     return v
@@ -231,7 +237,7 @@ export class RidersLayer {
         } else {
           const chat = r.phase === 'queueCaisse' ? groupSpot(r.tx, r.ty) : undefined
           if (seat) this.sit(v)
-          else this.setPose(v, r.phase === 'queueCaisse' ? this.waiting(v, r, !!chat) : 'debout')
+          else this.setPose(v, r.phase === 'queueCaisse' ? this.waiting(v, r, !!chat, wet) : 'debout')
           h = seat ? 0 : Math.max(0, Math.sin(now * 1.6 + r.id)) * 0.4 // respiration
           if (seat) v.dir = seat.dir
           else if (chat) {
@@ -266,6 +272,7 @@ export class RidersLayer {
       v.body.position.set(-HUB * Math.sin(v.spin), -v.h - HUB * (1 - Math.cos(v.spin)))
       // le soleil est en haut à gauche : l'ombre s'éloigne en bas à droite quand le rider décolle
       v.shadow.position.set(1.5 + v.h * 0.45, v.h * 0.3)
+      this.umbrella(v, wet && !seat && r.phase !== 'inLift' && (ON_FOOT.has(r.phase) || (r.phase === 'toParking' && r.rents)), dt, now)
       const sh = (ON_FOOT.has(r.phase) ? 0.2 : 0.34) * shadow * (1 - Math.min(0.45, v.h / 60))
       v.shadow.scale.set(sh)
       v.c.position.set(v.x, v.y)
@@ -440,10 +447,22 @@ export class RidersLayer {
     return { h, tilt, shadow, turn }
   }
 
-  /** Pose d'attente : dans un groupe, certains s'assoient ; ailleurs, on regarde son téléphone. */
-  private waiting(v: View, r: Rider, chat: boolean) {
+  /** Parapluie ouvert au-dessus des gens à pied : chacun réagit à son rythme, quelques-uns préfèrent se mouiller. */
+  private umbrella(v: View, rain: boolean, dt: number, now: number) {
+    const own = hash(v.id * 13 + 1)
+    v.open += ((rain && own < 0.8 ? 1 : 0) - v.open) * Math.min(1, dt * (1.2 + own * 5))
+    v.brolly.visible = v.open > 0.04
+    if (!v.brolly.visible) return
+    const k = Math.min(1, v.open * 1.1)
+    v.brolly.scale.set(SCALE * k * (0.35 + 0.65 * k), SCALE * (1.25 - 0.25 * k) * Math.min(1, v.open * 4))
+    v.brolly.position.set(-v.dir * 3, -v.h - 18.5)
+    v.brolly.rotation = -v.dir * 0.1 + Math.sin(now * 1.7 + v.id) * 0.04
+  }
+
+  /** Pose d'attente : dans un groupe, certains s'assoient quand le sol est sec ; ailleurs, on regarde son téléphone. */
+  private waiting(v: View, r: Rider, chat: boolean, wet: boolean) {
     const mood = hash(r.id * 5 + 2)
-    const pose = chat && mood < 0.4 ? 'parterre' : mood > (chat ? 0.65 : 0.75) ? 'attend' : 'debout'
+    const pose = chat && !wet && mood < 0.4 ? 'parterre' : mood > (chat ? 0.65 : 0.75) ? 'attend' : 'debout'
     return this.frames[`${v.char}-${pose}`] ? pose : 'debout'
   }
 
