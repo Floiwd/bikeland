@@ -11,6 +11,8 @@ export class Camera {
   dragged = false
   /** hauteur de l'interface en bas : la carte peut remonter d'autant pour que rien ne reste caché dessous */
   insetBottom = 0
+  /** dernier geste ou déplacement, pour l'affichage de la mini-carte (performance.now) */
+  movedAt = -1e9
   private vx = 0
   private vy = 0
   private pointers = new Map<number, { x: number; y: number }>()
@@ -122,6 +124,8 @@ export class Camera {
   private up = (e: PointerEvent) => {
     if (!this.pointers.has(e.pointerId)) return
     this.pointers.delete(e.pointerId)
+    // doigt immobile avant d'être levé : pas d'élan
+    if (this.last && performance.now() - this.last.t > 80) this.vx = this.vy = 0
     this.last = this.pointers.size ? this.center() : null
     if (this.pointers.size === 0 && this.dragged) {
       // le tap qui suit un glissement est ignoré, puis on réarme
@@ -132,39 +136,76 @@ export class Camera {
 
   private wheel = (e: WheelEvent) => {
     e.preventDefault()
+    this.target = null
+    this.movedAt = performance.now()
     const p = { x: e.clientX - this.el.getBoundingClientRect().left, y: e.clientY - this.el.getBoundingClientRect().top }
     if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) this.setZoom(this.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), p.x, p.y)
     else { this.world.x -= e.deltaX; this.world.y -= e.deltaY }
     this.clamp()
   }
 
-  private target: { x: number; y: number } | null = null
-  /** Centre doucement la vue sur un point du monde. */
-  flyTo(x: number, y: number) { this.target = { x, y } }
+  private target: { x: number; y: number; zoom: number; quiet?: boolean } | null = null
+  /** Centre doucement la vue sur un point du monde, en changeant de zoom si demandé. */
+  flyTo(x: number, y: number, zoom = this.zoom) {
+    this.vx = this.vy = 0
+    this.target = { x, y, zoom: Math.max(this.minZoom, Math.min(this.maxZoom, zoom)) }
+  }
+
+  /** Centre tout de suite la vue (doigt posé sur la mini-carte). */
+  jumpTo(x: number, y: number) {
+    this.target = null
+    this.vx = this.vy = 0
+    this.world.x = this.W / 2 - x * this.zoom
+    this.world.y = this.H * 0.42 - y * this.zoom
+    this.clamp()
+    this.movedAt = performance.now()
+  }
+
+  private lastTap = { t: -1e9, x: 0, y: 0 }
+  /** Tap sur le décor : le deuxième, rapproché, zoome à cet endroit (ou revient à la vue d'ensemble). */
+  tap(x: number, y: number, now: number) {
+    const l = this.lastTap
+    const twice = now - l.t < 400 && Math.hypot(x - l.x, y - l.y) < 40
+    this.lastTap = twice ? { t: -1e9, x: 0, y: 0 } : { t: now, x, y }
+    if (!twice) return
+    const near = Math.min(this.maxZoom, this.minZoom * 2.4)
+    this.flyTo((x - this.world.x) / this.zoom, (y - this.world.y) / this.zoom, this.zoom > near * 0.9 ? this.minZoom : near)
+  }
+
+  /** Partie du monde visible à l'écran. */
+  view(): Bounds { return { x: -this.world.x / this.zoom, y: -this.world.y / this.zoom, w: this.W / this.zoom, h: this.H / this.zoom } }
 
   /** Suit un point qui bouge, assez près pour bien le voir ; faux si le joueur a repris la main. */
   chase(x: number, y: number, dtMs: number): boolean {
     if (this.pointers.size) return false
     const near = Math.min(this.maxZoom, this.minZoom * 3.4)
     if (this.zoom < near) this.setZoom(Math.min(near, this.zoom * (1 + dtMs * 0.0011)), this.W / 2, this.H * 0.42)
-    this.target = { x, y }
+    this.target = { x, y, zoom: this.zoom, quiet: true }
     return true
   }
 
   /** Inertie après un lâcher. */
   update(dtMs: number) {
     if (this.target && !this.pointers.size) {
-      const tx = this.W / 2 - this.target.x * this.zoom, ty = this.H * 0.42 - this.target.y * this.zoom
-      const k = 1 - Math.pow(0.85, dtMs / 16)
-      this.world.x += (tx - this.world.x) * k
-      this.world.y += (ty - this.world.y) * k
+      const k = 1 - Math.pow(0.85, dtMs / 16), z = this.target.zoom
+      // on interpole le point du monde au centre, pour que zoom et déplacement restent accordés
+      const cx = (this.W / 2 - this.world.x) / this.zoom, cy = (this.H * 0.42 - this.world.y) / this.zoom
+      const nx = cx + (this.target.x - cx) * k, ny = cy + (this.target.y - cy) * k
+      this.zoom = Math.abs(z - this.zoom) < 0.002 ? z : this.zoom + (z - this.zoom) * k
+      this.world.scale.set(this.zoom)
+      const px = this.world.x, py = this.world.y
+      this.world.x = this.W / 2 - nx * this.zoom
+      this.world.y = this.H * 0.42 - ny * this.zoom
       this.clamp()
-      if (Math.abs(tx - this.world.x) < 1 && Math.abs(ty - this.world.y) < 1) this.target = null
+      if (!this.target.quiet) this.movedAt = performance.now()
+      // arrivé, ou arrêté par le bord de la carte
+      if (this.zoom === z && Math.abs(this.world.x - px) < 0.3 && Math.abs(this.world.y - py) < 0.3) this.target = null
       return
     }
-    if (this.pointers.size) this.target = null
+    if (this.pointers.size) { this.target = null; if (this.dragged) this.movedAt = performance.now() }
     if (this.pointers.size || (Math.abs(this.vx) < 0.05 && Math.abs(this.vy) < 0.05)) return
     const k = dtMs / 16
+    this.movedAt = performance.now()
     this.world.x += this.vx * k
     this.world.y += this.vy * k
     const decay = Math.pow(0.92, k)

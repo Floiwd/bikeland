@@ -5,6 +5,7 @@ import { useEngine } from './context'
 import { GameCanvas } from './GameCanvas'
 import { closePanel, usePanel } from './panels'
 import { Hud } from './hud/Hud'
+import { MiniMap } from './hud/MiniMap'
 import { NavBar } from './hud/NavBar'
 import { Tracker } from './hud/Tracker'
 import { Banner, ComboPop, Toast } from './hud/Notifications'
@@ -53,6 +54,7 @@ export default function App() {
     <div className="app">
       <GameCanvas />
       <Hud />
+      {free && !teaching && <MiniMap />}
       {free && !teaching && s.dayOver <= 0 && (e.hunting ? <HuntBar engine={e} /> : isLive(s) ? <RaceBar engine={e} /> : <Tracker />)}
       <NavBar />
 

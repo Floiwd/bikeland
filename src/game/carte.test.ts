@@ -21,6 +21,12 @@ for (const [id, c] of Object.entries(carte as unknown as Record<string, Carte>))
     for (const line of [...names.map((n) => c.trails[n]), c.road]) {
       expect(line.length).toBeGreaterThan(20)
       for (let i = 1; i < line.length; i++) expect(Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1])).toBeLessThan(80)
+      if (line === c.road) continue // la route a de vrais lacets
+      // ni boucle ni demi-tour : le tracé suit le chemin peint sans repartir en arrière
+      for (let i = 2; i < line.length; i++) {
+        const [a, b, d] = [line[i - 2], line[i - 1], line[i]]
+        expect((b[0] - a[0]) * (d[0] - b[0]) + (b[1] - a[1]) * (d[1] - b[1]), `virage au point ${i}`).toBeGreaterThan(0)
+      }
     }
   })
 }

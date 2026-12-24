@@ -200,7 +200,9 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     if (close) { close.act(); return }
     if (!engine.selection && engine.touchLandmark(at.x, at.y)) return
     engine.select(null)
+    cam.tap(e.global.x, e.global.y, (e.nativeEvent as Event).timeStamp)
   })
+  engine.camera = cam
   world.addChild(below, bg)
 
   const overlay = new Graphics()
@@ -527,7 +529,9 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         world.addChildAt(sp, world.getChildIndex(overlay))
         overlaySprites.push(sp)
       }
-      const top = pointAt(def.path, 70)
+      // les pistes partent toutes du même replat : panneaux en escalier pour ne jamais se recouvrir
+      const topY = def.overlay ? def.path[0].y + 60 : Math.min(...PISTES.filter((p) => !p.overlay).map((p) => p.path[0].y)) + 32 + 46 * PISTES.indexOf(def)
+      const top = def.path.find((q) => q.y >= topY) ?? def.path[0]
       const sign = new Container()
       const sg = new Graphics()
       const label = st.open ? def.name : `${def.name} · ${def.unlockCost.toLocaleString('fr-FR')} €`
@@ -536,9 +540,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       const w = t.width + 14
       sg.roundRect(-w / 2, -11, w, 22, 7).fill(st.open ? LEVEL_COLOR[def.level] : 0x444444).stroke({ width: 2, color: 0xffffff })
       sign.addChild(sg, t)
-      const OFFS: Record<string, { x: number; y: number }> = { myrtilles: { x: -30, y: 0 }, foret: { x: 40, y: 20 }, lac: { x: 0, y: 60 } }
-      const off = OFFS[def.id] ?? { x: 0, y: 10 }
-      sign.position.set(top.x + off.x, top.y + off.y)
+      sign.position.set(top.x, top.y)
       onTap(sign, () => engine.select({ type: 'piste', pisteId: def.id }))
       signs.addChild(sign)
       tags.add('signs', { x: sign.x, y: sign.y, w: w + 4, top: -12, bottom: 12, rank: st.open ? 0 : 3, scale: (k) => sign.scale.set(k), show: (on) => { sign.visible = on } })
@@ -617,6 +619,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       const piste = PISTES.find((p) => p.lift === id)
       if (!piste) continue
       const open = s.pistes[piste.id].open
+      if (!open) continue // rien de construit tant que la piste est fermée
       const a = open ? 1 : 0.45
       const cable = new Graphics()
       for (const side of id === 'telesiege' ? [CABLE_GAP, -CABLE_GAP] : [0]) {
@@ -660,7 +663,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   function layout() {
     const W = app.screen.width, H = app.screen.height
     const zoom = Math.max(Math.min(W / WORLD_W, H / WORLD_H), Math.min(H / WORLD_H, (W / WORLD_W) * 1.35))
-    cam.resize(W, H, first, { x: WORLD_W / 2, y: WORLD_H / 2, zoom })
+    cam.resize(W, H, first, { x: WORLD_W / 2, y: WORLD_H / 2 - 70, zoom })
     first = false
   }
   layout()

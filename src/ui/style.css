@@ -121,6 +121,15 @@ button.tagchip { pointer-events: auto; position: relative; border: 0; font-famil
 .tagchip.event { background: #b8431f; } .tagchip.boost { background: var(--gem); } .tagchip.pause { background: var(--ink); }
 .tagchip.compet { background: #f0b22c; color: #3a2600; } .tagchip.star { background: #c2185b; }
 
+/* ---------- Mini-carte ---------- */
+.minimap {
+  position: absolute; z-index: 3; right: calc(var(--safe-r) + 10px); top: calc(var(--safe-t) + 112px); width: 84px; aspect-ratio: 3 / 4; padding: 0;
+  border: 3px solid #fff8e6; border-radius: 12px; background-size: 100% 100%; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); overflow: hidden;
+  opacity: 0; transform: translateX(14px); pointer-events: none; touch-action: none; transition: opacity .25s, transform .25s;
+}
+.minimap.on { opacity: 1; transform: none; pointer-events: auto; }
+.minimap i { position: absolute; left: 0; top: 0; border: 2px solid #ffd23f; border-radius: 4px; box-shadow: 0 0 0 200px rgba(20, 14, 6, .14); transform-origin: 0 0; }
+
 /* ---------- Barre du bas ---------- */
 .bar {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
