@@ -182,6 +182,7 @@ export class RidersLayer {
     const seen = this.seen
     seen.clear()
     this.pals.begin()
+    for (const id in this.spots) for (const l of this.spots[id]) l.load = 0
     for (const l of this.onTrail.values()) l.length = 0
     for (const v of this.views.values()) if (v.path && v.phase === 'riding') {
       const id = v.piste
@@ -219,7 +220,8 @@ export class RidersLayer {
       if (go) {
         if (r.down) {
           if (!v.fell) { v.fell = true; v.air = false; this.crash(v, wet) }
-          this.setPose(v, 'chute')
+          const up = r.down < 1
+          this.setPose(v, !up ? 'chute' : r.down > 0.42 ? 'releve' : 'enselle')
           h = go.h
           // passage par-dessus le guidon, puis un petit rebond
           const t = CRASH_TIME - r.down
@@ -308,7 +310,7 @@ export class RidersLayer {
     const q = this.view
     return v.x > q.x && v.x < q.x + q.w && v.y > q.y && v.y < q.y + q.h
   }
-  private sound(kind: 'jump' | 'land' | 'crash', v: View) {
+  sound(kind: 'jump' | 'land' | 'crash', v: { x: number; y: number }) {
     if (this.near > 0.15 && this.inView(v)) sfx(kind, this.near)
   }
   countInView() {
@@ -350,6 +352,7 @@ export class RidersLayer {
     v.slip += ((r.down ? 10 : 0) - v.slip) * Math.min(1, dt * (r.down ? 6 : 1.5)) // une chute se finit en glissade
     const at = Math.min(r.pathLen, v.d + v.slip), d = len - (r.pathLen - at)
     const line = this.spots[id].find((l) => near(l, d))
+    if (line?.tip && d > line.from - 6 && d < line.to && line.load >= 0) line.load = d < line.tip ? -1 : 1 // celui qui monte passe avant celui qui descend
     const on = line && rideAt(line, r.path, d, r.kind === 'confirme' ? 1 : 0.7)
     const grid = r.id < 0 && r.dist <= 0 // coureurs de la finale, côte à côte sur la ligne de départ
     const edge = grid ? 1 : Math.max(0, Math.min(1, v.d / 30, (r.pathLen - v.d) / 30))

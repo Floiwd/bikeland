@@ -4,6 +4,7 @@ import type { Frames } from './atlas'
 
 const GAP = 19 // écart entre deux vélos, le long du tracé (unités du monde)
 export const HUB = 11 // hauteur du centre du vélo : les figures tournent autour
+const DOWN = new Set(['chute', 'releve', 'enselle'])
 const STEP = 1.5
 const MAX = 36 // copains affichés en même temps
 
@@ -38,8 +39,8 @@ export class Pals {
     const last = g.marks[g.marks.length - 1]
     if (!last || l.dist - last.d >= STEP) {
       const m = g.marks.length > (GAP * 2) / STEP + 6 ? g.marks.shift()! : ({} as Mark)
-      m.d = l.dist; m.x = l.x; m.y = l.y; m.h = l.h; m.dir = l.dir; m.tilt = l.tilt; m.spin = l.pose === 'chute' ? 0 : l.spin
-      m.pose = l.pose === 'chute' ? 'roule1' : l.pose // le copain s'arrête derrière, il ne tombe pas
+      m.d = l.dist; m.x = l.x; m.y = l.y; m.h = l.h; m.dir = l.dir; m.tilt = l.tilt; m.spin = DOWN.has(l.pose) ? 0 : l.spin
+      m.pose = DOWN.has(l.pose) ? 'roule1' : l.pose // le copain s'arrête derrière, il ne tombe pas
       g.marks.push(m)
     }
     g.pals.forEach((p, i) => this.place(p, g.marks, l.dist - GAP * (i + 1), l.scale, (i ? -1 : 1) * (l.id % 2 ? 4 : -4)))
