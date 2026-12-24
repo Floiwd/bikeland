@@ -38,8 +38,10 @@ export function useRepeat(action: () => unknown, enabled = true) {
  * Avec `repeat`, garder le doigt appuyé enchaîne les achats.
  * En gemmes, plus rares, un premier appui demande confirmation : un doigt qui défile ne dépense rien.
  */
-export function Buy({ cost, onBuy, label, locked, gems, tone = 'green', wide, repeat }: {
+export function Buy({ cost, onBuy, label, locked, gems, tone = 'green', wide, repeat, say }: {
   cost: number; onBuy: () => unknown; label?: string; locked?: string; gems?: boolean; tone?: 'green' | 'gold' | 'night'; wide?: boolean; repeat?: boolean
+  /** ce que lit VoiceOver quand le bouton ne montre que le prix */
+  say?: string
 }) {
   const s = useEngine().state
   const have = gems ? s.gems : s.money
@@ -56,6 +58,7 @@ export function Buy({ cost, onBuy, label, locked, gems, tone = 'green', wide, re
   const missing = gems ? `${cost - have}` : eur(Math.ceil(cost - have))
   return (
     <button {...(repeat ? press : { onClick: gems ? gemTap : onBuy })} disabled={!!locked} aria-disabled={poor || undefined}
+      aria-label={say && `${say}, ${price}${poor ? `, manque ${missing}` : ''}`}
       className={`btn ${gems ? 'gem' : tone}${wide ? ' wide' : ''}${poor && !locked ? ' poor' : ''}${sure ? ' sure' : ''}`}>
       {locked ? <><img src={icon('cadenas')} alt="" />{locked}</> : (
         <span className="buy-txt">

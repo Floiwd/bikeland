@@ -18,7 +18,7 @@ import { Postcard } from '../content/Postcard'
 import { ParkName } from '../content/ParkName'
 import { Mountains } from '../sheets/Mountains'
 
-const VERSION = '0.34'
+const VERSION = '0.35'
 
 export function SoundToggles() {
   const [snd, setSnd] = useState(isSoundOn())
