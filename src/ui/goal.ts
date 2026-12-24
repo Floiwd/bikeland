@@ -117,3 +117,19 @@ export function goalOf(s: GameState, id: string): Goal | null {
   }
   return null
 }
+
+const DAILY_TAB: Record<string, GestionTab> = {
+  riders: 'flux', recette: 'flux', services: 'flux', sat: 'flux', sourires: 'flux', averse: 'flux', matin: 'flux',
+  forfaits: 'forfaits', accueil: 'courses', reserver: 'courses', mascotte: 'vie', lecon: 'vie',
+}
+/** Où avancer le défi du jour ; rien quand il se joue en touchant la carte. */
+export function dailyGoal(s: GameState, id: string): Goal | null {
+  if (DAILY_TAB[id]) return { to: 'gestion', tab: DAILY_TAB[id] }
+  if (id.startsWith('chez-')) return { to: 'building', id: id.slice(5) as BuildingId }
+  if (id === 'travaux') return goalOf(s, 'upgrade3')
+  if (id === 'pistes') {
+    const worn = PISTES.filter((p) => s.pistes[p.id].open).sort((a, b) => s.pistes[a.id].cond - s.pistes[b.id].cond)[0]
+    return worn ? { to: 'piste', id: worn.id } : null
+  }
+  return null
+}

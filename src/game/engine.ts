@@ -820,8 +820,9 @@ export class Engine {
     this.notify()
   }
   claimAll() {
-    const r = claimAll(this.state)
-    this.taken(r.n, `${r.n} objectifs : +${r.money.toLocaleString('fr-FR')} € et ${r.gems} gemmes`)
+    const s = this.state, money = s.money, gems = s.gems
+    const n = claimAll(s).n + Number(claimDaily(s))
+    this.taken(n, `${n} récompenses : +${Math.round(s.money - money).toLocaleString('fr-FR')} € et ${s.gems - gems} gemmes`)
   }
   claimAllTrophies() {
     const r = claimAllTrophies(this.state)
