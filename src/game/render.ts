@@ -1,19 +1,25 @@
 // Affichage PixiJS : fond peint, bâtiments et riders en sprites isométriques, tri en profondeur.
-import { elementGlance, parkingGlance } from './content/glances'
+import { parkingGlance } from './content/glances'
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js'
 import art from './art.json'
-import { BG_FILE, BUILDINGS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
-import { loadTextures } from './assets'
+import { BG_FILE, BUILDINGS, ELEMENTS, FRICHES, LIFTS, REVENUE_BUILDINGS, LOTS, MAP, type LiftId, PISTES, ROAD, WORLD_H, WORLD_ID, WORLD_W, elementById, pathLength, pointAt, pointDirAt, type BuildingId } from './data'
+import { loadImage, loadTextures } from './assets'
+import { nearest, type TouchTarget } from './touch'
+import { elementFile, isLocalHouse, spriteArt } from './houseArt'
 import { Camera } from './camera'
 import { loadAtlas } from './scene/atlas'
 import { SOIL } from './scene/soil'
 import { BuildingLife, glowsOf, placeAt } from './scene/life'
 import { Ceremony, PODIUM_SCALE, podiumSpot, raceDay } from './scene/ceremony'
 import { Particles } from './scene/particles'
+import { ELEMENT_SCALE, anchorOf, naturalDir } from './scene/lines'
+import { Puddles } from './scene/puddles'
+import { Seesaws } from './scene/seesaw'
 import { RidersLayer } from './scene/riders'
 import { setScene, sfx } from '../ui/audio'
 import { Juice } from './scene/juice'
 import { Crowd } from './scene/crowd'
+import { Speaker } from './scene/speaker'
 import { Finale } from './scene/finale'
 import { Seasons } from './scene/seasons'
 import { Quality } from './scene/quality'
@@ -21,6 +27,7 @@ import { Sky } from './scene/sky'
 import { Traffic } from './scene/traffic'
 import { HolidayTree } from './scene/noel'
 import { Sighting } from './scene/sighting'
+import { createTags, tagScale } from './scene/tags'
 import { SurpriseView } from './scene/surprise'
 import { Wildlife } from './scene/wildlife'
 import type { Engine } from './engine'
@@ -37,9 +44,6 @@ const FREE_LOT = 'terrain libre' // masqué sur les photos
 const CABLE_H = 38 // hauteur du câble du télésiège
 const CABLE_GAP = 11 // écart entre câble montant et descendant
 const SEAT_SCALE = 0.19
-const ELEMENT_SCALE = 0.23
-/** aménagements dessinés vers la gauche, à retourner quand la piste part à droite */
-const LEFTWARD = new Set(['gap', 'northshore', 'baleine', 'bascule', 'escalier', 'rampe'])
 /** bois et eau : pas de teinte du sol */
 const OWN_COLOR = new Set(['wallride', 'northshore', 'gue', 'spirale', 'rampe', 'rondin', 'quarter', 'dalle', 'pont', 'tremplin', 'cascade'])
 const BUILDING_SCALE = 0.72 // bâtiments un peu agrandis : le village a de la place
@@ -75,19 +79,23 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   // remplacés par l'atlas animé
   const SKIP = /^((rider|pro|star)\d|minibus|siege|virage|bosses|passerelle|table|stepdown|rockgarden|drop|wallride|gap|northshore)$/
   const base = import.meta.env.BASE_URL + 'art/'
+  const DRY = WORLD_ID === 'canyon' ? ELEMENTS.map((el) => el.id) : [] // aménagements aux bords secs
   const files: Record<string, string> = { background: base + BG_FILE }
-  for (const [k, v] of Object.entries(art.sprites)) if (!SKIP.test(k)) files[k] = base + v.file
-  files.solaire = base + 'solaire-mat.png' // les pales tournent à part
+  for (const k of Object.keys(art.sprites)) if (!SKIP.test(k)) files[k] = base + spriteArt(k).file
+  files.solaire = base + (isLocalHouse('solaire') ? `batiments/solaire-mat-${WORLD_ID}.png` : 'solaire-mat.png') // les pales tournent à part
   for (const [id, f] of Object.entries(FRICHES)) files['friche-' + id] = base + f.file
   for (const p of PISTES) if (p.overlay) files['ov-' + p.id] = base + p.overlay.file
   for (const k of ['ico-sat-bon', 'ico-sat-moyen', 'ico-sat-mauvais', 'ico-argent', 'ico-trophee-or']) files[k] = `${base}ui/${k}.png`
   // la barre de chargement compte aussi l'atlas des animations, sinon elle finit avant lui
   let texPart = 0, atlasPart = 0
   const progress = () => onProgress?.(texPart * 0.7 + atlasPart * 0.3)
-  const [tex, frames] = await Promise.all([
+  const [tex, frames, dry] = await Promise.all([
     loadTextures(files, ['background'], (p) => { texPart = p; progress() }),
     loadAtlas(base, (p) => { atlasPart = p; progress() }),
+    Promise.all(DRY.map((id) => loadImage(base + (id === 'bascule' ? 'amenagements/bascule-socle-canyon.png' : elementFile(id)), { autoGenerateMipmaps: true }).catch(() => null))),
   ])
+  // une image manquante laisse celle de l'atlas ; mipmaps, comme l'atlas : net quand on dézoome
+  dry.forEach((t, i) => { const key = 'el-' + DRY[i]; if (t) frames[key] = new Texture({ source: t.source, defaultAnchor: frames[key].defaultAnchor }) })
   parent.appendChild(app.canvas)
 
   const world = new Container()
@@ -95,7 +103,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
 
   /** Sprite posé au sol : ancre au pied (ou au centre de la dalle si footCenter). */
   function placed(key: SpriteKey, x: number, y: number, scale = ART_SCALE, useFoot = true) {
-    const def = art.sprites[key] as { anchor: number[]; footCenter?: number[] }
+    const def = spriteArt(key)
     const sp = new Sprite(tex[key])
     const a = useFoot && def.footCenter ? def.footCenter : def.anchor
     sp.anchor.set(a[0], a[1])
@@ -113,32 +121,94 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const cam = new Camera(world, app.canvas, MAP)
   // accès de test (développement seulement) : état du jeu et caméra
   if (import.meta.env.DEV) Object.assign(window, { __bk: { sky: () => sky, engine, cam, world, app, tick, spots: () => riders.spots, riders: () => riders } })
-  const BAR = 96, HUNT_BAR = 250 // barre de boutons, et bandeau de la chasse au trésor
+  // barre de boutons et objectif en cours, ou bandeau de la chasse au trésor : la carte remonte assez pour toucher le dernier terrain
+  const BAR = 150, HUNT_BAR = 250
+  // sous le bord de la carte, son reflet prolonge la forêt derrière la barre
+  const below = new Sprite(tex.background)
+  below.width = MAP.w
+  below.height = MAP.h
+  below.scale.y *= -1
+  below.position.set(MAP.x, MAP.y + MAP.h * 2)
+  below.eventMode = 'none'
   cam.insetBottom = BAR
   /** tap qui ignore la fin d'un glissement de caméra */
   const onTap = (obj: Container, fn: () => void) => {
     obj.eventMode = 'static'
     obj.cursor = 'pointer'
-    obj.on('pointertap', (e) => { e.stopPropagation(); if (!cam.dragged) fn() })
+    obj.on('pointertap', (e) => {
+      e.stopPropagation()
+      if (cam.dragged) return
+      // une pastille de piste à moitié cachée par un bâtiment passe devant lui
+      const at = world.toLocal(e.global)
+      const small = nearest(dots(), at.x, at.y, world.scale.x, 6)
+      if (small) small.act()
+      else fn()
+    })
+  }
+  /** Petites cibles : bulles de recette et places libres des pistes. */
+  function dots(): TouchTarget[] {
+    const out: TouchTarget[] = []
+    if (!bubbles.visible) return out // pendant la chasse au trésor, tout est caché
+    for (const b of bubbleList) if (b.c.visible) out.push({ x: b.c.x, y: b.c.y, w: 24 * b.c.scale.x, h: 14 * b.c.scale.x, act: () => collectAt(b) })
+    for (const c of [...slotsLayer.children, ...slotsTop.children]) {
+      const { pisteId, slot } = slotOf.get(c)!
+      out.push({ x: c.x, y: c.y, w: 12, h: 12, act: () => {
+        const gp = c.toGlobal({ x: 0, y: 0 })
+        engine.select({ type: 'slot', pisteId, slot, sx: gp.x, sy: gp.y })
+      } })
+    }
+    return out
+  }
+  /** Terrains et panneaux de piste : le doigt peut tomber un peu à côté. */
+  function plates(): TouchTarget[] {
+    const out: TouchTarget[] = []
+    for (const def of LOTS) {
+      const b = engine.state.lots[def.id].building
+      if (b === 'parking') continue
+      const done = b && engine.state.lots[def.id].buildLeft <= 0
+      if (!b && !bubbles.visible) continue
+      out.push({ x: def.x, y: def.y, w: 60, h: 30, act: () => engine.select(done ? { type: 'building', id: b } : { type: 'lot', lotId: def.id }) })
+    }
+    for (const def of PISTES) {
+      const st = engine.state.pistes[def.id]
+      if (!st.open) continue
+      const len = pathLength(def.path)
+      st.slots.forEach((el, slot) => {
+        if (!el) return
+        const p = pointDirAt(def.path, len * def.slots[slot])
+        out.push({ x: p.x, y: p.y, w: 26, h: 16, act: () => engine.select({ type: 'slot', pisteId: def.id, slot, sx: 0, sy: 0 }) })
+      })
+    }
+    signs.children.forEach((c, i) => c.visible && out.push({ x: c.x, y: c.y, w: c.width / 2, h: 12 * c.scale.y, act: () => engine.select({ type: 'piste', pisteId: PISTES[i].id }) }))
+    return out
   }
   bg.on('pointertap', (e) => {
     if (cam.dragged) return
     const at = world.toLocal(e.global)
     if (!engine.selection && engine.digAt(at.x, at.y)) return
+    const z = world.scale.x
+    const under = nearest(dots(), at.x, at.y, z, 6)
+    if (under) { under.act(); return }
     // 22 px d'écran autour du doigt : assez pour attraper un rider qui roule, sans gêner la carte
-    if (!engine.selection && engine.snapAnimal(at.x, at.y, 26 / world.scale.x)) return
-    if (!engine.selection && engine.pickSurprise(at.x, at.y, 26 / world.scale.x)) return
+    if (!engine.selection && engine.snapAnimal(at.x, at.y, 26 / z)) return
+    if (!engine.selection && engine.pickSurprise(at.x, at.y, 26 / z)) return
     if (!engine.selection && tree.hit(at.x, at.y)) { engine.openGift(); return }
-    if (!engine.selection && engine.greetRider(at.x, at.y, 22 / world.scale.x)) return
+    const dot = nearest(dots(), at.x, at.y, z, 14)
+    if (dot) { dot.act(); return }
+    if (!engine.selection && engine.greetRider(at.x, at.y, 22 / z)) return
+    const close = nearest([...dots(), ...plates()], at.x, at.y, z, 20)
+    if (close) { close.act(); return }
     if (!engine.selection && engine.touchLandmark(at.x, at.y)) return
     engine.select(null)
     cam.tap(e.global.x, e.global.y, (e.nativeEvent as Event).timeStamp)
   })
   engine.camera = cam
-  world.addChild(bg)
+  world.addChild(below, bg)
 
   const overlay = new Graphics()
   world.addChild(overlay)
+  const puddleLayer = new Container()
+  world.addChild(puddleLayer)
   const signs = new Container()
   const slotsLayer = new Container()
   world.addChild(slotsLayer)
@@ -148,31 +218,23 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const depth = new Container()
   depth.sortableChildren = true
   world.addChild(depth)
+  // places qu'un bâtiment cacherait : dessinées par-dessus
+  const slotsTop = new Container()
+  world.addChild(slotsTop)
+  const slotOf = new WeakMap<Container, { pisteId: string; slot: number }>()
   const liftsSlot = new Container()
   world.addChild(liftsSlot)
 
   // ---------- Emplacements et bâtiments (redessinés quand on achète ou construit) ----------
   const lotViews: Container[] = []
-  const lotTexts: Text[] = []
-  // de loin, panneaux, prix et pastilles grossissent pour rester lisibles et faciles à toucher
-  let labelZoom = 0
-  function scaleLabels() {
-    if (labelZoom === cam.zoom) return
-    labelZoom = cam.zoom
-    const grow = (max: number) => Math.max(1, Math.min(max, 0.85 / cam.zoom))
-    for (const c of signs.children) c.scale.set(grow(1.9))
-    for (const c of slotsLayer.children) c.scale.set(grow(1.5))
-    for (const c of labels.children) c.scale.set(grow(1.35))
-    for (const t of lotTexts) t.scale.set(grow(1.45))
-  }
   const lotBodies: Record<string, Sprite> = {}
   const chantierBars: { g: Graphics; lotId: string; total: number }[] = []
+  const tags = createTags()
   function drawLots() {
+    tags.clear('lots')
     for (const c of lotViews.splice(0)) c.destroy({ children: true, context: true })
     labels.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
     for (const g of windowGlows.splice(0)) g.destroy()
-    lotTexts.length = 0
-    labelZoom = 0
     chantierBars.length = 0
     const s = engine.state
     for (const def of LOTS) {
@@ -186,6 +248,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         t.anchor.set(0.5, 0)
         t.position.set(0, 8)
         c.addChild(t)
+        tags.add('lots', { x: def.x, y: def.y + 8, w: t.width, top: 0, bottom: t.height, rank: 1, scale: (k) => t.scale.set(k), show: (on) => { t.visible = on } })
         const bar = new Graphics()
         c.addChild(bar)
         chantierBars.push({ g: bar, lotId: def.id, total: BUILDINGS[st.building as BuildingId].build!.time })
@@ -230,12 +293,17 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           badge.addChild(n)
           badge.position.set(-t.width / 2 - 14, 8 + t.height / 2)
           label.addChild(badge)
+          const m = new Graphics()
           if (bs.manager) {
-            const m = new Graphics()
             m.star(0, 0, 5, 9, 4).fill(0xffd23f).stroke({ color: 0x6b3d00, width: 2 })
             m.position.set(t.width / 2 + 13, 8 + t.height / 2)
             label.addChild(m)
           }
+          // sans la place d'écrire le nom, la pastille de niveau reste seule, centrée
+          const side = badge.x
+          label.y += 8
+          for (const x of label.children) x.y -= 8
+          tags.add('lots', { x: def.x, y: label.y, w: t.width + 54, top: 0, bottom: t.height, rank: 2, scale: (k) => label.scale.set(k), show: (on) => { t.visible = m.visible = on; badge.x = on ? side : 0 } })
         }
         const b = st.building
         onTap(c, () => (b === 'parking' ? engine.showToast(parkingGlance()) : engine.select({ type: 'building', id: b })))
@@ -257,7 +325,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         const t = txt(label, { fontSize: 12, fontWeight: '800', fill: st.owned ? 0x3a2a00 : 0xffffff, stroke: { color: st.owned ? 0xffffff : 0x1d2b1f, width: 3 } })
         t.anchor.set(0.5)
         c.addChild(t)
-        lotTexts.push(t)
+        tags.add('lots', { x: def.x, y: def.y, w: t.width, top: -t.height / 2, bottom: t.height / 2, rank: locked ? 4 : 1, scale: (k) => t.scale.set(k), show: (on) => { t.visible = on } })
         c.hitArea = { contains: (x: number, y: number) => Math.abs(x) / w + Math.abs(y) / h <= 1.1 }
         onTap(c, () => engine.select({ type: 'lot', lotId: def.id }))
         c.zIndex = def.y - 40 // reste sous les riders qui passent
@@ -271,11 +339,14 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   const shadowTex = softEllipse()
   const fx = new Particles(frames)
   const riders = new RidersLayer(engine, depth, frames, tex, shadowTex, fx)
+  const seesaws = new Seesaws(frames, riders, fx)
+  const puddles = new Puddles(puddleLayer, frames, fx)
   frames.piece = new Texture({ source: tex['ico-argent'].source, defaultAnchor: { x: 0.5, y: 0.5 } })
   const juice = new Juice(fx)
   let juiceState = engine.state
   const crowd = new Crowd(depth, frames, shadowTex, fx)
   const ceremony = new Ceremony(depth, frames, fx)
+  const speaker = new Speaker(depth, frames, shadowTex)
   const finale = new Finale(riders, fx)
   riders.racers = finale.riders
   const life = new BuildingLife(depth, frames, shadowTex, fx)
@@ -320,6 +391,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   world.addChild(bubbles)
   const floaters = new Container()
   world.addChild(floaters)
+  function collectAt({ c, id }: { c: Container; id: BuildingId }) {
+    const n = engine.collect(id)
+    if (n > 0) fx.coins(c.x, c.y, Math.min(14, 5 + Math.floor(Math.log10(n) * 2)))
+    if (n > 0) floatText(`+${n.toLocaleString('fr-FR')} €`, c.x, c.y - 16)
+  }
   function makeBubble(id: BuildingId, x: number, y: number) {
     const c = new Container()
     const g = new Graphics()
@@ -327,23 +403,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     t.anchor.set(0.5)
     c.addChild(g, t)
     c.position.set(x, y)
-    onTap(c, () => {
-      const n = engine.collect(id)
-      if (n > 0) fx.coins(c.x, c.y, Math.min(14, 5 + Math.floor(Math.log10(n) * 2)))
-      if (n > 0) floatText(`+${n.toLocaleString('fr-FR')} €`, c.x, c.y - 16)
-    })
+    onTap(c, () => collectAt({ c, id }))
     bubbles.addChild(c)
     return { c, g, t, id, y }
   }
   const bubbleList = REVENUE_BUILDINGS.map((id) => makeBubble(id, 0, 0))
-  const managerBadges: Record<string, Text> = {}
-  for (const b of bubbleList) {
-    const t = txt('Gérant ✓', { fontSize: 12, fontWeight: '700', fill: 0xffffff, stroke: { color: 0x2f6b3a, width: 3 } })
-    t.anchor.set(0.5)
-    t.visible = false
-    world.addChild(t)
-    managerBadges[b.id] = t
-  }
   const BUBBLE_H: Record<string, number> = { caisse: 112, cafe: 128, location: 112, snack: 120, atelier: 118, boutique: 124, hebergement: 135 }
 
   const floatList: { t: Text; life: number }[] = []
@@ -386,7 +450,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     const s = engine.state
     overlay.clear()
     signs.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
-    slotsLayer.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
+    for (const layer of [slotsLayer, slotsTop]) layer.removeChildren().forEach((c) => c.destroy({ children: true, context: true }))
     for (const sp of elementSprites.splice(0)) sp.destroy()
 
     for (const sp of overlaySprites.splice(0)) sp.destroy()
@@ -443,6 +507,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         }
       }
     }
+    tags.clear('signs')
     const placedSlots: Record<string, string> = {}
     for (const def of PISTES) {
       const st = s.pistes[def.id]
@@ -478,6 +543,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       sign.position.set(top.x, top.y)
       onTap(sign, () => engine.select({ type: 'piste', pisteId: def.id }))
       signs.addChild(sign)
+      tags.add('signs', { x: sign.x, y: sign.y, w: w + 4, top: -12, bottom: 12, rank: st.open ? 0 : 3, scale: (k) => sign.scale.set(k), show: (on) => { sign.visible = on } })
 
       if (!st.open) continue
       const len = pathLength(def.path)
@@ -488,17 +554,20 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
           // version de l'atlas si elle existe, sinon l'image d'origine ramenée à la même largeur
           const f = frames['el-' + el]
           const sp = f ? new Sprite(f) : placed(el as SpriteKey, p.x, p.y)
-          if (f) sp.anchor.copyFrom(f.defaultAnchor!)
+          const foot = anchorOf(el)
+          if (f && foot) sp.anchor.set(foot[0] / f.width, foot[1] / f.height) // les roues passent au milieu de l'aménagement
+          else if (f) sp.anchor.copyFrom(f.defaultAnchor!)
           const size = f ? ELEMENT_SCALE : (200 * ELEMENT_SCALE) / sp.texture.width
           sp.position.set(p.x, p.y)
           // l'aménagement est tourné dans le sens de la descente
-          const natural = LEFTWARD.has(el) ? -1 : 1
+          const natural = naturalDir(el)
           sp.scale.set(size * (p.dx * natural < 0 ? -1 : 1), size)
-          if (!OWN_COLOR.has(el)) sp.tint = SOIL.element
+          if (!OWN_COLOR.has(el) && !DRY.includes(el)) sp.tint = SOIL.element
           sp.zIndex = el === 'tunnel' || el === 'cascade' ? p.y + 5 : p.y - 26 // les riders passent par-dessus, sauf dans le tronc et derrière l'eau
-          onTap(sp, () => engine.showToast(elementGlance(el)))
+          onTap(sp, () => engine.select({ type: 'slot', pisteId: def.id, slot: i, sx: 0, sy: 0 }))
           depth.addChild(sp)
           elementSprites.push(sp)
+          if (el === 'bascule' && f) elementSprites.push(seesaws.add(depth, `${def.id}-${i}`, def.id, i, p, sp))
           placedSlots[`${def.id}-${i}`] = el
           if (juice.isNew(`${def.id}-${i}`, el)) juice.pop(sp, 50)
           return
@@ -510,12 +579,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         g.rect(-1.5, -6, 3, 12).fill(LEVEL_COLOR[def.level])
         g.rect(-6, -1.5, 12, 3).fill(LEVEL_COLOR[def.level])
         c.addChild(g)
-        c.hitArea = { contains: (x: number, y: number) => x * x + y * y < 24 * 24 }
-        onTap(c, () => {
-          const gp = c.toGlobal({ x: 0, y: 0 })
-          engine.select({ type: 'slot', pisteId: def.id, slot: i, sx: gp.x, sy: gp.y })
-        })
-        slotsLayer.addChild(c)
+        // le toucher passe par dots() : même tolérance au doigt à tous les zooms
+        slotOf.set(c, { pisteId: def.id, slot: i })
+        const hides = (o: { x: number; y: number }) => Math.abs(o.x - p.x) < 62 && o.y > p.y - 14 && o.y - p.y < 100
+        const covered = LOTS.some((l) => s.lots[l.id].building && hides(l)) || Object.values(LIFTS).some((l) => hides(l.bottom) || hides(l.top))
+        ;(covered ? slotsTop : slotsLayer).addChild(c)
       })
     }
     juice.rememberSlots(placedSlots)
@@ -523,6 +591,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     riders.rebuild()
     crowd.rebuild(s)
     ceremony.rebuild(s)
+    speaker.rebuild(s)
     life.rebuild(s)
     drawnVersion = engine.structVersion
   }
@@ -601,7 +670,7 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
   app.renderer.on('resize', layout)
 
   engine.photo = () => {
-    const hidden = [bubbles, floaters, slotsLayer, labels, ...lotViews.filter((c) => c.label === FREE_LOT)].filter((c) => c.visible)
+    const hidden = [bubbles, floaters, slotsLayer, slotsTop, labels, ...lotViews.filter((c) => c.label === FREE_LOT)].filter((c) => c.visible)
     for (const c of hidden) c.visible = false
     try {
       const z = world.scale.x, w = app.screen.width / z, h = app.screen.height / z
@@ -644,10 +713,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     // entre deux manches, la caméra attend à l'arrivée ; elle lâche si le joueur touche la carte
     if (engine.chasing) engine.chasing = finale.live && (!finale.leader || cam.chase(finale.leader.x, finale.leader.y, ticker.deltaMS))
     cam.update(ticker.deltaMS)
-    scaleLabels()
     const now = performance.now() / 1000
     const wet = s.weather === 'pluie' || s.weather === 'orage'
     riders.update(dt, now, wet)
+    seesaws.update(engine.paused ? 0 : dt)
+    puddles.update(engine.paused ? 0 : dt, wet, riders)
     fx.update(dt)
     juice.update(dt)
     const z = world.scale.x
@@ -660,9 +730,11 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     tree.update(dt, s)
     crowd.update(dt, now, s.dayOver <= 0, finale.riders)
     ceremony.update(dt, now, s.dayOver <= 0)
+    speaker.update(dt, now, s.dayOver <= 0, finale.live, finale.crossing || ceremony.partying)
     life.wind = sky.wind
     traffic.update(engine.paused ? 0 : dt, s, s.dayOver <= 0)
     life.update(engine.paused ? 0 : dt, s.dayOver <= 0, view, sky.night)
+    tags.update(z)
     riders.view = view
     riders.near = Math.max(0, Math.min(1, (z - 0.6) / 1.8))
     if ((soundT += dt) > 0.3) {
@@ -723,8 +795,10 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
     }
     vanCount.text = s.navette.passengers.length ? `${s.navette.passengers.length}/${upgradeValue(s, 'navette', 'places')}` : ''
 
-    // bulles
+    // bulles : montant lisible même de loin
+    const bubbleK = tagScale(z, 15)
     for (const b of bubbleList) {
+      b.c.scale.set(bubbleK)
       const bs = s.buildings[b.id]
       const lot = lotOf(s, b.id)
       const cap = capOf(s, b.id)
@@ -732,7 +806,6 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
       if (lot) {
         b.c.x = lot.x
         b.y = lot.y - (BUBBLE_H[b.id] ?? 122)
-        managerBadges[b.id].position.set(lot.x, b.y + 6)
       }
       b.c.visible = !!lot && isBuilt(s, b.id) && !bs.manager && amount > 0
       if (b.c.visible) {
@@ -745,7 +818,6 @@ export async function createScene(engine: Engine, parent: HTMLElement, onProgres
         b.g.poly([-6, 14, 6, 14, 0, 23]).fill(full ? 0xff7b5c : 0xffd23f)
         b.c.y = b.y + Math.sin(performance.now() / 250) * 2.5
       }
-      managerBadges[b.id].visible = !!lot && bs.manager
     }
 
     for (let i = floatList.length - 1; i >= 0; i--) {

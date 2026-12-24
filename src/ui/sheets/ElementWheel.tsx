@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ELEMENTS, PISTES, STYLE, STYLE_NAME, type Style } from '../../game/data'
+import { elementFile } from '../../game/houseArt'
 import * as sim from '../../game/sim'
+import { holdBanners } from '../panels'
 import { haptic } from '../haptics'
 import { useEngine } from '../context'
 import { ART, eur, icon } from '../format'
@@ -8,6 +10,7 @@ import { Backdrop } from '../common/Backdrop'
 
 export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx: number; sy: number } }) {
   const e = useEngine()
+  useEffect(holdBanners, []) // une annonce cacherait la carte du haut
   const piste = PISTES.find((p) => p.id === sel.pisteId)!
   const all = ELEMENTS.filter((el) => el.levels.includes(piste.level))
   // aperçu : fun gagné si on pose cet élément ici, et s'il crée un combo
@@ -25,12 +28,12 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
     st.lv[sel.slot] = oldLv
     return { gain: Math.round((after - before) * 10) / 10, combo: combos > nb }
   }
-  // trois styles : on ouvre sur celui qui propose un combo, sinon sur le premier style utile
+  // trois styles : on ouvre sur celui qui propose un combo, sinon sur le premier où un élément est déjà débloqué
   const styles = (Object.keys(STYLE_NAME) as Style[]).filter((st) => all.some((el) => STYLE[el.id] === st))
   const lvl = sim.parkLevel(e.state)
   const locked = (el: (typeof all)[number]) => lvl < (el.parkLevel ?? 1)
   const comboIn = (st: Style) => all.some((el) => STYLE[el.id] === st && !locked(el) && preview(el.id).combo)
-  const [style, setStyle] = useState<Style>(() => styles.find(comboIn) ?? styles[0])
+  const [style, setStyle] = useState<Style>(() => styles.find(comboIn) ?? styles.find((st) => all.some((el) => STYLE[el.id] === st && !locked(el))) ?? styles[0])
   const els = all.filter((el) => STYLE[el.id] === style)
   // ovale : tient entre les bords d'un petit écran, sous le bandeau du haut et au-dessus de la barre du bas
   const [top, bottom] = useState(() => [
@@ -60,16 +63,17 @@ export function ElementWheel({ sel }: { sel: { pisteId: string; slot: number; sx
         {els.map((el, i) => {
           const a = (-90 + (i * 360) / els.length) * (Math.PI / 180)
           const lock = locked(el)
+          const here = e.state.pistes[sel.pisteId].slots[sel.slot] === el.id
           const afford = !lock && e.state.money >= el.cost
           const pv = preview(el.id)
           return (
             <button key={el.id} className={'wheel-item' + (!afford ? ' poor' : '') + (pv.combo && !lock ? ' combo' : '')}
               style={{ transform: `translate(${dx(a)}px, ${Math.sin(a) * ry}px)`, animationDelay: `${i * 18}ms` }}
-              onClick={() => e.buyElement(sel.pisteId, sel.slot, el.id)}>
+              disabled={here} onClick={() => e.buyElement(sel.pisteId, sel.slot, el.id)}>
               {pv.combo && !lock && <i className="combo-tag">COMBO</i>}
-              <img src={`${ART}${el.id}.png`} alt="" />
+              <img src={`${ART}${elementFile(el.id)}`} alt="" />
               <b>{el.name}</b>
-              {!lock && !afford ? <span>manque {eur(Math.ceil(el.cost - e.state.money))}</span> : lock ? <span className="wheel-lock"><img src={icon('cadenas')} alt="" />Niveau {el.parkLevel}</span> : <span>{eur(el.cost)} · <strong>{pv.gain >= 0 ? `+${pv.gain}` : pv.gain}</strong></span>}
+              {here ? <span>Déjà posé</span> : !lock && !afford ? <span>manque {eur(Math.ceil(el.cost - e.state.money))}</span> : lock ? <span className="wheel-lock"><img src={icon('cadenas')} alt="" />Niveau {el.parkLevel}</span> : <span>{eur(el.cost)} · <strong>{pv.gain >= 0 ? `+${pv.gain}` : pv.gain}</strong></span>}
             </button>
           )
         })}

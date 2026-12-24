@@ -1,8 +1,10 @@
+import { contentImg, isPortrait } from '../content/img'
 import { comboLine } from '../../game/content/comboLines'
 import { useEffect, useState } from 'react'
 import { engine, useEngine } from '../context'
+import { useModalOpen } from '../panels'
 import type { BuildingId } from '../../game/data'
-import { ART, icon, sprite } from '../format'
+import { icon, sprite } from '../format'
 import { fr } from '../content/text'
 
 type BannerMsg = NonNullable<typeof engine.banner>
@@ -19,6 +21,9 @@ export function Toast() {
     const t = setTimeout(() => setVisible(null), 1600 + e.toast.text.length * 25)
     return () => clearTimeout(t)
   }, [e.toast?.id])
+  // la roue s'ouvre jusque sous le bandeau du haut : la bulle du geste précédent lui laisse la place
+  const wheel = e.selection?.type === 'slot'
+  useEffect(() => { if (wheel) setVisible(null) }, [wheel])
   return <div className="toast-zone" style={{ top: below }} role="status" aria-live="polite">{visible && <div className="toast" key={visible.id}>{fr(visible.text)}</div>}</div>
 }
 
@@ -56,7 +61,8 @@ export function Banner() {
     })
     return () => { off() }
   }, [])
-  const cur = queue[0]
+  const held = useModalOpen()
+  const cur = held ? undefined : queue[0]
   const next = () => setOut(true)
   useEffect(() => {
     if (!cur) return
@@ -71,10 +77,10 @@ export function Banner() {
   }, [out])
   // la zone d'annonce doit exister avant le message pour que VoiceOver le lise
   if (!cur) return <div role="status" />
-  const portrait = cur.img?.startsWith('portraits')
+  const portrait = isPortrait(cur.img ?? '')
   return (
     <div role="status"><button className={'banner' + (out ? ' out' : '')} key={cur.id + cur.title} onPointerDown={next} onClick={next}>
-      <img className={portrait ? 'portrait' : /^(histoires|partenaires|gerants)/.test(cur.img ?? '') ? 'scene' : ''} src={cur.img ? cur.img.startsWith('b:') ? sprite(cur.img.slice(2) as BuildingId) : (cur.img.includes('/') ? `${ART}${cur.img}.png` : icon(cur.img)) : icon('trophee-or')} alt="" />
+      <img className={portrait ? 'portrait' : /^(histoires|partenaires|gerants)/.test(cur.img ?? '') ? 'scene' : ''} src={cur.img ? cur.img.startsWith('b:') ? sprite(cur.img.slice(2) as BuildingId) : (cur.img.includes('/') ? contentImg(cur.img) : icon(cur.img)) : icon('trophee-or')} alt="" />
       <span><b>{fr(cur.title)}</b><span>{fr(cur.text)}</span></span>
     </button></div>
   )

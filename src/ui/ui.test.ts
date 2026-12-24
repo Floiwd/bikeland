@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { newGame, type Rider } from '../game/state'
-import { missingNeeds, queues, whereabouts } from './flow'
+import { earners, missingNeeds, queues, whereabouts } from './flow'
+import { buyElement, capOf, collect, fullTills, undoElement, upgradeElement } from '../game/sim'
 import { eur } from './money'
+import { BUILDINGS, LOTS } from '../game/data'
+import { upgradeIcon } from './upgradeIcon'
+import { ALL_OBJECTIVES } from '../game/objectives'
+import { DAILIES } from '../game/daily'
+import { AT_BUILDING, AT_TAB, dailyGoal, goalOf, nextSlot, nextUpgrade, placeFor, woeGoal } from './goal'
+import { suits } from '../game/spots'
+import { swipeDir } from './common/swipe'
 import { unlocksBetween } from './unlocks'
 
 const plain = (s: string) => s.replace(/\s/g, ' ')
@@ -54,5 +62,171 @@ describe('niveaux', () => {
     expect(three.filter((k) => k !== 'lots' && two.includes(k))).toEqual([])
     // plusieurs niveaux d'un coup : tout est annoncé en une fois
     expect(unlocksBetween(1, 3).filter((u) => u.key !== 'lots').length).toBe([...two, ...three].filter((k) => k !== 'lots').length)
+  })
+})
+
+describe('glisser entre les onglets', () => {
+  it('distingue un glissement de côté du défilement et du geste retour', () => {
+    expect(swipeDir(200, -90, 10, 200, 390)).toBe(1)
+    expect(swipeDir(200, 90, -10, 200, 390)).toBe(-1)
+    expect(swipeDir(200, -90, 80, 200, 390)).toBe(0) // surtout vertical
+    expect(swipeDir(200, -30, 0, 200, 390)).toBe(0) // trop court
+    expect(swipeDir(200, -90, 0, 900, 390)).toBe(0) // trop lent
+    expect(swipeDir(8, 120, 0, 200, 390)).toBe(0) // parti du bord : retour iOS
+  })
+})
+
+describe('images des améliorations', () => {
+  it("montre ce que rapporte chaque amélioration, avec une image qui existe", () => {
+    const files = Object.keys(import.meta.glob('../../public/art/ui/ico-*.png'))
+    const all = Object.values(BUILDINGS).flatMap((b) => b.upgrades)
+    for (const u of all) expect(files).toContain(`../../public/art/ui/ico-${upgradeIcon(u)}.png`)
+    const of = (id: 'caisse' | 'cafe' | 'navette', i: number) => upgradeIcon(BUILDINGS[id].upgrades[i])
+    expect([of('caisse', 0), of('caisse', 1), of('caisse', 2)]).toEqual(['personnel', 'cadenas', 'sat-bon'])
+    expect([of('cafe', 0), of('cafe', 1), of('navette', 1)]).toEqual(['riders', 'argent', 'chrono'])
+  })
+})
+
+describe('aller à un objectif', () => {
+  const s = newGame()
+  it('ne vise que des objectifs qui existent, et en guide la plupart au début', () => {
+    const ids = ALL_OBJECTIVES.map((o) => o.id)
+    for (const id of [...Object.keys(AT_BUILDING), ...Object.keys(AT_TAB)]) expect(ids).toContain(id)
+    for (const o of ALL_OBJECTIVES.slice(0, 9)) expect(goalOf(s, o.id), o.id).not.toBeNull()
+  })
+  it('suit la partie : place libre, terrain à bâtir, puis bâtiment', () => {
+    expect(goalOf(s, 'amenager1')).toMatchObject({ to: 'slot', slot: 0 })
+    const sale = goalOf(s, 'cafe')! // aucun terrain libre : le moins cher à vendre, café déjà choisi
+    expect(sale).toMatchObject({ to: 'lot', want: 'cafe' })
+    const free = (sale as { id: string }).id
+    expect(s.lots[free].owned).toBe(false)
+    expect(LOTS.find((l) => l.id === free)!.price).toBe(Math.min(...LOTS.filter((l) => !s.lots[l.id].owned && l.level <= 1).map((l) => l.price)))
+    s.lots[free].owned = true
+    expect(goalOf(s, 'cafe')).toEqual({ to: 'lot', id: free, want: 'cafe' })
+    s.lots[free].building = 'cafe'
+    expect(goalOf(s, 'cafe')).toEqual({ to: 'building', id: 'cafe' })
+    expect(goalOf(s, 'niveau2')).toBeNull()
+  })
+  it('préfère un terrain dont l’atout convient au bâtiment, à vendre comme déjà acheté', () => {
+    const g = newGame()
+    g.xp = 1e6 // tous les terrains sont débloqués
+    const lot = () => (placeFor(g, 'spa') as { id: string }).id
+    const best = LOTS.filter((l) => !l.initial && suits('spa', l.id)).sort((a, b) => a.price - b.price)[0].id
+    expect(lot()).toBe(best)
+    const bad = LOTS.find((l) => !l.initial && !suits('spa', l.id))!.id
+    g.lots[bad].owned = true
+    expect(lot()).toBe(bad) // un terrain libre suffit, pas besoin d'en racheter un
+    g.lots[best].owned = true
+    expect(lot()).toBe(best)
+  })
+  it('propose la place libre suivante, tant qu’il en reste et que le joueur peut payer', () => {
+    const g = newGame()
+    const p = g.pistes.vert ? 'vert' : Object.keys(g.pistes).find((k) => g.pistes[k].open)!
+    const { slots } = g.pistes[p]
+    g.money = 5000
+    slots[1] = 'virage'
+    expect(nextSlot(g, p, 1)).toEqual({ slot: 2, left: slots.length - 1 })
+    expect(nextSlot(g, p, slots.length - 1)).toMatchObject({ slot: 0 })
+    g.money = 0
+    expect(nextSlot(g, p, 1)).toBeNull()
+    g.money = 5000
+    slots.fill('virage')
+    expect(nextSlot(g, p, 1)).toBeNull()
+  })
+  it('annonce la prochaine amélioration la moins chère, et rien au maximum', () => {
+    const g = newGame()
+    const ups = BUILDINGS.caisse.upgrades
+    expect(nextUpgrade(g, 'caisse')).toBe(Math.min(...ups.map((u) => u.costs[0])))
+    for (const u of ups) g.buildings.caisse.levels[u.id] = u.costs.length
+    expect(nextUpgrade(g, 'caisse')).toBeNull()
+  })
+  it('règle chaque reproche du bilan, sauf la météo et un bâtiment encore verrouillé', () => {
+    const g = newGame()
+    expect(woeGoal(g, 'file:caisse')).toEqual({ to: 'building', id: 'caisse' })
+    expect(woeGoal(g, 'manque:cafe')).toMatchObject({ to: 'lot', want: 'cafe' })
+    expect(woeGoal(g, 'manque:hebergement')).toBeNull()
+    expect(woeGoal(g, 'prix')).toEqual({ to: 'gestion', tab: 'forfaits' })
+    expect(woeGoal(g, 'ennui')).toMatchObject({ to: 'slot' })
+    expect(woeGoal(g, 'chute')).toMatchObject({ to: 'piste' })
+    expect(woeGoal(g, 'meteo')).toBeNull()
+  })
+})
+
+describe('textes', () => {
+  it("n'affiche pas le code de l'espace insécable à la place de l'espace", () => {
+    const files = import.meta.glob(['../ui/**/*.{ts,tsx}', '../game/**/*.ts', '!./**/*.test.ts', '!../**/*.test.ts'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
+    expect(Object.keys(files).length).toBeGreaterThan(40)
+    expect(Object.keys(files).filter((f) => /(^|[^u])00A0/i.test(files[f]))).toEqual([])
+  })
+})
+
+describe('argent', () => {
+  it('ne compte comme pleins que les coffres sans gérant, presque remplis', () => {
+    const s = newGame()
+    expect(fullTills(s)).toEqual([])
+    s.buildings.caisse.pending = 3
+    expect(fullTills(s)).toEqual([])
+    expect(fullTills(s, 0)).toEqual(['caisse'])
+    s.buildings.caisse.pending = capOf(s, 'caisse')
+    expect(fullTills(s)).toEqual(['caisse'])
+    const before = s.money
+    collect(s, 'caisse')
+    expect(s.money).toBeGreaterThan(before)
+    expect(fullTills(s, 0)).toEqual([])
+    s.buildings.caisse.pending = capOf(s, 'caisse')
+    s.buildings.caisse.manager = true
+    expect(fullTills(s, 0)).toEqual([])
+  })
+  it('classe les bâtiments du plus au moins rentable, sur la même journée', () => {
+    const s = newGame()
+    LOTS.filter((l) => !s.lots[l.id].building).slice(0, 2).forEach((l, i) => Object.assign(s.lots[l.id], { owned: true, building: (['cafe', 'snack'] as const)[i], buildLeft: 0 }))
+    s.buildings.caisse.todayRevenue = 50
+    s.buildings.cafe.todayRevenue = 80
+    s.buildings.snack.lastDayRevenue = 500
+    expect(earners(s).map((x) => x.id)).toEqual(['cafe', 'caisse'])
+  })
+})
+
+describe('défi du jour', () => {
+  it('mène quelque part, sauf quand il se joue sur la carte', () => {
+    const s = newGame()
+    const onMap = DAILIES.filter((d) => !dailyGoal(s, d.id)).map((d) => d.id)
+    expect(onMap).toEqual(['coffres', 'histoire', 'bonjour', 'cliche', 'trouvaille', 'habitue'])
+  })
+  it('vise la piste ouverte la plus usée', () => {
+    const s = newGame()
+    const [a, b] = Object.keys(s.pistes)
+    Object.assign(s.pistes[a], { open: true, cond: 80 })
+    Object.assign(s.pistes[b], { open: true, cond: 40 })
+    expect(dailyGoal(s, 'pistes')).toEqual({ to: 'piste', id: b })
+  })
+})
+
+describe('annuler une pose', () => {
+  const setup = () => {
+    const s = newGame()
+    const id = Object.keys(s.pistes)[0]
+    s.pistes[id].open = true
+    s.money = 100_000
+    return { s, id }
+  }
+  it("rend le prix et remet l'élément d'avant avec son renfort", () => {
+    const { s, id } = setup()
+    buyElement(s, id, 0, 'virage')
+    upgradeElement(s, id, 0)
+    const money = s.money
+    expect(buyElement(s, id, 0, 'bosses').ok).toBe(true)
+    expect(undoElement(s, id, 0, { el: 'bosses', prev: 'virage', lv: 1 })).toBeGreaterThan(0)
+    expect([s.money, s.pistes[id].slots[0], s.pistes[id].lv[0]]).toEqual([money, 'virage', 1])
+  })
+  it("ne rend rien deux fois, ni après un renfort", () => {
+    const { s, id } = setup()
+    const u = { el: 'virage', prev: null, lv: 0 }
+    buyElement(s, id, 0, 'virage')
+    upgradeElement(s, id, 0)
+    expect(undoElement(s, id, 0, u)).toBe(0)
+    buyElement(s, id, 1, 'virage')
+    expect(undoElement(s, id, 1, u)).toBeGreaterThan(0)
+    expect(undoElement(s, id, 1, u)).toBe(0)
   })
 })

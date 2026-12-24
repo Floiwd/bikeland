@@ -5,6 +5,7 @@ import { HALF, SHOTS_A_DAY, finishPhotos, framed, keepIn, missed, photosDone, ph
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
+import { Craft, Hard } from './Craft'
 import { contentImg } from './img'
 import { Print } from './Print'
 import { fr } from './text'
@@ -25,7 +26,7 @@ function Session({ engine: e, run, taken, shown }: NonNullable<Engine['shooting'
   const at = shown ? taken.length - 1 : taken.length
   const marks = (
     <ol className="descent-marks" aria-label={`Photo ${Math.min(at + 1, run.length)} sur ${run.length}`}>
-      {run.map((r, i) => <li key={i} className={i < taken.length ? (framed(r, taken[i]) ? 'juste' : 'rate') : i === at ? 'now' : ''}><img src={contentImg('photo')} alt="" /></li>)}
+      {run.map((r, i) => <li key={i} className={i < taken.length ? (framed(r, taken[i], e.hard) ? 'juste' : 'rate') : i === at ? 'now' : ''}><img src={contentImg('photo')} alt="" /></li>)}
     </ol>
   )
   if (end) return (
@@ -34,12 +35,13 @@ function Session({ engine: e, run, taken, shown }: NonNullable<Engine['shooting'
       <div className="photo-wall">{run.map((r, i) => <Print key={i} shot={r} at={taken[i]} />)}</div>
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Photos réussies : ${photosTaken(e.state)}.`)}</p>
+      <Craft s={e.state} id="photo" good={end.good} hard={e.hard} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )
   const shot = run[at]
   if (shown) {
-    const good = framed(shot, taken[at])
+    const good = framed(shot, taken[at], e.hard)
     const next = () => {
       setAim({ x: 50, y: 50 })
       if (at + 1 < run.length) return e.nextPhoto()
@@ -75,7 +77,7 @@ function Session({ engine: e, run, taken, shown }: NonNullable<Engine['shooting'
         onPointerDown={(ev) => { ev.currentTarget.setPointerCapture(ev.pointerId); point(ev) }}
         onPointerMove={(ev) => { if (ev.currentTarget.hasPointerCapture(ev.pointerId)) point(ev) }} onKeyDown={key}>
         <img src={contentImg(shot.scene.img)} alt="" draggable={false} />
-        <i className="photo-aim" style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${2 * HALF}%` }} />
+        <i className={'photo-aim' + (e.hard ? ' fine' : '')} style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${2 * HALF}%` }} />
       </div>
       <p className="muted">Fais glisser le viseur, le sujet bien au milieu.</p>
       <button className="btn gold wide" onClick={() => { haptic('light'); e.takePhoto(p) }}>Déclencher</button>
@@ -92,6 +94,7 @@ export function PhotosCall({ engine: e }: { engine: Engine }) {
       <p><b>La bonne photo</b>{n > 0 && <span className="muted"> · {n} réussie{n > 1 ? 's' : ''}</span>}<br />
         {fr(done ? 'La pellicule est finie. Les tirages sèchent, on ne souffle pas dessus.' : `${SHOTS_A_DAY} sujets à trouver et à cadrer. Jusqu’à 3 gemmes.`)}</p>
       {!done && <button className="btn gold" onClick={() => { haptic('light'); e.openPhotos() }}>Cadrer</button>}
+      {!done && <Hard s={s} id="photo" onOpen={() => e.openPhotos(true)} />}
     </div>
   )
 }

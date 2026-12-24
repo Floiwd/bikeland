@@ -78,7 +78,7 @@ export class Camera {
     const minX = this.W - (b.x + b.w) * z, maxX = -b.x * z
     const minY = this.H - this.insetBottom - (b.y + b.h) * z, maxY = -b.y * z
     this.world.x = mw <= this.W ? (this.W - mw) / 2 - b.x * z : Math.max(minX, Math.min(maxX, this.world.x))
-    this.world.y = mh <= this.H ? (this.H - mh) / 2 - b.y * z : Math.max(minY, Math.min(maxY, this.world.y))
+    this.world.y = mh <= this.H - this.insetBottom ? (this.H - this.insetBottom - mh) / 2 - b.y * z : Math.max(minY, Math.min(maxY, this.world.y))
   }
 
   private local(e: PointerEvent) {

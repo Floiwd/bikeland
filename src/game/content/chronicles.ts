@@ -7,7 +7,7 @@ import { CHRONICLES_3 } from './chronicles3'
 import { CHRONICLES_4 } from './chronicles4'
 import { CHRONICLES_5 } from './chronicles5'
 import { CHRONICLES_6 } from './chronicles6'
-import { CHRONICLE_KEY, CHRONICLE_LENGTH, addJournal, count } from './state'
+import { CHRONICLE_KEY, CHRONICLE_LENGTH, addJournal, count, spoken } from './state'
 import { bestFun, cap, daySat, fullPistes, has, kinds, lit, minCond, named, openCount, placed, races, riders, styleCount, type Chapter } from './stories'
 
 export interface Chronicle { title: string; host: string; img: string; chapters: Chapter[]; end: string }
@@ -73,7 +73,7 @@ export function finishChronicleChapter(s: GameState): Chapter | null {
   const tome = chronicleOf(s)
   applyOutcome(s, c.out, c.title)
   count(s, CHRONICLE_KEY)
-  addJournal(s, c.title, c.thanks, tome.img)
+  addJournal(s, c.title, spoken(c.thanks, tome.host), tome.img)
   if (tome.chapters.at(-1) === c) addJournal(s, tome.title, tome.end, tome.img)
   return c
 }

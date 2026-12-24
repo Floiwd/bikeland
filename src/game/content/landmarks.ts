@@ -1,6 +1,7 @@
 // Toucher le paysage : douze endroits peints par montagne répondent au doigt. Les mêmes que ceux des cartes au trésor.
 import { WORLD_ID, type WorldId } from '../data'
 import type { GameState } from '../state'
+import { MOMENTS } from './landmarks2'
 import { HUNTS, riddle, type Riddle } from './treasure'
 import { SEQUELS } from './treasure2'
 
@@ -54,6 +55,13 @@ export const LANDMARK_GEMS = 1
 const key = (i: number) => 'lieu:' + i
 const visits = (s: GameState, i: number) => (Number.isFinite(s.content.counters[key(i)]) ? s.content.counters[key(i)] : 0)
 export const landmarksSeen = (s: GameState) => LANDMARKS[WORLD_ID].filter((_, i) => visits(s, i) > 0).length
+/** En repassant : la pluie et la fin de journée d'abord, une fois sur deux ; sinon les deux phrases de tous les jours, à tour de rôle. */
+export function again(s: GameState, i: number, visit: number): string {
+  const m = MOMENTS[WORLD_ID][i], now = s.weather === 'pluie' || s.weather === 'orage' ? m.pluie : s.time >= EVENING ? m.soir : null
+  if (now && visit % 2 === 0) return now
+  return [LANDMARKS[WORLD_ID][i][1], m.encore][(now ? Math.floor(visit / 2) : visit) % 2]
+}
+const EVENING = 17 * 60
 /** Un doigt touche le paysage. Rien si l'endroit est la réponse de l'énigme du jour : à chacun de la trouver. */
 export function touchLandmark(s: GameState, x: number, y: number): { text: string; first: boolean } | null {
   const places = placesOf()
@@ -63,6 +71,6 @@ export function touchLandmark(s: GameState, x: number, y: number): { text: strin
   const first = visits(s, best) === 0
   s.content.counters[key(best)] = visits(s, best) + 1
   if (first) s.gems += LANDMARK_GEMS
-  const words = LANDMARKS[WORLD_ID][best]
-  return { text: `${places[best].place} · ${words[first ? 0 : 1]}${first ? ` +${LANDMARK_GEMS} gemme, lieu ${landmarksSeen(s)} sur ${places.length}` : ''}`, first }
+  const text = first ? LANDMARKS[WORLD_ID][best][0] : again(s, best, visits(s, best))
+  return { text: `${places[best].place} · ${text}${first ? ` +${LANDMARK_GEMS} gemme, lieu ${landmarksSeen(s)} sur ${places.length}` : ''}`, first }
 }

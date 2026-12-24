@@ -1,5 +1,8 @@
 // Le défi du jour vient de quelqu'un : Papi Roger parie, Marcel tient les comptes.
 import type { GameState } from '../state'
+import { MORE_DARES } from './dares2'
+import { LAST_DARES } from './dares3'
+import { inTurn } from './returning'
 
 /** Par défi : deux façons de le lancer (une par passage), puis le mot de Roger quand c'est gagné. */
 export const DARES: Record<string, { dare: [string, string]; win: string }> = {
@@ -28,9 +31,20 @@ export const DARES: Record<string, { dare: [string, string]; win: string }> = {
   'chez-boutique': { dare: ['Vends-leur des gants. On ne rentre jamais avec les deux.', 'J’ai acheté un maillot à la boutique. Il est fluo. Marcel ne me perd plus.'], win: 'Ils sont tous repartis avec un sac. Même celui qui venait demander l’heure.' },
 }
 const num = (n: unknown) => (Number.isFinite(n) ? (n as number) : 0)
+const SEEN = 'defi-vu:', DAY = 'defi-jour:'
+/** Un défi vient d'être tiré : on compte ses passages. */
+export function noteDare(s: GameState, id: string) {
+  s.content.counters[SEEN + id] = num(s.content.counters[SEEN + id]) + 1
+  s.content.counters[DAY + id] = s.totalDays
+}
+/** Le même défi ne revient pas avant quatre jours. */
+export const freshDare = (s: GameState, id: string) => { const d = s.content.counters[DAY + id]; return !Number.isFinite(d) || s.totalDays - d >= 4 }
 /** Ce que dit Roger sur la carte du défi : il lance, puis il reconnaît. */
 export const rogerSays = (s: GameState) => {
   const d = s.daily && DARES[s.daily.id]
   if (!d) return null
-  return s.daily!.done ? d.win : d.dare[Math.floor(num(s.totalDays) / 7) % 2]
+  const { id, done } = s.daily!, more = MORE_DARES[id], last = LAST_DARES[id]
+  // chaque passage du même défi a son mot, qui reste le même toute la journée
+  const turn = num(s.content.counters[SEEN + id]) - 1
+  return done ? inTurn([d.win, ...more.win, ...last.win], turn) : inTurn([...d.dare, ...more.dare, ...last.dare], turn)
 }

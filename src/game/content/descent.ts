@@ -3,11 +3,13 @@ import { PISTES, STYLE, WORLD_ID, type Style } from '../data'
 import type { GameState } from '../state'
 import { AUTOGRAPHS } from './autographs'
 import { ENCOUNTERS, type Encounter } from './encounters'
+import { AGAIN } from './encounters2'
+import { MORE_CLUES, MORE_FINISH, MORE_OUTCOMES } from './descentWords'
 import { RIDDLES } from './ideas'
 import { RIVAL_GEMS, beat, rivalToday, type RivalToday } from './rivals'
 import { SHAPERS } from './shapers'
 import { addJournal } from './state'
-import { tip } from './tips'
+import { tip, tipWords } from './tips'
 
 /** Trois allures par style, de la plus douce à la plus vive. */
 export const LINES: Record<Style, [string, string, string]> = {
@@ -46,15 +48,18 @@ export const OUTCOMES: Record<Exclude<Outcome, 'rate'>, string[]> = {
 export const LOST: Record<Outcome, number> = { juste: 0, mou: 1.9, arret: 5.2, chaud: 2.4, chute: 8.7, rate: 3.6 }
 /** Le mot de la fin : sans faute, presque, et à revoir. */
 export const FINISH: [string[], string[], string[]] = [
-  ['Pas une hésitation. {shaper} regarde son chrono, le secoue, puis te serre la main.', '{shaper} demande si tu cherches du travail. Tu en as déjà un : tout ceci.', 'Le bruit court que le patron roule bien. Le patron ne dément pas.', '{shaper} n’a rien dit. Pour qui connaît {shaper}, c’est énorme.', 'Des riders t’attendent en bas pour te demander la ligne.'],
+  ['Pas une hésitation. {shaper} regarde son chrono, le secoue, puis te serre la main.', '{shaper} demande si tu cherches du travail. Tu en as déjà un : tout ceci.', 'Le bruit court que la direction roule bien. La direction ne dément pas.', '{shaper} n’a rien dit. Pour qui connaît {shaper}, c’est énorme.', 'Des riders t’attendent en bas pour te demander la ligne.'],
   ['À une hésitation du temps de {shaper}. Une toute petite. On ne parlera que d’elle.', '{shaper} lève le pouce, presque droit.', 'Très joli. {shaper} a regardé ailleurs au bon moment.', 'Encore une fois et c’est la bonne, dit {shaper}. Demain, donc.'],
   ['Le principal, c’est de finir. {shaper} a prévu une brosse pour la terre.', 'Tu connais maintenant la piste de très près.', '{shaper} rappelle qu’il suffit de lire le terrain. Toi, tu l’as goûté.', 'Un petit t’a dit : « Moi aussi, au début. » Il a six ans.', 'Tu proposes de mettre l’arrivée un peu plus haut. {shaper} refuse.'],
 ]
+for (const k of Object.keys(CLUES) as Style[]) CLUES[k].forEach((l, i) => l.push(...MORE_CLUES[k][i]))
+for (const k of Object.keys(OUTCOMES) as (keyof typeof OUTCOMES)[]) OUTCOMES[k].push(...MORE_OUTCOMES[k])
+FINISH.forEach((l, i) => l.push(...MORE_FINISH[i]))
 /** Une ligne au matin, les premières fois : qui n'ouvre pas la fiche d'une piste ne saurait pas que l'on peut y rouler. */
 export function inviteDescent(s: GameState) {
   if (s.totalDays < 2 || descents(s)) return
   const p = PISTES.find((x) => canDescend(s, x.id))
-  if (p && tip(s, 'descente')) s.news.push({ title: 'Et si tu descendais ?', text: `Ton vélo t’attend au départ. Dans Pistes, ouvre la fiche « ${p.name} » et touche « Rouler ».`, img: 'shapers/' + WORLD_ID, minor: true })
+  if (p && tip(s, 'descente')) s.news.push({ ...tipWords(s, 'descente', p.name), img: 'shapers/' + WORLD_ID, hint: true })
 }
 export const DESCENT_GEMS = [3, 2, 1]
 export const DESCENT_MAX = 5 // passages, pour rester sous la minute
@@ -104,7 +109,9 @@ export function descent(s: GameState, id: string): Passage[] {
   })
   if (run.length < DESCENT_MIN) return run
   // une rencontre par descente, jamais au départ ; une piste après l'autre, chaque animal revient tous les huit jours
-  const list = ENCOUNTERS[WORLD_ID], meet = list[(day + t * 3) % list.length]
+  const list = ENCOUNTERS[WORLD_ID], met = list[(day + t * 3) % list.length]
+  // un animal déjà croisé se souvient du patron : ses trois scènes se suivent, une réussite après l'autre
+  const scene = num(s, 'rencontre:' + met.img) % 3, meet = scene ? { ...met, ...AGAIN[met.img.slice(met.img.indexOf('/') + 1)][scene - 1] } : met
   run.splice(1 + pick(day * 5 + t * 17 + 3, run.length - 1), 0, { meet, img: meet.img, name: meet.name, clue: meet.clue, lines: meet.lines, right: meet.right })
   return run
 }
@@ -122,9 +129,16 @@ export function outcomeText(s: GameState, p: Passage, choice: number, i: number)
   return list[(Math.abs(s.totalDays) + i) % list.length]
 }
 
+/** « À fond » : dès trois sans-faute au parc, quelques secondes pour lire et choisir. Mêmes gemmes, mais un sans-faute compte double sur la piste. */
+export const FAST_FROM = 3
+export const FAST_SECONDS = 9
+export const fastOpen = (s: GameState) => cleanDescents(s) >= FAST_FROM
+/** Trop tard : la piste choisit, et jamais bien. */
+export const hesitate = (p: Passage) => (p.right ? 0 : 1)
+
 export interface Result { time: number; shaper: number; name: string; medal: 0 | 1 | 2; gems: number; text: string; first: boolean; title: string | null; img: string; won: boolean }
 /** Fin de la descente : le chrono, la médaille et les gemmes. Rien si le jour est déjà pris ou si la descente n'est pas finie. */
-export function finishDescent(s: GameState, id: string, choices: number[], run = descent(s, id), rival: RivalToday | null = rivalToday(s)): Result | null {
+export function finishDescent(s: GameState, id: string, choices: number[], run = descent(s, id), rival: RivalToday | null = rivalToday(s), fast = false): Result | null {
   if (descentDone(s) || run.length < DESCENT_MIN || choices.length !== run.length || choices.some((c) => ![0, 1, 2].includes(c))) return null
   const all = run.map((p, i) => judge(p, choices[i])), lost = all.reduce((n, o) => n + LOST[o], 0)
   const t = PISTES.findIndex((p) => p.id === id), perfect = 38 + t * 5.3 + run.length * 6.4
@@ -134,16 +148,16 @@ export function finishDescent(s: GameState, id: string, choices: number[], run =
   c[DAY] = s.totalDays
   c['descente-n'] = descents(s) + 1
   c['descente-medaille'] = medal; c['descente-piste'] = t
-  const first = medal === 0 && !cleanOn(s, id)
-  if (medal === 0) c['descente-or:' + id] = cleanOn(s, id) + 1
+  const first = medal === 0 && !cleanOn(s, id), before = pilotRank(s, id)
+  if (medal === 0) c['descente-or:' + id] = cleanOn(s, id) + (fast ? 2 : 1)
   run.forEach((p, i) => { if (p.meet && all[i] === 'juste') c['rencontre:' + p.meet.img] = num(s, 'rencontre:' + p.meet.img) + 1 })
-  const rank = pilotRank(s, id), title = medal === 0 && PILOT[rank - 1]?.[0] === cleanOn(s, id) ? PILOT[rank - 1] : null
+  const rank = pilotRank(s, id), title = rank > before ? PILOT[rank - 1] : null
   // une seule hésitation suffit à laisser la victoire au shaper ; un champion a sa propre marge
   const won = lost < (rival?.margin ?? 1.2)
   s.gems += DESCENT_GEMS[medal]
   if (rival && won) { beat(s, rival.id); c['champion-battu'] = s.totalDays; c['champion-qui'] = AUTOGRAPHS.findIndex((a) => a.id === rival.id) }
   const gems = DESCENT_GEMS[medal] + (rival && won ? RIVAL_GEMS : 0)
   const words = FINISH[medal], text = rival ? `${rival.name.split(' ')[0]} : « ${won ? rival.beaten : rival.wins} »` : words[Math.abs(s.totalDays) % words.length].replaceAll('{shaper}', name)
-  if (first) addJournal(s, `Première descente sans faute : ${PISTES[t].name}`, `Le patron a battu le temps de ${name}. ${name} demande à voir la vidéo.`, 'shapers/' + WORLD_ID)
+  if (first) addJournal(s, `Première descente sans faute : ${PISTES[t].name}`, `Tu as battu le temps de ${name}. ${name} demande à voir la vidéo.`, 'shapers/' + WORLD_ID)
   return { time: perfect + lost, shaper: perfect + (rival?.margin ?? 1.2), name: rival ? rival.name.split(' ')[0] : name, img: rival ? 'coureurs/' + rival.id : 'shapers/' + WORLD_ID, won, medal, gems, text, first, title: title && title[1] }
 }

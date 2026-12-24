@@ -29,8 +29,8 @@ function queueStage(id: BuildingId, queue: number[], byId: Map<number, Rider>, c
 export function queues(s: GameState): Stage[] {
   const byId = new Map(s.riders.map((r) => [r.id, r]))
   const out = [
-    // au-delà de 10 s à la caisse et 15 s aux remontées, les riders perdent patience (sim.ts)
-    queueStage('caisse', s.caisseQueue, byId, 4 * sim.upgradeValue(s, 'caisse', 'guichets'), 'Ajoute des guichets'),
+    // au-delà de 15 s d'attente, les riders perdent patience (sim.ts)
+    queueStage('caisse', s.caisseQueue, byId, 4 * sim.upgradeValue(s, 'caisse', 'guichets'), 'Ajoute des guichets ou vends en ligne'),
     queueStage('navette', s.navetteQueue, byId, 2 * sim.upgradeValue(s, 'navette', 'places'), 'Ajoute des places ou de la vitesse'),
   ]
   for (const p of PISTES) if (p.lift && s.pistes[p.id].open) out.push(queueStage(p.lift, s.liftQueues[p.lift] ?? [], byId, 16, 'Améliore le débit'))
@@ -67,3 +67,10 @@ export function whereabouts(s: GameState) {
   for (const r of s.riders) at[whereOf(r)] += r.n ?? 1
   return at
 }
+
+/** Ce que chaque bâtiment a encaissé hier (ou aujourd'hui, le premier jour), du plus au moins rentable. */
+export const earners = (s: GameState) =>
+  (Object.keys(BUILDINGS) as BuildingId[])
+    .map((id) => ({ id, sum: s.lastDay ? s.buildings[id].lastDayRevenue : s.buildings[id].todayRevenue }))
+    .filter((x) => x.sum >= 1 && sim.isBuilt(s, x.id))
+    .sort((a, b) => b.sum - a.sum)

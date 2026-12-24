@@ -3,8 +3,10 @@ import { WORLD_ID } from '../data'
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
 import { ALL_ITEMS, type LostItem } from './lostfound'
+import { worth } from './crafts'
 import { mudWashed } from './mudWashed'
 import { keepNote } from './played'
+import { drawDay } from './returning'
 import { count } from './state'
 export { mudWashed }
 
@@ -49,9 +51,9 @@ export const LUMPS_A_DAY = 3
 export const MUD_GEMS = [0, 0, 1, 3]
 /** L'eau du seau : la longueur que l'éponge peut frotter, en largeurs de paquet, et la largeur de l'éponge. */
 export const WATER = 1.1
+export const WATER_HARD = 0.62
 export const SPONGE = 0.17
 
-const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 const DAY = 'boue-jour'
 const dice = (n: number, size: number) => { const x = Math.sin(n * 78.233) * 43758.5453; return Math.min(size - 1, Math.floor((x - Math.floor(x)) * size)) }
 const item = (id: string) => ALL_ITEMS.find((x) => x.id === id)!
@@ -62,7 +64,7 @@ export interface Lump { item: LostItem; options: LostItem[]; right: number }
 export function lumps(s: GameState): Lump[] {
   const list = ALL_ITEMS.filter((x) => !x.world || x.world === WORLD_ID)
   return Array.from({ length: LUMPS_A_DAY }, (_, k) => {
-    const n = today(s) * LUMPS_A_DAY + k, it = list[(n * 7) % list.length], right = dice(n * 3 + 1, 3)
+    const n = drawDay(s) * LUMPS_A_DAY + k, it = list[(n * 7) % list.length], right = dice(n * 3 + 1, 3)
     const options = MUD[it.id].like.map(item)
     options.splice(right, 0, it)
     return { item: it, options, right }
@@ -74,13 +76,13 @@ export const WASHED: string[][] = [
   ['Deux sur trois, et tu n’as pas mouillé tes chaussures. Presque pas.', 'Deux sur trois. Tu commences à lire dans la boue, comme moi dans le café.'],
   ['Trois sur trois ! Turbo l’escargot a applaudi. Lentement, mais il a applaudi.', 'Tout reconnu. Je te prête mon éponge personnelle. C’est un honneur.', 'Trois sur trois, et de l’eau au fond du seau. Ce métier t’attendait.'],
 ]
-export function finishMud(s: GameState, run: Lump[], picks: number[]): { good: number; gems: number; text: string } | null {
+export function finishMud(s: GameState, run: Lump[], picks: number[], hard = false): { good: number; gems: number; text: string } | null {
   if (!mudOpen(s) || mudDone(s) || run.length !== LUMPS_A_DAY || picks.length !== run.length) return null
   const good = run.filter((l, i) => picks[i] === l.right).length, gems = MUD_GEMS[good]
   s.content.counters[DAY] = s.totalDays
-  s.content.counters['objets-laves'] = mudWashed(s) + good
+  s.content.counters['objets-laves'] = mudWashed(s) + worth(good, hard)
   keepNote(s, 'lavage', good)
   if (good === LUMPS_A_DAY) count(s, 'boue-parfaite')
   s.gems += gems
-  return { good, gems, text: WASHED[good][today(s) % WASHED[good].length] }
+  return { good, gems, text: WASHED[good][drawDay(s) % WASHED[good].length] }
 }

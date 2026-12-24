@@ -1,6 +1,6 @@
 import { NO_MONEY, refusal } from '../../game/content/refusals'
-import { BUILDINGS, LIGHT_COST, LIGHT_LEVEL, PISTES, STYLE, STYLE_NAME, elementById, pathLength, pointAt } from '../../game/data'
-import type { Engine } from '../../game/engine'
+import { elementFile } from '../../game/houseArt'
+import { BUILDINGS, LIGHT_COST, LIGHT_LEVEL, PISTES, STYLE, STYLE_NAME, elementById } from '../../game/data'
 import * as sim from '../../game/sim'
 import { useState } from 'react'
 import { useEngine } from '../context'
@@ -8,7 +8,10 @@ import { ART, icon, eur, LEVEL_NAME } from '../format'
 import { Sheet } from '../common/Sheet'
 import { haptic } from '../haptics'
 import { closePanel } from '../panels'
+import { Pager } from '../common/Pager'
 import { Buy } from '../common/Buy'
+import { goTo, openSlot } from '../goto'
+import { RAKE_MIN, rakeView } from '../../game/content/rakeStreak'
 import { crewNote } from '../../game/content/crewNotes'
 import { nightView } from '../../game/content/lights'
 import { PisteElements } from './Progression'
@@ -21,15 +24,6 @@ import { DescentCall } from '../content/Descent'
 import { Plaque } from '../content/Plaque'
 import { Legend } from '../content/Legend'
 import { PBar } from '../common/PBar'
-
-/** Ouvre la roue pour une pastille, depuis la liste : la carte vient se placer dessous. */
-function openSlot(e: Engine, id: string, i: number) {
-  const def = PISTES.find((p) => p.id === id)!
-  const p = pointAt(def.path, pathLength(def.path) * def.slots[i])
-  e.focusOn(p.x, p.y)
-  // la caméra centre le point à 42 % de la hauteur (camera.ts)
-  e.select({ type: 'slot', pisteId: id, slot: i, sx: window.innerWidth / 2, sy: window.innerHeight * 0.42 })
-}
 
 const condColor = (c: number) => (c < 40 ? 'var(--red)' : c < 70 ? '#f0b429' : undefined)
 
@@ -46,6 +40,13 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
   const idea = st.open && unfolded ? shaperIdea(s, id) : null
   const word = st.open && unfolded ? shaperWord(s, id) : null
   const locked = !st.open && lvl < def.parkLevel
+  // usée, l'entretien passe en tête : c'est ce que le joueur vient régler
+  const wear = (
+    <div className="cond">
+      <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
+      {st.cond < 99 && <Buy cost={rc} label="Réparer" onBuy={() => e.repairPiste(id)} />}
+    </div>
+  )
   const Head = onToggle && st.open ? 'button' : 'div'
   return (
     <div className={'piste-card' + (locked ? ' locked' : '')}>
@@ -60,9 +61,10 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
       </Head>
       {st.open ? unfolded && (
         <>
+          {st.cond < 70 && wear}
           <div className="line">
             {st.slots.map((el, i) => el ? (
-              <div key={i} className={'line-slot ' + STYLE[el] + (combos.some((c) => c.at === i) ? ' linked' : '')}><img src={`${ART}${el}.png`} alt={elementById(el).name} /></div>
+              <button key={i} className={'line-slot ' + STYLE[el] + (combos.some((c) => c.at === i) ? ' linked' : '')} onClick={() => { haptic('light'); openSlot(e, id, i) }}><img src={`${ART}${elementFile(el)}`} alt={elementById(el).name} /></button>
             ) : (
               <button key={i} className="line-slot" aria-label={`Aménager la place ${i + 1}`} onClick={() => openSlot(e, id, i)}><span>+</span></button>
             ))}
@@ -82,10 +84,7 @@ export function PisteCard({ id, open: forced, onToggle }: { id: string; open?: b
           )}
           <DescentCall engine={e} id={id} />
           <PisteElements id={id} />
-          <div className="cond">
-            <div className="grow"><span className="muted">État {Math.round(st.cond)} % · {def.lift ? BUILDINGS[def.lift].name : 'Navette'}</span><PBar v={st.cond / 100} color={condColor(st.cond)} /></div>
-            {st.cond < 99 && <Buy cost={rc} label="Réparer" onBuy={() => e.repairPiste(id)} />}
-          </div>
+          {st.cond >= 70 && wear}
           {st.lit
             ? <><p className="night-tag"><img src={icon('nuit')} alt="" /> Éclairée : ouverte en nocturne jusqu’à 21 h (forfait nocturne {eur(sim.nightPrice(s))})</p><p className="muted small">{fr(nightView(id))}</p></>
             : lvl < LIGHT_LEVEL ? <p className="muted small"><img className="inline" src={icon('nuit')} alt="" /> Éclairage nocturne au niveau {LIGHT_LEVEL}</p>
@@ -104,8 +103,11 @@ export function PisteSheet({ id }: { id: string }) {
   const e = useEngine()
   const def = PISTES.find((p) => p.id === id)!
   return (
-    <Sheet title={def.name} sub="Touche une place + pour l’aménager." img={icon('pistes')} onClose={() => e.select(null)}>
-      <PisteCard id={id} />
+    <Sheet title={def.name} sub="Touche une place pour l’aménager ou la renforcer." img={icon('pistes')} onClose={() => e.select(null)}>
+      <Pager ids={PISTES.map((p) => p.id)} value={id} name={(p) => PISTES.find((x) => x.id === p)!.name} onChange={(p) => goTo(e, { to: 'piste', id: p })}>
+        <p className="page-count">Piste {PISTES.indexOf(def) + 1} sur {PISTES.length}</p>
+      </Pager>
+      <PisteCard key={id} id={id} />
     </Sheet>
   )
 }
@@ -114,7 +116,7 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const [open, setOpen] = useState<string | null>(() => PISTES.find((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes(null))?.id ?? null)
-  const crew = crewNote(s)
+  const crew = crewNote(s), rake = rakeView(s)
   const worn = PISTES.filter((p) => s.pistes[p.id].open && s.pistes[p.id].cond < 90)
   const total = worn.reduce((a, p) => a + sim.repairCost(s, p.id), 0)
   return (
@@ -127,6 +129,12 @@ export function PistesSheet({ onClose }: { onClose: () => void }) {
         </div>
       )}
       {PISTES.map((p) => <PisteCard key={p.id} id={p.id} open={open === p.id} onToggle={() => { haptic('light'); setOpen(open === p.id ? null : p.id) }} />)}
+      <div className="manager">
+        <img src={contentImg('histoires/voeu-rateau')} alt="" />
+        <p className="grow"><b>Série du râteau : {rake.days} jour{rake.days > 1 ? 's' : ''}</b><br />
+          <span className="muted">Chaque soir, toutes les pistes à {RAKE_MIN} % d’état ou réparées dans la journée. Prochain palier : {rake.goal} jours{rake.gems ? `, +${rake.gems} gemmes` : ''}.</span><br />
+          <span className="small">{fr(rake.left.length ? `Encore à soigner aujourd’hui : ${rake.left.join(', ')}.` : 'Tout est soigné pour aujourd’hui.')}</span></p>
+      </div>
       <div className="manager">
         <img src={icon('personnel')} alt="" />
         <p className="grow"><b>Équipe d’entretien</b><br /><span className="muted">{s.crew ? 'Répare chaque nuit' : 'Répare toutes les pistes chaque nuit'} · {eur(sim.CREW_DAILY)} par jour</span><br /><span className="small"><b>{crew.names}</b><br />{fr(`« ${crew.text} »`)}</span></p>

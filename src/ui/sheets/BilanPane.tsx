@@ -1,8 +1,11 @@
-import { MONTHS, SEASON_DAYS, WEATHER } from '../../game/data'
+import { useState } from 'react'
+import { earners } from '../flow'
+import { goTo } from '../goto'
+import { BUILDINGS, MONTHS, SEASON_DAYS, WEATHER } from '../../game/data'
 import { seasonTheme } from '../../game/content/seasons'
 import * as sim from '../../game/sim'
 import { useEngine } from '../context'
-import { icon, eur, WEATHER_ICON } from '../format'
+import { icon, eur, sprite, WEATHER_ICON } from '../format'
 import { Woes } from './Progression'
 import { PBar } from '../common/PBar'
 import { contentImg } from '../content/img'
@@ -12,6 +15,50 @@ import { monthTale } from '../../game/content/months'
 import { MONTH_GEMS, daysLeft, monthGoal } from '../../game/content/monthGoals'
 import { Reasons } from '../content/Reasons'
 import { fr } from '../content/text'
+
+/** Ce que chaque bâtiment a encaissé, du plus au moins rentable. */
+function Earners() {
+  const e = useEngine()
+  const s = e.state
+  const [all, setAll] = useState(false)
+  const yesterday = !!s.lastDay
+  const list = earners(s)
+  const total = list.reduce((a, x) => a + x.sum, 0)
+  const tills = sim.fullTills(s, 0)
+  const waiting = tills.reduce((a, id) => a + s.buildings[id].pending, 0)
+  const shown = all ? list : list.slice(0, 5)
+  return (
+    <>
+      {waiting >= 1 && (
+        <div className="manager">
+          <img src={icon('argent')} alt="" />
+          <p className="grow"><b>{eur(waiting)} dans les coffres</b><br /><span className="muted">{tills.length > 1 ? `${tills.length} bâtiments sans gérant` : BUILDINGS[tills[0]].name}</span></p>
+          <button className="btn gold" onClick={() => e.collectAll()}>Récolter</button>
+        </div>
+      )}
+      {total < 1 ? <p className="muted">Rien d’encaissé pour l’instant : les premiers riders arrivent.</p> : (
+        <>
+          <p className="muted small">{yesterday ? 'Recette d’hier' : 'Recette du jour'}, bâtiment par bâtiment. Touche une ligne pour l’améliorer.</p>
+          <ul className="rows">
+            {shown.map(({ id, sum }) => (
+              <li key={id}>
+                <button className="row-btn" onClick={() => goTo(e, { to: 'building', id })}>
+                  <img src={sprite(id)} alt="" />
+                  <span className="grow">
+                    <span className="split"><b>{id === 'caisse' ? 'Caisse (forfaits)' : BUILDINGS[id].name}</b><em>{eur(sum)}</em></span>
+                    <PBar v={sum / list[0].sum} />
+                    <span className="muted">{Math.round((sum / total) * 100)} % de la recette</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {list.length > 5 && <button className="btn ghost wide" onClick={() => setAll(!all)}>{all ? 'Voir moins' : `Voir les ${list.length} bâtiments`}</button>}
+        </>
+      )}
+    </>
+  )
+}
 
 export function BilanPane() {
   const e = useEngine()
@@ -34,7 +81,7 @@ export function BilanPane() {
       </div>
       <div className="event-box calm with-scene">
         <img src={contentImg(sky.img)} alt="" />
-        <p><b>{sky.name}</b>, {sky.about}<br />« {sky.line} »</p>
+        <p><b>{sky.name}</b>, {sky.about}<br />{fr(`« ${sky.line} »`)}</p>
       </div>
       <div className="event-box calm with-scene">
         <img src={contentImg(month.img)} alt="" />
@@ -60,6 +107,8 @@ export function BilanPane() {
       )}
       <Reasons s={s} />
       <Woes />
+      <h3 className="section" data-at="argent">D’où vient l’argent</h3>
+      <Earners />
       <table className="stats">
         <tbody>
           <tr><th></th><th>Aujourd’hui</th><th>Hier</th></tr>
@@ -76,7 +125,7 @@ export function BilanPane() {
           ))}
         </div>
       )}
-      <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
+      <p className="muted">Attractivité : <b>{sim.attractiveness(s)}</b> · Satisfaction : <b>{Math.round(s.reputation)} %</b> · Record : <b>{eur(s.stats.bestDay)}</b></p>
     </>
   )
 }

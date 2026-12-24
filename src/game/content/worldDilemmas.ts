@@ -29,7 +29,7 @@ export const WORLD_DILEMMAS: Dilemma[] = [
     ],
   },
   {
-    id: 'fromage', title: 'Le concours de fromage', img: 'histoires/vache', world: ['alpes'], months: [3, 4, 5],
+    id: 'fromage', title: 'Le concours de fromage', img: 'histoires/tommes', world: ['alpes'], months: [3, 4, 5],
     text: 'Le syndicat d’alpage cherche un jury impartial pour départager onze tommes. Il a pensé à toi, à jeun de préférence.',
     choices: [
       { label: 'Accueillir le concours', cost: 0.1, text: 'Onze tommes, deux cents curieux et un vainqueur qui pleure dans son béret.', out: { demand: [14, 4], sat: [2, 3] } },

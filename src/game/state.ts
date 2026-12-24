@@ -2,7 +2,7 @@ import { CONTRACTS, type ActiveContract, type ContractOffer } from './contracts'
 import { mergeContent, newContent, type ContentState } from './content/state'
 import { STARS } from './events'
 import { GROUPS, type Booking } from './bookings'
-import { GEM_PERKS, ELEMENT_MAX, MANAGER_MAX, TALENTS } from './progress'
+import { GEM_PERKS, ELEMENT_MAX, MANAGER_MAX, STAR_RESCALE, TALENTS } from './progress'
 import { BUILDINGS, ELEMENTS, LOTS, OPEN_MIN, PISTES, SEASON_DAYS, WEATHER, type BuildingId, type Need, type Pt, type Weather } from './data'
 
 export type Phase =
@@ -33,6 +33,8 @@ export interface Rider {
   skin?: string // sprite particulier (pro, star)
   pro?: boolean // coureur d'une compétition
   star?: string // rider star
+  online?: boolean // forfait acheté en ligne : passe devant la caisse
+  offPeak?: boolean // arrivé aux heures creuses : forfait réduit
   asks?: boolean // a une question à poser (content/askers.ts)
   regular?: string // habitué du jour (content/regulars.ts)
   hi?: boolean // déjà salué par le joueur
@@ -104,12 +106,13 @@ export interface GameState {
   event: string | null
   boost: number // jours restants de boost d'affluence (gemmes)
   crew: boolean // équipe d'entretien des pistes
+  flow: { online: number; offPeak: boolean } // vente en ligne (indice de ONLINE_SHARE) et tarif heures creuses
   autoPrice: boolean // tarif automatique (suit le prix juste)
   competition: { pisteId: string; day: number; tier: number; format?: string; done?: boolean } | null // course prévue
   lastCompetition: number // jour de la dernière course
-  stars: Record<string, { visits: number; review?: string; day?: number }> // riders stars venus au parc
+  stars: Record<string, { visits: number; review?: string; day?: number; here?: boolean }> // riders stars venus au parc
   starToday: string | null // star présente aujourd'hui
-  news: { title: string; text: string; img?: string; minor?: boolean }[] // annonces à afficher (vidées par le moteur) ; minor : regroupée en premier s'il y en a trop
+  news: { title: string; text: string; img?: string; minor?: boolean; hint?: boolean }[] // hint : fait découvrir un geste, jamais regroupée et espacée des autres ; annonces à afficher (vidées par le moteur) ; minor : regroupée en premier s'il y en a trop
   daily: { id: string; target: number; claimed: boolean; done: boolean; day: number; from?: number } | null // défi du jour
   buildings: Record<BuildingId, BuildingState>
   pistes: Record<string, PisteState>
@@ -123,7 +126,7 @@ export interface GameState {
   objectives: Record<string, 'claimed'>
   stats: { riders: number; revenue: number; bestDay: number; races: number; groups: number; contracts: number }
   content: ContentState // histoires, décisions, journal (voir content/)
-  prestige: { count: number; stars: number; earned: number; runRevenue: number; bestLevel: number; talents: Record<string, number> } // label et talents
+  prestige: { count: number; stars: number; earned: number; runRevenue: number; unit: number; bestLevel: number; talents: Record<string, number> } // label et talents
   trophies: Record<string, number> // paliers obtenus
   contract: { offers: ContractOffer[]; active: ActiveContract | null } // contrat en cours et propositions
   gemPerks: Record<string, number> // avantages permanents achetés en gemmes
@@ -173,6 +176,7 @@ export function newGame(): GameState {
     boost: 0,
     crew: false,
     autoPrice: true,
+    flow: { online: 0, offPeak: false },
     daily: null,
     competition: null,
     lastCompetition: -99,
@@ -191,7 +195,7 @@ export function newGame(): GameState {
     objectives: {},
     stats: { riders: 0, revenue: 0, bestDay: 0, races: 0, groups: 0, contracts: 0 },
     content: newContent(),
-    prestige: { count: 0, stars: 0, earned: 0, runRevenue: 0, bestLevel: 1, talents: {} },
+    prestige: { count: 0, stars: 0, earned: 0, runRevenue: 0, unit: 2, bestLevel: 1, talents: {} },
     trophies: {},
     gemPerks: {},
     contract: { offers: [], active: null },
@@ -243,12 +247,14 @@ function sanitize(s: GameState, base: GameState) {
     if (l.initial) { lot.owned = true; lot.building = l.initial; lot.buildLeft = 0 }
     if (lot.building) seen.add(lot.building)
   }
+  s.flow = { online: [0, 1, 2, 3].includes(s.flow?.online) ? s.flow.online : 0, offPeak: s.flow?.offPeak === true }
   const okContract = (c: ContractOffer | null) => !!c && c.kind in CONTRACTS && Number.isFinite(c.target) && Number.isFinite(c.money) && Number.isFinite(c.gems)
   s.contract = { offers: Array.isArray(s.contract.offers) ? s.contract.offers.filter(okContract) : [], active: s.contract.active ?? null }
   const ac = s.contract.active
   if (ac && !(okContract(ac) && Number.isFinite(ac.until) && Number.isFinite(ac.base) && Number.isFinite(ac.days))) s.contract.active = null
   const pr = s.prestige
   for (const k of ['count', 'stars', 'earned', 'runRevenue'] as const) pr[k] = num(pr[k], 0)
+  pr.unit = 2
   pr.bestLevel = num(pr.bestLevel, 1, 1)
   pr.talents = Object.fromEntries(TALENTS.map((t) => [t.id, Math.floor(num(pr.talents[t.id], 0, 0, t.max))]).filter(([, l]) => l))
   s.gemPerks = Object.fromEntries(GEM_PERKS.map((p) => [p.id, Math.floor(num(s.gemPerks[p.id], 0, 0, p.max))]).filter(([, l]) => l))
@@ -266,6 +272,9 @@ function sanitize(s: GameState, base: GameState) {
   for (const k of ['offers', 'accepted'] as const) s.bookings[k] = s.bookings[k].filter((b) => b && GROUPS.some((g) => g.id === b.type) && Number.isFinite(b.size) && Number.isFinite(b.price))
   // un groupe présent au moment de la fermeture de la page a disparu avec elle
   for (const b of s.bookings.accepted) b.left = 0
+  // star encore au parc à la fermeture de la page : elle revient, sa visite n'est pas perdue
+  s.stars = Object.fromEntries(Object.entries(s.stars).filter(([, st]) => st && typeof st === 'object').map(([id, st]) => [id, { ...st, visits: Math.floor(num(st.visits, 0, 0)) }]))
+  for (const st of Object.values(s.stars)) if (st.here) { delete st.here; delete st.day }
   if (s.competition && !PISTES.some((p) => p.id === s.competition!.pisteId)) s.competition = null
 }
 
@@ -317,6 +326,8 @@ export function deserialize(json: string): GameState | null {
     // parties d'avant le label : tout ce qui a été gagné compte pour le premier
     s.prestige = { ...base.prestige, runRevenue: s.stats.revenue, ...(data.prestige ?? {}) }
     s.prestige.talents = { ...(data.prestige?.talents ?? {}) }
+    // recettes comptées avec l'ancien barème des étoiles : converties, pour que le parc en cours garde ses étoiles
+    if (data.prestige?.unit === undefined) s.prestige.runRevenue *= STAR_RESCALE
     s.lastDay = data.lastDay ? { ...emptyDay(0), ...data.lastDay } : null
     // anciennes parties : pas de compteur de visites, on repart du nombre de riders du jour
     if (data.today && data.today.visits === undefined) s.today.visits = s.today.riders

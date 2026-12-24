@@ -10,7 +10,7 @@ const FIRST: Record<string, string[]> = {
   'file:telecabine': ['J’ai vu passer quarante cabines. J’ai une préférée.', 'On était serrés dehors pour être serrés dedans.', 'La file faisait un virage. C’était le plus beau de ma journée.'],
   'manque:cafe': ['Pas un café à l’horizon. J’ai regardé très longtemps l’horizon.', 'J’ai descendu trois pistes en dormant. Il paraît que c’était propre.', 'Quelqu’un avait un thermos. Nous l’avons tous suivi.'],
   'manque:snack': ['J’ai mangé une pomme trouvée dans mon sac. Elle datait d’une autre saison.', 'Mon ventre a fait plus de bruit que mes freins.', 'J’ai proposé quinze euros pour un sandwich. Son propriétaire a refusé, la bouche pleine.'],
-  'manque:toilettes': ['Je ne dirai rien. Je suis parti vite. Très vite.', 'J’ai battu mon record sur la descente. Ce n’était pas pour le sport.', 'J’ai demandé les toilettes. On m’a montré la vallée.'],
+  'manque:toilettes': ['Je ne dirai rien. Je suis parti vite. Très vite.', 'J’ai battu mon record sur la descente. Ce n’était pas pour le sport.', 'J’ai demandé les toilettes. On m’a montré l’horizon.'],
   'manque:atelier': ['Ma chaîne a sauté. Je suis rentré à pied, elle dans ma poche.', 'J’ai réparé avec un élastique et une prière. L’élastique a lâché en premier.', 'Mon vélo avait besoin d’un docteur. Il n’a eu que mes encouragements.'],
   'complet:cafe': ['Plus une chaise au café. J’ai bu debout, dans l’idée.', 'J’ai senti le café. C’était déjà quelque chose.', 'On m’a dit « cinq minutes ». Je ne sais pas de quelle planète.'],
   'complet:snack': ['Le snack était plein. Moi, non.', 'J’ai regardé quelqu’un finir ses frites. Il n’a pas levé les yeux.', 'J’ai fait la queue pour l’odeur.'],

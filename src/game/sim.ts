@@ -1,23 +1,30 @@
 // Simulation pure (sans affichage) : flux d'arrivées, files, navette, pistes, services, argent,
 // saison, météo, événements, progression.
+import { pickStar } from './content/starInvite'
 import { starArrives } from './content/starReturns'
-import { tip } from './content/tips'
+import { DARE_WON, RACE_ENDS, STAR_BACK, STAR_SAYS } from './content/headlines'
+import { inTurn } from './content/returning'
+import { tip, tipWords } from './content/tips'
 import { rogerSays } from './content/dares'
+import { noteCare } from './content/care'
+import { noteRepair, openLook } from './content/secondLook'
 import { podiumImg } from './content/podiums'
 import {
-  WORLD, WORLD_ID, WORLDS, BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
+  WORLD, WORLD_ID, WORLDS, BUILDINGS, REVENUE_BUILDINGS, CLOSE_MIN, NIGHT_START, NIGHT_CLOSE, NIGHT_LAST_ARRIVAL, LIGHT_LEVEL, LIGHT_COST, ELEMENTS, EVENTS, GAME_MIN_PER_SEC, LAST_ARRIVAL_MIN, LOTS, MONTH_DEMAND,
   OFFLINE_EFFICIENCY, OPEN_MIN, PISTES, ROAD, ROAD_LEN, ROAD_PACE, SEASON_DAYS, SERVICE_BY_NEED, SPOTS,
   DAY_REAL_SECONDS, LIFTS, WEATHER, COMBOS, STYLE, STYLE_NAME, elementById, levelOf, pathLength, pointAt, pointDirAt, smooth,
   type BuildingId, type LiftId, type Need, type Pt, type Weather,
 } from './data'
 import { emptyDay, type GameState, type Rider } from './state'
 import { campaignDays, offlineMaxSeconds, ELEMENT_BONUS, ELEMENT_MAX, MANAGER_MAX, buildTimeTalent, demandTalent, elementUpCost, managerCost, offlineTalent, revenueMult, talent, wearTalent, xpTalent } from './progress'
-import { groupLetter, letterImg } from './content/letters'
+import { spotMult } from './spots'
+import { groupWoe } from './woes'
+import { groupLetter, happyTitle, letterImg } from './content/letters'
 import { acceptedFor, bookingBonus, groupDef, rollBookings, type Booking } from './bookings'
 import { rollContracts, settleContract } from './contracts'
 import { checkDaily, claimDaily, dailyGems, dailyMoney, rollDaily } from './daily'
 import { parkTeam } from './content/team'
-import { writePage } from './content/yearbook'
+import { ceremony, writePage } from './content/yearbook'
 import { noteRecord, winningMark } from './content/records'
 import { phoneCall, startList } from './content/coach'
 import { announceSurprise } from './content/surprises'
@@ -25,6 +32,7 @@ import { checkFeat } from './content/feats'
 import { nightMoment } from './content/nights'
 import { firstDays } from './content/firstdays'
 import { settleProno } from './content/pronos'
+import { seatQueue } from './queue'
 import { LIVE_END, bellThanks, finalOrder, startFinal } from './content/raceLive'
 import { AUTOGRAPHS, proFace, signPodium } from './content/autographs'
 import { welcomeAsker } from './content/askers'
@@ -35,14 +43,32 @@ import { announceFormat, closeSeason, courseFit, fitPrize, formatOf, raceAllowed
 import { contentEndDay, contentStartDay, contentTick, rollEvent } from './content'
 import { contentDemand, contentSat, count } from './content/state'
 import { themeDemand, themeSat, themeWear } from './content/seasons'
-import { COMPET_COOLDOWN, COMPET_TIERS, STARS, STAR_LEVEL, STAR_PERK, starDef } from './events'
-import { starReview } from './content/starReviews'
+import { COMPET_COOLDOWN, COMPET_TIERS, STAR_LEVEL, STAR_PERK, starDef } from './events'
+import { starLooks, starReview } from './content/starReviews'
 
 const WALK = 55
+// Régler le flux : deux leviers gratuits, chacun payé par une part de la recette des forfaits.
+export const FLOW_LEVEL = 4
+export const ONLINE_SHARE = [0, 25, 50, 75] // % des riders qui achètent leur forfait en ligne
+export const ONLINE_FEE = 0.1 // commission du site de vente
+export const OFFPEAK_MIN = 11 * 60
+export const OFFPEAK_CUT = 0.15 // remise pour les arrivées après 11 h
+const CURVE = { normal: [1.5, 0.9, 0.5], offPeak: [1.1, 1.1, 0.9] } // arrivées : matin, midi, après-midi
+export function setOnline(s: GameState, i: number): Result {
+  if (parkLevel(s) < FLOW_LEVEL) return { ok: false, reason: `Se débloque au niveau ${FLOW_LEVEL}` }
+  if (ONLINE_SHARE[i] === undefined) return { ok: false, reason: 'Choix inconnu' }
+  s.flow.online = i
+  return { ok: true }
+}
+export function setOffPeak(s: GameState, on: boolean): Result {
+  if (parkLevel(s) < FLOW_LEVEL) return { ok: false, reason: `Se débloque au niveau ${FLOW_LEVEL}` }
+  s.flow.offPeak = on
+  return { ok: true }
+}
 const CAISSE_SERVICE = 3.2 // s par client et par guichet
 const NAVETTE_SPEED = 160
 const NAVETTE_MAX_WAIT = 7
-const CRASH_TIME = 2.4 // s au sol après une chute
+export const CRASH_TIME = 2.4 // s au sol après une chute
 const HALF_DAY_MIN = 13 * 60
 
 // ---------- Lectures ----------
@@ -228,7 +254,7 @@ function finishCompetition(s: GameState) {
   const mark = noteRecord(s, c.pisteId, c.format, order[0], winningMark(s, c.pisteId, c.format, order[0], c.tier))
   const { podium: [a, b, d], bonus, place, story, team } = recordRace(s, order, prize)
   const mine = place ? ` ${s.content.championship.sponsored}, que tu parraines : ${place === 1 ? '1re place' : `${place}e place`}${bonus ? `, +${bonus.toLocaleString('fr-FR')} €` : ''}.` : ''
-  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : podium !`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: podiumImg(formatOf(c.format).id) })
+  s.news.push({ title: `${formatOf(c.format).name}, ${t.name.toLowerCase()} : ${inTurn(RACE_ENDS, (s.content.counters.races ?? 1) - 1)}`, text: `1. ${a} · 2. ${b} · 3. ${d}. ${story} ${mark} Sponsors : +${prize.toLocaleString('fr-FR')} €, +${gems} gemmes, réputation en hausse.${mine}${team && ' ' + team}${thanks}`, img: podiumImg(formatOf(c.format).id) })
   if (prono) s.news.push({ ...prono, img: 'histoires/roger' })
   const call = phoneCall(s, order)
   announceFormat(s)
@@ -248,12 +274,12 @@ const PERK_BUILDINGS = (Object.values(BUILDINGS)).filter((b) => b.perk)
 const perkVal = (s: GameState, b: BuildingId, v: string | number) => (typeof v === 'number' ? v : upgradeValue(s, b, v))
 export function demandPerk(s: GameState): number {
   let m = 1
-  for (const b of PERK_BUILDINGS) if (b.perk!.demand !== undefined && isBuilt(s, b.id)) m *= 1 + perkVal(s, b.id, b.perk!.demand) / 100
+  for (const b of PERK_BUILDINGS) if (b.perk!.demand !== undefined && isBuilt(s, b.id)) m *= 1 + (perkVal(s, b.id, b.perk!.demand) * spotMult(s, b.id)) / 100
   return m
 }
 export function satPerk(s: GameState): number {
   let n = 0
-  for (const b of PERK_BUILDINGS) if (b.perk!.sat !== undefined && isBuilt(s, b.id)) n += perkVal(s, b.id, b.perk!.sat)
+  for (const b of PERK_BUILDINGS) if (b.perk!.sat !== undefined && isBuilt(s, b.id)) n += perkVal(s, b.id, b.perk!.sat) * spotMult(s, b.id)
   return n
 }
 
@@ -292,6 +318,19 @@ export function buyElement(s: GameState, pisteId: string, slot: number, elementI
   return { ok: true }
 }
 
+/** Ce qu'il y avait à cette place avant une pose, pour pouvoir revenir en arrière. */
+export interface Undo { el: string; prev: string | null; lv: number }
+/** Annule une pose : l'élément d'avant revient avec son renfort, et le prix est rendu. Rien si la place a changé depuis. */
+export function undoElement(s: GameState, pisteId: string, slot: number, u: Undo): number {
+  const st = s.pistes[pisteId]
+  if (st?.slots[slot] !== u.el || st.lv[slot]) return 0
+  const { cost } = elementById(u.el)
+  st.slots[slot] = u.prev
+  st.lv[slot] = u.lv
+  s.money += cost
+  return cost
+}
+
 /** Renforce un élément posé : plus de fun, sans changer les combos. */
 export function upgradeElement(s: GameState, pisteId: string, slot: number): Result {
   const st = s.pistes[pisteId]
@@ -323,6 +362,8 @@ export function repairPiste(s: GameState, pisteId: string): Result {
   if (s.money < cost) return fail('Pas assez d’argent')
   s.money -= cost
   s.pistes[pisteId].cond = 100
+  noteRepair(s, pisteId)
+  noteCare(s, pisteId)
   return { ok: true }
 }
 export const CREW_COST = 2500
@@ -387,8 +428,8 @@ export function construct(s: GameState, lotId: string, b: BuildingId): Result {
   const lot = s.lots[lotId]
   const def = BUILDINGS[b].build
   if (!lot || !def) return fail('Inconnu')
-  if (!lot.owned) return fail('Achète d’abord l’emplacement')
-  if (lot.building) return fail('Emplacement occupé')
+  if (!lot.owned) return fail('Achète d’abord le terrain')
+  if (lot.building) return fail('Terrain occupé')
   if (lotOf(s, b)) return fail('Déjà construit ailleurs')
   if (parkLevel(s) < def.level) return fail(`Niveau ${def.level} du parc requis`)
   if (s.money < def.cost) return fail('Pas assez d’argent')
@@ -414,6 +455,24 @@ export function storeBuilding(s: GameState, b: BuildingId): Result {
   return { ok: true }
 }
 
+/** Déménage un bâtiment sur un autre terrain acheté, gratuitement ; s'il est occupé, les deux échangent leur place. */
+export function moveBuilding(s: GameState, b: BuildingId, lotId: string): Result {
+  const from = lotOf(s, b), to = LOTS.find((l) => l.id === lotId)
+  if (!from || from.initial || !to || to.initial || to.id === from.id) return fail('Déménagement impossible')
+  const a = s.lots[from.id], z = s.lots[to.id]
+  if (!z.owned) return fail('Achète d’abord le terrain')
+  if (a.buildLeft > 0 || z.buildLeft > 0) return fail('Attends la fin du chantier')
+  ;[a.building, z.building] = [z.building, a.building]
+  // les clients en route ou sur place suivent leur bâtiment
+  for (const r of s.riders) {
+    const goal = r.phase === 'toService' || r.phase === 'atService' ? r.service : r.phase === 'toLocation' ? 'location' : undefined
+    if (!goal || (goal !== a.building && goal !== z.building)) continue
+    const at = frontOf(s, goal)
+    if (r.phase === 'atService') { r.tx = at.x; r.ty = at.y } else walkTo(r, at)
+  }
+  return { ok: true }
+}
+
 export const rushCost = (s: GameState, lotId: string) => Math.max(1, Math.ceil(s.lots[lotId].buildLeft / 8))
 export function rushBuild(s: GameState, lotId: string): Result {
   const lot = s.lots[lotId]
@@ -433,13 +492,17 @@ export function buyBoost(s: GameState): Result {
   return { ok: true }
 }
 export const cashForGems = (s: GameState) =>
-  Math.max(500, Math.round(((s.lastDay ? s.lastDay.forfaits + s.lastDay.services : 1000) * 0.8) / 50) * 50)
+  Math.max(500, Math.round(((s.lastDay ? s.lastDay.forfaits + s.lastDay.services : 1000) * 0.3) / 50) * 50)
 export function exchangeGems(s: GameState): Result {
   if (s.gems < 10) return fail('Pas assez de gemmes')
   s.gems -= 10
   s.money += cashForGems(s)
   return { ok: true }
 }
+
+/** Bâtiments sans gérant dont le coffre est rempli à cette part au moins (0 : tout ce qui contient de l'argent). */
+export const fullTills = (s: GameState, part = 0.9) =>
+  REVENUE_BUILDINGS.filter((id) => isBuilt(s, id) && !s.buildings[id].manager && BUILDINGS[id].managerCost && s.buildings[id].pending >= Math.max(1, capOf(s, id) * part))
 
 export function collect(s: GameState, b: BuildingId): number {
   const amount = Math.floor(s.buildings[b].pending)
@@ -472,7 +535,7 @@ const def = (id: string) => PISTES.find((p) => p.id === id)!
 /** Encaisse une vente et renvoie la recette réelle (multiplicateurs compris). */
 function earn(s: GameState, b: BuildingId, base: number, clients = 1): number {
   if (base <= 0) return 0
-  const amount = base * revenueMult(s, b)
+  const amount = base * revenueMult(s, b) * spotMult(s, b)
   const bs = s.buildings[b]
   bs.todayRevenue += amount
   count(s, 'clients:' + b, clients)
@@ -502,13 +565,28 @@ export const visitors = (s: GameState) => s.riders.reduce((a, r) => a + (r.n ?? 
 
 /** Mécontente un rider et note pourquoi. */
 function upset(s: GameState, r: Rider, why: string, pts: number) {
+  pts *= pickiness(s, why)
   r.sat -= pts
   s.today.woes[why] = (s.today.woes[why] ?? 0) + pts * (r.n ?? 1)
+  const b = r.book ? s.bookings.accepted.find((x) => x.id === r.book) : undefined
+  if (b) b.woes = { ...b.woes, [why]: (b.woes?.[why] ?? 0) + pts * (r.n ?? 1) }
 }
+// Un parc célèbre est attendu au tournant : à partir du niveau 8, les riders arrivent un peu plus exigeants
+// et ce que le joueur peut éviter (attente, service absent, chute, piste trop simple) les agace davantage.
+export const FAME_LEVEL = 8
+const FAME_STEP = 1.4
+const FAME_MAX = 12
+const FAME_WOE = 0.05 // agacement en plus par niveau
+const FAME_WOE_MAX = 0.5
+const fame = (s: GameState) => Math.max(0, parkLevel(s) - FAME_LEVEL + 1)
+/** Points de satisfaction retirés d'avance, parce qu'on attend mieux d'un parc de ce niveau. */
+export const expectations = (s: GameState) => Math.min(15, parkLevel(s) * 0.4) + Math.min(FAME_MAX, fame(s) * FAME_STEP)
+/** Poids des reproches évitables ; la météo et le prix gardent toujours le même. */
+export const pickiness = (s: GameState, why = '') => (why === 'meteo' || why === 'prix' ? 1 : 1 + Math.min(FAME_WOE_MAX, fame(s) * FAME_WOE))
 /** Humeur à l'arrivée : les équipements aident de moins en moins, et un parc connu est attendu au tournant. */
 export function arrivalSat(s: GameState): number {
   const perk = satPerk(s)
-  const base = 70 + (25 * perk) / (perk + 25) - Math.min(15, parkLevel(s) * 0.4)
+  const base = 70 + (25 * perk) / (perk + 25) - expectations(s)
   return Math.max(20, Math.min(100, base + contentSat(s) + themeSat(s) + (eventDef(s)?.sat ?? 0))) // décisions et événement du jour
 }
 /** Place prise par un rider dans les files, la navette et les services : un groupe nombreux en prend plus. */
@@ -536,6 +614,8 @@ function spawnRider(s: GameState, kind?: 'debutant' | 'confirme', crowd = 1) {
     n: Math.floor(crowd + Math.random()),
     rents: k === 'debutant' && Math.random() < 0.6,
     half,
+    online: Math.random() * 100 < ONLINE_SHARE[s.flow.online],
+    offPeak: s.flow.offPeak && s.time >= OFFPEAK_MIN,
     sat: arrivalSat(s),
     lane: (Math.random() - 0.5) * 10,
     cur: 0,
@@ -587,10 +667,10 @@ function settleGroup(s: GameState, b: Booking) {
     s.gems += 2
     s.stats.groups++
     s.reputation = Math.min(100, s.reputation + 1)
-    s.news.push({ title: `${name} : ravis !`, text: `${sat} % de satisfaction (${b.minSat} attendus). Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.${groupLetter(s, b.type, true)}`, img: letterImg(b.type), minor: true })
+    s.news.push({ title: `${name} : ${happyTitle(s, b.type)}`, text: `${sat} % de satisfaction (${b.minSat} attendus). Prime : +${bonus.toLocaleString('fr-FR')} € et +2 gemmes.${groupLetter(s, b.type, true)}`, img: letterImg(b.type), minor: true })
   } else {
     s.reputation = Math.max(0, s.reputation - 3)
-    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction (${b.minSat} attendus) : pas de prime, réputation −3.${groupLetter(s, b.type, false)}`, img: letterImg(b.type), minor: true })
+    s.news.push({ title: `${name} : déçus`, text: `${sat} % de satisfaction (${b.minSat} attendus) : pas de prime, réputation −3.${groupWoe(b.woes)}${groupLetter(s, b.type, false)}`, img: letterImg(b.type), minor: true })
   }
 }
 function spawnGroup(s: GameState, b: Booking) {
@@ -622,8 +702,9 @@ function finishVisit(s: GameState, r: Rider) {
       s.boost += perk.boost ?? 0
       s.gems += perk.gems ?? 0
     } else s.reputation = Math.max(0, s.reputation - 2)
-    const extra = rev.good ? [perk.boost ? `+${perk.boost} j d’affluence` : '', perk.gems ? `+${perk.gems} gemmes` : '', `+${perk.rep} réputation`].filter(Boolean).join(', ') : 'Réputation −2'
-    s.news.push({ title: `Avis de ${starDef(r.star).name}`, text: `« ${rev.text} » ${extra}.`, img: 'portraits/' + r.star })
+    const extra = rev.good ? [perk.boost ? `Affluence en hausse ${perk.boost} jour${perk.boost > 1 ? 's' : ''}` : '', perk.gems ? `+${perk.gems} gemmes` : '', `+${perk.rep} réputation`].filter(Boolean).join(', ') : 'Réputation −2'
+    const hint = rev.worn ? ` ${openLook(s, r.star, rev.worn)}` : ''
+    s.news.push({ title: inTurn(STAR_SAYS, Object.values(s.stars).reduce((n, x) => n + x.visits, 0)).replace('{x}', starDef(r.star).name), text: `« ${rev.text} » ${extra}.${hint}`, img: 'portraits/' + r.star })
   }
   const sat = Math.max(0, Math.min(100, r.sat))
   s.reputation = s.reputation * 0.95 + sat * 0.05
@@ -722,7 +803,7 @@ function afterRun(s: GameState, r: Rider) {
   const sky = WEATHER[s.weather].sat
   if (joy < 0) upset(s, r, 'ennui', -joy)
   if (sky < 0) upset(s, r, 'meteo', -sky)
-  r.sat += Math.max(0, joy) + Math.max(0, sky) + (r.night ? 4 : 0) + (secours ? 0.5 + upgradeValue(s, 'secours', 'quad') * 0.3 : 0)
+  r.sat += Math.max(0, joy) + Math.max(0, sky) + (r.night ? 4 : 0) + (secours ? (0.5 + upgradeValue(s, 'secours', 'quad') * 0.3) * spotMult(s, 'secours') : 0)
   // chute tirée au départ de la descente (startRun)
   if (r.crashAt !== undefined) upset(s, r, 'chute', secours ? 8 / (1 + upgradeValue(s, 'secours', 'equipe')) : 10)
   if (Math.random() < (st.cond < 40 ? 0.14 : 0.07)) r.needs.unshift('reparation')
@@ -757,7 +838,7 @@ export function tick(s: GameState, dt: number) {
     const crowd = crowdSize(s, expected)
     const perSec = expected / crowd / ((LAST_ARRIVAL_MIN - OPEN_MIN) / GAME_MIN_PER_SEC)
     const h = (s.time - OPEN_MIN) / 60
-    const curve = h < 3 ? 1.5 : h < 5 ? 0.9 : 0.5 // pic d'arrivées le matin
+    const curve = CURVE[s.flow.offPeak ? 'offPeak' : 'normal'][h < 3 ? 0 : h < 5 ? 1 : 2] // pic d'arrivées le matin
     s.spawnAcc += perSec * curve * dt
     while (s.spawnAcc >= 1 && s.riders.length < 240) {
       s.spawnAcc -= 1
@@ -794,7 +875,7 @@ export function tick(s: GameState, dt: number) {
       r.x += (Math.random() - 0.5) * 60
       goRide(s, r)
     }
-    if (racersMet(s) < AUTOGRAPHS.length && tip(s, 'coureurs')) s.news.push({ title: 'Les coureurs repèrent la piste', text: 'Touche-les sur la carte pour faire connaissance avant le départ.', img: 'competition', minor: true })
+    if (racersMet(s) < AUTOGRAPHS.length && tip(s, 'coureurs')) s.news.push({ ...tipWords(s, 'coureurs'), img: 'competition', hint: true })
   }
   startFinal(s)
   firstDays(s)
@@ -808,14 +889,16 @@ export function tick(s: GameState, dt: number) {
   // --- rider star du jour (11 h) ---
   if (s.starToday && s.time >= 11 * 60 && s.stars[s.starToday]?.day !== s.totalDays) {
     const id = s.starToday
-    s.stars[id] = { ...(s.stars[id] ?? { visits: 0 }), day: s.totalDays }
+    s.stars[id] = { ...(s.stars[id] ?? { visits: 0 }), day: s.totalDays, here: true } // « here » disparaît avec son avis
     const r = spawnRider(s, 'confirme')
     r.star = id
     r.skin = starDef(id).sprite ?? id
     r.runsLeft = 4
     r.needs = ['pause']
+    starLooks(s)
     const known = starArrives(s, id)
-    s.news.push({ title: known ? `${starDef(id).name} est de retour !` : `${starDef(id).name} est au parc !`, text: known ? `${known} Spécialité : ${STAR_PERK[id].text}.` : `${starDef(id).bio}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`, img: 'portraits/' + id })
+    const care = tip(s, 'accueil') ? ' Soigne son accueil : Gestion, onglet Vie.' : ''
+    s.news.push({ title: known ? inTurn(STAR_BACK, s.totalDays).replace('{x}', starDef(id).name) : `${starDef(id).name} est au parc !`, text: (known ? `${known} Spécialité : ${STAR_PERK[id].text}.` : `${starDef(id).bio[0].toUpperCase()}${starDef(id).bio.slice(1)}. Spécialité : ${STAR_PERK[id].text}. Son avis compte. Touche son vélo sur la carte pour faire connaissance.`) + care, img: 'portraits/' + id })
   }
 
   // --- arrivées des nocturnes ---
@@ -870,17 +953,17 @@ export function tick(s: GameState, dt: number) {
       case 'queueCaisse':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 10 && r.timer < 60) upset(s, r, 'file:caisse', 0.4 * dt)
+        if (r.timer > 15 && r.timer < 60) upset(s, r, 'file:caisse', 0.4 * dt)
         break
       case 'queueLift':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 15) upset(s, r, 'file:' + def(r.pisteId!).lift, 0.4 * dt)
+        if (r.timer > 15 && r.timer < 60) upset(s, r, 'file:' + def(r.pisteId!).lift, 0.4 * dt)
         break
       case 'queueNavette':
         approach(r, dt)
         r.timer += dt
-        if (r.timer > 15) upset(s, r, 'file:navette', 0.4 * dt)
+        if (r.timer > 15 && r.timer < 60) upset(s, r, 'file:navette', 0.4 * dt)
         break
     }
   }
@@ -891,17 +974,7 @@ export function tick(s: GameState, dt: number) {
   for (const sv of s.caisseServing.filter((x) => x.t <= 0)) {
     const r = byId.get(sv.id)
     if (!r) continue
-    const book = r.book ? s.bookings.accepted.find((x) => x.id === r.book) : undefined
-    const price = book ? book.price : r.night ? nightPrice(s) : r.half ? s.priceHalf : s.price
-    const fair = r.night ? Math.round(fairHalf(s) * 1.4) : r.half ? fairHalf(s) : fairPrice(s)
-    const deal = book ? 0 : Math.max(-30, Math.min(10, ((fair - price) / fair) * 40))
-    if (deal < 0) upset(s, r, 'prix', -deal)
-    r.sat += Math.max(0, deal) + upgradeValue(s, 'caisse', 'accueil')
-    s.today.forfaits += earn(s, 'caisse', price * (r.n ?? 1), r.n)
-    if (r.rents && isBuilt(s, 'location') && s.rentalsToday < upgradeValue(s, 'location', 'flotte')) {
-      r.phase = 'toLocation'
-      walkTo(r, frontOf(s, 'location'), SPOTS.plaza)
-    } else goRide(s, r)
+    payTicket(s, r)
   }
   s.caisseServing = s.caisseServing.filter((x) => x.t > 0)
   while (s.caisseServing.length < guichets && s.caisseQueue.length) {
@@ -911,7 +984,7 @@ export function tick(s: GameState, dt: number) {
     r.phase = 'atCaisse'
     s.caisseServing.push({ id, t: CAISSE_SERVICE * loadOf(r) })
   }
-  layoutQueue(s.caisseQueue, byId, SPOTS.caisseFront, { x: 12, y: 6 }, 8, { x: 12, y: -6 })
+  seatQueue(s.caisseQueue.flatMap((id) => byId.get(id) ?? []))
 
   // --- services ---
   for (const [b, slots] of Object.entries(s.serviceSlots) as [BuildingId, { id: number; t: number; load?: number }[]][]) {
@@ -920,7 +993,7 @@ export function tick(s: GameState, dt: number) {
       const r = byId.get(slot.id)
       if (!r) continue
       const def = BUILDINGS[b].service!
-      r.sat += def.gain + (def.bonus ? upgradeValue(s, b, def.bonus) : 0) + (def.price ? Math.min(8, upgradeValue(s, b, def.price) * 0.15) : 0)
+      r.sat += def.gain * spotMult(s, b) + (def.bonus ? upgradeValue(s, b, def.bonus) : 0) + (def.price ? Math.min(8, upgradeValue(s, b, def.price) * 0.07) : 0)
       r.needs.shift()
       next(s, r)
     }
@@ -1015,9 +1088,26 @@ function approach(r: Rider, dt: number) {
   r.y += (dy / d) * step
 }
 
+/** Le rider règle son forfait (au guichet ou en ligne), puis part vers la location ou les pistes. */
+function payTicket(s: GameState, r: Rider) {
+  const book = r.book ? s.bookings.accepted.find((x) => x.id === r.book) : undefined
+  const price = book ? book.price : r.night ? nightPrice(s) : r.half ? s.priceHalf : s.price
+  const fair = r.night ? Math.round(fairHalf(s) * 1.4) : r.half ? fairHalf(s) : fairPrice(s)
+  const deal = book ? 0 : Math.max(-30, Math.min(10, ((fair - price) / fair) * 40))
+  if (deal < 0) upset(s, r, 'prix', -deal)
+  r.sat += Math.max(0, deal) + (r.online && !book ? 0 : upgradeValue(s, 'caisse', 'accueil'))
+  const cut = book ? 1 : (r.online ? 1 - ONLINE_FEE : 1) * (r.offPeak ? 1 - OFFPEAK_CUT : 1)
+  s.today.forfaits += earn(s, 'caisse', Math.round(price * cut) * (r.n ?? 1), r.n)
+  if (r.rents && isBuilt(s, 'location') && s.rentalsToday < upgradeValue(s, 'location', 'flotte')) {
+    r.phase = 'toLocation'
+    walkTo(r, frontOf(s, 'location'), SPOTS.plaza)
+  } else goRide(s, r)
+}
+
 function arrive(s: GameState, r: Rider) {
   switch (r.phase) {
     case 'toCaisse':
+      if (r.online && !r.book) { payTicket(s, r); break }
       r.phase = 'queueCaisse'; r.timer = 0
       r.tx = r.x; r.ty = r.y
       s.caisseQueue.push(r.id)
@@ -1087,6 +1177,10 @@ function rollWeather(s: GameState): Weather {
   return 'orage'
 }
 
+/** Combien de visiteurs du jour restent le soir : une part de l'affluence, plus grande quand le parc plaît. */
+const sleepers = (s: GameState, b: BuildingId, share: string) =>
+  Math.round(s.today.riders * (upgradeValue(s, b, share) / 100) * Math.min(1, 0.3 + s.reputation / 120))
+
 function endDay(s: GameState) {
   for (const r of s.riders) if (r.phase !== 'gone') finishVisit(s, r)
   for (const b of acceptedFor(s, s.totalDays)) settleGroup(s, b) // groupe perdu par un rechargement de la page
@@ -1097,7 +1191,7 @@ function endDay(s: GameState) {
   s.today.satisfaction = s.today.visits ? Math.round(s.today.satisfaction / s.today.visits) : Math.round(s.reputation)
   s.lastDay = s.today
   if (isBuilt(s, 'hebergement')) {
-    const nights = Math.round(upgradeValue(s, 'hebergement', 'chambres') * Math.min(1, 0.3 + s.reputation / 120) * MONTH_DEMAND[monthIndex(s)] / 1.1)
+    const nights = sleepers(s, 'hebergement', 'chambres')
     const amount = nights * upgradeValue(s, 'hebergement', 'nuit')
     s.today.services += earn(s, 'hebergement', amount, nights)
   }
@@ -1105,12 +1199,12 @@ function endDay(s: GameState) {
     if (!isBuilt(s, b.id)) continue
     const { nightly, daily } = b.perk!
     if (nightly) {
-      const count = Math.round(upgradeValue(s, b.id, nightly.count) * Math.min(1, 0.3 + s.reputation / 120) * MONTH_DEMAND[monthIndex(s)] / 1.1)
+      const count = sleepers(s, b.id, nightly.count)
       const amount = count * upgradeValue(s, b.id, nightly.price)
       s.today.services += earn(s, b.id, amount, count)
     }
     if (daily) {
-      const amount = upgradeValue(s, b.id, daily) * revenueMult(s) * (b.id === 'solaire' ? (s.weather === 'soleil' ? 1.2 : s.weather === 'nuageux' ? 0.9 : 0.6) : 1)
+      const amount = upgradeValue(s, b.id, daily) * revenueMult(s) * spotMult(s, b.id) * (b.id === 'solaire' ? (s.weather === 'soleil' ? 1.2 : s.weather === 'nuageux' ? 0.9 : 0.6) : 1)
       s.money += Math.round(amount)
       s.buildings[b.id].todayRevenue += Math.round(amount)
       s.today.services += Math.round(amount)
@@ -1145,7 +1239,7 @@ function endDay(s: GameState) {
 function startDay(s: GameState) {
   // défi réussi mais pas encore réclamé (certains se valident à la fermeture) : on verse la récompense
   const roger = rogerSays(s)
-  if (claimDaily(s)) s.news.push({ title: 'Défi du jour réussi !', text: `${roger ? `« ${roger} » ` : ''}Récompense versée : +${dailyGems(s)} gemmes${dailyMoney(s) > 0 ? `, +${dailyMoney(s).toLocaleString('fr-FR')} €` : ''}.`, img: 'partenaires/roger' })
+  if (claimDaily(s)) s.news.push({ title: inTurn(DARE_WON, s.totalDays), text: `${roger ? `« ${roger} » ` : ''}Récompense versée : +${dailyGems(s)} gemmes${dailyMoney(s) > 0 ? `, +${dailyMoney(s).toLocaleString('fr-FR')} €` : ''}.`, img: 'partenaires/roger' })
   s.dayOver = 0
   s.day++
   s.totalDays++
@@ -1155,7 +1249,7 @@ function startDay(s: GameState) {
     closeSeason(s, s.year)
     const page = writePage(s)
     if (page) s.news.push({ title: page.title, text: `Saison ${page.year} : ${page.text} Une page de plus dans le livre du parc.`, img: page.img.startsWith('ico-') ? 'histoires/carnet' : page.img })
-    if (page?.awards?.length) s.news.push({ title: 'Les Casques d’or', text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
+    if (page?.awards?.length) s.news.push({ title: ceremony(s), text: `${page.awards[0].prize} : ${page.awards[0].winner}. Tout le palmarès est dans le livre du parc (Gestion, onglet Vie).`, img: 'histoires/casques-or' })
     s.year++
     s.gems += 20
     for (const p of Object.values(s.pistes)) p.cond = 100
@@ -1175,9 +1269,6 @@ function startDay(s: GameState) {
   rollDaily(s)
   s.starToday = null
   if (parkLevel(s) >= STAR_LEVEL && Math.random() < 0.1 + s.reputation / 800 + Math.min(0.15, attractiveness(s) / 1500)) {
-    // une fois sur deux, la place est gardée pour quelqu'un qui n'est jamais venu
-    const fresh = STARS.filter((x) => !s.stars[x.id]?.visits)
-    const from = fresh.length && Math.random() < 0.5 ? fresh : STARS
-    s.starToday = from[Math.floor(Math.random() * from.length)].id
+    s.starToday = pickStar(s)
   }
 }

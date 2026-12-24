@@ -5,6 +5,7 @@ import { STARS } from '../events'
 import type { GameState } from '../state'
 import { daysLeft, monthGoal } from './monthGoals'
 import { formatOf } from './races'
+import { noteToday } from './littleNotes'
 import { REGULAR_FROM, chaptersOf, regularToday, storyDone } from './regulars'
 import { currentHunt, hasMap, riddle } from './treasure'
 import { away } from './trips'
@@ -30,6 +31,7 @@ export function recap(s: GameState): Recap[] {
   const who = today >= REGULAR_FROM ? regularToday(s) : null
   // une histoire déjà commencée : la première rencontre garde sa surprise
   if (who && chaptersOf(s, who.id) && !storyDone(s, who)) add('habitue', who.img, `${who.name} a une suite à raconter, chapitre ${chaptersOf(s, who.id) + 1} sur ${who.chapters.length}.`)
+  if (who && noteToday(s) >= 0) add('habitue', who.img, `${who.name} a un petit mot à faire passer. Cherche le cœur au-dessus de sa tête.`)
   if (race && !race.done && race.day > today) add('course-bientot', 'ico-competition', `Prochaine course ${inDays(race.day - today)} : ${formatOf(race.format).name}.`)
   if (hasMap(s) && riddle(s)) {
     const h = currentHunt(s)

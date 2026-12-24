@@ -22,6 +22,8 @@ export const PODIUM_NOTES: Record<string, string> = {
   epoque: 'Les moustaches ne sont pas réglementaires. Elles sont vivement conseillées.',
   duo: 'Le trophée pèse quatre kilos, l’enfant dix-neuf. Il a refusé toute assistance.',
   gadoue: 'Les noms ont été ajoutés après lavage. Il a fallu corriger deux fois.',
+  chaudfroid: 'Le vainqueur a ri, pleuré, puis demandé un café glacé et un café chaud.',
+  refrain: 'Le photographe a pris la même photo sept fois. Pour une fois, c’était dans le thème.',
 }
 export const podiumImg = (format: string) => 'histoires/podium-' + format + (format === 'classique' ? '-' + WORLD_ID : '')
 export const notePodium = (s: GameState, format: string) => { s.content.counters['podium:' + format] = podiums(s, format) + 1 }

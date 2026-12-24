@@ -2,6 +2,8 @@ import { useEngine } from '../context'
 import { icon, sprite, satIcon } from '../format'
 import { PBar } from '../common/PBar'
 import { alerts } from '../alerts'
+import { FlowControl, GoButton } from './Progression'
+import { placeFor } from '../goal'
 import { missingNeeds, queues, services } from '../flow'
 import { Where } from '../content/Where'
 import * as sim from '../../game/sim'
@@ -22,7 +24,7 @@ export function FluxPane() {
       <div className="stats-row">
         <div><img src={icon('riders')} alt="" /><b>{sim.visitors(s)}</b><span>au parc</span></div>
         <div><img src={icon('calendrier')} alt="" /><b>{s.today.riders} / {Math.max(s.today.riders, sim.expectedRiders(s))}</b><span>venus / prévus</span></div>
-        <div><img src={satIcon(s.reputation)} alt="" /><b>{Math.round(s.reputation)} %</b><span>satisfaction</span></div>
+        <div><img src={satIcon(s.reputation)} alt="" /><b>{Math.round(s.reputation)} %</b><span>satisfaction</span></div>
       </div>
 
       {list.length > 0 && (
@@ -59,6 +61,8 @@ export function FluxPane() {
         ))}
       </ul>
 
+      <FlowControl />
+
       <h3 className="section">Services</h3>
       {svc.length === 0 && <p className="muted">Aucun service pour l’instant. Un café ou des toilettes rendent les riders bien plus contents.</p>}
       <ul className="rows">
@@ -76,7 +80,8 @@ export function FluxPane() {
         {miss.map((m) => (
           <li key={m.need} className="conseil">
             <img className="dim" src={sprite(m.building)} alt="" />
-            <span className="grow"><b>{BUILDINGS[m.building].name} : pas encore construit</b><span className="muted">{m.count} rider{m.count > 1 ? 's' : ''} au parc cherche{m.count > 1 ? 'nt' : ''} {m.label}</span></span>
+            <span className="grow"><b>{BUILDINGS[m.building].name} à construire</b><span className="muted">{m.count} rider{m.count > 1 ? 's' : ''} au parc cherche{m.count > 1 ? 'nt' : ''} {m.label}</span></span>
+            {sim.parkLevel(s) >= (BUILDINGS[m.building].build?.level ?? 1) ? <GoButton goal={placeFor(s, m.building)} /> : <span className="muted">Niveau {BUILDINGS[m.building].build?.level}</span>}
           </li>
         ))}
       </ul>

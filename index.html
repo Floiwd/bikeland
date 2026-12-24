@@ -2,6 +2,29 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Le code du jeu ou son style n'arrive pas (réseau figé) : au lieu d'un écran vide sans fin, on propose de réessayer.
+      // Si le jeu finit par arriver, il remplace ce message.
+      // À garder avant le style : un script placé après attendrait lui aussi le fichier figé.
+      setTimeout(function () {
+        var root = document.getElementById('root')
+        if (!root || root.firstChild) return
+        // style figé : il ne bloque plus l'affichage, on le redemande à une autre adresse, et main.tsx l'attend avant de montrer le jeu
+        var late = [].filter.call(document.querySelectorAll('link[rel=stylesheet]'), function (l) { return !l.sheet })
+        window.bikelandStyle = Promise.all(late.map(function (l) {
+          return new Promise(function (ready) {
+            var again = document.createElement('link')
+            again.rel = 'stylesheet'
+            again.href = l.href + '?essai=2'
+            again.onload = ready
+            l.media = 'print'
+            l.onload = function () { l.media = 'all'; ready() }
+            document.head.appendChild(again)
+          })
+        }))
+        root.innerHTML = '<div style="position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;background:#2f6b3a;color:#fff;font:18px system-ui,sans-serif"><b style="font-size:34px">BikeLand</b><span>La connexion est lente, le jeu arrive…</span><button style="padding:12px 24px;border:0;border-radius:14px;background:#ffd23f;color:#3a2a00;font:bold 18px system-ui,sans-serif" onclick="location.reload()">Réessayer</button></div>'
+      }, 15000)
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>BikeLand</title>
     <meta name="claude:search" content="BikeLand est un jeu de gestion de bike park VTT en portrait pour mobile. On aménage des pistes prétracées sur une montagne, on améliore la caisse, la navette et le café, et on récolte la recette. Vue isométrique simple, style jeu de gestion idle façon station de ski." />

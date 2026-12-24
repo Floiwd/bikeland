@@ -2,6 +2,7 @@
 import { Buy } from '../common/Buy'
 import { useState } from 'react'
 import { PISTES } from '../../game/data'
+import type { GameState } from '../../game/state'
 import type { Engine } from '../../game/engine'
 import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
 import { proFace } from '../../game/content/autographs'
@@ -20,12 +21,18 @@ import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
 
-const pct = (n: number) => `${Math.round(n * 100)} %`
+const pct = (n: number) => `${Math.round(n * 100)} %`
+
+/** Format qui va le mieux aux pistes ouvertes : celui que la fiche propose d'abord. */
+const bestFormat = (s: GameState) => {
+  const fit = (id: string) => Math.max(-1, ...PISTES.filter((p) => !raceAllowed(s, p.id, id)).map((p) => courseFit(s, p.id, id)))
+  return FORMATS.filter((x) => formatOpen(s, x)).map((x) => ({ id: x.id, fit: fit(x.id) })).reduce((a, b) => (b.fit > a.fit ? b : a)).id
+}
 
 export function Races({ engine: e }: { engine: Engine }) {
   const s = e.state
   const lvl = sim.parkLevel(s)
-  const [format, setFormat] = useState<string>('descente')
+  const [format, setFormat] = useState<string>(() => bestFormat(s))
   const [picked, setPick] = useState('')
   const [choosing, setChoosing] = useState(false)
   if (lvl < COMPET_LEVEL) return (
@@ -36,6 +43,7 @@ export function Races({ engine: e }: { engine: Engine }) {
   )
   const f = formatOf(format)
   const soon = nextFormat(s)
+  const formats = FORMATS.filter((x) => formatOpen(s, x))
   const ok = PISTES.filter((p) => !raceAllowed(s, p.id, format)).sort((a, b) => courseFit(s, b.id, format) - courseFit(s, a.id, format))
   const pick = ok.some((p) => p.id === picked) ? picked : ok[0]?.id ?? ''
   const c = s.competition && !s.competition.done ? s.competition : null
@@ -57,8 +65,8 @@ export function Races({ engine: e }: { engine: Engine }) {
         <p className="muted">Les équipes récupèrent : prochaine course possible dans {cd} jour{cd > 1 ? 's' : ''}.</p>
       ) : (
         <>
-          <div className="chips">
-            {FORMATS.filter((x) => formatOpen(s, x)).map((x) => <button key={x.id} className={'pick' + (x.id === format ? ' on' : '')} onClick={() => setFormat(x.id)}>{x.name}</button>)}
+          <div className={'chips' + (formats.length > 8 ? ' race-lines' : '')}>
+            {formats.map((x) => <button key={x.id} className={'pick' + (x.id === format ? ' on' : '')} onClick={() => setFormat(x.id)}>{x.name}</button>)}
           </div>
           <section className="poster">
             <img src={contentImg('histoires/' + POSTERS[f.id][0])} alt="" />

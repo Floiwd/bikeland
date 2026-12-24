@@ -38,7 +38,7 @@ export function Trips({ engine: e }: { engine: Engine }) {
             ) : list.map((x) => (
               <button key={x.id} className="btn ghost" onClick={() => setPick(x.id)}>
                 <img src={contentImg('voyages/' + x.id)} alt="" />
-                <span><b>{fr(x.name)}</b><br />{days(x.days)}{tripRank(s, x.id) > 0 ? ', déjà visité' : ''}</span>
+                <span><b>{fr(x.name)}</b><br />{days(x.days)}{tripRank(s, x.id) > 0 ? (tripRank(s, x.id) === 2 ? ', on vous y attend' : ', à refaire') : ''}</span>
               </button>
             ))}
           </div>

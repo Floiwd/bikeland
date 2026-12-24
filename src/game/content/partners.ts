@@ -2,6 +2,7 @@
 // Lu par contracts.ts, donc par state.ts : ce fichier ne doit rien importer de la simulation.
 import type { ContractKind } from '../contracts'
 import type { GameState } from '../state'
+import { MORE_MISS, inTurn } from './returning'
 
 export interface Partner {
   who: string
@@ -17,6 +18,15 @@ export interface Partner {
   /** ce qu'on retient de lui dans le carnet d'adresses */
   note: string
 }
+/** Le contrat finit ce soir, tout près du but : le partenaire laisse deux jours de plus. */
+export const GRACE: Record<ContractKind, string> = {
+  riders: 'Bernadette a retrouvé une boîte de dépliants sous l’escalier. « Il me faut deux jours pour les distribuer. Vous ne bougez pas. »',
+  recette: 'Maître Gonzague regarde l’horloge, puis le cochon, puis l’horloge. « Elle avance de deux jours. Je l’ai toujours dit. »',
+  satisfaction: 'Constance a remis sa moustache. « Je ne suis pas encore passée, officiellement. Je passerai dans deux jours. »',
+  groupes: 'Fabio a déchiré le calendrier. « Mon ami, chez moi, la semaine a neuf jours ! Allez, encore deux ! »',
+  courses: 'Zazie a crevé en venant chercher les prototypes. Les quatre roues. « Deux jours de réparation, au moins. Quel dommage ! » Elle range un clou.',
+  sentiers: 'Athéna s’est endormie sur le contrat. Ursule refuse de la déranger. « Deux jours, pas plus. Elle a le sommeil léger. »',
+}
 export const PARTNERS: Record<ContractKind, Partner> = {
   riders: {
     who: 'Bernadette', job: 'Office du tourisme',
@@ -24,7 +34,7 @@ export const PARTNERS: Record<ContractKind, Partner> = {
       'J’ai huit mille dépliants dans mon garage et mon mari voudrait y remettre la voiture. Aidez-moi.',
       'Il me reste quatre mille dépliants. La voiture rentre, mais pas les portières.',
       'Les gens me demandent le chemin de votre parc avant celui des toilettes. C’est historique.',
-      'J’ai fait refaire le plan de la vallée. Vous êtes au milieu. Le village est dans un coin.',
+      'J’ai fait refaire le plan de la région. Vous êtes au milieu. Le village est dans un coin.',
     ],
     ahead: 'Je n’ai plus un seul dépliant à la gare. Continuez !',
     behind: 'J’ai mis un dépliant sous chaque essuie-glace. Même sur le tracteur.',
@@ -37,7 +47,7 @@ export const PARTNERS: Record<ContractKind, Partner> = {
     note: 'Elle connaît tous les horaires de car par cœur, y compris ceux qui n’existent plus.',
   },
   recette: {
-    who: 'Maître Gonzague', job: 'Banque de la vallée',
+    who: 'Maître Gonzague', job: 'Banque du Cochon d’or',
     offers: [
       'Je ne souris jamais pendant les heures de bureau. Le cochon, lui, fait ce qu’il veut.',
       'Vos chiffres sont corrects. J’emploie rarement ce mot deux fois dans l’année.',
@@ -137,6 +147,12 @@ export const offerLine = (s: GameState, k: ContractKind) => {
 }
 /** Le mot du partenaire en cours de contrat, selon l'avance prise sur le calendrier. */
 export const midwayLine = (s: GameState, k: ContractKind, done: number, elapsed: number) => (elapsed < 0.2 ? offerLine(s, k) : done >= elapsed ? PARTNERS[k].ahead : PARTNERS[k].behind)
+/** Compte le contrat manqué et rend sa réaction. */
+export function consolation(s: GameState, k: ContractKind) {
+  const n = num(s.content.counters['contrat-manque:' + k])
+  s.content.counters['contrat-manque:' + k] = n + 1
+  return inTurn([PARTNERS[k].miss, ...MORE_MISS[k]], n)
+}
 /** Compte la réussite et rend son récit. */
 export function celebrate(s: GameState, k: ContractKind) {
   const n = dealsWith(s, k)

@@ -10,12 +10,15 @@ import { trophiesReady } from '../../game/progress'
 import { CHRONICLE_LEVEL, chronicleReady } from '../../game/content/chronicles'
 import { useEngine } from '../context'
 import { icon, eur } from '../format'
+import { dailyGoal, goalOf } from '../goal'
+import { goTo } from '../goto'
+import { haptic } from '../haptics'
 import { Sheet } from '../common/Sheet'
 import { albumsReady } from '../../game/content/album'
 import { Album } from '../content/Album'
 import { ChronicleCard } from '../content/ChronicleCard'
 import { Tabs } from '../common/Tabs'
-import { LabelSection, TrophiesSection } from './Progression'
+import { LabelSection, TakeAll, TrophiesSection } from './Progression'
 import { PBar } from '../common/PBar'
 
 const num = (v: number) => Math.floor(v).toLocaleString('fr-FR')
@@ -26,19 +29,22 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
   const lvl = levelOf(s.xp)
   const lo = LEVEL_XP[lvl - 1] ?? 0
   const hi = LEVEL_XP[lvl]
-  const objs = activeObjectives(s)
+  const objs = activeObjectives(s).sort((a, b) => Number(isDone(s, b)) - Number(isDone(s, a))) // les récompenses prêtes d'abord
   const daily = s.daily?.done && !s.daily.claimed ? 1 : 0
-  const [tab, setTab] = useState<'objectifs' | 'album' | 'trophees' | 'parc'>('objectifs')
+  const story = lvl >= CHRONICLE_LEVEL && chronicleReady(s) ? 1 : 0
+  // la pastille du bouton a promis une récompense : on ouvre l'onglet où elle attend
+  const [tab, setTab] = useState<'objectifs' | 'album' | 'trophees' | 'parc'>(() =>
+    claimable(s) + daily + story ? 'objectifs' : trophiesReady(s) ? 'trophees' : albumsReady(s) ? 'album' : 'objectifs')
   const parc = s.prestige.count > 0 || lvl >= 8
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.parentElement?.scrollTo(0, 0) }, [tab])
   return (
     <Sheet title="Objectifs" img={icon('objectifs-liste')} onClose={onClose}
       tabs={<Tabs value={tab} onChange={setTab} items={[
-        { id: 'objectifs', label: 'Objectifs', ic: 'objectifs', badge: claimable(s) + daily + (lvl >= CHRONICLE_LEVEL && chronicleReady(s) ? 1 : 0) },
-        { id: 'album', label: 'Album', ic: 'star', badge: albumsReady(s) },
+        { id: 'objectifs', label: 'Objectifs', ic: 'objectifs', badge: claimable(s) + daily + story },
+        { id: 'album', label: 'Album', ic: 'objectifs-liste', badge: albumsReady(s) },
         { id: 'trophees', label: 'Trophées', ic: 'trophee-or', badge: trophiesReady(s) },
-        ...(parc ? [{ id: 'parc' as const, label: 'Nouveau parc', ic: 'star' }] : []),
+        ...(parc ? [{ id: 'parc' as const, label: 'Nouveau parc', ic: 'reputation' }] : []),
       ]} />}>
       <div ref={top} />
       {tab === 'album' && <Album />}
@@ -52,6 +58,7 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
           {hi ? <><PBar v={(s.xp - lo) / (hi - lo)} /><span className="muted">{num(s.xp - lo)} / {num(hi - lo)} XP · chaque rider content rapporte de l’XP</span></> : <span className="muted">Niveau maximum</span>}
         </div>
       </div>
+      <TakeAll n={claimable(s) + daily} onTake={() => e.claimAll()} />
       <DailyCard />
       <ChronicleCard engine={e} />
       {objs.length === 0 && <p className="muted">Tous les objectifs sont faits. Bravo !</p>}
@@ -59,6 +66,7 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
         {objs.map((o) => {
           const [a, b] = o.progress(s)
           const done = isDone(s, o)
+          const goal = done ? null : goalOf(s, o.id)
           return (
             <li key={o.id} className={done ? 'done' : ''}>
               <div className="grow">
@@ -66,7 +74,8 @@ export function ObjectifsSheet({ onClose }: { onClose: () => void }) {
                 <PBar v={a / b} />
                 <span className="muted">{num(a)} / {num(b)} · {eur(o.money)} + {o.gems} gemmes</span>
               </div>
-              <button className="btn gold" disabled={!done} onClick={() => e.claim(o.id)}>Prendre</button>
+              {goal ? <button className="btn ghost" onClick={() => { haptic('light'); goTo(e, goal) }}>Y aller</button>
+                : done && <button className="btn gold" onClick={() => e.claim(o.id)}>Prendre</button>}
             </li>
           )
         })}
@@ -84,6 +93,7 @@ export function DailyCard() {
   if (!d || !st) return null
   const v = d.value(s)
   const said = rogerSays(s)
+  const goal = dailyGoal(s, d.id)
   return (
     <div className={'daily' + (st.done ? ' done' : '')}>
       <div className="daily-head"><span>Défi du jour</span><span className="muted">{st.claimed ? 'Réussi ✓' : st.done ? 'Réussi !' : EVENING.has(d.id) ? 'Se juge à la fermeture' : 'Nouveau défi chaque matin'}</span></div>
@@ -92,7 +102,7 @@ export function DailyCard() {
       <PBar v={v / st.target} color={st.done ? undefined : '#ffbf1f'} />
       <div className="daily-foot">
         <span className="muted">{Math.min(v, st.target).toLocaleString('fr-FR')} / {st.target.toLocaleString('fr-FR')} · {dailyGems(s)} gemmes + {eur(dailyMoney(s))}</span>
-        {!st.claimed && <button className="btn gem" disabled={!st.done} onClick={() => e.claimDaily()}><img src={icon('gemme')} alt="" />Prendre</button>}
+        {!st.done && goal ? <button className="btn ghost" onClick={() => { haptic('light'); goTo(e, goal) }}>Y aller</button> : !st.claimed && <button className="btn gem" disabled={!st.done} onClick={() => e.claimDaily()}><img src={icon('gemme')} alt="" />Prendre</button>}
       </div>
     </div>
   )

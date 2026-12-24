@@ -25,6 +25,24 @@ export const WARMUP = [
   'On accroche les dossards. Le 13 fait la tête.',
   'On demande au ciel ce qu’il compte faire.',
   'On ouvre la barrière. Elle grince juste, aujourd’hui.',
+  'On retourne la pancarte « Ouvert ». Elle l’était déjà.',
+  'On cherche le chat dans la caisse des gants. Il y est.',
+  'On aligne les vélos. L’un d’eux regarde ailleurs.',
+  'On goûte la confiture, par sécurité. Deux fois.',
+  'On remonte la pendule, puis le moral.',
+  'On vérifie les freins, puis on remercie les freins.',
+  'On déroule le tuyau. Il se réenroule. On discute.',
+  'On époussette le grand-bi. Il nous regarde de haut.',
+  'On met le chocolat hors de portée du photographe.',
+  'On relit les réservations. Qui est « Monsieur Toboggan » ?',
+  'On resserre le banc. Papi Roger n’a pas bougé.',
+  'On essaie le nouveau casque sur la citrouille.',
+  'On prépare le café des mécanos et l’huile des chaînes. Attention.',
+  'On ferme les yeux, on écoute la piste. Elle est prête.',
+  'On range la remise. On retrouve l’été dernier.',
+  'On accorde les sonnettes entre elles.',
+  'On dit bonjour au premier virage. C’est lui qui commence.',
+  'On souffle dans le sifflet. Tout le monde s’arrête, même nous.',
 ]
 /** Et ce qui n'arrive que sur cette montagne. */
 export const WARMUP_HERE: Record<string, string[]> = {
@@ -35,6 +53,10 @@ export const WARMUP_HERE: Record<string, string[]> = {
     'On met le fromage au frais et les riders au chaud.',
     'On écoute l’écho. Il est à l’heure.',
     'On laisse passer un chamois. Il a priorité.',
+    'On aère le refuge. L’air y est très bien, en fait.',
+    'On brosse la prairie dans le bon sens.',
+    'On met le sirop de myrtille à côté des pansements.',
+    'On réveille le bouquetin en dernier. C’est plus prudent.',
   ],
   canyon: [
     'On balaie le désert. Il en reste un peu.',
@@ -43,6 +65,10 @@ export const WARMUP_HERE: Record<string, string[]> = {
     'On salue le cactus de l’entrée. De loin.',
     'On règle la radio. Un coyote répond.',
     'On polit la roche rouge jusqu’à ce qu’elle soit rouge.',
+    'On compte les étoiles qui restent, puis on allume le café.',
+    'On demande au géocoucou de ralentir devant l’école.',
+    'On secoue le hamac. Le scorpion était parti, tout va bien.',
+    'On arrose l’unique fleur. Tout le monde regarde.',
   ],
   ile: [
     'On vérifie que le volcan dort. Il ronfle, c’est bon.',
@@ -51,6 +77,10 @@ export const WARMUP_HERE: Record<string, string[]> = {
     'On demande la météo aux tortues. Réponse demain.',
     'On rend la palme d’hier à son propriétaire.',
     'On attend la marée. Elle a dit cinq minutes.',
+    'On prie le perroquet de garder ça pour lui.',
+    'On compte les tongs. Le total est impair.',
+    'On range les vagues, en vain, mais avec soin.',
+    'On sèche les plans du parc sur la corde à linge.',
   ],
 }
 /** Des conseils vrais, vérifiables dans le jeu. */
@@ -65,6 +95,12 @@ export const HINTS = [
   'L’album se remplit tout seul. Pense à y prendre tes gemmes.',
   'Une piste entretenue fait moins de chutes et plus de sourires.',
   'Touche le rider qui vient de tomber : il a sûrement une excuse.',
+  'Descends toi-même : dans Pistes, choisis-en une et touche « Rouler ».',
+  'Au snack, un client peut changer d’avis. Sers ce qu’il a dit en dernier.',
+  'Un animal bien croisé en descente se souviendra de toi.',
+  'Quinze bonnes réponses au snack, et une version corsée apparaît.',
+  'Récolte à la main une fois par jour : regarde au fond du coffre.',
+  'Un voyage du minibus réussi ? Il sera attendu une seconde fois.',
 ]
 const pick = (list: string[], seed: number) => list[((seed % list.length) + list.length) % list.length]
 /** Le texte n° `turn` de ce chargement : préparatif d'ici, préparatif commun, conseil, et on recommence. */

@@ -3,10 +3,12 @@ import { Container, Sprite, type Texture } from 'pixi.js'
 import type { Frames } from './atlas'
 
 const GAP = 19 // écart entre deux vélos, le long du tracé (unités du monde)
+export const HUB = 11 // hauteur du centre du vélo : les figures tournent autour
+const DOWN = new Set(['chute', 'releve', 'enselle'])
 const STEP = 1.5
 const MAX = 36 // copains affichés en même temps
 
-interface Mark { d: number; x: number; y: number; h: number; dir: number; tilt: number; pose: string }
+interface Mark { d: number; x: number; y: number; h: number; dir: number; tilt: number; spin: number; pose: string }
 interface Pal { c: Container; body: Sprite; shadow: Sprite; char: string; pose: string; alpha: number }
 interface Group { marks: Mark[]; pals: Pal[]; live: boolean }
 /** Ce que le meneur montre à cette image. */
@@ -37,8 +39,8 @@ export class Pals {
     const last = g.marks[g.marks.length - 1]
     if (!last || l.dist - last.d >= STEP) {
       const m = g.marks.length > (GAP * 2) / STEP + 6 ? g.marks.shift()! : ({} as Mark)
-      m.d = l.dist; m.x = l.x; m.y = l.y; m.h = l.h; m.dir = l.dir; m.tilt = l.tilt
-      m.pose = l.pose === 'chute' ? 'roule1' : l.pose // le copain s'arrête derrière, il ne tombe pas
+      m.d = l.dist; m.x = l.x; m.y = l.y; m.h = l.h; m.dir = l.dir; m.tilt = l.tilt; m.spin = DOWN.has(l.pose) ? 0 : l.spin
+      m.pose = DOWN.has(l.pose) ? 'roule1' : l.pose // le copain s'arrête derrière, il ne tombe pas
       g.marks.push(m)
     }
     g.pals.forEach((p, i) => this.place(p, g.marks, l.dist - GAP * (i + 1), l.scale, (i ? -1 : 1) * (l.id % 2 ? 4 : -4)))
@@ -69,8 +71,8 @@ export class Pals {
     p.c.position.set(a.x + (b.x - a.x) * k + side, a.y + (b.y - a.y) * k)
     p.c.zIndex = p.c.y
     p.body.scale.set(a.dir * scale, scale)
-    p.body.rotation = a.tilt
-    p.body.y = -h
+    p.body.rotation = a.tilt + a.spin
+    p.body.position.set(-HUB * Math.sin(a.spin), -h - HUB * (1 - Math.cos(a.spin)))
     p.shadow.position.set(1.5 + h * 0.45, h * 0.3)
     p.shadow.scale.set(0.34 * (1 - Math.min(0.45, h / 60)))
     p.alpha = Math.min(1, p.alpha + 0.08)

@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
+import { holdBanners } from '../panels'
 import { Backdrop } from './Backdrop'
+
+// une feuille à onglets agrandie le reste jusqu'à la fin de la partie en cours
+let keepTall = false
 
 /** Feuille façon iOS : glisser vers le bas ferme, vers le haut agrandit. */
 export function Sheet({ title, sub, img, onClose, tabs, children }: { title: string; sub?: string; img?: string; onClose: () => void; tabs?: React.ReactNode; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ y: number; dy: number; t: number; v: number } | null>(null)
   const [closing, setClosing] = useState(false)
-  const [tall, setTall] = useState(false)
+  const [tall, setTall] = useState(!!tabs && keepTall)
+  const size = (v: boolean) => { setTall(v); if (tabs) keepTall = v }
   const close = () => {
     if (closing) return
     setClosing(true)
@@ -14,6 +19,7 @@ export function Sheet({ title, sub, img, onClose, tabs, children }: { title: str
   }
   const closeRef = useRef(close)
   closeRef.current = close
+  useEffect(holdBanners, []) // les annonces cacheraient l'argent et le haut de la feuille : elles attendent sa fermeture
   useEffect(() => {
     // lecteurs d'écran et clavier : le focus entre dans la feuille puis revient où il était
     const before = document.activeElement as HTMLElement | null
@@ -45,14 +51,14 @@ export function Sheet({ title, sub, img, onClose, tabs, children }: { title: str
     drag.current = null
     ref.current.style.transition = ''
     ref.current.style.transform = ''
-    if (d.dy < -40 || d.v < -0.5) setTall(true)
-    else if (tall && d.dy > 50 && d.dy < 220 && d.v < 1.2) setTall(false)
+    if (d.dy < -40 || d.v < -0.5) size(true)
+    else if (tall && d.dy > 50 && d.dy < 220 && d.v < 1.2) size(false)
     else if (d.dy > 90 || (d.dy > 20 && d.v > 0.5)) close()
   }
   return (
     <>
       <Backdrop className={'sheet-backdrop' + (closing ? ' out' : '')} onClose={close} />
-      <div ref={ref} tabIndex={-1} className={'sheet' + (closing ? ' out' : '') + (tall ? ' tall' : '')} role="dialog" aria-label={title}>
+      <div ref={ref} tabIndex={-1} className={'sheet' + (closing ? ' out' : '') + (tall ? ' tall' : '') + (tabs ? ' tabbed' : '')} role="dialog" aria-label={title}>
         <div className="sheet-drag" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <div className="sheet-grip" />
           <div className="sheet-head">

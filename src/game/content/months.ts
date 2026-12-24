@@ -1,9 +1,12 @@
 // Le mois qui commence : ce qu'il change sur la montagne, et l'affluence à en attendre.
+import { MONTH_TITLES } from './headlines'
+import { MORE_MONTH_TALES } from './months2'
+import { inTurn } from './returning'
 import { MONTHS, MONTH_DEMAND, WORLD_ID, type WorldId } from '../data'
 import { monthIndex } from '../sim'
 import type { GameState } from '../state'
 
-/** Sept mois par montagne : une image, puis quatre textes, un par saison jouée (un nouveau parc ou une nouvelle année en commence une). */
+/** Sept mois par montagne : une image, puis quatre textes, un par saison jouée ; quatre autres suivent dans months2.ts (un nouveau parc ou une nouvelle année en commence une). */
 export const MONTH_TALES: Record<WorldId, [string, string, string, string, string][]> = {
   alpes: [
     ['histoires/neige', 'La neige recule d’un mètre par jour. Les riders avancent d’autant.', 'Le dernier bonhomme de neige porte un casque. Il tient bon jusqu’à midi.', 'On retrouve sous la neige ce qu’on y avait perdu : deux gants, une pelle et le panneau « Ouvert ».', 'Les ruisseaux ont pris les raccourcis. Les riders demandent s’ils ont payé leur forfait.'],
@@ -39,12 +42,13 @@ export const monthPull = (m: number) => {
 }
 export const monthTale = (s: GameState) => {
   const m = monthIndex(s)
-  const t = MONTH_TALES[WORLD_ID][m]
-  return { name: MONTHS[m], img: t[0], text: t[1 + ((((s.year - 1 + s.prestige.count) % 4) + 4) % 4)], pull: monthPull(m) }
+  const [img, ...first] = MONTH_TALES[WORLD_ID][m]
+  const told = [...first, ...MORE_MONTH_TALES[WORLD_ID][m]], n = told.length
+  return { name: MONTHS[m], img, text: told[(((s.year - 1 + s.prestige.count) % n) + n) % n], pull: monthPull(m) }
 }
 /** Le matin où le mois change. Le tout premier jour d'un parc a déjà ses propres présentations. */
 export function announceMonth(s: GameState) {
   if (s.day <= 1 ? s.year <= 1 : monthIndex(s) === monthIndex({ ...s, day: s.day - 1 })) return
   const t = monthTale(s)
-  s.news.push({ title: `${t.name} commence`, text: `${t.text} ${t.pull}`, img: t.img })
+  s.news.push({ title: inTurn(MONTH_TITLES, s.year - 1 + s.prestige.count + monthIndex(s)).replace('{x}', t.name), text: `${t.text} ${t.pull}`, img: t.img })
 }

@@ -1,8 +1,20 @@
 // La gazette locale : une édition par semaine, écrite d'après ce qui s'est vraiment passé au parc.
+import { CRAFT_NEWS, PLAYS, craftRank } from './crafts'
 import { descents, freshWin } from './descent'
+import { ECHO_NEWS } from './echoes'
+import { ECHO_NEWS_2 } from './echoes2'
+import { MORE_SAGA, MORE_UNES } from './gazette3'
+import { LOCAL_UNES, STORY_UNES } from './gazette4'
+import { LOCAL_SAGA } from './gazetteFar'
+import { decisionTold } from './recall'
+import { SAGAS } from './sagaEchoes'
+import { caseName, lastCase } from './detective'
 import { LOCALS, chaptersOf } from './regulars'
 import { PISTES, WORLD_ID, type WorldId } from '../data'
+import { caredFor } from './care'
 import type { GameState } from '../state'
+import { goodTrails } from './goodTrails'
+import { inTurn } from './returning'
 import { fairPrice, isBuilt, pisteFun } from '../sim'
 import { species } from './animals'
 import { featsDone } from './feats'
@@ -37,7 +49,8 @@ export const gazette = GAZETTE[WORLD_ID]
 
 const n = (x: number) => Math.round(x).toLocaleString('fr-FR')
 const open = (s: GameState) => PISTES.filter((p) => s.pistes[p.id].open)
-const best = (s: GameState) => open(s).reduce((a, p) => (pisteFun(s, p.id) > pisteFun(s, a.id) ? p : a))
+/** Une bonne piste par semaine, à tour de rôle. */
+const best = (s: GameState) => inTurn(goodTrails(s), s.totalDays / 7)
 const worst = (s: GameState) => open(s).reduce((a, p) => (s.pistes[p.id].cond < s.pistes[a.id].cond ? p : a))
 
 /** Les chiffres de la semaine, et ceux d'avant pour comparer. */
@@ -66,28 +79,28 @@ export const ANGLES: Angle[] = [
   { id: 'baisse', img: 'histoires/parkingvide', weight: 7, when: (_s, w) => !!w.before && w.riders < w.before.riders * 0.8, title: () => 'Semaine calme : on a entendu un oiseau', lead: (_s, w) => `Seulement ${n(w.riders)} visiteurs, contre ${n(w.before!.riders)} la semaine d’avant. L’oiseau, interrogé, se dit satisfait.` },
   { id: 'adore', img: 'histoires/debutantes', weight: 5, when: (_s, w) => w.sat >= 85, title: () => 'Ils repartent avec le sourire, et c’est louche', lead: (_s, w) => `${n(w.sat)} % de satisfaction moyenne. Notre rédaction a cherché un mécontent pendant deux jours. Il s’était trompé de parc.` },
   { id: 'grogne', img: 'histoires/critique', weight: 8, when: (_s, w) => w.sat < 55, title: () => 'Ça râle en bas des pistes', lead: (_s, w) => `La satisfaction plafonne à ${n(w.sat)} %. Le livre d’or a dû être remplacé : le précédent était rempli de points d’exclamation.` },
-  { id: 'usee', img: 'histoires/ornieres', weight: 7, when: (s) => s.pistes[worst(s).id].cond < 45, title: (s) => `${worst(s).name} : la piste qui secoue`, lead: (s) => `État mesuré par nos soins : ${n(s.pistes[worst(s).id].cond)} %. Un lecteur y a perdu un plombage, et retrouvé celui de l’an dernier.` },
-  { id: 'nickel', img: 'histoires/benevoles', weight: 3, when: (s) => s.pistes[worst(s).id].cond > 88, title: () => 'Pistes : on pourrait manger dessus', lead: () => 'Un lecteur a essayé, avec une tartine. Il recommande la confiture, et déconseille le deuxième virage.' },
+  { id: 'usee', img: 'histoires/ornieres', weight: 7, when: (s) => s.pistes[worst(s).id].cond < 45 && !caredFor(s, worst(s).id, 1), title: (s) => `${worst(s).name} : la piste qui secoue`, lead: (s) => `État mesuré par nos soins : ${n(s.pistes[worst(s).id].cond)} %. Un lecteur y a perdu un plombage, et retrouvé celui de l’an dernier.` },
+  { id: 'nickel', img: 'histoires/benevoles', weight: 3, when: (s) => open(s).every((p) => s.pistes[p.id].cond > 88 || caredFor(s, p.id, 1)), title: () => 'Pistes : on pourrait manger dessus', lead: () => 'Un lecteur a essayé, avec une tartine. Il recommande la confiture, et déconseille le deuxième virage.' },
   { id: 'cher', img: 'histoires/inventaire', weight: 6, when: (s) => s.price > fairPrice(s) * 1.2, title: (s) => `${n(s.price)} € la journée : le débat du comptoir`, lead: () => 'Les uns trouvent cela trop cher, les autres aussi, mais ils y retournent. Le patron du café se frotte les mains.' },
   { id: 'donne', img: 'histoires/surplus', weight: 5, when: (s) => s.price < fairPrice(s) * 0.8, title: (s) => `À ${n(s.price)} €, est-ce encore un prix ?`, lead: () => 'Des familles viennent de loin pour vérifier que ce n’est pas une faute de frappe. Notre imprimeur, vexé, dément.' },
   { id: 'sans-wc', img: 'histoires/file', weight: 7, when: (s) => !isBuilt(s, 'toilettes'), title: () => 'Toilettes : l’enquête qui presse', lead: () => 'Toujours rien à l’horizon. Les buissons du bas de la piste ont lancé une pétition.' },
   { id: 'sans-snack', img: 'histoires/frigo', weight: 5, when: (s) => !isBuilt(s, 'snack'), title: () => 'Où manger au parc ? Nulle part.', lead: () => 'Notre critique gastronomique a noté sa propre barre de céréales. Deux étoiles, pour la vue.' },
-  { id: 'coqueluche', img: 'histoires/virage', weight: 4, when: (s) => pisteFun(s, best(s).id) >= 60, title: (s) => `${best(s).name}, la piste dont tout le monde parle`, lead: () => 'À la boulangerie, chez le coiffeur, et même pendant le discours du maire. Surtout pendant le discours du maire.' },
-  { id: 'grande-journee', img: 'histoires/tutu', weight: 3, when: (_s, w) => w.top.riders > (w.riders / w.days) * 1.4, title: (_s, w) => `${n(w.top.riders)} visiteurs en une seule journée`, lead: () => 'Un témoin parle d’« une marée de casques ». Un autre parle surtout de sa place dans la file.' },
+  { id: 'coqueluche', img: 'histoires/virageune', weight: 4, when: (s) => pisteFun(s, best(s).id) >= 60, title: (s) => `${best(s).name}, la piste dont tout le monde parle`, lead: () => 'À la boulangerie, chez le coiffeur, et même pendant le discours du maire. Surtout pendant le discours du maire.' },
+  { id: 'grande-journee', img: 'histoires/mareecasques', weight: 3, when: (_s, w) => w.top.riders > (w.riders / w.days) * 1.4, title: (_s, w) => `${n(w.top.riders)} visiteurs en une seule journée`, lead: () => 'Un témoin parle d’« une marée de casques ». Un autre parle surtout de sa place dans la file.' },
   { id: 'chantier', img: 'histoires/travaux', weight: 5, when: (s) => Object.values(s.lots).some((l) => l.buildLeft > 0), title: () => 'Ça construit, ça construit', lead: () => 'Un nouveau bâtiment sort de terre. Six retraités surveillent les travaux depuis la barrière et ne sont pas d’accord avec la grue.' },
   { id: 'noire', img: 'histoires/secours', weight: 3, when: (s) => open(s).some((p) => p.level === 'noire'), title: () => 'Nous avons essayé la noire', lead: () => 'Notre journaliste sportif l’a descendue pour vous. L’article paraîtra dès qu’il aura retrouvé l’usage de ses mains.' },
   // ce que le joueur a fait cette semaine dans l'onglet Vie
   { id: 'fete', img: 'fetes/lendemain', weight: 12, when: (s) => party(s)?.score === 3, title: () => 'La fête du parc : nous avons des preuves', lead: (s) => `Nos photographes recevaient ${lower(party(s)?.guests.name ?? 'Tout le monde')}. Les photos sont floues, le photographe dansait. Un tuba attend toujours son propriétaire.` },
   { id: 'fete-calme', img: 'fetes/plate', weight: 9, when: (s) => (party(s)?.score ?? 3) < 2, title: () => 'La fête du parc : on s’est couchés tôt', lead: () => 'Ambiance feutrée, piste de danse très propre. Notre envoyé spécial a fini ses mots croisés. Il recommande de mieux écouter les invités la prochaine fois.' },
   { id: 'guide-haut', img: 'guide/sapin3', weight: 12, when: (s) => note(s)?.sapins === 3, title: () => 'Trois sapins ! Le maire a pleuré', lead: () => 'La note maximale du Guide des Sentiers. Le maire a pleuré, la fanfare a joué, puis le maire a pleuré à cause de la fanfare.' },
-  { id: 'guide-bas', img: 'guide/inspecteur', weight: 7, when: (s) => note(s)?.sapins === 0, title: () => 'Zéro sapin : la forêt se dit vexée', lead: () => 'Le Guide des Sentiers n’a rien accordé. « Il y en a pourtant quarante mille autour », fait remarquer un bûcheron.' },
+  { id: 'guide-bas', img: 'guide/inspecteur', weight: 7, when: (s) => note(s)?.sapins === 0, title: () => (WORLD_ID === 'alpes' ? 'Zéro sapin : la forêt se dit vexée' : 'Zéro sapin : le Guide garde les siens'), lead: () => 'Le Guide des Sentiers n’a rien accordé. ' + (WORLD_ID === 'alpes' ? '« Il y en a pourtant quarante mille autour », fait remarquer un bûcheron.' : '« Il n’en pousse pas un seul par ici », fait remarquer un habitué. « Il aurait pu en apporter. »') },
   { id: 'tresor', img: 'tresor/carte', weight: 8, when: (s) => lately(s, 'tresor:jour') && !treasureDone(s), title: () => 'Carte au trésor : le village sort les pelles', lead: (s) => `${n(cluesFound(s))} morceau${cluesFound(s) > 1 ? 'x' : ''} sur ${hunt.riddles.length}. La quincaillerie n’a plus une pelle en rayon. Le trou de la place du marché n’a rien donné, à part une fuite d’eau.` },
   { id: 'tresor-fin', img: 'tresor/pelle', weight: 14, when: (s) => lately(s, 'tresor:jour') && treasureDone(s), title: () => 'Le trésor est retrouvé, on rebouche les trous', lead: () => 'Tout le village affirme qu’il savait depuis le début. Le musée agrandit sa vitrine. Quarante-deux pelles d’occasion sont à vendre.' },
   { id: 'eleve', img: 'eleves/suzon-diplome', weight: 6, when: (s) => graduates(s).length > 0 && lately(s, 'eleve:jour'), title: () => 'On apprend à tout âge, surtout à tomber', lead: (s) => `Le parc a déjà formé ${graduates(s).map((p) => p.name).join(', ')}. La liste d’attente compte un pharmacien, deux religieuses et un chat, inscrit par erreur.` },
   { id: 'faune', img: 'souvenirs/appareil', weight: 5, when: (s) => species(s).length >= 4 && lately(s, 'animal-jour'), title: () => 'La faune locale demande un droit à l’image', lead: (s) => `${n(species(s).length)} espèces déjà photographiées au parc. L’une d’elles pose désormais de profil, toujours le même, et refuse le flash.` },
   { id: 'megaride', img: 'histoires/victoire', weight: 6, when: (s) => (s.content.counters['duel:gagnes'] ?? 0) > 0, title: () => 'Mega Ride : « Nous n’avons pas perdu, nous avons partagé »', lead: () => 'Le directeur du parc voisin a commenté sa défaite pendant quarante minutes. Notre dictaphone a demandé une pause.' },
   // toujours possibles
-  { id: 'comptoir', img: 'histoires/cafetiere', weight: 1, when: () => true, title: () => 'Le café du parc, ce lieu de pouvoir', lead: () => 'C’est là, entre deux tartines, que se décide l’avenir des virages. Nous y avons passé la semaine, par pure conscience professionnelle.' },
+  { id: 'comptoir', img: 'histoires/comptoir', weight: 1, when: () => true, title: () => 'Le café du parc, ce lieu de pouvoir', lead: () => 'C’est là, entre deux tartines, que se décide l’avenir des virages. Nous y avons passé la semaine, par pure conscience professionnelle.' },
   { id: 'direct', img: 'histoires/roger', weight: 9, when: (s) => s.totalDays - (s.content.counters['direct:jour'] ?? -99) <= 7, title: () => 'Papi Roger au micro : la sono a survécu', lead: (s) => `La finale commentée en direct a réveillé trois villages. ${s.content.championship.results[0]?.podium[0] ?? 'Le vainqueur'} a gagné, dit-on. Personne n’a entendu le nom, Roger criait.` },
   { id: 'excuses', img: 'histoires/photochute', weight: 4, when: (s) => excusesHeard(s) >= 3, title: () => 'Chutes : ce n’était jamais leur faute', lead: (s) => `Le parc tient un livre des excuses. ${excusesHeard(s)} pages déjà. Les animaux du secteur ont pris un avocat.` },
   { id: 'riposte', img: 'histoires/directeur', weight: 6, when: (s) => (s.content.counters['duel:dejoues'] ?? 0) > 0, title: () => 'Mega Ride : un plan génial, encore raté', lead: () => 'Le directeur parle d’une fuite. Son stagiaire a tout raconté à la boulangerie, à la poste, puis à la boulangerie.' },
@@ -97,18 +110,19 @@ export const ANGLES: Angle[] = [
   { id: 'nuits', img: 'histoires/nuit', weight: 5, when: (s) => nightsSeen(s) >= 2, title: () => 'Que font-ils là-haut, le soir ?', lead: () => 'Des lumières, des rires, un accordéon. Notre journaliste est monté vérifier à dix-neuf heures. Il n’a pas rendu son article.' },
   { id: 'nuits2', img: 'nuits/pleinelune', weight: 5, when: (s) => nightsSeen(s) >= 10, title: () => 'La montagne ne ferme pas, elle baisse la lumière', lead: (s) => `${nightsSeen(s)} soirées déjà racontées dans le carnet du parc. Notre journaliste a demandé un horaire de nuit. Le journal a demandé un journaliste de jour.` },
   { id: 'parrain', img: 'histoires/maillots', weight: 7, when: (s) => !!s.content.championship.sponsored && (s.content.counters['coach:place'] ?? 0) > 0, title: (s) => `Dans la roue de ${s.content.championship.sponsored}`, lead: () => 'Notre journaliste a suivi une séance d’entraînement aux couleurs du parc. Il a tenu quatre minutes, dont trois à lacer ses chaussures.' },
-  { id: 'manuel', img: 'histoires/scolaire', weight: 1, when: () => true, title: () => 'Le vélo entre au programme de l’école', lead: () => 'Lecture, calcul, dérapage. Les parents demandent des cours du soir. Les enfants proposent de les donner.' },
+  { id: 'manuel', img: 'histoires/minibus', weight: 1, when: () => true, title: () => 'Le vélo entre au programme de l’école', lead: () => 'Lecture, calcul, dérapage. Les parents demandent des cours du soir. Les enfants proposent de les donner.' },
   { id: 'meteo', img: 'histoires/buse', weight: 1, when: () => true, title: () => 'Météo : nous nous excusons pour samedi', lead: () => 'Nous avions annoncé un grand soleil. Notre spécialiste regardait la mauvaise fenêtre. Il a été changé de bureau.' },
   { id: 'statue', img: 'histoires/plaque', weight: 1, when: () => true, title: () => 'Une statue pour l’inventeur de la pause', lead: () => 'La souscription est ouverte. Le sculpteur s’est arrêté à mi-hauteur, par respect pour le sujet.' },
   { id: 'chronique-genou', img: 'histoires/secours', weight: 1, when: () => true, title: () => 'La chronique du genou', lead: () => 'Le gauche sent la pluie, le droit sent le vent. Le docteur du village envisage de remplacer la station météo.' },
   { id: 'formats', img: 'histoires/sprint', weight: 4, when: (s) => (s.content.counters.races ?? 0) >= 3, title: (s) => `${n(s.content.counters.races ?? 0)} courses, et toujours pas de perdant`, lead: () => 'Tous les coureurs battus ont une explication. Nous les publierons dans un numéro spécial, en trois volumes.' },
-  { id: 'gadoue', img: 'histoires/boue', weight: 4, when: (s) => (s.content.counters.races ?? 0) >= 15, title: () => 'Gadoue : la teinturière demande une trêve', lead: () => 'Elle a rendu quarante maillots de la même couleur. Leurs propriétaires se les sont échangés sans rien dire.' },
+  { id: 'gadoue', img: 'histoires/teinturiere', weight: 4, when: (s) => (s.content.counters.races ?? 0) >= 15, title: () => 'Gadoue : la teinturière demande une trêve', lead: () => 'Elle a rendu quarante maillots de la même couleur. Leurs propriétaires se les sont échangés sans rien dire.' },
+  { id: 'refrain', img: 'histoires/pumpages', weight: 4, when: (s) => (s.content.counters.races ?? 0) >= 28, title: () => 'Le Refrain : la chanson que le village ne supporte plus', lead: () => 'Sept fois le même obstacle, sept fois « hop ». Le boulanger le chante en pétrissant, et sa femme a demandé un deuxième lit.' },
   { id: 'saluts', img: 'histoires/duo', weight: 4, when: (s) => (s.content.counters.saluts ?? 0) >= 30, title: () => 'Ici, on vous dit bonjour, et on le pense', lead: (s) => `Déjà ${n(s.content.counters.saluts ?? 0)} riders salués en personne. Certains redescendent exprès pour l’être une deuxième fois.` },
   { id: 'fresque', img: 'histoires/fresque', weight: 4, when: (s) => told(s, 'piste-fresque'), title: () => 'Un mur, un oiseau, zéro contravention', lead: () => 'La fresque du wallride attire les curieux. « Je la comprends mieux à trente à l’heure », assure un critique d’art, casque sur la tête.' },
   { id: 'cadenas', img: 'histoires/cadenas', weight: 4, when: (s) => told(s, 'piste-cadenas'), title: () => 'L’amour pèse deux cents kilos', lead: () => 'Le pont suspendu a été pesé, avec ses cadenas. Un plongeur propose de remonter les clés du ravin. Certains couples ont refusé.' },
   { id: 'rocher', img: 'histoires/rocher', weight: 4, when: (s) => told(s, 'piste-rocher'), title: () => 'Affaire du rocher : un suspect très bien fleuri', lead: () => 'Il pesait quatre-vingt-dix kilos et répondait au nom de Gérard. Ses proches, une trentaine de cailloux, attendent son retour.' },
   { id: 'chauves', img: 'histoires/chauves', weight: 4, when: (s) => told(s, 'piste-chauves'), title: () => 'Elles vivent la tête en bas et ne se plaignent pas', lead: () => 'Les chauves-souris du tunnel ont été recensées : onze, toutes de bonne humeur. Notre reporter a crié une fois. Il s’en excuse.' },
-  { id: 'telescope', img: 'histoires/telescope', weight: 3, when: (s) => isBuilt(s, 'observatoire'), title: () => 'La Lune, vue du parc : « Des virages intéressants »', lead: () => 'Depuis l’ouverture de l’observatoire, les shapeurs veulent tous copier le même cratère. Il fait quatre-vingts kilomètres de large.' },
+  { id: 'telescope', img: 'histoires/nuitclaire', weight: 3, when: (s) => isBuilt(s, 'observatoire'), title: () => 'La Lune, vue du parc : « Des virages intéressants »', lead: () => 'Depuis l’ouverture de l’observatoire, les shapers veulent tous copier le même cratère. Il fait quatre-vingts kilomètres de large.' },
   { id: 'cascade', img: 'histoires/arcenciel', weight: 3, when: (s) => PISTES.some((p) => s.pistes[p.id].open && s.pistes[p.id].slots.includes('cascade')), title: () => 'Propres avant même la station de lavage', lead: () => 'Le passage sous la cascade rend les vélos impeccables pendant onze secondes. Puis vient la terre. Les riders se disent comblés.' },
   { id: 'lucette', img: 'histoires/tirefesses2', weight: 5, when: (s) => told(s, 'saga-lucette4'), title: () => 'Lucette, 87 ans, reprend du service', lead: () => 'Le tire-fesses de 1958 tourne à nouveau. « Ne vous retournez pas », répète-t-elle à chacun. Tout le monde se retourne. Elle sourit.' },
   { id: 'dolores', img: 'histoires/radiopirate2', weight: 5, when: (s) => told(s, 'saga-radio4'), title: () => 'Radio Coyote : cinquante ans d’antenne, un auditeur', lead: () => 'Ils sont désormais des centaines. Dolores continue d’annoncer la météo de 1974. Nos services météo ont demandé à la rencontrer.' },
@@ -118,12 +132,18 @@ export const ANGLES: Angle[] = [
   { id: 'wanda', img: 'objets/canard', weight: 5, when: (s) => chaptersOf(s, 'wanda') >= 5, title: () => 'Roue arrière : un canard entre au jury', lead: () => 'Dix-sept secondes pour Wanda, et un arbitre en plastique que personne n’ose contester. La fédération réfléchit. Le canard flotte.' },
   { id: 'ulysse', img: 'objets/ukulele', weight: 5, when: (s) => chaptersOf(s, 'ulysse') >= 5, title: () => 'La grille des tarifs, en do majeur', lead: () => 'Chaque mardi, Ulysse et sa complice chantent les prix du parc dans la file. On vient de loin, et on repart avec le tarif réduit dans la tête.' },
   { id: 'perle', img: 'objets/carte', weight: 5, when: (s) => chaptersOf(s, 'perle') >= 5, title: () => 'La carte des endroits où il ne se passe rien', lead: () => 'Perle y a mis des cailloux, un banc et un silence. La mairie voulait y ajouter la mairie. Perle a répondu qu’elle passerait écouter.' },
-  { id: 'kevin', img: 'objets/chaussette', weight: 5, when: (s) => chaptersOf(s, 'kevin') >= 5, title: () => 'La chaussette rayée est retrouvée, fin des recherches', lead: () => 'Elle était dans l’autre. Les neuf chaussettes confiées à Kévin cherchent toujours leur propriétaire. Se présenter au bureau, avec le pied.' },
+  { id: 'kevin', img: 'objets/chaussette', weight: 5, when: (s) => chaptersOf(s, 'kevin') >= 5, title: () => 'La chaussette rayée est retrouvée, fin des recherches', lead: () => 'Elle était dans l’autre. Les neuf chaussettes confiées à Loris cherchent toujours leur propriétaire. Se présenter au bureau, avec le pied.' },
   ...LOCALS.map((x): Angle => ({ id: x.id, img: x.img, weight: 5, when: (s) => chaptersOf(s, x.id) >= 5, title: () => x.une.title, lead: () => x.une.lead })),
-  { id: 'patron-champion', img: 'histoires/victoire', weight: 6, when: (s) => !!freshWin(s), title: (s) => `Le patron du parc bat ${freshWin(s)} au chrono`, lead: () => 'Le chronomètre a été vérifié, puis pesé, puis vérifié. « Je connaissais un peu la piste », a déclaré le vainqueur, qui en est propriétaire.' },
-  { id: 'patron-roule', img: 'histoires/virage', weight: 3, when: (s) => descents(s) >= 3 && lately(s, 'descente-jour'), title: () => 'Mais qui est ce rider qui a les clés du portail ?', lead: () => 'On le voit chaque jour ou presque, seul, à lire le terrain comme un journal. Notre journal, justement, l’a reconnu : c’est le patron. Il roule. Et il range derrière lui.' },
+  ...PLAYS.map((id): Angle => ({ id: 'metier-' + id, img: id, weight: 4, when: (s) => craftRank(s, id) >= 3, title: () => CRAFT_NEWS[id].title, lead: () => CRAFT_NEWS[id].lead })),
+  { id: 'patron-champion', img: 'histoires/victoire', weight: 6, when: (s) => !!freshWin(s), title: (s) => `La direction du parc bat ${freshWin(s)} au chrono`, lead: () => 'Le chronomètre a été vérifié, puis pesé, puis vérifié. « Je connaissais un peu la piste », a déclaré le vainqueur, qui en est propriétaire.' },
+  { id: 'patron-roule', img: 'histoires/virage', weight: 3, when: (s) => descents(s) >= 3 && lately(s, 'descente-jour'), title: () => 'Mais qui est ce rider qui a les clés du portail ?', lead: () => 'On aperçoit chaque jour ou presque la même silhouette, à lire le terrain comme un journal. Notre journal, justement, l’a reconnue : c’est la direction. Elle roule. Et elle range derrière elle.' },
+  ...ECHO_NEWS,
+  ...ECHO_NEWS_2,
+  ...SAGAS.map((x): Angle => ({ id: 'saga-' + x.id, img: x.une.img, weight: 4, when: x.when, title: () => x.une.title, lead: () => x.une.lead })),
+  { id: 'enquete-ok', img: 'histoires/moustache', weight: 6, when: (s) => !!lastCase(s, 7)?.solved, title: (s) => `« ${caseName(s)} » : l’affaire est résolue`, lead: () => 'La direction du parc a trouvé avant la gendarmerie, qui n’était pas au courant. Hippolyte, détective du dimanche, parle d’une « belle collaboration ». Il tenait la loupe.' },
+  { id: 'enquete-non', img: 'histoires/moustache', weight: 4, when: (s) => lastCase(s, 7)?.solved === false, title: (s) => `« ${caseName(s)} » : la vérité éclate enfin`, lead: () => 'Le parc a cherché, puis Hippolyte a expliqué. « Je le savais depuis le début », dit-il. Son carnet, que nous avons vu, contient surtout une recette de soupe.' },
   { id: 'mystere', img: 'histoires/gants', weight: 1, when: () => true, title: () => 'Le mystère du gant gauche', lead: () => 'Pourquoi ne perd-on jamais que le gauche ? Le bureau des objets trouvés en compte quarante et un. L’enquête continue.' },
-  { id: 'dictionnaire', img: 'histoires/carnet', weight: 1, when: () => true, title: () => 'Parlez-vous le rider ?', lead: () => '« Ça passe » signifie « je n’ai pas regardé ». « Petite montée » signifie « prends à manger ». Notre lexique complet, à découper.' },
+  { id: 'dictionnaire', img: 'histoires/registre', weight: 1, when: () => true, title: () => 'Parlez-vous le rider ?', lead: () => '« Ça passe » signifie « je n’ai pas regardé ». « Petite montée » signifie « prends à manger ». Notre lexique complet, à découper.' },
   { id: 'sondage', img: 'histoires/randonneurs', weight: 1, when: () => true, title: () => 'Sondage : 100 % des riders ont mal quelque part', lead: () => 'Parmi eux, 94 % reviennent le lendemain. Les 6 % restants sont revenus le soir même.' },
   { id: 'chien', img: 'histoires/chien', weight: 1, when: (s) => !!s.content.flags.mascotte, title: () => 'Dérailleur élu personnalité de la semaine', lead: () => 'Le chien du parc devance le maire de deux cents voix. Il a accepté son prix, puis l’a enterré derrière l’atelier.' },
 ]
@@ -147,7 +167,7 @@ export const SAGA = [
   'REÇU une carte postale signée de mon nain. Il est au départ de la rouge. Il dit qu’il va bien. M. Bouvier.',
   'AU NAIN. Rentre, les géraniums te demandent. M. Bouvier.',
   'REÇU une photo : il porte maintenant un casque. Au moins, il est prudent. M. Bouvier.',
-  'À CELUI QUI PROMÈNE MON NAIN. Il craint le gel. Il y a une petite écharpe sur ma boîte aux lettres. M. Bouvier.',
+  'À CELUI QUI PROMÈNE MON NAIN. Il s’enrhume. Il y a une petite écharpe sur ma boîte aux lettres. M. Bouvier.',
   'L’écharpe a disparu. Merci. M. Bouvier.',
   'REÇU une photo du nain dans la navette, côté fenêtre. Il n’a jamais eu l’air aussi content. M. Bouvier.',
   'CHERCHE vélo d’occasion, taille homme, soixante-dix-huit ans. J’ai envie de voir ce qu’il voit. M. Bouvier.',
@@ -177,7 +197,13 @@ export const SAGA = [
   'AU PILOTE. Rendez-la et je vous offre une sonnette normale, et la médaille du village. Le maire.',
   'LA CLOCHE est revenue. Elle sonne l’heure, la demie, et chaque fois que quelqu’un gagne au parc. Le maire.',
   'JE NE DORS PLUS, mais je connais tous les résultats. Un voisin de la mairie.',
+  ...MORE_SAGA,
 ]
+const HERE = LOCAL_SAGA[WORLD_ID] ?? []
+/** Les feuilletons dans l'ordre de ce parc : ceux du pays d'abord, ou à la fin si la gazette paraissait déjà. */
+export const serials = (s: GameState) => (s.content.counters['gazette:pays'] === 1 ? [...HERE, ...SAGA] : [...SAGA, ...HERE])
+/** Chaque montagne commence les petites annonces et l'horoscope ailleurs dans la liste. */
+const SHIFT: Record<WorldId, number> = { alpes: 0, canyon: 11, ile: 22 }
 export const ADS = [
   'VENDS vélo de course, jamais servi en descente, jamais servi en montée non plus.',
   'CHERCHE partenaire de VTT, niveau moyen, pour pouvoir gagner.',
@@ -199,7 +225,7 @@ export const ADS = [
   'PERDU la notion du temps, dimanche. Ne pas rapporter.',
   'VENDS trottinette. J’ai compris.',
   'CHERCHE maison près du parc, trois chambres, garage pour onze vélos.',
-  'VENDS tente deux places. Nous étions deux. Le sanglier aussi.',
+  'VENDS tente deux places. Nous étions deux. Une chèvre aussi.',
   'CHERCHE professeur de patience. Répondre vite.',
   'PERDU pari contre ma fille de six ans. Cherche tutu, taille XXL.',
   'ÉCHANGE belle-mère très gentille contre place dans la navette de neuf heures.',
@@ -239,9 +265,34 @@ export const TIPS = [
   'POISSONS. Vous nagerez dans le bonheur, puis dans la flaque du quatrième virage.',
 ]
 
-/** Le fait illustré de la semaine, raconté au journal du parc. */
-const moment = (s: GameState, since: number): JournalEntry | undefined =>
-  s.content.journal.find((j) => j.day >= since && /^(histoires|portraits|fetes|tresor|eleves|animaux|guide)\//.test(j.img ?? ''))
+/** Un journaliste ne dit ni « je » ni « tu » : hors des guillemets, ces phrases-là ont été écrites pour la direction, pas pour les lecteurs. */
+export const toldByPaper = (text: string) => !/(^|[^a-zà-ÿ])(je|tu|toi|ton|ta|tes|moi|mon|ma|mes)(?![a-zà-ÿ])|(^|[^a-zà-ÿ])[jt]’/i.test(text.replace(/«[^»]*»/g, ''))
+const STORY_MAX = 420
+/** Le fait illustré de la semaine, raconté au journal du parc. La suite d'une décision est précédée de ce qui l'avait posée : le lecteur n'y était pas. */
+export function weekStory(s: GameState, since: number): string {
+  const told = s.content.journal.filter((j) => j.day >= since && /^(histoires|portraits|fetes|tresor|eleves|animaux|guide)\//.test(j.img ?? '') && typeof j.text === 'string' && toldByPaper(j.text))
+  const say = (j: JournalEntry, before = '') => `${j.title}${/[!?…]$/.test(j.title) ? '' : '.'} ${before}${j.text}`
+  for (const j of told) {
+    const d = decisionTold(j)
+    if (!d) return say(j)
+    const full = say(j, d.asked + ' ')
+    if (toldByPaper(d.asked) && full.length <= STORY_MAX) return full
+  }
+  return told[0] ? say(told[0]) : ''
+}
+
+const shown = (s: GameState, id: string) => { const x = s.content.counters['une-fois-' + id]; return Number.isFinite(x) && x > 0 ? x : 0 }
+/** Le titre et l'article d'un sujet : à chaque retour, la version suivante. */
+export function article(s: GameState, w: Week, a: Angle, times: number): [string, string] {
+  const all = [null, ...(MORE_UNES[a.id] ?? STORY_UNES[a.id] ?? LOCAL_UNES[a.id] ?? [])], pick = all[times % all.length]
+  if (!pick) return [a.title(s, w), a.lead(s, w)]
+  const words: Record<string, () => string> = {
+    piste: () => (a.id === 'usee' ? worst(s) : best(s)).name, n: () => n(w.riders), sat: () => n(w.sat), top: () => n(w.top.riders),
+    courses: () => n(s.content.counters.races ?? 0), affaire: () => caseName(s) ?? 'L’affaire', rival: () => freshWin(s) || 'Le champion',
+  }
+  const fill = (t: string) => t.replace(/\{(\w+)\}/g, (_, k) => words[k]())
+  return [fill(pick[0]), fill(pick[1])]
+}
 
 /** Chaque début de semaine. Renvoie l'édition, ou null s'il n'y a pas encore de quoi écrire. */
 export function writeGazette(s: GameState, rnd: () => number = Math.random): Issue | null {
@@ -252,16 +303,21 @@ export function writeGazette(s: GameState, rnd: () => number = Math.random): Iss
   const list = ANGLES.filter((a) => a.when(s, w))
   const fresh = list.filter((a) => !recent(a))
   const from = fresh.length ? fresh : list
-  let k = rnd() * from.reduce((a, x) => a + x.weight, 0)
-  const angle = from.find((a) => (k -= a.weight) <= 0) ?? from[0]
+  // une une déjà parue pèse moins : ce que le lecteur n'a jamais lu passe d'abord
+  const pull = (a: Angle) => a.weight / (1 + shown(s, a.id)) ** 2
+  let k = rnd() * from.reduce((a, x) => a + pull(x), 0)
+  const angle = from.find((a) => (k -= pull(a)) <= 0) ?? from[0]
+  const [title, lead] = article(s, w, angle, shown(s, angle.id))
+  count(s, 'une-fois-' + angle.id)
   c.seen['une-' + angle.id] = s.totalDays
   const no = c.counters.gazette ?? 0
+  if (!no) c.counters['gazette:pays'] = 1
+  const saga = serials(s), shift = SHIFT[WORLD_ID]
   count(s, 'gazette')
-  const m = moment(s, s.totalDays - 7)
   const issue: Issue = {
-    no: no + 1, day: s.totalDays, title: angle.title(s, w), lead: angle.lead(s, w), img: angle.img,
-    story: m ? `${m.title}. ${m.text}` : '',
-    saga: SAGA[no % SAGA.length], ad: ADS[(no * 7) % ADS.length], tip: TIPS[no % TIPS.length],
+    no: no + 1, day: s.totalDays, title, lead, img: angle.img,
+    story: weekStory(s, s.totalDays - 7),
+    saga: saga[no % saga.length], ad: ADS[(no * 7 + shift) % ADS.length], tip: TIPS[(no + shift) % TIPS.length],
   }
   c.gazette = [issue, ...c.gazette].slice(0, KEEP)
   return issue

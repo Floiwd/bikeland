@@ -4,6 +4,8 @@ import type { GameState } from '../state'
 import { isBuilt, pisteCombos, pisteFun } from '../sim'
 import { STARS } from '../events'
 import { GROUPS } from '../bookings'
+import { MORE_WORDS_SAID } from './awards2'
+import { inTurn } from './returning'
 import { STAFF } from './staff'
 import { happyVisits } from './letters'
 
@@ -43,8 +45,10 @@ export function giveAwards(s: GameState): Award[] {
   const n = s.content.yearbook.length
   const out: Award[] = []
   for (let i = 0; i < PRIZES.length && out.length < AWARDS; i++) {
-    const a = PRIZES[(n * 3 + i) % PRIZES.length](s)
-    if (a) out.push(a)
+    const at = (n * 3 + i) % PRIZES.length, a = PRIZES[at](s)
+    if (!a) continue
+    const times = s.content.yearbook.filter((p) => p.awards?.some((x) => x.prize === a.prize)).length
+    out.push({ ...a, word: inTurn([a.word, ...MORE_WORDS_SAID[at]], times) })
   }
   return out
 }

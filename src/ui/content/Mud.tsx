@@ -1,11 +1,12 @@
 // Sous la boue, au lavage : on frotte du doigt un paquet de boue, avec un seul seau d'eau, puis on dit ce que c'est.
 import { useEffect, useRef, useState } from 'react'
-import { LUMPS_A_DAY, MUD, MUD_WRONG, SPONGE, WATER, finishMud, mudDone, mudWashed } from '../../game/content/mud'
+import { LUMPS_A_DAY, MUD, MUD_WRONG, SPONGE, WATER, WATER_HARD, finishMud, mudDone, mudWashed } from '../../game/content/mud'
 import { STAFF } from '../../game/content/staff'
 import type { Engine } from '../../game/engine'
 import { haptic } from '../haptics'
 import { Modal } from '../common/Modal'
 import { PBar } from '../common/PBar'
+import { Craft, Hard } from './Craft'
 import { contentImg } from './img'
 import { fr } from './text'
 import './content.css'
@@ -64,7 +65,8 @@ function Lump({ img, water, onUse }: { img: string; water: number; onUse: (n: nu
 }
 
 function Wash({ engine: e, run, picks, shown }: NonNullable<Engine['washing']> & { engine: Engine }) {
-  const [water, setWater] = useState(WATER)
+  const full = e.hard ? WATER_HARD : WATER
+  const [water, setWater] = useState(full)
   const [end, setEnd] = useState<ReturnType<typeof finishMud>>(null)
   const close = () => e.closeMud()
   const at = shown ? picks.length - 1 : picks.length
@@ -80,6 +82,7 @@ function Wash({ engine: e, run, picks, shown }: NonNullable<Engine['washing']> &
       {marks}
       <p>{fr(`${WHO} : « ${end.text} »`)}</p>
       <p className="muted">{fr(`${end.gems ? `+${end.gems} gemme${end.gems > 1 ? 's' : ''}. ` : ''}Objets reconnus : ${mudWashed(e.state)}.`)}</p>
+      <Craft s={e.state} id="lavage" good={end.good} hard={e.hard} />
       <button className="btn gold wide" onClick={close}>Continuer</button>
     </Modal>
   )
@@ -87,7 +90,7 @@ function Wash({ engine: e, run, picks, shown }: NonNullable<Engine['washing']> &
   if (shown) {
     const good = picks[at] === l.right
     const next = () => {
-      setWater(WATER)
+      setWater(full)
       if (at + 1 < run.length) return e.nextLump()
       const r = e.endMud()
       if (r) setEnd(r); else close()
@@ -106,8 +109,8 @@ function Wash({ engine: e, run, picks, shown }: NonNullable<Engine['washing']> &
     <Modal key={'frotte' + at} label="Frotte la boue" className="story" onClose={close}>
       {marks}
       <h2>Qu’y a-t-il là-dessous ?</h2>
-      <Lump key={at} img={'objets/' + l.item.id} water={WATER} onUse={setWater} />
-      <div className="mud-water"><span>{water > 0 ? 'Ton seau' : 'Seau vide'}</span><PBar v={water / WATER} /></div>
+      <Lump key={at} img={'objets/' + l.item.id} water={full} onUse={setWater} />
+      <div className="mud-water"><span>{water > 0 ? 'Ton seau' : 'Seau vide'}</span><PBar v={water / full} /></div>
       <div className="choices mud-names">
         {l.options.map((x, i) => <button key={x.id} className="choice" onClick={() => { haptic('light'); e.nameLump(i) }}><b>{fr(x.name)}</b></button>)}
       </div>
@@ -124,6 +127,7 @@ export function MudCall({ engine: e }: { engine: Engine }) {
       <p><b>Sous la boue</b>{n > 0 && <span className="muted"> · {n} objet{n > 1 ? 's' : ''} reconnu{n > 1 ? 's' : ''}</span>}<br />
         {fr(done ? 'Tout est propre et sèche au soleil. L’éponge aussi se repose.' : `${LUMPS_A_DAY} paquets de boue, un seau chacun. Qu’y a-t-il dessous ? Jusqu’à 3 gemmes.`)}</p>
       {!done && <button className="btn gold" onClick={() => { haptic('light'); e.openMud() }}>Frotter</button>}
+      {!done && <Hard s={s} id="lavage" onOpen={() => e.openMud(true)} />}
     </div>
   )
 }

@@ -2,6 +2,7 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
 import art from '../art.json'
 import { LOTS, WORLD_ID } from '../data'
+import { isLocalHouse } from '../houseArt'
 import type { GameState } from '../state'
 import type { Frames } from './atlas'
 import type { Particles } from './particles'
@@ -107,7 +108,7 @@ export class Wildlife {
       this.smoke = 0
       for (const lot of LOTS) {
         const st = s.lots[lot.id]
-        const ch = st.building && st.buildLeft <= 0 ? CHIMNEYS[st.building] : undefined
+        const ch = st.building && st.buildLeft <= 0 && !isLocalHouse(st.building) ? CHIMNEYS[st.building] : undefined
         if (!ch || Math.random() < 0.35) continue
         if (lot.x < view.x - 100 || lot.x > view.x + view.w + 100 || lot.y < view.y - 50 || lot.y > view.y + view.h + 150) continue
         const d = art.sprites[st.building as keyof typeof art.sprites] as { w: number; h: number; footCenter: number[] }

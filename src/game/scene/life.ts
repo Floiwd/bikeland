@@ -1,6 +1,7 @@
 // Vie des bâtiments : riders au pumptrack, sauts dans l'airbag, concert, cours de l'école, vapeur du spa.
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js'
-import { LOTS, type BuildingId } from '../data'
+import { LOTS, WORLD_ID, type BuildingId, type WorldId } from '../data'
+import { isLocalHouse } from '../houseArt'
 import type { GameState } from '../state'
 import type { Frames } from './atlas'
 import type { Particles } from './particles'
@@ -131,6 +132,228 @@ const LIFE: Partial<Record<BuildingId, Actor[]>> = {
   ],
 }
 
+/** Là où le bâtiment a sa propre image, les tables et les bancs ne sont pas aux mêmes places. */
+const LIFE_HERE: Partial<Record<WorldId, typeof LIFE>> = {
+  ile: {
+    resto: [
+      { kind: 'stand', frame: 'assis1', x: -48, y: -6 },
+      { kind: 'stand', frame: 'assis2', x: -18, y: -5, dir: -1 },
+      { kind: 'stand', frame: 'assis3', x: 5, y: -1 },
+      { kind: 'stand', frame: 'assis2', x: 34, y: -1, dir: -1 },
+      { kind: 'stand', frame: 'assis1', x: 46, y: -19 },
+      { kind: 'stand', frame: 'assis4', x: 69, y: -23, dir: -1 },
+    ],
+    hebergement: [
+      { kind: 'stand', frame: 'assis3', x: 45, y: -1 },
+      { kind: 'stand', frame: 'assis1', x: 65, y: -9, dir: -1 },
+    ],
+    spa: [
+      { kind: 'fx', fx: 'fumee1', x: -47, y: -18, every: 1.1, size: 0.55 },
+      { kind: 'fx', fx: 'fumee1', x: 7, y: -12, every: 1.3, size: 0.55 },
+    ],
+    pumptrack: [
+      { kind: 'loop', char: 'rider4', x: 0, y: -18, rx: 70, ry: 37, period: 9, at: 0, bump: 4 },
+      { kind: 'loop', char: 'rider3', x: 0, y: -18, rx: 70, ry: 37, period: 9, at: 0.4, bump: 4 },
+      { kind: 'loop', char: 'rider6', x: 0, y: -18, rx: 70, ry: 37, period: 9, at: 0.72, bump: 4 },
+    ],
+    parcenfants: [
+      { kind: 'loop', char: 'rider5', x: 0, y: -20, rx: 60, ry: 34, period: 15, at: 0, bump: 2 },
+      { kind: 'loop', char: 'rider5', x: 0, y: -20, rx: 60, ry: 34, period: 15, at: 0.45, bump: 2 },
+      { kind: 'stand', frame: 'public1', x: -28, y: 38 },
+    ],
+    airbag: [
+      { kind: 'jump', char: 'rider4', from: [82, 36], lip: [38, -14], to: [-6, -16], every: 7, at: 0 },
+      { kind: 'jump', char: 'rider1', from: [82, 36], lip: [38, -14], to: [0, -26], every: 7, at: 0.5 },
+      { kind: 'stand', frame: 'public2', x: 24, y: 42 },
+    ],
+    scene: [
+      { kind: 'stand', frame: 'batteur', x: 2, y: -32 },
+      { kind: 'stand', frame: 'guitariste', x: -32, y: -26, dance: true },
+      { kind: 'stand', frame: 'bassiste', x: 14, y: -14, dance: true },
+      { kind: 'stand', frame: 'chanteuse', x: -10, y: -16, dance: true },
+      { kind: 'stand', frame: 'public1', x: -52, y: 8, dance: true },
+      { kind: 'stand', frame: 'public3', x: -34, y: 16, dir: -1, dance: true },
+      { kind: 'stand', frame: 'public4', x: -20, y: 28, dir: -1, dance: true },
+      { kind: 'stand', frame: 'public2', x: 4, y: 34, dir: -1, dance: true },
+      { kind: 'stand', frame: 'photographe', x: -68, y: 4 },
+      { kind: 'fx', fx: 'note1', x: -32, y: -58, every: 1.1, size: 1 },
+      { kind: 'fx', fx: 'note2', x: 16, y: -48, every: 1.4, size: 1 },
+    ],
+    photo: [
+      { kind: 'stand', frame: 'photographe', x: 8, y: 28 },
+    ],
+    glacier: [
+      { kind: 'stand', frame: 'public4', x: -2, y: 22, dir: -1 },
+      { kind: 'stand', frame: 'assis4', x: 32, y: -2 },
+    ],
+    musee: [
+      { kind: 'stand', frame: 'public1', x: -28, y: 26 },
+      { kind: 'stand', frame: 'photographe', x: 30, y: 28 },
+    ],
+    piquenique: [
+      { kind: 'stand', frame: 'assis3', x: -30, y: -2 },
+      { kind: 'stand', frame: 'assis4', x: 2, y: 12 },
+      { kind: 'stand', frame: 'assis2', x: 28, y: 24, dir: -1 },
+      { kind: 'fx', fx: 'fumee1', x: 8, y: -44, every: 0.9, size: 0.45 },
+    ],
+    bureau: [
+      { kind: 'stand', frame: 'rider2-debout', x: 4, y: 18, dir: -1 },
+      { kind: 'stand', frame: 'public1', x: 42, y: 12, dir: -1 },
+    ],
+    solaire: [
+      { kind: 'rotor', x: 24.5, y: -90.5, size: 0.59 },
+      { kind: 'fx', fx: 'eclat', x: -30, y: -22, every: 1.8, size: 0.6 },
+    ],
+    ebike: [
+      { kind: 'stand', frame: 'rider2-debout', x: 26, y: 24, dir: -1 },
+      { kind: 'fx', fx: 'eclat', x: 2, y: -28, every: 2.2, size: 0.35 },
+    ],
+    tyrolienne: [
+      { kind: 'zip', frame: 'public2', from: [54, -128], to: [122, -4], every: 6 },
+      { kind: 'stand', frame: 'public1', x: 20, y: 22, dir: -1 },
+    ],
+    telecabine: [
+      { kind: 'stand', frame: 'rider5-debout', x: -46, y: 14, dir: -1 },
+      { kind: 'stand', frame: 'rider4-debout', x: -30, y: 22, dir: -1 },
+    ],
+    lavage: [
+      { kind: 'stand', frame: 'rider2-roule1', x: -8, y: 6 },
+      { kind: 'fx', fx: 'eau', x: -4, y: 2, every: 0.3, size: 1 },
+    ],
+    camping: [
+      { kind: 'flame', x: -8, y: -14, evening: true },
+      { kind: 'stand', frame: 'campeur1', x: 16, y: -12, evening: true },
+      { kind: 'stand', frame: 'campeur2', x: -30, y: -14, dir: -1, evening: true },
+      { kind: 'fx', fx: 'fumee2', x: -8, y: -30, every: 1.2, size: 0.4, evening: true },
+    ],
+    observatoire: [
+      { kind: 'stand', frame: 'public2', x: 38, y: 4, evening: true },
+      { kind: 'stand', frame: 'public4', x: 14, y: -2, dir: -1, evening: true },
+      { kind: 'stand', frame: 'public1', x: -20, y: 26, evening: true },
+      { kind: 'fx', fx: 'eclat', x: 38, y: -122, every: 1.6, size: 0.5, evening: true },
+    ],
+  },
+  canyon: {
+    resto: [
+      { kind: 'stand', frame: 'assis1', x: -70, y: -8 },
+      { kind: 'stand', frame: 'assis2', x: -45, y: -5, dir: -1 },
+      { kind: 'stand', frame: 'assis3', x: -17, y: 6, dir: -1 },
+      { kind: 'stand', frame: 'assis2', x: -14, y: 18 },
+      { kind: 'stand', frame: 'assis1', x: 14, y: 19, dir: -1 },
+      { kind: 'stand', frame: 'assis4', x: 53, y: 18, dir: -1 },
+    ],
+    hebergement: [
+      { kind: 'stand', frame: 'assis3', x: 13, y: 28 },
+      { kind: 'stand', frame: 'assis1', x: 44, y: 24, dir: -1 },
+    ],
+    spa: [
+      { kind: 'fx', fx: 'fumee1', x: -42, y: -12, every: 1.1, size: 0.55 },
+      { kind: 'fx', fx: 'fumee1', x: 14, y: 4, every: 1.3, size: 0.55 },
+    ],
+    atelier: [
+      { kind: 'stand', frame: 'rider3-debout', x: 24, y: 14 },
+      { kind: 'fx', fx: 'eclat', x: 0, y: -10, every: 1.6, size: 0.45 },
+    ],
+    location: [
+      { kind: 'stand', frame: 'rider6-debout', x: -28, y: 18 },
+    ],
+    secours: [
+      { kind: 'stand', frame: 'secouriste', x: 14, y: 22 },
+    ],
+    ecole: [
+      { kind: 'loop', char: 'rider5', x: 8, y: 12, rx: 46, ry: 14, period: 10, at: 0 },
+      { kind: 'loop', char: 'rider5', x: 8, y: 12, rx: 46, ry: 14, period: 10, at: 0.35 },
+      { kind: 'stand', frame: 'rider3-debout', x: -36, y: 18, dir: -1 },
+    ],
+    pumptrack: [
+      { kind: 'loop', char: 'rider4', x: -1, y: -12, rx: 63, ry: 37, period: 9, at: 0, bump: 4 },
+      { kind: 'loop', char: 'rider3', x: -1, y: -12, rx: 63, ry: 37, period: 9, at: 0.4, bump: 4 },
+      { kind: 'loop', char: 'rider6', x: -1, y: -12, rx: 63, ry: 37, period: 9, at: 0.72, bump: 4 },
+    ],
+    parcenfants: [
+      { kind: 'loop', char: 'rider5', x: 0, y: -12, rx: 56, ry: 28, period: 15, at: 0, bump: 2 },
+      { kind: 'loop', char: 'rider5', x: 0, y: -12, rx: 56, ry: 28, period: 15, at: 0.45, bump: 2 },
+      { kind: 'stand', frame: 'public1', x: -46, y: 33 },
+    ],
+    airbag: [
+      { kind: 'jump', char: 'rider4', from: [78, 40], lip: [38, -12], to: [-6, -26], every: 7, at: 0 },
+      { kind: 'jump', char: 'rider1', from: [78, 40], lip: [38, -12], to: [0, -36], every: 7, at: 0.5 },
+      { kind: 'stand', frame: 'public2', x: 28, y: 40 },
+    ],
+    scene: [
+      { kind: 'stand', frame: 'batteur', x: 2, y: -28 },
+      { kind: 'stand', frame: 'guitariste', x: -28, y: -22, dance: true },
+      { kind: 'stand', frame: 'bassiste', x: 15, y: -8, dance: true },
+      { kind: 'stand', frame: 'chanteuse', x: -10, y: -10, dance: true },
+      { kind: 'stand', frame: 'public1', x: -46, y: 14, dance: true },
+      { kind: 'stand', frame: 'public3', x: -28, y: 24, dir: -1, dance: true },
+      { kind: 'stand', frame: 'public4', x: -8, y: 32, dir: -1, dance: true },
+      { kind: 'stand', frame: 'public2', x: 10, y: 42, dir: -1, dance: true },
+      { kind: 'stand', frame: 'photographe', x: -64, y: 8 },
+      { kind: 'fx', fx: 'note1', x: -28, y: -52, every: 1.1, size: 1 },
+      { kind: 'fx', fx: 'note2', x: 16, y: -42, every: 1.4, size: 1 },
+    ],
+    photo: [
+      { kind: 'stand', frame: 'photographe', x: -8, y: 32 },
+    ],
+    glacier: [
+      { kind: 'stand', frame: 'public4', x: -4, y: 26, dir: -1 },
+      { kind: 'stand', frame: 'assis4', x: 25, y: 14 },
+    ],
+    musee: [
+      { kind: 'stand', frame: 'public1', x: -34, y: 28 },
+      { kind: 'stand', frame: 'photographe', x: 42, y: 24 },
+    ],
+    piquenique: [
+      { kind: 'stand', frame: 'assis3', x: -32, y: 6 },
+      { kind: 'stand', frame: 'assis4', x: -14, y: 28, dir: -1 },
+      { kind: 'stand', frame: 'assis2', x: 14, y: 12, dir: -1 },
+      { kind: 'fx', fx: 'fumee1', x: 6, y: -44, every: 0.9, size: 0.45 },
+    ],
+    bureau: [
+      { kind: 'stand', frame: 'rider2-debout', x: 40, y: 20, dir: -1 },
+      { kind: 'stand', frame: 'public1', x: 62, y: 10, dir: -1 },
+    ],
+    solaire: [
+      { kind: 'rotor', x: 29, y: -86.5, size: 0.59 },
+      { kind: 'fx', fx: 'eclat', x: -30, y: -18, every: 1.8, size: 0.6 },
+    ],
+    ebike: [
+      { kind: 'stand', frame: 'rider2-debout', x: -42, y: 18 },
+      { kind: 'fx', fx: 'eclat', x: -3, y: -24, every: 2.2, size: 0.35 },
+    ],
+    tyrolienne: [
+      { kind: 'zip', frame: 'public2', from: [52, -114], to: [122, -4], every: 6 },
+      { kind: 'stand', frame: 'public1', x: 20, y: 26, dir: -1 },
+    ],
+    telecabine: [
+      { kind: 'stand', frame: 'rider5-debout', x: -4, y: 2, dir: -1 },
+      { kind: 'stand', frame: 'rider4-debout', x: 12, y: -8, dir: -1 },
+    ],
+    toilettes: [
+      { kind: 'stand', frame: 'rider5-debout', x: -18, y: 16 },
+      { kind: 'stand', frame: 'rider1-debout', x: -34, y: 9, dir: -1 },
+    ],
+    lavage: [
+      { kind: 'stand', frame: 'rider2-roule1', x: 4, y: 8 },
+      { kind: 'fx', fx: 'eau', x: 8, y: 4, every: 0.3, size: 1 },
+    ],
+    camping: [
+      { kind: 'flame', x: 2, y: -6, evening: true },
+      { kind: 'stand', frame: 'campeur1', x: 28, y: -4, evening: true },
+      { kind: 'stand', frame: 'campeur2', x: -24, y: -10, dir: -1, evening: true },
+      { kind: 'fx', fx: 'fumee2', x: 2, y: -22, every: 1.2, size: 0.4, evening: true },
+    ],
+    observatoire: [
+      { kind: 'stand', frame: 'public2', x: 42, y: 14, evening: true },
+      { kind: 'stand', frame: 'public4', x: 10, y: 10, dir: -1, evening: true },
+      { kind: 'stand', frame: 'public1', x: -16, y: 34, evening: true },
+      { kind: 'fx', fx: 'eclat', x: 32, y: -112, every: 1.6, size: 0.5, evening: true },
+    ],
+  },
+}
+const lifeOf = (b: BuildingId) => (isLocalHouse(b) ? LIFE_HERE[WORLD_ID]?.[b] : undefined) ?? LIFE[b] ?? []
+
 /** Lumières de nuit : [x, y, largeur, hauteur, couleur]. Les autres bâtiments ont des fenêtres éclairées. */
 export type Glow = [number, number, number, number, number?]
 const WINDOWS: Glow[] = [[-28, -22, 62, 50], [26, -16, 62, 50], [0, 8, 130, 54]]
@@ -141,7 +364,23 @@ const GLOWS: Partial<Record<string, Glow[]>> = {
   observatoire: [[4, -52, 90, 80, 0xffb050], [-36, -8, 60, 46], [-8, -8, 50, 40], [16, 8, 110, 54, 0xff7050]],
   spa: [[-34, -4, 66, 44, 0x50e0e0], [11, 7, 66, 44, 0x50e0e0], [-6, -30, 90, 50]],
 }
-export const glowsOf = (b: string): Glow[] => GLOWS[b] ?? WINDOWS
+const GLOWS_HERE: Partial<Record<WorldId, typeof GLOWS>> = {
+  ile: {
+    parking2: [],
+    camping: [[-8, -16, 150, 100, 0xffa040], [-8, -20, 60, 50, 0xffd080]],
+    scene: [[-30, -30, 80, 80, 0xff5fa0], [14, -22, 80, 80, 0x50c8ff], [-10, -20, 90, 70, 0xffc860], [-26, 20, 150, 60, 0xb070ff]],
+    observatoire: [[14, -88, 80, 70, 0xffb050], [0, -36, 46, 46], [32, -48, 46, 46], [48, -8, 110, 54, 0xff7050]],
+    spa: [[-47, -14, 66, 44, 0x50e0e0], [7, -8, 66, 44, 0x50e0e0], [-2, -34, 90, 50]],
+  },
+  canyon: {
+    parking2: [],
+    camping: [[2, -8, 150, 100, 0xffa040], [2, -12, 60, 50, 0xffd080]],
+    scene: [[-28, -26, 80, 80, 0xff5fa0], [16, -16, 80, 80, 0x50c8ff], [-10, -14, 90, 70, 0xffc860], [-22, 26, 150, 60, 0xb070ff]],
+    observatoire: [[12, -74, 80, 70, 0xffb050], [-38, -18, 46, 46], [18, -28, 46, 46], [48, 4, 110, 54, 0xff7050]],
+    spa: [[-42, -6, 66, 44, 0x50e0e0], [14, 10, 66, 44, 0x50e0e0], [-4, -26, 90, 50]],
+  },
+}
+export const glowsOf = (b: string): Glow[] => (isLocalHouse(b) ? GLOWS_HERE[WORLD_ID]?.[b] : undefined) ?? GLOWS[b] ?? WINDOWS
 
 export type Place = 'concert' | 'repas' | 'feu' | 'eau' | 'eolienne' | 'route' | null
 const SOUNDS: Partial<Record<BuildingId, Place>> = { scene: 'concert', cafe: 'repas', snack: 'repas', resto: 'repas', piquenique: 'repas', camping: 'feu', solaire: 'eolienne' }
@@ -178,7 +417,7 @@ export class BuildingLife {
     for (const lot of LOTS) {
       const st = s.lots[lot.id]
       if (!st.building || st.buildLeft > 0) continue
-      for (const a of LIFE[st.building as BuildingId] ?? []) {
+      for (const a of lifeOf(st.building as BuildingId)) {
         let c: Container | null = null, body: Sprite | null = null
         if (a.kind !== 'fx') {
           c = new Container()

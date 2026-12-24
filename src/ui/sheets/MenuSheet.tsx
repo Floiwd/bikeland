@@ -1,6 +1,6 @@
 import { applyUpdate, install, isIos, isStandalone, usePwa } from '../pwa'
 import { restartTutorial } from '../hud/Tutorial'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { HANDBOOK } from '../../game/content/handbook'
 import { contentImg } from '../content/img'
 import { fr } from '../content/text'
@@ -11,13 +11,14 @@ import { isMusicOn, isSoundOn, setMusic, setSound } from '../audio'
 import { useEngine } from '../context'
 import { APP_ICON, icon, eur } from '../format'
 import { Sheet } from '../common/Sheet'
+import { Tabs } from '../common/Tabs'
 import { bigText, setBigText } from '../textsize'
 import { SavePanel } from '../sheets/SavePanel'
 import { Postcard } from '../content/Postcard'
 import { ParkName } from '../content/ParkName'
 import { Mountains } from '../sheets/Mountains'
 
-const VERSION = '0.16'
+const VERSION = '0.34'
 
 export function SoundToggles() {
   const [snd, setSnd] = useState(isSoundOn())
@@ -68,7 +69,7 @@ function InstallCard() {
       <div className="savebox-head"><img src={APP_ICON} alt="" className="app-ico" />
         <span><b>Installe BikeLand</b><br /><span className="muted">Plein écran, hors ligne, et ta partie est mieux protégée.</span></span></div>
       {pwa.canPrompt ? <button className="btn green" onClick={() => void install()}>Installer</button>
-        : isIos() ? <details className="how"><summary>Comment faire</summary><ol className="steps"><li>Exporte ta partie (Sauvegarde, plus bas) : l’appli installée démarre avec sa propre partie.</li><li>Dans Safari, touche Partager, puis « Sur l’écran d’accueil ».</li><li>Ouvre BikeLand depuis l’icône et importe ta partie.</li></ol></details>
+        : isIos() ? <details className="how"><summary>Comment faire</summary><ol className="steps"><li>Exporte ta partie (onglet Réglages) : l’appli installée démarre avec sa propre partie.</li><li>Dans Safari, touche Partager, puis « Sur l’écran d’accueil ».</li><li>Ouvre BikeLand depuis l’icône et importe ta partie.</li></ol></details>
         : <p className="muted small">Dans le menu du navigateur, choisis « Installer » ou « Ajouter à l’écran d’accueil ».</p>}
     </div>
   )
@@ -78,8 +79,14 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
   const e = useEngine()
   const s = e.state
   const [confirm, setConfirm] = useState(false)
+  const [tab, setTab] = useState<'parc' | 'reglages' | 'guide'>('parc')
+  const top = useRef<HTMLDivElement>(null)
+  useEffect(() => { top.current?.parentElement?.scrollTo(0, 0); setConfirm(false) }, [tab])
   return (
-    <Sheet title={s.content.parkName ?? `BikeLand · ${WORLD.name}`} sub={s.content.parkName ? `BikeLand ${VERSION} · ${WORLD.name}` : `Version ${VERSION} · sauvegarde automatique`} img={icon('menu')} onClose={onClose}>
+    <Sheet title={s.content.parkName ?? `BikeLand · ${WORLD.name}`} sub={s.content.parkName ? `BikeLand ${VERSION} · ${WORLD.name}` : `Version ${VERSION} · sauvegarde automatique`} img={icon('menu')} onClose={onClose}
+      tabs={<Tabs value={tab} onChange={setTab} items={[{ id: 'parc', label: 'Mon parc', ic: 'pistes' }, { id: 'reglages', label: 'Réglages', ic: 'son' }, { id: 'guide', label: 'Guide', ic: 'objectifs-liste' }]} />}>
+      <div ref={top} />
+      {tab === 'parc' && <>
       <div className="stats-row">
         <div><b>{s.stats.riders.toLocaleString('fr-FR')}</b><span>riders accueillis</span></div>
         <div><b>{eur(s.stats.revenue)}</b><span>recette totale</span></div>
@@ -89,19 +96,12 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
       <Postcard />
       <Mountains />
       <InstallCard />
-      <h3 className="section">Réglages</h3>
+      </>}
+      {tab === 'reglages' && <>
       <SoundToggles />
       <HapticsToggle />
       <BigTextToggle />
       <SavePanel />
-      <button className="btn ghost wide" onClick={restartTutorial}>Revoir la prise en main</button>
-      <h3 className="section">Le petit guide</h3>
-      {HANDBOOK.map((h) => (
-        <details className="help guide" key={h.id}>
-          <summary><img src={contentImg(h.img)} alt="" />{h.title}</summary>
-          <dl>{h.rows.map(([what, how]) => <Fragment key={what}><dt>{fr(what)}</dt><dd>{fr(how)}</dd></Fragment>)}</dl>
-        </details>
-      ))}
       {!confirm ? (
         <button className="btn ghost wide" onClick={() => setConfirm(true)}>Recommencer une partie</button>
       ) : (
@@ -112,7 +112,17 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
           <button className="btn danger wide" onClick={() => { void e.reset(); setConfirm(false); onClose() }}>Effacer cette montagne</button>
         </div>
       )}
+      </>}
+      {tab === 'guide' && <>
+      {HANDBOOK.map((h) => (
+        <details className="help guide" key={h.id}>
+          <summary><img src={contentImg(h.img)} alt="" />{h.title}</summary>
+          <dl>{h.rows.map(([what, how]) => <Fragment key={what}><dt>{fr(what)}</dt><dd>{fr(how)}</dd></Fragment>)}</dl>
+        </details>
+      ))}
+      <button className="btn ghost wide" onClick={restartTutorial}>Revoir la prise en main</button>
       <p className="muted small-print">{EVENTS.length} événements possibles selon la saison, la météo et la montagne.</p>
+      </>}
     </Sheet>
   )
 }

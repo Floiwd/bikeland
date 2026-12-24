@@ -91,7 +91,7 @@ img.inline { width: 18px; height: 18px; vertical-align: -3px; object-fit: contai
   font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; box-shadow: 0 2px 0 rgba(0,0,0,.18), 0 3px 8px rgba(0,0,0,.18);
 }
 .chip img { width: 28px; height: 28px; object-fit: contain; }
-.chip.money { flex: 1; min-width: 0; font-size: 19px; background: linear-gradient(#fff3c4, #ffd75e); border-color: #c99a1d; }
+.chip.money { flex: 1; text-align: left; min-width: 0; font-size: 19px; background: linear-gradient(#fff3c4, #ffd75e); border-color: #c99a1d; }
 .chip.money img { width: 34px; height: 34px; }
 .chip.money .num { display: flex; flex-direction: column; line-height: 1.05; }
 .chip.money .num small { font-size: 12px; font-weight: 500; color: #6b4d08; }
@@ -158,6 +158,7 @@ button.tagchip { pointer-events: auto; position: relative; border: 0; font-famil
 .pill-goal.done { width: auto; background: linear-gradient(#fff3c4, #ffd25a); border-color: #c99a1d; }
 .pill-goal.done > b, .pill-alert > b { background: rgba(255,255,255,.75); border-radius: 9px; padding: 6px 10px; font-size: 14px; font-weight: 600; }
 .pill-alert { padding: 4px 6px 4px 8px; font-size: 14px; font-weight: 600; color: #fff; background: #b5301c; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.pill-alert.next { background: #1f6b3a; }
 .pill-alert.conseil { background: #2d4f7c; } .pill-alert > b { background: rgba(255,255,255,.2); white-space: nowrap; }
 
 /* ---------- Feuilles ---------- */
@@ -170,6 +171,10 @@ button.tagchip { pointer-events: auto; position: relative; border: 0; font-famil
   animation: sheetin .32s var(--spring); transition: transform .25s var(--spring), max-height .3s var(--spring); will-change: transform;
 }
 .sheet.tall { max-height: calc(100% - var(--above-bar) - var(--safe-t) - 8px); }
+/* avec des onglets, la hauteur ne change pas : les onglets restent sous le pouce */
+.sheet.tabbed { height: 100%; }
+/* elles montent jusque sous le bandeau du haut */
+.sheet.tabbed:not(.tall) { max-height: calc(100% - var(--above-bar) - var(--safe-t) - 104px); }
 .sheet.out { animation: sheetout .18s ease-in forwards; }
 @keyframes sheetin { from { transform: translateY(40px) scale(.97); opacity: 0; } }
 @keyframes sheetout { to { transform: translateY(60px); opacity: 0; } }
@@ -206,8 +211,9 @@ img.dim { filter: grayscale(1); opacity: .6; }
 .where { display: grid; grid-template-columns: repeat(6, 1fr); border-radius: 12px; overflow: hidden; background: var(--sand); }
 .where button { padding: 8px 0; min-height: 48px; background: none; border: 0; border-radius: 0; font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; border-left: 1px solid var(--line); } .where button:first-child { border: 0; }
 .where b { font-size: 18px; font-variant-numeric: tabular-nums; } .where span { font-size: 12px; color: var(--ink-2); } .where .hot { background: #ffe1d6; } .where .on { background: #fff6dc; box-shadow: inset 0 -3px 0 var(--gold-deep); }
-.level-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.lvl-pill { background: var(--green); color: #fff; font-weight: 600; font-size: 13px; padding: 3px 10px; border-radius: 999px; }
+.level-line { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.level-line .house-name { margin: 0; font-size: 15px; line-height: 1.2; }
+.lvl-pill { flex: none; background: var(--green); color: #fff; font-weight: 600; font-size: 13px; padding: 3px 10px; border-radius: 999px; }
 .pending { display: flex; align-items: center; gap: 10px; background: #fff0c2; border: 2px solid #f0cf6e; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; }
 .pending > div { flex: 1; }
 .build-grid { padding-top: 9px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -232,6 +238,8 @@ img.dim { filter: grayscale(1); opacity: .6; }
 .line-slot.flow { border: 2px solid #3aa0d8; background: #e8f5fd; } .line-slot.saut { border: 2px solid #f08a24; background: #fff1e2; } .line-slot.technique { border: 2px solid #7a5bd6; background: #f0ebff; }
 .line-slot.linked::after { content: ''; position: absolute; right: -8px; top: 50%; width: 10px; height: 4px; margin-top: -2px; background: var(--gold); border-radius: 2px; box-shadow: 0 0 6px var(--gold); }
 .combos, .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.style-chip { font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1.5px solid; } .style-chip.flow { background: #e8f5fd; border-color: #3aa0d8; } .style-chip.saut { background: #fff1e2; border-color: #f08a24; } .style-chip.technique { background: #f0ebff; border-color: #7a5bd6; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .combo-chip { font-size: 13px; font-weight: 500; background: #fff; border: 1.5px solid var(--gold); border-radius: 999px; padding: 2px 8px; }
 .combo-chip b { color: var(--gold-text); font-weight: 600; } .combo-chip.gold { background: linear-gradient(#fff3c4, #ffd25a); }
 .night-tag { display: flex; align-items: center; gap: 6px; font-size: 13px; background: #1c2650; color: #ffe9a8; border-radius: 10px; padding: 6px 10px; } .night-tag img { width: 22px; height: 22px; }
@@ -377,3 +385,33 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 .link { background: none; border: 0; padding: 10px 0; font: inherit; font-size: 13px; text-align: left; text-decoration: underline; color: inherit; }
 .reinforce .rows li { background: var(--cream, #fff8e8); }
 .rows .grow > b, .rows .grow > .muted, .rows .grow > .up { display: block; }
+/* petit écran et texte agrandi : le bouton passe sous le texte au lieu de sortir de la feuille */
+@media (max-width: 350px) { .grand :is(.trophy, .row-btn) { flex-wrap: wrap; } .grand :is(.trophy, .row-btn) > .grow { flex-basis: 60%; } .grand .trophy > img { width: 44px; height: 44px; } .grand :is(.trophy > .btn, .row-btn > .go) { margin-left: auto; } }
+
+/* reproches du bilan : sur un écran étroit, le bouton passe sous le texte */
+@media (max-width: 350px) { .rows li.woe { flex-wrap: wrap; } .rows li.woe > .grow { flex-basis: 100%; } .rows li.woe > .btn { width: 100%; } }
+.take-all { margin: 0 0 10px; }
+/* flèches vers la fiche voisine */
+.pager { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pager .level-line { margin: 0; flex-wrap: wrap; gap: 4px 10px; justify-content: center; text-align: center; }
+.page-btn { width: 44px; height: 44px; border-radius: 50%; background: #ecdcbc; display: grid; place-items: center; flex: none; }
+.page-btn .chev.left { transform: translateX(2px) rotate(135deg); } .page-btn .chev.right { transform: translateX(-2px) rotate(-45deg); }
+.page-count { margin: 0; text-align: center; font-weight: 600; }
+.pager .combos { margin: 0; justify-content: center; }
+/* atout d'un terrain */
+.trait { margin: 8px 0 12px; padding: 9px 12px; border-radius: 12px; background: #fff6dc; border: 2px solid #e2c48f; font-size: 14px; line-height: 1.4; }
+.trait b { display: block; font-size: 15px; } .trait-name { display: block; font-size: 13px; font-weight: 600; color: var(--green-text); }
+.spot-gain { margin: 8px 0; font-size: 14px; line-height: 1.4; }
+.ideal { position: absolute; top: -8px; left: -4px; background: var(--green-text); color: #fff; font-style: normal; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+/* le bouton d'achat reste visible sous un texte long */
+.buy-bar { position: sticky; bottom: -16px; margin: 0 -14px -16px; padding: 8px 14px 16px; background: linear-gradient(transparent, #fffaf0 10px); }
+/* petit écran : la fiche du bâtiment choisi laisse voir la grille */
+@media (max-height: 700px) { .pitch .pitch-says, .pitch .pitch-desc { display: none; } .pitch .pitch-head img { width: 40px; height: 40px; } .pitch .spot-gain { margin: 4px 0 8px; } .pitch { padding: 8px 14px 14px; } }
+/* gemmes : un premier appui demande confirmation */
+.btn.gem.sure { background: linear-gradient(#ffd85c, #ffbf1f); color: #4a3205; } .btn.gem .buy-txt small { color: inherit; }
+.manager + .piste-card { margin-top: 8px; }
+/* panneau ouvert : la bulle passe sur la ligne météo, déjà assombrie, et laisse le titre et la croix visibles */
+:root:has(.sheet) .toast-zone { top: calc(var(--safe-t) + 56px); }
+.pill-row { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.pill-alert.undo { background: #3d4a3a; }
+@media (max-width: 350px) { .pill-row .next img { display: none; } .pill-row .next { padding-left: 12px; } }

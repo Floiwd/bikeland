@@ -3,7 +3,7 @@ import { GROUPS } from '../bookings'
 import { FAUNA_LEVEL, photoToday, sighting } from './animals'
 import { ASK_FROM, ASK_HOUR, askToday } from './askers'
 import { GROUP_PHOTOS, PHOTO_WAIT, groupPhotos, photoShot } from './groupPhoto'
-import { toursDone } from './memoirs'
+import { countTour } from './memoirs'
 import { REGULAR_FROM, REGULAR_HOUR, regularDay, regularToday } from './regulars'
 import { SURPRISE_HOUR, SURPRISE_LEVEL } from './surprises'
 import { levelOf } from '../data'
@@ -37,7 +37,7 @@ export const roundsReady = (s: GameState) => { const l = rounds(s); return l.len
 export function claimRounds(s: GameState): number {
   if (!roundsReady(s)) return 0
   s.content.counters[DAY] = s.totalDays
-  s.content.counters.tours = toursDone(s) + 1
+  countTour(s)
   s.gems += ROUND_GEMS
   return ROUND_GEMS
 }

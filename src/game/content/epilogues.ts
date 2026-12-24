@@ -9,7 +9,7 @@ export const EPILOGUES: Record<string, { from: string; text: string }> = {
   wanda: { from: 'Le plus petit de la classe, dix-huit secondes', text: 'J’ai battu Wanda d’une seconde. Elle a crié plus fort que moi. Le canard est retourné chez elle pour les vacances. Je lui ai mis une écharpe.' },
   ulysse: { from: 'La dame des tarifs', text: 'Il croit que je n’avais pas compris, pour la chanson. J’avais compris au premier accord. J’ai attendu le quatrième, pour être sûre. Venez mardi, il y aura du bonbon.' },
   perle: { from: 'Quelqu’un qui s’est arrêté', text: 'J’ai suivi la carte de Perle jusqu’au blanc du milieu, là où c’est écrit « ici ». J’y suis resté une heure. Je n’ai rien fait. C’était mon meilleur moment de l’année.' },
-  kevin: { from: 'Les neuf pieds nus', text: 'Kévin nous a invités à dîner. On est venus en chaussettes, par élégance. Il est tombé de sa chaise, à droite. On a applaudi debout.' },
+  kevin: { from: 'Les neuf pieds nus', text: 'Loris nous a invités à dîner. On est venus en chaussettes, par élégance. Il est tombé de sa chaise, à droite. On a applaudi debout.' },
 
   earl: { from: 'Le marchand de carottes', text: 'Je me demandais qui vidait mon étal à la tombée du jour. J’ai suivi monsieur Earl. J’ai vu un lapin attendre à côté du vélo. Je n’ai rien dit. Je livre, maintenant.' },
   juanita: { from: 'Celui aux gants épais', text: 'Je voulais lui dire que je n’aime pas tellement les cactus. Puis Pedro a fleuri quand je suis arrivé. J’ai deux échardes et une fiancée. Je recommande.' },

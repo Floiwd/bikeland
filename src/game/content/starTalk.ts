@@ -1,5 +1,8 @@
+import { WORLD_ID } from '../data'
 import type { GameState } from '../state'
+import { starHere } from './starHere'
 import { starAgain } from './starReturns'
+import { aboutFriends } from './starFriends'
 
 /** Ce que chaque star dit quand on la touche sur la carte : un bonjour par visite, puis ses mots à elle. */
 export const STAR_GEMS = 2
@@ -64,6 +67,16 @@ export const STAR_TALK: Record<string, { hello: string; lines: string[] }> = {
     hello: 'Iñaki ! Et le rire, devant, c’est ma sœur : je suis sa voix, elle suit la pente. Tu marches vite, toi.',
     lines: ['Ne dis rien… Le vélo qui passe a la chaîne sèche. Tu lui diras ?', 'Ma sœur dit « gauche », je tourne à gauche. Une seule fois, elle s’est trompée. J’en parle encore.', 'Ton parc sonne bien. On y rit en haut et on y rit en bas.', 'On me demande si j’ai peur dans le noir. J’ai surtout peur du silence.', 'Décris-moi la vue. Prends ton temps, je compare avec la version de ma sœur.'],
   },
+  // Fatou, coursière : pressée et chaleureuse
+  star13: {
+    hello: 'Fatou, coursière. Je livre à vélo depuis dix ans. Signe ici ! Non, je plaisante. Quoique, signe quand même.',
+    lines: ['En ville, je connais chaque pavé. Ici, je ne connais rien. Quel bonheur.', 'Un colis, c’est quelqu’un qui a pensé à quelqu’un. Je ne fais que le trajet.', 'Je ne suis pas pressée. C’est ma vitesse de repos.', 'J’ai livré un gâteau de mariage à vélo, trois étages. Il en restait trois à l’arrivée.', 'Le meilleur raccourci, c’est de partir tout de suite.'],
+  },
+  // Wassim, équilibriste : drôle, généreux, sait tomber
+  star14: {
+    hello: 'Wassim, équilibriste. J’ai appris sur une roue. La deuxième, je ne sais pas encore à quoi elle sert.',
+    lines: ['Tomber, ça s’apprend. Se relever aussi. Saluer, c’est le plus long.', 'Au cirque, on dit : si tu n’es pas tombé aujourd’hui, tu n’as pas répété.', 'L’équilibre n’existe pas. On tombe un peu à gauche, puis un peu à droite, très vite.', 'Prête-moi ton casque, ton gant et une pomme. Regarde bien la pomme.', 'Mon grand-père marchait sur un fil. Il avait le vertige sur les échelles.'],
+  },
 }
 
 const key = (id: string) => 'star-salut:' + id
@@ -74,7 +87,13 @@ export function meetStar(s: GameState, id: string): { text: string; again: boole
   const again = Number.isFinite(last)
   c[key(id)] = s.totalDays + 1
   s.gems += STAR_GEMS
-  const talk = STAR_TALK[id]
-  return { again, text: again ? starAgain(s, id) : talk.hello }
+  return { again, text: again ? starAgain(s, id) : (starHere(WORLD_ID, id) ?? STAR_TALK[id]).hello }
 }
 export const starsMet = (s: GameState) => Object.keys(STAR_TALK).filter((id) => Number.isFinite(s.content.counters[key(id)])).length
+/** Ses mots du jour, en commençant par le pays quand on est loin des Alpes : une phrase à elle, une sur une autre star déjà reçue, et ainsi de suite. Chaque visite commence plus loin. */
+export function starWords(s: GameState, id: string): string[] {
+  const own = [...(starHere(WORLD_ID, id)?.lines ?? []), ...STAR_TALK[id].lines], friends = aboutFriends(s, id), visits = s.stars[id]?.visits
+  const all = own.flatMap((l, i) => (friends[i] ? [l, friends[i]] : [l]))
+  const at = Number.isFinite(visits) ? (Math.max(0, Math.floor(visits!) - 1) * 2) % all.length : 0
+  return [...all.slice(at), ...all.slice(0, at)]
+}

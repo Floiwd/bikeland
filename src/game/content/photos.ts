@@ -2,8 +2,10 @@
 import { WORLD_ID, type WorldId } from '../data'
 import { isBuilt } from '../sim'
 import type { GameState } from '../state'
+import { worth } from './crafts'
 import { photosTaken } from './photosTaken'
 import { keepNote } from './played'
+import { drawDay } from './returning'
 import { count } from './state'
 export { photosTaken }
 
@@ -43,6 +45,34 @@ export const SCENES: Record<WorldId, Scene[]> = {
       at(71, 29, 'Un croissant de lune, en plein jour.', 'Occupé'),
       at(11, 43, 'La queue-de-cheval, tout au bout de la queue.', 'Deux queues sur une photo'),
       at(54, 43, 'Celui dont c’est enfin le tour. Presque.', 'L’espoir')] },
+    { img: 'histoires/encheres', ratio: 239 / 240, subjects: [
+      at(19, 50, 'Le client du premier rang. Il ne lève jamais la main.', 'Adjugé au monsieur barbu'),
+      at(44, 12, 'Ce qui va faire « bam ».', 'Une fois, deux fois'),
+      at(69, 64, 'Le lot numéro quatre. Il flotte.', 'Mise à prix : deux euros')] },
+    { img: 'histoires/jalon-5', ratio: 260 / 260, subjects: [
+      at(12, 70, 'La petite rousse à la fraise. La glace, bien sûr.', 'Parfum préféré'),
+      at(48, 41, 'Celui du fond, à casquette bleue.', 'Moi aussi, je suis là'),
+      at(44, 84, 'Le cône au chocolat, au premier plan. Il ne tiendra pas.', 'Portrait d’un disparu')] },
+    { img: 'histoires/vache', ratio: 240 / 240, subjects: [
+      at(54, 46, 'Ce qui l’annonce de loin.', 'Do, ré, meuh'),
+      at(20, 81, 'Son dessert, tout jaune.', 'Menu du jour'),
+      at(83, 30, 'Le sommet, derrière elle. Elle ne se retourne jamais.', 'Elle l’a déjà vu')] },
+    { img: 'histoires/rep-anselme', ratio: 255 / 240, subjects: [
+      at(41, 36, 'Un papillon qui ne vole pas.', 'Tenue de sortie'),
+      at(34, 60, 'Tout ce qu’il sait, bien serré sous le bras.', 'Le bagage'),
+      at(73, 71, 'Ce qui amortit, en doré.', 'Du ressort')] },
+    { img: 'histoires/stagiaire', ratio: 225 / 240, subjects: [
+      at(42, 28, 'Un regard qui attend cinq heures.', 'Bientôt la pause'),
+      at(78, 64, 'De quoi tenir jusqu’au soir, avec un bouchon.', 'L’eau de quatorze heures'),
+      at(41, 65, 'Son rapport de stage. Il y a surtout des dessins.', 'Page une')] },
+    { img: 'histoires/cafetiere', ratio: 224 / 240, subjects: [
+      at(51, 70, 'Ce que tout le monde regarde tomber, goutte à goutte.', 'Encore une minute'),
+      at(77, 77, 'La seule tasse servie. Personne n’avoue.', 'À qui est-elle ?'),
+      at(63, 28, 'Celui qui n’y croit plus.', 'Panne de matin')] },
+    { img: 'histoires/chaises', ratio: 220 / 240, subjects: [
+      at(32, 49, 'Ce qui rend sa voix très grande.', 'Un, deux, un, deux'),
+      at(84, 39, 'Le rider en bleu, au fond. Ils parlent de lui.', 'Commenté en direct'),
+      at(54, 38, 'Le barbu en orange. L’autre lui coupe la parole.', 'Le spécialiste')] },
   ],
   canyon: [
     { img: 'histoires/chili', ratio: 232 / 240, subjects: [
@@ -73,6 +103,34 @@ export const SCENES: Record<WorldId, Scene[]> = {
       at(37, 10, 'Le veilleur de nuit. Il fait des heures en plus.', 'Complet'),
       at(22, 78, 'L’unique cliente. Elle est garée depuis longtemps.', 'Moteur froid'),
       at(57, 31, 'La pointe de la flèche. On ne sait plus ce qu’elle montre.', 'Par là')] },
+    { img: 'histoires/buse', ratio: 240 / 240, subjects: [
+      at(47, 42, 'Trois affamés sur un balcon.', 'À table'),
+      at(40, 14, 'Leur mère. Elle surveille mon crayon.', 'Vue perçante'),
+      at(83, 62, 'Le chemin, à droite. Personne dessus, pour une fois.', 'Une ligne pour demain')] },
+    { img: 'histoires/virevoltants', ratio: 235 / 240, subjects: [
+      at(42, 59, 'Le module. Il est quelque part là-dessous.', 'Fouilles sportives'),
+      at(73, 87, 'La petite boule qui arrive après les autres.', 'En retard à la réunion'),
+      at(51, 20, 'Le haut du tas. Hier, il n’y était pas.', 'Nouveau sommet')] },
+    { img: 'histoires/falaise', ratio: 229 / 240, subjects: [
+      at(41, 25, 'Celui de devant. Il ne faut pas qu’il éternue.', 'Au-dessus de ses moyens'),
+      at(83, 28, 'Le deuxième. Il a vu passer le premier, il y va quand même.', 'Après toi'),
+      at(64, 81, 'Tout en bas, un peu d’eau.', 'Le témoin silencieux')] },
+    { img: 'histoires/ouvre-canyon-foret', ratio: 240 / 240, subjects: [
+      at(51, 72, 'Ce qui va tout ouvrir.', 'Clac'),
+      at(36, 36, 'Un foulard très officiel.', 'Rouge cérémonie'),
+      at(80, 55, 'Les invités du fond, en laine.', 'Public frisé')] },
+    { img: 'histoires/radiopirate2', ratio: 262 / 260, subjects: [
+      at(71, 57, 'L’oreille de tout le désert.', 'À l’antenne'),
+      at(14, 88, 'Le carburant de l’émission.', 'Encore chaud'),
+      at(60, 9, 'La seule étoile qu’on peut éteindre.', 'Lumière de studio')] },
+    { img: 'histoires/crotale', ratio: 187 / 240, subjects: [
+      at(60, 5, 'La tête. De loin. Très loin.', 'Zoom, merci'),
+      at(85, 29, 'L’instrument de musique.', 'Solo de sonnette'),
+      at(40, 50, 'Le canapé, si l’on peut dire.', 'Un nœud de deux mètres')] },
+    { img: 'histoires/paleontologue', ratio: 224 / 240, subjects: [
+      at(61, 80, 'Le plus vieux de la photo.', 'Cent millions de bougies'),
+      at(50, 28, 'Un sourire de découverte.', 'Elle l’a vu en premier'),
+      at(84, 66, 'Ce qu’il a fallu porter jusqu’ici.', 'Pinceaux et sandwichs')] },
   ],
   ile: [
     { img: 'histoires/bouteille2', ratio: 261 / 260, subjects: [
@@ -103,6 +161,34 @@ export const SCENES: Record<WorldId, Scene[]> = {
       at(35, 40, 'La fleur. Elle a trouvé le meilleur des vases.', 'Fleur de tête'),
       at(14, 47, 'Celui qui attend à l’ombre, sur sa béquille.', 'Le vélo fait la sieste'),
       at(77, 84, 'Le chapeau de droite. Il est fini, il attend une tête.', 'Taille unique')] },
+    { img: 'histoires/crabes', ratio: 231 / 240, subjects: [
+      at(30, 88, 'Le premier rang, à gauche. Il sait qu’il est beau.', 'Chef de file'),
+      at(58, 17, 'Le rocher. Lui, au moins, marche droit.', 'Repère pour les crabes'),
+      at(75, 86, 'Son rival, à droite. Pinces levées.', 'On se retrouve à l’arrivée')] },
+    { img: 'histoires/tortue', ratio: 244 / 240, subjects: [
+      at(76, 37, 'La doyenne, de profil. Elle a tout son temps, pas nous.', 'Quatre-vingts ans, sans filtre'),
+      at(10, 30, 'Une tache orange. Elle l’a vue avant toi.', 'Goûter en vue'),
+      at(42, 48, 'Sa maison. Aucun loyer.', 'Toiture d’origine')] },
+    { img: 'histoires/pirogue', ratio: 229 / 240, subjects: [
+      at(39, 44, 'Le premier rameur. Les autres font comme lui.', 'Et… hop !'),
+      at(60, 16, 'L’arrivée. Enfin, juste derrière.', 'Encore un petit bout'),
+      at(80, 39, 'Celui du fond. Il dit qu’il rame.', 'L’effort discret')] },
+    { img: 'histoires/volcan', ratio: 215 / 240, subjects: [
+      at(58, 8, 'Le petit nuage qui vient d’en bas.', 'Rien à signaler, ou presque'),
+      at(41, 73, 'L’endroit où il note que tout va bien.', 'Bulletin du jour'),
+      at(30, 32, 'Un calme à toute épreuve. C’est son métier.', 'Garder la tête froide')] },
+    { img: 'histoires/ouvre-ile-foret', ratio: 240 / 240, subjects: [
+      at(31, 31, 'Celle qui préside. Regarde ce chignon.', 'Madame la présidente'),
+      at(55, 57, 'Les ciseaux de l’île.', 'On ne discute pas'),
+      at(65, 80, 'L’invité du milieu. Il est venu de côté.', 'Entrée remarquée')] },
+    { img: 'histoires/bouteille', ratio: 263 / 260, subjects: [
+      at(49, 61, 'Une lettre sans timbre.', 'Courrier du large'),
+      at(33, 27, 'Un casque percé de partout, exprès.', 'Tête bien aérée'),
+      at(73, 19, 'La fumée tranquille, à l’horizon.', 'L’expéditeur ?')] },
+    { img: 'histoires/secousse', ratio: 222 / 240, subjects: [
+      at(58, 73, 'Le plus gros caillou. Ce matin, il était ailleurs.', 'Déménagement'),
+      at(75, 42, 'Le rider en bleu. Il a laissé passer l’autre d’abord.', 'La prudence'),
+      at(81, 16, 'Le palmier. Il danse encore un peu.', 'Dernière secousse')] },
   ],
 }
 
@@ -114,6 +200,7 @@ export const SHOT_GEMS = [0, 0, 1, 3]
 export const HALF = 17
 /** Écart permis entre le centre du viseur et le sujet, puis écart où le sujet est encore à moitié dedans. */
 export const SHARP = 9
+export const SHARP_HARD = 5
 export const CUT = 19
 
 /** Le viseur ne sort jamais de la scène : on ramène son centre au plus près. */
@@ -126,12 +213,13 @@ export function gap(shot: Shot, p: Point): number {
   const r = shot.scene.ratio, a = keepIn(p, r), b = keepIn(shot.subject, r)
   return Math.hypot(a.x - b.x, (a.y - b.y) * r)
 }
-export const framed = (shot: Shot, p: Point) => gap(shot, p) <= SHARP
+export const framed = (shot: Shot, p: Point, hard = false) => gap(shot, p) <= (hard ? SHARP_HARD : SHARP)
 
 /** Ce qu'Irma dit d'une photo manquée : où était le sujet, comme un vrai conseil de cadrage. */
 export function missed(shot: Shot, p: Point): string {
   const r = shot.scene.ratio, a = keepIn(p, r), b = keepIn(shot.subject, r), dx = b.x - a.x, dy = (b.y - a.y) * r
   const side = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'à droite' : 'à gauche') : dy > 0 ? 'en bas' : 'en haut'
+  if (framed(shot, p)) return `Une bonne photo, mais tu voulais du corsé : il fallait viser un peu plus ${side}.`
   return gap(shot, p) <= CUT ? `Presque. Le sujet dépasse du cadre, ${side}. On dirait qu’il s’en va.` : `Joli, mais ce n’est pas ce que je demandais. C’était plus ${side}.`
 }
 
@@ -152,7 +240,6 @@ export function photoBack(s: GameState, shot: Shot): string {
   return `La demande : « ${shot.subject.say} » ${d <= 3 ? 'Au dos, une étoile au crayon. Irma n’en donne pas souvent.' : d <= 6 ? 'Au dos : « Bien vu. Encore un petit pas de côté, un jour. »' : 'Au dos : « Bonne photo. Le sujet penche vers la sortie, repasse me voir. »'}`
 }
 
-const today = (s: GameState) => Math.abs(Math.floor(s.totalDays))
 const DAY = 'cliche-jour'
 export const photosOpen = (s: GameState) => isBuilt(s, 'photo')
 export const photosDone = (s: GameState) => s.content.counters[DAY] === s.totalDays
@@ -160,7 +247,7 @@ export const photosDone = (s: GameState) => s.content.counters[DAY] === s.totalD
 export function shots(s: GameState): Shot[] {
   const list = SCENES[WORLD_ID]
   return Array.from({ length: SHOTS_A_DAY }, (_, k) => {
-    const n = today(s) * SHOTS_A_DAY + k, scene = list[n % list.length]
+    const n = drawDay(s) * SHOTS_A_DAY + k, scene = list[n % list.length]
     return { scene, subject: scene.subjects[Math.floor(n / list.length) % 3] }
   })
 }
@@ -170,14 +257,14 @@ export const PRINTS: string[][] = [
   ['Deux sur trois. Tu regardes avant d’appuyer, c’est rare.', 'Deux belles photos. La troisième est timide, voilà tout.'],
   ['Trois sur trois. Je les accroche en vitrine, à hauteur des yeux.', 'Rien à recadrer. Je déteste ça, je n’ai plus de travail.', 'Trois sujets nets, bien au centre. Tu me rends mon appareil, maintenant ?'],
 ]
-export function finishPhotos(s: GameState, run: Shot[], taken: Point[]): { good: number; gems: number; text: string } | null {
+export function finishPhotos(s: GameState, run: Shot[], taken: Point[], hard = false): { good: number; gems: number; text: string } | null {
   if (!photosOpen(s) || photosDone(s) || run.length !== SHOTS_A_DAY || taken.length !== run.length) return null
-  const good = run.filter((r, i) => framed(r, taken[i])).length, gems = SHOT_GEMS[good]
+  const good = run.filter((r, i) => framed(r, taken[i], hard)).length, gems = SHOT_GEMS[good]
   s.content.counters[DAY] = s.totalDays
-  s.content.counters.cliches = photosTaken(s) + good
+  s.content.counters.cliches = photosTaken(s) + worth(good, hard)
   keepNote(s, 'photo', good)
   run.forEach((r, i) => { if (framed(r, taken[i])) keepPhoto(s, r, taken[i]) })
   if (good === SHOTS_A_DAY) count(s, 'cliches-parfaits')
   s.gems += gems
-  return { good, gems, text: PRINTS[good][today(s) % PRINTS[good].length] }
+  return { good, gems, text: PRINTS[good][drawDay(s) % PRINTS[good].length] }
 }

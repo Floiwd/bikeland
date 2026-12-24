@@ -1,9 +1,9 @@
 // Riders animés : poses selon la direction et le terrain, sauts, chutes, marche à pied, émotions.
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { PISTES, pathLength, type BuildingId } from '../data'
+import { PISTES, pathLength, pointAt, type BuildingId } from '../data'
 import type { Engine } from '../engine'
 import type { Rider } from '../state'
-import { isBuilt } from '../sim'
+import { CRASH_TIME, isBuilt } from '../sim'
 import { waves } from '../content/groupPhoto'
 import { isAsking } from '../content/askers'
 import { isRegular } from '../content/regulars'
@@ -11,12 +11,14 @@ import { hasStory } from '../content/excuses'
 import { sfx } from '../../ui/audio'
 import type { ViewRect } from './sky'
 import { lotOf } from '../sim'
+import { groupSpot } from '../queue'
 import type { Frames } from './atlas'
-import { Pals } from './pals'
+import { bendsOf, lineOf, near, rideAt, sample, tangent, type Bends, type Line } from './lines'
+import { HUB, Pals } from './pals'
 import type { Particles } from './particles'
 
 const SCALE = 0.25
-const TRICKS = ['whip', 'sansmains', 'superman', 'salto']
+const TRICKS = ['salto', 'vrille', 'whip', 'superman', 'sansmains']
 const CHARS = ['rider1', 'rider2', 'rider3', 'rider4', 'rider5', 'rider6'] // les tenues de l'inspecteur (content/guide.ts) suivent cet ordre
 /** Places assises, depuis le point au sol du bâtiment (unités du monde). */
 const SEATS: Partial<Record<string, [number, number][]>> = {
@@ -25,48 +27,17 @@ const SEATS: Partial<Record<string, [number, number][]>> = {
 }
 const ON_FOOT = new Set<Rider['phase']>(['toCaisse', 'queueCaisse', 'atCaisse', 'toService', 'atService', 'toLocation', 'atLocation'])
 
-/** Comportement sur chaque aménagement : hauteur du saut, demi-longueur de la zone (unités du monde). */
-type Feature = { type: 'jump' | 'berm' | 'bump' | 'wood' | 'roll' | 'tunnel'; h: number; half: number; trick?: boolean; deck?: number; splash?: boolean }
-const FEATURES: Record<string, Feature> = {
-  table: { type: 'jump', h: 17, half: 30, trick: true },
-  stepdown: { type: 'jump', h: 6, half: 30, deck: 20 },
-  drop: { type: 'jump', h: 6, half: 30, trick: true, deck: 19 },
-  gap: { type: 'jump', h: 25, half: 36, trick: true },
-  virage: { type: 'berm', h: 3, half: 24 },
-  wallride: { type: 'berm', h: 11, half: 24 },
-  bosses: { type: 'bump', h: 7, half: 23 },
-  rockgarden: { type: 'bump', h: 4, half: 22 },
-  passerelle: { type: 'wood', h: 10, half: 23 },
-  northshore: { type: 'wood', h: 14, half: 24 },
-  gue: { type: 'bump', h: 3, half: 22, splash: true },
-  baleine: { type: 'roll', h: 10, half: 24 },
-  racines: { type: 'bump', h: 3, half: 20 },
-  tunnel: { type: 'tunnel', h: 0, half: 24 },
-  bascule: { type: 'roll', h: 11, half: 24 },
-  hip: { type: 'jump', h: 18, half: 30, trick: true },
-  escalier: { type: 'bump', h: 4, half: 24 },
-  spirale: { type: 'wood', h: 17, half: 24 },
-  rampe: { type: 'jump', h: 9, half: 34, trick: true, deck: 24 },
-  rondin: { type: 'wood', h: 9, half: 24 },
-  bol: { type: 'berm', h: 2, half: 24 },
-  quarter: { type: 'jump', h: 8, half: 32, trick: true, deck: 20 },
-  dalle: { type: 'roll', h: 12, half: 24 },
-  pont: { type: 'wood', h: 8, half: 24 },
-  arete: { type: 'jump', h: 22, half: 32, trick: true },
-  tremplin: { type: 'jump', h: 10, half: 26 },
-  toboggan: { type: 'berm', h: 4, half: 24 },
-  cascade: { type: 'tunnel', h: 0, half: 22, splash: true },
-}
-interface Spot extends Feature { rem: number; i: number }
-
 interface View {
-  c: Container; body: Sprite; shadow: Sprite; seat: Sprite | null
+  c: Container; body: Sprite; shadow: Sprite; brolly: Sprite; open: number
   id: number; char: string; pose: string
   x: number; y: number; vx: number; vy: number
   dir: number; tilt: number; alpha: number; h: number
   step: number; dust: number; air: boolean; lean: number; joy: number
   phase: Rider['phase'] | ''; fell: boolean; call: number
+  /** descente : distance lissée, écart restant à rattraper, placement latéral, ressort des suspensions, demi-tour en cours */
+  d: number; ex: number; ey: number; side: number; sq: number; sv: number; flip: number; spin: number; slip: number; path: unknown; piste: string
 }
+interface Trail { x: number; y: number; h: number; fly: number; tx: number; ty: number; climb: number; line?: Line; d: number; turn: number; z: number }
 interface Emote { sp: Sprite; life: number }
 
 const hash = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) }
@@ -78,7 +49,10 @@ export class RidersLayer {
   near = 0
   private views = new Map<number, View>()
   private free: View[] = []
-  spots: Record<string, Spot[]> = {}
+  spots: Record<string, Line[]> = {}
+  private lens: Record<string, number> = {}
+  private bends: Record<string, Bends> = {}
+  private onTrail = new Map<string, View[]>()
   private emoteList: Emote[] = []
   private emoteFree: Emote[] = []
   private seen = new Set<number>()
@@ -103,11 +77,11 @@ export class RidersLayer {
   rebuild() {
     this.spots = {}
     for (const p of PISTES) {
-      const len = pathLength(p.path)
+      const len = this.lens[p.id] ??= pathLength(p.path)
+      this.bends[p.id] ??= bendsOf(p.path, len)
       this.spots[p.id] = p.slots.flatMap((frac, i) => {
         const el = this.engine.state.pistes[p.id].slots[i]
-        const f = el ? FEATURES[el] : undefined
-        return f ? [{ ...f, rem: len * (1 - frac) - (f.type === 'jump' ? 8 : 0), i }] : []
+        return (el && lineOf(el, i, p.path, len * frac)) || []
       })
     }
   }
@@ -122,15 +96,22 @@ export class RidersLayer {
       const shadow = new Sprite(this.shadowTex)
       shadow.anchor.set(0.5)
       const body = new Sprite()
-      c.addChild(shadow, body)
+      const brolly = new Sprite()
+      brolly.visible = false
+      c.addChild(shadow, body, brolly)
       this.depth.addChild(c)
-      v = { c, body, shadow, seat: null } as unknown as View
+      v = { c, body, shadow, brolly } as unknown as View
     }
     const skin = r.skin && this.frames[`${r.skin}-roule1`] ? r.skin : CHARS[r.id % CHARS.length]
     Object.assign(v, {
       id: r.id, char: skin, pose: '', x: r.x, y: r.y, vx: 0, vy: 0, dir: 1, tilt: 0, alpha: 0, h: 0,
       step: hash(r.id) * 10, dust: 0, air: false, lean: 0, joy: 0, phase: '', fell: false, call: 0,
+      d: 0, ex: 0, ey: 0, side: 0, sq: 0, sv: 0, flip: 0, spin: 0, slip: 0, open: 0, path: null, piste: '',
     } satisfies Partial<View>)
+    const canopy = this.frames[`parapluie${1 + Math.floor(hash(r.id * 11 + 5) * 8)}`]
+    v.brolly.texture = canopy
+    v.brolly.anchor.copyFrom(canopy.defaultAnchor!)
+    v.brolly.visible = false
     v.c.visible = true
     this.views.set(r.id, v)
     return v
@@ -201,6 +182,14 @@ export class RidersLayer {
     const seen = this.seen
     seen.clear()
     this.pals.begin()
+    for (const id in this.spots) for (const l of this.spots[id]) l.load = 0
+    for (const l of this.onTrail.values()) l.length = 0
+    for (const v of this.views.values()) if (v.path && v.phase === 'riding') {
+      const id = v.piste
+      let l = this.onTrail.get(id)
+      if (!l) this.onTrail.set(id, l = [])
+      l.push(v)
+    }
     for (const b in SEATS) this.terraces[b] = lotOf(s, b as BuildingId)
     for (const list of [s.riders, this.racers]) for (const r of list) {
       if (r.pro && this.racers.length) continue
@@ -212,24 +201,34 @@ export class RidersLayer {
       if (Math.hypot(r.x - v.x, r.y - v.y) > 60) { v.x = r.x; v.y = r.y; v.vx = v.vy = 0 }
       const seat = this.seatOf(r)
       const gx = seat ? seat.x : r.x, gy = seat ? seat.y : r.y, kk = seat ? 1 - Math.exp(-dt * 5) : k
-      const nx = v.x + (gx - v.x) * kk, ny = v.y + (gy - v.y) * kk
+      let nx = v.x + (gx - v.x) * kk, ny = v.y + (gy - v.y) * kk
+      const go = r.phase === 'riding' ? this.trail(r, v, dt, k) : undefined
+      if (go) { nx = go.x; ny = go.y }
+      else v.path = null
       const inv = 1 / Math.max(dt, 1e-3), kv = Math.min(1, dt * 10)
       v.vx += ((nx - v.x) * inv - v.vx) * kv
       v.vy += ((ny - v.y) * inv - v.vy) * kv
       v.x = nx; v.y = ny
       const speed = Math.hypot(v.vx, v.vy)
       const moving = speed > 5
-      if (moving && Math.abs(v.vx) > speed * 0.18) v.dir = v.vx > 0 ? -1 : 1 // les images regardent à gauche
+      if (moving && !go && Math.abs(v.vx) > speed * 0.18) v.dir = v.vx > 0 ? -1 : 1 // les images regardent à gauche
       v.step += Math.min(speed, 160) * dt
       if (v.joy > 0) v.joy -= dt
 
-      let h = 0, tilt = 0, shadow = 1
-      if (r.phase === 'riding') {
+      let h = 0, tilt = 0, shadow = 1, turn = 1
+      v.spin = 0
+      if (go) {
         if (r.down) {
           if (!v.fell) { v.fell = true; v.air = false; this.crash(v, wet) }
-          this.setPose(v, 'chute')
+          const up = r.down < 1
+          this.setPose(v, !up ? 'chute' : r.down > 0.42 ? 'releve' : 'enselle')
+          h = go.h
+          // passage par-dessus le guidon, puis un petit rebond
+          const t = CRASH_TIME - r.down
+          if (t < 0.45) { h += Math.sin((t / 0.45) * Math.PI) * 11; v.spin = -v.dir * Math.PI * 2 * ease(t / 0.45) }
+          else if (t < 0.65) h += Math.sin(((t - 0.45) / 0.2) * Math.PI) * 2.5
           this.helper(r.id, v, r.down)
-        } else ({ h, tilt, shadow } = this.ride(r, v, speed, now, wet))
+        } else ({ h, tilt, shadow, turn } = this.ride(r, v, go, dt, now, wet))
         // un rider tombé a quelque chose à raconter : son visage revient au-dessus de lui jusqu'à ce qu'on le touche
         if (r.fell && hasStory(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('ico-sat-mauvais', v.x, v.y) }
       } else if (ON_FOOT.has(r.phase) || (r.phase === 'toParking' && r.rents)) {
@@ -238,10 +237,16 @@ export class RidersLayer {
           this.setPose(v, (up ? 'monte' : 'marche') + (Math.floor(v.step / 7) % 2 ? '1' : '2'))
           h = Math.abs(Math.sin((v.step / 7) * Math.PI)) * 1
         } else {
+          const chat = r.phase === 'queueCaisse' ? groupSpot(r.tx, r.ty) : undefined
           if (seat) this.sit(v)
-          else this.setPose(v, 'debout')
+          else this.setPose(v, r.phase === 'queueCaisse' ? this.waiting(v, r, !!chat, wet) : 'debout')
           h = seat ? 0 : Math.max(0, Math.sin(now * 1.6 + r.id)) * 0.4 // respiration
           if (seat) v.dir = seat.dir
+          else if (chat) {
+            v.dir = chat.dir
+            // chacun parle à son tour : celui qui raconte s'anime
+            if (v.pose !== 'parterre' && hash(r.id + Math.floor(now / 2.5 + hash(r.id) * 4) * 17) < 0.3) h = Math.abs(Math.sin(now * 7 + r.id)) * 1.6
+          }
           else if (r.phase !== 'queueCaisse' || hash(r.id) < 0.25) v.dir = hash(r.id * 3 + Math.floor(now / 5 + hash(r.id) * 5)) < 0.5 ? 1 : -1
         }
       } else if (r.phase === 'inLift') {
@@ -257,21 +262,25 @@ export class RidersLayer {
       if (r.asks && !r.fell && isAsking(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('ico-sat-moyen', v.x, v.y) } // il cherche quelqu’un du parc
       if (r.regular && !r.fell && isRegular(s, r) && (v.call -= dt) <= 0) { v.call = 1.1; this.emote('coeur', v.x, v.y) } // l’habitué du jour se repère de loin
 
-      v.h += (h - v.h) * (v.air ? 1 : Math.min(1, dt * 16))
+      v.h += (h - v.h) * (go ? 1 : Math.min(1, dt * 16))
       v.tilt += (tilt - v.tilt) * Math.min(1, dt * 8)
       const fadeOut = r.phase === 'toParking' ? Math.min(1, Math.max(0, (r.pathLen - r.dist) / 25)) : 1
       v.alpha += (fadeOut - v.alpha) * Math.min(1, dt * 5)
-      v.body.scale.set(v.dir * SCALE, SCALE)
-      v.body.rotation = v.tilt
-      v.body.y = -v.h
+      // suspensions : le vélo s'écrase à la réception, puis rebondit
+      v.sv += (-v.sq * 260 - v.sv * 17) * Math.min(dt, 0.03)
+      v.sq += v.sv * Math.min(dt, 0.03)
+      v.body.scale.set(v.dir * turn * SCALE * (1 + v.sq * 0.5), SCALE * (1 - v.sq))
+      v.body.rotation = v.tilt + v.spin
+      v.body.position.set(-HUB * Math.sin(v.spin), -v.h - HUB * (1 - Math.cos(v.spin)))
       // le soleil est en haut à gauche : l'ombre s'éloigne en bas à droite quand le rider décolle
       v.shadow.position.set(1.5 + v.h * 0.45, v.h * 0.3)
+      this.umbrella(v, wet && !seat && r.phase !== 'inLift' && (ON_FOOT.has(r.phase) || (r.phase === 'toParking' && r.rents)), dt, now)
       const sh = (ON_FOOT.has(r.phase) ? 0.2 : 0.34) * shadow * (1 - Math.min(0.45, v.h / 60))
       v.shadow.scale.set(sh)
       v.c.position.set(v.x, v.y)
       v.c.alpha = v.alpha
-      v.c.zIndex = seat ? Math.max(v.y, seat.z) : v.y
-      if (r.phase === 'riding' && (r.n ?? 1) > 1) this.pals.follow({ id: r.id, dist: r.dist, n: r.n!, x: v.x, y: v.y, h: v.h, dir: v.dir, tilt: v.tilt, pose: v.pose, scale: SCALE })
+      v.c.zIndex = seat ? Math.max(v.y, seat.z) : go ? Math.max(v.y, go.z) : v.y
+      if (r.phase === 'riding' && (r.n ?? 1) > 1) this.pals.follow({ id: r.id, dist: v.d, n: r.n!, x: v.x, y: v.y, h: v.h, dir: v.dir * turn, tilt: v.tilt, spin: v.spin, pose: v.pose, scale: SCALE })
     }
     this.pals.end(dt)
     for (const id of this.seats.keys()) if (!seen.has(id)) this.seats.delete(id)
@@ -301,7 +310,7 @@ export class RidersLayer {
     const q = this.view
     return v.x > q.x && v.x < q.x + q.w && v.y > q.y && v.y < q.y + q.h
   }
-  private sound(kind: 'jump' | 'land' | 'crash', v: View) {
+  sound(kind: 'jump' | 'land' | 'crash', v: { x: number; y: number }) {
     if (this.near > 0.15 && this.inView(v)) sfx(kind, this.near)
   }
   countInView() {
@@ -334,58 +343,97 @@ export class RidersLayer {
     return front
   }
 
-  private ride(r: Rider, v: View, speed: number, now: number, wet: boolean) {
-    let h = 0, tilt = 0, shadow = 1
-    let pose = this.facing(v, speed, r.cur < 45 && Math.floor(v.step / 12) % 2 ? 'roule2' : 'roule1')
-    if (pose === 'roule1' && speed > 5) {
-      // le vélo suit la pente du tracé
-      const slope = Math.atan2(v.vy, Math.abs(v.vx) + 1e-3)
-      tilt = -v.dir * Math.max(-0.22, Math.min(0.22, (slope - 0.5) * 0.35))
-    }
-    const rem = r.pathLen - r.dist
-    let air = false
-    const spots = this.spots[r.pisteId!] ?? []
-    for (const f of spots) {
-      const u = (f.rem + f.half - rem) / (2 * f.half) // 0 à l'entrée, 1 à la sortie
-      if (u < -0.35 || u > 1.35) continue
-      if (f.type === 'jump') {
-        if (u < 0 || u > 1) { pose = 'bas'; tilt = 0; break } // compression avant, réception après
-        const power = r.kind === 'confirme' ? 1 : 0.7
-        if (f.deck) {
-          // on roule sur la plateforme, puis on s'élance dans le vide
-          const edge = 0.5
-          if (u < edge) { h = f.deck * Math.min(1, u / 0.2); break }
-          const q = (u - edge) / (1 - edge)
-          h = f.deck * (1 - q * q) + 4 * q * (1 - q) * f.h * power
-        } else h = 4 * u * (1 - u) * f.h * power
-        air = true
-        tilt = v.dir * (0.16 - u * 0.4) // le nez monte puis plonge
-        const luck = hash(r.id * 7 + f.i + r.runsLeft * 13)
-        const from = f.deck ? 0.6 : 0.22
-        pose = 'saut'
-        if (f.trick && r.kind === 'confirme' && luck < 0.55 && u > from && u < 0.8) {
-          pose = this.trick(v.char, luck / 0.55, f.h)
-          // salto : le vélo passe par-dessus la tête, puis revient
-          if (pose === 'salto') tilt = v.dir * (0.9 - ((u - from) / (0.8 - from)) * 1.8)
-        }
-        shadow = 0.9
-      } else if (u >= 0 && u <= 1) {
-        const ease = Math.sin(Math.min(1, u * 3.4, (1 - u) * 3.4) * (Math.PI / 2))
-        if (f.type === 'berm') { pose = 'penche'; tilt = 0; h = f.h * ease }
-        else if (f.type === 'wood') h = f.h * ease
-        else if (f.type === 'roll') h = f.h * Math.sin(u * Math.PI)
-        else if (f.type === 'tunnel') { pose = 'bas'; tilt = 0 } // on baisse la tête dans le tronc ou sous l'eau
-        else {
-          const wave = Math.sin(u * Math.PI * 6)
-          h = Math.max(0, wave) * f.h
-          if (wave < 0) pose = 'bas'
-        }
-        if (f.splash && Math.random() < dt60(speed)) this.fx.emit('eau', v.x + (Math.random() - 0.5) * 8, v.y, { vx: v.dir * 10, vy: -16, size: 0.8 })
+  /** Où passe ce rider : sa file, la bonne trajectoire dans les virages, l'écart pour doubler, la ligne des aménagements. */
+  private trail(r: Rider, v: View, dt: number, k: number): Trail {
+    const id = r.pisteId!, len = this.lens[id], first = v.path !== r.path
+    if (first || Math.abs(r.dist - v.d) > 60) { v.d = r.dist; v.side = v.slip = 0 }
+    else v.d += (r.dist - v.d) * k
+    // les tracés finissent tous en bas de la piste : on compte depuis l'arrivée
+    v.slip += ((r.down ? 10 : 0) - v.slip) * Math.min(1, dt * (r.down ? 6 : 1.5)) // une chute se finit en glissade
+    const at = Math.min(r.pathLen, v.d + v.slip), d = len - (r.pathLen - at)
+    const line = this.spots[id].find((l) => near(l, d))
+    if (line?.tip && d > line.from - 6 && d < line.to && line.load >= 0) line.load = d < line.tip ? -1 : 1 // celui qui monte passe avant celui qui descend
+    const on = line && rideAt(line, r.path, d, r.kind === 'confirme' ? 1 : 0.7)
+    const grid = r.id < 0 && r.dist <= 0 // coureurs de la finale, côte à côte sur la ligne de départ
+    const edge = grid ? 1 : Math.max(0, Math.min(1, v.d / 30, (r.pathLen - v.d) / 30))
+    let want = sample(this.bends[id].side, d) * Math.min(1, r.cur / 60)
+    if (!r.down) {
+      // deux vélos trop proches : chacun s'écarte de son côté, celui qui double prend l'extérieur
+      for (const o of this.onTrail.get(id) ?? []) {
+        const gap = Math.abs(o.d - v.d)
+        if (o !== v && gap < 20) want += (o.id < v.id ? 1 : -1) * 6 * (1 - gap / 20)
       }
-      break
     }
-    if (!v.air && air) this.sound('jump', v)
-    if (v.air && !air) this.land(v, wet)
+    v.side += (Math.max(-7, Math.min(7, want)) - v.side) * Math.min(1, dt * 4)
+    const lat = (grid ? r.lane * 2.2 : Math.max(-8, Math.min(8, r.lane * 0.7 + v.side))) * edge * (1 - (on?.on ?? 0))
+    const p = pointAt(r.path, at), t = tangent(r.path, at)
+    const x = p.x - t.y * lat + (on?.ox ?? 0), y = p.y + t.x * lat + (on?.oy ?? 0)
+    if (first) { v.ex = v.x - x; v.ey = v.y - y; v.path = r.path; v.piste = id }
+    const fade = Math.exp(-dt * 8)
+    v.ex *= fade; v.ey *= fade
+    // direction et pente du terrain, un peu en avant et en arrière des roues
+    let tx = t.x, ty = t.y, climb = 0
+    if (line && on) {
+      const A = rideAt(line, r.path, d - 2.5, 1), B = rideAt(line, r.path, d + 2.5, 1)
+      tx = t.x * 5 + B.ox - A.ox; ty = t.y * 5 + B.oy - A.oy
+      climb = (B.h - A.h) / 5
+      const l = Math.hypot(tx, ty) || 1
+      tx /= l; ty /= l
+    }
+    return { x: x + v.ex, y: y + v.ey, h: on?.h ?? 0, fly: on?.fly ?? -1, tx, ty, climb, line, d, turn: sample(this.bends[id].turn, d), z: line && on!.on > 0.5 && line.type !== 'tunnel' ? line.z : -1e9 }
+  }
+
+  private ride(r: Rider, v: View, go: Trail, dt: number, now: number, wet: boolean) {
+    const { line, d, tx, ty } = go, speed = r.cur
+    let h = go.h, tilt = 0, shadow = 1, turn = 1
+    // demi-tour : le vélo passe de face (ou de dos) avant de changer de côté
+    const side = tx > 0 ? -1 : 1 // les images regardent à gauche
+    if (v.flip > 0) v.flip -= dt
+    else if (side !== v.dir && Math.abs(tx) > 0.2) { v.dir = side; v.flip = 0.16 }
+    const across = v.flip > 0 || Math.abs(tx) < 0.24
+    let pose = ty < -0.25 ? 'dos' : across && ty > 0 ? 'face' : speed < 45 && Math.floor(v.step / 12) % 2 ? 'roule2' : 'roule1'
+    if (pose.startsWith('roule')) {
+      // le vélo suit la pente : nez levé dans la montée, plongeant dans la descente
+      const slope = Math.atan2(ty - go.climb, Math.max(0.35, Math.abs(tx)))
+      tilt = -v.dir * Math.max(-0.6, Math.min(0.5, (slope - 0.5) * (line ? 0.75 : 0.4)))
+      const hard = Math.abs(go.turn) * Math.min(1.3, speed / 70)
+      if (!line && hard > 0.5) {
+        // virage serré : on couche le vélo et la roue arrière dérape
+        pose = go.turn * v.dir > 0 ? 'penche' : 'bas'
+        if (pose === 'penche') tilt *= 0.3
+        if (Math.random() < dt * 14) this.fx.emit(wet ? 'boue' : 'poussiere3', v.x + v.dir * 5, v.y, { vx: v.dir * 14, vy: -9, size: 0.8 })
+      }
+    }
+    const air = go.fly >= 0 && go.fly < 1
+    if (line?.type === 'jump') {
+      if (d > line.up - 11 && d < line.up - 3) pose = 'bas' // on comprime avant de pousser
+      else if (d > line.down) { pose = 'bas'; tilt *= 0.5 }
+      if (air) {
+        const u = go.fly, luck = hash(r.id * 7 + line.i + r.runsLeft * 13)
+        pose = 'saut'
+        shadow = 0.9
+        if (line.trick && r.kind === 'confirme' && luck < 0.6 && u > 0.12 && u < 0.86) {
+          const what = this.trick(v.char, luck / 0.6, line.air), t = ease((u - 0.12) / 0.74)
+          if (what === 'salto') { v.spin = v.dir * Math.PI * 2 * t; pose = 'bas'; tilt = 0 }
+          else if (what === 'vrille') {
+            const q = Math.min(3, Math.floor(t * 4 + 0.5) % 4)
+            pose = ['bas', 'face', 'bas', 'dos'][q]
+            if (q === 2) { turn = -1; tilt = -tilt }
+            else if (q !== 0) tilt = 0
+          } else if (u > 0.2 && u < 0.78) pose = what
+        }
+      }
+    } else if (line && d >= line.from && d <= line.to) {
+      if (line.type === 'berm') { pose = 'penche'; tilt *= 0.35 }
+      else if (line.type === 'tunnel') { pose = 'bas'; tilt = 0 } // on baisse la tête dans le tronc ou sous l'eau
+      else if (line.type === 'bump') {
+        if (go.climb < -0.1) pose = 'bas'
+        v.sq += Math.min(0, go.climb) * dt * 1.2 // les bras et les jambes avalent les bosses
+      }
+      if (line.splash && Math.random() < dt60(speed)) this.fx.emit('eau', v.x + (Math.random() - 0.5) * 8, v.y, { vx: v.dir * 10, vy: -16, size: 0.8 })
+    }
+    if (!v.air && air) { this.sound('jump', v); v.sv = -2.2 }
+    if (v.air && !air) { this.land(v, wet); v.sv = 4.2 }
     v.air = air
     if (!air && !h) {
       h = Math.abs(Math.sin(now * 13 + r.id)) * 0.7 // petites irrégularités du chemin
@@ -399,13 +447,33 @@ export class RidersLayer {
       }
     }
     this.setPose(v, pose)
-    return { h, tilt, shadow }
+    return { h, tilt, shadow, turn }
   }
 
-  /** Figure choisie pour ce saut ; il faut de la hauteur pour un salto. */
+  /** Parapluie ouvert au-dessus des gens à pied : chacun réagit à son rythme, quelques-uns préfèrent se mouiller. */
+  private umbrella(v: View, rain: boolean, dt: number, now: number) {
+    const own = hash(v.id * 13 + 1)
+    v.open += ((rain && own < 0.8 ? 1 : 0) - v.open) * Math.min(1, dt * (1.2 + own * 5))
+    v.brolly.visible = v.open > 0.04
+    if (!v.brolly.visible) return
+    const k = Math.min(1, v.open * 1.1)
+    v.brolly.scale.set(SCALE * k * (0.35 + 0.65 * k), SCALE * (1.25 - 0.25 * k) * Math.min(1, v.open * 4))
+    v.brolly.position.set(-v.dir * 3, -v.h - 18.5)
+    v.brolly.rotation = -v.dir * 0.1 + Math.sin(now * 1.7 + v.id) * 0.04
+  }
+
+  /** Pose d'attente : dans un groupe, certains s'assoient quand le sol est sec ; ailleurs, on regarde son téléphone. */
+  private waiting(v: View, r: Rider, chat: boolean, wet: boolean) {
+    const mood = hash(r.id * 5 + 2)
+    const pose = chat && !wet && mood < 0.4 ? 'parterre' : mood > (chat ? 0.65 : 0.75) ? 'attend' : 'debout'
+    return this.frames[`${v.char}-${pose}`] ? pose : 'debout'
+  }
+
+  /** Figure choisie pour ce saut ; salto arrière et vrille à 360° se font avec le vélo entier, il faut de la hauteur pour un salto. */
   private trick(char: string, luck: number, h: number) {
     const t = TRICKS[Math.floor(luck * TRICKS.length)]
-    return (t === 'salto' && h < 16) || !this.frames[`${char}-${t}`] ? 'whip' : t
+    if (t === 'vrille' || (t === 'salto' && h >= 11)) return t
+    return t === 'salto' || !this.frames[`${char}-${t}`] ? 'whip' : t
   }
 
   private land(v: View, wet: boolean) {
@@ -461,4 +529,5 @@ export class RidersLayer {
     }
   }
 }
+const ease = (t: number) => t * t * (3 - 2 * t)
 const dt60 = (speed: number) => speed * 0.0035

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { WEATHER } from '../../game/data'
 import type { Engine } from '../../game/engine'
-import { DARES, FEATS, FEAT_GEMS, amount, attempt, featRank, featsDone, featsOpen } from '../../game/content/feats'
+import { DARES, FEATS, FEAT_GEMS, amount, attempt, featRank, featsDone, featsOpen, notaryNote } from '../../game/content/feats'
 import { haptic } from '../haptics'
 import { contentImg } from './img'
 import { fr } from './text'
@@ -27,7 +27,7 @@ export function Feats({ engine: e }: { engine: Engine }) {
               <p>{fr(`${now.feat.name}, ${now.today ? 'c’est aujourd’hui' : 'c’est demain'}. ${now.feat.goal(amount(now.feat, now.target))}.`)}</p>
               {now.today && <p className="muted small">{fr(now.feat.from && s.content.counters['farfelu:de'] === undefined ? 'Le notaire taille son crayon.' : `Le notaire en est à ${amount(now.feat, now.feat.value(s))}.`)}</p>}
             </>
-          ) : <p>{fr(done ? `${done} record${done > 1 ? 's' : ''} homologué${done > 1 ? 's' : ''} sur ${FEATS.length}. Le notaire garde son crayon taillé.` : 'Un notaire homologue des records que personne n’avait pensé à battre. Annonce le tien la veille, il vient compter.')}</p>}
+          ) : <p>{fr(done ? `${done} record${done > 1 ? 's' : ''} homologué${done > 1 ? 's' : ''} sur ${FEATS.length}. Dans le carnet du notaire : « ${notaryNote(s).replace(/« /g, '“').replace(/ »/g, '”')} »` : 'Un notaire homologue des records que personne n’avait pensé à battre. Annonce le tien la veille, il vient compter.')}</p>}
         </div>
       </div>
       {now ? !now.today && <button className="btn ghost" onClick={() => { haptic('light'); e.cancelFeat() }}>Annuler la tentative</button> : (
