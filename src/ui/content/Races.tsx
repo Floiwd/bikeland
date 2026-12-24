@@ -2,6 +2,7 @@
 import { Buy } from '../common/Buy'
 import { useState } from 'react'
 import { PISTES } from '../../game/data'
+import type { GameState } from '../../game/state'
 import type { Engine } from '../../game/engine'
 import { COMPET_LEVEL, COMPET_TIERS } from '../../game/events'
 import { proFace } from '../../game/content/autographs'
@@ -22,10 +23,16 @@ import './content.css'
 
 const pct = (n: number) => `${Math.round(n * 100)} %`
 
+/** Format qui va le mieux aux pistes ouvertes : celui que la fiche propose d'abord. */
+const bestFormat = (s: GameState) => {
+  const fit = (id: string) => Math.max(-1, ...PISTES.filter((p) => !raceAllowed(s, p.id, id)).map((p) => courseFit(s, p.id, id)))
+  return FORMATS.filter((x) => formatOpen(s, x)).map((x) => ({ id: x.id, fit: fit(x.id) })).reduce((a, b) => (b.fit > a.fit ? b : a)).id
+}
+
 export function Races({ engine: e }: { engine: Engine }) {
   const s = e.state
   const lvl = sim.parkLevel(s)
-  const [format, setFormat] = useState<string>('descente')
+  const [format, setFormat] = useState<string>(() => bestFormat(s))
   const [picked, setPick] = useState('')
   const [choosing, setChoosing] = useState(false)
   if (lvl < COMPET_LEVEL) return (

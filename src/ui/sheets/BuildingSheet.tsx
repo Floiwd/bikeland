@@ -79,6 +79,14 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           <button className="btn gold" disabled={bs.pending < 1} onClick={() => e.collect(id)}>Récolter</button>
         </div>
       )}
+      {/* juste sous le coffre qu'il videra, pas au bas de la fiche */}
+      {def.managerCost && !bs.manager && (
+        <div className="manager">
+          {STAFF[id] ? <img className="staff-face" src={contentImg('gerants/' + id)} alt="" /> : <img src={icon('gerant')} alt="" />}
+          <p className="grow"><b>{def.managerName}</b><br /><span className="muted">Engage-le : il récolte à ta place, même hors ligne.</span></p>
+          <Buy cost={def.managerCost} onBuy={() => e.hireManager(id)} />
+        </div>
+      )}
       {id === 'snack' && <OrdersCall engine={e} />}
       {id === 'photo' && <PhotosCall engine={e} />}
       {id === 'musee' && <TimelineCall engine={e} />}
@@ -118,6 +126,7 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           )
         })}
       </ul>
+      <ManagerTraining id={id} />
       <p className="seen-here">{fr(seenHere(s, id))}</p>
       {keeper && (
         <div className="manager">
@@ -138,21 +147,13 @@ export function BuildingSheet({ id }: { id: BuildingId }) {
           <span>{fr(groundWord(ground, s.totalDays))}</span>
         </div>
       )}
-      {def.managerCost && (
+      {def.managerCost && bs.manager && (
         <div className="manager">
           {STAFF[id] ? <img className="staff-face" src={contentImg('gerants/' + id)} alt="" /> : <img src={icon('gerant')} alt="" />}
-          {bs.manager ? (
-            <p className="grow"><b>{STAFF[id] ? `${STAFF[id].name}, ${def.managerName!.charAt(0).toLowerCase()}${def.managerName!.slice(1)}` : def.managerName}</b><br /><span className="muted">Encaisse automatiquement, même hors ligne ({offlineMaxSeconds(s) / 3600} h max).</span></p>
-          ) : (
-            <>
-              <p className="grow"><b>{def.managerName}</b><br /><span className="muted">Récolte à ta place et gagne hors ligne.</span></p>
-              <Buy cost={def.managerCost} onBuy={() => e.hireManager(id)} />
-            </>
-          )}
+          <p className="grow"><b>{STAFF[id] ? `${STAFF[id].name}, ${def.managerName!.charAt(0).toLowerCase()}${def.managerName!.slice(1)}` : def.managerName}</b><br /><span className="muted">Encaisse automatiquement, même hors ligne ({offlineMaxSeconds(s) / 3600} h max).</span></p>
         </div>
       )}
       {bs.manager && <StaffCard id={id} mlv={bs.mlv} day={s.totalDays} />}
-      <ManagerTraining id={id} />
       <MoveBuilding id={id} />
       <StoreBuilding id={id} />
       {lot && (

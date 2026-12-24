@@ -400,3 +400,4 @@ textarea.code { width: 100%; font: 16px ui-monospace, Menlo, monospace; border-r
 @media (max-height: 700px) { .pitch .pitch-says, .pitch .pitch-desc { display: none; } .pitch .pitch-head img { width: 40px; height: 40px; } .pitch .spot-gain { margin: 4px 0 8px; } .pitch { padding: 8px 14px 14px; } }
 /* gemmes : un premier appui demande confirmation */
 .btn.gem.sure { background: linear-gradient(#ffd85c, #ffbf1f); color: #4a3205; } .btn.gem .buy-txt small { color: inherit; }
+.manager + .piste-card { margin-top: 8px; }
