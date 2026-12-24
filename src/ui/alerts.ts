@@ -24,6 +24,9 @@ export function alerts(s: GameState): Alert[] {
     const st = s.pistes[p.id]
     if (st.open && st.cond < 45) out.push({ id: 'etat-' + p.id, level: 'urgent', icon: 'upgrade-outils', text: `${p.name} : piste usée (${Math.round(st.cond)} %)`, action: 'Voir', run: () => engine.select({ type: 'piste', pisteId: p.id }) })
   }
+  // un coffre déjà bien rempli et de quoi payer : le moment d'engager
+  const hire = sim.fullTills(s, 0.5).filter((id) => s.money >= BUILDINGS[id].managerCost!).sort((a, b) => BUILDINGS[a].managerCost! - BUILDINGS[b].managerCost!)[0]
+  if (hire) out.push({ id: 'gerant-' + hire, level: 'conseil', icon: 'gerant', text: `Un gérant peut récolter pour toi : ${BUILDINGS[hire].name}`, action: 'Voir', run: () => goTo(engine, { to: 'building', id: hire }) })
   const lvl = sim.parkLevel(s)
   const miss = missingNeeds(s)[0]
   if (miss && miss.count >= 4 && lvl >= (BUILDINGS[miss.building].build?.level ?? 1)) {
