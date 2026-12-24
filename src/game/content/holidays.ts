@@ -59,7 +59,7 @@ export const HOLIDAYS: Holiday[] = [
   { month: 6, day: 3, name: 'Journée mondiale du vélo', img: 'histoires/sansmoteur', text: 'Le monde entier fête le vélo. Ici, on n’a rien changé au programme.' },
   { month: 6, day: 21, name: 'Fête de la musique', img: 'histoires/accordeon', text: 'Un accordéon à la caisse, une batterie à l’atelier. Le compresseur a eu un solo.' },
   { month: 7, day: 14, name: 'Le bal du 14 Juillet', img: 'histoires/artifice', text: 'Bal à la caisse, lampions sur les guidons. Maurice a valsé avec la caisse enregistreuse.' },
-  { month: 8, day: 12, name: 'La nuit des étoiles filantes', img: 'histoires/nuitclaire', text: 'Quarante riders couchés dans l’herbe. Trente-huit vœux, deux ronflements.' },
+  { month: 8, day: 12, name: 'La nuit des étoiles filantes', img: 'histoires/nuitclaire', text: 'Quarante riders couchés par terre. Trente-huit vœux, deux ronflements.' },
   { month: 10, day: 31, name: 'Halloween au parc', img: 'histoires/halloween', text: 'Un squelette a battu le record de la bleue. Il n’avait rien à perdre, a-t-il dit.' },
   { month: 12, day: 6, name: 'La Saint-Nicolas', img: 'histoires/ane', text: 'Un monsieur barbu est passé avec un âne et des mandarines. L’âne a regardé les pistes et il a dit non.' },
   { month: 1, day: 21, name: 'La journée des câlins', img: 'histoires/cadenascoeur', text: 'Câlins gratuits à la caisse. Avec deux casques, ça fait surtout « toc ». On a recommencé, sans les casques.' },

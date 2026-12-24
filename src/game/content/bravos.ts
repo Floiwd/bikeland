@@ -32,7 +32,7 @@ export const BRAVOS: Record<string, string> = {
   pub3: 'Trois affiches au mur du village. On s’y donne rendez-vous.',
   lumiere5: 'Vue de la vallée, la montagne écrit quelque chose. On cherche encore quoi.',
   affiche1: 'Trois sur trois. On a dû pousser les derniers danseurs vers la sortie.',
-  agrandir: 'Tu possèdes officiellement plus d’herbe. Elle a l’air contente.',
+  agrandir: 'Tu possèdes officiellement plus de terre. Elle a l’air contente.',
   ambre: 'Ambre a laissé un mot sur ton casque. Il fait deux lignes, et il suffit.',
   amenager1: 'La montagne a sa première ride. Elle lui va très bien.',
   amenager4: 'Quatre raisons de sourire en descendant. Les riders les comptent.',

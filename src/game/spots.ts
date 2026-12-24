@@ -6,7 +6,7 @@ export type Trait = 'passage' | 'pistes' | 'calme' | 'vue'
 export const TRAITS: Record<Trait, { name: string; hint: string; why: string }> = {
   passage: { name: 'Lieu de passage', hint: 'Tout le monde passe devant : parfait pour vendre.', why: 'là où tout le monde passe' },
   pistes: { name: 'Près des pistes', hint: 'Les riders s’y arrêtent entre deux descentes.', why: 'à deux pas des pistes' },
-  calme: { name: 'Grand pré calme', hint: 'De la place et du silence : on s’y installe, on y dort.', why: 'au calme, avec de la place' },
+  calme: { name: { alpes: 'Grand pré calme', canyon: 'Grand plateau calme', ile: 'Grande clairière calme' }[WORLD_ID], hint: 'De la place et du silence : on s’y installe, on y dort.', why: 'au calme, avec de la place' },
   vue: { name: 'Belle vue', hint: 'On vient pour le panorama, et on y dépense volontiers.', why: 'face au panorama' },
 }
 /** Dans l'ordre des terrains à vendre de LOTS ; chaque montagne a son relief, donc ses atouts. */
