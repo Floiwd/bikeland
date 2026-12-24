@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react'
 import { engine, useEngine } from '../context'
 import { useModalOpen } from '../panels'
 import type { BuildingId } from '../../game/data'
+import { haptic } from '../haptics'
 import { icon, sprite } from '../format'
 import { fr } from '../content/text'
+import { remember, showsBig, type Told } from '../announce'
 
-type BannerMsg = NonNullable<typeof engine.banner>
 
 export function Toast() {
   const e = useEngine()
@@ -46,30 +47,44 @@ export function ComboPop() {
   ) : null
 }
 
-/** Grandes annonces : mises en file pour qu'aucune n'écrase la précédente, balayées d'un geste vers le haut. */
+const isScene = (img = '') => /^(histoires|partenaires|gerants)/.test(img)
+/** L'image d'une annonce : bâtiment, scène ou portrait du contenu, ou simple icône. */
+export function NewsImg({ img }: { img?: string }) {
+  const src = !img ? icon('trophee-or') : img.startsWith('b:') ? sprite(img.slice(2) as BuildingId) : img.includes('/') ? contentImg(img) : icon(img)
+  return <img className={isPortrait(img ?? '') ? 'portrait' : isScene(img) ? 'scene' : ''} src={src} alt="" />
+}
+
+const LINE_MS = 3600
+/**
+ * Annonces : mises en file pour qu'aucune n'écrase la précédente. La plupart tiennent sur une ligne, sous les
+ * compteurs ; la toucher l'ouvre en grand. En grand, un appui ou un geste vers le haut la range.
+ */
 export function Banner() {
-  const [queue, setQueue] = useState<BannerMsg[]>([])
+  const [queue, setQueue] = useState<Told[]>([])
   const [out, setOut] = useState(false)
+  const [open, setOpen] = useState(0) // annonce courte que le joueur a ouverte
   useEffect(() => {
     let last = engine.banner
-    if (last) setQueue([last])
+    if (last) { remember(last); setQueue([last]) }
     const off = engine.subscribe(() => {
       if (!engine.banner || engine.banner === last) return
       last = engine.banner
       const b = last
+      remember(b)
       setQueue((q) => [...q.slice(-4), b])
     })
     return () => { off() }
   }, [])
   const held = useModalOpen()
   const cur = held ? undefined : queue[0]
+  const big = !!cur && (open === cur.id || showsBig(cur))
   const next = () => setOut(true)
   useEffect(() => {
     if (!cur) return
     // le temps de lire : une lettre de groupe reste plus longtemps qu'une annonce courte
-    const t = setTimeout(next, Math.max(queue.length > 1 ? 2600 : 4200, Math.min(9000, cur.text.length * 40)))
+    const t = setTimeout(next, !big ? LINE_MS : Math.max(queue.length > 1 ? 2600 : 4200, Math.min(9000, cur.text.length * 40)))
     return () => clearTimeout(t)
-  }, [cur, queue.length > 1])
+  }, [cur, big, queue.length > 1])
   useEffect(() => {
     if (!out) return
     const t = setTimeout(() => { setOut(false); setQueue((q) => q.slice(1)) }, 200)
@@ -77,10 +92,14 @@ export function Banner() {
   }, [out])
   // la zone d'annonce doit exister avant le message pour que VoiceOver le lise
   if (!cur) return <div role="status" />
-  const portrait = isPortrait(cur.img ?? '')
+  if (!big) return (
+    <div role="status"><button className={'banner line' + (out ? ' out' : '')} key={cur.id + cur.title} aria-label={`${cur.title}. ${cur.text}`} onClick={() => { haptic('light'); setOut(false); setOpen(cur.id) }}>
+      <NewsImg img={cur.img} /><b>{fr(cur.title)}</b><i aria-hidden="true">Lire</i>
+    </button></div>
+  )
   return (
-    <div role="status"><button className={'banner' + (out ? ' out' : '')} key={cur.id + cur.title} onPointerDown={next} onClick={next}>
-      <img className={portrait ? 'portrait' : /^(histoires|partenaires|gerants)/.test(cur.img ?? '') ? 'scene' : ''} src={cur.img ? cur.img.startsWith('b:') ? sprite(cur.img.slice(2) as BuildingId) : (cur.img.includes('/') ? contentImg(cur.img) : icon(cur.img)) : icon('trophee-or')} alt="" />
+    <div role="status"><button className={'banner' + (out ? ' out' : '')} key={cur.id + cur.title + 'grand'} onPointerDown={next} onClick={next}>
+      <NewsImg img={cur.img} />
       <span><b>{fr(cur.title)}</b><span>{fr(cur.text)}</span></span>
     </button></div>
   )
