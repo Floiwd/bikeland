@@ -5,6 +5,7 @@ import * as sim from '../game/sim'
 import { suits } from '../game/spots'
 import type { GameState } from '../game/state'
 import type { GestionTab } from './panels'
+import type { Unlock } from './unlocks'
 
 export type Goal =
   | { to: 'building'; id: BuildingId }
@@ -12,7 +13,7 @@ export type Goal =
   | { to: 'slot'; pisteId: string; slot: number }
   | { to: 'piste'; id: string }
   | { to: 'panel'; panel: 'construire' | 'pistes' }
-  | { to: 'gestion'; tab: GestionTab }
+  | { to: 'gestion'; tab: GestionTab; at?: string }
 
 /** Bâtiment à construire, ou dans lequel l'objectif se joue. */
 export const AT_BUILDING: Record<string, BuildingId> = {
@@ -84,6 +85,33 @@ export function placeFor(s: GameState, b: BuildingId): Goal {
   const sale = canBuild(s, b) ? LOTS.filter((l) => !s.lots[l.id].owned && sim.parkLevel(s) >= l.level).sort((x, y) => fit(x, y) || x.price - y.price) : []
   const lot = owned.find((l) => s.lots[l.id].building === b) ?? owned.find((l) => !s.lots[l.id].building) ?? sale[0]
   return lot ? { to: 'lot', id: lot.id, want: b } : { to: 'panel', panel: 'construire' }
+}
+
+/** Bâtiments ouverts dont le prochain achat est déjà payable. */
+export const withinReach = (s: GameState) => built(s).filter((b) => { const x = nextStep(s, b); return !!x && x.cost <= s.money }).length
+
+/** Où essayer ce qu'un niveau vient de débloquer ; rien quand il n'y a pas encore d'endroit à montrer. */
+export function unlockGoal(s: GameState, u: Unlock): Goal | null {
+  if (u.building) return placeFor(s, u.building)
+  if (u.element) {
+    const { levels } = ELEMENTS.find((x) => x.id === u.element)!
+    const p = PISTES.find((x) => s.pistes[x.id].open && levels.includes(x.level) && s.pistes[x.id].slots.includes(null))
+    return p ? { to: 'slot', pisteId: p.id, slot: s.pistes[p.id].slots.indexOf(null) } : { to: 'panel', panel: 'pistes' }
+  }
+  if (PISTES.some((p) => p.id === u.key)) return { to: 'piste', id: u.key }
+  if (u.icon === 'competition') return { to: 'gestion', tab: 'courses', at: 'courses' }
+  const at: Record<string, Goal> = {
+    stars: { to: 'gestion', tab: 'courses', at: 'stars' }, groupes: { to: 'gestion', tab: 'courses', at: 'groupes' },
+    nuit: { to: 'panel', panel: 'pistes' }, lots: { to: 'panel', panel: 'construire' },
+  }
+  return at[u.key] ?? null
+}
+
+/** Où reprendre une ligne de « Où tu en étais » (recap.ts) ; rien pour ce qui se passe tout seul sur la carte. */
+export const RECAP_GOAL: Record<string, Goal> = {
+  course: { to: 'gestion', tab: 'courses', at: 'courses' }, 'course-bientot': { to: 'gestion', tab: 'courses', at: 'courses' },
+  star: { to: 'gestion', tab: 'courses', at: 'stars' }, groupe: { to: 'gestion', tab: 'courses', at: 'groupes' },
+  projet: { to: 'gestion', tab: 'bilan' }, tresor: { to: 'gestion', tab: 'vie', at: 'tresor' }, minibus: { to: 'gestion', tab: 'vie', at: 'voyage' },
 }
 
 /** Où régler un reproche du bilan (clés de woes.ts) ; rien quand le joueur n'y peut rien tout de suite. */

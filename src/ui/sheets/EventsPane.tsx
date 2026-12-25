@@ -16,7 +16,7 @@ export function EventsPane() {
       <Contracts />
       <Bookings />
       <Races engine={e} />
-      <h3 className="section">Riders stars</h3>
+      <h3 className="section" data-at="stars">Riders stars</h3>
       {lvl < STAR_LEVEL && <p className="muted"><img className="inline" src={icon('cadenas')} alt="" /> Les stars commencent à venir au niveau {STAR_LEVEL}. Une bonne réputation et des pistes amusantes les attirent.</p>}
       <Stars engine={e} />
     </>
